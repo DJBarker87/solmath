@@ -71,9 +71,16 @@ The BabyBear and KoalaBear Poseidon2 constants and round counts are Plonky3's. T
 
 | Function | Theorem | File |
 |:--|:--|:--|
-| `poseidon2::permute` (M31, width 24) | `permute_correct` | `Poseidon.lean` |
 | `M31::{reduce, add, sub, neg, mul}` | `reduce_correct`, `add_correct`, `sub_correct`, `neg_correct`, `mul_correct` | `Field.lean` |
-| `Qm31::mul` | `qm31_mul_correct` | `Field.lean` |
+| `M31::{square, new, get, ZERO, ONE}` | `m31_square_correct`, `m31_new_correct`, `m31_get_correct`, `m31_zero_val`, `m31_one_val` | `Bytes.lean` |
+| `M31::try_inv`, `quintic::m31_inv` | `try_inv_correct`, `m31_inv_pow` | `Inv.lean` |
+| `M31::{from_le_bytes, to_le_bytes}` | `m31_from_le_bytes_correct`, `m31_to_le_bytes_correct`, `m31_bytes_roundtrip` | `Bytes.lean` |
+| `Qm31::mul` | `qm31_mul_correct` (`Field.lean`), `qm31_mul_field` | `Qm31.lean` |
+| `Qm31::{add, sub, neg, mul_m31}` | `qm31_add_correct`, `qm31_sub_correct`, `qm31_neg_correct`, `qm31_mul_m31_correct` | `Qm31.lean` |
+| `Qm31::{new, coords, from_m31, ZERO, ONE}` | `qm31_new_correct`, `qm31_coords_correct`, `qm31_from_m31_correct`, `qm31_zero_correct`, `qm31_one_correct` | `Qm31.lean` |
+| `Qm31::{from_le_bytes, to_le_bytes}` | `qm31_from_le_bytes_correct`, `qm31_to_le_bytes_correct`, `qm31_bytes_roundtrip` | `Bytes.lean` |
+| `poseidon2::permute` (M31, width 24) | `permute_correct` | `Poseidon.lean` |
+| `poseidon2::{compress, hash}` (M31, width 24) | `compress_correct`, `hash_correct` | `Sponge.lean` |
 | `BabyBear::new`, `get` | `new_eq`, `get_eq` | `BabyBear.lean` |
 | `BabyBear::reduce` (any `u64`) | `reduce_correct` | `BabyBear.lean` |
 | `BabyBear::{add, sub, neg, mul, square}` | `add_correct`, `sub_correct`, `neg_correct`, `mul_correct`, `square_correct` | `BabyBear.lean` |
