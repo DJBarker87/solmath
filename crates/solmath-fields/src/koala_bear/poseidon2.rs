@@ -84,132 +84,293 @@ pub mod w16 {
         x2.wrapping_mul(x) % P64
     }
 
-    /// Lanes below `P` in, lanes below `7 P` out. The four-lane block
-    /// `[2 3 1 1; 1 2 3 1; 1 1 2 3; 3 1 1 2]` on each group of four.
+    /// Apply the 4x4 block `[2 3 1 1; 1 2 3 1; 1 1 2 3; 3 1 1 2]` to four
+    /// lanes and store them at `s[k..k+4]`.
     #[inline(always)]
-    fn mix_blocks(s: &mut [u64; WIDTH]) {
-        let mut k = 0usize;
-        while k < WIDTH {
-            let a = s[k];
-            let b = s[k.wrapping_add(1)];
-            let c = s[k.wrapping_add(2)];
-            let d = s[k.wrapping_add(3)];
-            let t = a.wrapping_add(b).wrapping_add(c).wrapping_add(d);
-            s[k] = t.wrapping_add(a).wrapping_add(b << 1u32);
-            s[k.wrapping_add(1)] = t.wrapping_add(b).wrapping_add(c << 1u32);
-            s[k.wrapping_add(2)] = t.wrapping_add(c).wrapping_add(d << 1u32);
-            s[k.wrapping_add(3)] = t.wrapping_add(d).wrapping_add(a << 1u32);
-            k = k.wrapping_add(4);
-        }
+    fn block4_inline(s: &mut [u64; WIDTH], k: usize, a: u64, b: u64, c: u64, d: u64) {
+        let t01 = a.wrapping_add(b);
+        let t23 = c.wrapping_add(d);
+        let t0123 = t01.wrapping_add(t23);
+        let t01123 = t0123.wrapping_add(b);
+        let t01233 = t0123.wrapping_add(d);
+        s[k] = t01123.wrapping_add(t01);
+        s[k.wrapping_add(1)] = t01123.wrapping_add(c << 1u32);
+        s[k.wrapping_add(2)] = t01233.wrapping_add(t23);
+        s[k.wrapping_add(3)] = t01233.wrapping_add(a << 1u32);
     }
 
-    /// Lanes below `7 P` in, lanes below `35 P < 2^37` out. Adds to every lane
-    /// the sum of its column.
+    #[inline(never)]
+    fn block4_0(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 0, a, b, c, d);
+    }
+
+    #[inline(never)]
+    fn block4_4(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 4, a, b, c, d);
+    }
+
+    #[inline(never)]
+    fn block4_8(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 8, a, b, c, d);
+    }
+
+    #[inline(never)]
+    fn block4_12(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 12, a, b, c, d);
+    }
+
     #[inline(always)]
-    fn mix_columns(s: &mut [u64; WIDTH]) {
+    fn mix_col(s: &mut [u64; WIDTH], c: usize) {
+        let x0 = s[c];
+        let x1 = s[c.wrapping_add(4)];
+        let x2 = s[c.wrapping_add(8)];
+        let x3 = s[c.wrapping_add(12)];
+        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3);
+        s[c] = x0.wrapping_add(sum);
+        s[c.wrapping_add(4)] = x1.wrapping_add(sum);
+        s[c.wrapping_add(8)] = x2.wrapping_add(sum);
+        s[c.wrapping_add(12)] = x3.wrapping_add(sum);
+    }
+
+    #[inline(never)]
+    fn mix_all_cols(s: &mut [u64; WIDTH]) {
+        mix_col(s, 0);
+        mix_col(s, 1);
+        mix_col(s, 2);
+        mix_col(s, 3);
+    }
+
+    #[inline(always)]
+    fn full_sbox_blocks(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+        let a = sbox(s[0].wrapping_add(rc[0] as u64) % P64);
+        let b = sbox(s[1].wrapping_add(rc[1] as u64) % P64);
+        let c = sbox(s[2].wrapping_add(rc[2] as u64) % P64);
+        let d = sbox(s[3].wrapping_add(rc[3] as u64) % P64);
+        block4_0(s, a, b, c, d);
+        let a = sbox(s[4].wrapping_add(rc[4] as u64) % P64);
+        let b = sbox(s[5].wrapping_add(rc[5] as u64) % P64);
+        let c = sbox(s[6].wrapping_add(rc[6] as u64) % P64);
+        let d = sbox(s[7].wrapping_add(rc[7] as u64) % P64);
+        block4_4(s, a, b, c, d);
+        let a = sbox(s[8].wrapping_add(rc[8] as u64) % P64);
+        let b = sbox(s[9].wrapping_add(rc[9] as u64) % P64);
+        let c = sbox(s[10].wrapping_add(rc[10] as u64) % P64);
+        let d = sbox(s[11].wrapping_add(rc[11] as u64) % P64);
+        block4_8(s, a, b, c, d);
+        let a = sbox(s[12].wrapping_add(rc[12] as u64) % P64);
+        let b = sbox(s[13].wrapping_add(rc[13] as u64) % P64);
+        let c = sbox(s[14].wrapping_add(rc[14] as u64) % P64);
+        let d = sbox(s[15].wrapping_add(rc[15] as u64) % P64);
+        block4_12(s, a, b, c, d);
+    }
+
+    /// Initial 4x4 blocks reading directly from `state`.
+    #[inline(never)]
+    fn init_blocks(state: &[KoalaBear; WIDTH], s: &mut [u64; WIDTH]) {
+        block4_inline(s, 0, state[0].0 as u64, state[1].0 as u64, state[2].0 as u64, state[3].0 as u64);
+        block4_inline(s, 4, state[4].0 as u64, state[5].0 as u64, state[6].0 as u64, state[7].0 as u64);
+        block4_inline(s, 8, state[8].0 as u64, state[9].0 as u64, state[10].0 as u64, state[11].0 as u64);
+        block4_inline(s, 12, state[12].0 as u64, state[13].0 as u64, state[14].0 as u64, state[15].0 as u64);
+    }
+
+    #[inline(never)]
+    fn col_to_partial_1(s: &mut [u64; WIDTH]) -> u64 {
+        let x0 = s[1];
+        let x1 = s[5];
+        let x2 = s[9];
+        let x3 = s[13];
+        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3);
+        let v0 = x0.wrapping_add(sum) % P64;
+        let v1 = x1.wrapping_add(sum) % P64;
+        let v2 = x2.wrapping_add(sum) % P64;
+        let v3 = x3.wrapping_add(sum) % P64;
+        s[1] = v0;
+        s[5] = v1;
+        s[9] = v2;
+        s[13] = v3;
+        v0.wrapping_add(v1).wrapping_add(v2).wrapping_add(v3)
+    }
+
+    #[inline(never)]
+    fn col_to_partial_2(s: &mut [u64; WIDTH]) -> u64 {
+        let x0 = s[2];
+        let x1 = s[6];
+        let x2 = s[10];
+        let x3 = s[14];
+        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3);
+        let v0 = x0.wrapping_add(sum) % P64;
+        let v1 = x1.wrapping_add(sum) % P64;
+        let v2 = x2.wrapping_add(sum) % P64;
+        let v3 = x3.wrapping_add(sum) % P64;
+        s[2] = v0;
+        s[6] = v1;
+        s[10] = v2;
+        s[14] = v3;
+        v0.wrapping_add(v1).wrapping_add(v2).wrapping_add(v3)
+    }
+
+    #[inline(never)]
+    fn col_to_partial_3(s: &mut [u64; WIDTH]) -> u64 {
+        let x0 = s[3];
+        let x1 = s[7];
+        let x2 = s[11];
+        let x3 = s[15];
+        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3);
+        let v0 = x0.wrapping_add(sum) % P64;
+        let v1 = x1.wrapping_add(sum) % P64;
+        let v2 = x2.wrapping_add(sum) % P64;
+        let v3 = x3.wrapping_add(sum) % P64;
+        s[3] = v0;
+        s[7] = v1;
+        s[11] = v2;
+        s[15] = v3;
+        v0.wrapping_add(v1).wrapping_add(v2).wrapping_add(v3)
+    }
+
+    /// Mix columns after `INITIAL[3]`, reduce lanes `1..WIDTH` below `P`, and
+    /// return `(s0_unreduced, sum(s[1..WIDTH]))`.
+    #[inline(never)]
+    fn cols_to_partial(s: &mut [u64; WIDTH]) -> (u64, u64) {
+        let x0 = s[0];
+        let x1 = s[4];
+        let x2 = s[8];
+        let x3 = s[12];
+        let sum0 = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3);
+        let s0 = x0.wrapping_add(sum0);
+        let v1 = x1.wrapping_add(sum0) % P64;
+        let v2 = x2.wrapping_add(sum0) % P64;
+        let v3 = x3.wrapping_add(sum0) % P64;
+        s[4] = v1;
+        s[8] = v2;
+        s[12] = v3;
+        let rest0 = v1.wrapping_add(v2).wrapping_add(v3);
+        let rest = rest0
+            .wrapping_add(col_to_partial_1(s))
+            .wrapping_add(col_to_partial_2(s))
+            .wrapping_add(col_to_partial_3(s));
+        (s0, rest)
+    }
+
+    #[inline(always)]
+    fn partial_lane(s: &mut [u64; WIDTH], i: usize, sum: u64, rest: u64) -> u64 {
+        let v = sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64)) % P64;
+        s[i] = v;
+        rest.wrapping_add(v)
+    }
+
+    /// One partial round with fixed lane indices (zero spills on sBPF).
+    #[inline(never)]
+    fn partial_step(s: &mut [u64; WIDTH], s0: u64, rest: u64, rc: u32) -> (u64, u64) {
+        let x0 = sbox(s0.wrapping_add(rc as u64) % P64);
+        let sum = rest.wrapping_add(x0);
+        let next_s0 = rest.wrapping_add(P64).wrapping_sub(x0);
+        let mut next_rest = 0u64;
+        next_rest = partial_lane(s, 1, sum, next_rest);
+        next_rest = partial_lane(s, 2, sum, next_rest);
+        next_rest = partial_lane(s, 3, sum, next_rest);
+        next_rest = partial_lane(s, 4, sum, next_rest);
+        next_rest = partial_lane(s, 5, sum, next_rest);
+        next_rest = partial_lane(s, 6, sum, next_rest);
+        next_rest = partial_lane(s, 7, sum, next_rest);
+        next_rest = partial_lane(s, 8, sum, next_rest);
+        next_rest = partial_lane(s, 9, sum, next_rest);
+        next_rest = partial_lane(s, 10, sum, next_rest);
+        next_rest = partial_lane(s, 11, sum, next_rest);
+        next_rest = partial_lane(s, 12, sum, next_rest);
+        next_rest = partial_lane(s, 13, sum, next_rest);
+        next_rest = partial_lane(s, 14, sum, next_rest);
+        next_rest = partial_lane(s, 15, sum, next_rest);
+        (next_s0, next_rest)
+    }
+
+    #[inline(always)]
+    fn last_partial_sbox(s: &[u64; WIDTH], i: usize, sum: u64) -> u64 {
+        sbox(
+            sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64))
+                .wrapping_add(FINAL[0][i] as u64)
+                % P64,
+        )
+    }
+
+    /// Last partial round fused directly into `FINAL[0]` S-box + 4x4 blocks.
+    #[inline(never)]
+    fn last_partial_and_final0_blocks(s: &mut [u64; WIDTH], s0: u64, rest: u64) {
+        let x0 = sbox(s0.wrapping_add(INTERNAL[19] as u64) % P64);
+        let sum = rest.wrapping_add(x0);
+        let v0 = rest.wrapping_add(P64).wrapping_sub(x0);
+        let a = sbox(v0.wrapping_add(FINAL[0][0] as u64) % P64);
+        let b = last_partial_sbox(s, 1, sum);
+        let c = last_partial_sbox(s, 2, sum);
+        let d = last_partial_sbox(s, 3, sum);
+        block4_0(s, a, b, c, d);
+        let a = last_partial_sbox(s, 4, sum);
+        let b = last_partial_sbox(s, 5, sum);
+        let c = last_partial_sbox(s, 6, sum);
+        let d = last_partial_sbox(s, 7, sum);
+        block4_4(s, a, b, c, d);
+        let a = last_partial_sbox(s, 8, sum);
+        let b = last_partial_sbox(s, 9, sum);
+        let c = last_partial_sbox(s, 10, sum);
+        let d = last_partial_sbox(s, 11, sum);
+        block4_8(s, a, b, c, d);
+        let a = last_partial_sbox(s, 12, sum);
+        let b = last_partial_sbox(s, 13, sum);
+        let c = last_partial_sbox(s, 14, sum);
+        let d = last_partial_sbox(s, 15, sum);
+        block4_12(s, a, b, c, d);
+    }
+
+    /// Mix final columns and write canonical elements directly to `state`.
+    #[inline(never)]
+    fn cols_to_state(s: &[u64; WIDTH], state: &mut [KoalaBear; WIDTH]) {
         let mut c = 0usize;
         while c < 4 {
-            let sum = s[c]
-                .wrapping_add(s[c.wrapping_add(4)])
-                .wrapping_add(s[c.wrapping_add(8)])
-                .wrapping_add(s[c.wrapping_add(12)]);
-            s[c] = s[c].wrapping_add(sum);
-            s[c.wrapping_add(4)] = s[c.wrapping_add(4)].wrapping_add(sum);
-            s[c.wrapping_add(8)] = s[c.wrapping_add(8)].wrapping_add(sum);
-            s[c.wrapping_add(12)] = s[c.wrapping_add(12)].wrapping_add(sum);
+            let x0 = s[c];
+            let x1 = s[c.wrapping_add(4)];
+            let x2 = s[c.wrapping_add(8)];
+            let x3 = s[c.wrapping_add(12)];
+            let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3);
+            state[c] = KoalaBear((x0.wrapping_add(sum) % P64) as u32);
+            state[c.wrapping_add(4)] = KoalaBear((x1.wrapping_add(sum) % P64) as u32);
+            state[c.wrapping_add(8)] = KoalaBear((x2.wrapping_add(sum) % P64) as u32);
+            state[c.wrapping_add(12)] = KoalaBear((x3.wrapping_add(sum) % P64) as u32);
             c = c.wrapping_add(1);
         }
     }
 
-    /// Lanes below `2^37` in, lanes below `P` out.
-    #[inline(always)]
-    fn full_sbox(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
-        let mut i = 0usize;
-        while i < WIDTH {
-            s[i] = sbox(s[i].wrapping_add(rc[i] as u64) % P64);
-            i = i.wrapping_add(1);
-        }
-    }
-
-    #[inline(always)]
-    fn full_round(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
-        full_sbox(s, rc);
-        mix_blocks(s);
-        mix_columns(s);
-    }
-
-    #[inline(always)]
-    fn lane_sum(s: &[u64; WIDTH]) -> u64 {
-        let mut sum = 0u64;
-        let mut i = 0usize;
-        while i < WIDTH {
-            sum = sum.wrapping_add(s[i]);
-            i = i.wrapping_add(1);
-        }
-        sum
-    }
-
-    /// Lanes below `P` in and out. Applies `x -> (J + Diag(V)) x` after the
-    /// S-box on lane 0, with `V` stored as canonical residues in `DIAG`.
-    #[inline(always)]
-    fn partial_round(s: &mut [u64; WIDTH], rc: u32) {
-        s[0] = sbox(s[0].wrapping_add(rc as u64) % P64);
-        let sum = lane_sum(s);
-        let mut i = 0usize;
-        while i < WIDTH {
-            s[i] = sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64)) % P64;
-            i = i.wrapping_add(1);
-        }
-    }
-
-    #[inline(always)]
-    fn reduce_lanes(s: &mut [u64; WIDTH]) {
-        let mut i = 0usize;
-        while i < WIDTH {
-            s[i] %= P64;
-            i = i.wrapping_add(1);
-        }
-    }
-
-    /// The permutation on raw lanes. Lanes below `P` in and out.
-    #[inline(always)]
+    /// Core permutation on the 16 `u64` lanes.
+    #[inline(never)]
     fn permute_lanes(s: &mut [u64; WIDTH]) {
-        mix_blocks(s);
-        mix_columns(s);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &INITIAL[0]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &INITIAL[1]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &INITIAL[2]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &INITIAL[3]);
+        let (mut s0, mut rest) = cols_to_partial(s);
         let mut r = 0usize;
-        while r < 4 {
-            full_round(s, &INITIAL[r]);
+        while r < 19 {
+            (s0, rest) = partial_step(s, s0, rest, INTERNAL[r]);
             r = r.wrapping_add(1);
         }
-        reduce_lanes(s);
-        let mut r = 0usize;
-        while r < 20 {
-            partial_round(s, INTERNAL[r]);
-            r = r.wrapping_add(1);
-        }
-        let mut r = 0usize;
-        while r < 4 {
-            full_round(s, &FINAL[r]);
-            r = r.wrapping_add(1);
-        }
-        reduce_lanes(s);
+        last_partial_and_final0_blocks(s, s0, rest);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &FINAL[1]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &FINAL[2]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &FINAL[3]);
     }
 
     /// The width-16 permutation.
     #[inline(never)]
     pub fn permute(state: &mut [KoalaBear; WIDTH]) {
         let mut s = [0u64; WIDTH];
-        let mut i = 0usize;
-        while i < WIDTH {
-            s[i] = state[i].0 as u64;
-            i = i.wrapping_add(1);
-        }
+        init_blocks(state, &mut s);
         permute_lanes(&mut s);
-        let mut i = 0usize;
-        while i < WIDTH {
-            state[i] = KoalaBear(s[i] as u32);
-            i = i.wrapping_add(1);
-        }
+        cols_to_state(&s, state);
     }
 
     fn digest(st: &[KoalaBear; WIDTH]) -> Digest {
@@ -339,136 +500,402 @@ pub mod w24 {
         x2.wrapping_mul(x) % P64
     }
 
-    /// Lanes below `P` in, lanes below `7 P` out. The four-lane block
-    /// `[2 3 1 1; 1 2 3 1; 1 1 2 3; 3 1 1 2]` on each group of four.
+    /// Apply the 4x4 block `[2 3 1 1; 1 2 3 1; 1 1 2 3; 3 1 1 2]` to four
+    /// lanes and store them at `s[k..k+4]`.
     #[inline(always)]
-    fn mix_blocks(s: &mut [u64; WIDTH]) {
-        let mut k = 0usize;
-        while k < WIDTH {
-            let a = s[k];
-            let b = s[k.wrapping_add(1)];
-            let c = s[k.wrapping_add(2)];
-            let d = s[k.wrapping_add(3)];
-            let t = a.wrapping_add(b).wrapping_add(c).wrapping_add(d);
-            s[k] = t.wrapping_add(a).wrapping_add(b << 1u32);
-            s[k.wrapping_add(1)] = t.wrapping_add(b).wrapping_add(c << 1u32);
-            s[k.wrapping_add(2)] = t.wrapping_add(c).wrapping_add(d << 1u32);
-            s[k.wrapping_add(3)] = t.wrapping_add(d).wrapping_add(a << 1u32);
-            k = k.wrapping_add(4);
-        }
+    fn block4_inline(s: &mut [u64; WIDTH], k: usize, a: u64, b: u64, c: u64, d: u64) {
+        let t01 = a.wrapping_add(b);
+        let t23 = c.wrapping_add(d);
+        let t0123 = t01.wrapping_add(t23);
+        let t01123 = t0123.wrapping_add(b);
+        let t01233 = t0123.wrapping_add(d);
+        s[k] = t01123.wrapping_add(t01);
+        s[k.wrapping_add(1)] = t01123.wrapping_add(c << 1u32);
+        s[k.wrapping_add(2)] = t01233.wrapping_add(t23);
+        s[k.wrapping_add(3)] = t01233.wrapping_add(a << 1u32);
     }
 
-    /// Lanes below `7 P` in, lanes below `49 P < 2^37` out. Adds to every lane
-    /// the sum of its column.
+    #[inline(never)]
+    fn block4_0(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 0, a, b, c, d);
+    }
+
+    #[inline(never)]
+    fn block4_4(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 4, a, b, c, d);
+    }
+
+    #[inline(never)]
+    fn block4_8(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 8, a, b, c, d);
+    }
+
+    #[inline(never)]
+    fn block4_12(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 12, a, b, c, d);
+    }
+
+    #[inline(never)]
+    fn block4_16(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 16, a, b, c, d);
+    }
+
+    #[inline(never)]
+    fn block4_20(s: &mut [u64; WIDTH], a: u64, b: u64, c: u64, d: u64) {
+        block4_inline(s, 20, a, b, c, d);
+    }
+
     #[inline(always)]
-    fn mix_columns(s: &mut [u64; WIDTH]) {
+    fn mix_col(s: &mut [u64; WIDTH], c: usize) {
+        let x0 = s[c];
+        let x1 = s[c.wrapping_add(4)];
+        let x2 = s[c.wrapping_add(8)];
+        let x3 = s[c.wrapping_add(12)];
+        let x4 = s[c.wrapping_add(16)];
+        let x5 = s[c.wrapping_add(20)];
+        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        s[c] = x0.wrapping_add(sum);
+        s[c.wrapping_add(4)] = x1.wrapping_add(sum);
+        s[c.wrapping_add(8)] = x2.wrapping_add(sum);
+        s[c.wrapping_add(12)] = x3.wrapping_add(sum);
+        s[c.wrapping_add(16)] = x4.wrapping_add(sum);
+        s[c.wrapping_add(20)] = x5.wrapping_add(sum);
+    }
+
+    #[inline(never)]
+    fn mix_all_cols(s: &mut [u64; WIDTH]) {
+        mix_col(s, 0);
+        mix_col(s, 1);
+        mix_col(s, 2);
+        mix_col(s, 3);
+    }
+
+    #[inline(always)]
+    fn full_sbox_blocks(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+        let a = sbox(s[0].wrapping_add(rc[0] as u64) % P64);
+        let b = sbox(s[1].wrapping_add(rc[1] as u64) % P64);
+        let c = sbox(s[2].wrapping_add(rc[2] as u64) % P64);
+        let d = sbox(s[3].wrapping_add(rc[3] as u64) % P64);
+        block4_0(s, a, b, c, d);
+        let a = sbox(s[4].wrapping_add(rc[4] as u64) % P64);
+        let b = sbox(s[5].wrapping_add(rc[5] as u64) % P64);
+        let c = sbox(s[6].wrapping_add(rc[6] as u64) % P64);
+        let d = sbox(s[7].wrapping_add(rc[7] as u64) % P64);
+        block4_4(s, a, b, c, d);
+        let a = sbox(s[8].wrapping_add(rc[8] as u64) % P64);
+        let b = sbox(s[9].wrapping_add(rc[9] as u64) % P64);
+        let c = sbox(s[10].wrapping_add(rc[10] as u64) % P64);
+        let d = sbox(s[11].wrapping_add(rc[11] as u64) % P64);
+        block4_8(s, a, b, c, d);
+        let a = sbox(s[12].wrapping_add(rc[12] as u64) % P64);
+        let b = sbox(s[13].wrapping_add(rc[13] as u64) % P64);
+        let c = sbox(s[14].wrapping_add(rc[14] as u64) % P64);
+        let d = sbox(s[15].wrapping_add(rc[15] as u64) % P64);
+        block4_12(s, a, b, c, d);
+        let a = sbox(s[16].wrapping_add(rc[16] as u64) % P64);
+        let b = sbox(s[17].wrapping_add(rc[17] as u64) % P64);
+        let c = sbox(s[18].wrapping_add(rc[18] as u64) % P64);
+        let d = sbox(s[19].wrapping_add(rc[19] as u64) % P64);
+        block4_16(s, a, b, c, d);
+        let a = sbox(s[20].wrapping_add(rc[20] as u64) % P64);
+        let b = sbox(s[21].wrapping_add(rc[21] as u64) % P64);
+        let c = sbox(s[22].wrapping_add(rc[22] as u64) % P64);
+        let d = sbox(s[23].wrapping_add(rc[23] as u64) % P64);
+        block4_20(s, a, b, c, d);
+    }
+
+    /// Initial 4x4 blocks reading directly from `state`.
+    #[inline(never)]
+    fn init_blocks(state: &[KoalaBear; WIDTH], s: &mut [u64; WIDTH]) {
+        block4_inline(s, 0, state[0].0 as u64, state[1].0 as u64, state[2].0 as u64, state[3].0 as u64);
+        block4_inline(s, 4, state[4].0 as u64, state[5].0 as u64, state[6].0 as u64, state[7].0 as u64);
+        block4_inline(s, 8, state[8].0 as u64, state[9].0 as u64, state[10].0 as u64, state[11].0 as u64);
+        block4_inline(s, 12, state[12].0 as u64, state[13].0 as u64, state[14].0 as u64, state[15].0 as u64);
+        block4_inline(s, 16, state[16].0 as u64, state[17].0 as u64, state[18].0 as u64, state[19].0 as u64);
+        block4_inline(s, 20, state[20].0 as u64, state[21].0 as u64, state[22].0 as u64, state[23].0 as u64);
+    }
+
+    #[inline(never)]
+    fn col_to_partial_1(s: &mut [u64; WIDTH]) -> u64 {
+        let x0 = s[1];
+        let x1 = s[5];
+        let x2 = s[9];
+        let x3 = s[13];
+        let x4 = s[17];
+        let x5 = s[21];
+        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        let v0 = x0.wrapping_add(sum) % P64;
+        let v1 = x1.wrapping_add(sum) % P64;
+        let v2 = x2.wrapping_add(sum) % P64;
+        let v3 = x3.wrapping_add(sum) % P64;
+        let v4 = x4.wrapping_add(sum) % P64;
+        let v5 = x5.wrapping_add(sum) % P64;
+        s[1] = v0;
+        s[5] = v1;
+        s[9] = v2;
+        s[13] = v3;
+        s[17] = v4;
+        s[21] = v5;
+        v0.wrapping_add(v1).wrapping_add(v2).wrapping_add(v3).wrapping_add(v4).wrapping_add(v5)
+    }
+
+    #[inline(never)]
+    fn col_to_partial_2(s: &mut [u64; WIDTH]) -> u64 {
+        let x0 = s[2];
+        let x1 = s[6];
+        let x2 = s[10];
+        let x3 = s[14];
+        let x4 = s[18];
+        let x5 = s[22];
+        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        let v0 = x0.wrapping_add(sum) % P64;
+        let v1 = x1.wrapping_add(sum) % P64;
+        let v2 = x2.wrapping_add(sum) % P64;
+        let v3 = x3.wrapping_add(sum) % P64;
+        let v4 = x4.wrapping_add(sum) % P64;
+        let v5 = x5.wrapping_add(sum) % P64;
+        s[2] = v0;
+        s[6] = v1;
+        s[10] = v2;
+        s[14] = v3;
+        s[18] = v4;
+        s[22] = v5;
+        v0.wrapping_add(v1).wrapping_add(v2).wrapping_add(v3).wrapping_add(v4).wrapping_add(v5)
+    }
+
+    #[inline(never)]
+    fn col_to_partial_3(s: &mut [u64; WIDTH]) -> u64 {
+        let x0 = s[3];
+        let x1 = s[7];
+        let x2 = s[11];
+        let x3 = s[15];
+        let x4 = s[19];
+        let x5 = s[23];
+        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        let v0 = x0.wrapping_add(sum) % P64;
+        let v1 = x1.wrapping_add(sum) % P64;
+        let v2 = x2.wrapping_add(sum) % P64;
+        let v3 = x3.wrapping_add(sum) % P64;
+        let v4 = x4.wrapping_add(sum) % P64;
+        let v5 = x5.wrapping_add(sum) % P64;
+        s[3] = v0;
+        s[7] = v1;
+        s[11] = v2;
+        s[15] = v3;
+        s[19] = v4;
+        s[23] = v5;
+        v0.wrapping_add(v1).wrapping_add(v2).wrapping_add(v3).wrapping_add(v4).wrapping_add(v5)
+    }
+
+    /// Mix columns after `INITIAL[3]`, reduce lanes `1..WIDTH` below `P`, and
+    /// return `(s0_unreduced, sum(s[1..WIDTH]))`.
+    #[inline(never)]
+    fn cols_to_partial(s: &mut [u64; WIDTH]) -> (u64, u64) {
+        let x0 = s[0];
+        let x1 = s[4];
+        let x2 = s[8];
+        let x3 = s[12];
+        let x4 = s[16];
+        let x5 = s[20];
+        let sum0 = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        let s0 = x0.wrapping_add(sum0);
+        let v1 = x1.wrapping_add(sum0) % P64;
+        let v2 = x2.wrapping_add(sum0) % P64;
+        let v3 = x3.wrapping_add(sum0) % P64;
+        let v4 = x4.wrapping_add(sum0) % P64;
+        let v5 = x5.wrapping_add(sum0) % P64;
+        s[4] = v1;
+        s[8] = v2;
+        s[12] = v3;
+        s[16] = v4;
+        s[20] = v5;
+        let rest0 = v1.wrapping_add(v2).wrapping_add(v3).wrapping_add(v4).wrapping_add(v5);
+        let rest = rest0
+            .wrapping_add(col_to_partial_1(s))
+            .wrapping_add(col_to_partial_2(s))
+            .wrapping_add(col_to_partial_3(s));
+        (s0, rest)
+    }
+
+    #[inline(always)]
+    fn partial_lane(s: &mut [u64; WIDTH], i: usize, sum: u64, rest: u64) -> u64 {
+        let v = sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64)) % P64;
+        s[i] = v;
+        rest.wrapping_add(v)
+    }
+
+    #[inline(never)]
+    fn partial_lanes_lo(s: &mut [u64; WIDTH], sum: u64) -> u64 {
+        let mut acc = 0u64;
+        acc = partial_lane(s, 1, sum, acc);
+        acc = partial_lane(s, 2, sum, acc);
+        acc = partial_lane(s, 3, sum, acc);
+        acc = partial_lane(s, 4, sum, acc);
+        acc = partial_lane(s, 5, sum, acc);
+        acc = partial_lane(s, 6, sum, acc);
+        acc = partial_lane(s, 7, sum, acc);
+        acc = partial_lane(s, 8, sum, acc);
+        acc
+    }
+
+    #[inline(never)]
+    fn partial_lanes_mid(s: &mut [u64; WIDTH], sum: u64) -> u64 {
+        let mut acc = 0u64;
+        acc = partial_lane(s, 9, sum, acc);
+        acc = partial_lane(s, 10, sum, acc);
+        acc = partial_lane(s, 11, sum, acc);
+        acc = partial_lane(s, 12, sum, acc);
+        acc = partial_lane(s, 13, sum, acc);
+        acc = partial_lane(s, 14, sum, acc);
+        acc = partial_lane(s, 15, sum, acc);
+        acc = partial_lane(s, 16, sum, acc);
+        acc
+    }
+
+    #[inline(never)]
+    fn partial_lanes_hi(s: &mut [u64; WIDTH], sum: u64) -> u64 {
+        let mut acc = 0u64;
+        acc = partial_lane(s, 17, sum, acc);
+        acc = partial_lane(s, 18, sum, acc);
+        acc = partial_lane(s, 19, sum, acc);
+        acc = partial_lane(s, 20, sum, acc);
+        acc = partial_lane(s, 21, sum, acc);
+        acc = partial_lane(s, 22, sum, acc);
+        acc = partial_lane(s, 23, sum, acc);
+        acc
+    }
+
+    /// One partial round delegating the 23 lanes to three zero-spill leaf helpers.
+    #[inline(always)]
+    fn partial_step(s: &mut [u64; WIDTH], s0: u64, rest: u64, rc: u32) -> (u64, u64) {
+        let x0 = sbox(s0.wrapping_add(rc as u64) % P64);
+        let sum = rest.wrapping_add(x0);
+        let next_s0 = rest.wrapping_add(P64).wrapping_sub(x0);
+        let next_rest = partial_lanes_lo(s, sum)
+            .wrapping_add(partial_lanes_mid(s, sum))
+            .wrapping_add(partial_lanes_hi(s, sum));
+        (next_s0, next_rest)
+    }
+
+    #[inline(always)]
+    fn last_partial_sbox(s: &[u64; WIDTH], i: usize, sum: u64) -> u64 {
+        sbox(
+            sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64))
+                .wrapping_add(FINAL[0][i] as u64)
+                % P64,
+        )
+    }
+
+    /// Last partial round fused directly into `FINAL[0]` S-box + 4x4 blocks.
+    #[inline(never)]
+    fn last_partial_and_final0_blocks(s: &mut [u64; WIDTH], s0: u64, rest: u64) {
+        let x0 = sbox(s0.wrapping_add(INTERNAL[22] as u64) % P64);
+        let sum = rest.wrapping_add(x0);
+        let v0 = rest.wrapping_add(P64).wrapping_sub(x0);
+        let a = sbox(v0.wrapping_add(FINAL[0][0] as u64) % P64);
+        let b = last_partial_sbox(s, 1, sum);
+        let c = last_partial_sbox(s, 2, sum);
+        let d = last_partial_sbox(s, 3, sum);
+        block4_0(s, a, b, c, d);
+        let a = last_partial_sbox(s, 4, sum);
+        let b = last_partial_sbox(s, 5, sum);
+        let c = last_partial_sbox(s, 6, sum);
+        let d = last_partial_sbox(s, 7, sum);
+        block4_4(s, a, b, c, d);
+        let a = last_partial_sbox(s, 8, sum);
+        let b = last_partial_sbox(s, 9, sum);
+        let c = last_partial_sbox(s, 10, sum);
+        let d = last_partial_sbox(s, 11, sum);
+        block4_8(s, a, b, c, d);
+        let a = last_partial_sbox(s, 12, sum);
+        let b = last_partial_sbox(s, 13, sum);
+        let c = last_partial_sbox(s, 14, sum);
+        let d = last_partial_sbox(s, 15, sum);
+        block4_12(s, a, b, c, d);
+        let a = last_partial_sbox(s, 16, sum);
+        let b = last_partial_sbox(s, 17, sum);
+        let c = last_partial_sbox(s, 18, sum);
+        let d = last_partial_sbox(s, 19, sum);
+        block4_16(s, a, b, c, d);
+        let a = last_partial_sbox(s, 20, sum);
+        let b = last_partial_sbox(s, 21, sum);
+        let c = last_partial_sbox(s, 22, sum);
+        let d = last_partial_sbox(s, 23, sum);
+        block4_20(s, a, b, c, d);
+    }
+
+    /// Mix final columns and write canonical elements directly to `state`.
+    #[inline(never)]
+    fn cols_to_state(s: &[u64; WIDTH], state: &mut [KoalaBear; WIDTH]) {
         let mut c = 0usize;
         while c < 4 {
-            let sum = s[c]
-                .wrapping_add(s[c.wrapping_add(4)])
-                .wrapping_add(s[c.wrapping_add(8)])
-                .wrapping_add(s[c.wrapping_add(12)])
-                .wrapping_add(s[c.wrapping_add(16)])
-                .wrapping_add(s[c.wrapping_add(20)]);
-            s[c] = s[c].wrapping_add(sum);
-            s[c.wrapping_add(4)] = s[c.wrapping_add(4)].wrapping_add(sum);
-            s[c.wrapping_add(8)] = s[c.wrapping_add(8)].wrapping_add(sum);
-            s[c.wrapping_add(12)] = s[c.wrapping_add(12)].wrapping_add(sum);
-            s[c.wrapping_add(16)] = s[c.wrapping_add(16)].wrapping_add(sum);
-            s[c.wrapping_add(20)] = s[c.wrapping_add(20)].wrapping_add(sum);
+            let x0 = s[c];
+            let x1 = s[c.wrapping_add(4)];
+            let x2 = s[c.wrapping_add(8)];
+            let x3 = s[c.wrapping_add(12)];
+            let x4 = s[c.wrapping_add(16)];
+            let x5 = s[c.wrapping_add(20)];
+            let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+            state[c] = KoalaBear((x0.wrapping_add(sum) % P64) as u32);
+            state[c.wrapping_add(4)] = KoalaBear((x1.wrapping_add(sum) % P64) as u32);
+            state[c.wrapping_add(8)] = KoalaBear((x2.wrapping_add(sum) % P64) as u32);
+            state[c.wrapping_add(12)] = KoalaBear((x3.wrapping_add(sum) % P64) as u32);
+            state[c.wrapping_add(16)] = KoalaBear((x4.wrapping_add(sum) % P64) as u32);
+            state[c.wrapping_add(20)] = KoalaBear((x5.wrapping_add(sum) % P64) as u32);
             c = c.wrapping_add(1);
         }
     }
 
-    /// Lanes below `2^37` in, lanes below `P` out.
-    #[inline(always)]
-    fn full_sbox(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
-        let mut i = 0usize;
-        while i < WIDTH {
-            s[i] = sbox(s[i].wrapping_add(rc[i] as u64) % P64);
-            i = i.wrapping_add(1);
-        }
-    }
-
-    #[inline(always)]
-    fn full_round(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
-        full_sbox(s, rc);
-        mix_blocks(s);
-        mix_columns(s);
-    }
-
-    #[inline(always)]
-    fn lane_sum(s: &[u64; WIDTH]) -> u64 {
-        let mut sum = 0u64;
-        let mut i = 0usize;
-        while i < WIDTH {
-            sum = sum.wrapping_add(s[i]);
-            i = i.wrapping_add(1);
-        }
-        sum
-    }
-
-    /// Lanes below `P` in and out. Applies `x -> (J + Diag(V)) x` after the
-    /// S-box on lane 0, with `V` stored as canonical residues in `DIAG`.
-    #[inline(always)]
-    fn partial_round(s: &mut [u64; WIDTH], rc: u32) {
-        s[0] = sbox(s[0].wrapping_add(rc as u64) % P64);
-        let sum = lane_sum(s);
-        let mut i = 0usize;
-        while i < WIDTH {
-            s[i] = sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64)) % P64;
-            i = i.wrapping_add(1);
-        }
-    }
-
-    #[inline(always)]
-    fn reduce_lanes(s: &mut [u64; WIDTH]) {
-        let mut i = 0usize;
-        while i < WIDTH {
-            s[i] %= P64;
-            i = i.wrapping_add(1);
-        }
-    }
-
-    /// The permutation on raw lanes. Lanes below `P` in and out.
-    #[inline(always)]
+    /// Core permutation on the 24 `u64` lanes.
+    #[inline(never)]
     fn permute_lanes(s: &mut [u64; WIDTH]) {
-        mix_blocks(s);
-        mix_columns(s);
-        let mut r = 0usize;
-        while r < 4 {
-            full_round(s, &INITIAL[r]);
-            r = r.wrapping_add(1);
-        }
-        reduce_lanes(s);
-        let mut r = 0usize;
-        while r < 23 {
-            partial_round(s, INTERNAL[r]);
-            r = r.wrapping_add(1);
-        }
-        let mut r = 0usize;
-        while r < 4 {
-            full_round(s, &FINAL[r]);
-            r = r.wrapping_add(1);
-        }
-        reduce_lanes(s);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &INITIAL[0]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &INITIAL[1]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &INITIAL[2]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &INITIAL[3]);
+        let (mut s0, mut rest) = cols_to_partial(s);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[0]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[1]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[2]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[3]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[4]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[5]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[6]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[7]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[8]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[9]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[10]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[11]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[12]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[13]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[14]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[15]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[16]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[17]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[18]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[19]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[20]);
+        (s0, rest) = partial_step(s, s0, rest, INTERNAL[21]);
+        last_partial_and_final0_blocks(s, s0, rest);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &FINAL[1]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &FINAL[2]);
+        mix_all_cols(s);
+        full_sbox_blocks(s, &FINAL[3]);
     }
 
     /// The width-24 permutation.
     #[inline(never)]
     pub fn permute(state: &mut [KoalaBear; WIDTH]) {
         let mut s = [0u64; WIDTH];
-        let mut i = 0usize;
-        while i < WIDTH {
-            s[i] = state[i].0 as u64;
-            i = i.wrapping_add(1);
-        }
+        init_blocks(state, &mut s);
         permute_lanes(&mut s);
-        let mut i = 0usize;
-        while i < WIDTH {
-            state[i] = KoalaBear(s[i] as u32);
-            i = i.wrapping_add(1);
-        }
+        cols_to_state(&s, state);
     }
 
     fn digest(st: &[KoalaBear; WIDTH]) -> Digest {
