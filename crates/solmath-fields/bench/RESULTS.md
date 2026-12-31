@@ -36,7 +36,7 @@ bench/cu.sh PLATFORM_TOOLS_DIR false|true      # one CU table
 bench/experiments/try.sh PLATFORM_TOOLS_DIR PATCH false|true   # one candidate, with differential tests
 ```
 
-`RUNNER_TOOLCHAIN` and `RUNNER_FLAGS` select the host toolchain for the runner (Mollusk 0.17.1 declares rustc 1.98.1). The run used for this file: `RUNNER_TOOLCHAIN=nightly-2026-06-01 RUNNER_FLAGS=--ignore-rust-version bench/run.sh PLATFORM_TOOLS_DIR` (the platform-tools v1.57 directory installed by `cargo-build-sbf --tools-version v1.57`), on an Apple-silicon development machine (each build stays below 250 MB resident).
+`RUNNER_TOOLCHAIN` and `RUNNER_FLAGS` select the host toolchain for the runner (Mollusk 0.17.1 declares rustc 1.98.1). The run used for this file: `RUNNER_TOOLCHAIN=nightly-2026-06-01 RUNNER_FLAGS=--ignore-rust-version bench/run.sh PLATFORM_TOOLS_DIR` (the platform-tools v1.57 directory installed by `cargo-build-sbf --tools-version v1.57`), on an Apple-silicon development machine; with the dependencies already compiled, that run peaked at 207 MB resident.
 
 ## Headline comparison
 
