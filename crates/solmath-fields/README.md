@@ -51,7 +51,30 @@ Give each use of `hash` and `compress` its own domain value.
 | `reduce_correct`, `add_correct`, `sub_correct`, `neg_correct`, `mul_correct` | each `M31` operation is the field operation |
 | `qm31_mul_correct` | `Qm31::mul` is multiplication in the tower and never overflows |
 
-They use Lean's three standard axioms and no others. The specification reads its round constants from the crate's tables; the test suite checks those against Plonky3. The proofs trust Charon, Aeneas and the Rust compiler. `hash`, `compress`, the byte codecs, `Quintic` and `Decic` are tested but not covered here.
+They use Lean's three standard axioms and no others. The specification reads its round constants from the crate's tables; the test suite checks those against Plonky3. The proofs trust Charon, Aeneas and the Rust compiler. `Quintic` and `Decic` are tested but not covered here.
+
+### What is proved
+
+| Function | Theorem (file) |
+|:--|:--|
+| `M31::reduce`, `add`, `sub`, `neg`, `mul` | `reduce_correct`, `add_correct`, `sub_correct`, `neg_correct`, `mul_correct` (Field.lean) |
+| `M31::square` | `m31_square_correct` (Bytes.lean) |
+| `M31::new` | `m31_new_correct` (Bytes.lean) |
+| `M31::get` | `m31_get_correct` (Bytes.lean) |
+| `M31::ZERO`, `M31::ONE` | `m31_zero_val`, `m31_one_val` (Bytes.lean) |
+| `M31::try_inv` | `try_inv_correct` (Inv.lean) |
+| `M31::from_le_bytes` | `m31_from_le_bytes_correct` (Bytes.lean) |
+| `M31::to_le_bytes` | `m31_to_le_bytes_correct`, `m31_bytes_roundtrip` (Bytes.lean) |
+| `quintic::m31_inv` | `m31_inv_pow` (Inv.lean) |
+| `Qm31::mul` | `qm31_mul_correct` (Field.lean), `qm31_mul_field` (Qm31.lean) |
+| `Qm31::add`, `sub`, `neg`, `mul_m31` | `qm31_add_correct`, `qm31_sub_correct`, `qm31_neg_correct`, `qm31_mul_m31_correct` (Qm31.lean) |
+| `Qm31::new`, `coords`, `from_m31` | `qm31_new_correct`, `qm31_coords_correct`, `qm31_from_m31_correct` (Qm31.lean) |
+| `Qm31::ZERO`, `Qm31::ONE` | `qm31_zero_correct`, `qm31_one_correct` (Qm31.lean) |
+| `Qm31::from_le_bytes` | `qm31_from_le_bytes_correct` (Bytes.lean) |
+| `Qm31::to_le_bytes` | `qm31_to_le_bytes_correct`, `qm31_bytes_roundtrip` (Bytes.lean) |
+| `poseidon2::permute` | `permute_correct` (Poseidon.lean) |
+| `poseidon2::compress` | `compress_correct` (Sponge.lean) |
+| `poseidon2::hash` | `hash_correct` (Sponge.lean) |
 
 `proofs/translate.sh` regenerates the translation and `proofs/check.sh` checks the proofs.
 
