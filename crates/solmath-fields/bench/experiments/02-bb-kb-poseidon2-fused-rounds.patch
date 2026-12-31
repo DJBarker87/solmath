@@ -1,0 +1,558 @@
+diff --git a/crates/solmath-fields/src/baby_bear/poseidon2.rs b/crates/solmath-fields/src/baby_bear/poseidon2.rs
+index a0d9d8e..5bca2fc 100644
+--- a/crates/solmath-fields/src/baby_bear/poseidon2.rs
++++ b/crates/solmath-fields/src/baby_bear/poseidon2.rs
+@@ -123,6 +123,7 @@ pub mod w16 {
+     }
+ 
+     /// Lanes below `2^37` in, lanes below `P` out.
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn full_sbox(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+         let mut i = 0usize;
+@@ -132,6 +133,7 @@ pub mod w16 {
+         }
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn full_round(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+         full_sbox(s, rc);
+@@ -139,6 +141,7 @@ pub mod w16 {
+         mix_columns(s);
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn lane_sum(s: &[u64; WIDTH]) -> u64 {
+         let mut sum = 0u64;
+@@ -152,6 +155,7 @@ pub mod w16 {
+ 
+     /// Lanes below `P` in and out. Applies `x -> (J + Diag(V)) x` after the
+     /// S-box on lane 0, with `V` stored as canonical residues in `DIAG`.
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn partial_round(s: &mut [u64; WIDTH], rc: u32) {
+         s[0] = sbox(s[0].wrapping_add(rc as u64) % P64);
+@@ -163,6 +167,7 @@ pub mod w16 {
+         }
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn reduce_lanes(s: &mut [u64; WIDTH]) {
+         let mut i = 0usize;
+@@ -172,6 +177,69 @@ pub mod w16 {
+         }
+     }
+ 
++    /// Full round with the S-box, the 4x4 blocks and the column sums fused:
++    /// each lane is loaded and stored once, and the column sums are
++    /// accumulated while the blocks are written. Lanes below `2^37` in; lanes
++    /// below `P` out when `reduce`, else below `(1 + WIDTH / 4) 7 P`.
++    #[inline(always)]
++    fn full_round_fused(s: &mut [u64; WIDTH], rc: &[u32; WIDTH], reduce: bool) {
++        let mut col = [0u64; 4];
++        let mut k = 0usize;
++        while k < WIDTH {
++            let a = sbox(s[k].wrapping_add(rc[k] as u64) % P64);
++            let b = sbox(s[k + 1].wrapping_add(rc[k + 1] as u64) % P64);
++            let c = sbox(s[k + 2].wrapping_add(rc[k + 2] as u64) % P64);
++            let d = sbox(s[k + 3].wrapping_add(rc[k + 3] as u64) % P64);
++            let t = a.wrapping_add(b).wrapping_add(c).wrapping_add(d);
++            let y0 = t.wrapping_add(a).wrapping_add(b << 1u32);
++            let y1 = t.wrapping_add(b).wrapping_add(c << 1u32);
++            let y2 = t.wrapping_add(c).wrapping_add(d << 1u32);
++            let y3 = t.wrapping_add(d).wrapping_add(a << 1u32);
++            s[k] = y0;
++            s[k + 1] = y1;
++            s[k + 2] = y2;
++            s[k + 3] = y3;
++            col[0] = col[0].wrapping_add(y0);
++            col[1] = col[1].wrapping_add(y1);
++            col[2] = col[2].wrapping_add(y2);
++            col[3] = col[3].wrapping_add(y3);
++            k += 4;
++        }
++        let mut i = 0usize;
++        while i < WIDTH {
++            let v = s[i].wrapping_add(col[i & 3]);
++            s[i] = if reduce { v % P64 } else { v };
++            i += 1;
++        }
++    }
++
++    /// All partial rounds. The sum of lanes `1..WIDTH` for the next round is
++    /// accumulated while the lanes are written. Lanes below `P` in and out.
++    #[inline(always)]
++    fn partial_rounds_fused(s: &mut [u64; WIDTH]) {
++        let mut rest = 0u64;
++        let mut i = 1usize;
++        while i < WIDTH {
++            rest = rest.wrapping_add(s[i]);
++            i += 1;
++        }
++        let mut r = 0usize;
++        while r < INTERNAL.len() {
++            let x0 = sbox(s[0].wrapping_add(INTERNAL[r] as u64) % P64);
++            let sum = rest.wrapping_add(x0);
++            s[0] = sum.wrapping_add(x0.wrapping_mul(DIAG[0] as u64)) % P64;
++            rest = 0;
++            let mut i = 1usize;
++            while i < WIDTH {
++                let v = sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64)) % P64;
++                s[i] = v;
++                rest = rest.wrapping_add(v);
++                i += 1;
++            }
++            r += 1;
++        }
++    }
++
+     /// The permutation on raw lanes. Lanes below `P` in and out.
+     #[inline(always)]
+     fn permute_lanes(s: &mut [u64; WIDTH]) {
+@@ -179,21 +247,15 @@ pub mod w16 {
+         mix_columns(s);
+         let mut r = 0usize;
+         while r < 4 {
+-            full_round(s, &INITIAL[r]);
+-            r = r.wrapping_add(1);
+-        }
+-        reduce_lanes(s);
+-        let mut r = 0usize;
+-        while r < 13 {
+-            partial_round(s, INTERNAL[r]);
+-            r = r.wrapping_add(1);
++            full_round_fused(s, &INITIAL[r], r == 3);
++            r += 1;
+         }
++        partial_rounds_fused(s);
+         let mut r = 0usize;
+         while r < 4 {
+-            full_round(s, &FINAL[r]);
+-            r = r.wrapping_add(1);
++            full_round_fused(s, &FINAL[r], r == 3);
++            r += 1;
+         }
+-        reduce_lanes(s);
+     }
+ 
+     /// The width-16 permutation.
+@@ -383,6 +445,7 @@ pub mod w24 {
+     }
+ 
+     /// Lanes below `2^37` in, lanes below `P` out.
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn full_sbox(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+         let mut i = 0usize;
+@@ -392,6 +455,7 @@ pub mod w24 {
+         }
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn full_round(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+         full_sbox(s, rc);
+@@ -399,6 +463,7 @@ pub mod w24 {
+         mix_columns(s);
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn lane_sum(s: &[u64; WIDTH]) -> u64 {
+         let mut sum = 0u64;
+@@ -412,6 +477,7 @@ pub mod w24 {
+ 
+     /// Lanes below `P` in and out. Applies `x -> (J + Diag(V)) x` after the
+     /// S-box on lane 0, with `V` stored as canonical residues in `DIAG`.
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn partial_round(s: &mut [u64; WIDTH], rc: u32) {
+         s[0] = sbox(s[0].wrapping_add(rc as u64) % P64);
+@@ -423,6 +489,7 @@ pub mod w24 {
+         }
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn reduce_lanes(s: &mut [u64; WIDTH]) {
+         let mut i = 0usize;
+@@ -432,6 +499,69 @@ pub mod w24 {
+         }
+     }
+ 
++    /// Full round with the S-box, the 4x4 blocks and the column sums fused:
++    /// each lane is loaded and stored once, and the column sums are
++    /// accumulated while the blocks are written. Lanes below `2^37` in; lanes
++    /// below `P` out when `reduce`, else below `(1 + WIDTH / 4) 7 P`.
++    #[inline(always)]
++    fn full_round_fused(s: &mut [u64; WIDTH], rc: &[u32; WIDTH], reduce: bool) {
++        let mut col = [0u64; 4];
++        let mut k = 0usize;
++        while k < WIDTH {
++            let a = sbox(s[k].wrapping_add(rc[k] as u64) % P64);
++            let b = sbox(s[k + 1].wrapping_add(rc[k + 1] as u64) % P64);
++            let c = sbox(s[k + 2].wrapping_add(rc[k + 2] as u64) % P64);
++            let d = sbox(s[k + 3].wrapping_add(rc[k + 3] as u64) % P64);
++            let t = a.wrapping_add(b).wrapping_add(c).wrapping_add(d);
++            let y0 = t.wrapping_add(a).wrapping_add(b << 1u32);
++            let y1 = t.wrapping_add(b).wrapping_add(c << 1u32);
++            let y2 = t.wrapping_add(c).wrapping_add(d << 1u32);
++            let y3 = t.wrapping_add(d).wrapping_add(a << 1u32);
++            s[k] = y0;
++            s[k + 1] = y1;
++            s[k + 2] = y2;
++            s[k + 3] = y3;
++            col[0] = col[0].wrapping_add(y0);
++            col[1] = col[1].wrapping_add(y1);
++            col[2] = col[2].wrapping_add(y2);
++            col[3] = col[3].wrapping_add(y3);
++            k += 4;
++        }
++        let mut i = 0usize;
++        while i < WIDTH {
++            let v = s[i].wrapping_add(col[i & 3]);
++            s[i] = if reduce { v % P64 } else { v };
++            i += 1;
++        }
++    }
++
++    /// All partial rounds. The sum of lanes `1..WIDTH` for the next round is
++    /// accumulated while the lanes are written. Lanes below `P` in and out.
++    #[inline(always)]
++    fn partial_rounds_fused(s: &mut [u64; WIDTH]) {
++        let mut rest = 0u64;
++        let mut i = 1usize;
++        while i < WIDTH {
++            rest = rest.wrapping_add(s[i]);
++            i += 1;
++        }
++        let mut r = 0usize;
++        while r < INTERNAL.len() {
++            let x0 = sbox(s[0].wrapping_add(INTERNAL[r] as u64) % P64);
++            let sum = rest.wrapping_add(x0);
++            s[0] = sum.wrapping_add(x0.wrapping_mul(DIAG[0] as u64)) % P64;
++            rest = 0;
++            let mut i = 1usize;
++            while i < WIDTH {
++                let v = sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64)) % P64;
++                s[i] = v;
++                rest = rest.wrapping_add(v);
++                i += 1;
++            }
++            r += 1;
++        }
++    }
++
+     /// The permutation on raw lanes. Lanes below `P` in and out.
+     #[inline(always)]
+     fn permute_lanes(s: &mut [u64; WIDTH]) {
+@@ -439,21 +569,19 @@ pub mod w24 {
+         mix_columns(s);
+         let mut r = 0usize;
+         while r < 4 {
+-            full_round(s, &INITIAL[r]);
+-            r = r.wrapping_add(1);
++            full_round_fused(s, &INITIAL[r], r == 3);
++            r += 1;
+         }
+-        reduce_lanes(s);
+         let mut r = 0usize;
+-        while r < 21 {
++        while r < INTERNAL.len() {
+             partial_round(s, INTERNAL[r]);
+-            r = r.wrapping_add(1);
++            r += 1;
+         }
+         let mut r = 0usize;
+         while r < 4 {
+-            full_round(s, &FINAL[r]);
+-            r = r.wrapping_add(1);
++            full_round_fused(s, &FINAL[r], r == 3);
++            r += 1;
+         }
+-        reduce_lanes(s);
+     }
+ 
+     /// The width-24 permutation.
+diff --git a/crates/solmath-fields/src/koala_bear/poseidon2.rs b/crates/solmath-fields/src/koala_bear/poseidon2.rs
+index 7a4f1db..6d235e8 100644
+--- a/crates/solmath-fields/src/koala_bear/poseidon2.rs
++++ b/crates/solmath-fields/src/koala_bear/poseidon2.rs
+@@ -122,6 +122,7 @@ pub mod w16 {
+     }
+ 
+     /// Lanes below `2^37` in, lanes below `P` out.
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn full_sbox(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+         let mut i = 0usize;
+@@ -131,6 +132,7 @@ pub mod w16 {
+         }
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn full_round(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+         full_sbox(s, rc);
+@@ -138,6 +140,7 @@ pub mod w16 {
+         mix_columns(s);
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn lane_sum(s: &[u64; WIDTH]) -> u64 {
+         let mut sum = 0u64;
+@@ -151,6 +154,7 @@ pub mod w16 {
+ 
+     /// Lanes below `P` in and out. Applies `x -> (J + Diag(V)) x` after the
+     /// S-box on lane 0, with `V` stored as canonical residues in `DIAG`.
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn partial_round(s: &mut [u64; WIDTH], rc: u32) {
+         s[0] = sbox(s[0].wrapping_add(rc as u64) % P64);
+@@ -162,6 +166,7 @@ pub mod w16 {
+         }
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn reduce_lanes(s: &mut [u64; WIDTH]) {
+         let mut i = 0usize;
+@@ -171,6 +176,69 @@ pub mod w16 {
+         }
+     }
+ 
++    /// Full round with the S-box, the 4x4 blocks and the column sums fused:
++    /// each lane is loaded and stored once, and the column sums are
++    /// accumulated while the blocks are written. Lanes below `2^37` in; lanes
++    /// below `P` out when `reduce`, else below `(1 + WIDTH / 4) 7 P`.
++    #[inline(always)]
++    fn full_round_fused(s: &mut [u64; WIDTH], rc: &[u32; WIDTH], reduce: bool) {
++        let mut col = [0u64; 4];
++        let mut k = 0usize;
++        while k < WIDTH {
++            let a = sbox(s[k].wrapping_add(rc[k] as u64) % P64);
++            let b = sbox(s[k + 1].wrapping_add(rc[k + 1] as u64) % P64);
++            let c = sbox(s[k + 2].wrapping_add(rc[k + 2] as u64) % P64);
++            let d = sbox(s[k + 3].wrapping_add(rc[k + 3] as u64) % P64);
++            let t = a.wrapping_add(b).wrapping_add(c).wrapping_add(d);
++            let y0 = t.wrapping_add(a).wrapping_add(b << 1u32);
++            let y1 = t.wrapping_add(b).wrapping_add(c << 1u32);
++            let y2 = t.wrapping_add(c).wrapping_add(d << 1u32);
++            let y3 = t.wrapping_add(d).wrapping_add(a << 1u32);
++            s[k] = y0;
++            s[k + 1] = y1;
++            s[k + 2] = y2;
++            s[k + 3] = y3;
++            col[0] = col[0].wrapping_add(y0);
++            col[1] = col[1].wrapping_add(y1);
++            col[2] = col[2].wrapping_add(y2);
++            col[3] = col[3].wrapping_add(y3);
++            k += 4;
++        }
++        let mut i = 0usize;
++        while i < WIDTH {
++            let v = s[i].wrapping_add(col[i & 3]);
++            s[i] = if reduce { v % P64 } else { v };
++            i += 1;
++        }
++    }
++
++    /// All partial rounds. The sum of lanes `1..WIDTH` for the next round is
++    /// accumulated while the lanes are written. Lanes below `P` in and out.
++    #[inline(always)]
++    fn partial_rounds_fused(s: &mut [u64; WIDTH]) {
++        let mut rest = 0u64;
++        let mut i = 1usize;
++        while i < WIDTH {
++            rest = rest.wrapping_add(s[i]);
++            i += 1;
++        }
++        let mut r = 0usize;
++        while r < INTERNAL.len() {
++            let x0 = sbox(s[0].wrapping_add(INTERNAL[r] as u64) % P64);
++            let sum = rest.wrapping_add(x0);
++            s[0] = sum.wrapping_add(x0.wrapping_mul(DIAG[0] as u64)) % P64;
++            rest = 0;
++            let mut i = 1usize;
++            while i < WIDTH {
++                let v = sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64)) % P64;
++                s[i] = v;
++                rest = rest.wrapping_add(v);
++                i += 1;
++            }
++            r += 1;
++        }
++    }
++
+     /// The permutation on raw lanes. Lanes below `P` in and out.
+     #[inline(always)]
+     fn permute_lanes(s: &mut [u64; WIDTH]) {
+@@ -178,21 +246,15 @@ pub mod w16 {
+         mix_columns(s);
+         let mut r = 0usize;
+         while r < 4 {
+-            full_round(s, &INITIAL[r]);
+-            r = r.wrapping_add(1);
+-        }
+-        reduce_lanes(s);
+-        let mut r = 0usize;
+-        while r < 20 {
+-            partial_round(s, INTERNAL[r]);
+-            r = r.wrapping_add(1);
++            full_round_fused(s, &INITIAL[r], r == 3);
++            r += 1;
+         }
++        partial_rounds_fused(s);
+         let mut r = 0usize;
+         while r < 4 {
+-            full_round(s, &FINAL[r]);
+-            r = r.wrapping_add(1);
++            full_round_fused(s, &FINAL[r], r == 3);
++            r += 1;
+         }
+-        reduce_lanes(s);
+     }
+ 
+     /// The width-16 permutation.
+@@ -381,6 +443,7 @@ pub mod w24 {
+     }
+ 
+     /// Lanes below `2^37` in, lanes below `P` out.
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn full_sbox(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+         let mut i = 0usize;
+@@ -390,6 +453,7 @@ pub mod w24 {
+         }
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn full_round(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+         full_sbox(s, rc);
+@@ -397,6 +461,7 @@ pub mod w24 {
+         mix_columns(s);
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn lane_sum(s: &[u64; WIDTH]) -> u64 {
+         let mut sum = 0u64;
+@@ -410,6 +475,7 @@ pub mod w24 {
+ 
+     /// Lanes below `P` in and out. Applies `x -> (J + Diag(V)) x` after the
+     /// S-box on lane 0, with `V` stored as canonical residues in `DIAG`.
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn partial_round(s: &mut [u64; WIDTH], rc: u32) {
+         s[0] = sbox(s[0].wrapping_add(rc as u64) % P64);
+@@ -421,6 +487,7 @@ pub mod w24 {
+         }
+     }
+ 
++    #[allow(dead_code)]
+     #[inline(always)]
+     fn reduce_lanes(s: &mut [u64; WIDTH]) {
+         let mut i = 0usize;
+@@ -430,6 +497,69 @@ pub mod w24 {
+         }
+     }
+ 
++    /// Full round with the S-box, the 4x4 blocks and the column sums fused:
++    /// each lane is loaded and stored once, and the column sums are
++    /// accumulated while the blocks are written. Lanes below `2^37` in; lanes
++    /// below `P` out when `reduce`, else below `(1 + WIDTH / 4) 7 P`.
++    #[inline(always)]
++    fn full_round_fused(s: &mut [u64; WIDTH], rc: &[u32; WIDTH], reduce: bool) {
++        let mut col = [0u64; 4];
++        let mut k = 0usize;
++        while k < WIDTH {
++            let a = sbox(s[k].wrapping_add(rc[k] as u64) % P64);
++            let b = sbox(s[k + 1].wrapping_add(rc[k + 1] as u64) % P64);
++            let c = sbox(s[k + 2].wrapping_add(rc[k + 2] as u64) % P64);
++            let d = sbox(s[k + 3].wrapping_add(rc[k + 3] as u64) % P64);
++            let t = a.wrapping_add(b).wrapping_add(c).wrapping_add(d);
++            let y0 = t.wrapping_add(a).wrapping_add(b << 1u32);
++            let y1 = t.wrapping_add(b).wrapping_add(c << 1u32);
++            let y2 = t.wrapping_add(c).wrapping_add(d << 1u32);
++            let y3 = t.wrapping_add(d).wrapping_add(a << 1u32);
++            s[k] = y0;
++            s[k + 1] = y1;
++            s[k + 2] = y2;
++            s[k + 3] = y3;
++            col[0] = col[0].wrapping_add(y0);
++            col[1] = col[1].wrapping_add(y1);
++            col[2] = col[2].wrapping_add(y2);
++            col[3] = col[3].wrapping_add(y3);
++            k += 4;
++        }
++        let mut i = 0usize;
++        while i < WIDTH {
++            let v = s[i].wrapping_add(col[i & 3]);
++            s[i] = if reduce { v % P64 } else { v };
++            i += 1;
++        }
++    }
++
++    /// All partial rounds. The sum of lanes `1..WIDTH` for the next round is
++    /// accumulated while the lanes are written. Lanes below `P` in and out.
++    #[inline(always)]
++    fn partial_rounds_fused(s: &mut [u64; WIDTH]) {
++        let mut rest = 0u64;
++        let mut i = 1usize;
++        while i < WIDTH {
++            rest = rest.wrapping_add(s[i]);
++            i += 1;
++        }
++        let mut r = 0usize;
++        while r < INTERNAL.len() {
++            let x0 = sbox(s[0].wrapping_add(INTERNAL[r] as u64) % P64);
++            let sum = rest.wrapping_add(x0);
++            s[0] = sum.wrapping_add(x0.wrapping_mul(DIAG[0] as u64)) % P64;
++            rest = 0;
++            let mut i = 1usize;
++            while i < WIDTH {
++                let v = sum.wrapping_add(s[i].wrapping_mul(DIAG[i] as u64)) % P64;
++                s[i] = v;
++                rest = rest.wrapping_add(v);
++                i += 1;
++            }
++            r += 1;
++        }
++    }
++
+     /// The permutation on raw lanes. Lanes below `P` in and out.
+     #[inline(always)]
+     fn permute_lanes(s: &mut [u64; WIDTH]) {
+@@ -437,21 +567,19 @@ pub mod w24 {
+         mix_columns(s);
+         let mut r = 0usize;
+         while r < 4 {
+-            full_round(s, &INITIAL[r]);
+-            r = r.wrapping_add(1);
++            full_round_fused(s, &INITIAL[r], r == 3);
++            r += 1;
+         }
+-        reduce_lanes(s);
+         let mut r = 0usize;
+-        while r < 23 {
++        while r < INTERNAL.len() {
+             partial_round(s, INTERNAL[r]);
+-            r = r.wrapping_add(1);
++            r += 1;
+         }
+         let mut r = 0usize;
+         while r < 4 {
+-            full_round(s, &FINAL[r]);
+-            r = r.wrapping_add(1);
++            full_round_fused(s, &FINAL[r], r == 3);
++            r += 1;
+         }
+-        reduce_lanes(s);
+     }
+ 
+     /// The width-24 permutation.

@@ -1,0 +1,31 @@
+diff --git a/crates/solmath-fields/src/quintic.rs b/crates/solmath-fields/src/quintic.rs
+index 6237776..a5fceb5 100644
+--- a/crates/solmath-fields/src/quintic.rs
++++ b/crates/solmath-fields/src/quintic.rs
+@@ -93,8 +93,10 @@ impl Quintic {
+         let mut out = [0u32; 5];
+         let mut i = 0;
+         while i < 5 {
+-            let s = self.0[i] + rhs.0[i];
+-            out[i] = if s >= P_U32 { s - P_U32 } else { s };
++            out[i] = ((self.0[i] as u64)
++                .wrapping_add(rhs.0[i] as u64)
++                .wrapping_add(P_U64)
++                % P_U64) as u32;
+             i += 1;
+         }
+         Self(out)
+@@ -105,9 +107,10 @@ impl Quintic {
+         let mut out = [0u32; 5];
+         let mut i = 0;
+         while i < 5 {
+-            let a = self.0[i];
+-            let b = rhs.0[i];
+-            out[i] = if a >= b { a - b } else { a + (P_U32 - b) };
++            out[i] = ((self.0[i] as u64)
++                .wrapping_add(2 * P_U64)
++                .wrapping_sub(rhs.0[i] as u64)
++                % P_U64) as u32;
+             i += 1;
+         }
+         Self(out)

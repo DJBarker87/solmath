@@ -1,85 +1,240 @@
+//! Runs the benchmark ELF in Mollusk and prints one tab-separated line per
+//! measurement: `key  library  operation  op  per  lo  hi  cu_lo  cu_hi  cu_per_op`.
+//!
+//!   runner bench ELF            the whole table
+//!   runner one ELF OP N         CU of one invocation
+//!   runner profile ELF OP N DIR register trace of one invocation (feature `trace`)
 use mollusk_svm::Mollusk;
 use solana_instruction::Instruction;
+
+/// (key, library, operation, opcode, operations per step, low and high step counts)
+type Row = (&'static str, &'static str, &'static str, u8, u64, u8, u8);
+
+const C: (u64, u8, u8) = (8, 20, 120); // cheap chained op
+const I: (u64, u8, u8) = (8, 1, 3); // inversion
+const P: (u64, u8, u8) = (1, 1, 9); // one permutation / one call
+const H: (u64, u8, u8) = (1, 1, 5); // a few permutations per call
+const M: (u64, u8, u8) = (1, 1, 3); // a Merkle path (20 permutations)
+
+macro_rules! r {
+    ($k:expr, $l:expr, $o:expr, $op:expr, $c:expr) => {
+        ($k, $l, $o, $op, $c.0, $c.1, $c.2)
+    };
+}
+
+const OURS: &str = "solmath-fields";
+const P3: &str = "Plonky3 0.6.1";
+const SR: &str = "Starkraft stark-field";
+const R0: &str = "risc0-core 3.0.2";
+const POOL: &str = "Aspis Pool (vendored)";
+const REF: &str = "reference kernel";
+
+fn rows() -> Vec<Row> {
+    let mut v: Vec<Row> = vec![
+        // M31
+        r!("m31.add", OURS, "M31 add", 1, C),
+        r!("m31.sub", OURS, "M31 sub", 2, C),
+        r!("m31.neg", OURS, "M31 neg incl. black_box", 3, C),
+        r!("m31.mul", OURS, "M31 mul", 4, C),
+        r!("m31.square", OURS, "M31 square", 5, C),
+        r!("m31.reduce", OURS, "M31 reduce(u64) incl. one xor", 6, C),
+        r!("m31.inv", OURS, "M31 inverse", 7, I),
+        r!("m31.bytes", OURS, "M31 to/from_le_bytes round trip", 8, C),
+        r!("m31.u32", OURS, "M31 get/new round trip", 9, C),
+        r!("m31.add", P3, "M31 add", 110, C),
+        r!("m31.sub", P3, "M31 sub", 111, C),
+        r!("m31.neg", P3, "M31 neg incl. black_box", 112, C),
+        r!("m31.mul", P3, "M31 mul", 113, C),
+        r!("m31.square", P3, "M31 square", 114, C),
+        r!("m31.inv", P3, "M31 inverse", 115, I),
+        r!("m31.u32", P3, "M31 as_canonical_u32/from_u32 round trip", 116, C),
+        // QM31
+        r!("qm31.add", OURS, "QM31 add", 10, C),
+        r!("qm31.sub", OURS, "QM31 sub", 11, C),
+        r!("qm31.neg", OURS, "QM31 neg incl. black_box", 15, C),
+        r!("qm31.mul", OURS, "QM31 mul", 12, C),
+        r!("qm31.mul_base", OURS, "QM31 mul by M31", 13, C),
+        r!("qm31.bytes", OURS, "QM31 to/from_le_bytes round trip", 14, C),
+        r!("qm31.add", P3, "QM31 add", 117, C),
+        r!("qm31.mul", P3, "QM31 mul", 118, C),
+        r!("qm31.square", P3, "QM31 square", 119, C),
+        // Quintic, Decic
+        r!("quintic.add", OURS, "Quintic add", 16, C),
+        r!("quintic.sub", OURS, "Quintic sub", 17, C),
+        r!("quintic.mul", OURS, "Quintic mul", 18, C),
+        r!("quintic.square", OURS, "Quintic square", 19, C),
+        r!("quintic.mul_base", OURS, "Quintic mul by M31", 22, C),
+        r!("quintic.inv", OURS, "Quintic inverse", 20, I),
+        r!("quintic.bytes", OURS, "Quintic to/from_le_bytes round trip", 21, C),
+        r!("decic.add", OURS, "Decic add", 23, C),
+        r!("decic.sub", OURS, "Decic sub", 24, C),
+        r!("decic.mul", OURS, "Decic mul", 25, C),
+        r!("decic.square", OURS, "Decic square", 26, C),
+        r!("decic.inv", OURS, "Decic inverse", 27, I),
+        r!("decic.bytes", OURS, "Decic to/from_le_bytes round trip", 28, C),
+    ];
+    // BabyBear and KoalaBear share layouts.
+    for (f, ob, oe, pb, pe, name) in [
+        ("bb", 30u8, 40u8, 120u8, 127u8, "BabyBear"),
+        ("kb", 50, 60, 132, 139, "KoalaBear"),
+    ] {
+        let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
+        let base = [
+            ("add", "add", 0u8, C),
+            ("sub", "sub", 1, C),
+            ("neg", "neg incl. black_box", 2, C),
+            ("mul", "mul", 3, C),
+            ("square", "square", 4, C),
+            ("reduce", "reduce(u64) incl. one xor", 5, C),
+            ("inv", "inverse", 6, I),
+            ("bytes", "to/from_le_bytes round trip", 7, C),
+            ("u32", "get/new round trip", 8, C),
+            ("monty", "to/from_monty round trip", 9, C),
+        ];
+        for (k, o, d, c) in base {
+            v.push(r!(leak(format!("{f}.{k}")), OURS, leak(format!("{name} {o}")), ob + d, c));
+        }
+        let p3base = [("add", 0u8), ("sub", 1), ("neg", 2), ("mul", 3), ("square", 4), ("inv", 5), ("u32", 6)];
+        for (k, d) in p3base {
+            let c = if k == "inv" { I } else { C };
+            let o = if k == "u32" { "as_canonical_u32/from_u32 round trip".to_string() } else if k == "inv" { "inverse".into() } else if k == "neg" { "neg incl. black_box".into() } else { k.into() };
+            v.push(r!(leak(format!("{f}.{k}")), P3, leak(format!("{name} {o}")), pb + d, c));
+        }
+        let ext = [
+            ("add", "add", 0u8, C),
+            ("sub", "sub", 1, C),
+            ("mul", "mul", 2, C),
+            ("square", "square", 3, C),
+            ("mul_base", "mul by base", 4, C),
+            ("inv", "inverse", 5, I),
+            ("bytes", "to/from_le_bytes round trip", 6, C),
+        ];
+        for (k, o, d, c) in ext {
+            v.push(r!(leak(format!("{f}4.{k}")), OURS, leak(format!("{name} Ext4 {o}")), oe + d, c));
+        }
+        for (k, d, c) in [("add", 0u8, C), ("mul", 1, C), ("square", 2, C), ("inv", 3, I), ("sub", 4, C)] {
+            let o = if k == "inv" { "inverse" } else { k };
+            v.push(r!(leak(format!("{f}4.{k}")), P3, leak(format!("{name} Ext4 {o}")), pe + d, c));
+        }
+    }
+    v.extend([
+        r!("bb.add", SR, "BabyBear add", 185, C),
+        r!("bb.sub", SR, "BabyBear sub", 186, C),
+        r!("bb.neg", SR, "BabyBear neg incl. black_box", 187, C),
+        r!("bb.mul", SR, "BabyBear mul", 188, C),
+        r!("bb.square", SR, "BabyBear square", 189, C),
+        r!("bb.inv", SR, "BabyBear inverse", 190, I),
+        r!("bb.u32", SR, "BabyBear as_u32/new_canonical round trip", 191, C),
+        r!("bb.monty", SR, "BabyBear to/from_monty round trip", 199, C),
+        r!("bb4.add", SR, "BabyBear Ext4 add", 192, C),
+        r!("bb4.sub", SR, "BabyBear Ext4 sub", 193, C),
+        r!("bb4.mul", SR, "BabyBear Ext4 mul", 194, C),
+        r!("bb4.square", SR, "BabyBear Ext4 square", 195, C),
+        r!("bb4.inv", SR, "BabyBear Ext4 inverse", 196, I),
+        r!("bb4.bytes", SR, "BabyBear Ext4 to/from_monty_bytes round trip", 197, C),
+        r!("bb.add", R0, "BabyBear add", 200, C),
+        r!("bb.mul", R0, "BabyBear mul", 201, C),
+        r!("bb.inv", R0, "BabyBear inverse", 202, I),
+        r!("bb4.add", R0, "BabyBear Ext4 add", 203, C),
+        r!("bb4.mul", R0, "BabyBear Ext4 mul", 204, C),
+        r!("bb4.inv", R0, "BabyBear Ext4 inverse", 205, I),
+        r!("bb.mul_monty_inline", REF, "BabyBear inline Montgomery mul", 215, C),
+        r!("kb.mul_monty_inline", REF, "KoalaBear inline Montgomery mul", 216, C),
+        r!("baseline.black_box", REF, "black_box of a 4-byte value (neg baseline)", 217, C),
+        r!("baseline.black_box16", REF, "black_box of a 16-byte value (QM31 neg baseline)", 218, C),
+    ]);
+    // Poseidon2 families: (key, name, our base opcode index, Plonky3 index)
+    let fams = [
+        ("m31w24", "M31 width 24"),
+        ("bbw16", "BabyBear width 16"),
+        ("bbw24", "BabyBear width 24"),
+        ("kbw16", "KoalaBear width 16"),
+        ("kbw24", "KoalaBear width 24"),
+    ];
+    let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
+    let kinds = [
+        ("perm", "Poseidon2 permutation", P),
+        ("hash8", "hash of 8 elements", P),
+        ("hash16", "hash of 16 elements", P),
+        ("hash64", "hash of 64 elements", H),
+        ("compress", "2-to-1 compress", P),
+        ("merkle20", "depth-20 Merkle path", M),
+        ("pair32", "hash of two 32-byte values", P),
+    ];
+    for (fi, (fk, fname)) in fams.iter().enumerate() {
+        for (ki, (kk, kname, c)) in kinds.iter().enumerate() {
+            let ours = if ki < 5 { 70 + 5 * ki + fi } else { 95 + 5 * (ki - 5) + fi } as u8;
+            let p3 = (145 + 5 * ki + fi) as u8;
+            let key = leak(format!("p2.{fk}.{kk}"));
+            let name = leak(format!("{fname} {kname}"));
+            v.push(r!(key, OURS, name, ours, *c));
+            v.push(r!(key, P3, name, p3, *c));
+        }
+    }
+    v.extend([
+        r!("p2.m31w24.perm", POOL, "M31 width 24 Poseidon2 permutation", 210, P),
+        r!("p2.m31w24.compress", POOL, "M31 width 24 2-to-1 compress", 212, P),
+        r!("p2.m31w24.merkle20", POOL, "M31 width 24 depth-20 Merkle path", 211, M),
+        r!("ip.m31", OURS, "M31 1,000-term inner product", 105, P),
+        r!("ip.bb", OURS, "BabyBear 1,000-term inner product", 106, P),
+        r!("ip.kb", OURS, "KoalaBear 1,000-term inner product", 107, P),
+        r!("ip.m31", P3, "M31 1,000-term inner product", 180, P),
+        r!("ip.bb", P3, "BabyBear 1,000-term inner product", 181, P),
+        r!("ip.kb", P3, "KoalaBear 1,000-term inner product", 182, P),
+        r!("ip.bb", SR, "BabyBear 1,000-term inner product", 198, P),
+        // Present only when the bench program is built with an experiment feature.
+        r!("exp.dot.m31", OURS, "M31 dot_product, 1,000 terms (experiment 03F)", 220, P),
+        r!("exp.dot.bb", OURS, "BabyBear dot_product, 1,000 terms (experiment 03)", 221, P),
+        r!("exp.dot.kb", OURS, "KoalaBear dot_product, 1,000 terms (experiment 03)", 222, P),
+    ]);
+    v
+}
+
+fn data(op: u8, n: u8) -> Vec<u8> {
+    let mut d = vec![op, n, 0, 0, 0, 0, 0, 0];
+    for i in 0..24u32 {
+        d.extend((((i as u64 + 1) * 1_234_567_891) % 2_013_265_921).to_le_bytes()[..4].iter());
+    }
+    d
+}
+
 fn main() {
-    let elf = std::fs::read(std::env::args().nth(1).unwrap()).unwrap();
+    let a: Vec<String> = std::env::args().collect();
+    let elf = std::fs::read(&a[2]).unwrap();
+    if a[1] == "profile" {
+        // Mollusk reads SBF_TRACE_DIR when it is constructed.
+        std::env::set_var("SBF_TRACE_DIR", &a[5]);
+    }
     let id = [7u8; 32].into();
     let mut m = Mollusk::default();
     m.add_program_with_loader_and_elf(&id, &mollusk_svm::program::loader_keys::LOADER_V3, &elf);
-    m.compute_budget.compute_unit_limit = 1_400_000;
-    let run = |op: u8, n: u8| {
-        let mut d = vec![op, n, 0, 0, 0, 0, 0, 0];
-        for i in 0..24u32 {
-            d.extend(
-                (((i as u64 + 1) * 1_234_567_891) % 2_013_265_921).to_le_bytes()[..4].iter(),
-            );
-        }
+    // Above the 1.4M transaction limit so that multi-path runs fit; per-op figures are differences.
+    m.compute_budget.compute_unit_limit = 40_000_000;
+    let run = |m: &Mollusk, op: u8, n: u8| {
         let r = m.process_instruction(
-            &Instruction {
-                program_id: id,
-                accounts: vec![],
-                data: d,
-            },
+            &Instruction { program_id: id, accounts: vec![], data: data(op, n) },
             &[],
         );
         (r.program_result.is_ok(), r.compute_units_consumed, r.raw_result)
     };
-    // (name, opcode, operations per loop step, low and high step counts)
-    for (name, op, per, lo, hi) in [
-        ("M31 multiply", 1u8, 8u64, 20u8, 120u8),
-        ("M31 multiply, Plonky3", 21, 8u64, 20u8, 120u8),
-        ("QM31 multiply", 2, 8u64, 20u8, 120u8),
-        ("Quintic multiply", 3, 8u64, 20u8, 120u8),
-        ("Decic multiply", 5, 8u64, 20u8, 120u8),
-        ("M31 Poseidon2 width 24", 4, 1, 1, 9),
-        ("M31 Poseidon2 width 24, Plonky3", 24, 1, 1, 9),
-        ("BabyBear add", 50, 8u64, 20u8, 120u8),
-        ("BabyBear add, Plonky3", 60, 8u64, 20u8, 120u8),
-        ("BabyBear add, Starkraft", 56, 8u64, 20u8, 120u8),
-        ("BabyBear multiply (canonical)", 10, 8u64, 20u8, 120u8),
-        ("BabyBear multiply (inline Montgomery)", 14, 8u64, 20u8, 120u8),
-        ("BabyBear multiply, Plonky3", 30, 8u64, 20u8, 120u8),
-        ("BabyBear multiply, risc0-core", 40, 8u64, 20u8, 120u8),
-        ("BabyBear multiply, Starkraft", 54, 8u64, 20u8, 120u8),
-        ("BabyBear inverse", 52, 8, 1, 3),
-        ("BabyBear inverse, Plonky3", 62, 8, 1, 3),
-        ("BabyBear inverse, Starkraft", 58, 8, 1, 3),
-        ("BabyBear Ext4 multiply", 11, 8u64, 20u8, 120u8),
-        ("BabyBear Ext4 multiply, Plonky3", 31, 8u64, 20u8, 120u8),
-        ("BabyBear Ext4 multiply, risc0-core", 41, 8u64, 20u8, 120u8),
-        ("BabyBear Ext4 multiply, Starkraft", 55, 8u64, 20u8, 120u8),
-        ("BabyBear Ext4 square", 51, 8u64, 20u8, 120u8),
-        ("BabyBear Ext4 square, Plonky3", 61, 8u64, 20u8, 120u8),
-        ("BabyBear Ext4 square, Starkraft", 57, 8u64, 20u8, 120u8),
-        ("BabyBear Ext4 inverse", 53, 8, 1, 3),
-        ("BabyBear Ext4 inverse, Plonky3", 63, 8, 1, 3),
-        ("BabyBear Ext4 inverse, Starkraft", 59, 8, 1, 3),
-        ("BabyBear Poseidon2 width 16", 12, 1, 1, 9),
-        ("BabyBear Poseidon2 width 16, Plonky3", 32, 1, 1, 9),
-        ("BabyBear Poseidon2 width 24", 13, 1, 1, 9),
-        ("BabyBear Poseidon2 width 24, Plonky3", 33, 1, 1, 9),
-        ("KoalaBear add", 70, 8u64, 20u8, 120u8),
-        ("KoalaBear add, Plonky3", 80, 8u64, 20u8, 120u8),
-        ("KoalaBear multiply (canonical)", 15, 8u64, 20u8, 120u8),
-        ("KoalaBear multiply (inline Montgomery)", 19, 8u64, 20u8, 120u8),
-        ("KoalaBear multiply, Plonky3", 35, 8u64, 20u8, 120u8),
-        ("KoalaBear inverse", 72, 8, 1, 3),
-        ("KoalaBear inverse, Plonky3", 82, 8, 1, 3),
-        ("KoalaBear Ext4 multiply", 16, 8u64, 20u8, 120u8),
-        ("KoalaBear Ext4 multiply, Plonky3", 36, 8u64, 20u8, 120u8),
-        ("KoalaBear Ext4 square", 71, 8u64, 20u8, 120u8),
-        ("KoalaBear Ext4 square, Plonky3", 81, 8u64, 20u8, 120u8),
-        ("KoalaBear Ext4 inverse", 73, 8, 1, 3),
-        ("KoalaBear Ext4 inverse, Plonky3", 83, 8, 1, 3),
-        ("KoalaBear Poseidon2 width 16", 17, 1, 1, 9),
-        ("KoalaBear Poseidon2 width 16, Plonky3", 37, 1, 1, 9),
-        ("KoalaBear Poseidon2 width 24", 18, 1, 1, 9),
-        ("KoalaBear Poseidon2 width 24, Plonky3", 38, 1, 1, 9),
-    ] {
-        let (x, y) = (run(op, lo), run(op, hi));
-        assert!(x.0 && y.0, "{name} failed: {:?} {:?}", x.2, y.2);
-        println!(
-            "{name}: {:.1} CU",
-            (y.1 - x.1) as f64 / ((hi - lo) as u64 * per) as f64
-        );
+    match a[1].as_str() {
+        "bench" => {
+            for (key, lib, name, op, per, lo, hi) in rows() {
+                let (x, y) = (run(&m, op, lo), run(&m, op, hi));
+                if op >= 220 && !x.0 {
+                    continue; // experiment kernel not built in
+                }
+                assert!(x.0 && y.0, "{lib} {name} (op {op}) failed: {:?} {:?}", x.2, y.2);
+                let cu = (y.1 - x.1) as f64 / ((hi - lo) as u64 * per) as f64;
+                println!("{key}\t{lib}\t{name}\t{op}\t{per}\t{lo}\t{hi}\t{}\t{}\t{cu:.2}", x.1, y.1);
+            }
+        }
+        "one" | "profile" => {
+            let (op, n) = (a[3].parse().unwrap(), a[4].parse().unwrap());
+            let x = run(&m, op, n);
+            assert!(x.0, "op {op} failed: {:?}", x.2);
+            println!("{}", x.1);
+        }
+        _ => panic!("usage: runner bench|one|profile ELF [OP N [DIR]]"),
     }
 }

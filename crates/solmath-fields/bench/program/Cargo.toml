@@ -9,6 +9,10 @@ publish = false
 [lib]
 crate-type = ["cdylib"]
 
+[features]
+# Kernels for functions that exist only in bench/experiments patches.
+exp-dot = []
+
 [dependencies]
 solmath-fields = { path = "../.." }
 p3-baby-bear = { version = "=0.6.1", default-features = false }

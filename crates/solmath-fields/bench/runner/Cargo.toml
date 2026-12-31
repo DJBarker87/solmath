@@ -4,6 +4,9 @@ name = "runner"
 version = "0.0.0"
 edition = "2021"
 publish = false
+[features]
+# Instruction traces for bench/profile.py (`runner profile`).
+trace = ["mollusk-svm/register-tracing"]
 [dependencies]
 mollusk-svm = "=0.17.1"
 solana-instruction = "3"

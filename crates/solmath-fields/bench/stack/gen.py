@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Writes src/lib.rs: one non-inlined probe per public function."""
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+probes = []
+def P(name, body):
+    probes.append((name, body))
+for T, ext, mod in [("M31", "Qm31", None), ("BabyBear", "BabyBearExt4", "baby_bear"), ("KoalaBear", "KoalaBearExt4", "koala_bear")]:
+    t = T.lower()
+    P(f"{t}_add", f"let a={T}::reduce(rd(i,0)); let b={T}::reduce(rd(i,1)); wr(o, a.add(b).get() as u64)")
+    P(f"{t}_sub", f"let a={T}::reduce(rd(i,0)); let b={T}::reduce(rd(i,1)); wr(o, a.sub(b).get() as u64)")
+    P(f"{t}_neg", f"let a={T}::reduce(rd(i,0)); wr(o, a.neg().get() as u64)")
+    P(f"{t}_mul", f"let a={T}::reduce(rd(i,0)); let b={T}::reduce(rd(i,1)); wr(o, a.mul(b).get() as u64)")
+    P(f"{t}_square", f"let a={T}::reduce(rd(i,0)); wr(o, a.square().get() as u64)")
+    P(f"{t}_reduce", f"wr(o, {T}::reduce(rd(i,0)).get() as u64)")
+    P(f"{t}_new", f"wr(o, {T}::new(rd(i,0) as u32).map(|x| x.get()).unwrap_or(0) as u64)")
+    P(f"{t}_try_inv", f"let a={T}::reduce(rd(i,0)); wr(o, a.try_inv().map(|x| x.get()).unwrap_or(0) as u64)")
+    P(f"{t}_from_le_bytes", f"wr(o, {T}::from_le_bytes((rd(i,0) as u32).to_le_bytes()).map(|x| x.get()).unwrap_or(0) as u64)")
+    P(f"{t}_to_le_bytes", f"let a={T}::reduce(rd(i,0)); wr(o, u32::from_le_bytes(a.to_le_bytes()) as u64)")
+    if mod:
+        P(f"{t}_to_monty", f"let a={T}::reduce(rd(i,0)); wr(o, a.to_monty() as u64)")
+        P(f"{t}_from_monty", f"wr(o, {T}::from_monty(rd(i,0) as u32).map(|x| x.get()).unwrap_or(0) as u64)")
+    e = ext.lower()
+    mk = lambda k: f"{ext}::new({T}::reduce(rd(i,{k})),{T}::reduce(rd(i,{k+1})),{T}::reduce(rd(i,{k+2})),{T}::reduce(rd(i,{k+3})))"
+    out = "wr(o, {x}.coords()[0].get() as u64 ^ {x}.coords()[3].get() as u64)"
+    ops = [("add", f"{mk(0)}.add({mk(4)})"), ("sub", f"{mk(0)}.sub({mk(4)})"), ("neg", f"{mk(0)}.neg()"), ("mul", f"{mk(0)}.mul({mk(4)})")]
+    if mod:
+        ops += [("square", f"{mk(0)}.square()"), ("mul_base", f"{mk(0)}.mul_base({T}::reduce(rd(i,4)))"),
+                ("try_inv", f"{mk(0)}.try_inv().unwrap_or({ext}::ZERO)")]
+    else:
+        ops += [("mul_m31", f"{mk(0)}.mul_m31(M31::reduce(rd(i,4)))")]
+    for op, expr in ops:
+        P(f"{e}_{op}", f"let x={expr}; " + out.format(x="x"))
+    P(f"{e}_from_le_bytes", f"let mut b=[0u8;16]; for k in 0..16 {{ b[k]=rd(i,k) as u8; }} let x={ext}::from_le_bytes(&b).unwrap_or({ext}::ZERO); " + out.format(x="x"))
+    P(f"{e}_to_le_bytes", f"let b={mk(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[15] as u64)")
+q = lambda k: f"Quintic([rd(i,{k}) as u32 & 0x3fffffff,rd(i,{k+1}) as u32 & 0x3fffffff,rd(i,{k+2}) as u32 & 0x3fffffff,rd(i,{k+3}) as u32 & 0x3fffffff,rd(i,{k+4}) as u32 & 0x3fffffff])"
+for op, expr in [("add", f"{q(0)}.add({q(5)})"), ("sub", f"{q(0)}.sub({q(5)})"), ("mul", f"{q(0)}.mul({q(5)})"), ("square", f"{q(0)}.square()"),
+                 ("mul_m31", f"{q(0)}.mul_m31(M31::reduce(rd(i,5)))"), ("try_inv", f"{q(0)}.try_inv().unwrap_or(Quintic::ZERO)"), ("pow", f"{q(0)}.pow(rd(i,5))")]:
+    P(f"quintic_{op}", f"let x={expr}; wr(o, x.0[0] as u64 ^ x.0[4] as u64)")
+P("quintic_from_le_bytes", "let mut b=[0u8;20]; for k in 0..20 { b[k]=rd(i,k) as u8; } let x=Quintic::from_le_bytes(&b).unwrap_or(Quintic::ZERO); wr(o, x.0[0] as u64)")
+P("quintic_to_le_bytes", f"let b={q(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[19] as u64)")
+d = lambda k: f"Decic::new({q(k)},{q(k+5)})"
+for op, expr in [("add", f"{d(0)}.add({d(10)})"), ("sub", f"{d(0)}.sub({d(10)})"), ("mul", f"{d(0)}.mul({d(10)})"), ("square", f"{d(0)}.square()"),
+                 ("try_inv", f"{d(0)}.try_inv().unwrap_or(Decic::ZERO)")]:
+    P(f"decic_{op}", f"let x={expr}; let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
+P("decic_from_le_bytes", "let mut b=[0u8;40]; for k in 0..40 { b[k]=rd(i,k) as u8; } let x=Decic::from_le_bytes(&b).unwrap_or(Decic::ZERO); wr(o, x.to_le_bytes()[0] as u64)")
+P("decic_to_le_bytes", f"let b={d(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
+for name, T, path, W, DG, dom in [("m31_w24", "M31", "poseidon2", 24, 10, True),
+        ("babybear_w16", "BabyBear", "baby_bear::poseidon2::w16", 16, 8, False),
+        ("babybear_w24", "BabyBear", "baby_bear::poseidon2::w24", 24, 8, True),
+        ("koalabear_w16", "KoalaBear", "koala_bear::poseidon2::w16", 16, 8, False),
+        ("koalabear_w24", "KoalaBear", "koala_bear::poseidon2::w24", 24, 8, True)]:
+    P(f"p2_{name}_permute", f"let mut s:[{T};{W}]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); {path}::permute(&mut s); wr(o, s[0].get() as u64)")
+    P(f"p2_{name}_hash64", f"let v:[{T};64]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); wr(o, {path}::hash({T}::ONE, &v)[0].get() as u64)")
+    c = f"{path}::compress({T}::ONE, &l, &r)" if dom else f"{path}::compress(&l, &r)"
+    P(f"p2_{name}_compress", f"let l:[{T};{DG}]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); let r:[{T};{DG}]=core::array::from_fn(|k| {T}::reduce(rd(i,k+{DG}))); wr(o, {c}[0].get() as u64)")
+src = ['''//! One non-inlined probe per public function: the probe's stack frame is the
+//! frame a caller needs for that function's inlined body (functions marked
+//! `#[inline(never)]` in the crate keep their own frame and are listed too).
+//! Generated by bench/stack/gen.py; do not edit.
+#![no_std]
+#![allow(clippy::all)]
+use solmath_fields::*;
+#[panic_handler]
+fn panic(_: &core::panic::PanicInfo) -> ! {
+    loop {}
+}
+#[inline(always)]
+fn rd(i: *const u64, k: usize) -> u64 {
+    unsafe { i.add(k).read_unaligned() }
+}
+#[inline(always)]
+fn wr(o: *mut u64, v: u64) {
+    unsafe { o.write_unaligned(v) }
+}
+''']
+for name, body in probes:
+    src.append(f"#[no_mangle]\n#[inline(never)]\npub extern \"C\" fn probe_{name}(i: *const u64, o: *mut u64) {{\n    {body};\n}}\n")
+src.append('''#[no_mangle]
+pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
+    let i = input.add(16) as *const u64;
+    let o = input.add(16) as *mut u64;
+    match *input.add(16) {
+''')
+for k, (name, _) in enumerate(probes):
+    src.append(f"        {k} => probe_{name}(i, o),\n")
+src.append("        _ => return 1,\n    }\n    0\n}\n")
+open("src/lib.rs", "w").write("".join(src))
