@@ -233,7 +233,7 @@ def baby_bear.BabyBear.square
   baby_bear.BabyBear.mul self self
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 83:8-97:9
+    Source: 'src/baby_bear/mod.rs', lines 87:8-102:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.dot_product_loop0.body
@@ -244,45 +244,76 @@ def baby_bear.BabyBear.dot_product_loop0.body
     Std.U64))
   := do
   let i := Slice.len a
-  if i >= 3#usize
+  if i >= 8#usize
   then
     let i1 := Slice.len b
-    if i1 >= 3#usize
+    if i1 >= 8#usize
     then
       let bb ← Slice.index_usize a 0#usize
-      let x0 ← lift (UScalar.cast .U64 bb)
-      let bb1 ← Slice.index_usize a 1#usize
-      let x1 ← lift (UScalar.cast .U64 bb1)
-      let bb2 ← Slice.index_usize a 2#usize
-      let x2 ← lift (UScalar.cast .U64 bb2)
-      let bb3 ← Slice.index_usize b 0#usize
-      let y0 ← lift (UScalar.cast .U64 bb3)
-      let bb4 ← Slice.index_usize b 1#usize
-      let y1 ← lift (UScalar.cast .U64 bb4)
+      let i2 ← lift (UScalar.cast .U64 bb)
+      let bb1 ← Slice.index_usize b 0#usize
+      let i3 ← lift (UScalar.cast .U64 bb1)
+      let i4 ← lift (core.num.U64.wrapping_mul i2 i3)
+      let i5 ← lift (core.num.U64.wrapping_add acc i4)
+      let bb2 ← Slice.index_usize a 1#usize
+      let i6 ← lift (UScalar.cast .U64 bb2)
+      let bb3 ← Slice.index_usize b 1#usize
+      let i7 ← lift (UScalar.cast .U64 bb3)
+      let i8 ← lift (core.num.U64.wrapping_mul i6 i7)
+      let i9 ← lift (core.num.U64.wrapping_add i5 i8)
+      let bb4 ← Slice.index_usize a 2#usize
+      let i10 ← lift (UScalar.cast .U64 bb4)
       let bb5 ← Slice.index_usize b 2#usize
-      let y2 ← lift (UScalar.cast .U64 bb5)
-      let i2 ← lift (core.num.U64.wrapping_mul x0 y0)
-      let i3 ← lift (core.num.U64.wrapping_add acc i2)
-      let i4 ← lift (core.num.U64.wrapping_mul x1 y1)
-      let i5 ← lift (core.num.U64.wrapping_add i3 i4)
-      let i6 ← lift (core.num.U64.wrapping_mul x2 y2)
-      let i7 ← lift (core.num.U64.wrapping_add i5 i6)
-      let i8 ← baby_bear.P64
-      let acc1 ← i7 % i8
+      let i11 ← lift (UScalar.cast .U64 bb5)
+      let i12 ← lift (core.num.U64.wrapping_mul i10 i11)
+      let i13 ← lift (core.num.U64.wrapping_add i9 i12)
+      let bb6 ← Slice.index_usize a 3#usize
+      let i14 ← lift (UScalar.cast .U64 bb6)
+      let bb7 ← Slice.index_usize b 3#usize
+      let i15 ← lift (UScalar.cast .U64 bb7)
+      let i16 ← lift (core.num.U64.wrapping_mul i14 i15)
+      let i17 ← lift (core.num.U64.wrapping_add i13 i16)
+      let i18 ← baby_bear.P64
+      let acc1 ← i17 % i18
+      let bb8 ← Slice.index_usize a 4#usize
+      let i19 ← lift (UScalar.cast .U64 bb8)
+      let bb9 ← Slice.index_usize b 4#usize
+      let i20 ← lift (UScalar.cast .U64 bb9)
+      let i21 ← lift (core.num.U64.wrapping_mul i19 i20)
+      let i22 ← lift (core.num.U64.wrapping_add acc1 i21)
+      let bb10 ← Slice.index_usize a 5#usize
+      let i23 ← lift (UScalar.cast .U64 bb10)
+      let bb11 ← Slice.index_usize b 5#usize
+      let i24 ← lift (UScalar.cast .U64 bb11)
+      let i25 ← lift (core.num.U64.wrapping_mul i23 i24)
+      let i26 ← lift (core.num.U64.wrapping_add i22 i25)
+      let bb12 ← Slice.index_usize a 6#usize
+      let i27 ← lift (UScalar.cast .U64 bb12)
+      let bb13 ← Slice.index_usize b 6#usize
+      let i28 ← lift (UScalar.cast .U64 bb13)
+      let i29 ← lift (core.num.U64.wrapping_mul i27 i28)
+      let i30 ← lift (core.num.U64.wrapping_add i26 i29)
+      let bb14 ← Slice.index_usize a 7#usize
+      let i31 ← lift (UScalar.cast .U64 bb14)
+      let bb15 ← Slice.index_usize b 7#usize
+      let i32 ← lift (UScalar.cast .U64 bb15)
+      let i33 ← lift (core.num.U64.wrapping_mul i31 i32)
+      let i34 ← lift (core.num.U64.wrapping_add i30 i33)
+      let acc2 ← i34 % i18
       let a1 ←
         core.slice.index.Slice.index
           (core.slice.index.SliceIndexRangeFromUsizeSlice baby_bear.BabyBear) a
-          { start := 3#usize }
+          { start := 8#usize }
       let b1 ←
         core.slice.index.Slice.index
           (core.slice.index.SliceIndexRangeFromUsizeSlice baby_bear.BabyBear) b
-          { start := 3#usize }
-      ok (cont (a1, b1, acc1))
+          { start := 8#usize }
+      ok (cont (a1, b1, acc2))
     else ok (done (a, b, acc))
   else ok (done (a, b, acc))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 83:8-97:9
+    Source: 'src/baby_bear/mod.rs', lines 87:8-102:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.dot_product_loop0
@@ -296,15 +327,15 @@ def baby_bear.BabyBear.dot_product_loop0
     (a, b, acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 100:8-103:9
+    Source: 'src/baby_bear/mod.rs', lines 105:8-108:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.dot_product_loop1.body
-  (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear) (n : Std.Usize)
-  (acc : Std.U64) (i : Std.Usize) :
+  (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear)
+  (rem : Std.Usize) (acc : Std.U64) (i : Std.Usize) :
   Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
   := do
-  if i < n
+  if i < rem
   then
     let bb ← Slice.index_usize a i
     let i1 ← lift (UScalar.cast .U64 bb)
@@ -319,37 +350,49 @@ def baby_bear.BabyBear.dot_product_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 100:8-103:9
+    Source: 'src/baby_bear/mod.rs', lines 105:8-108:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.dot_product_loop1
   (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear) (acc : Std.U64)
-  (n : Std.Usize) (i : Std.Usize) :
+  (rem : Std.Usize) (i : Std.Usize) :
   Result Std.U64
   := do
   loop
-    (fun (acc1, i1) => baby_bear.BabyBear.dot_product_loop1.body a b n acc1 i1)
+    (fun (acc1, i1) => baby_bear.BabyBear.dot_product_loop1.body a b rem acc1
+      i1)
     (acc, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]:
-    Source: 'src/baby_bear/mod.rs', lines 81:4-105:5
+    Source: 'src/baby_bear/mod.rs', lines 82:4-110:5
     Visibility: public -/
 def baby_bear.BabyBear.dot_product
   (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear) :
   Result baby_bear.BabyBear
   := do
-  let (a1, b1, acc) ← baby_bear.BabyBear.dot_product_loop0 a b 0#u64
-  let i := Slice.len a1
-  let i1 := Slice.len b1
+  let i := Slice.len a
+  let i1 := Slice.len b
   let n ← if i < i1
-            then ok (Slice.len a1)
-            else ok (Slice.len b1)
-  let acc1 ← baby_bear.BabyBear.dot_product_loop1 a1 b1 acc n 0#usize
-  let i2 ← lift (UScalar.cast .U32 acc1)
-  ok i2
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.BabyBear) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.BabyBear) b { «end» := n }
+  let (a2, b2, acc) ← baby_bear.BabyBear.dot_product_loop0 a1 b1 0#u64
+  let i2 := Slice.len a2
+  let i3 := Slice.len b2
+  let rem ← if i2 < i3
+              then ok (Slice.len a2)
+              else ok (Slice.len b2)
+  let acc1 ← baby_bear.BabyBear.dot_product_loop1 a2 b2 acc rem 0#usize
+  let i4 ← lift (UScalar.cast .U32 acc1)
+  ok i4
 
 /-- [solmath_fields::baby_bear::pow2]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 161:4-164:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 230:4-233:5 -/
 @[rust_loop_body]
 def baby_bear.pow2_loop.body
   (x : baby_bear.BabyBear) (k : Std.U32) :
@@ -363,7 +406,7 @@ def baby_bear.pow2_loop.body
   else ok (done x)
 
 /-- [solmath_fields::baby_bear::pow2]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 161:4-164:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 230:4-233:5 -/
 @[rust_loop]
 def baby_bear.pow2_loop
   (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
@@ -372,43 +415,305 @@ def baby_bear.pow2_loop
     (x, k)
 
 /-- [solmath_fields::baby_bear::pow2]:
-    Source: 'src/baby_bear/mod.rs', lines 160:0-166:1 -/
+    Source: 'src/baby_bear/mod.rs', lines 229:0-235:1 -/
 @[reducible]
 def baby_bear.pow2
   (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
   baby_bear.pow2_loop x k
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::try_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 108:4-125:5
+    Source: 'src/baby_bear/mod.rs', lines 113:4-127:5
     Visibility: public -/
 def baby_bear.BabyBear.try_inv
   (self : baby_bear.BabyBear) : Result (Option baby_bear.BabyBear) := do
   if self = 0#u32
   then ok none
   else
-    let x2 ← baby_bear.BabyBear.square self
-    let x3 ← baby_bear.BabyBear.mul x2 self
-    let bb ← baby_bear.BabyBear.square x3
-    let u3 ← baby_bear.BabyBear.mul bb self
-    let bb1 ← baby_bear.pow2 u3 3#u32
-    let u6 ← baby_bear.BabyBear.mul bb1 u3
-    let bb2 ← baby_bear.pow2 u6 6#u32
-    let u12 ← baby_bear.BabyBear.mul bb2 u6
-    let bb3 ← baby_bear.pow2 u12 12#u32
-    let u24 ← baby_bear.BabyBear.mul bb3 u12
-    let bb4 ← baby_bear.pow2 u24 3#u32
-    let u27 ← baby_bear.BabyBear.mul bb4 u3
-    let p27 ← baby_bear.BabyBear.mul u27 self
-    let p28 ← baby_bear.BabyBear.square p27
-    let bb5 ← baby_bear.BabyBear.square p28
-    let p28_3 ← baby_bear.BabyBear.mul bb5 p28
-    let bb6 ← baby_bear.BabyBear.square p28_3
-    let p28_7 ← baby_bear.BabyBear.mul bb6 p28
-    let bb7 ← baby_bear.BabyBear.mul p28_7 u27
-    ok (some bb7)
+    let bb ← baby_bear.pow2 self 4#u32
+    let y ← baby_bear.BabyBear.mul bb self
+    let bb1 ← baby_bear.BabyBear.square y
+    let y3 ← baby_bear.BabyBear.mul bb1 y
+    let bb2 ← baby_bear.BabyBear.square y3
+    let y7 ← baby_bear.BabyBear.mul bb2 y
+    let y14 ← baby_bear.BabyBear.square y7
+    let y15 ← baby_bear.BabyBear.mul y14 y
+    let bb3 ← baby_bear.pow2 y14 7#u32
+    let t1 ← baby_bear.BabyBear.mul bb3 y15
+    let bb4 ← baby_bear.pow2 t1 8#u32
+    let t2 ← baby_bear.BabyBear.mul bb4 y15
+    let bb5 ← baby_bear.pow2 t2 8#u32
+    let bb6 ← baby_bear.BabyBear.mul bb5 y15
+    ok (some bb6)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]: loop body 0:
+    Source: 'src/baby_bear/mod.rs', lines 145:8-149:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBear.batch_inv_loop0.body
+  (vals : Slice baby_bear.BabyBear) (n : Std.Usize)
+  (scratch : Slice baby_bear.BabyBear) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice baby_bear.BabyBear) × Std.U64 × Std.Usize)
+    ((Slice baby_bear.BabyBear) × Std.U64))
+  := do
+  if i < n
+  then
+    let i1 ← lift (UScalar.cast .U32 acc)
+    let s ← Slice.update scratch i i1
+    let bb ← Slice.index_usize vals i
+    let i2 ← lift (UScalar.cast .U64 bb)
+    let i3 ← lift (core.num.U64.wrapping_mul acc i2)
+    let i4 ← baby_bear.P64
+    let acc1 ← i3 % i4
+    let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i5))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]: loop 0:
+    Source: 'src/baby_bear/mod.rs', lines 145:8-149:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBear.batch_inv_loop0
+  (vals : Slice baby_bear.BabyBear) (n : Std.Usize)
+  (scratch : Slice baby_bear.BabyBear) (acc : Std.U64) (i : Std.Usize) :
+  Result ((Slice baby_bear.BabyBear) × Std.U64)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => baby_bear.BabyBear.batch_inv_loop0.body vals n
+      scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]: loop body 1:
+    Source: 'src/baby_bear/mod.rs', lines 155:8-160:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBear.batch_inv_loop1.body
+  (scratch : Slice baby_bear.BabyBear) (vals : Slice baby_bear.BabyBear)
+  (inv : Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((Slice baby_bear.BabyBear) × Std.U64 × Std.Usize)
+    (Slice baby_bear.BabyBear))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let bb ← Slice.index_usize vals j1
+    let cur ← lift (UScalar.cast .U64 bb)
+    let bb1 ← Slice.index_usize scratch j1
+    let i ← lift (UScalar.cast .U64 bb1)
+    let i1 ← lift (core.num.U64.wrapping_mul i inv)
+    let i2 ← baby_bear.P64
+    let i3 ← i1 % i2
+    let i4 ← lift (UScalar.cast .U32 i3)
+    let s ← Slice.update vals j1 i4
+    let i5 ← lift (core.num.U64.wrapping_mul inv cur)
+    let inv1 ← i5 % i2
+    ok (cont (s, inv1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]: loop 1:
+    Source: 'src/baby_bear/mod.rs', lines 155:8-160:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBear.batch_inv_loop1
+  (vals : Slice baby_bear.BabyBear) (scratch : Slice baby_bear.BabyBear)
+  (inv : Std.U64) (j : Std.Usize) :
+  Result (Slice baby_bear.BabyBear)
+  := do
+  loop
+    (fun (vals1, inv1, j1) => baby_bear.BabyBear.batch_inv_loop1.body scratch
+      vals1 inv1 j1)
+    (vals, inv, j)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]:
+    Source: 'src/baby_bear/mod.rs', lines 134:4-162:5
+    Visibility: public -/
+def baby_bear.BabyBear.batch_inv
+  (vals : Slice baby_bear.BabyBear) (scratch : Slice baby_bear.BabyBear) :
+  Result (Bool × (Slice baby_bear.BabyBear) × (Slice baby_bear.BabyBear))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice baby_bear.BabyBear)
+          scratch { «end» := n }
+      let (scratch2, acc) ←
+        baby_bear.BabyBear.batch_inv_loop0 vals n scratch1 1#u64 0#usize
+      let i1 ← lift (UScalar.cast .U32 acc)
+      let o ← baby_bear.BabyBear.try_inv i1
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let inv ← lift (UScalar.cast .U64 v)
+        let vals1 ← baby_bear.BabyBear.batch_inv_loop1 vals scratch2 inv n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop body 0:
+    Source: 'src/baby_bear/mod.rs', lines 175:12-186:13
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBear.eval_poly_loop0.body
+  (i : Std.U64) (x1 : Std.U64) (x2 : Std.U64) (x3 : Std.U64) (x4 : Std.U64)
+  (coeffs : Slice baby_bear.BabyBear) (acc : Std.U64) :
+  Result (ControlFlow ((Slice baby_bear.BabyBear) × Std.U64) ((Slice
+    baby_bear.BabyBear) × Std.U64))
+  := do
+  let i1 := Slice.len coeffs
+  if i1 >= 4#usize
+  then
+    let i2 := Slice.len coeffs
+    let k ← lift (core.num.Usize.wrapping_sub i2 4#usize)
+    let tail ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice baby_bear.BabyBear)
+        coeffs { start := k }
+    let i3 ← lift (core.num.U64.wrapping_mul acc x4)
+    let bb ← Slice.index_usize tail 3#usize
+    let i4 ← lift (UScalar.cast .U64 bb)
+    let i5 ← lift (core.num.U64.wrapping_mul i4 x3)
+    let i6 ← lift (core.num.U64.wrapping_add i3 i5)
+    let bb1 ← Slice.index_usize tail 2#usize
+    let i7 ← lift (UScalar.cast .U64 bb1)
+    let i8 ← lift (core.num.U64.wrapping_mul i7 x2)
+    let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+    let bb2 ← Slice.index_usize tail 1#usize
+    let i10 ← lift (UScalar.cast .U64 bb2)
+    let i11 ← lift (core.num.U64.wrapping_mul i10 x1)
+    let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+    let bb3 ← Slice.index_usize tail 0#usize
+    let i13 ← lift (UScalar.cast .U64 bb3)
+    let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+    let acc1 ← i14 % i
+    let coeffs1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice baby_bear.BabyBear)
+        coeffs { «end» := k }
+    ok (cont (coeffs1, acc1))
+  else ok (done (coeffs, acc))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop 0:
+    Source: 'src/baby_bear/mod.rs', lines 175:12-186:13
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBear.eval_poly_loop0
+  (i : Std.U64) (coeffs : Slice baby_bear.BabyBear) (x1 : Std.U64)
+  (acc : Std.U64) (x2 : Std.U64) (x3 : Std.U64) (x4 : Std.U64) :
+  Result ((Slice baby_bear.BabyBear) × Std.U64)
+  := do
+  loop
+    (fun (coeffs1, acc1) => baby_bear.BabyBear.eval_poly_loop0.body i x1 x2 x3
+      x4 coeffs1 acc1)
+    (coeffs, acc)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop body 1:
+    Source: 'src/baby_bear/mod.rs', lines 189:8-192:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBear.eval_poly_loop1.body
+  (i : Std.U64) (coeffs : Slice baby_bear.BabyBear) (x1 : Std.U64)
+  (acc : Std.U64) (i1 : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  if i1 > 0#usize
+  then
+    let i2 ← lift (core.num.Usize.wrapping_sub i1 1#usize)
+    let i3 ← lift (core.num.U64.wrapping_mul acc x1)
+    let bb ← Slice.index_usize coeffs i2
+    let i4 ← lift (UScalar.cast .U64 bb)
+    let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+    let acc1 ← i5 % i
+    ok (cont (acc1, i2))
+  else ok (done acc)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop 1:
+    Source: 'src/baby_bear/mod.rs', lines 189:8-192:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBear.eval_poly_loop1
+  (i : Std.U64) (coeffs : Slice baby_bear.BabyBear) (x1 : Std.U64)
+  (acc : Std.U64) (i1 : Std.Usize) :
+  Result Std.U64
+  := do
+  loop
+    (fun (acc1, i2) => baby_bear.BabyBear.eval_poly_loop1.body i coeffs x1 acc1
+      i2)
+    (acc, i1)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop body 2:
+    Source: 'src/baby_bear/mod.rs', lines 189:8-192:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBear.eval_poly_loop2.body
+  (coeffs : Slice baby_bear.BabyBear) (x1 : Std.U64) (acc : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  if i > 0#usize
+  then
+    let i1 ← lift (core.num.Usize.wrapping_sub i 1#usize)
+    let i2 ← lift (core.num.U64.wrapping_mul acc x1)
+    let bb ← Slice.index_usize coeffs i1
+    let i3 ← lift (UScalar.cast .U64 bb)
+    let i4 ← lift (core.num.U64.wrapping_add i2 i3)
+    let i5 ← baby_bear.P64
+    let acc1 ← i4 % i5
+    ok (cont (acc1, i1))
+  else ok (done acc)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop 2:
+    Source: 'src/baby_bear/mod.rs', lines 189:8-192:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBear.eval_poly_loop2
+  (coeffs : Slice baby_bear.BabyBear) (x1 : Std.U64) (acc : Std.U64)
+  (i : Std.Usize) :
+  Result Std.U64
+  := do
+  loop
+    (fun (acc1, i1) => baby_bear.BabyBear.eval_poly_loop2.body coeffs x1 acc1
+      i1)
+    (acc, i)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]:
+    Source: 'src/baby_bear/mod.rs', lines 168:4-194:5
+    Visibility: public -/
+def baby_bear.BabyBear.eval_poly
+  (coeffs : Slice baby_bear.BabyBear) (x : baby_bear.BabyBear) :
+  Result baby_bear.BabyBear
+  := do
+  let x1 ← lift (UScalar.cast .U64 x)
+  let i := Slice.len coeffs
+  if i >= 4#usize
+  then
+    let i1 ← lift (core.num.U64.wrapping_mul x1 x1)
+    let i2 ← baby_bear.P64
+    let x2 ← i1 % i2
+    let i3 ← lift (core.num.U64.wrapping_mul x2 x1)
+    let x3 ← i3 % i2
+    let i4 ← lift (core.num.U64.wrapping_mul x2 x2)
+    let x4 ← i4 % i2
+    let (coeffs1, acc) ←
+      baby_bear.BabyBear.eval_poly_loop0 i2 coeffs x1 0#u64 x2 x3 x4
+    let i5 := Slice.len coeffs1
+    let acc1 ← baby_bear.BabyBear.eval_poly_loop1 i2 coeffs1 x1 acc i5
+    let i6 ← lift (UScalar.cast .U32 acc1)
+    ok i6
+  else
+    let i1 := Slice.len coeffs
+    let acc ← baby_bear.BabyBear.eval_poly_loop2 coeffs x1 0#u64 i1
+    let i2 ← lift (UScalar.cast .U32 acc)
+    ok i2
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::from_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 129:4-131:5
+    Source: 'src/baby_bear/mod.rs', lines 198:4-200:5
     Visibility: public -/
 def baby_bear.BabyBear.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option baby_bear.BabyBear) := do
@@ -416,14 +721,14 @@ def baby_bear.BabyBear.from_le_bytes
   baby_bear.BabyBear.new i
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::to_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 134:4-136:5
+    Source: 'src/baby_bear/mod.rs', lines 203:4-205:5
     Visibility: public -/
 def baby_bear.BabyBear.to_le_bytes
   (self : baby_bear.BabyBear) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::to_monty]:
-    Source: 'src/baby_bear/mod.rs', lines 141:4-143:5
+    Source: 'src/baby_bear/mod.rs', lines 210:4-212:5
     Visibility: public -/
 def baby_bear.BabyBear.to_monty
   (self : baby_bear.BabyBear) : Result Std.U32 := do
@@ -434,12 +739,12 @@ def baby_bear.BabyBear.to_monty
   ok (UScalar.cast .U32 i3)
 
 /-- [solmath_fields::baby_bear::R_INV]
-    Source: 'src/baby_bear/mod.rs', lines 157:0-157:35
+    Source: 'src/baby_bear/mod.rs', lines 226:0-226:35
     Visibility: public -/
 @[global_simps, irreducible] def baby_bear.R_INV : Std.U32 := 943718400#u32
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::from_monty]:
-    Source: 'src/baby_bear/mod.rs', lines 147:4-153:5
+    Source: 'src/baby_bear/mod.rs', lines 216:4-222:5
     Visibility: public -/
 def baby_bear.BabyBear.from_monty
   (m : Std.U32) : Result (Option baby_bear.BabyBear) := do
@@ -455,14 +760,14 @@ def baby_bear.BabyBear.from_monty
   else ok none
 
 /-- [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4}::clone]:
-    Source: 'src/baby_bear/mod.rs', lines 170:9-170:14
+    Source: 'src/baby_bear/mod.rs', lines 239:9-239:14
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCloneClone.clone
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 170:9-170:14 -/
+    Source: 'src/baby_bear/mod.rs', lines 239:9-239:14 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCloneClone : core.clone.Clone
   baby_bear.BabyBearExt4 := {
@@ -470,7 +775,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::Copy for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 170:16-170:20 -/
+    Source: 'src/baby_bear/mod.rs', lines 239:16-239:20 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
   baby_bear.BabyBearExt4 := {
@@ -478,14 +783,14 @@ def baby_bear.BabyBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::StructuralPartialEq for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 170:22-170:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 239:22-239:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq baby_bear.BabyBearExt4 := {
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4> for solmath_fields::baby_bear::BabyBearExt4}::eq]:
-    Source: 'src/baby_bear/mod.rs', lines 170:22-170:31
+    Source: 'src/baby_bear/mod.rs', lines 239:22-239:31
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4.eq
   (self : baby_bear.BabyBearExt4) (other : baby_bear.BabyBearExt4) :
@@ -494,7 +799,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4> for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 170:22-170:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 239:22-239:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4 :
   core.cmp.PartialEq baby_bear.BabyBearExt4 baby_bear.BabyBearExt4 := {
@@ -502,14 +807,14 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4 :
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4}::assert_fields_are_eq]:
-    Source: 'src/baby_bear/mod.rs', lines 170:33-170:35
+    Source: 'src/baby_bear/mod.rs', lines 239:33-239:35
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCmpEq.assert_fields_are_eq
   (self : baby_bear.BabyBearExt4) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 170:33-170:35 -/
+    Source: 'src/baby_bear/mod.rs', lines 239:33-239:35 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBearExt4
   := {
@@ -519,7 +824,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBearExt4
 }
 
 /-- [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4}::fmt]:
-    Source: 'src/baby_bear/mod.rs', lines 170:37-170:42
+    Source: 'src/baby_bear/mod.rs', lines 239:37-239:42
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreFmtDebug.fmt
   (self : baby_bear.BabyBearExt4) (f : core.fmt.Formatter) :
@@ -531,7 +836,7 @@ def baby_bear.BabyBearExt4.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "BabyBearExt4") dyn
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 170:37-170:42 -/
+    Source: 'src/baby_bear/mod.rs', lines 239:37-239:42 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
   baby_bear.BabyBearExt4 := {
@@ -539,7 +844,7 @@ def baby_bear.BabyBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4}::default]:
-    Source: 'src/baby_bear/mod.rs', lines 170:44-170:51
+    Source: 'src/baby_bear/mod.rs', lines 239:44-239:51
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault.default
   : Result baby_bear.BabyBearExt4 := do
@@ -547,7 +852,7 @@ def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 170:44-170:51 -/
+    Source: 'src/baby_bear/mod.rs', lines 239:44-239:51 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault : core.default.Default
   baby_bear.BabyBearExt4 := {
@@ -555,7 +860,7 @@ def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::ZERO]
-    Source: 'src/baby_bear/mod.rs', lines 179:4-179:40
+    Source: 'src/baby_bear/mod.rs', lines 248:4-248:40
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4.ZERO : baby_bear.BabyBearExt4 :=
@@ -563,14 +868,14 @@ def baby_bear.BabyBearExt4.ZERO : baby_bear.BabyBearExt4 :=
   a
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::ONE]
-    Source: 'src/baby_bear/mod.rs', lines 180:4-180:45
+    Source: 'src/baby_bear/mod.rs', lines 249:4-249:45
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4.ONE : baby_bear.BabyBearExt4 :=
   Array.make 4#usize [ 1#u32, 0#u32, 0#u32, 0#u32 ]
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::new]:
-    Source: 'src/baby_bear/mod.rs', lines 184:4-186:5
+    Source: 'src/baby_bear/mod.rs', lines 253:4-255:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.new
   (a : baby_bear.BabyBear) (b : baby_bear.BabyBear) (c : baby_bear.BabyBear)
@@ -580,7 +885,7 @@ def baby_bear.BabyBearExt4.new
   ok (Array.make 4#usize [ a, b, c, d ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::coords]:
-    Source: 'src/baby_bear/mod.rs', lines 190:4-197:5
+    Source: 'src/baby_bear/mod.rs', lines 259:4-266:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.coords
   (self : baby_bear.BabyBearExt4) :
@@ -593,14 +898,14 @@ def baby_bear.BabyBearExt4.coords
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::from_base]:
-    Source: 'src/baby_bear/mod.rs', lines 200:4-202:5
+    Source: 'src/baby_bear/mod.rs', lines 269:4-271:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.from_base
   (v : baby_bear.BabyBear) : Result baby_bear.BabyBearExt4 := do
   ok (Array.make 4#usize [ v, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::add]:
-    Source: 'src/baby_bear/mod.rs', lines 205:4-213:5
+    Source: 'src/baby_bear/mod.rs', lines 274:4-282:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.add
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -621,7 +926,7 @@ def baby_bear.BabyBearExt4.add
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::sub]:
-    Source: 'src/baby_bear/mod.rs', lines 216:4-224:5
+    Source: 'src/baby_bear/mod.rs', lines 285:4-293:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.sub
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -642,7 +947,7 @@ def baby_bear.BabyBearExt4.sub
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::neg]:
-    Source: 'src/baby_bear/mod.rs', lines 227:4-235:5
+    Source: 'src/baby_bear/mod.rs', lines 296:4-304:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.neg
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
@@ -657,7 +962,7 @@ def baby_bear.BabyBearExt4.neg
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::mul]:
-    Source: 'src/baby_bear/mod.rs', lines 242:4-277:5
+    Source: 'src/baby_bear/mod.rs', lines 311:4-346:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.mul
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -725,7 +1030,7 @@ def baby_bear.BabyBearExt4.mul
   ok (Array.make 4#usize [ i40, i41, i42, i43 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::square]:
-    Source: 'src/baby_bear/mod.rs', lines 283:4-306:5
+    Source: 'src/baby_bear/mod.rs', lines 352:4-375:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.square
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
@@ -773,7 +1078,7 @@ def baby_bear.BabyBearExt4.square
   ok (Array.make 4#usize [ i25, i26, i27, i28 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::mul_base]:
-    Source: 'src/baby_bear/mod.rs', lines 309:4-317:5
+    Source: 'src/baby_bear/mod.rs', lines 378:4-386:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.mul_base
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBear) :
@@ -790,64 +1095,909 @@ def baby_bear.BabyBearExt4.mul_base
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::try_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 320:4-344:5
+    Source: 'src/baby_bear/mod.rs', lines 393:4-429:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.try_inv
   (self : baby_bear.BabyBearExt4) :
   Result (Option baby_bear.BabyBearExt4)
   := do
-  let a ← baby_bear.BabyBearExt4.coords self
-  let a0 ← Array.index_usize a 0#usize
-  let a1 ← Array.index_usize a 1#usize
-  let a2 ← Array.index_usize a 2#usize
-  let a3 ← Array.index_usize a 3#usize
-  let a0_sq ← baby_bear.BabyBear.square a0
-  let a1_sq ← baby_bear.BabyBear.square a1
-  let a2_sq ← baby_bear.BabyBear.square a2
-  let a3_sq ← baby_bear.BabyBear.square a3
-  let bb ← baby_bear.BabyBear.mul a1 a3
-  let two_a1a3 ← baby_bear.BabyBear.add bb bb
-  let bb1 ← baby_bear.BabyBear.mul a0 a2
-  let two_a0a2 ← baby_bear.BabyBear.add bb1 bb1
-  let bb2 ← baby_bear.BabyBear.mul baby_bear.W a2_sq
-  let bb3 ← baby_bear.BabyBear.add a0_sq bb2
-  let bb4 ← baby_bear.BabyBear.mul baby_bear.W two_a1a3
-  let n0 ← baby_bear.BabyBear.sub bb3 bb4
-  let bb5 ← baby_bear.BabyBear.sub two_a0a2 a1_sq
-  let bb6 ← baby_bear.BabyBear.mul baby_bear.W a3_sq
-  let n1 ← baby_bear.BabyBear.sub bb5 bb6
-  let bb7 ← baby_bear.BabyBear.square n0
-  let bb8 ← baby_bear.BabyBear.square n1
-  let bb9 ← baby_bear.BabyBear.mul baby_bear.W bb8
-  let norm ← baby_bear.BabyBear.sub bb7 bb9
-  let o ← baby_bear.BabyBear.try_inv norm
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← lift (core.num.U64.wrapping_mul baby_bear.W64 a2)
+  let i5 ← baby_bear.P64
+  let wa2 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_mul baby_bear.W64 a3)
+  let wa3 ← i6 % i5
+  let na1 ← lift (core.num.U64.wrapping_sub i5 a1)
+  let na3 ← lift (core.num.U64.wrapping_sub i5 a3)
+  let i7 ← lift (core.num.U64.wrapping_mul a0 a0)
+  let i8 ← lift (core.num.U64.wrapping_mul a2 wa2)
+  let i9 ← lift (core.num.U64.wrapping_add i7 i8)
+  let i10 ← lift (Std.U64.wrapping_shl na1 1#u32)
+  let i11 ← lift (core.num.U64.wrapping_mul i10 wa3)
+  let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+  let n0 ← i12 % i5
+  let i13 ← lift (Std.U64.wrapping_shl a0 1#u32)
+  let i14 ← lift (core.num.U64.wrapping_mul i13 a2)
+  let i15 ← lift (core.num.U64.wrapping_mul na1 a1)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let i17 ← lift (core.num.U64.wrapping_mul na3 wa3)
+  let i18 ← lift (core.num.U64.wrapping_add i16 i17)
+  let n1 ← i18 % i5
+  let nn1 ← lift (core.num.U64.wrapping_sub i5 n1)
+  let i19 ← lift (core.num.U64.wrapping_mul n0 n0)
+  let i20 ← lift (core.num.U64.wrapping_mul nn1 n1)
+  let i21 ← lift (core.num.U64.wrapping_mul baby_bear.W64 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i19 i21)
+  let norm ← i22 % i5
+  let i23 ← lift (UScalar.cast .U32 norm)
+  let o ← baby_bear.BabyBear.try_inv i23
   match o with
   | none => ok none
   | some v =>
-    let d0 ← baby_bear.BabyBear.mul n0 v
-    let bb10 ← baby_bear.BabyBear.neg n1
-    let d1 ← baby_bear.BabyBear.mul bb10 v
-    let bb11 ← baby_bear.BabyBear.mul a0 d0
-    let bb12 ← baby_bear.BabyBear.mul a2 d1
-    let bb13 ← baby_bear.BabyBear.mul baby_bear.W bb12
-    let c0 ← baby_bear.BabyBear.add bb11 bb13
-    let bb14 ← baby_bear.BabyBear.mul a0 d1
-    let bb15 ← baby_bear.BabyBear.mul a2 d0
-    let c2 ← baby_bear.BabyBear.add bb14 bb15
-    let bb16 ← baby_bear.BabyBear.mul a1 d0
-    let bb17 ← baby_bear.BabyBear.mul a3 d1
-    let bb18 ← baby_bear.BabyBear.mul baby_bear.W bb17
-    let bb19 ← baby_bear.BabyBear.add bb16 bb18
-    let c1 ← baby_bear.BabyBear.neg bb19
-    let bb20 ← baby_bear.BabyBear.mul a1 d1
-    let bb21 ← baby_bear.BabyBear.mul a3 d0
-    let bb22 ← baby_bear.BabyBear.add bb20 bb21
-    let c3 ← baby_bear.BabyBear.neg bb22
-    let bbe ← baby_bear.BabyBearExt4.new c0 c1 c2 c3
-    ok (some bbe)
+    let inv ← lift (UScalar.cast .U64 v)
+    let i24 ← lift (core.num.U64.wrapping_mul n0 inv)
+    let d0 ← i24 % i5
+    let i25 ← lift (core.num.U64.wrapping_mul nn1 inv)
+    let d1 ← i25 % i5
+    let i26 ← lift (core.num.U64.wrapping_mul baby_bear.W64 d1)
+    let wd1 ← i26 % i5
+    let i27 ← lift (core.num.U64.wrapping_mul a0 d0)
+    let i28 ← lift (core.num.U64.wrapping_mul a2 wd1)
+    let i29 ← lift (core.num.U64.wrapping_add i27 i28)
+    let c0 ← i29 % i5
+    let i30 ← lift (core.num.U64.wrapping_mul na1 d0)
+    let i31 ← lift (core.num.U64.wrapping_mul na3 wd1)
+    let i32 ← lift (core.num.U64.wrapping_add i30 i31)
+    let c1 ← i32 % i5
+    let i33 ← lift (core.num.U64.wrapping_mul a0 d1)
+    let i34 ← lift (core.num.U64.wrapping_mul a2 d0)
+    let i35 ← lift (core.num.U64.wrapping_add i33 i34)
+    let c2 ← i35 % i5
+    let i36 ← lift (core.num.U64.wrapping_mul na1 d1)
+    let i37 ← lift (core.num.U64.wrapping_mul na3 d0)
+    let i38 ← lift (core.num.U64.wrapping_add i36 i37)
+    let c3 ← i38 % i5
+    let i39 ← lift (UScalar.cast .U32 c0)
+    let i40 ← lift (UScalar.cast .U32 c1)
+    let i41 ← lift (UScalar.cast .U32 c2)
+    let i42 ← lift (UScalar.cast .U32 c3)
+    ok (some (Array.make 4#usize [ i39, i40, i41, i42 ]))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop body 0:
+    Source: 'src/baby_bear/mod.rs', lines 442:8-465:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBearExt4.dot_base_loop0.body
+  (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBear)
+  (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64) :
+  Result (ControlFlow ((Slice baby_bear.BabyBearExt4) × (Slice
+    baby_bear.BabyBear) × Std.U64 × Std.U64 × Std.U64 × Std.U64) ((Slice
+    baby_bear.BabyBearExt4) × (Slice baby_bear.BabyBear) × Std.U64 × Std.U64
+    × Std.U64 × Std.U64))
+  := do
+  let i := Slice.len a
+  if i >= 4#usize
+  then
+    let i1 := Slice.len b
+    if i1 >= 4#usize
+    then
+      let bb ← Slice.index_usize b 0#usize
+      let y0 ← lift (UScalar.cast .U64 bb)
+      let bbe ← Slice.index_usize a 0#usize
+      let i2 ← Array.index_usize bbe 0#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i3 y0)
+      let c01 ← lift (core.num.U64.wrapping_add c0 i4)
+      let i5 ← Array.index_usize bbe 1#usize
+      let i6 ← lift (UScalar.cast .U64 i5)
+      let i7 ← lift (core.num.U64.wrapping_mul i6 y0)
+      let c11 ← lift (core.num.U64.wrapping_add c1 i7)
+      let i8 ← Array.index_usize bbe 2#usize
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let i10 ← lift (core.num.U64.wrapping_mul i9 y0)
+      let c21 ← lift (core.num.U64.wrapping_add c2 i10)
+      let i11 ← Array.index_usize bbe 3#usize
+      let i12 ← lift (UScalar.cast .U64 i11)
+      let i13 ← lift (core.num.U64.wrapping_mul i12 y0)
+      let c31 ← lift (core.num.U64.wrapping_add c3 i13)
+      let bb1 ← Slice.index_usize b 1#usize
+      let y1 ← lift (UScalar.cast .U64 bb1)
+      let bbe1 ← Slice.index_usize a 1#usize
+      let i14 ← Array.index_usize bbe1 0#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i15 y1)
+      let c02 ← lift (core.num.U64.wrapping_add c01 i16)
+      let i17 ← Array.index_usize bbe1 1#usize
+      let i18 ← lift (UScalar.cast .U64 i17)
+      let i19 ← lift (core.num.U64.wrapping_mul i18 y1)
+      let c12 ← lift (core.num.U64.wrapping_add c11 i19)
+      let i20 ← Array.index_usize bbe1 2#usize
+      let i21 ← lift (UScalar.cast .U64 i20)
+      let i22 ← lift (core.num.U64.wrapping_mul i21 y1)
+      let c22 ← lift (core.num.U64.wrapping_add c21 i22)
+      let i23 ← Array.index_usize bbe1 3#usize
+      let i24 ← lift (UScalar.cast .U64 i23)
+      let i25 ← lift (core.num.U64.wrapping_mul i24 y1)
+      let c32 ← lift (core.num.U64.wrapping_add c31 i25)
+      let bb2 ← Slice.index_usize b 2#usize
+      let y2 ← lift (UScalar.cast .U64 bb2)
+      let bbe2 ← Slice.index_usize a 2#usize
+      let i26 ← Array.index_usize bbe2 0#usize
+      let i27 ← lift (UScalar.cast .U64 i26)
+      let i28 ← lift (core.num.U64.wrapping_mul i27 y2)
+      let c03 ← lift (core.num.U64.wrapping_add c02 i28)
+      let i29 ← Array.index_usize bbe2 1#usize
+      let i30 ← lift (UScalar.cast .U64 i29)
+      let i31 ← lift (core.num.U64.wrapping_mul i30 y2)
+      let c13 ← lift (core.num.U64.wrapping_add c12 i31)
+      let i32 ← Array.index_usize bbe2 2#usize
+      let i33 ← lift (UScalar.cast .U64 i32)
+      let i34 ← lift (core.num.U64.wrapping_mul i33 y2)
+      let c23 ← lift (core.num.U64.wrapping_add c22 i34)
+      let i35 ← Array.index_usize bbe2 3#usize
+      let i36 ← lift (UScalar.cast .U64 i35)
+      let i37 ← lift (core.num.U64.wrapping_mul i36 y2)
+      let c33 ← lift (core.num.U64.wrapping_add c32 i37)
+      let bb3 ← Slice.index_usize b 3#usize
+      let y3 ← lift (UScalar.cast .U64 bb3)
+      let bbe3 ← Slice.index_usize a 3#usize
+      let i38 ← Array.index_usize bbe3 0#usize
+      let i39 ← lift (UScalar.cast .U64 i38)
+      let i40 ← lift (core.num.U64.wrapping_mul i39 y3)
+      let i41 ← lift (core.num.U64.wrapping_add c03 i40)
+      let i42 ← baby_bear.P64
+      let c04 ← i41 % i42
+      let i43 ← Array.index_usize bbe3 1#usize
+      let i44 ← lift (UScalar.cast .U64 i43)
+      let i45 ← lift (core.num.U64.wrapping_mul i44 y3)
+      let i46 ← lift (core.num.U64.wrapping_add c13 i45)
+      let c14 ← i46 % i42
+      let i47 ← Array.index_usize bbe3 2#usize
+      let i48 ← lift (UScalar.cast .U64 i47)
+      let i49 ← lift (core.num.U64.wrapping_mul i48 y3)
+      let i50 ← lift (core.num.U64.wrapping_add c23 i49)
+      let c24 ← i50 % i42
+      let i51 ← Array.index_usize bbe3 3#usize
+      let i52 ← lift (UScalar.cast .U64 i51)
+      let i53 ← lift (core.num.U64.wrapping_mul i52 y3)
+      let i54 ← lift (core.num.U64.wrapping_add c33 i53)
+      let c34 ← i54 % i42
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.BabyBearExt4) a { start := 4#usize }
+      let b1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice baby_bear.BabyBear) b
+          { start := 4#usize }
+      ok (cont (a1, b1, c04, c14, c24, c34))
+    else ok (done (a, b, c0, c1, c2, c3))
+  else ok (done (a, b, c0, c1, c2, c3))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop 0:
+    Source: 'src/baby_bear/mod.rs', lines 442:8-465:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBearExt4.dot_base_loop0
+  (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBear)
+  (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64) :
+  Result ((Slice baby_bear.BabyBearExt4) × (Slice baby_bear.BabyBear) ×
+    Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (a1, b1, c01, c11, c21, c31) =>
+      baby_bear.BabyBearExt4.dot_base_loop0.body a1 b1 c01 c11 c21 c31)
+    (a, b, c0, c1, c2, c3)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop body 1:
+    Source: 'src/baby_bear/mod.rs', lines 468:8-475:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBearExt4.dot_base_loop1.body
+  (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBear)
+  (rem : Std.Usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.Usize)
+    (Std.U64 × Std.U64 × Std.U64 × Std.U64))
+  := do
+  if i < rem
+  then
+    let bb ← Slice.index_usize b i
+    let y ← lift (UScalar.cast .U64 bb)
+    let bbe ← Slice.index_usize a i
+    let i1 ← Array.index_usize bbe 0#usize
+    let i2 ← lift (UScalar.cast .U64 i1)
+    let i3 ← lift (core.num.U64.wrapping_mul i2 y)
+    let i4 ← lift (core.num.U64.wrapping_add c0 i3)
+    let i5 ← baby_bear.P64
+    let c01 ← i4 % i5
+    let i6 ← Array.index_usize bbe 1#usize
+    let i7 ← lift (UScalar.cast .U64 i6)
+    let i8 ← lift (core.num.U64.wrapping_mul i7 y)
+    let i9 ← lift (core.num.U64.wrapping_add c1 i8)
+    let c11 ← i9 % i5
+    let i10 ← Array.index_usize bbe 2#usize
+    let i11 ← lift (UScalar.cast .U64 i10)
+    let i12 ← lift (core.num.U64.wrapping_mul i11 y)
+    let i13 ← lift (core.num.U64.wrapping_add c2 i12)
+    let c21 ← i13 % i5
+    let i14 ← Array.index_usize bbe 3#usize
+    let i15 ← lift (UScalar.cast .U64 i14)
+    let i16 ← lift (core.num.U64.wrapping_mul i15 y)
+    let i17 ← lift (core.num.U64.wrapping_add c3 i16)
+    let c31 ← i17 % i5
+    let i18 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (c01, c11, c21, c31, i18))
+  else ok (done (c0, c1, c2, c3))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop 1:
+    Source: 'src/baby_bear/mod.rs', lines 468:8-475:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBearExt4.dot_base_loop1
+  (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBear)
+  (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64) (rem : Std.Usize)
+  (i : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (c01, c11, c21, c31, i1) => baby_bear.BabyBearExt4.dot_base_loop1.body
+      a b rem c01 c11 c21 c31 i1)
+    (c0, c1, c2, c3, i)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]:
+    Source: 'src/baby_bear/mod.rs', lines 434:4-477:5
+    Visibility: public -/
+def baby_bear.BabyBearExt4.dot_base
+  (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBear) :
+  Result baby_bear.BabyBearExt4
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.BabyBearExt4) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.BabyBear) b { «end» := n }
+  let (a2, b2, c0, c1, c2, c3) ←
+    baby_bear.BabyBearExt4.dot_base_loop0 a1 b1 0#u64 0#u64 0#u64 0#u64
+  let i2 := Slice.len a2
+  let i3 := Slice.len b2
+  let rem ← if i2 < i3
+              then ok (Slice.len a2)
+              else ok (Slice.len b2)
+  let (c01, c11, c21, c31) ←
+    baby_bear.BabyBearExt4.dot_base_loop1 a2 b2 c0 c1 c2 c3 rem 0#usize
+  let i4 ← lift (UScalar.cast .U32 c01)
+  let i5 ← lift (UScalar.cast .U32 c11)
+  let i6 ← lift (UScalar.cast .U32 c21)
+  let i7 ← lift (UScalar.cast .U32 c31)
+  ok (Array.make 4#usize [ i4, i5, i6, i7 ])
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop body 0:
+    Source: 'src/baby_bear/mod.rs', lines 495:8-532:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBearExt4.dot_product_loop0.body
+  (d0 : Std.U64) (d1 : Std.U64) (d5 : Std.U64) (d6 : Std.U64)
+  (pa : Slice baby_bear.BabyBearExt4) (pb : Slice baby_bear.BabyBearExt4) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × (Slice
+    baby_bear.BabyBearExt4) × (Slice baby_bear.BabyBearExt4)) (Std.U64 ×
+    Std.U64 × Std.U64 × Std.U64 × (Slice baby_bear.BabyBearExt4) × (Slice
+    baby_bear.BabyBearExt4)))
+  := do
+  let i := Slice.len pa
+  if i >= 2#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 2#usize
+    then
+      let bbe ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize bbe 0#usize
+      let a0 ← lift (UScalar.cast .U64 i2)
+      let i3 ← Array.index_usize bbe 1#usize
+      let a1 ← lift (UScalar.cast .U64 i3)
+      let bbe1 ← Slice.index_usize pb 0#usize
+      let i4 ← Array.index_usize bbe1 0#usize
+      let b0 ← lift (UScalar.cast .U64 i4)
+      let i5 ← Array.index_usize bbe1 1#usize
+      let b1 ← lift (UScalar.cast .U64 i5)
+      let i6 ← lift (core.num.U64.wrapping_mul a0 b0)
+      let d01 ← lift (core.num.U64.wrapping_add d0 i6)
+      let i7 ← lift (core.num.U64.wrapping_mul a0 b1)
+      let i8 ← lift (core.num.U64.wrapping_add d1 i7)
+      let i9 ← lift (core.num.U64.wrapping_mul a1 b0)
+      let d11 ← lift (core.num.U64.wrapping_add i8 i9)
+      let bbe2 ← Slice.index_usize pa 1#usize
+      let i10 ← Array.index_usize bbe2 0#usize
+      let a01 ← lift (UScalar.cast .U64 i10)
+      let i11 ← Array.index_usize bbe2 1#usize
+      let a11 ← lift (UScalar.cast .U64 i11)
+      let bbe3 ← Slice.index_usize pb 1#usize
+      let i12 ← Array.index_usize bbe3 0#usize
+      let b01 ← lift (UScalar.cast .U64 i12)
+      let i13 ← Array.index_usize bbe3 1#usize
+      let b11 ← lift (UScalar.cast .U64 i13)
+      let i14 ← lift (core.num.U64.wrapping_mul a01 b01)
+      let i15 ← lift (core.num.U64.wrapping_add d01 i14)
+      let i16 ← baby_bear.P64
+      let d02 ← i15 % i16
+      let i17 ← lift (core.num.U64.wrapping_mul a01 b11)
+      let i18 ← lift (core.num.U64.wrapping_add d11 i17)
+      let i19 ← lift (core.num.U64.wrapping_mul a11 b01)
+      let i20 ← lift (core.num.U64.wrapping_add i18 i19)
+      let d12 ← i20 % i16
+      let i21 ← Array.index_usize bbe 2#usize
+      let a2 ← lift (UScalar.cast .U64 i21)
+      let i22 ← Array.index_usize bbe 3#usize
+      let a3 ← lift (UScalar.cast .U64 i22)
+      let i23 ← Array.index_usize bbe1 2#usize
+      let b2 ← lift (UScalar.cast .U64 i23)
+      let i24 ← Array.index_usize bbe1 3#usize
+      let b3 ← lift (UScalar.cast .U64 i24)
+      let i25 ← lift (core.num.U64.wrapping_mul a2 b3)
+      let i26 ← lift (core.num.U64.wrapping_add d5 i25)
+      let i27 ← lift (core.num.U64.wrapping_mul a3 b2)
+      let d51 ← lift (core.num.U64.wrapping_add i26 i27)
+      let i28 ← lift (core.num.U64.wrapping_mul a3 b3)
+      let d61 ← lift (core.num.U64.wrapping_add d6 i28)
+      let i29 ← Array.index_usize bbe2 2#usize
+      let a21 ← lift (UScalar.cast .U64 i29)
+      let i30 ← Array.index_usize bbe2 3#usize
+      let a31 ← lift (UScalar.cast .U64 i30)
+      let i31 ← Array.index_usize bbe3 2#usize
+      let b21 ← lift (UScalar.cast .U64 i31)
+      let i32 ← Array.index_usize bbe3 3#usize
+      let b31 ← lift (UScalar.cast .U64 i32)
+      let i33 ← lift (core.num.U64.wrapping_mul a21 b31)
+      let i34 ← lift (core.num.U64.wrapping_add d51 i33)
+      let i35 ← lift (core.num.U64.wrapping_mul a31 b21)
+      let i36 ← lift (core.num.U64.wrapping_add i34 i35)
+      let d52 ← i36 % i16
+      let i37 ← lift (core.num.U64.wrapping_mul a31 b31)
+      let i38 ← lift (core.num.U64.wrapping_add d61 i37)
+      let d62 ← i38 % i16
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.BabyBearExt4) pa { start := 2#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.BabyBearExt4) pb { start := 2#usize }
+      ok (cont (d02, d12, d52, d62, pa1, pb1))
+    else ok (done (d0, d1, d5, d6, pa, pb))
+  else ok (done (d0, d1, d5, d6, pa, pb))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop 0:
+    Source: 'src/baby_bear/mod.rs', lines 495:8-532:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBearExt4.dot_product_loop0
+  (d0 : Std.U64) (d1 : Std.U64) (d5 : Std.U64) (d6 : Std.U64)
+  (pa : Slice baby_bear.BabyBearExt4) (pb : Slice baby_bear.BabyBearExt4) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64 × (Slice
+    baby_bear.BabyBearExt4) × (Slice baby_bear.BabyBearExt4))
+  := do
+  loop
+    (fun (d01, d11, d51, d61, pa1, pb1) =>
+      baby_bear.BabyBearExt4.dot_product_loop0.body d01 d11 d51 d61 pa1 pb1)
+    (d0, d1, d5, d6, pa, pb)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop body 1:
+    Source: 'src/baby_bear/mod.rs', lines 559:8-578:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBearExt4.dot_product_loop1.body
+  (d2 : Std.U64) (d3 : Std.U64) (d4 : Std.U64)
+  (pa : Slice baby_bear.BabyBearExt4) (pb : Slice baby_bear.BabyBearExt4) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × (Slice
+    baby_bear.BabyBearExt4) × (Slice baby_bear.BabyBearExt4)) (Std.U64 ×
+    Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (d2, d3, d4))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (d2, d3, d4))
+    else
+      let bbe ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize bbe 0#usize
+      let i1 ← lift (UScalar.cast .U64 i)
+      let bbe1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize bbe1 2#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+      let i5 ← lift (core.num.U64.wrapping_add d2 i4)
+      let i6 ← Array.index_usize bbe 1#usize
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let i8 ← Array.index_usize bbe1 1#usize
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let i10 ← lift (core.num.U64.wrapping_mul i7 i9)
+      let i11 ← lift (core.num.U64.wrapping_add i5 i10)
+      let i12 ← Array.index_usize bbe 2#usize
+      let i13 ← lift (UScalar.cast .U64 i12)
+      let i14 ← Array.index_usize bbe1 0#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let i17 ← lift (core.num.U64.wrapping_add i11 i16)
+      let i18 ← baby_bear.P64
+      let d21 ← i17 % i18
+      let i19 ← Array.index_usize bbe 0#usize
+      let i20 ← lift (UScalar.cast .U64 i19)
+      let i21 ← Array.index_usize bbe1 3#usize
+      let i22 ← lift (UScalar.cast .U64 i21)
+      let i23 ← lift (core.num.U64.wrapping_mul i20 i22)
+      let i24 ← lift (core.num.U64.wrapping_add d3 i23)
+      let i25 ← Array.index_usize bbe 1#usize
+      let i26 ← lift (UScalar.cast .U64 i25)
+      let i27 ← Array.index_usize bbe1 2#usize
+      let i28 ← lift (UScalar.cast .U64 i27)
+      let i29 ← lift (core.num.U64.wrapping_mul i26 i28)
+      let i30 ← lift (core.num.U64.wrapping_add i24 i29)
+      let i31 ← Array.index_usize bbe 2#usize
+      let i32 ← lift (UScalar.cast .U64 i31)
+      let i33 ← Array.index_usize bbe1 1#usize
+      let i34 ← lift (UScalar.cast .U64 i33)
+      let i35 ← lift (core.num.U64.wrapping_mul i32 i34)
+      let i36 ← lift (core.num.U64.wrapping_add i30 i35)
+      let i37 ← Array.index_usize bbe 3#usize
+      let i38 ← lift (UScalar.cast .U64 i37)
+      let i39 ← Array.index_usize bbe1 0#usize
+      let i40 ← lift (UScalar.cast .U64 i39)
+      let i41 ← lift (core.num.U64.wrapping_mul i38 i40)
+      let i42 ← lift (core.num.U64.wrapping_add i36 i41)
+      let d31 ← i42 % i18
+      let i43 ← Array.index_usize bbe 1#usize
+      let i44 ← lift (UScalar.cast .U64 i43)
+      let i45 ← Array.index_usize bbe1 3#usize
+      let i46 ← lift (UScalar.cast .U64 i45)
+      let i47 ← lift (core.num.U64.wrapping_mul i44 i46)
+      let i48 ← lift (core.num.U64.wrapping_add d4 i47)
+      let i49 ← Array.index_usize bbe 2#usize
+      let i50 ← lift (UScalar.cast .U64 i49)
+      let i51 ← Array.index_usize bbe1 2#usize
+      let i52 ← lift (UScalar.cast .U64 i51)
+      let i53 ← lift (core.num.U64.wrapping_mul i50 i52)
+      let i54 ← lift (core.num.U64.wrapping_add i48 i53)
+      let i55 ← Array.index_usize bbe 3#usize
+      let i56 ← lift (UScalar.cast .U64 i55)
+      let i57 ← Array.index_usize bbe1 1#usize
+      let i58 ← lift (UScalar.cast .U64 i57)
+      let i59 ← lift (core.num.U64.wrapping_mul i56 i58)
+      let i60 ← lift (core.num.U64.wrapping_add i54 i59)
+      let d41 ← i60 % i18
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.BabyBearExt4) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.BabyBearExt4) pb { start := 1#usize }
+      ok (cont (d21, d31, d41, pa1, pb1))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop 1:
+    Source: 'src/baby_bear/mod.rs', lines 559:8-578:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBearExt4.dot_product_loop1
+  (d2 : Std.U64) (d3 : Std.U64) (d4 : Std.U64)
+  (pa : Slice baby_bear.BabyBearExt4) (pb : Slice baby_bear.BabyBearExt4) :
+  Result (Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (d21, d31, d41, pa1, pb1) =>
+      baby_bear.BabyBearExt4.dot_product_loop1.body d21 d31 d41 pa1 pb1)
+    (d2, d3, d4, pa, pb)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]:
+    Source: 'src/baby_bear/mod.rs', lines 484:4-584:5
+    Visibility: public -/
+def baby_bear.BabyBearExt4.dot_product
+  (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBearExt4) :
+  Result baby_bear.BabyBearExt4
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a_eq ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.BabyBearExt4) a { «end» := n }
+  let b_eq ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.BabyBearExt4) b { «end» := n }
+  let (d0, d1, d5, d6, pa, pb) ←
+    baby_bear.BabyBearExt4.dot_product_loop0 0#u64 0#u64 0#u64 0#u64 a_eq b_eq
+  let b1 ← core.slice.Slice.is_empty pa
+  let (d01, d11, d51, d61) ←
+    if b1
+    then ok (d0, d1, d5, d6)
+    else
+      do
+      let b2 ← core.slice.Slice.is_empty pb
+      if b2
+      then ok (d0, d1, d5, d6)
+      else
+        let bbe ← Slice.index_usize pa 0#usize
+        let i2 ← Array.index_usize bbe 0#usize
+        let a0 ← lift (UScalar.cast .U64 i2)
+        let i3 ← Array.index_usize bbe 1#usize
+        let a1 ← lift (UScalar.cast .U64 i3)
+        let i4 ← Array.index_usize bbe 2#usize
+        let a2 ← lift (UScalar.cast .U64 i4)
+        let i5 ← Array.index_usize bbe 3#usize
+        let a3 ← lift (UScalar.cast .U64 i5)
+        let bbe1 ← Slice.index_usize pb 0#usize
+        let i6 ← Array.index_usize bbe1 0#usize
+        let b0 ← lift (UScalar.cast .U64 i6)
+        let i7 ← Array.index_usize bbe1 1#usize
+        let b11 ← lift (UScalar.cast .U64 i7)
+        let i8 ← Array.index_usize bbe1 2#usize
+        let b21 ← lift (UScalar.cast .U64 i8)
+        let i9 ← Array.index_usize bbe1 3#usize
+        let b3 ← lift (UScalar.cast .U64 i9)
+        let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
+        let i11 ← lift (core.num.U64.wrapping_add d0 i10)
+        let i12 ← baby_bear.P64
+        let d02 ← i11 % i12
+        let i13 ← lift (core.num.U64.wrapping_mul a0 b11)
+        let i14 ← lift (core.num.U64.wrapping_add d1 i13)
+        let i15 ← lift (core.num.U64.wrapping_mul a1 b0)
+        let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+        let d12 ← i16 % i12
+        let i17 ← lift (core.num.U64.wrapping_mul a2 b3)
+        let i18 ← lift (core.num.U64.wrapping_add d5 i17)
+        let i19 ← lift (core.num.U64.wrapping_mul a3 b21)
+        let i20 ← lift (core.num.U64.wrapping_add i18 i19)
+        let d52 ← i20 % i12
+        let i21 ← lift (core.num.U64.wrapping_mul a3 b3)
+        let i22 ← lift (core.num.U64.wrapping_add d6 i21)
+        let d62 ← i22 % i12
+        ok (d02, d12, d52, d62)
+  let (d2, d3, d4) ←
+    baby_bear.BabyBearExt4.dot_product_loop1 0#u64 0#u64 0#u64 a_eq b_eq
+  let i2 ← lift (core.num.U64.wrapping_mul baby_bear.W64 d4)
+  let i3 ← lift (core.num.U64.wrapping_add d01 i2)
+  let i4 ← baby_bear.P64
+  let c0 ← i3 % i4
+  let i5 ← lift (core.num.U64.wrapping_mul baby_bear.W64 d51)
+  let i6 ← lift (core.num.U64.wrapping_add d11 i5)
+  let c1 ← i6 % i4
+  let i7 ← lift (core.num.U64.wrapping_mul baby_bear.W64 d61)
+  let i8 ← lift (core.num.U64.wrapping_add d2 i7)
+  let c2 ← i8 % i4
+  let i9 ← lift (UScalar.cast .U32 c0)
+  let i10 ← lift (UScalar.cast .U32 c1)
+  let i11 ← lift (UScalar.cast .U32 c2)
+  let i12 ← lift (UScalar.cast .U32 d3)
+  ok (Array.make 4#usize [ i9, i10, i11, i12 ])
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop body 0:
+    Source: 'src/baby_bear/mod.rs', lines 605:8-631:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBearExt4.batch_inv_loop0.body
+  (vals : Slice baby_bear.BabyBearExt4) (n : Std.Usize)
+  (scratch : Slice baby_bear.BabyBearExt4) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice baby_bear.BabyBearExt4) × Std.U64 × Std.Usize)
+    ((Slice baby_bear.BabyBearExt4) × Std.U64))
+  := do
+  if i < n
+  then
+    let bbe ← Slice.index_usize vals i
+    let i1 ← Array.index_usize bbe 0#usize
+    let a0 ← lift (UScalar.cast .U64 i1)
+    let i2 ← Array.index_usize bbe 1#usize
+    let a1 ← lift (UScalar.cast .U64 i2)
+    let i3 ← Array.index_usize bbe 2#usize
+    let a2 ← lift (UScalar.cast .U64 i3)
+    let i4 ← Array.index_usize bbe 3#usize
+    let a3 ← lift (UScalar.cast .U64 i4)
+    let i5 ← lift (core.num.U64.wrapping_mul baby_bear.W64 a2)
+    let i6 ← baby_bear.P64
+    let wa2 ← i5 % i6
+    let i7 ← lift (core.num.U64.wrapping_mul baby_bear.W64 a3)
+    let wa3 ← i7 % i6
+    let na1 ← lift (core.num.U64.wrapping_sub i6 a1)
+    let na3 ← lift (core.num.U64.wrapping_sub i6 a3)
+    let i8 ← lift (core.num.U64.wrapping_mul a0 a0)
+    let i9 ← lift (core.num.U64.wrapping_mul a2 wa2)
+    let i10 ← lift (core.num.U64.wrapping_add i8 i9)
+    let i11 ← lift (Std.U64.wrapping_shl na1 1#u32)
+    let i12 ← lift (core.num.U64.wrapping_mul i11 wa3)
+    let i13 ← lift (core.num.U64.wrapping_add i10 i12)
+    let n0 ← i13 % i6
+    let i14 ← lift (Std.U64.wrapping_shl a0 1#u32)
+    let i15 ← lift (core.num.U64.wrapping_mul i14 a2)
+    let i16 ← lift (core.num.U64.wrapping_mul na1 a1)
+    let i17 ← lift (core.num.U64.wrapping_add i15 i16)
+    let i18 ← lift (core.num.U64.wrapping_mul na3 wa3)
+    let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+    let n1 ← i19 % i6
+    let i20 ← lift (core.num.U64.wrapping_mul n0 n0)
+    let i21 ← lift (core.num.U64.wrapping_sub i6 n1)
+    let i22 ← lift (core.num.U64.wrapping_mul i21 n1)
+    let i23 ← lift (core.num.U64.wrapping_mul baby_bear.W64 i22)
+    let i24 ← lift (core.num.U64.wrapping_add i20 i23)
+    let norm ← i24 % i6
+    let i25 ← lift (UScalar.cast .U32 n0)
+    let i26 ← lift (UScalar.cast .U32 n1)
+    let i27 ← lift (UScalar.cast .U32 acc)
+    let i28 ← lift (UScalar.cast .U32 norm)
+    let s ←
+      Slice.update scratch i (Array.make 4#usize [ i25, i26, i27, i28 ] : Array
+        Std.U32 4#usize)
+    let i29 ← lift (core.num.U64.wrapping_mul acc norm)
+    let acc1 ← i29 % i6
+    let i30 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i30))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop 0:
+    Source: 'src/baby_bear/mod.rs', lines 605:8-631:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBearExt4.batch_inv_loop0
+  (vals : Slice baby_bear.BabyBearExt4) (n : Std.Usize)
+  (scratch : Slice baby_bear.BabyBearExt4) (acc : Std.U64) (i : Std.Usize) :
+  Result ((Slice baby_bear.BabyBearExt4) × Std.U64)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => baby_bear.BabyBearExt4.batch_inv_loop0.body
+      vals n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop body 1:
+    Source: 'src/baby_bear/mod.rs', lines 637:8-657:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBearExt4.batch_inv_loop1.body
+  (scratch : Slice baby_bear.BabyBearExt4)
+  (vals : Slice baby_bear.BabyBearExt4) (inv_acc : Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((Slice baby_bear.BabyBearExt4) × Std.U64 × Std.Usize)
+    (Slice baby_bear.BabyBearExt4))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let bbe ← Slice.index_usize scratch j1
+    let i ← Array.index_usize bbe 0#usize
+    let n0 ← lift (UScalar.cast .U64 i)
+    let i1 ← Array.index_usize bbe 1#usize
+    let n1 ← lift (UScalar.cast .U64 i1)
+    let i2 ← Array.index_usize bbe 2#usize
+    let «prefix» ← lift (UScalar.cast .U64 i2)
+    let i3 ← Array.index_usize bbe 3#usize
+    let norm ← lift (UScalar.cast .U64 i3)
+    let i4 ← lift (core.num.U64.wrapping_mul «prefix» inv_acc)
+    let i5 ← baby_bear.P64
+    let inv ← i4 % i5
+    let i6 ← lift (core.num.U64.wrapping_mul inv_acc norm)
+    let inv_acc1 ← i6 % i5
+    let i7 ← lift (core.num.U64.wrapping_mul n0 inv)
+    let d0 ← i7 % i5
+    let i8 ← lift (core.num.U64.wrapping_sub i5 n1)
+    let i9 ← lift (core.num.U64.wrapping_mul i8 inv)
+    let d1 ← i9 % i5
+    let i10 ← lift (core.num.U64.wrapping_mul baby_bear.W64 d1)
+    let wd1 ← i10 % i5
+    let bbe1 ← Slice.index_usize vals j1
+    let i11 ← Array.index_usize bbe1 0#usize
+    let a0 ← lift (UScalar.cast .U64 i11)
+    let i12 ← Array.index_usize bbe1 1#usize
+    let i13 ← lift (UScalar.cast .U64 i12)
+    let na1 ← lift (core.num.U64.wrapping_sub i5 i13)
+    let i14 ← Array.index_usize bbe1 2#usize
+    let a2 ← lift (UScalar.cast .U64 i14)
+    let i15 ← Array.index_usize bbe1 3#usize
+    let i16 ← lift (UScalar.cast .U64 i15)
+    let na3 ← lift (core.num.U64.wrapping_sub i5 i16)
+    let i17 ← lift (core.num.U64.wrapping_mul a0 d0)
+    let i18 ← lift (core.num.U64.wrapping_mul a2 wd1)
+    let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+    let c0 ← i19 % i5
+    let i20 ← lift (core.num.U64.wrapping_mul na1 d0)
+    let i21 ← lift (core.num.U64.wrapping_mul na3 wd1)
+    let i22 ← lift (core.num.U64.wrapping_add i20 i21)
+    let c1 ← i22 % i5
+    let i23 ← lift (core.num.U64.wrapping_mul a0 d1)
+    let i24 ← lift (core.num.U64.wrapping_mul a2 d0)
+    let i25 ← lift (core.num.U64.wrapping_add i23 i24)
+    let c2 ← i25 % i5
+    let i26 ← lift (core.num.U64.wrapping_mul na1 d1)
+    let i27 ← lift (core.num.U64.wrapping_mul na3 d0)
+    let i28 ← lift (core.num.U64.wrapping_add i26 i27)
+    let c3 ← i28 % i5
+    let i29 ← lift (UScalar.cast .U32 c0)
+    let i30 ← lift (UScalar.cast .U32 c1)
+    let i31 ← lift (UScalar.cast .U32 c2)
+    let i32 ← lift (UScalar.cast .U32 c3)
+    let s ←
+      Slice.update vals j1 (Array.make 4#usize [ i29, i30, i31, i32 ] : Array
+        Std.U32 4#usize)
+    ok (cont (s, inv_acc1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop 1:
+    Source: 'src/baby_bear/mod.rs', lines 637:8-657:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBearExt4.batch_inv_loop1
+  (vals : Slice baby_bear.BabyBearExt4)
+  (scratch : Slice baby_bear.BabyBearExt4) (inv_acc : Std.U64) (j : Std.Usize)
+  :
+  Result (Slice baby_bear.BabyBearExt4)
+  := do
+  loop
+    (fun (vals1, inv_acc1, j1) => baby_bear.BabyBearExt4.batch_inv_loop1.body
+      scratch vals1 inv_acc1 j1)
+    (vals, inv_acc, j)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]:
+    Source: 'src/baby_bear/mod.rs', lines 594:4-659:5
+    Visibility: public -/
+def baby_bear.BabyBearExt4.batch_inv
+  (vals : Slice baby_bear.BabyBearExt4)
+  (scratch : Slice baby_bear.BabyBearExt4) :
+  Result (Bool × (Slice baby_bear.BabyBearExt4) × (Slice
+    baby_bear.BabyBearExt4))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice baby_bear.BabyBearExt4)
+          scratch { «end» := n }
+      let (scratch2, acc) ←
+        baby_bear.BabyBearExt4.batch_inv_loop0 vals n scratch1 1#u64 0#usize
+      let i1 ← lift (UScalar.cast .U32 acc)
+      let o ← baby_bear.BabyBear.try_inv i1
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let inv_acc ← lift (UScalar.cast .U64 v)
+        let vals1 ←
+          baby_bear.BabyBearExt4.batch_inv_loop1 vals scratch2 inv_acc n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::eval_poly]: loop body 0:
+    Source: 'src/baby_bear/mod.rs', lines 678:8-713:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBearExt4.eval_poly_loop.body
+  (i : Std.U64) (coeffs : Slice baby_bear.BabyBearExt4) (b0 : Std.U64)
+  (b1 : Std.U64) (b2 : Std.U64) (b3 : Std.U64) (wb1 : Std.U64) (wb2 : Std.U64)
+  (wb3 : Std.U64) (a0 : Std.U64) (a1 : Std.U64) (a2 : Std.U64) (a3 : Std.U64)
+  (i1 : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.Usize)
+    (Std.U64 × Std.U64 × Std.U64 × Std.U64))
+  := do
+  if i1 > 0#usize
+  then
+    let i2 ← lift (core.num.Usize.wrapping_sub i1 1#usize)
+    let bbe ← Slice.index_usize coeffs i2
+    let i3 ← lift (core.num.U64.wrapping_mul a0 b0)
+    let i4 ← lift (core.num.U64.wrapping_mul a1 wb3)
+    let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+    let i6 ← lift (core.num.U64.wrapping_mul a2 wb2)
+    let i7 ← lift (core.num.U64.wrapping_add i5 i6)
+    let i8 ← lift (core.num.U64.wrapping_mul a3 wb1)
+    let i9 ← lift (core.num.U64.wrapping_add i7 i8)
+    let i10 ← Array.index_usize bbe 0#usize
+    let i11 ← lift (UScalar.cast .U64 i10)
+    let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+    let c0 ← i12 % i
+    let i13 ← lift (core.num.U64.wrapping_mul a0 b1)
+    let i14 ← lift (core.num.U64.wrapping_mul a1 b0)
+    let i15 ← lift (core.num.U64.wrapping_add i13 i14)
+    let i16 ← lift (core.num.U64.wrapping_mul a2 wb3)
+    let i17 ← lift (core.num.U64.wrapping_add i15 i16)
+    let i18 ← lift (core.num.U64.wrapping_mul a3 wb2)
+    let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+    let i20 ← Array.index_usize bbe 1#usize
+    let i21 ← lift (UScalar.cast .U64 i20)
+    let i22 ← lift (core.num.U64.wrapping_add i19 i21)
+    let c1 ← i22 % i
+    let i23 ← lift (core.num.U64.wrapping_mul a0 b2)
+    let i24 ← lift (core.num.U64.wrapping_mul a1 b1)
+    let i25 ← lift (core.num.U64.wrapping_add i23 i24)
+    let i26 ← lift (core.num.U64.wrapping_mul a2 b0)
+    let i27 ← lift (core.num.U64.wrapping_add i25 i26)
+    let i28 ← lift (core.num.U64.wrapping_mul a3 wb3)
+    let i29 ← lift (core.num.U64.wrapping_add i27 i28)
+    let i30 ← Array.index_usize bbe 2#usize
+    let i31 ← lift (UScalar.cast .U64 i30)
+    let i32 ← lift (core.num.U64.wrapping_add i29 i31)
+    let c2 ← i32 % i
+    let i33 ← lift (core.num.U64.wrapping_mul a0 b3)
+    let i34 ← lift (core.num.U64.wrapping_mul a1 b2)
+    let i35 ← lift (core.num.U64.wrapping_add i33 i34)
+    let i36 ← lift (core.num.U64.wrapping_mul a2 b1)
+    let i37 ← lift (core.num.U64.wrapping_add i35 i36)
+    let i38 ← lift (core.num.U64.wrapping_mul a3 b0)
+    let i39 ← lift (core.num.U64.wrapping_add i37 i38)
+    let i40 ← Array.index_usize bbe 3#usize
+    let i41 ← lift (UScalar.cast .U64 i40)
+    let i42 ← lift (core.num.U64.wrapping_add i39 i41)
+    let c3 ← i42 % i
+    ok (cont (c0, c1, c2, c3, i2))
+  else ok (done (a0, a1, a2, a3))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::eval_poly]: loop 0:
+    Source: 'src/baby_bear/mod.rs', lines 678:8-713:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBearExt4.eval_poly_loop
+  (i : Std.U64) (coeffs : Slice baby_bear.BabyBearExt4) (b0 : Std.U64)
+  (b1 : Std.U64) (b2 : Std.U64) (b3 : Std.U64) (wb1 : Std.U64) (wb2 : Std.U64)
+  (wb3 : Std.U64) (a0 : Std.U64) (a1 : Std.U64) (a2 : Std.U64) (a3 : Std.U64)
+  (i1 : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (a01, a11, a21, a31, i2) => baby_bear.BabyBearExt4.eval_poly_loop.body
+      i coeffs b0 b1 b2 b3 wb1 wb2 wb3 a01 a11 a21 a31 i2)
+    (a0, a1, a2, a3, i1)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::eval_poly]:
+    Source: 'src/baby_bear/mod.rs', lines 665:4-715:5
+    Visibility: public -/
+def baby_bear.BabyBearExt4.eval_poly
+  (coeffs : Slice baby_bear.BabyBearExt4) (x : baby_bear.BabyBearExt4) :
+  Result baby_bear.BabyBearExt4
+  := do
+  let i ← Array.index_usize x 0#usize
+  let b0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize x 1#usize
+  let b1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize x 2#usize
+  let b2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize x 3#usize
+  let b3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← lift (core.num.U64.wrapping_mul baby_bear.W64 b1)
+  let i5 ← baby_bear.P64
+  let wb1 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_mul baby_bear.W64 b2)
+  let wb2 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_mul baby_bear.W64 b3)
+  let wb3 ← i7 % i5
+  let i8 := Slice.len coeffs
+  let (a0, a1, a2, a3) ←
+    baby_bear.BabyBearExt4.eval_poly_loop i5 coeffs b0 b1 b2 b3 wb1 wb2 wb3
+      0#u64 0#u64 0#u64 0#u64 i8
+  let i9 ← lift (UScalar.cast .U32 a0)
+  let i10 ← lift (UScalar.cast .U32 a1)
+  let i11 ← lift (UScalar.cast .U32 a2)
+  let i12 ← lift (UScalar.cast .U32 a3)
+  ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::from_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 348:4-357:5
+    Source: 'src/baby_bear/mod.rs', lines 719:4-729:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option baby_bear.BabyBearExt4) := do
@@ -856,74 +2006,81 @@ def baby_bear.BabyBearExt4.from_le_bytes
   let i2 ← Array.index_usize b 2#usize
   let i3 ← Array.index_usize b 3#usize
   let a ←
-    baby_bear.BabyBear.from_le_bytes (Array.make 4#usize [ i, i1, i2, i3 ])
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i, i1, i2, i3 ]))
   let i4 ← Array.index_usize b 4#usize
   let i5 ← Array.index_usize b 5#usize
   let i6 ← Array.index_usize b 6#usize
   let i7 ← Array.index_usize b 7#usize
   let c ←
-    baby_bear.BabyBear.from_le_bytes (Array.make 4#usize [ i4, i5, i6, i7 ])
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i4, i5, i6, i7 ]))
   let i8 ← Array.index_usize b 8#usize
   let i9 ← Array.index_usize b 9#usize
   let i10 ← Array.index_usize b 10#usize
   let i11 ← Array.index_usize b 11#usize
   let d ←
-    baby_bear.BabyBear.from_le_bytes (Array.make 4#usize [ i8, i9, i10, i11 ])
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i8, i9, i10, i11 ]))
   let i12 ← Array.index_usize b 12#usize
   let i13 ← Array.index_usize b 13#usize
   let i14 ← Array.index_usize b 14#usize
   let i15 ← Array.index_usize b 15#usize
   let e ←
-    baby_bear.BabyBear.from_le_bytes
-      (Array.make 4#usize [ i12, i13, i14, i15 ])
-  match a with
-  | none => ok none
-  | some a1 =>
-    match c with
-    | none => ok none
-    | some c1 =>
-      match d with
-      | none => ok none
-      | some d1 =>
-        match e with
-        | none => ok none
-        | some e1 =>
-          let bbe ← baby_bear.BabyBearExt4.new a1 c1 d1 e1
-          ok (some bbe)
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i12, i13, i14, i15 ]))
+  if a < baby_bear.P
+  then
+    if c < baby_bear.P
+    then
+      if d < baby_bear.P
+      then
+        if e < baby_bear.P
+        then ok (some (Array.make 4#usize [ a, c, d, e ]))
+        else ok none
+      else ok none
+    else ok none
+  else ok none
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::to_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 360:4-369:5
+    Source: 'src/baby_bear/mod.rs', lines 732:4-739:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.to_le_bytes
   (self : baby_bear.BabyBearExt4) : Result (Array Std.U8 16#usize) := do
+  let out := Array.repeat 16#usize 0#u8
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out
+      { start := 0#usize, «end» := 4#usize }
   let i ← Array.index_usize self 0#usize
   let a ← lift (core.num.U32.to_le_bytes i)
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let out1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out1
+      { start := 4#usize, «end» := 8#usize }
   let i1 ← Array.index_usize self 1#usize
-  let b ← lift (core.num.U32.to_le_bytes i1)
+  let a1 ← lift (core.num.U32.to_le_bytes i1)
+  let s4 ← lift (Array.to_slice a1)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  let out2 := index_mut_back1 s5
+  let (s6, index_mut_back2) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out2
+      { start := 8#usize, «end» := 12#usize }
   let i2 ← Array.index_usize self 2#usize
-  let c ← lift (core.num.U32.to_le_bytes i2)
+  let a2 ← lift (core.num.U32.to_le_bytes i2)
+  let s7 ← lift (Array.to_slice a2)
+  let s8 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s6 s7
+  let out3 := index_mut_back2 s8
+  let (s9, index_mut_back3) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out3
+      { start := 12#usize, «end» := 16#usize }
   let i3 ← Array.index_usize self 3#usize
-  let d ← lift (core.num.U32.to_le_bytes i3)
-  let i4 ← Array.index_usize a 0#usize
-  let i5 ← Array.index_usize a 1#usize
-  let i6 ← Array.index_usize a 2#usize
-  let i7 ← Array.index_usize a 3#usize
-  let i8 ← Array.index_usize b 0#usize
-  let i9 ← Array.index_usize b 1#usize
-  let i10 ← Array.index_usize b 2#usize
-  let i11 ← Array.index_usize b 3#usize
-  let i12 ← Array.index_usize c 0#usize
-  let i13 ← Array.index_usize c 1#usize
-  let i14 ← Array.index_usize c 2#usize
-  let i15 ← Array.index_usize c 3#usize
-  let i16 ← Array.index_usize d 0#usize
-  let i17 ← Array.index_usize d 1#usize
-  let i18 ← Array.index_usize d 2#usize
-  let i19 ← Array.index_usize d 3#usize
-  ok
-    (Array.make 16#usize [
-      i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19
-      ])
+  let a3 ← lift (core.num.U32.to_le_bytes i3)
+  let s10 ← lift (Array.to_slice a3)
+  let s11 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s9 s10
+  ok (index_mut_back3 s11)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::WIDTH]
     Source: 'src/baby_bear/poseidon2.rs', lines 15:4-15:32
@@ -1033,473 +2190,654 @@ def baby_bear.poseidon2.w16.sbox (x : Std.U64) : Result Std.U64 := do
   let x2 ← i % i1
   let i2 ← lift (core.num.U64.wrapping_mul x2 x)
   let x3 ← i2 % i1
-  let i3 ← lift (core.num.U64.wrapping_mul x2 x2)
-  let x4 ← i3 % i1
-  let i4 ← lift (core.num.U64.wrapping_mul x4 x3)
+  let i3 ← lift (core.num.U64.wrapping_mul x3 x3)
+  let x6 ← i3 % i1
+  let i4 ← lift (core.num.U64.wrapping_mul x6 x)
   i4 % i1
 
-/-- [solmath_fields::baby_bear::poseidon2::w16::mix_blocks]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 93:8-104:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.mix_blocks_loop.body
-  (s : Array Std.U64 16#usize) (k : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if k < baby_bear.poseidon2.w16.WIDTH
-  then
-    let a ← Array.index_usize s k
-    let i ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let b ← Array.index_usize s i
-    let i1 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let c ← Array.index_usize s i1
-    let i2 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let d ← Array.index_usize s i2
-    let i3 ← lift (core.num.U64.wrapping_add a b)
-    let i4 ← lift (core.num.U64.wrapping_add i3 c)
-    let t ← lift (core.num.U64.wrapping_add i4 d)
-    let i5 ← lift (core.num.U64.wrapping_add t a)
-    let i6 ← lift (Std.U64.wrapping_shl b 1#u32)
-    let i7 ← lift (core.num.U64.wrapping_add i5 i6)
-    let s1 ← Array.update s k i7
-    let i8 ← lift (core.num.U64.wrapping_add t b)
-    let i9 ← lift (Std.U64.wrapping_shl c 1#u32)
-    let i10 ← lift (core.num.U64.wrapping_add i8 i9)
-    let i11 ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let s2 ← Array.update s1 i11 i10
-    let i12 ← lift (core.num.U64.wrapping_add t c)
-    let i13 ← lift (Std.U64.wrapping_shl d 1#u32)
-    let i14 ← lift (core.num.U64.wrapping_add i12 i13)
-    let i15 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let s3 ← Array.update s2 i15 i14
-    let i16 ← lift (core.num.U64.wrapping_add t d)
-    let i17 ← lift (Std.U64.wrapping_shl a 1#u32)
-    let i18 ← lift (core.num.U64.wrapping_add i16 i17)
-    let i19 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let a1 ← Array.update s3 i19 i18
-    let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
-    ok (cont (a1, k1))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::mix_blocks]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 93:8-104:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.mix_blocks_loop
-  (s : Array Std.U64 16#usize) (k : Std.Usize) :
+/-- [solmath_fields::baby_bear::poseidon2::w16::block4_inline]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 91:4-101:5 -/
+def baby_bear.poseidon2.w16.block4_inline
+  (s : Array Std.U64 16#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
+  (c : Std.U64) (d : Std.U64) :
   Result (Array Std.U64 16#usize)
   := do
-  loop
-    (fun (s1, k1) => baby_bear.poseidon2.w16.mix_blocks_loop.body s1 k1)
-    (s, k)
+  let t01 ← lift (core.num.U64.wrapping_add a b)
+  let t23 ← lift (core.num.U64.wrapping_add c d)
+  let t0123 ← lift (core.num.U64.wrapping_add t01 t23)
+  let t01123 ← lift (core.num.U64.wrapping_add t0123 b)
+  let t01233 ← lift (core.num.U64.wrapping_add t0123 d)
+  let i ← lift (core.num.U64.wrapping_add t01123 t01)
+  let s1 ← Array.update s k i
+  let i1 ← lift (Std.U64.wrapping_shl c 1#u32)
+  let i2 ← lift (core.num.U64.wrapping_add t01123 i1)
+  let i3 ← lift (core.num.Usize.wrapping_add k 1#usize)
+  let s2 ← Array.update s1 i3 i2
+  let i4 ← lift (core.num.U64.wrapping_add t01233 t23)
+  let i5 ← lift (core.num.Usize.wrapping_add k 2#usize)
+  let s3 ← Array.update s2 i5 i4
+  let i6 ← lift (Std.U64.wrapping_shl a 1#u32)
+  let i7 ← lift (core.num.U64.wrapping_add t01233 i6)
+  let i8 ← lift (core.num.Usize.wrapping_add k 3#usize)
+  Array.update s3 i8 i7
 
-/-- [solmath_fields::baby_bear::poseidon2::w16::mix_blocks]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 91:4-105:5 -/
-@[reducible]
-def baby_bear.poseidon2.w16.mix_blocks
-  (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
-  baby_bear.poseidon2.w16.mix_blocks_loop s 0#usize
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::mix_columns]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 112:8-122:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.mix_columns_loop.body
-  (s : Array Std.U64 16#usize) (c : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
+/-- [solmath_fields::baby_bear::poseidon2::w16::block4_0]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 104:4-106:5 -/
+def baby_bear.poseidon2.w16.block4_0
+  (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 16#usize)
   := do
-  if c < 4#usize
-  then
-    let i ← Array.index_usize s c
-    let i1 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i2 ← Array.index_usize s i1
-    let i3 ← lift (core.num.U64.wrapping_add i i2)
-    let i4 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let i5 ← Array.index_usize s i4
-    let i6 ← lift (core.num.U64.wrapping_add i3 i5)
-    let i7 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i8 ← Array.index_usize s i7
-    let sum ← lift (core.num.U64.wrapping_add i6 i8)
-    let i9 ← lift (core.num.U64.wrapping_add i sum)
-    let s1 ← Array.update s c i9
-    let i10 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i11 ← Array.index_usize s1 i10
-    let i12 ← lift (core.num.U64.wrapping_add i11 sum)
-    let i13 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let s2 ← Array.update s1 i13 i12
-    let i14 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let i15 ← Array.index_usize s2 i14
-    let i16 ← lift (core.num.U64.wrapping_add i15 sum)
-    let i17 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let s3 ← Array.update s2 i17 i16
-    let i18 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i19 ← Array.index_usize s3 i18
-    let i20 ← lift (core.num.U64.wrapping_add i19 sum)
-    let i21 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let a ← Array.update s3 i21 i20
-    let c1 ← lift (core.num.Usize.wrapping_add c 1#usize)
-    ok (cont (a, c1))
-  else ok (done s)
+  baby_bear.poseidon2.w16.block4_inline s 0#usize a b c d
 
-/-- [solmath_fields::baby_bear::poseidon2::w16::mix_columns]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 112:8-122:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.mix_columns_loop
+/-- [solmath_fields::baby_bear::poseidon2::w16::block4_4]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 109:4-111:5 -/
+def baby_bear.poseidon2.w16.block4_4
+  (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 16#usize)
+  := do
+  baby_bear.poseidon2.w16.block4_inline s 4#usize a b c d
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::block4_8]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 114:4-116:5 -/
+def baby_bear.poseidon2.w16.block4_8
+  (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 16#usize)
+  := do
+  baby_bear.poseidon2.w16.block4_inline s 8#usize a b c d
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::block4_12]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 119:4-121:5 -/
+def baby_bear.poseidon2.w16.block4_12
+  (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 16#usize)
+  := do
+  baby_bear.poseidon2.w16.block4_inline s 12#usize a b c d
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::mix_col]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 124:4-134:5 -/
+def baby_bear.poseidon2.w16.mix_col
   (s : Array Std.U64 16#usize) (c : Std.Usize) :
   Result (Array Std.U64 16#usize)
   := do
-  loop
-    (fun (s1, c1) => baby_bear.poseidon2.w16.mix_columns_loop.body s1 c1)
-    (s, c)
+  let x0 ← Array.index_usize s c
+  let i ← lift (core.num.Usize.wrapping_add c 4#usize)
+  let x1 ← Array.index_usize s i
+  let i1 ← lift (core.num.Usize.wrapping_add c 8#usize)
+  let x2 ← Array.index_usize s i1
+  let i2 ← lift (core.num.Usize.wrapping_add c 12#usize)
+  let x3 ← Array.index_usize s i2
+  let i3 ← lift (core.num.U64.wrapping_add x0 x1)
+  let i4 ← lift (core.num.U64.wrapping_add i3 x2)
+  let sum ← lift (core.num.U64.wrapping_add i4 x3)
+  let i5 ← lift (core.num.U64.wrapping_add x0 sum)
+  let s1 ← Array.update s c i5
+  let i6 ← lift (core.num.U64.wrapping_add x1 sum)
+  let i7 ← lift (core.num.Usize.wrapping_add c 4#usize)
+  let s2 ← Array.update s1 i7 i6
+  let i8 ← lift (core.num.U64.wrapping_add x2 sum)
+  let i9 ← lift (core.num.Usize.wrapping_add c 8#usize)
+  let s3 ← Array.update s2 i9 i8
+  let i10 ← lift (core.num.U64.wrapping_add x3 sum)
+  let i11 ← lift (core.num.Usize.wrapping_add c 12#usize)
+  Array.update s3 i11 i10
 
-/-- [solmath_fields::baby_bear::poseidon2::w16::mix_columns]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 110:4-123:5 -/
-@[reducible]
-def baby_bear.poseidon2.w16.mix_columns
+/-- [solmath_fields::baby_bear::poseidon2::w16::mix_all_cols]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 137:4-142:5 -/
+def baby_bear.poseidon2.w16.mix_all_cols
   (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
-  baby_bear.poseidon2.w16.mix_columns_loop s 0#usize
+  let s1 ← baby_bear.poseidon2.w16.mix_col s 0#usize
+  let s2 ← baby_bear.poseidon2.w16.mix_col s1 1#usize
+  let s3 ← baby_bear.poseidon2.w16.mix_col s2 2#usize
+  baby_bear.poseidon2.w16.mix_col s3 3#usize
 
-/-- [solmath_fields::baby_bear::poseidon2::w16::full_sbox]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 129:8-132:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.full_sbox_loop.body
-  (rc : Array Std.U32 16#usize) (s : Array Std.U64 16#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if i < baby_bear.poseidon2.w16.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let i2 ← Array.index_usize rc i
-    let i3 ← lift (UScalar.cast .U64 i2)
-    let i4 ← lift (core.num.U64.wrapping_add i1 i3)
-    let i5 ← baby_bear.P64
-    let i6 ← i4 % i5
-    let i7 ← baby_bear.poseidon2.w16.sbox i6
-    let a ← Array.update s i i7
-    let i8 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::full_sbox]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 129:8-132:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.full_sbox_loop
-  (s : Array Std.U64 16#usize) (rc : Array Std.U32 16#usize) (i : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, i1) => baby_bear.poseidon2.w16.full_sbox_loop.body rc s1 i1)
-    (s, i)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::full_sbox]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 127:4-133:5 -/
-@[reducible]
-def baby_bear.poseidon2.w16.full_sbox
+/-- [solmath_fields::baby_bear::poseidon2::w16::full_sbox_blocks]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 145:4-166:5 -/
+def baby_bear.poseidon2.w16.full_sbox_blocks
   (s : Array Std.U64 16#usize) (rc : Array Std.U32 16#usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  baby_bear.poseidon2.w16.full_sbox_loop s rc 0#usize
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::full_round]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 136:4-140:5 -/
-def baby_bear.poseidon2.w16.full_round
-  (s : Array Std.U64 16#usize) (rc : Array Std.U32 16#usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  let s1 ← baby_bear.poseidon2.w16.full_sbox s rc
-  let s2 ← baby_bear.poseidon2.w16.mix_blocks s1
-  baby_bear.poseidon2.w16.mix_columns s2
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::lane_sum]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 146:8-149:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.lane_sum_loop.body
-  (s : Array Std.U64 16#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
-  := do
-  if i < baby_bear.poseidon2.w16.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let sum1 ← lift (core.num.U64.wrapping_add sum i1)
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (sum1, i2))
-  else ok (done sum)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::lane_sum]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 146:8-149:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.lane_sum_loop
-  (s : Array Std.U64 16#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result Std.U64
-  := do
-  loop
-    (fun (sum1, i1) => baby_bear.poseidon2.w16.lane_sum_loop.body s sum1 i1)
-    (sum, i)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::lane_sum]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 143:4-151:5 -/
-@[reducible]
-def baby_bear.poseidon2.w16.lane_sum
-  (s : Array Std.U64 16#usize) : Result Std.U64 := do
-  baby_bear.poseidon2.w16.lane_sum_loop s 0#u64 0#usize
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::partial_round]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 160:8-163:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.partial_round_loop.body
-  (i : Std.U64) (sum : Std.U64) (s : Array Std.U64 16#usize) (i1 : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if i1 < baby_bear.poseidon2.w16.WIDTH
-  then
-    let i2 ← Array.index_usize s i1
-    let i3 ← Array.index_usize baby_bear.poseidon2.w16.DIAG i1
-    let i4 ← lift (UScalar.cast .U64 i3)
-    let i5 ← lift (core.num.U64.wrapping_mul i2 i4)
-    let i6 ← lift (core.num.U64.wrapping_add sum i5)
-    let i7 ← i6 % i
-    let a ← Array.update s i1 i7
-    let i8 ← lift (core.num.Usize.wrapping_add i1 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::partial_round]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 160:8-163:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.partial_round_loop
-  (i : Std.U64) (s : Array Std.U64 16#usize) (sum : Std.U64) (i1 : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, i2) => baby_bear.poseidon2.w16.partial_round_loop.body i sum s1
-      i2)
-    (s, i1)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::partial_round]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 156:4-164:5 -/
-def baby_bear.poseidon2.w16.partial_round
-  (s : Array Std.U64 16#usize) (rc : Std.U32) :
   Result (Array Std.U64 16#usize)
   := do
   let i ← Array.index_usize s 0#usize
-  let i1 ← lift (UScalar.cast .U64 rc)
-  let i2 ← lift (core.num.U64.wrapping_add i i1)
+  let i1 ← Array.index_usize rc 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_add i i2)
+  let i4 ← baby_bear.P64
+  let i5 ← i3 % i4
+  let a ← baby_bear.poseidon2.w16.sbox i5
+  let i6 ← Array.index_usize s 1#usize
+  let i7 ← Array.index_usize rc 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+  let i10 ← i9 % i4
+  let b ← baby_bear.poseidon2.w16.sbox i10
+  let i11 ← Array.index_usize s 2#usize
+  let i12 ← Array.index_usize rc 2#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_add i11 i13)
+  let i15 ← i14 % i4
+  let c ← baby_bear.poseidon2.w16.sbox i15
+  let i16 ← Array.index_usize s 3#usize
+  let i17 ← Array.index_usize rc 3#usize
+  let i18 ← lift (UScalar.cast .U64 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i16 i18)
+  let i20 ← i19 % i4
+  let d ← baby_bear.poseidon2.w16.sbox i20
+  let s1 ← baby_bear.poseidon2.w16.block4_0 s a b c d
+  let i21 ← Array.index_usize s1 4#usize
+  let i22 ← Array.index_usize rc 4#usize
+  let i23 ← lift (UScalar.cast .U64 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i21 i23)
+  let i25 ← i24 % i4
+  let a1 ← baby_bear.poseidon2.w16.sbox i25
+  let i26 ← Array.index_usize s1 5#usize
+  let i27 ← Array.index_usize rc 5#usize
+  let i28 ← lift (UScalar.cast .U64 i27)
+  let i29 ← lift (core.num.U64.wrapping_add i26 i28)
+  let i30 ← i29 % i4
+  let b1 ← baby_bear.poseidon2.w16.sbox i30
+  let i31 ← Array.index_usize s1 6#usize
+  let i32 ← Array.index_usize rc 6#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_add i31 i33)
+  let i35 ← i34 % i4
+  let c1 ← baby_bear.poseidon2.w16.sbox i35
+  let i36 ← Array.index_usize s1 7#usize
+  let i37 ← Array.index_usize rc 7#usize
+  let i38 ← lift (UScalar.cast .U64 i37)
+  let i39 ← lift (core.num.U64.wrapping_add i36 i38)
+  let i40 ← i39 % i4
+  let d1 ← baby_bear.poseidon2.w16.sbox i40
+  let s2 ← baby_bear.poseidon2.w16.block4_4 s1 a1 b1 c1 d1
+  let i41 ← Array.index_usize s2 8#usize
+  let i42 ← Array.index_usize rc 8#usize
+  let i43 ← lift (UScalar.cast .U64 i42)
+  let i44 ← lift (core.num.U64.wrapping_add i41 i43)
+  let i45 ← i44 % i4
+  let a2 ← baby_bear.poseidon2.w16.sbox i45
+  let i46 ← Array.index_usize s2 9#usize
+  let i47 ← Array.index_usize rc 9#usize
+  let i48 ← lift (UScalar.cast .U64 i47)
+  let i49 ← lift (core.num.U64.wrapping_add i46 i48)
+  let i50 ← i49 % i4
+  let b2 ← baby_bear.poseidon2.w16.sbox i50
+  let i51 ← Array.index_usize s2 10#usize
+  let i52 ← Array.index_usize rc 10#usize
+  let i53 ← lift (UScalar.cast .U64 i52)
+  let i54 ← lift (core.num.U64.wrapping_add i51 i53)
+  let i55 ← i54 % i4
+  let c2 ← baby_bear.poseidon2.w16.sbox i55
+  let i56 ← Array.index_usize s2 11#usize
+  let i57 ← Array.index_usize rc 11#usize
+  let i58 ← lift (UScalar.cast .U64 i57)
+  let i59 ← lift (core.num.U64.wrapping_add i56 i58)
+  let i60 ← i59 % i4
+  let d2 ← baby_bear.poseidon2.w16.sbox i60
+  let s3 ← baby_bear.poseidon2.w16.block4_8 s2 a2 b2 c2 d2
+  let i61 ← Array.index_usize s3 12#usize
+  let i62 ← Array.index_usize rc 12#usize
+  let i63 ← lift (UScalar.cast .U64 i62)
+  let i64 ← lift (core.num.U64.wrapping_add i61 i63)
+  let i65 ← i64 % i4
+  let a3 ← baby_bear.poseidon2.w16.sbox i65
+  let i66 ← Array.index_usize s3 13#usize
+  let i67 ← Array.index_usize rc 13#usize
+  let i68 ← lift (UScalar.cast .U64 i67)
+  let i69 ← lift (core.num.U64.wrapping_add i66 i68)
+  let i70 ← i69 % i4
+  let b3 ← baby_bear.poseidon2.w16.sbox i70
+  let i71 ← Array.index_usize s3 14#usize
+  let i72 ← Array.index_usize rc 14#usize
+  let i73 ← lift (UScalar.cast .U64 i72)
+  let i74 ← lift (core.num.U64.wrapping_add i71 i73)
+  let i75 ← i74 % i4
+  let c3 ← baby_bear.poseidon2.w16.sbox i75
+  let i76 ← Array.index_usize s3 15#usize
+  let i77 ← Array.index_usize rc 15#usize
+  let i78 ← lift (UScalar.cast .U64 i77)
+  let i79 ← lift (core.num.U64.wrapping_add i76 i78)
+  let i80 ← i79 % i4
+  let d3 ← baby_bear.poseidon2.w16.sbox i80
+  baby_bear.poseidon2.w16.block4_12 s3 a3 b3 c3 d3
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::init_blocks]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 170:4-175:5 -/
+def baby_bear.poseidon2.w16.init_blocks
+  (state : Array baby_bear.BabyBear 16#usize) (s : Array Std.U64 16#usize) :
+  Result (Array Std.U64 16#usize)
+  := do
+  let bb ← Array.index_usize state 0#usize
+  let i ← lift (UScalar.cast .U64 bb)
+  let bb1 ← Array.index_usize state 1#usize
+  let i1 ← lift (UScalar.cast .U64 bb1)
+  let bb2 ← Array.index_usize state 2#usize
+  let i2 ← lift (UScalar.cast .U64 bb2)
+  let bb3 ← Array.index_usize state 3#usize
+  let i3 ← lift (UScalar.cast .U64 bb3)
+  let s1 ← baby_bear.poseidon2.w16.block4_inline s 0#usize i i1 i2 i3
+  let bb4 ← Array.index_usize state 4#usize
+  let i4 ← lift (UScalar.cast .U64 bb4)
+  let bb5 ← Array.index_usize state 5#usize
+  let i5 ← lift (UScalar.cast .U64 bb5)
+  let bb6 ← Array.index_usize state 6#usize
+  let i6 ← lift (UScalar.cast .U64 bb6)
+  let bb7 ← Array.index_usize state 7#usize
+  let i7 ← lift (UScalar.cast .U64 bb7)
+  let s2 ← baby_bear.poseidon2.w16.block4_inline s1 4#usize i4 i5 i6 i7
+  let bb8 ← Array.index_usize state 8#usize
+  let i8 ← lift (UScalar.cast .U64 bb8)
+  let bb9 ← Array.index_usize state 9#usize
+  let i9 ← lift (UScalar.cast .U64 bb9)
+  let bb10 ← Array.index_usize state 10#usize
+  let i10 ← lift (UScalar.cast .U64 bb10)
+  let bb11 ← Array.index_usize state 11#usize
+  let i11 ← lift (UScalar.cast .U64 bb11)
+  let s3 ← baby_bear.poseidon2.w16.block4_inline s2 8#usize i8 i9 i10 i11
+  let bb12 ← Array.index_usize state 12#usize
+  let i12 ← lift (UScalar.cast .U64 bb12)
+  let bb13 ← Array.index_usize state 13#usize
+  let i13 ← lift (UScalar.cast .U64 bb13)
+  let bb14 ← Array.index_usize state 14#usize
+  let i14 ← lift (UScalar.cast .U64 bb14)
+  let bb15 ← Array.index_usize state 15#usize
+  let i15 ← lift (UScalar.cast .U64 bb15)
+  baby_bear.poseidon2.w16.block4_inline s3 12#usize i12 i13 i14 i15
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::col_to_partial_1]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 178:4-193:5 -/
+def baby_bear.poseidon2.w16.col_to_partial_1
+  (s : Array Std.U64 16#usize) :
+  Result (Std.U64 × (Array Std.U64 16#usize))
+  := do
+  let x0 ← Array.index_usize s 1#usize
+  let x1 ← Array.index_usize s 5#usize
+  let x2 ← Array.index_usize s 9#usize
+  let x3 ← Array.index_usize s 13#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let sum ← lift (core.num.U64.wrapping_add i1 x3)
+  let i2 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i3 ← baby_bear.P64
+  let v0 ← i2 % i3
+  let i4 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i4 % i3
+  let i5 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i5 % i3
+  let i6 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i6 % i3
+  let s1 ← Array.update s 1#usize v0
+  let s2 ← Array.update s1 5#usize v1
+  let s3 ← Array.update s2 9#usize v2
+  let s4 ← Array.update s3 13#usize v3
+  let i7 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 v2)
+  let i9 ← lift (core.num.U64.wrapping_add i8 v3)
+  ok (i9, s4)
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::col_to_partial_2]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 196:4-211:5 -/
+def baby_bear.poseidon2.w16.col_to_partial_2
+  (s : Array Std.U64 16#usize) :
+  Result (Std.U64 × (Array Std.U64 16#usize))
+  := do
+  let x0 ← Array.index_usize s 2#usize
+  let x1 ← Array.index_usize s 6#usize
+  let x2 ← Array.index_usize s 10#usize
+  let x3 ← Array.index_usize s 14#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let sum ← lift (core.num.U64.wrapping_add i1 x3)
+  let i2 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i3 ← baby_bear.P64
+  let v0 ← i2 % i3
+  let i4 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i4 % i3
+  let i5 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i5 % i3
+  let i6 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i6 % i3
+  let s1 ← Array.update s 2#usize v0
+  let s2 ← Array.update s1 6#usize v1
+  let s3 ← Array.update s2 10#usize v2
+  let s4 ← Array.update s3 14#usize v3
+  let i7 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 v2)
+  let i9 ← lift (core.num.U64.wrapping_add i8 v3)
+  ok (i9, s4)
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::col_to_partial_3]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 214:4-229:5 -/
+def baby_bear.poseidon2.w16.col_to_partial_3
+  (s : Array Std.U64 16#usize) :
+  Result (Std.U64 × (Array Std.U64 16#usize))
+  := do
+  let x0 ← Array.index_usize s 3#usize
+  let x1 ← Array.index_usize s 7#usize
+  let x2 ← Array.index_usize s 11#usize
+  let x3 ← Array.index_usize s 15#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let sum ← lift (core.num.U64.wrapping_add i1 x3)
+  let i2 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i3 ← baby_bear.P64
+  let v0 ← i2 % i3
+  let i4 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i4 % i3
+  let i5 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i5 % i3
+  let i6 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i6 % i3
+  let s1 ← Array.update s 3#usize v0
+  let s2 ← Array.update s1 7#usize v1
+  let s3 ← Array.update s2 11#usize v2
+  let s4 ← Array.update s3 15#usize v3
+  let i7 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 v2)
+  let i9 ← lift (core.num.U64.wrapping_add i8 v3)
+  ok (i9, s4)
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::cols_to_partial]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 234:4-253:5 -/
+def baby_bear.poseidon2.w16.cols_to_partial
+  (s : Array Std.U64 16#usize) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 16#usize))
+  := do
+  let x0 ← Array.index_usize s 0#usize
+  let x1 ← Array.index_usize s 4#usize
+  let x2 ← Array.index_usize s 8#usize
+  let x3 ← Array.index_usize s 12#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let sum0 ← lift (core.num.U64.wrapping_add i1 x3)
+  let s0 ← lift (core.num.U64.wrapping_add x0 sum0)
+  let i2 ← lift (core.num.U64.wrapping_add x1 sum0)
+  let i3 ← baby_bear.P64
+  let v1 ← i2 % i3
+  let i4 ← lift (core.num.U64.wrapping_add x2 sum0)
+  let v2 ← i4 % i3
+  let i5 ← lift (core.num.U64.wrapping_add x3 sum0)
+  let v3 ← i5 % i3
+  let s1 ← Array.update s 4#usize v1
+  let s2 ← Array.update s1 8#usize v2
+  let s3 ← Array.update s2 12#usize v3
+  let i6 ← lift (core.num.U64.wrapping_add v1 v2)
+  let rest0 ← lift (core.num.U64.wrapping_add i6 v3)
+  let (i7, s4) ← baby_bear.poseidon2.w16.col_to_partial_1 s3
+  let i8 ← lift (core.num.U64.wrapping_add rest0 i7)
+  let (i9, s5) ← baby_bear.poseidon2.w16.col_to_partial_2 s4
+  let i10 ← lift (core.num.U64.wrapping_add i8 i9)
+  let (i11, s6) ← baby_bear.poseidon2.w16.col_to_partial_3 s5
+  let rest ← lift (core.num.U64.wrapping_add i10 i11)
+  ok ((s0, rest), s6)
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::partial_lane]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 256:4-260:5 -/
+def baby_bear.poseidon2.w16.partial_lane
+  (s : Array Std.U64 16#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
+  :
+  Result (Std.U64 × (Array Std.U64 16#usize))
+  := do
+  let i1 ← Array.index_usize s i
+  let i2 ← Array.index_usize baby_bear.poseidon2.w16.DIAG i
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add sum i4)
+  let i6 ← baby_bear.P64
+  let v ← i5 % i6
+  let s1 ← Array.update s i v
+  let i7 ← lift (core.num.U64.wrapping_add rest v)
+  ok (i7, s1)
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::partial_step]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 264:4-285:5 -/
+def baby_bear.poseidon2.w16.partial_step
+  (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 16#usize))
+  := do
+  let i ← lift (UScalar.cast .U64 rc)
+  let i1 ← lift (core.num.U64.wrapping_add s0 i)
+  let i2 ← baby_bear.P64
+  let i3 ← i1 % i2
+  let x0 ← baby_bear.poseidon2.w16.sbox i3
+  let sum ← lift (core.num.U64.wrapping_add rest x0)
+  let i4 ← lift (core.num.U64.wrapping_add rest i2)
+  let next_s0 ← lift (core.num.U64.wrapping_sub i4 x0)
+  let (next_rest, s1) ←
+    baby_bear.poseidon2.w16.partial_lane s 1#usize sum 0#u64
+  let (next_rest1, s2) ←
+    baby_bear.poseidon2.w16.partial_lane s1 2#usize sum next_rest
+  let (next_rest2, s3) ←
+    baby_bear.poseidon2.w16.partial_lane s2 3#usize sum next_rest1
+  let (next_rest3, s4) ←
+    baby_bear.poseidon2.w16.partial_lane s3 4#usize sum next_rest2
+  let (next_rest4, s5) ←
+    baby_bear.poseidon2.w16.partial_lane s4 5#usize sum next_rest3
+  let (next_rest5, s6) ←
+    baby_bear.poseidon2.w16.partial_lane s5 6#usize sum next_rest4
+  let (next_rest6, s7) ←
+    baby_bear.poseidon2.w16.partial_lane s6 7#usize sum next_rest5
+  let (next_rest7, s8) ←
+    baby_bear.poseidon2.w16.partial_lane s7 8#usize sum next_rest6
+  let (next_rest8, s9) ←
+    baby_bear.poseidon2.w16.partial_lane s8 9#usize sum next_rest7
+  let (next_rest9, s10) ←
+    baby_bear.poseidon2.w16.partial_lane s9 10#usize sum next_rest8
+  let (next_rest10, s11) ←
+    baby_bear.poseidon2.w16.partial_lane s10 11#usize sum next_rest9
+  let (next_rest11, s12) ←
+    baby_bear.poseidon2.w16.partial_lane s11 12#usize sum next_rest10
+  let (next_rest12, s13) ←
+    baby_bear.poseidon2.w16.partial_lane s12 13#usize sum next_rest11
+  let (next_rest13, s14) ←
+    baby_bear.poseidon2.w16.partial_lane s13 14#usize sum next_rest12
+  let (next_rest14, s15) ←
+    baby_bear.poseidon2.w16.partial_lane s14 15#usize sum next_rest13
+  ok ((next_s0, next_rest14), s15)
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::last_partial_sbox]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 288:4-294:5 -/
+def baby_bear.poseidon2.w16.last_partial_sbox
+  (s : Array Std.U64 16#usize) (i : Std.Usize) (sum : Std.U64) :
+  Result Std.U64
+  := do
+  let i1 ← Array.index_usize s i
+  let i2 ← Array.index_usize baby_bear.poseidon2.w16.DIAG i
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add sum i4)
+  let a ← Array.index_usize baby_bear.poseidon2.w16.FINAL 0#usize
+  let i6 ← Array.index_usize a i
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add i5 i7)
+  let i9 ← baby_bear.P64
+  let i10 ← i8 % i9
+  baby_bear.poseidon2.w16.sbox i10
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::last_partial_and_final0_blocks]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 298:4-322:5 -/
+def baby_bear.poseidon2.w16.last_partial_and_final0_blocks
+  (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) :
+  Result (Array Std.U64 16#usize)
+  := do
+  let i ← Array.index_usize baby_bear.poseidon2.w16.INTERNAL 12#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (core.num.U64.wrapping_add s0 i1)
   let i3 ← baby_bear.P64
   let i4 ← i2 % i3
-  let i5 ← baby_bear.poseidon2.w16.sbox i4
-  let s1 ← Array.update s 0#usize i5
-  let sum ← baby_bear.poseidon2.w16.lane_sum s1
-  baby_bear.poseidon2.w16.partial_round_loop i3 s1 sum 0#usize
+  let x0 ← baby_bear.poseidon2.w16.sbox i4
+  let sum ← lift (core.num.U64.wrapping_add rest x0)
+  let i5 ← lift (core.num.U64.wrapping_add rest i3)
+  let v0 ← lift (core.num.U64.wrapping_sub i5 x0)
+  let a ← Array.index_usize baby_bear.poseidon2.w16.FINAL 0#usize
+  let i6 ← Array.index_usize a 0#usize
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add v0 i7)
+  let i9 ← i8 % i3
+  let a1 ← baby_bear.poseidon2.w16.sbox i9
+  let b ← baby_bear.poseidon2.w16.last_partial_sbox s 1#usize sum
+  let c ← baby_bear.poseidon2.w16.last_partial_sbox s 2#usize sum
+  let d ← baby_bear.poseidon2.w16.last_partial_sbox s 3#usize sum
+  let s1 ← baby_bear.poseidon2.w16.block4_0 s a1 b c d
+  let a2 ← baby_bear.poseidon2.w16.last_partial_sbox s1 4#usize sum
+  let b1 ← baby_bear.poseidon2.w16.last_partial_sbox s1 5#usize sum
+  let c1 ← baby_bear.poseidon2.w16.last_partial_sbox s1 6#usize sum
+  let d1 ← baby_bear.poseidon2.w16.last_partial_sbox s1 7#usize sum
+  let s2 ← baby_bear.poseidon2.w16.block4_4 s1 a2 b1 c1 d1
+  let a3 ← baby_bear.poseidon2.w16.last_partial_sbox s2 8#usize sum
+  let b2 ← baby_bear.poseidon2.w16.last_partial_sbox s2 9#usize sum
+  let c2 ← baby_bear.poseidon2.w16.last_partial_sbox s2 10#usize sum
+  let d2 ← baby_bear.poseidon2.w16.last_partial_sbox s2 11#usize sum
+  let s3 ← baby_bear.poseidon2.w16.block4_8 s2 a3 b2 c2 d2
+  let a4 ← baby_bear.poseidon2.w16.last_partial_sbox s3 12#usize sum
+  let b3 ← baby_bear.poseidon2.w16.last_partial_sbox s3 13#usize sum
+  let c3 ← baby_bear.poseidon2.w16.last_partial_sbox s3 14#usize sum
+  let d3 ← baby_bear.poseidon2.w16.last_partial_sbox s3 15#usize sum
+  baby_bear.poseidon2.w16.block4_12 s3 a4 b3 c3 d3
 
-/-- [solmath_fields::baby_bear::poseidon2::w16::reduce_lanes]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 169:8-172:9 -/
+/-- [solmath_fields::baby_bear::poseidon2::w16::cols_to_state]: loop body 0:
+    Source: 'src/baby_bear/poseidon2.rs', lines 328:8-339:9 -/
 @[rust_loop_body]
-def baby_bear.poseidon2.w16.reduce_lanes_loop.body
-  (s : Array Std.U64 16#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if i < baby_bear.poseidon2.w16.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let i2 ← baby_bear.P64
-    let i3 ← i1 % i2
-    let a ← Array.update s i i3
-    let i4 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i4))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::reduce_lanes]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 169:8-172:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.reduce_lanes_loop
-  (s : Array Std.U64 16#usize) (i : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, i1) => baby_bear.poseidon2.w16.reduce_lanes_loop.body s1 i1)
-    (s, i)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::reduce_lanes]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 167:4-173:5 -/
-@[reducible]
-def baby_bear.poseidon2.w16.reduce_lanes
-  (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
-  baby_bear.poseidon2.w16.reduce_lanes_loop s 0#usize
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 181:8-184:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.permute_lanes_loop0.body
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if r < 4#usize
-  then
-    let a ← Array.index_usize baby_bear.poseidon2.w16.INITIAL r
-    let s1 ← baby_bear.poseidon2.w16.full_round s a
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 181:8-184:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.permute_lanes_loop0
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, r1) => baby_bear.poseidon2.w16.permute_lanes_loop0.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 187:8-190:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.permute_lanes_loop1.body
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if r < 13#usize
-  then
-    let i ← Array.index_usize baby_bear.poseidon2.w16.INTERNAL r
-    let s1 ← baby_bear.poseidon2.w16.partial_round s i
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 187:8-190:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.permute_lanes_loop1
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, r1) => baby_bear.poseidon2.w16.permute_lanes_loop1.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]: loop body 2:
-    Source: 'src/baby_bear/poseidon2.rs', lines 192:8-195:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.permute_lanes_loop2.body
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if r < 4#usize
-  then
-    let a ← Array.index_usize baby_bear.poseidon2.w16.FINAL r
-    let s1 ← baby_bear.poseidon2.w16.full_round s a
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]: loop 2:
-    Source: 'src/baby_bear/poseidon2.rs', lines 192:8-195:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.permute_lanes_loop2
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, r1) => baby_bear.poseidon2.w16.permute_lanes_loop2.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 177:4-197:5 -/
-def baby_bear.poseidon2.w16.permute_lanes
-  (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
-  let s1 ← baby_bear.poseidon2.w16.mix_blocks s
-  let s2 ← baby_bear.poseidon2.w16.mix_columns s1
-  let s3 ← baby_bear.poseidon2.w16.permute_lanes_loop0 s2 0#usize
-  let s4 ← baby_bear.poseidon2.w16.reduce_lanes s3
-  let s5 ← baby_bear.poseidon2.w16.permute_lanes_loop1 s4 0#usize
-  let s6 ← baby_bear.poseidon2.w16.permute_lanes_loop2 s5 0#usize
-  baby_bear.poseidon2.w16.reduce_lanes s6
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 204:8-207:9
-    Visibility: public -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.permute_loop0.body
-  (state : Array baby_bear.BabyBear 16#usize) (s : Array Std.U64 16#usize)
-  (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if i < baby_bear.poseidon2.w16.WIDTH
-  then
-    let bb ← Array.index_usize state i
-    let i1 ← lift (UScalar.cast .U64 bb)
-    let a ← Array.update s i i1
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i2))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 204:8-207:9
-    Visibility: public -/
-@[rust_loop]
-def baby_bear.poseidon2.w16.permute_loop0
-  (state : Array baby_bear.BabyBear 16#usize) (s : Array Std.U64 16#usize)
-  (i : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, i1) => baby_bear.poseidon2.w16.permute_loop0.body state s1 i1)
-    (s, i)
-
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 210:8-213:9
-    Visibility: public -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w16.permute_loop1.body
+def baby_bear.poseidon2.w16.cols_to_state_loop.body
   (s : Array Std.U64 16#usize) (state : Array baby_bear.BabyBear 16#usize)
-  (i : Std.Usize) :
+  (c : Std.Usize) :
   Result (ControlFlow ((Array baby_bear.BabyBear 16#usize) × Std.Usize) (Array
     baby_bear.BabyBear 16#usize))
   := do
-  if i < baby_bear.poseidon2.w16.WIDTH
+  if c < 4#usize
   then
-    let i1 ← Array.index_usize s i
-    let i2 ← lift (UScalar.cast .U32 i1)
-    let a ← Array.update state i i2
-    let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i3))
+    let x0 ← Array.index_usize s c
+    let i ← lift (core.num.Usize.wrapping_add c 4#usize)
+    let x1 ← Array.index_usize s i
+    let i1 ← lift (core.num.Usize.wrapping_add c 8#usize)
+    let x2 ← Array.index_usize s i1
+    let i2 ← lift (core.num.Usize.wrapping_add c 12#usize)
+    let x3 ← Array.index_usize s i2
+    let i3 ← lift (core.num.U64.wrapping_add x0 x1)
+    let i4 ← lift (core.num.U64.wrapping_add i3 x2)
+    let sum ← lift (core.num.U64.wrapping_add i4 x3)
+    let i5 ← lift (core.num.U64.wrapping_add x0 sum)
+    let i6 ← baby_bear.P64
+    let i7 ← i5 % i6
+    let i8 ← lift (UScalar.cast .U32 i7)
+    let state1 ← Array.update state c i8
+    let i9 ← lift (core.num.U64.wrapping_add x1 sum)
+    let i10 ← i9 % i6
+    let i11 ← lift (UScalar.cast .U32 i10)
+    let i12 ← lift (core.num.Usize.wrapping_add c 4#usize)
+    let state2 ← Array.update state1 i12 i11
+    let i13 ← lift (core.num.U64.wrapping_add x2 sum)
+    let i14 ← i13 % i6
+    let i15 ← lift (UScalar.cast .U32 i14)
+    let i16 ← lift (core.num.Usize.wrapping_add c 8#usize)
+    let state3 ← Array.update state2 i16 i15
+    let i17 ← lift (core.num.U64.wrapping_add x3 sum)
+    let i18 ← i17 % i6
+    let i19 ← lift (UScalar.cast .U32 i18)
+    let i20 ← lift (core.num.Usize.wrapping_add c 12#usize)
+    let a ← Array.update state3 i20 i19
+    let c1 ← lift (core.num.Usize.wrapping_add c 1#usize)
+    ok (cont (a, c1))
   else ok (done state)
 
-/-- [solmath_fields::baby_bear::poseidon2::w16::permute]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 210:8-213:9
-    Visibility: public -/
+/-- [solmath_fields::baby_bear::poseidon2::w16::cols_to_state]: loop 0:
+    Source: 'src/baby_bear/poseidon2.rs', lines 328:8-339:9 -/
 @[rust_loop]
-def baby_bear.poseidon2.w16.permute_loop1
-  (state : Array baby_bear.BabyBear 16#usize) (s : Array Std.U64 16#usize)
-  (i : Std.Usize) :
+def baby_bear.poseidon2.w16.cols_to_state_loop
+  (s : Array Std.U64 16#usize) (state : Array baby_bear.BabyBear 16#usize)
+  (c : Std.Usize) :
   Result (Array baby_bear.BabyBear 16#usize)
   := do
   loop
-    (fun (state1, i1) => baby_bear.poseidon2.w16.permute_loop1.body s state1
-      i1)
-    (state, i)
+    (fun (state1, c1) => baby_bear.poseidon2.w16.cols_to_state_loop.body s
+      state1 c1)
+    (state, c)
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::cols_to_state]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 326:4-340:5 -/
+@[reducible]
+def baby_bear.poseidon2.w16.cols_to_state
+  (s : Array Std.U64 16#usize) (state : Array baby_bear.BabyBear 16#usize) :
+  Result (Array baby_bear.BabyBear 16#usize)
+  := do
+  baby_bear.poseidon2.w16.cols_to_state_loop s state 0#usize
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]: loop body 0:
+    Source: 'src/baby_bear/poseidon2.rs', lines 355:8-358:9 -/
+@[rust_loop_body]
+def baby_bear.poseidon2.w16.permute_lanes_loop.body
+  (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (r : Std.Usize)
+  :
+  Result (ControlFlow ((Array Std.U64 16#usize) × Std.U64 × Std.U64 ×
+    Std.Usize) ((Array Std.U64 16#usize) × Std.U64 × Std.U64))
+  := do
+  if r < 12#usize
+  then
+    let i ← Array.index_usize baby_bear.poseidon2.w16.INTERNAL r
+    let ((s01, rest1), s1) ← baby_bear.poseidon2.w16.partial_step s s0 rest i
+    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
+    ok (cont (s1, s01, rest1, r1))
+  else ok (done (s, s0, rest))
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]: loop 0:
+    Source: 'src/baby_bear/poseidon2.rs', lines 355:8-358:9 -/
+@[rust_loop]
+def baby_bear.poseidon2.w16.permute_lanes_loop
+  (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (r : Std.Usize)
+  :
+  Result ((Array Std.U64 16#usize) × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (s1, s01, rest1, r1) =>
+      baby_bear.poseidon2.w16.permute_lanes_loop.body s1 s01 rest1 r1)
+    (s, s0, rest, r)
+
+/-- [solmath_fields::baby_bear::poseidon2::w16::permute_lanes]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 344:4-366:5 -/
+def baby_bear.poseidon2.w16.permute_lanes
+  (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
+  let s1 ← baby_bear.poseidon2.w16.mix_all_cols s
+  let a ← Array.index_usize baby_bear.poseidon2.w16.INITIAL 0#usize
+  let s2 ← baby_bear.poseidon2.w16.full_sbox_blocks s1 a
+  let s3 ← baby_bear.poseidon2.w16.mix_all_cols s2
+  let a1 ← Array.index_usize baby_bear.poseidon2.w16.INITIAL 1#usize
+  let s4 ← baby_bear.poseidon2.w16.full_sbox_blocks s3 a1
+  let s5 ← baby_bear.poseidon2.w16.mix_all_cols s4
+  let a2 ← Array.index_usize baby_bear.poseidon2.w16.INITIAL 2#usize
+  let s6 ← baby_bear.poseidon2.w16.full_sbox_blocks s5 a2
+  let s7 ← baby_bear.poseidon2.w16.mix_all_cols s6
+  let a3 ← Array.index_usize baby_bear.poseidon2.w16.INITIAL 3#usize
+  let s8 ← baby_bear.poseidon2.w16.full_sbox_blocks s7 a3
+  let ((s0, rest), s9) ← baby_bear.poseidon2.w16.cols_to_partial s8
+  let (s10, s01, rest1) ←
+    baby_bear.poseidon2.w16.permute_lanes_loop s9 s0 rest 0#usize
+  let s11 ←
+    baby_bear.poseidon2.w16.last_partial_and_final0_blocks s10 s01 rest1
+  let s12 ← baby_bear.poseidon2.w16.mix_all_cols s11
+  let a4 ← Array.index_usize baby_bear.poseidon2.w16.FINAL 1#usize
+  let s13 ← baby_bear.poseidon2.w16.full_sbox_blocks s12 a4
+  let s14 ← baby_bear.poseidon2.w16.mix_all_cols s13
+  let a5 ← Array.index_usize baby_bear.poseidon2.w16.FINAL 2#usize
+  let s15 ← baby_bear.poseidon2.w16.full_sbox_blocks s14 a5
+  let s16 ← baby_bear.poseidon2.w16.mix_all_cols s15
+  let a6 ← Array.index_usize baby_bear.poseidon2.w16.FINAL 3#usize
+  baby_bear.poseidon2.w16.full_sbox_blocks s16 a6
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::permute]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 201:4-214:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 370:4-375:5
     Visibility: public -/
 def baby_bear.poseidon2.w16.permute
   (state : Array baby_bear.BabyBear 16#usize) :
   Result (Array baby_bear.BabyBear 16#usize)
   := do
   let s := Array.repeat 16#usize 0#u64
-  let s1 ← baby_bear.poseidon2.w16.permute_loop0 state s 0#usize
+  let s1 ← baby_bear.poseidon2.w16.init_blocks state s
   let s2 ← baby_bear.poseidon2.w16.permute_lanes s1
-  baby_bear.poseidon2.w16.permute_loop1 state s2 0#usize
+  baby_bear.poseidon2.w16.cols_to_state s2 state
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::digest]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 216:4-218:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 377:4-379:5 -/
 def baby_bear.poseidon2.w16.digest
   (st : Array baby_bear.BabyBear 16#usize) :
   Result (Array baby_bear.BabyBear 8#usize)
@@ -1515,7 +2853,7 @@ def baby_bear.poseidon2.w16.digest
   ok (Array.make 8#usize [ bb, bb1, bb2, bb3, bb4, bb5, bb6, bb7 ])
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::compress]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 224:8-228:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 385:8-389:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w16.compress_loop.body
@@ -1538,7 +2876,7 @@ def baby_bear.poseidon2.w16.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::compress]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 224:8-228:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 385:8-389:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w16.compress_loop
@@ -1553,7 +2891,7 @@ def baby_bear.poseidon2.w16.compress_loop
     (st, i)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::compress]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 221:4-231:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 382:4-392:5
     Visibility: public -/
 def baby_bear.poseidon2.w16.compress
   (left : Array baby_bear.BabyBear 8#usize)
@@ -1566,7 +2904,7 @@ def baby_bear.poseidon2.w16.compress
   baby_bear.poseidon2.w16.digest st2
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 244:12-248:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 405:12-409:13
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w16.hash_loop0_loop0.body
@@ -1591,7 +2929,7 @@ def baby_bear.poseidon2.w16.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 244:12-248:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 405:12-409:13
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w16.hash_loop0_loop0
@@ -1605,7 +2943,7 @@ def baby_bear.poseidon2.w16.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 242:8-250:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 403:8-411:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w16.hash_loop0.body
@@ -1624,7 +2962,7 @@ def baby_bear.poseidon2.w16.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 242:8-250:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 403:8-411:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w16.hash_loop0
@@ -1637,7 +2975,7 @@ def baby_bear.poseidon2.w16.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 234:4-252:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 395:4-413:5
     Visibility: public -/
 def baby_bear.poseidon2.w16.hash
   (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) :
@@ -1660,25 +2998,25 @@ def baby_bear.poseidon2.w16.hash
   baby_bear.poseidon2.w16.digest st3
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::WIDTH]
-    Source: 'src/baby_bear/poseidon2.rs', lines 261:4-261:32
+    Source: 'src/baby_bear/poseidon2.rs', lines 422:4-422:32
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.WIDTH : Std.Usize := 24#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::RATE]
-    Source: 'src/baby_bear/poseidon2.rs', lines 263:4-263:31
+    Source: 'src/baby_bear/poseidon2.rs', lines 424:4-424:31
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.RATE : Std.Usize := 16#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::DIGEST]
-    Source: 'src/baby_bear/poseidon2.rs', lines 265:4-265:32
+    Source: 'src/baby_bear/poseidon2.rs', lines 426:4-426:32
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.DIGEST : Std.Usize := 8#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::INITIAL]
-    Source: 'src/baby_bear/poseidon2.rs', lines 268:4-293:6 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 429:4-454:6 -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.INITIAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -1717,7 +3055,7 @@ def baby_bear.poseidon2.w24.INITIAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::FINAL]
-    Source: 'src/baby_bear/poseidon2.rs', lines 295:4-320:6 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 456:4-481:6 -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -1756,7 +3094,7 @@ def baby_bear.poseidon2.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::INTERNAL]
-    Source: 'src/baby_bear/poseidon2.rs', lines 322:4-326:6 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 483:4-487:6 -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.INTERNAL : Array Std.U32 21#usize :=
   Array.make 21#usize [
@@ -1769,7 +3107,7 @@ def baby_bear.poseidon2.w24.INTERNAL : Array Std.U32 21#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::DIAG]
-    Source: 'src/baby_bear/poseidon2.rs', lines 329:4-334:6 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 490:4-495:6 -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.DIAG : Array Std.U32 24#usize :=
   Array.make 24#usize [
@@ -1781,496 +3119,879 @@ def baby_bear.poseidon2.w24.DIAG : Array Std.U32 24#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::sbox]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 337:4-342:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 498:4-503:5 -/
 def baby_bear.poseidon2.w24.sbox (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
   let i1 ← baby_bear.P64
   let x2 ← i % i1
   let i2 ← lift (core.num.U64.wrapping_mul x2 x)
   let x3 ← i2 % i1
-  let i3 ← lift (core.num.U64.wrapping_mul x2 x2)
-  let x4 ← i3 % i1
-  let i4 ← lift (core.num.U64.wrapping_mul x4 x3)
+  let i3 ← lift (core.num.U64.wrapping_mul x3 x3)
+  let x6 ← i3 % i1
+  let i4 ← lift (core.num.U64.wrapping_mul x6 x)
   i4 % i1
 
-/-- [solmath_fields::baby_bear::poseidon2::w24::mix_blocks]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 349:8-360:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.mix_blocks_loop.body
-  (s : Array Std.U64 24#usize) (k : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if k < baby_bear.poseidon2.w24.WIDTH
-  then
-    let a ← Array.index_usize s k
-    let i ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let b ← Array.index_usize s i
-    let i1 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let c ← Array.index_usize s i1
-    let i2 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let d ← Array.index_usize s i2
-    let i3 ← lift (core.num.U64.wrapping_add a b)
-    let i4 ← lift (core.num.U64.wrapping_add i3 c)
-    let t ← lift (core.num.U64.wrapping_add i4 d)
-    let i5 ← lift (core.num.U64.wrapping_add t a)
-    let i6 ← lift (Std.U64.wrapping_shl b 1#u32)
-    let i7 ← lift (core.num.U64.wrapping_add i5 i6)
-    let s1 ← Array.update s k i7
-    let i8 ← lift (core.num.U64.wrapping_add t b)
-    let i9 ← lift (Std.U64.wrapping_shl c 1#u32)
-    let i10 ← lift (core.num.U64.wrapping_add i8 i9)
-    let i11 ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let s2 ← Array.update s1 i11 i10
-    let i12 ← lift (core.num.U64.wrapping_add t c)
-    let i13 ← lift (Std.U64.wrapping_shl d 1#u32)
-    let i14 ← lift (core.num.U64.wrapping_add i12 i13)
-    let i15 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let s3 ← Array.update s2 i15 i14
-    let i16 ← lift (core.num.U64.wrapping_add t d)
-    let i17 ← lift (Std.U64.wrapping_shl a 1#u32)
-    let i18 ← lift (core.num.U64.wrapping_add i16 i17)
-    let i19 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let a1 ← Array.update s3 i19 i18
-    let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
-    ok (cont (a1, k1))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::mix_blocks]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 349:8-360:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.mix_blocks_loop
-  (s : Array Std.U64 24#usize) (k : Std.Usize) :
+/-- [solmath_fields::baby_bear::poseidon2::w24::block4_inline]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 508:4-518:5 -/
+def baby_bear.poseidon2.w24.block4_inline
+  (s : Array Std.U64 24#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
+  (c : Std.U64) (d : Std.U64) :
   Result (Array Std.U64 24#usize)
   := do
-  loop
-    (fun (s1, k1) => baby_bear.poseidon2.w24.mix_blocks_loop.body s1 k1)
-    (s, k)
+  let t01 ← lift (core.num.U64.wrapping_add a b)
+  let t23 ← lift (core.num.U64.wrapping_add c d)
+  let t0123 ← lift (core.num.U64.wrapping_add t01 t23)
+  let t01123 ← lift (core.num.U64.wrapping_add t0123 b)
+  let t01233 ← lift (core.num.U64.wrapping_add t0123 d)
+  let i ← lift (core.num.U64.wrapping_add t01123 t01)
+  let s1 ← Array.update s k i
+  let i1 ← lift (Std.U64.wrapping_shl c 1#u32)
+  let i2 ← lift (core.num.U64.wrapping_add t01123 i1)
+  let i3 ← lift (core.num.Usize.wrapping_add k 1#usize)
+  let s2 ← Array.update s1 i3 i2
+  let i4 ← lift (core.num.U64.wrapping_add t01233 t23)
+  let i5 ← lift (core.num.Usize.wrapping_add k 2#usize)
+  let s3 ← Array.update s2 i5 i4
+  let i6 ← lift (Std.U64.wrapping_shl a 1#u32)
+  let i7 ← lift (core.num.U64.wrapping_add t01233 i6)
+  let i8 ← lift (core.num.Usize.wrapping_add k 3#usize)
+  Array.update s3 i8 i7
 
-/-- [solmath_fields::baby_bear::poseidon2::w24::mix_blocks]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 347:4-361:5 -/
-@[reducible]
-def baby_bear.poseidon2.w24.mix_blocks
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  baby_bear.poseidon2.w24.mix_blocks_loop s 0#usize
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::mix_columns]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 368:8-382:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.mix_columns_loop.body
-  (s : Array Std.U64 24#usize) (c : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
+/-- [solmath_fields::baby_bear::poseidon2::w24::block4_0]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 521:4-523:5 -/
+def baby_bear.poseidon2.w24.block4_0
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
   := do
-  if c < 4#usize
-  then
-    let i ← Array.index_usize s c
-    let i1 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i2 ← Array.index_usize s i1
-    let i3 ← lift (core.num.U64.wrapping_add i i2)
-    let i4 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let i5 ← Array.index_usize s i4
-    let i6 ← lift (core.num.U64.wrapping_add i3 i5)
-    let i7 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i8 ← Array.index_usize s i7
-    let i9 ← lift (core.num.U64.wrapping_add i6 i8)
-    let i10 ← lift (core.num.Usize.wrapping_add c 16#usize)
-    let i11 ← Array.index_usize s i10
-    let i12 ← lift (core.num.U64.wrapping_add i9 i11)
-    let i13 ← lift (core.num.Usize.wrapping_add c 20#usize)
-    let i14 ← Array.index_usize s i13
-    let sum ← lift (core.num.U64.wrapping_add i12 i14)
-    let i15 ← lift (core.num.U64.wrapping_add i sum)
-    let s1 ← Array.update s c i15
-    let i16 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i17 ← Array.index_usize s1 i16
-    let i18 ← lift (core.num.U64.wrapping_add i17 sum)
-    let i19 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let s2 ← Array.update s1 i19 i18
-    let i20 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let i21 ← Array.index_usize s2 i20
-    let i22 ← lift (core.num.U64.wrapping_add i21 sum)
-    let i23 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let s3 ← Array.update s2 i23 i22
-    let i24 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i25 ← Array.index_usize s3 i24
-    let i26 ← lift (core.num.U64.wrapping_add i25 sum)
-    let i27 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let s4 ← Array.update s3 i27 i26
-    let i28 ← lift (core.num.Usize.wrapping_add c 16#usize)
-    let i29 ← Array.index_usize s4 i28
-    let i30 ← lift (core.num.U64.wrapping_add i29 sum)
-    let i31 ← lift (core.num.Usize.wrapping_add c 16#usize)
-    let s5 ← Array.update s4 i31 i30
-    let i32 ← lift (core.num.Usize.wrapping_add c 20#usize)
-    let i33 ← Array.index_usize s5 i32
-    let i34 ← lift (core.num.U64.wrapping_add i33 sum)
-    let i35 ← lift (core.num.Usize.wrapping_add c 20#usize)
-    let a ← Array.update s5 i35 i34
-    let c1 ← lift (core.num.Usize.wrapping_add c 1#usize)
-    ok (cont (a, c1))
-  else ok (done s)
+  baby_bear.poseidon2.w24.block4_inline s 0#usize a b c d
 
-/-- [solmath_fields::baby_bear::poseidon2::w24::mix_columns]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 368:8-382:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.mix_columns_loop
+/-- [solmath_fields::baby_bear::poseidon2::w24::block4_4]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 526:4-528:5 -/
+def baby_bear.poseidon2.w24.block4_4
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  baby_bear.poseidon2.w24.block4_inline s 4#usize a b c d
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::block4_8]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 531:4-533:5 -/
+def baby_bear.poseidon2.w24.block4_8
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  baby_bear.poseidon2.w24.block4_inline s 8#usize a b c d
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::block4_12]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 536:4-538:5 -/
+def baby_bear.poseidon2.w24.block4_12
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  baby_bear.poseidon2.w24.block4_inline s 12#usize a b c d
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::block4_16]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 541:4-543:5 -/
+def baby_bear.poseidon2.w24.block4_16
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  baby_bear.poseidon2.w24.block4_inline s 16#usize a b c d
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::block4_20]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 546:4-548:5 -/
+def baby_bear.poseidon2.w24.block4_20
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  baby_bear.poseidon2.w24.block4_inline s 20#usize a b c d
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::mix_col]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 551:4-565:5 -/
+def baby_bear.poseidon2.w24.mix_col
   (s : Array Std.U64 24#usize) (c : Std.Usize) :
   Result (Array Std.U64 24#usize)
   := do
-  loop
-    (fun (s1, c1) => baby_bear.poseidon2.w24.mix_columns_loop.body s1 c1)
-    (s, c)
+  let x0 ← Array.index_usize s c
+  let i ← lift (core.num.Usize.wrapping_add c 4#usize)
+  let x1 ← Array.index_usize s i
+  let i1 ← lift (core.num.Usize.wrapping_add c 8#usize)
+  let x2 ← Array.index_usize s i1
+  let i2 ← lift (core.num.Usize.wrapping_add c 12#usize)
+  let x3 ← Array.index_usize s i2
+  let i3 ← lift (core.num.Usize.wrapping_add c 16#usize)
+  let x4 ← Array.index_usize s i3
+  let i4 ← lift (core.num.Usize.wrapping_add c 20#usize)
+  let x5 ← Array.index_usize s i4
+  let i5 ← lift (core.num.U64.wrapping_add x0 x1)
+  let i6 ← lift (core.num.U64.wrapping_add i5 x2)
+  let i7 ← lift (core.num.U64.wrapping_add i6 x3)
+  let i8 ← lift (core.num.U64.wrapping_add i7 x4)
+  let sum ← lift (core.num.U64.wrapping_add i8 x5)
+  let i9 ← lift (core.num.U64.wrapping_add x0 sum)
+  let s1 ← Array.update s c i9
+  let i10 ← lift (core.num.U64.wrapping_add x1 sum)
+  let i11 ← lift (core.num.Usize.wrapping_add c 4#usize)
+  let s2 ← Array.update s1 i11 i10
+  let i12 ← lift (core.num.U64.wrapping_add x2 sum)
+  let i13 ← lift (core.num.Usize.wrapping_add c 8#usize)
+  let s3 ← Array.update s2 i13 i12
+  let i14 ← lift (core.num.U64.wrapping_add x3 sum)
+  let i15 ← lift (core.num.Usize.wrapping_add c 12#usize)
+  let s4 ← Array.update s3 i15 i14
+  let i16 ← lift (core.num.U64.wrapping_add x4 sum)
+  let i17 ← lift (core.num.Usize.wrapping_add c 16#usize)
+  let s5 ← Array.update s4 i17 i16
+  let i18 ← lift (core.num.U64.wrapping_add x5 sum)
+  let i19 ← lift (core.num.Usize.wrapping_add c 20#usize)
+  Array.update s5 i19 i18
 
-/-- [solmath_fields::baby_bear::poseidon2::w24::mix_columns]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 366:4-383:5 -/
-@[reducible]
-def baby_bear.poseidon2.w24.mix_columns
+/-- [solmath_fields::baby_bear::poseidon2::w24::mix_all_cols]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 568:4-573:5 -/
+def baby_bear.poseidon2.w24.mix_all_cols
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  baby_bear.poseidon2.w24.mix_columns_loop s 0#usize
+  let s1 ← baby_bear.poseidon2.w24.mix_col s 0#usize
+  let s2 ← baby_bear.poseidon2.w24.mix_col s1 1#usize
+  let s3 ← baby_bear.poseidon2.w24.mix_col s2 2#usize
+  baby_bear.poseidon2.w24.mix_col s3 3#usize
 
-/-- [solmath_fields::baby_bear::poseidon2::w24::full_sbox]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 389:8-392:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.full_sbox_loop.body
-  (rc : Array Std.U32 24#usize) (s : Array Std.U64 24#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i < baby_bear.poseidon2.w24.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let i2 ← Array.index_usize rc i
-    let i3 ← lift (UScalar.cast .U64 i2)
-    let i4 ← lift (core.num.U64.wrapping_add i1 i3)
-    let i5 ← baby_bear.P64
-    let i6 ← i4 % i5
-    let i7 ← baby_bear.poseidon2.w24.sbox i6
-    let a ← Array.update s i i7
-    let i8 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::full_sbox]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 389:8-392:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.full_sbox_loop
-  (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) (i : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i1) => baby_bear.poseidon2.w24.full_sbox_loop.body rc s1 i1)
-    (s, i)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::full_sbox]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 387:4-393:5 -/
-@[reducible]
-def baby_bear.poseidon2.w24.full_sbox
+/-- [solmath_fields::baby_bear::poseidon2::w24::full_sbox_blocks]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 576:4-607:5 -/
+def baby_bear.poseidon2.w24.full_sbox_blocks
   (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  baby_bear.poseidon2.w24.full_sbox_loop s rc 0#usize
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::full_round]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 396:4-400:5 -/
-def baby_bear.poseidon2.w24.full_round
-  (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  let s1 ← baby_bear.poseidon2.w24.full_sbox s rc
-  let s2 ← baby_bear.poseidon2.w24.mix_blocks s1
-  baby_bear.poseidon2.w24.mix_columns s2
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::lane_sum]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 406:8-409:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.lane_sum_loop.body
-  (s : Array Std.U64 24#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
-  := do
-  if i < baby_bear.poseidon2.w24.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let sum1 ← lift (core.num.U64.wrapping_add sum i1)
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (sum1, i2))
-  else ok (done sum)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::lane_sum]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 406:8-409:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.lane_sum_loop
-  (s : Array Std.U64 24#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result Std.U64
-  := do
-  loop
-    (fun (sum1, i1) => baby_bear.poseidon2.w24.lane_sum_loop.body s sum1 i1)
-    (sum, i)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::lane_sum]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 403:4-411:5 -/
-@[reducible]
-def baby_bear.poseidon2.w24.lane_sum
-  (s : Array Std.U64 24#usize) : Result Std.U64 := do
-  baby_bear.poseidon2.w24.lane_sum_loop s 0#u64 0#usize
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::partial_round]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 420:8-423:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.partial_round_loop.body
-  (i : Std.U64) (sum : Std.U64) (s : Array Std.U64 24#usize) (i1 : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i1 < baby_bear.poseidon2.w24.WIDTH
-  then
-    let i2 ← Array.index_usize s i1
-    let i3 ← Array.index_usize baby_bear.poseidon2.w24.DIAG i1
-    let i4 ← lift (UScalar.cast .U64 i3)
-    let i5 ← lift (core.num.U64.wrapping_mul i2 i4)
-    let i6 ← lift (core.num.U64.wrapping_add sum i5)
-    let i7 ← i6 % i
-    let a ← Array.update s i1 i7
-    let i8 ← lift (core.num.Usize.wrapping_add i1 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::partial_round]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 420:8-423:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.partial_round_loop
-  (i : Std.U64) (s : Array Std.U64 24#usize) (sum : Std.U64) (i1 : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i2) => baby_bear.poseidon2.w24.partial_round_loop.body i sum s1
-      i2)
-    (s, i1)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::partial_round]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 416:4-424:5 -/
-def baby_bear.poseidon2.w24.partial_round
-  (s : Array Std.U64 24#usize) (rc : Std.U32) :
   Result (Array Std.U64 24#usize)
   := do
   let i ← Array.index_usize s 0#usize
-  let i1 ← lift (UScalar.cast .U64 rc)
-  let i2 ← lift (core.num.U64.wrapping_add i i1)
+  let i1 ← Array.index_usize rc 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_add i i2)
+  let i4 ← baby_bear.P64
+  let i5 ← i3 % i4
+  let a ← baby_bear.poseidon2.w24.sbox i5
+  let i6 ← Array.index_usize s 1#usize
+  let i7 ← Array.index_usize rc 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+  let i10 ← i9 % i4
+  let b ← baby_bear.poseidon2.w24.sbox i10
+  let i11 ← Array.index_usize s 2#usize
+  let i12 ← Array.index_usize rc 2#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_add i11 i13)
+  let i15 ← i14 % i4
+  let c ← baby_bear.poseidon2.w24.sbox i15
+  let i16 ← Array.index_usize s 3#usize
+  let i17 ← Array.index_usize rc 3#usize
+  let i18 ← lift (UScalar.cast .U64 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i16 i18)
+  let i20 ← i19 % i4
+  let d ← baby_bear.poseidon2.w24.sbox i20
+  let s1 ← baby_bear.poseidon2.w24.block4_0 s a b c d
+  let i21 ← Array.index_usize s1 4#usize
+  let i22 ← Array.index_usize rc 4#usize
+  let i23 ← lift (UScalar.cast .U64 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i21 i23)
+  let i25 ← i24 % i4
+  let a1 ← baby_bear.poseidon2.w24.sbox i25
+  let i26 ← Array.index_usize s1 5#usize
+  let i27 ← Array.index_usize rc 5#usize
+  let i28 ← lift (UScalar.cast .U64 i27)
+  let i29 ← lift (core.num.U64.wrapping_add i26 i28)
+  let i30 ← i29 % i4
+  let b1 ← baby_bear.poseidon2.w24.sbox i30
+  let i31 ← Array.index_usize s1 6#usize
+  let i32 ← Array.index_usize rc 6#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_add i31 i33)
+  let i35 ← i34 % i4
+  let c1 ← baby_bear.poseidon2.w24.sbox i35
+  let i36 ← Array.index_usize s1 7#usize
+  let i37 ← Array.index_usize rc 7#usize
+  let i38 ← lift (UScalar.cast .U64 i37)
+  let i39 ← lift (core.num.U64.wrapping_add i36 i38)
+  let i40 ← i39 % i4
+  let d1 ← baby_bear.poseidon2.w24.sbox i40
+  let s2 ← baby_bear.poseidon2.w24.block4_4 s1 a1 b1 c1 d1
+  let i41 ← Array.index_usize s2 8#usize
+  let i42 ← Array.index_usize rc 8#usize
+  let i43 ← lift (UScalar.cast .U64 i42)
+  let i44 ← lift (core.num.U64.wrapping_add i41 i43)
+  let i45 ← i44 % i4
+  let a2 ← baby_bear.poseidon2.w24.sbox i45
+  let i46 ← Array.index_usize s2 9#usize
+  let i47 ← Array.index_usize rc 9#usize
+  let i48 ← lift (UScalar.cast .U64 i47)
+  let i49 ← lift (core.num.U64.wrapping_add i46 i48)
+  let i50 ← i49 % i4
+  let b2 ← baby_bear.poseidon2.w24.sbox i50
+  let i51 ← Array.index_usize s2 10#usize
+  let i52 ← Array.index_usize rc 10#usize
+  let i53 ← lift (UScalar.cast .U64 i52)
+  let i54 ← lift (core.num.U64.wrapping_add i51 i53)
+  let i55 ← i54 % i4
+  let c2 ← baby_bear.poseidon2.w24.sbox i55
+  let i56 ← Array.index_usize s2 11#usize
+  let i57 ← Array.index_usize rc 11#usize
+  let i58 ← lift (UScalar.cast .U64 i57)
+  let i59 ← lift (core.num.U64.wrapping_add i56 i58)
+  let i60 ← i59 % i4
+  let d2 ← baby_bear.poseidon2.w24.sbox i60
+  let s3 ← baby_bear.poseidon2.w24.block4_8 s2 a2 b2 c2 d2
+  let i61 ← Array.index_usize s3 12#usize
+  let i62 ← Array.index_usize rc 12#usize
+  let i63 ← lift (UScalar.cast .U64 i62)
+  let i64 ← lift (core.num.U64.wrapping_add i61 i63)
+  let i65 ← i64 % i4
+  let a3 ← baby_bear.poseidon2.w24.sbox i65
+  let i66 ← Array.index_usize s3 13#usize
+  let i67 ← Array.index_usize rc 13#usize
+  let i68 ← lift (UScalar.cast .U64 i67)
+  let i69 ← lift (core.num.U64.wrapping_add i66 i68)
+  let i70 ← i69 % i4
+  let b3 ← baby_bear.poseidon2.w24.sbox i70
+  let i71 ← Array.index_usize s3 14#usize
+  let i72 ← Array.index_usize rc 14#usize
+  let i73 ← lift (UScalar.cast .U64 i72)
+  let i74 ← lift (core.num.U64.wrapping_add i71 i73)
+  let i75 ← i74 % i4
+  let c3 ← baby_bear.poseidon2.w24.sbox i75
+  let i76 ← Array.index_usize s3 15#usize
+  let i77 ← Array.index_usize rc 15#usize
+  let i78 ← lift (UScalar.cast .U64 i77)
+  let i79 ← lift (core.num.U64.wrapping_add i76 i78)
+  let i80 ← i79 % i4
+  let d3 ← baby_bear.poseidon2.w24.sbox i80
+  let s4 ← baby_bear.poseidon2.w24.block4_12 s3 a3 b3 c3 d3
+  let i81 ← Array.index_usize s4 16#usize
+  let i82 ← Array.index_usize rc 16#usize
+  let i83 ← lift (UScalar.cast .U64 i82)
+  let i84 ← lift (core.num.U64.wrapping_add i81 i83)
+  let i85 ← i84 % i4
+  let a4 ← baby_bear.poseidon2.w24.sbox i85
+  let i86 ← Array.index_usize s4 17#usize
+  let i87 ← Array.index_usize rc 17#usize
+  let i88 ← lift (UScalar.cast .U64 i87)
+  let i89 ← lift (core.num.U64.wrapping_add i86 i88)
+  let i90 ← i89 % i4
+  let b4 ← baby_bear.poseidon2.w24.sbox i90
+  let i91 ← Array.index_usize s4 18#usize
+  let i92 ← Array.index_usize rc 18#usize
+  let i93 ← lift (UScalar.cast .U64 i92)
+  let i94 ← lift (core.num.U64.wrapping_add i91 i93)
+  let i95 ← i94 % i4
+  let c4 ← baby_bear.poseidon2.w24.sbox i95
+  let i96 ← Array.index_usize s4 19#usize
+  let i97 ← Array.index_usize rc 19#usize
+  let i98 ← lift (UScalar.cast .U64 i97)
+  let i99 ← lift (core.num.U64.wrapping_add i96 i98)
+  let i100 ← i99 % i4
+  let d4 ← baby_bear.poseidon2.w24.sbox i100
+  let s5 ← baby_bear.poseidon2.w24.block4_16 s4 a4 b4 c4 d4
+  let i101 ← Array.index_usize s5 20#usize
+  let i102 ← Array.index_usize rc 20#usize
+  let i103 ← lift (UScalar.cast .U64 i102)
+  let i104 ← lift (core.num.U64.wrapping_add i101 i103)
+  let i105 ← i104 % i4
+  let a5 ← baby_bear.poseidon2.w24.sbox i105
+  let i106 ← Array.index_usize s5 21#usize
+  let i107 ← Array.index_usize rc 21#usize
+  let i108 ← lift (UScalar.cast .U64 i107)
+  let i109 ← lift (core.num.U64.wrapping_add i106 i108)
+  let i110 ← i109 % i4
+  let b5 ← baby_bear.poseidon2.w24.sbox i110
+  let i111 ← Array.index_usize s5 22#usize
+  let i112 ← Array.index_usize rc 22#usize
+  let i113 ← lift (UScalar.cast .U64 i112)
+  let i114 ← lift (core.num.U64.wrapping_add i111 i113)
+  let i115 ← i114 % i4
+  let c5 ← baby_bear.poseidon2.w24.sbox i115
+  let i116 ← Array.index_usize s5 23#usize
+  let i117 ← Array.index_usize rc 23#usize
+  let i118 ← lift (UScalar.cast .U64 i117)
+  let i119 ← lift (core.num.U64.wrapping_add i116 i118)
+  let i120 ← i119 % i4
+  let d5 ← baby_bear.poseidon2.w24.sbox i120
+  baby_bear.poseidon2.w24.block4_20 s5 a5 b5 c5 d5
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::init_blocks]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 611:4-618:5 -/
+def baby_bear.poseidon2.w24.init_blocks
+  (state : Array baby_bear.BabyBear 24#usize) (s : Array Std.U64 24#usize) :
+  Result (Array Std.U64 24#usize)
+  := do
+  let bb ← Array.index_usize state 0#usize
+  let i ← lift (UScalar.cast .U64 bb)
+  let bb1 ← Array.index_usize state 1#usize
+  let i1 ← lift (UScalar.cast .U64 bb1)
+  let bb2 ← Array.index_usize state 2#usize
+  let i2 ← lift (UScalar.cast .U64 bb2)
+  let bb3 ← Array.index_usize state 3#usize
+  let i3 ← lift (UScalar.cast .U64 bb3)
+  let s1 ← baby_bear.poseidon2.w24.block4_inline s 0#usize i i1 i2 i3
+  let bb4 ← Array.index_usize state 4#usize
+  let i4 ← lift (UScalar.cast .U64 bb4)
+  let bb5 ← Array.index_usize state 5#usize
+  let i5 ← lift (UScalar.cast .U64 bb5)
+  let bb6 ← Array.index_usize state 6#usize
+  let i6 ← lift (UScalar.cast .U64 bb6)
+  let bb7 ← Array.index_usize state 7#usize
+  let i7 ← lift (UScalar.cast .U64 bb7)
+  let s2 ← baby_bear.poseidon2.w24.block4_inline s1 4#usize i4 i5 i6 i7
+  let bb8 ← Array.index_usize state 8#usize
+  let i8 ← lift (UScalar.cast .U64 bb8)
+  let bb9 ← Array.index_usize state 9#usize
+  let i9 ← lift (UScalar.cast .U64 bb9)
+  let bb10 ← Array.index_usize state 10#usize
+  let i10 ← lift (UScalar.cast .U64 bb10)
+  let bb11 ← Array.index_usize state 11#usize
+  let i11 ← lift (UScalar.cast .U64 bb11)
+  let s3 ← baby_bear.poseidon2.w24.block4_inline s2 8#usize i8 i9 i10 i11
+  let bb12 ← Array.index_usize state 12#usize
+  let i12 ← lift (UScalar.cast .U64 bb12)
+  let bb13 ← Array.index_usize state 13#usize
+  let i13 ← lift (UScalar.cast .U64 bb13)
+  let bb14 ← Array.index_usize state 14#usize
+  let i14 ← lift (UScalar.cast .U64 bb14)
+  let bb15 ← Array.index_usize state 15#usize
+  let i15 ← lift (UScalar.cast .U64 bb15)
+  let s4 ← baby_bear.poseidon2.w24.block4_inline s3 12#usize i12 i13 i14 i15
+  let bb16 ← Array.index_usize state 16#usize
+  let i16 ← lift (UScalar.cast .U64 bb16)
+  let bb17 ← Array.index_usize state 17#usize
+  let i17 ← lift (UScalar.cast .U64 bb17)
+  let bb18 ← Array.index_usize state 18#usize
+  let i18 ← lift (UScalar.cast .U64 bb18)
+  let bb19 ← Array.index_usize state 19#usize
+  let i19 ← lift (UScalar.cast .U64 bb19)
+  let s5 ← baby_bear.poseidon2.w24.block4_inline s4 16#usize i16 i17 i18 i19
+  let bb20 ← Array.index_usize state 20#usize
+  let i20 ← lift (UScalar.cast .U64 bb20)
+  let bb21 ← Array.index_usize state 21#usize
+  let i21 ← lift (UScalar.cast .U64 bb21)
+  let bb22 ← Array.index_usize state 22#usize
+  let i22 ← lift (UScalar.cast .U64 bb22)
+  let bb23 ← Array.index_usize state 23#usize
+  let i23 ← lift (UScalar.cast .U64 bb23)
+  baby_bear.poseidon2.w24.block4_inline s5 20#usize i20 i21 i22 i23
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::col_to_partial_1]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 621:4-642:5 -/
+def baby_bear.poseidon2.w24.col_to_partial_1
+  (s : Array Std.U64 24#usize) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let x0 ← Array.index_usize s 1#usize
+  let x1 ← Array.index_usize s 5#usize
+  let x2 ← Array.index_usize s 9#usize
+  let x3 ← Array.index_usize s 13#usize
+  let x4 ← Array.index_usize s 17#usize
+  let x5 ← Array.index_usize s 21#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let i2 ← lift (core.num.U64.wrapping_add i1 x3)
+  let i3 ← lift (core.num.U64.wrapping_add i2 x4)
+  let sum ← lift (core.num.U64.wrapping_add i3 x5)
+  let i4 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i5 ← baby_bear.P64
+  let v0 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i7 % i5
+  let i8 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i8 % i5
+  let i9 ← lift (core.num.U64.wrapping_add x4 sum)
+  let v4 ← i9 % i5
+  let i10 ← lift (core.num.U64.wrapping_add x5 sum)
+  let v5 ← i10 % i5
+  let s1 ← Array.update s 1#usize v0
+  let s2 ← Array.update s1 5#usize v1
+  let s3 ← Array.update s2 9#usize v2
+  let s4 ← Array.update s3 13#usize v3
+  let s5 ← Array.update s4 17#usize v4
+  let s6 ← Array.update s5 21#usize v5
+  let i11 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 v2)
+  let i13 ← lift (core.num.U64.wrapping_add i12 v3)
+  let i14 ← lift (core.num.U64.wrapping_add i13 v4)
+  let i15 ← lift (core.num.U64.wrapping_add i14 v5)
+  ok (i15, s6)
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::col_to_partial_2]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 645:4-666:5 -/
+def baby_bear.poseidon2.w24.col_to_partial_2
+  (s : Array Std.U64 24#usize) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let x0 ← Array.index_usize s 2#usize
+  let x1 ← Array.index_usize s 6#usize
+  let x2 ← Array.index_usize s 10#usize
+  let x3 ← Array.index_usize s 14#usize
+  let x4 ← Array.index_usize s 18#usize
+  let x5 ← Array.index_usize s 22#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let i2 ← lift (core.num.U64.wrapping_add i1 x3)
+  let i3 ← lift (core.num.U64.wrapping_add i2 x4)
+  let sum ← lift (core.num.U64.wrapping_add i3 x5)
+  let i4 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i5 ← baby_bear.P64
+  let v0 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i7 % i5
+  let i8 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i8 % i5
+  let i9 ← lift (core.num.U64.wrapping_add x4 sum)
+  let v4 ← i9 % i5
+  let i10 ← lift (core.num.U64.wrapping_add x5 sum)
+  let v5 ← i10 % i5
+  let s1 ← Array.update s 2#usize v0
+  let s2 ← Array.update s1 6#usize v1
+  let s3 ← Array.update s2 10#usize v2
+  let s4 ← Array.update s3 14#usize v3
+  let s5 ← Array.update s4 18#usize v4
+  let s6 ← Array.update s5 22#usize v5
+  let i11 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 v2)
+  let i13 ← lift (core.num.U64.wrapping_add i12 v3)
+  let i14 ← lift (core.num.U64.wrapping_add i13 v4)
+  let i15 ← lift (core.num.U64.wrapping_add i14 v5)
+  ok (i15, s6)
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::col_to_partial_3]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 669:4-690:5 -/
+def baby_bear.poseidon2.w24.col_to_partial_3
+  (s : Array Std.U64 24#usize) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let x0 ← Array.index_usize s 3#usize
+  let x1 ← Array.index_usize s 7#usize
+  let x2 ← Array.index_usize s 11#usize
+  let x3 ← Array.index_usize s 15#usize
+  let x4 ← Array.index_usize s 19#usize
+  let x5 ← Array.index_usize s 23#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let i2 ← lift (core.num.U64.wrapping_add i1 x3)
+  let i3 ← lift (core.num.U64.wrapping_add i2 x4)
+  let sum ← lift (core.num.U64.wrapping_add i3 x5)
+  let i4 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i5 ← baby_bear.P64
+  let v0 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i7 % i5
+  let i8 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i8 % i5
+  let i9 ← lift (core.num.U64.wrapping_add x4 sum)
+  let v4 ← i9 % i5
+  let i10 ← lift (core.num.U64.wrapping_add x5 sum)
+  let v5 ← i10 % i5
+  let s1 ← Array.update s 3#usize v0
+  let s2 ← Array.update s1 7#usize v1
+  let s3 ← Array.update s2 11#usize v2
+  let s4 ← Array.update s3 15#usize v3
+  let s5 ← Array.update s4 19#usize v4
+  let s6 ← Array.update s5 23#usize v5
+  let i11 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 v2)
+  let i13 ← lift (core.num.U64.wrapping_add i12 v3)
+  let i14 ← lift (core.num.U64.wrapping_add i13 v4)
+  let i15 ← lift (core.num.U64.wrapping_add i14 v5)
+  ok (i15, s6)
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::cols_to_partial]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 695:4-720:5 -/
+def baby_bear.poseidon2.w24.cols_to_partial
+  (s : Array Std.U64 24#usize) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let x0 ← Array.index_usize s 0#usize
+  let x1 ← Array.index_usize s 4#usize
+  let x2 ← Array.index_usize s 8#usize
+  let x3 ← Array.index_usize s 12#usize
+  let x4 ← Array.index_usize s 16#usize
+  let x5 ← Array.index_usize s 20#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let i2 ← lift (core.num.U64.wrapping_add i1 x3)
+  let i3 ← lift (core.num.U64.wrapping_add i2 x4)
+  let sum0 ← lift (core.num.U64.wrapping_add i3 x5)
+  let s0 ← lift (core.num.U64.wrapping_add x0 sum0)
+  let i4 ← lift (core.num.U64.wrapping_add x1 sum0)
+  let i5 ← baby_bear.P64
+  let v1 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_add x2 sum0)
+  let v2 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_add x3 sum0)
+  let v3 ← i7 % i5
+  let i8 ← lift (core.num.U64.wrapping_add x4 sum0)
+  let v4 ← i8 % i5
+  let i9 ← lift (core.num.U64.wrapping_add x5 sum0)
+  let v5 ← i9 % i5
+  let s1 ← Array.update s 4#usize v1
+  let s2 ← Array.update s1 8#usize v2
+  let s3 ← Array.update s2 12#usize v3
+  let s4 ← Array.update s3 16#usize v4
+  let s5 ← Array.update s4 20#usize v5
+  let i10 ← lift (core.num.U64.wrapping_add v1 v2)
+  let i11 ← lift (core.num.U64.wrapping_add i10 v3)
+  let i12 ← lift (core.num.U64.wrapping_add i11 v4)
+  let rest0 ← lift (core.num.U64.wrapping_add i12 v5)
+  let (i13, s6) ← baby_bear.poseidon2.w24.col_to_partial_1 s5
+  let i14 ← lift (core.num.U64.wrapping_add rest0 i13)
+  let (i15, s7) ← baby_bear.poseidon2.w24.col_to_partial_2 s6
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let (i17, s8) ← baby_bear.poseidon2.w24.col_to_partial_3 s7
+  let rest ← lift (core.num.U64.wrapping_add i16 i17)
+  ok ((s0, rest), s8)
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::partial_lane]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 723:4-727:5 -/
+def baby_bear.poseidon2.w24.partial_lane
+  (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
+  :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let i1 ← Array.index_usize s i
+  let i2 ← Array.index_usize baby_bear.poseidon2.w24.DIAG i
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add sum i4)
+  let i6 ← baby_bear.P64
+  let v ← i5 % i6
+  let s1 ← Array.update s i v
+  let i7 ← lift (core.num.U64.wrapping_add rest v)
+  ok (i7, s1)
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::partial_lanes_lo]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 730:4-741:5 -/
+def baby_bear.poseidon2.w24.partial_lanes_lo
+  (s : Array Std.U64 24#usize) (sum : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let (acc, s1) ← baby_bear.poseidon2.w24.partial_lane s 1#usize sum 0#u64
+  let (acc1, s2) ← baby_bear.poseidon2.w24.partial_lane s1 2#usize sum acc
+  let (acc2, s3) ← baby_bear.poseidon2.w24.partial_lane s2 3#usize sum acc1
+  let (acc3, s4) ← baby_bear.poseidon2.w24.partial_lane s3 4#usize sum acc2
+  let (acc4, s5) ← baby_bear.poseidon2.w24.partial_lane s4 5#usize sum acc3
+  let (acc5, s6) ← baby_bear.poseidon2.w24.partial_lane s5 6#usize sum acc4
+  let (acc6, s7) ← baby_bear.poseidon2.w24.partial_lane s6 7#usize sum acc5
+  baby_bear.poseidon2.w24.partial_lane s7 8#usize sum acc6
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::partial_lanes_mid]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 744:4-755:5 -/
+def baby_bear.poseidon2.w24.partial_lanes_mid
+  (s : Array Std.U64 24#usize) (sum : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let (acc, s1) ← baby_bear.poseidon2.w24.partial_lane s 9#usize sum 0#u64
+  let (acc1, s2) ← baby_bear.poseidon2.w24.partial_lane s1 10#usize sum acc
+  let (acc2, s3) ← baby_bear.poseidon2.w24.partial_lane s2 11#usize sum acc1
+  let (acc3, s4) ← baby_bear.poseidon2.w24.partial_lane s3 12#usize sum acc2
+  let (acc4, s5) ← baby_bear.poseidon2.w24.partial_lane s4 13#usize sum acc3
+  let (acc5, s6) ← baby_bear.poseidon2.w24.partial_lane s5 14#usize sum acc4
+  let (acc6, s7) ← baby_bear.poseidon2.w24.partial_lane s6 15#usize sum acc5
+  baby_bear.poseidon2.w24.partial_lane s7 16#usize sum acc6
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::partial_lanes_hi]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 758:4-768:5 -/
+def baby_bear.poseidon2.w24.partial_lanes_hi
+  (s : Array Std.U64 24#usize) (sum : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let (acc, s1) ← baby_bear.poseidon2.w24.partial_lane s 17#usize sum 0#u64
+  let (acc1, s2) ← baby_bear.poseidon2.w24.partial_lane s1 18#usize sum acc
+  let (acc2, s3) ← baby_bear.poseidon2.w24.partial_lane s2 19#usize sum acc1
+  let (acc3, s4) ← baby_bear.poseidon2.w24.partial_lane s3 20#usize sum acc2
+  let (acc4, s5) ← baby_bear.poseidon2.w24.partial_lane s4 21#usize sum acc3
+  let (acc5, s6) ← baby_bear.poseidon2.w24.partial_lane s5 22#usize sum acc4
+  baby_bear.poseidon2.w24.partial_lane s6 23#usize sum acc5
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::partial_step]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 772:4-780:5 -/
+def baby_bear.poseidon2.w24.partial_step
+  (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let i ← lift (UScalar.cast .U64 rc)
+  let i1 ← lift (core.num.U64.wrapping_add s0 i)
+  let i2 ← baby_bear.P64
+  let i3 ← i1 % i2
+  let x0 ← baby_bear.poseidon2.w24.sbox i3
+  let sum ← lift (core.num.U64.wrapping_add rest x0)
+  let i4 ← lift (core.num.U64.wrapping_add rest i2)
+  let next_s0 ← lift (core.num.U64.wrapping_sub i4 x0)
+  let (i5, s1) ← baby_bear.poseidon2.w24.partial_lanes_lo s sum
+  let (i6, s2) ← baby_bear.poseidon2.w24.partial_lanes_mid s1 sum
+  let i7 ← lift (core.num.U64.wrapping_add i5 i6)
+  let (i8, s3) ← baby_bear.poseidon2.w24.partial_lanes_hi s2 sum
+  let next_rest ← lift (core.num.U64.wrapping_add i7 i8)
+  ok ((next_s0, next_rest), s3)
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::last_partial_sbox]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 783:4-789:5 -/
+def baby_bear.poseidon2.w24.last_partial_sbox
+  (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) :
+  Result Std.U64
+  := do
+  let i1 ← Array.index_usize s i
+  let i2 ← Array.index_usize baby_bear.poseidon2.w24.DIAG i
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add sum i4)
+  let a ← Array.index_usize baby_bear.poseidon2.w24.FINAL 0#usize
+  let i6 ← Array.index_usize a i
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add i5 i7)
+  let i9 ← baby_bear.P64
+  let i10 ← i8 % i9
+  baby_bear.poseidon2.w24.sbox i10
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::last_partial_and_final0_blocks]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 793:4-827:5 -/
+def baby_bear.poseidon2.w24.last_partial_and_final0_blocks
+  (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  let i ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 20#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (core.num.U64.wrapping_add s0 i1)
   let i3 ← baby_bear.P64
   let i4 ← i2 % i3
-  let i5 ← baby_bear.poseidon2.w24.sbox i4
-  let s1 ← Array.update s 0#usize i5
-  let sum ← baby_bear.poseidon2.w24.lane_sum s1
-  baby_bear.poseidon2.w24.partial_round_loop i3 s1 sum 0#usize
+  let x0 ← baby_bear.poseidon2.w24.sbox i4
+  let sum ← lift (core.num.U64.wrapping_add rest x0)
+  let i5 ← lift (core.num.U64.wrapping_add rest i3)
+  let v0 ← lift (core.num.U64.wrapping_sub i5 x0)
+  let a ← Array.index_usize baby_bear.poseidon2.w24.FINAL 0#usize
+  let i6 ← Array.index_usize a 0#usize
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add v0 i7)
+  let i9 ← i8 % i3
+  let a1 ← baby_bear.poseidon2.w24.sbox i9
+  let b ← baby_bear.poseidon2.w24.last_partial_sbox s 1#usize sum
+  let c ← baby_bear.poseidon2.w24.last_partial_sbox s 2#usize sum
+  let d ← baby_bear.poseidon2.w24.last_partial_sbox s 3#usize sum
+  let s1 ← baby_bear.poseidon2.w24.block4_0 s a1 b c d
+  let a2 ← baby_bear.poseidon2.w24.last_partial_sbox s1 4#usize sum
+  let b1 ← baby_bear.poseidon2.w24.last_partial_sbox s1 5#usize sum
+  let c1 ← baby_bear.poseidon2.w24.last_partial_sbox s1 6#usize sum
+  let d1 ← baby_bear.poseidon2.w24.last_partial_sbox s1 7#usize sum
+  let s2 ← baby_bear.poseidon2.w24.block4_4 s1 a2 b1 c1 d1
+  let a3 ← baby_bear.poseidon2.w24.last_partial_sbox s2 8#usize sum
+  let b2 ← baby_bear.poseidon2.w24.last_partial_sbox s2 9#usize sum
+  let c2 ← baby_bear.poseidon2.w24.last_partial_sbox s2 10#usize sum
+  let d2 ← baby_bear.poseidon2.w24.last_partial_sbox s2 11#usize sum
+  let s3 ← baby_bear.poseidon2.w24.block4_8 s2 a3 b2 c2 d2
+  let a4 ← baby_bear.poseidon2.w24.last_partial_sbox s3 12#usize sum
+  let b3 ← baby_bear.poseidon2.w24.last_partial_sbox s3 13#usize sum
+  let c3 ← baby_bear.poseidon2.w24.last_partial_sbox s3 14#usize sum
+  let d3 ← baby_bear.poseidon2.w24.last_partial_sbox s3 15#usize sum
+  let s4 ← baby_bear.poseidon2.w24.block4_12 s3 a4 b3 c3 d3
+  let a5 ← baby_bear.poseidon2.w24.last_partial_sbox s4 16#usize sum
+  let b4 ← baby_bear.poseidon2.w24.last_partial_sbox s4 17#usize sum
+  let c4 ← baby_bear.poseidon2.w24.last_partial_sbox s4 18#usize sum
+  let d4 ← baby_bear.poseidon2.w24.last_partial_sbox s4 19#usize sum
+  let s5 ← baby_bear.poseidon2.w24.block4_16 s4 a5 b4 c4 d4
+  let a6 ← baby_bear.poseidon2.w24.last_partial_sbox s5 20#usize sum
+  let b5 ← baby_bear.poseidon2.w24.last_partial_sbox s5 21#usize sum
+  let c5 ← baby_bear.poseidon2.w24.last_partial_sbox s5 22#usize sum
+  let d5 ← baby_bear.poseidon2.w24.last_partial_sbox s5 23#usize sum
+  baby_bear.poseidon2.w24.block4_20 s5 a6 b5 c5 d5
 
-/-- [solmath_fields::baby_bear::poseidon2::w24::reduce_lanes]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 429:8-432:9 -/
+/-- [solmath_fields::baby_bear::poseidon2::w24::cols_to_state]: loop body 0:
+    Source: 'src/baby_bear/poseidon2.rs', lines 833:8-848:9 -/
 @[rust_loop_body]
-def baby_bear.poseidon2.w24.reduce_lanes_loop.body
-  (s : Array Std.U64 24#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i < baby_bear.poseidon2.w24.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let i2 ← baby_bear.P64
-    let i3 ← i1 % i2
-    let a ← Array.update s i i3
-    let i4 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i4))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::reduce_lanes]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 429:8-432:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.reduce_lanes_loop
-  (s : Array Std.U64 24#usize) (i : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i1) => baby_bear.poseidon2.w24.reduce_lanes_loop.body s1 i1)
-    (s, i)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::reduce_lanes]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 427:4-433:5 -/
-@[reducible]
-def baby_bear.poseidon2.w24.reduce_lanes
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  baby_bear.poseidon2.w24.reduce_lanes_loop s 0#usize
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute_lanes]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 441:8-444:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.permute_lanes_loop0.body
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if r < 4#usize
-  then
-    let a ← Array.index_usize baby_bear.poseidon2.w24.INITIAL r
-    let s1 ← baby_bear.poseidon2.w24.full_round s a
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute_lanes]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 441:8-444:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.permute_lanes_loop0
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, r1) => baby_bear.poseidon2.w24.permute_lanes_loop0.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute_lanes]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 447:8-450:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.permute_lanes_loop1.body
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if r < 21#usize
-  then
-    let i ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL r
-    let s1 ← baby_bear.poseidon2.w24.partial_round s i
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute_lanes]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 447:8-450:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.permute_lanes_loop1
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, r1) => baby_bear.poseidon2.w24.permute_lanes_loop1.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute_lanes]: loop body 2:
-    Source: 'src/baby_bear/poseidon2.rs', lines 452:8-455:9 -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.permute_lanes_loop2.body
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if r < 4#usize
-  then
-    let a ← Array.index_usize baby_bear.poseidon2.w24.FINAL r
-    let s1 ← baby_bear.poseidon2.w24.full_round s a
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute_lanes]: loop 2:
-    Source: 'src/baby_bear/poseidon2.rs', lines 452:8-455:9 -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.permute_lanes_loop2
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, r1) => baby_bear.poseidon2.w24.permute_lanes_loop2.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute_lanes]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 437:4-457:5 -/
-def baby_bear.poseidon2.w24.permute_lanes
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  let s1 ← baby_bear.poseidon2.w24.mix_blocks s
-  let s2 ← baby_bear.poseidon2.w24.mix_columns s1
-  let s3 ← baby_bear.poseidon2.w24.permute_lanes_loop0 s2 0#usize
-  let s4 ← baby_bear.poseidon2.w24.reduce_lanes s3
-  let s5 ← baby_bear.poseidon2.w24.permute_lanes_loop1 s4 0#usize
-  let s6 ← baby_bear.poseidon2.w24.permute_lanes_loop2 s5 0#usize
-  baby_bear.poseidon2.w24.reduce_lanes s6
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 464:8-467:9
-    Visibility: public -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.permute_loop0.body
-  (state : Array baby_bear.BabyBear 24#usize) (s : Array Std.U64 24#usize)
-  (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i < baby_bear.poseidon2.w24.WIDTH
-  then
-    let bb ← Array.index_usize state i
-    let i1 ← lift (UScalar.cast .U64 bb)
-    let a ← Array.update s i i1
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i2))
-  else ok (done s)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 464:8-467:9
-    Visibility: public -/
-@[rust_loop]
-def baby_bear.poseidon2.w24.permute_loop0
-  (state : Array baby_bear.BabyBear 24#usize) (s : Array Std.U64 24#usize)
-  (i : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i1) => baby_bear.poseidon2.w24.permute_loop0.body state s1 i1)
-    (s, i)
-
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 470:8-473:9
-    Visibility: public -/
-@[rust_loop_body]
-def baby_bear.poseidon2.w24.permute_loop1.body
+def baby_bear.poseidon2.w24.cols_to_state_loop.body
   (s : Array Std.U64 24#usize) (state : Array baby_bear.BabyBear 24#usize)
-  (i : Std.Usize) :
+  (c : Std.Usize) :
   Result (ControlFlow ((Array baby_bear.BabyBear 24#usize) × Std.Usize) (Array
     baby_bear.BabyBear 24#usize))
   := do
-  if i < baby_bear.poseidon2.w24.WIDTH
+  if c < 4#usize
   then
-    let i1 ← Array.index_usize s i
-    let i2 ← lift (UScalar.cast .U32 i1)
-    let a ← Array.update state i i2
-    let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i3))
+    let x0 ← Array.index_usize s c
+    let i ← lift (core.num.Usize.wrapping_add c 4#usize)
+    let x1 ← Array.index_usize s i
+    let i1 ← lift (core.num.Usize.wrapping_add c 8#usize)
+    let x2 ← Array.index_usize s i1
+    let i2 ← lift (core.num.Usize.wrapping_add c 12#usize)
+    let x3 ← Array.index_usize s i2
+    let i3 ← lift (core.num.Usize.wrapping_add c 16#usize)
+    let x4 ← Array.index_usize s i3
+    let i4 ← lift (core.num.Usize.wrapping_add c 20#usize)
+    let x5 ← Array.index_usize s i4
+    let i5 ← lift (core.num.U64.wrapping_add x0 x1)
+    let i6 ← lift (core.num.U64.wrapping_add i5 x2)
+    let i7 ← lift (core.num.U64.wrapping_add i6 x3)
+    let i8 ← lift (core.num.U64.wrapping_add i7 x4)
+    let sum ← lift (core.num.U64.wrapping_add i8 x5)
+    let i9 ← lift (core.num.U64.wrapping_add x0 sum)
+    let i10 ← baby_bear.P64
+    let i11 ← i9 % i10
+    let i12 ← lift (UScalar.cast .U32 i11)
+    let state1 ← Array.update state c i12
+    let i13 ← lift (core.num.U64.wrapping_add x1 sum)
+    let i14 ← i13 % i10
+    let i15 ← lift (UScalar.cast .U32 i14)
+    let i16 ← lift (core.num.Usize.wrapping_add c 4#usize)
+    let state2 ← Array.update state1 i16 i15
+    let i17 ← lift (core.num.U64.wrapping_add x2 sum)
+    let i18 ← i17 % i10
+    let i19 ← lift (UScalar.cast .U32 i18)
+    let i20 ← lift (core.num.Usize.wrapping_add c 8#usize)
+    let state3 ← Array.update state2 i20 i19
+    let i21 ← lift (core.num.U64.wrapping_add x3 sum)
+    let i22 ← i21 % i10
+    let i23 ← lift (UScalar.cast .U32 i22)
+    let i24 ← lift (core.num.Usize.wrapping_add c 12#usize)
+    let state4 ← Array.update state3 i24 i23
+    let i25 ← lift (core.num.U64.wrapping_add x4 sum)
+    let i26 ← i25 % i10
+    let i27 ← lift (UScalar.cast .U32 i26)
+    let i28 ← lift (core.num.Usize.wrapping_add c 16#usize)
+    let state5 ← Array.update state4 i28 i27
+    let i29 ← lift (core.num.U64.wrapping_add x5 sum)
+    let i30 ← i29 % i10
+    let i31 ← lift (UScalar.cast .U32 i30)
+    let i32 ← lift (core.num.Usize.wrapping_add c 20#usize)
+    let a ← Array.update state5 i32 i31
+    let c1 ← lift (core.num.Usize.wrapping_add c 1#usize)
+    ok (cont (a, c1))
   else ok (done state)
 
-/-- [solmath_fields::baby_bear::poseidon2::w24::permute]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 470:8-473:9
-    Visibility: public -/
+/-- [solmath_fields::baby_bear::poseidon2::w24::cols_to_state]: loop 0:
+    Source: 'src/baby_bear/poseidon2.rs', lines 833:8-848:9 -/
 @[rust_loop]
-def baby_bear.poseidon2.w24.permute_loop1
-  (state : Array baby_bear.BabyBear 24#usize) (s : Array Std.U64 24#usize)
-  (i : Std.Usize) :
+def baby_bear.poseidon2.w24.cols_to_state_loop
+  (s : Array Std.U64 24#usize) (state : Array baby_bear.BabyBear 24#usize)
+  (c : Std.Usize) :
   Result (Array baby_bear.BabyBear 24#usize)
   := do
   loop
-    (fun (state1, i1) => baby_bear.poseidon2.w24.permute_loop1.body s state1
-      i1)
-    (state, i)
+    (fun (state1, c1) => baby_bear.poseidon2.w24.cols_to_state_loop.body s
+      state1 c1)
+    (state, c)
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::cols_to_state]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 831:4-849:5 -/
+@[reducible]
+def baby_bear.poseidon2.w24.cols_to_state
+  (s : Array Std.U64 24#usize) (state : Array baby_bear.BabyBear 24#usize) :
+  Result (Array baby_bear.BabyBear 24#usize)
+  := do
+  baby_bear.poseidon2.w24.cols_to_state_loop s state 0#usize
+
+/-- [solmath_fields::baby_bear::poseidon2::w24::permute_lanes]:
+    Source: 'src/baby_bear/poseidon2.rs', lines 853:4-890:5 -/
+def baby_bear.poseidon2.w24.permute_lanes
+  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
+  let s1 ← baby_bear.poseidon2.w24.mix_all_cols s
+  let a ← Array.index_usize baby_bear.poseidon2.w24.INITIAL 0#usize
+  let s2 ← baby_bear.poseidon2.w24.full_sbox_blocks s1 a
+  let s3 ← baby_bear.poseidon2.w24.mix_all_cols s2
+  let a1 ← Array.index_usize baby_bear.poseidon2.w24.INITIAL 1#usize
+  let s4 ← baby_bear.poseidon2.w24.full_sbox_blocks s3 a1
+  let s5 ← baby_bear.poseidon2.w24.mix_all_cols s4
+  let a2 ← Array.index_usize baby_bear.poseidon2.w24.INITIAL 2#usize
+  let s6 ← baby_bear.poseidon2.w24.full_sbox_blocks s5 a2
+  let s7 ← baby_bear.poseidon2.w24.mix_all_cols s6
+  let a3 ← Array.index_usize baby_bear.poseidon2.w24.INITIAL 3#usize
+  let s8 ← baby_bear.poseidon2.w24.full_sbox_blocks s7 a3
+  let ((s0, rest), s9) ← baby_bear.poseidon2.w24.cols_to_partial s8
+  let i ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 0#usize
+  let ((s01, rest1), s10) ← baby_bear.poseidon2.w24.partial_step s9 s0 rest i
+  let i1 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 1#usize
+  let ((s02, rest2), s11) ←
+    baby_bear.poseidon2.w24.partial_step s10 s01 rest1 i1
+  let i2 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 2#usize
+  let ((s03, rest3), s12) ←
+    baby_bear.poseidon2.w24.partial_step s11 s02 rest2 i2
+  let i3 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 3#usize
+  let ((s04, rest4), s13) ←
+    baby_bear.poseidon2.w24.partial_step s12 s03 rest3 i3
+  let i4 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 4#usize
+  let ((s05, rest5), s14) ←
+    baby_bear.poseidon2.w24.partial_step s13 s04 rest4 i4
+  let i5 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 5#usize
+  let ((s06, rest6), s15) ←
+    baby_bear.poseidon2.w24.partial_step s14 s05 rest5 i5
+  let i6 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 6#usize
+  let ((s07, rest7), s16) ←
+    baby_bear.poseidon2.w24.partial_step s15 s06 rest6 i6
+  let i7 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 7#usize
+  let ((s08, rest8), s17) ←
+    baby_bear.poseidon2.w24.partial_step s16 s07 rest7 i7
+  let i8 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 8#usize
+  let ((s09, rest9), s18) ←
+    baby_bear.poseidon2.w24.partial_step s17 s08 rest8 i8
+  let i9 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 9#usize
+  let ((s010, rest10), s19) ←
+    baby_bear.poseidon2.w24.partial_step s18 s09 rest9 i9
+  let i10 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 10#usize
+  let ((s011, rest11), s20) ←
+    baby_bear.poseidon2.w24.partial_step s19 s010 rest10 i10
+  let i11 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 11#usize
+  let ((s012, rest12), s21) ←
+    baby_bear.poseidon2.w24.partial_step s20 s011 rest11 i11
+  let i12 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 12#usize
+  let ((s013, rest13), s22) ←
+    baby_bear.poseidon2.w24.partial_step s21 s012 rest12 i12
+  let i13 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 13#usize
+  let ((s014, rest14), s23) ←
+    baby_bear.poseidon2.w24.partial_step s22 s013 rest13 i13
+  let i14 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 14#usize
+  let ((s015, rest15), s24) ←
+    baby_bear.poseidon2.w24.partial_step s23 s014 rest14 i14
+  let i15 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 15#usize
+  let ((s016, rest16), s25) ←
+    baby_bear.poseidon2.w24.partial_step s24 s015 rest15 i15
+  let i16 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 16#usize
+  let ((s017, rest17), s26) ←
+    baby_bear.poseidon2.w24.partial_step s25 s016 rest16 i16
+  let i17 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 17#usize
+  let ((s018, rest18), s27) ←
+    baby_bear.poseidon2.w24.partial_step s26 s017 rest17 i17
+  let i18 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 18#usize
+  let ((s019, rest19), s28) ←
+    baby_bear.poseidon2.w24.partial_step s27 s018 rest18 i18
+  let i19 ← Array.index_usize baby_bear.poseidon2.w24.INTERNAL 19#usize
+  let ((s020, rest20), s29) ←
+    baby_bear.poseidon2.w24.partial_step s28 s019 rest19 i19
+  let s30 ←
+    baby_bear.poseidon2.w24.last_partial_and_final0_blocks s29 s020 rest20
+  let s31 ← baby_bear.poseidon2.w24.mix_all_cols s30
+  let a4 ← Array.index_usize baby_bear.poseidon2.w24.FINAL 1#usize
+  let s32 ← baby_bear.poseidon2.w24.full_sbox_blocks s31 a4
+  let s33 ← baby_bear.poseidon2.w24.mix_all_cols s32
+  let a5 ← Array.index_usize baby_bear.poseidon2.w24.FINAL 2#usize
+  let s34 ← baby_bear.poseidon2.w24.full_sbox_blocks s33 a5
+  let s35 ← baby_bear.poseidon2.w24.mix_all_cols s34
+  let a6 ← Array.index_usize baby_bear.poseidon2.w24.FINAL 3#usize
+  baby_bear.poseidon2.w24.full_sbox_blocks s35 a6
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::permute]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 461:4-474:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 894:4-899:5
     Visibility: public -/
 def baby_bear.poseidon2.w24.permute
   (state : Array baby_bear.BabyBear 24#usize) :
   Result (Array baby_bear.BabyBear 24#usize)
   := do
   let s := Array.repeat 24#usize 0#u64
-  let s1 ← baby_bear.poseidon2.w24.permute_loop0 state s 0#usize
+  let s1 ← baby_bear.poseidon2.w24.init_blocks state s
   let s2 ← baby_bear.poseidon2.w24.permute_lanes s1
-  baby_bear.poseidon2.w24.permute_loop1 state s2 0#usize
+  baby_bear.poseidon2.w24.cols_to_state s2 state
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::digest]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 476:4-478:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 901:4-903:5 -/
 def baby_bear.poseidon2.w24.digest
   (st : Array baby_bear.BabyBear 24#usize) :
   Result (Array baby_bear.BabyBear 8#usize)
@@ -2286,7 +4007,7 @@ def baby_bear.poseidon2.w24.digest
   ok (Array.make 8#usize [ bb, bb1, bb2, bb3, bb4, bb5, bb6, bb7 ])
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::compress]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 484:8-488:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 909:8-913:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.compress_loop.body
@@ -2309,7 +4030,7 @@ def baby_bear.poseidon2.w24.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::compress]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 484:8-488:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 909:8-913:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.compress_loop
@@ -2324,7 +4045,7 @@ def baby_bear.poseidon2.w24.compress_loop
     (st, i)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::compress]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 481:4-492:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 906:4-917:5
     Visibility: public -/
 def baby_bear.poseidon2.w24.compress
   (domain : baby_bear.BabyBear) (left : Array baby_bear.BabyBear 8#usize)
@@ -2338,7 +4059,7 @@ def baby_bear.poseidon2.w24.compress
   baby_bear.poseidon2.w24.digest st3
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 505:12-509:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 930:12-934:13
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.hash_loop0_loop0.body
@@ -2363,7 +4084,7 @@ def baby_bear.poseidon2.w24.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 505:12-509:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 930:12-934:13
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.hash_loop0_loop0
@@ -2377,7 +4098,7 @@ def baby_bear.poseidon2.w24.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 503:8-511:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 928:8-936:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.hash_loop0.body
@@ -2396,7 +4117,7 @@ def baby_bear.poseidon2.w24.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 503:8-511:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 928:8-936:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.hash_loop0
@@ -2409,7 +4130,7 @@ def baby_bear.poseidon2.w24.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 495:4-513:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 920:4-938:5
     Visibility: public -/
 def baby_bear.poseidon2.w24.hash
   (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) :
@@ -4639,7 +6360,7 @@ def koala_bear.KoalaBear.square
   koala_bear.KoalaBear.mul self self
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 83:8-97:9
+    Source: 'src/koala_bear/mod.rs', lines 87:8-102:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.dot_product_loop0.body
@@ -4650,45 +6371,76 @@ def koala_bear.KoalaBear.dot_product_loop0.body
     koala_bear.KoalaBear) × Std.U64))
   := do
   let i := Slice.len a
-  if i >= 3#usize
+  if i >= 8#usize
   then
     let i1 := Slice.len b
-    if i1 >= 3#usize
+    if i1 >= 8#usize
     then
       let kb ← Slice.index_usize a 0#usize
-      let x0 ← lift (UScalar.cast .U64 kb)
-      let kb1 ← Slice.index_usize a 1#usize
-      let x1 ← lift (UScalar.cast .U64 kb1)
-      let kb2 ← Slice.index_usize a 2#usize
-      let x2 ← lift (UScalar.cast .U64 kb2)
-      let kb3 ← Slice.index_usize b 0#usize
-      let y0 ← lift (UScalar.cast .U64 kb3)
-      let kb4 ← Slice.index_usize b 1#usize
-      let y1 ← lift (UScalar.cast .U64 kb4)
+      let i2 ← lift (UScalar.cast .U64 kb)
+      let kb1 ← Slice.index_usize b 0#usize
+      let i3 ← lift (UScalar.cast .U64 kb1)
+      let i4 ← lift (core.num.U64.wrapping_mul i2 i3)
+      let i5 ← lift (core.num.U64.wrapping_add acc i4)
+      let kb2 ← Slice.index_usize a 1#usize
+      let i6 ← lift (UScalar.cast .U64 kb2)
+      let kb3 ← Slice.index_usize b 1#usize
+      let i7 ← lift (UScalar.cast .U64 kb3)
+      let i8 ← lift (core.num.U64.wrapping_mul i6 i7)
+      let i9 ← lift (core.num.U64.wrapping_add i5 i8)
+      let kb4 ← Slice.index_usize a 2#usize
+      let i10 ← lift (UScalar.cast .U64 kb4)
       let kb5 ← Slice.index_usize b 2#usize
-      let y2 ← lift (UScalar.cast .U64 kb5)
-      let i2 ← lift (core.num.U64.wrapping_mul x0 y0)
-      let i3 ← lift (core.num.U64.wrapping_add acc i2)
-      let i4 ← lift (core.num.U64.wrapping_mul x1 y1)
-      let i5 ← lift (core.num.U64.wrapping_add i3 i4)
-      let i6 ← lift (core.num.U64.wrapping_mul x2 y2)
-      let i7 ← lift (core.num.U64.wrapping_add i5 i6)
-      let i8 ← koala_bear.P64
-      let acc1 ← i7 % i8
+      let i11 ← lift (UScalar.cast .U64 kb5)
+      let i12 ← lift (core.num.U64.wrapping_mul i10 i11)
+      let i13 ← lift (core.num.U64.wrapping_add i9 i12)
+      let kb6 ← Slice.index_usize a 3#usize
+      let i14 ← lift (UScalar.cast .U64 kb6)
+      let kb7 ← Slice.index_usize b 3#usize
+      let i15 ← lift (UScalar.cast .U64 kb7)
+      let i16 ← lift (core.num.U64.wrapping_mul i14 i15)
+      let i17 ← lift (core.num.U64.wrapping_add i13 i16)
+      let i18 ← koala_bear.P64
+      let acc1 ← i17 % i18
+      let kb8 ← Slice.index_usize a 4#usize
+      let i19 ← lift (UScalar.cast .U64 kb8)
+      let kb9 ← Slice.index_usize b 4#usize
+      let i20 ← lift (UScalar.cast .U64 kb9)
+      let i21 ← lift (core.num.U64.wrapping_mul i19 i20)
+      let i22 ← lift (core.num.U64.wrapping_add acc1 i21)
+      let kb10 ← Slice.index_usize a 5#usize
+      let i23 ← lift (UScalar.cast .U64 kb10)
+      let kb11 ← Slice.index_usize b 5#usize
+      let i24 ← lift (UScalar.cast .U64 kb11)
+      let i25 ← lift (core.num.U64.wrapping_mul i23 i24)
+      let i26 ← lift (core.num.U64.wrapping_add i22 i25)
+      let kb12 ← Slice.index_usize a 6#usize
+      let i27 ← lift (UScalar.cast .U64 kb12)
+      let kb13 ← Slice.index_usize b 6#usize
+      let i28 ← lift (UScalar.cast .U64 kb13)
+      let i29 ← lift (core.num.U64.wrapping_mul i27 i28)
+      let i30 ← lift (core.num.U64.wrapping_add i26 i29)
+      let kb14 ← Slice.index_usize a 7#usize
+      let i31 ← lift (UScalar.cast .U64 kb14)
+      let kb15 ← Slice.index_usize b 7#usize
+      let i32 ← lift (UScalar.cast .U64 kb15)
+      let i33 ← lift (core.num.U64.wrapping_mul i31 i32)
+      let i34 ← lift (core.num.U64.wrapping_add i30 i33)
+      let acc2 ← i34 % i18
       let a1 ←
         core.slice.index.Slice.index
           (core.slice.index.SliceIndexRangeFromUsizeSlice koala_bear.KoalaBear)
-          a { start := 3#usize }
+          a { start := 8#usize }
       let b1 ←
         core.slice.index.Slice.index
           (core.slice.index.SliceIndexRangeFromUsizeSlice koala_bear.KoalaBear)
-          b { start := 3#usize }
-      ok (cont (a1, b1, acc1))
+          b { start := 8#usize }
+      ok (cont (a1, b1, acc2))
     else ok (done (a, b, acc))
   else ok (done (a, b, acc))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 83:8-97:9
+    Source: 'src/koala_bear/mod.rs', lines 87:8-102:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.dot_product_loop0
@@ -4703,15 +6455,15 @@ def koala_bear.KoalaBear.dot_product_loop0
     (a, b, acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 100:8-103:9
+    Source: 'src/koala_bear/mod.rs', lines 105:8-108:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.dot_product_loop1.body
   (a : Slice koala_bear.KoalaBear) (b : Slice koala_bear.KoalaBear)
-  (n : Std.Usize) (acc : Std.U64) (i : Std.Usize) :
+  (rem : Std.Usize) (acc : Std.U64) (i : Std.Usize) :
   Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
   := do
-  if i < n
+  if i < rem
   then
     let kb ← Slice.index_usize a i
     let i1 ← lift (UScalar.cast .U64 kb)
@@ -4726,38 +6478,49 @@ def koala_bear.KoalaBear.dot_product_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 100:8-103:9
+    Source: 'src/koala_bear/mod.rs', lines 105:8-108:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.dot_product_loop1
   (a : Slice koala_bear.KoalaBear) (b : Slice koala_bear.KoalaBear)
-  (acc : Std.U64) (n : Std.Usize) (i : Std.Usize) :
+  (acc : Std.U64) (rem : Std.Usize) (i : Std.Usize) :
   Result Std.U64
   := do
   loop
-    (fun (acc1, i1) => koala_bear.KoalaBear.dot_product_loop1.body a b n acc1
+    (fun (acc1, i1) => koala_bear.KoalaBear.dot_product_loop1.body a b rem acc1
       i1)
     (acc, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]:
-    Source: 'src/koala_bear/mod.rs', lines 81:4-105:5
+    Source: 'src/koala_bear/mod.rs', lines 82:4-110:5
     Visibility: public -/
 def koala_bear.KoalaBear.dot_product
   (a : Slice koala_bear.KoalaBear) (b : Slice koala_bear.KoalaBear) :
   Result koala_bear.KoalaBear
   := do
-  let (a1, b1, acc) ← koala_bear.KoalaBear.dot_product_loop0 a b 0#u64
-  let i := Slice.len a1
-  let i1 := Slice.len b1
+  let i := Slice.len a
+  let i1 := Slice.len b
   let n ← if i < i1
-            then ok (Slice.len a1)
-            else ok (Slice.len b1)
-  let acc1 ← koala_bear.KoalaBear.dot_product_loop1 a1 b1 acc n 0#usize
-  let i2 ← lift (UScalar.cast .U32 acc1)
-  ok i2
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.KoalaBear) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.KoalaBear) b { «end» := n }
+  let (a2, b2, acc) ← koala_bear.KoalaBear.dot_product_loop0 a1 b1 0#u64
+  let i2 := Slice.len a2
+  let i3 := Slice.len b2
+  let rem ← if i2 < i3
+              then ok (Slice.len a2)
+              else ok (Slice.len b2)
+  let acc1 ← koala_bear.KoalaBear.dot_product_loop1 a2 b2 acc rem 0#usize
+  let i4 ← lift (UScalar.cast .U32 acc1)
+  ok i4
 
 /-- [solmath_fields::koala_bear::pow2]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 160:4-163:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 229:4-232:5 -/
 @[rust_loop_body]
 def koala_bear.pow2_loop.body
   (x : koala_bear.KoalaBear) (k : Std.U32) :
@@ -4771,7 +6534,7 @@ def koala_bear.pow2_loop.body
   else ok (done x)
 
 /-- [solmath_fields::koala_bear::pow2]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 160:4-163:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 229:4-232:5 -/
 @[rust_loop]
 def koala_bear.pow2_loop
   (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
@@ -4780,43 +6543,305 @@ def koala_bear.pow2_loop
     (x, k)
 
 /-- [solmath_fields::koala_bear::pow2]:
-    Source: 'src/koala_bear/mod.rs', lines 159:0-165:1 -/
+    Source: 'src/koala_bear/mod.rs', lines 228:0-234:1 -/
 @[reducible]
 def koala_bear.pow2
   (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
   koala_bear.pow2_loop x k
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::try_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 108:4-124:5
+    Source: 'src/koala_bear/mod.rs', lines 113:4-126:5
     Visibility: public -/
 def koala_bear.KoalaBear.try_inv
   (self : koala_bear.KoalaBear) : Result (Option koala_bear.KoalaBear) := do
   if self = 0#u32
   then ok none
   else
-    let x2 ← koala_bear.KoalaBear.square self
-    let x3 ← koala_bear.KoalaBear.mul x2 self
-    let kb ← koala_bear.KoalaBear.square x3
-    let u3 ← koala_bear.KoalaBear.mul kb self
-    let kb1 ← koala_bear.pow2 u3 3#u32
-    let u6 ← koala_bear.KoalaBear.mul kb1 u3
-    let kb2 ← koala_bear.pow2 u6 6#u32
-    let u12 ← koala_bear.KoalaBear.mul kb2 u6
-    let kb3 ← koala_bear.pow2 u12 12#u32
-    let u24 ← koala_bear.KoalaBear.mul kb3 u12
-    let p24 ← koala_bear.KoalaBear.mul u24 self
-    let p25 ← koala_bear.KoalaBear.square p24
-    let kb4 ← koala_bear.KoalaBear.square p25
-    let kb5 ← koala_bear.KoalaBear.mul kb4 p25
-    let kb6 ← koala_bear.KoalaBear.square kb5
-    let q3 ← koala_bear.KoalaBear.mul kb6 p25
-    let kb7 ← koala_bear.pow2 q3 3#u32
-    let q6 ← koala_bear.KoalaBear.mul kb7 q3
-    let kb8 ← koala_bear.KoalaBear.mul q6 u24
-    ok (some kb8)
+    let kb ← koala_bear.KoalaBear.square self
+    let x3 ← koala_bear.KoalaBear.mul kb self
+    let kb1 ← koala_bear.KoalaBear.square x3
+    let u3 ← koala_bear.KoalaBear.mul kb1 self
+    let kb2 ← koala_bear.pow2 u3 3#u32
+    let y ← koala_bear.KoalaBear.mul kb2 u3
+    let kb3 ← koala_bear.pow2 y 7#u32
+    let t1 ← koala_bear.KoalaBear.mul kb3 y
+    let kb4 ← koala_bear.pow2 t1 6#u32
+    let t2 ← koala_bear.KoalaBear.mul kb4 y
+    let kb5 ← koala_bear.pow2 t2 6#u32
+    let t3 ← koala_bear.KoalaBear.mul kb5 y
+    let kb6 ← koala_bear.pow2 t3 6#u32
+    let kb7 ← koala_bear.KoalaBear.mul kb6 y
+    ok (some kb7)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]: loop body 0:
+    Source: 'src/koala_bear/mod.rs', lines 144:8-148:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBear.batch_inv_loop0.body
+  (vals : Slice koala_bear.KoalaBear) (n : Std.Usize)
+  (scratch : Slice koala_bear.KoalaBear) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice koala_bear.KoalaBear) × Std.U64 × Std.Usize)
+    ((Slice koala_bear.KoalaBear) × Std.U64))
+  := do
+  if i < n
+  then
+    let i1 ← lift (UScalar.cast .U32 acc)
+    let s ← Slice.update scratch i i1
+    let kb ← Slice.index_usize vals i
+    let i2 ← lift (UScalar.cast .U64 kb)
+    let i3 ← lift (core.num.U64.wrapping_mul acc i2)
+    let i4 ← koala_bear.P64
+    let acc1 ← i3 % i4
+    let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i5))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]: loop 0:
+    Source: 'src/koala_bear/mod.rs', lines 144:8-148:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBear.batch_inv_loop0
+  (vals : Slice koala_bear.KoalaBear) (n : Std.Usize)
+  (scratch : Slice koala_bear.KoalaBear) (acc : Std.U64) (i : Std.Usize) :
+  Result ((Slice koala_bear.KoalaBear) × Std.U64)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => koala_bear.KoalaBear.batch_inv_loop0.body vals
+      n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]: loop body 1:
+    Source: 'src/koala_bear/mod.rs', lines 154:8-159:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBear.batch_inv_loop1.body
+  (scratch : Slice koala_bear.KoalaBear) (vals : Slice koala_bear.KoalaBear)
+  (inv : Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((Slice koala_bear.KoalaBear) × Std.U64 × Std.Usize)
+    (Slice koala_bear.KoalaBear))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let kb ← Slice.index_usize vals j1
+    let cur ← lift (UScalar.cast .U64 kb)
+    let kb1 ← Slice.index_usize scratch j1
+    let i ← lift (UScalar.cast .U64 kb1)
+    let i1 ← lift (core.num.U64.wrapping_mul i inv)
+    let i2 ← koala_bear.P64
+    let i3 ← i1 % i2
+    let i4 ← lift (UScalar.cast .U32 i3)
+    let s ← Slice.update vals j1 i4
+    let i5 ← lift (core.num.U64.wrapping_mul inv cur)
+    let inv1 ← i5 % i2
+    ok (cont (s, inv1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]: loop 1:
+    Source: 'src/koala_bear/mod.rs', lines 154:8-159:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBear.batch_inv_loop1
+  (vals : Slice koala_bear.KoalaBear) (scratch : Slice koala_bear.KoalaBear)
+  (inv : Std.U64) (j : Std.Usize) :
+  Result (Slice koala_bear.KoalaBear)
+  := do
+  loop
+    (fun (vals1, inv1, j1) => koala_bear.KoalaBear.batch_inv_loop1.body scratch
+      vals1 inv1 j1)
+    (vals, inv, j)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]:
+    Source: 'src/koala_bear/mod.rs', lines 133:4-161:5
+    Visibility: public -/
+def koala_bear.KoalaBear.batch_inv
+  (vals : Slice koala_bear.KoalaBear) (scratch : Slice koala_bear.KoalaBear) :
+  Result (Bool × (Slice koala_bear.KoalaBear) × (Slice koala_bear.KoalaBear))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice koala_bear.KoalaBear)
+          scratch { «end» := n }
+      let (scratch2, acc) ←
+        koala_bear.KoalaBear.batch_inv_loop0 vals n scratch1 1#u64 0#usize
+      let i1 ← lift (UScalar.cast .U32 acc)
+      let o ← koala_bear.KoalaBear.try_inv i1
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let inv ← lift (UScalar.cast .U64 v)
+        let vals1 ← koala_bear.KoalaBear.batch_inv_loop1 vals scratch2 inv n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop body 0:
+    Source: 'src/koala_bear/mod.rs', lines 174:12-185:13
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBear.eval_poly_loop0.body
+  (i : Std.U64) (x1 : Std.U64) (x2 : Std.U64) (x3 : Std.U64) (x4 : Std.U64)
+  (coeffs : Slice koala_bear.KoalaBear) (acc : Std.U64) :
+  Result (ControlFlow ((Slice koala_bear.KoalaBear) × Std.U64) ((Slice
+    koala_bear.KoalaBear) × Std.U64))
+  := do
+  let i1 := Slice.len coeffs
+  if i1 >= 4#usize
+  then
+    let i2 := Slice.len coeffs
+    let k ← lift (core.num.Usize.wrapping_sub i2 4#usize)
+    let tail ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice koala_bear.KoalaBear)
+        coeffs { start := k }
+    let i3 ← lift (core.num.U64.wrapping_mul acc x4)
+    let kb ← Slice.index_usize tail 3#usize
+    let i4 ← lift (UScalar.cast .U64 kb)
+    let i5 ← lift (core.num.U64.wrapping_mul i4 x3)
+    let i6 ← lift (core.num.U64.wrapping_add i3 i5)
+    let kb1 ← Slice.index_usize tail 2#usize
+    let i7 ← lift (UScalar.cast .U64 kb1)
+    let i8 ← lift (core.num.U64.wrapping_mul i7 x2)
+    let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+    let kb2 ← Slice.index_usize tail 1#usize
+    let i10 ← lift (UScalar.cast .U64 kb2)
+    let i11 ← lift (core.num.U64.wrapping_mul i10 x1)
+    let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+    let kb3 ← Slice.index_usize tail 0#usize
+    let i13 ← lift (UScalar.cast .U64 kb3)
+    let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+    let acc1 ← i14 % i
+    let coeffs1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice koala_bear.KoalaBear)
+        coeffs { «end» := k }
+    ok (cont (coeffs1, acc1))
+  else ok (done (coeffs, acc))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop 0:
+    Source: 'src/koala_bear/mod.rs', lines 174:12-185:13
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBear.eval_poly_loop0
+  (i : Std.U64) (coeffs : Slice koala_bear.KoalaBear) (x1 : Std.U64)
+  (acc : Std.U64) (x2 : Std.U64) (x3 : Std.U64) (x4 : Std.U64) :
+  Result ((Slice koala_bear.KoalaBear) × Std.U64)
+  := do
+  loop
+    (fun (coeffs1, acc1) => koala_bear.KoalaBear.eval_poly_loop0.body i x1 x2
+      x3 x4 coeffs1 acc1)
+    (coeffs, acc)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop body 1:
+    Source: 'src/koala_bear/mod.rs', lines 188:8-191:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBear.eval_poly_loop1.body
+  (i : Std.U64) (coeffs : Slice koala_bear.KoalaBear) (x1 : Std.U64)
+  (acc : Std.U64) (i1 : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  if i1 > 0#usize
+  then
+    let i2 ← lift (core.num.Usize.wrapping_sub i1 1#usize)
+    let i3 ← lift (core.num.U64.wrapping_mul acc x1)
+    let kb ← Slice.index_usize coeffs i2
+    let i4 ← lift (UScalar.cast .U64 kb)
+    let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+    let acc1 ← i5 % i
+    ok (cont (acc1, i2))
+  else ok (done acc)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop 1:
+    Source: 'src/koala_bear/mod.rs', lines 188:8-191:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBear.eval_poly_loop1
+  (i : Std.U64) (coeffs : Slice koala_bear.KoalaBear) (x1 : Std.U64)
+  (acc : Std.U64) (i1 : Std.Usize) :
+  Result Std.U64
+  := do
+  loop
+    (fun (acc1, i2) => koala_bear.KoalaBear.eval_poly_loop1.body i coeffs x1
+      acc1 i2)
+    (acc, i1)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop body 2:
+    Source: 'src/koala_bear/mod.rs', lines 188:8-191:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBear.eval_poly_loop2.body
+  (coeffs : Slice koala_bear.KoalaBear) (x1 : Std.U64) (acc : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  if i > 0#usize
+  then
+    let i1 ← lift (core.num.Usize.wrapping_sub i 1#usize)
+    let i2 ← lift (core.num.U64.wrapping_mul acc x1)
+    let kb ← Slice.index_usize coeffs i1
+    let i3 ← lift (UScalar.cast .U64 kb)
+    let i4 ← lift (core.num.U64.wrapping_add i2 i3)
+    let i5 ← koala_bear.P64
+    let acc1 ← i4 % i5
+    ok (cont (acc1, i1))
+  else ok (done acc)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop 2:
+    Source: 'src/koala_bear/mod.rs', lines 188:8-191:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBear.eval_poly_loop2
+  (coeffs : Slice koala_bear.KoalaBear) (x1 : Std.U64) (acc : Std.U64)
+  (i : Std.Usize) :
+  Result Std.U64
+  := do
+  loop
+    (fun (acc1, i1) => koala_bear.KoalaBear.eval_poly_loop2.body coeffs x1 acc1
+      i1)
+    (acc, i)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]:
+    Source: 'src/koala_bear/mod.rs', lines 167:4-193:5
+    Visibility: public -/
+def koala_bear.KoalaBear.eval_poly
+  (coeffs : Slice koala_bear.KoalaBear) (x : koala_bear.KoalaBear) :
+  Result koala_bear.KoalaBear
+  := do
+  let x1 ← lift (UScalar.cast .U64 x)
+  let i := Slice.len coeffs
+  if i >= 4#usize
+  then
+    let i1 ← lift (core.num.U64.wrapping_mul x1 x1)
+    let i2 ← koala_bear.P64
+    let x2 ← i1 % i2
+    let i3 ← lift (core.num.U64.wrapping_mul x2 x1)
+    let x3 ← i3 % i2
+    let i4 ← lift (core.num.U64.wrapping_mul x2 x2)
+    let x4 ← i4 % i2
+    let (coeffs1, acc) ←
+      koala_bear.KoalaBear.eval_poly_loop0 i2 coeffs x1 0#u64 x2 x3 x4
+    let i5 := Slice.len coeffs1
+    let acc1 ← koala_bear.KoalaBear.eval_poly_loop1 i2 coeffs1 x1 acc i5
+    let i6 ← lift (UScalar.cast .U32 acc1)
+    ok i6
+  else
+    let i1 := Slice.len coeffs
+    let acc ← koala_bear.KoalaBear.eval_poly_loop2 coeffs x1 0#u64 i1
+    let i2 ← lift (UScalar.cast .U32 acc)
+    ok i2
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::from_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 128:4-130:5
+    Source: 'src/koala_bear/mod.rs', lines 197:4-199:5
     Visibility: public -/
 def koala_bear.KoalaBear.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option koala_bear.KoalaBear) := do
@@ -4824,14 +6849,14 @@ def koala_bear.KoalaBear.from_le_bytes
   koala_bear.KoalaBear.new i
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::to_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 133:4-135:5
+    Source: 'src/koala_bear/mod.rs', lines 202:4-204:5
     Visibility: public -/
 def koala_bear.KoalaBear.to_le_bytes
   (self : koala_bear.KoalaBear) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::to_monty]:
-    Source: 'src/koala_bear/mod.rs', lines 140:4-142:5
+    Source: 'src/koala_bear/mod.rs', lines 209:4-211:5
     Visibility: public -/
 def koala_bear.KoalaBear.to_monty
   (self : koala_bear.KoalaBear) : Result Std.U32 := do
@@ -4842,12 +6867,12 @@ def koala_bear.KoalaBear.to_monty
   ok (UScalar.cast .U32 i3)
 
 /-- [solmath_fields::koala_bear::R_INV]
-    Source: 'src/koala_bear/mod.rs', lines 156:0-156:35
+    Source: 'src/koala_bear/mod.rs', lines 225:0-225:35
     Visibility: public -/
 @[global_simps, irreducible] def koala_bear.R_INV : Std.U32 := 1057030144#u32
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::from_monty]:
-    Source: 'src/koala_bear/mod.rs', lines 146:4-152:5
+    Source: 'src/koala_bear/mod.rs', lines 215:4-221:5
     Visibility: public -/
 def koala_bear.KoalaBear.from_monty
   (m : Std.U32) : Result (Option koala_bear.KoalaBear) := do
@@ -4863,14 +6888,14 @@ def koala_bear.KoalaBear.from_monty
   else ok none
 
 /-- [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4}::clone]:
-    Source: 'src/koala_bear/mod.rs', lines 169:9-169:14
+    Source: 'src/koala_bear/mod.rs', lines 238:9-238:14
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCloneClone.clone
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 169:9-169:14 -/
+    Source: 'src/koala_bear/mod.rs', lines 238:9-238:14 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCloneClone : core.clone.Clone
   koala_bear.KoalaBearExt4 := {
@@ -4878,7 +6903,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::Copy for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 169:16-169:20 -/
+    Source: 'src/koala_bear/mod.rs', lines 238:16-238:20 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
   koala_bear.KoalaBearExt4 := {
@@ -4886,14 +6911,14 @@ def koala_bear.KoalaBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::StructuralPartialEq for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 169:22-169:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 238:22-238:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq koala_bear.KoalaBearExt4 := {
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4> for solmath_fields::koala_bear::KoalaBearExt4}::eq]:
-    Source: 'src/koala_bear/mod.rs', lines 169:22-169:31
+    Source: 'src/koala_bear/mod.rs', lines 238:22-238:31
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4.eq
   (self : koala_bear.KoalaBearExt4) (other : koala_bear.KoalaBearExt4) :
@@ -4902,7 +6927,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4> for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 169:22-169:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 238:22-238:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4 :
   core.cmp.PartialEq koala_bear.KoalaBearExt4 koala_bear.KoalaBearExt4 := {
@@ -4910,14 +6935,14 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4 :
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4}::assert_fields_are_eq]:
-    Source: 'src/koala_bear/mod.rs', lines 169:33-169:35
+    Source: 'src/koala_bear/mod.rs', lines 238:33-238:35
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCmpEq.assert_fields_are_eq
   (self : koala_bear.KoalaBearExt4) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 169:33-169:35 -/
+    Source: 'src/koala_bear/mod.rs', lines 238:33-238:35 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCmpEq : core.cmp.Eq
   koala_bear.KoalaBearExt4 := {
@@ -4927,7 +6952,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4}::fmt]:
-    Source: 'src/koala_bear/mod.rs', lines 169:37-169:42
+    Source: 'src/koala_bear/mod.rs', lines 238:37-238:42
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug.fmt
   (self : koala_bear.KoalaBearExt4) (f : core.fmt.Formatter) :
@@ -4939,7 +6964,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "KoalaBearExt4") dyn
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 169:37-169:42 -/
+    Source: 'src/koala_bear/mod.rs', lines 238:37-238:42 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
   koala_bear.KoalaBearExt4 := {
@@ -4947,7 +6972,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4}::default]:
-    Source: 'src/koala_bear/mod.rs', lines 169:44-169:51
+    Source: 'src/koala_bear/mod.rs', lines 238:44-238:51
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault.default
   : Result koala_bear.KoalaBearExt4 := do
@@ -4955,7 +6980,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 169:44-169:51 -/
+    Source: 'src/koala_bear/mod.rs', lines 238:44-238:51 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault : core.default.Default
   koala_bear.KoalaBearExt4 := {
@@ -4963,7 +6988,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::ZERO]
-    Source: 'src/koala_bear/mod.rs', lines 178:4-178:40
+    Source: 'src/koala_bear/mod.rs', lines 247:4-247:40
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4.ZERO : koala_bear.KoalaBearExt4 :=
@@ -4971,14 +6996,14 @@ def koala_bear.KoalaBearExt4.ZERO : koala_bear.KoalaBearExt4 :=
   a
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::ONE]
-    Source: 'src/koala_bear/mod.rs', lines 179:4-179:45
+    Source: 'src/koala_bear/mod.rs', lines 248:4-248:45
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4.ONE : koala_bear.KoalaBearExt4 :=
   Array.make 4#usize [ 1#u32, 0#u32, 0#u32, 0#u32 ]
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::new]:
-    Source: 'src/koala_bear/mod.rs', lines 183:4-185:5
+    Source: 'src/koala_bear/mod.rs', lines 252:4-254:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.new
   (a : koala_bear.KoalaBear) (b : koala_bear.KoalaBear)
@@ -4988,7 +7013,7 @@ def koala_bear.KoalaBearExt4.new
   ok (Array.make 4#usize [ a, b, c, d ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::coords]:
-    Source: 'src/koala_bear/mod.rs', lines 189:4-196:5
+    Source: 'src/koala_bear/mod.rs', lines 258:4-265:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.coords
   (self : koala_bear.KoalaBearExt4) :
@@ -5001,14 +7026,14 @@ def koala_bear.KoalaBearExt4.coords
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::from_base]:
-    Source: 'src/koala_bear/mod.rs', lines 199:4-201:5
+    Source: 'src/koala_bear/mod.rs', lines 268:4-270:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.from_base
   (v : koala_bear.KoalaBear) : Result koala_bear.KoalaBearExt4 := do
   ok (Array.make 4#usize [ v, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::add]:
-    Source: 'src/koala_bear/mod.rs', lines 204:4-212:5
+    Source: 'src/koala_bear/mod.rs', lines 273:4-281:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.add
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -5029,7 +7054,7 @@ def koala_bear.KoalaBearExt4.add
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::sub]:
-    Source: 'src/koala_bear/mod.rs', lines 215:4-223:5
+    Source: 'src/koala_bear/mod.rs', lines 284:4-292:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.sub
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -5050,7 +7075,7 @@ def koala_bear.KoalaBearExt4.sub
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::neg]:
-    Source: 'src/koala_bear/mod.rs', lines 226:4-234:5
+    Source: 'src/koala_bear/mod.rs', lines 295:4-303:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.neg
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
@@ -5065,7 +7090,7 @@ def koala_bear.KoalaBearExt4.neg
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::mul]:
-    Source: 'src/koala_bear/mod.rs', lines 241:4-276:5
+    Source: 'src/koala_bear/mod.rs', lines 310:4-345:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.mul
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -5133,7 +7158,7 @@ def koala_bear.KoalaBearExt4.mul
   ok (Array.make 4#usize [ i40, i41, i42, i43 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::square]:
-    Source: 'src/koala_bear/mod.rs', lines 282:4-305:5
+    Source: 'src/koala_bear/mod.rs', lines 351:4-374:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.square
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
@@ -5181,7 +7206,7 @@ def koala_bear.KoalaBearExt4.square
   ok (Array.make 4#usize [ i25, i26, i27, i28 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::mul_base]:
-    Source: 'src/koala_bear/mod.rs', lines 308:4-316:5
+    Source: 'src/koala_bear/mod.rs', lines 377:4-385:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.mul_base
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBear) :
@@ -5198,64 +7223,909 @@ def koala_bear.KoalaBearExt4.mul_base
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::try_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 319:4-343:5
+    Source: 'src/koala_bear/mod.rs', lines 392:4-428:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.try_inv
   (self : koala_bear.KoalaBearExt4) :
   Result (Option koala_bear.KoalaBearExt4)
   := do
-  let a ← koala_bear.KoalaBearExt4.coords self
-  let a0 ← Array.index_usize a 0#usize
-  let a1 ← Array.index_usize a 1#usize
-  let a2 ← Array.index_usize a 2#usize
-  let a3 ← Array.index_usize a 3#usize
-  let a0_sq ← koala_bear.KoalaBear.square a0
-  let a1_sq ← koala_bear.KoalaBear.square a1
-  let a2_sq ← koala_bear.KoalaBear.square a2
-  let a3_sq ← koala_bear.KoalaBear.square a3
-  let kb ← koala_bear.KoalaBear.mul a1 a3
-  let two_a1a3 ← koala_bear.KoalaBear.add kb kb
-  let kb1 ← koala_bear.KoalaBear.mul a0 a2
-  let two_a0a2 ← koala_bear.KoalaBear.add kb1 kb1
-  let kb2 ← koala_bear.KoalaBear.mul koala_bear.W a2_sq
-  let kb3 ← koala_bear.KoalaBear.add a0_sq kb2
-  let kb4 ← koala_bear.KoalaBear.mul koala_bear.W two_a1a3
-  let n0 ← koala_bear.KoalaBear.sub kb3 kb4
-  let kb5 ← koala_bear.KoalaBear.sub two_a0a2 a1_sq
-  let kb6 ← koala_bear.KoalaBear.mul koala_bear.W a3_sq
-  let n1 ← koala_bear.KoalaBear.sub kb5 kb6
-  let kb7 ← koala_bear.KoalaBear.square n0
-  let kb8 ← koala_bear.KoalaBear.square n1
-  let kb9 ← koala_bear.KoalaBear.mul koala_bear.W kb8
-  let norm ← koala_bear.KoalaBear.sub kb7 kb9
-  let o ← koala_bear.KoalaBear.try_inv norm
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← lift (core.num.U64.wrapping_mul koala_bear.W64 a2)
+  let i5 ← koala_bear.P64
+  let wa2 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_mul koala_bear.W64 a3)
+  let wa3 ← i6 % i5
+  let na1 ← lift (core.num.U64.wrapping_sub i5 a1)
+  let na3 ← lift (core.num.U64.wrapping_sub i5 a3)
+  let i7 ← lift (core.num.U64.wrapping_mul a0 a0)
+  let i8 ← lift (core.num.U64.wrapping_mul a2 wa2)
+  let i9 ← lift (core.num.U64.wrapping_add i7 i8)
+  let i10 ← lift (Std.U64.wrapping_shl na1 1#u32)
+  let i11 ← lift (core.num.U64.wrapping_mul i10 wa3)
+  let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+  let n0 ← i12 % i5
+  let i13 ← lift (Std.U64.wrapping_shl a0 1#u32)
+  let i14 ← lift (core.num.U64.wrapping_mul i13 a2)
+  let i15 ← lift (core.num.U64.wrapping_mul na1 a1)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let i17 ← lift (core.num.U64.wrapping_mul na3 wa3)
+  let i18 ← lift (core.num.U64.wrapping_add i16 i17)
+  let n1 ← i18 % i5
+  let nn1 ← lift (core.num.U64.wrapping_sub i5 n1)
+  let i19 ← lift (core.num.U64.wrapping_mul n0 n0)
+  let i20 ← lift (core.num.U64.wrapping_mul nn1 n1)
+  let i21 ← lift (core.num.U64.wrapping_mul koala_bear.W64 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i19 i21)
+  let norm ← i22 % i5
+  let i23 ← lift (UScalar.cast .U32 norm)
+  let o ← koala_bear.KoalaBear.try_inv i23
   match o with
   | none => ok none
   | some v =>
-    let d0 ← koala_bear.KoalaBear.mul n0 v
-    let kb10 ← koala_bear.KoalaBear.neg n1
-    let d1 ← koala_bear.KoalaBear.mul kb10 v
-    let kb11 ← koala_bear.KoalaBear.mul a0 d0
-    let kb12 ← koala_bear.KoalaBear.mul a2 d1
-    let kb13 ← koala_bear.KoalaBear.mul koala_bear.W kb12
-    let c0 ← koala_bear.KoalaBear.add kb11 kb13
-    let kb14 ← koala_bear.KoalaBear.mul a0 d1
-    let kb15 ← koala_bear.KoalaBear.mul a2 d0
-    let c2 ← koala_bear.KoalaBear.add kb14 kb15
-    let kb16 ← koala_bear.KoalaBear.mul a1 d0
-    let kb17 ← koala_bear.KoalaBear.mul a3 d1
-    let kb18 ← koala_bear.KoalaBear.mul koala_bear.W kb17
-    let kb19 ← koala_bear.KoalaBear.add kb16 kb18
-    let c1 ← koala_bear.KoalaBear.neg kb19
-    let kb20 ← koala_bear.KoalaBear.mul a1 d1
-    let kb21 ← koala_bear.KoalaBear.mul a3 d0
-    let kb22 ← koala_bear.KoalaBear.add kb20 kb21
-    let c3 ← koala_bear.KoalaBear.neg kb22
-    let kbe ← koala_bear.KoalaBearExt4.new c0 c1 c2 c3
-    ok (some kbe)
+    let inv ← lift (UScalar.cast .U64 v)
+    let i24 ← lift (core.num.U64.wrapping_mul n0 inv)
+    let d0 ← i24 % i5
+    let i25 ← lift (core.num.U64.wrapping_mul nn1 inv)
+    let d1 ← i25 % i5
+    let wd1 ← lift (core.num.U64.wrapping_mul koala_bear.W64 d1)
+    let i26 ← lift (core.num.U64.wrapping_mul a0 d0)
+    let i27 ← lift (core.num.U64.wrapping_mul a2 wd1)
+    let i28 ← lift (core.num.U64.wrapping_add i26 i27)
+    let c0 ← i28 % i5
+    let i29 ← lift (core.num.U64.wrapping_mul na1 d0)
+    let i30 ← lift (core.num.U64.wrapping_mul na3 wd1)
+    let i31 ← lift (core.num.U64.wrapping_add i29 i30)
+    let c1 ← i31 % i5
+    let i32 ← lift (core.num.U64.wrapping_mul a0 d1)
+    let i33 ← lift (core.num.U64.wrapping_mul a2 d0)
+    let i34 ← lift (core.num.U64.wrapping_add i32 i33)
+    let c2 ← i34 % i5
+    let i35 ← lift (core.num.U64.wrapping_mul na1 d1)
+    let i36 ← lift (core.num.U64.wrapping_mul na3 d0)
+    let i37 ← lift (core.num.U64.wrapping_add i35 i36)
+    let c3 ← i37 % i5
+    let i38 ← lift (UScalar.cast .U32 c0)
+    let i39 ← lift (UScalar.cast .U32 c1)
+    let i40 ← lift (UScalar.cast .U32 c2)
+    let i41 ← lift (UScalar.cast .U32 c3)
+    ok (some (Array.make 4#usize [ i38, i39, i40, i41 ]))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop body 0:
+    Source: 'src/koala_bear/mod.rs', lines 441:8-464:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBearExt4.dot_base_loop0.body
+  (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBear)
+  (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64) :
+  Result (ControlFlow ((Slice koala_bear.KoalaBearExt4) × (Slice
+    koala_bear.KoalaBear) × Std.U64 × Std.U64 × Std.U64 × Std.U64) ((Slice
+    koala_bear.KoalaBearExt4) × (Slice koala_bear.KoalaBear) × Std.U64 ×
+    Std.U64 × Std.U64 × Std.U64))
+  := do
+  let i := Slice.len a
+  if i >= 4#usize
+  then
+    let i1 := Slice.len b
+    if i1 >= 4#usize
+    then
+      let kb ← Slice.index_usize b 0#usize
+      let y0 ← lift (UScalar.cast .U64 kb)
+      let kbe ← Slice.index_usize a 0#usize
+      let i2 ← Array.index_usize kbe 0#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i3 y0)
+      let c01 ← lift (core.num.U64.wrapping_add c0 i4)
+      let i5 ← Array.index_usize kbe 1#usize
+      let i6 ← lift (UScalar.cast .U64 i5)
+      let i7 ← lift (core.num.U64.wrapping_mul i6 y0)
+      let c11 ← lift (core.num.U64.wrapping_add c1 i7)
+      let i8 ← Array.index_usize kbe 2#usize
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let i10 ← lift (core.num.U64.wrapping_mul i9 y0)
+      let c21 ← lift (core.num.U64.wrapping_add c2 i10)
+      let i11 ← Array.index_usize kbe 3#usize
+      let i12 ← lift (UScalar.cast .U64 i11)
+      let i13 ← lift (core.num.U64.wrapping_mul i12 y0)
+      let c31 ← lift (core.num.U64.wrapping_add c3 i13)
+      let kb1 ← Slice.index_usize b 1#usize
+      let y1 ← lift (UScalar.cast .U64 kb1)
+      let kbe1 ← Slice.index_usize a 1#usize
+      let i14 ← Array.index_usize kbe1 0#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i15 y1)
+      let c02 ← lift (core.num.U64.wrapping_add c01 i16)
+      let i17 ← Array.index_usize kbe1 1#usize
+      let i18 ← lift (UScalar.cast .U64 i17)
+      let i19 ← lift (core.num.U64.wrapping_mul i18 y1)
+      let c12 ← lift (core.num.U64.wrapping_add c11 i19)
+      let i20 ← Array.index_usize kbe1 2#usize
+      let i21 ← lift (UScalar.cast .U64 i20)
+      let i22 ← lift (core.num.U64.wrapping_mul i21 y1)
+      let c22 ← lift (core.num.U64.wrapping_add c21 i22)
+      let i23 ← Array.index_usize kbe1 3#usize
+      let i24 ← lift (UScalar.cast .U64 i23)
+      let i25 ← lift (core.num.U64.wrapping_mul i24 y1)
+      let c32 ← lift (core.num.U64.wrapping_add c31 i25)
+      let kb2 ← Slice.index_usize b 2#usize
+      let y2 ← lift (UScalar.cast .U64 kb2)
+      let kbe2 ← Slice.index_usize a 2#usize
+      let i26 ← Array.index_usize kbe2 0#usize
+      let i27 ← lift (UScalar.cast .U64 i26)
+      let i28 ← lift (core.num.U64.wrapping_mul i27 y2)
+      let c03 ← lift (core.num.U64.wrapping_add c02 i28)
+      let i29 ← Array.index_usize kbe2 1#usize
+      let i30 ← lift (UScalar.cast .U64 i29)
+      let i31 ← lift (core.num.U64.wrapping_mul i30 y2)
+      let c13 ← lift (core.num.U64.wrapping_add c12 i31)
+      let i32 ← Array.index_usize kbe2 2#usize
+      let i33 ← lift (UScalar.cast .U64 i32)
+      let i34 ← lift (core.num.U64.wrapping_mul i33 y2)
+      let c23 ← lift (core.num.U64.wrapping_add c22 i34)
+      let i35 ← Array.index_usize kbe2 3#usize
+      let i36 ← lift (UScalar.cast .U64 i35)
+      let i37 ← lift (core.num.U64.wrapping_mul i36 y2)
+      let c33 ← lift (core.num.U64.wrapping_add c32 i37)
+      let kb3 ← Slice.index_usize b 3#usize
+      let y3 ← lift (UScalar.cast .U64 kb3)
+      let kbe3 ← Slice.index_usize a 3#usize
+      let i38 ← Array.index_usize kbe3 0#usize
+      let i39 ← lift (UScalar.cast .U64 i38)
+      let i40 ← lift (core.num.U64.wrapping_mul i39 y3)
+      let i41 ← lift (core.num.U64.wrapping_add c03 i40)
+      let i42 ← koala_bear.P64
+      let c04 ← i41 % i42
+      let i43 ← Array.index_usize kbe3 1#usize
+      let i44 ← lift (UScalar.cast .U64 i43)
+      let i45 ← lift (core.num.U64.wrapping_mul i44 y3)
+      let i46 ← lift (core.num.U64.wrapping_add c13 i45)
+      let c14 ← i46 % i42
+      let i47 ← Array.index_usize kbe3 2#usize
+      let i48 ← lift (UScalar.cast .U64 i47)
+      let i49 ← lift (core.num.U64.wrapping_mul i48 y3)
+      let i50 ← lift (core.num.U64.wrapping_add c23 i49)
+      let c24 ← i50 % i42
+      let i51 ← Array.index_usize kbe3 3#usize
+      let i52 ← lift (UScalar.cast .U64 i51)
+      let i53 ← lift (core.num.U64.wrapping_mul i52 y3)
+      let i54 ← lift (core.num.U64.wrapping_add c33 i53)
+      let c34 ← i54 % i42
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.KoalaBearExt4) a { start := 4#usize }
+      let b1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice koala_bear.KoalaBear)
+          b { start := 4#usize }
+      ok (cont (a1, b1, c04, c14, c24, c34))
+    else ok (done (a, b, c0, c1, c2, c3))
+  else ok (done (a, b, c0, c1, c2, c3))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop 0:
+    Source: 'src/koala_bear/mod.rs', lines 441:8-464:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBearExt4.dot_base_loop0
+  (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBear)
+  (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64) :
+  Result ((Slice koala_bear.KoalaBearExt4) × (Slice koala_bear.KoalaBear) ×
+    Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (a1, b1, c01, c11, c21, c31) =>
+      koala_bear.KoalaBearExt4.dot_base_loop0.body a1 b1 c01 c11 c21 c31)
+    (a, b, c0, c1, c2, c3)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop body 1:
+    Source: 'src/koala_bear/mod.rs', lines 467:8-474:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBearExt4.dot_base_loop1.body
+  (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBear)
+  (rem : Std.Usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.Usize)
+    (Std.U64 × Std.U64 × Std.U64 × Std.U64))
+  := do
+  if i < rem
+  then
+    let kb ← Slice.index_usize b i
+    let y ← lift (UScalar.cast .U64 kb)
+    let kbe ← Slice.index_usize a i
+    let i1 ← Array.index_usize kbe 0#usize
+    let i2 ← lift (UScalar.cast .U64 i1)
+    let i3 ← lift (core.num.U64.wrapping_mul i2 y)
+    let i4 ← lift (core.num.U64.wrapping_add c0 i3)
+    let i5 ← koala_bear.P64
+    let c01 ← i4 % i5
+    let i6 ← Array.index_usize kbe 1#usize
+    let i7 ← lift (UScalar.cast .U64 i6)
+    let i8 ← lift (core.num.U64.wrapping_mul i7 y)
+    let i9 ← lift (core.num.U64.wrapping_add c1 i8)
+    let c11 ← i9 % i5
+    let i10 ← Array.index_usize kbe 2#usize
+    let i11 ← lift (UScalar.cast .U64 i10)
+    let i12 ← lift (core.num.U64.wrapping_mul i11 y)
+    let i13 ← lift (core.num.U64.wrapping_add c2 i12)
+    let c21 ← i13 % i5
+    let i14 ← Array.index_usize kbe 3#usize
+    let i15 ← lift (UScalar.cast .U64 i14)
+    let i16 ← lift (core.num.U64.wrapping_mul i15 y)
+    let i17 ← lift (core.num.U64.wrapping_add c3 i16)
+    let c31 ← i17 % i5
+    let i18 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (c01, c11, c21, c31, i18))
+  else ok (done (c0, c1, c2, c3))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop 1:
+    Source: 'src/koala_bear/mod.rs', lines 467:8-474:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBearExt4.dot_base_loop1
+  (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBear)
+  (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64) (rem : Std.Usize)
+  (i : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (c01, c11, c21, c31, i1) =>
+      koala_bear.KoalaBearExt4.dot_base_loop1.body a b rem c01 c11 c21 c31 i1)
+    (c0, c1, c2, c3, i)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]:
+    Source: 'src/koala_bear/mod.rs', lines 433:4-476:5
+    Visibility: public -/
+def koala_bear.KoalaBearExt4.dot_base
+  (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBear) :
+  Result koala_bear.KoalaBearExt4
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.KoalaBearExt4) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.KoalaBear) b { «end» := n }
+  let (a2, b2, c0, c1, c2, c3) ←
+    koala_bear.KoalaBearExt4.dot_base_loop0 a1 b1 0#u64 0#u64 0#u64 0#u64
+  let i2 := Slice.len a2
+  let i3 := Slice.len b2
+  let rem ← if i2 < i3
+              then ok (Slice.len a2)
+              else ok (Slice.len b2)
+  let (c01, c11, c21, c31) ←
+    koala_bear.KoalaBearExt4.dot_base_loop1 a2 b2 c0 c1 c2 c3 rem 0#usize
+  let i4 ← lift (UScalar.cast .U32 c01)
+  let i5 ← lift (UScalar.cast .U32 c11)
+  let i6 ← lift (UScalar.cast .U32 c21)
+  let i7 ← lift (UScalar.cast .U32 c31)
+  ok (Array.make 4#usize [ i4, i5, i6, i7 ])
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop body 0:
+    Source: 'src/koala_bear/mod.rs', lines 494:8-531:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBearExt4.dot_product_loop0.body
+  (d0 : Std.U64) (d1 : Std.U64) (d5 : Std.U64) (d6 : Std.U64)
+  (pa : Slice koala_bear.KoalaBearExt4) (pb : Slice koala_bear.KoalaBearExt4) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × (Slice
+    koala_bear.KoalaBearExt4) × (Slice koala_bear.KoalaBearExt4)) (Std.U64 ×
+    Std.U64 × Std.U64 × Std.U64 × (Slice koala_bear.KoalaBearExt4) × (Slice
+    koala_bear.KoalaBearExt4)))
+  := do
+  let i := Slice.len pa
+  if i >= 2#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 2#usize
+    then
+      let kbe ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize kbe 0#usize
+      let a0 ← lift (UScalar.cast .U64 i2)
+      let i3 ← Array.index_usize kbe 1#usize
+      let a1 ← lift (UScalar.cast .U64 i3)
+      let kbe1 ← Slice.index_usize pb 0#usize
+      let i4 ← Array.index_usize kbe1 0#usize
+      let b0 ← lift (UScalar.cast .U64 i4)
+      let i5 ← Array.index_usize kbe1 1#usize
+      let b1 ← lift (UScalar.cast .U64 i5)
+      let i6 ← lift (core.num.U64.wrapping_mul a0 b0)
+      let d01 ← lift (core.num.U64.wrapping_add d0 i6)
+      let i7 ← lift (core.num.U64.wrapping_mul a0 b1)
+      let i8 ← lift (core.num.U64.wrapping_add d1 i7)
+      let i9 ← lift (core.num.U64.wrapping_mul a1 b0)
+      let d11 ← lift (core.num.U64.wrapping_add i8 i9)
+      let kbe2 ← Slice.index_usize pa 1#usize
+      let i10 ← Array.index_usize kbe2 0#usize
+      let a01 ← lift (UScalar.cast .U64 i10)
+      let i11 ← Array.index_usize kbe2 1#usize
+      let a11 ← lift (UScalar.cast .U64 i11)
+      let kbe3 ← Slice.index_usize pb 1#usize
+      let i12 ← Array.index_usize kbe3 0#usize
+      let b01 ← lift (UScalar.cast .U64 i12)
+      let i13 ← Array.index_usize kbe3 1#usize
+      let b11 ← lift (UScalar.cast .U64 i13)
+      let i14 ← lift (core.num.U64.wrapping_mul a01 b01)
+      let i15 ← lift (core.num.U64.wrapping_add d01 i14)
+      let i16 ← koala_bear.P64
+      let d02 ← i15 % i16
+      let i17 ← lift (core.num.U64.wrapping_mul a01 b11)
+      let i18 ← lift (core.num.U64.wrapping_add d11 i17)
+      let i19 ← lift (core.num.U64.wrapping_mul a11 b01)
+      let i20 ← lift (core.num.U64.wrapping_add i18 i19)
+      let d12 ← i20 % i16
+      let i21 ← Array.index_usize kbe 2#usize
+      let a2 ← lift (UScalar.cast .U64 i21)
+      let i22 ← Array.index_usize kbe 3#usize
+      let a3 ← lift (UScalar.cast .U64 i22)
+      let i23 ← Array.index_usize kbe1 2#usize
+      let b2 ← lift (UScalar.cast .U64 i23)
+      let i24 ← Array.index_usize kbe1 3#usize
+      let b3 ← lift (UScalar.cast .U64 i24)
+      let i25 ← lift (core.num.U64.wrapping_mul a2 b3)
+      let i26 ← lift (core.num.U64.wrapping_add d5 i25)
+      let i27 ← lift (core.num.U64.wrapping_mul a3 b2)
+      let d51 ← lift (core.num.U64.wrapping_add i26 i27)
+      let i28 ← lift (core.num.U64.wrapping_mul a3 b3)
+      let d61 ← lift (core.num.U64.wrapping_add d6 i28)
+      let i29 ← Array.index_usize kbe2 2#usize
+      let a21 ← lift (UScalar.cast .U64 i29)
+      let i30 ← Array.index_usize kbe2 3#usize
+      let a31 ← lift (UScalar.cast .U64 i30)
+      let i31 ← Array.index_usize kbe3 2#usize
+      let b21 ← lift (UScalar.cast .U64 i31)
+      let i32 ← Array.index_usize kbe3 3#usize
+      let b31 ← lift (UScalar.cast .U64 i32)
+      let i33 ← lift (core.num.U64.wrapping_mul a21 b31)
+      let i34 ← lift (core.num.U64.wrapping_add d51 i33)
+      let i35 ← lift (core.num.U64.wrapping_mul a31 b21)
+      let i36 ← lift (core.num.U64.wrapping_add i34 i35)
+      let d52 ← i36 % i16
+      let i37 ← lift (core.num.U64.wrapping_mul a31 b31)
+      let i38 ← lift (core.num.U64.wrapping_add d61 i37)
+      let d62 ← i38 % i16
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.KoalaBearExt4) pa { start := 2#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.KoalaBearExt4) pb { start := 2#usize }
+      ok (cont (d02, d12, d52, d62, pa1, pb1))
+    else ok (done (d0, d1, d5, d6, pa, pb))
+  else ok (done (d0, d1, d5, d6, pa, pb))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop 0:
+    Source: 'src/koala_bear/mod.rs', lines 494:8-531:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBearExt4.dot_product_loop0
+  (d0 : Std.U64) (d1 : Std.U64) (d5 : Std.U64) (d6 : Std.U64)
+  (pa : Slice koala_bear.KoalaBearExt4) (pb : Slice koala_bear.KoalaBearExt4) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64 × (Slice
+    koala_bear.KoalaBearExt4) × (Slice koala_bear.KoalaBearExt4))
+  := do
+  loop
+    (fun (d01, d11, d51, d61, pa1, pb1) =>
+      koala_bear.KoalaBearExt4.dot_product_loop0.body d01 d11 d51 d61 pa1 pb1)
+    (d0, d1, d5, d6, pa, pb)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop body 1:
+    Source: 'src/koala_bear/mod.rs', lines 558:8-577:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBearExt4.dot_product_loop1.body
+  (d2 : Std.U64) (d3 : Std.U64) (d4 : Std.U64)
+  (pa : Slice koala_bear.KoalaBearExt4) (pb : Slice koala_bear.KoalaBearExt4) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × (Slice
+    koala_bear.KoalaBearExt4) × (Slice koala_bear.KoalaBearExt4)) (Std.U64 ×
+    Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (d2, d3, d4))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (d2, d3, d4))
+    else
+      let kbe ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize kbe 0#usize
+      let i1 ← lift (UScalar.cast .U64 i)
+      let kbe1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize kbe1 2#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+      let i5 ← lift (core.num.U64.wrapping_add d2 i4)
+      let i6 ← Array.index_usize kbe 1#usize
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let i8 ← Array.index_usize kbe1 1#usize
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let i10 ← lift (core.num.U64.wrapping_mul i7 i9)
+      let i11 ← lift (core.num.U64.wrapping_add i5 i10)
+      let i12 ← Array.index_usize kbe 2#usize
+      let i13 ← lift (UScalar.cast .U64 i12)
+      let i14 ← Array.index_usize kbe1 0#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let i17 ← lift (core.num.U64.wrapping_add i11 i16)
+      let i18 ← koala_bear.P64
+      let d21 ← i17 % i18
+      let i19 ← Array.index_usize kbe 0#usize
+      let i20 ← lift (UScalar.cast .U64 i19)
+      let i21 ← Array.index_usize kbe1 3#usize
+      let i22 ← lift (UScalar.cast .U64 i21)
+      let i23 ← lift (core.num.U64.wrapping_mul i20 i22)
+      let i24 ← lift (core.num.U64.wrapping_add d3 i23)
+      let i25 ← Array.index_usize kbe 1#usize
+      let i26 ← lift (UScalar.cast .U64 i25)
+      let i27 ← Array.index_usize kbe1 2#usize
+      let i28 ← lift (UScalar.cast .U64 i27)
+      let i29 ← lift (core.num.U64.wrapping_mul i26 i28)
+      let i30 ← lift (core.num.U64.wrapping_add i24 i29)
+      let i31 ← Array.index_usize kbe 2#usize
+      let i32 ← lift (UScalar.cast .U64 i31)
+      let i33 ← Array.index_usize kbe1 1#usize
+      let i34 ← lift (UScalar.cast .U64 i33)
+      let i35 ← lift (core.num.U64.wrapping_mul i32 i34)
+      let i36 ← lift (core.num.U64.wrapping_add i30 i35)
+      let i37 ← Array.index_usize kbe 3#usize
+      let i38 ← lift (UScalar.cast .U64 i37)
+      let i39 ← Array.index_usize kbe1 0#usize
+      let i40 ← lift (UScalar.cast .U64 i39)
+      let i41 ← lift (core.num.U64.wrapping_mul i38 i40)
+      let i42 ← lift (core.num.U64.wrapping_add i36 i41)
+      let d31 ← i42 % i18
+      let i43 ← Array.index_usize kbe 1#usize
+      let i44 ← lift (UScalar.cast .U64 i43)
+      let i45 ← Array.index_usize kbe1 3#usize
+      let i46 ← lift (UScalar.cast .U64 i45)
+      let i47 ← lift (core.num.U64.wrapping_mul i44 i46)
+      let i48 ← lift (core.num.U64.wrapping_add d4 i47)
+      let i49 ← Array.index_usize kbe 2#usize
+      let i50 ← lift (UScalar.cast .U64 i49)
+      let i51 ← Array.index_usize kbe1 2#usize
+      let i52 ← lift (UScalar.cast .U64 i51)
+      let i53 ← lift (core.num.U64.wrapping_mul i50 i52)
+      let i54 ← lift (core.num.U64.wrapping_add i48 i53)
+      let i55 ← Array.index_usize kbe 3#usize
+      let i56 ← lift (UScalar.cast .U64 i55)
+      let i57 ← Array.index_usize kbe1 1#usize
+      let i58 ← lift (UScalar.cast .U64 i57)
+      let i59 ← lift (core.num.U64.wrapping_mul i56 i58)
+      let i60 ← lift (core.num.U64.wrapping_add i54 i59)
+      let d41 ← i60 % i18
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.KoalaBearExt4) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.KoalaBearExt4) pb { start := 1#usize }
+      ok (cont (d21, d31, d41, pa1, pb1))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop 1:
+    Source: 'src/koala_bear/mod.rs', lines 558:8-577:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBearExt4.dot_product_loop1
+  (d2 : Std.U64) (d3 : Std.U64) (d4 : Std.U64)
+  (pa : Slice koala_bear.KoalaBearExt4) (pb : Slice koala_bear.KoalaBearExt4) :
+  Result (Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (d21, d31, d41, pa1, pb1) =>
+      koala_bear.KoalaBearExt4.dot_product_loop1.body d21 d31 d41 pa1 pb1)
+    (d2, d3, d4, pa, pb)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]:
+    Source: 'src/koala_bear/mod.rs', lines 483:4-583:5
+    Visibility: public -/
+def koala_bear.KoalaBearExt4.dot_product
+  (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBearExt4) :
+  Result koala_bear.KoalaBearExt4
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a_eq ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.KoalaBearExt4) a { «end» := n }
+  let b_eq ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.KoalaBearExt4) b { «end» := n }
+  let (d0, d1, d5, d6, pa, pb) ←
+    koala_bear.KoalaBearExt4.dot_product_loop0 0#u64 0#u64 0#u64 0#u64 a_eq
+      b_eq
+  let b1 ← core.slice.Slice.is_empty pa
+  let (d01, d11, d51, d61) ←
+    if b1
+    then ok (d0, d1, d5, d6)
+    else
+      do
+      let b2 ← core.slice.Slice.is_empty pb
+      if b2
+      then ok (d0, d1, d5, d6)
+      else
+        let kbe ← Slice.index_usize pa 0#usize
+        let i2 ← Array.index_usize kbe 0#usize
+        let a0 ← lift (UScalar.cast .U64 i2)
+        let i3 ← Array.index_usize kbe 1#usize
+        let a1 ← lift (UScalar.cast .U64 i3)
+        let i4 ← Array.index_usize kbe 2#usize
+        let a2 ← lift (UScalar.cast .U64 i4)
+        let i5 ← Array.index_usize kbe 3#usize
+        let a3 ← lift (UScalar.cast .U64 i5)
+        let kbe1 ← Slice.index_usize pb 0#usize
+        let i6 ← Array.index_usize kbe1 0#usize
+        let b0 ← lift (UScalar.cast .U64 i6)
+        let i7 ← Array.index_usize kbe1 1#usize
+        let b11 ← lift (UScalar.cast .U64 i7)
+        let i8 ← Array.index_usize kbe1 2#usize
+        let b21 ← lift (UScalar.cast .U64 i8)
+        let i9 ← Array.index_usize kbe1 3#usize
+        let b3 ← lift (UScalar.cast .U64 i9)
+        let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
+        let i11 ← lift (core.num.U64.wrapping_add d0 i10)
+        let i12 ← koala_bear.P64
+        let d02 ← i11 % i12
+        let i13 ← lift (core.num.U64.wrapping_mul a0 b11)
+        let i14 ← lift (core.num.U64.wrapping_add d1 i13)
+        let i15 ← lift (core.num.U64.wrapping_mul a1 b0)
+        let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+        let d12 ← i16 % i12
+        let i17 ← lift (core.num.U64.wrapping_mul a2 b3)
+        let i18 ← lift (core.num.U64.wrapping_add d5 i17)
+        let i19 ← lift (core.num.U64.wrapping_mul a3 b21)
+        let i20 ← lift (core.num.U64.wrapping_add i18 i19)
+        let d52 ← i20 % i12
+        let i21 ← lift (core.num.U64.wrapping_mul a3 b3)
+        let i22 ← lift (core.num.U64.wrapping_add d6 i21)
+        let d62 ← i22 % i12
+        ok (d02, d12, d52, d62)
+  let (d2, d3, d4) ←
+    koala_bear.KoalaBearExt4.dot_product_loop1 0#u64 0#u64 0#u64 a_eq b_eq
+  let i2 ← lift (core.num.U64.wrapping_mul koala_bear.W64 d4)
+  let i3 ← lift (core.num.U64.wrapping_add d01 i2)
+  let i4 ← koala_bear.P64
+  let c0 ← i3 % i4
+  let i5 ← lift (core.num.U64.wrapping_mul koala_bear.W64 d51)
+  let i6 ← lift (core.num.U64.wrapping_add d11 i5)
+  let c1 ← i6 % i4
+  let i7 ← lift (core.num.U64.wrapping_mul koala_bear.W64 d61)
+  let i8 ← lift (core.num.U64.wrapping_add d2 i7)
+  let c2 ← i8 % i4
+  let i9 ← lift (UScalar.cast .U32 c0)
+  let i10 ← lift (UScalar.cast .U32 c1)
+  let i11 ← lift (UScalar.cast .U32 c2)
+  let i12 ← lift (UScalar.cast .U32 d3)
+  ok (Array.make 4#usize [ i9, i10, i11, i12 ])
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop body 0:
+    Source: 'src/koala_bear/mod.rs', lines 604:8-630:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBearExt4.batch_inv_loop0.body
+  (vals : Slice koala_bear.KoalaBearExt4) (n : Std.Usize)
+  (scratch : Slice koala_bear.KoalaBearExt4) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice koala_bear.KoalaBearExt4) × Std.U64 ×
+    Std.Usize) ((Slice koala_bear.KoalaBearExt4) × Std.U64))
+  := do
+  if i < n
+  then
+    let kbe ← Slice.index_usize vals i
+    let i1 ← Array.index_usize kbe 0#usize
+    let a0 ← lift (UScalar.cast .U64 i1)
+    let i2 ← Array.index_usize kbe 1#usize
+    let a1 ← lift (UScalar.cast .U64 i2)
+    let i3 ← Array.index_usize kbe 2#usize
+    let a2 ← lift (UScalar.cast .U64 i3)
+    let i4 ← Array.index_usize kbe 3#usize
+    let a3 ← lift (UScalar.cast .U64 i4)
+    let i5 ← lift (core.num.U64.wrapping_mul koala_bear.W64 a2)
+    let i6 ← koala_bear.P64
+    let wa2 ← i5 % i6
+    let i7 ← lift (core.num.U64.wrapping_mul koala_bear.W64 a3)
+    let wa3 ← i7 % i6
+    let na1 ← lift (core.num.U64.wrapping_sub i6 a1)
+    let na3 ← lift (core.num.U64.wrapping_sub i6 a3)
+    let i8 ← lift (core.num.U64.wrapping_mul a0 a0)
+    let i9 ← lift (core.num.U64.wrapping_mul a2 wa2)
+    let i10 ← lift (core.num.U64.wrapping_add i8 i9)
+    let i11 ← lift (Std.U64.wrapping_shl na1 1#u32)
+    let i12 ← lift (core.num.U64.wrapping_mul i11 wa3)
+    let i13 ← lift (core.num.U64.wrapping_add i10 i12)
+    let n0 ← i13 % i6
+    let i14 ← lift (Std.U64.wrapping_shl a0 1#u32)
+    let i15 ← lift (core.num.U64.wrapping_mul i14 a2)
+    let i16 ← lift (core.num.U64.wrapping_mul na1 a1)
+    let i17 ← lift (core.num.U64.wrapping_add i15 i16)
+    let i18 ← lift (core.num.U64.wrapping_mul na3 wa3)
+    let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+    let n1 ← i19 % i6
+    let i20 ← lift (core.num.U64.wrapping_mul n0 n0)
+    let i21 ← lift (core.num.U64.wrapping_sub i6 n1)
+    let i22 ← lift (core.num.U64.wrapping_mul i21 n1)
+    let i23 ← lift (core.num.U64.wrapping_mul koala_bear.W64 i22)
+    let i24 ← lift (core.num.U64.wrapping_add i20 i23)
+    let norm ← i24 % i6
+    let i25 ← lift (UScalar.cast .U32 n0)
+    let i26 ← lift (UScalar.cast .U32 n1)
+    let i27 ← lift (UScalar.cast .U32 acc)
+    let i28 ← lift (UScalar.cast .U32 norm)
+    let s ←
+      Slice.update scratch i (Array.make 4#usize [ i25, i26, i27, i28 ] : Array
+        Std.U32 4#usize)
+    let i29 ← lift (core.num.U64.wrapping_mul acc norm)
+    let acc1 ← i29 % i6
+    let i30 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i30))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop 0:
+    Source: 'src/koala_bear/mod.rs', lines 604:8-630:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBearExt4.batch_inv_loop0
+  (vals : Slice koala_bear.KoalaBearExt4) (n : Std.Usize)
+  (scratch : Slice koala_bear.KoalaBearExt4) (acc : Std.U64) (i : Std.Usize) :
+  Result ((Slice koala_bear.KoalaBearExt4) × Std.U64)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => koala_bear.KoalaBearExt4.batch_inv_loop0.body
+      vals n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop body 1:
+    Source: 'src/koala_bear/mod.rs', lines 636:8-656:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBearExt4.batch_inv_loop1.body
+  (scratch : Slice koala_bear.KoalaBearExt4)
+  (vals : Slice koala_bear.KoalaBearExt4) (inv_acc : Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((Slice koala_bear.KoalaBearExt4) × Std.U64 ×
+    Std.Usize) (Slice koala_bear.KoalaBearExt4))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let kbe ← Slice.index_usize scratch j1
+    let i ← Array.index_usize kbe 0#usize
+    let n0 ← lift (UScalar.cast .U64 i)
+    let i1 ← Array.index_usize kbe 1#usize
+    let n1 ← lift (UScalar.cast .U64 i1)
+    let i2 ← Array.index_usize kbe 2#usize
+    let «prefix» ← lift (UScalar.cast .U64 i2)
+    let i3 ← Array.index_usize kbe 3#usize
+    let norm ← lift (UScalar.cast .U64 i3)
+    let i4 ← lift (core.num.U64.wrapping_mul «prefix» inv_acc)
+    let i5 ← koala_bear.P64
+    let inv ← i4 % i5
+    let i6 ← lift (core.num.U64.wrapping_mul inv_acc norm)
+    let inv_acc1 ← i6 % i5
+    let i7 ← lift (core.num.U64.wrapping_mul n0 inv)
+    let d0 ← i7 % i5
+    let i8 ← lift (core.num.U64.wrapping_sub i5 n1)
+    let i9 ← lift (core.num.U64.wrapping_mul i8 inv)
+    let d1 ← i9 % i5
+    let wd1 ← lift (core.num.U64.wrapping_mul koala_bear.W64 d1)
+    let kbe1 ← Slice.index_usize vals j1
+    let i10 ← Array.index_usize kbe1 0#usize
+    let a0 ← lift (UScalar.cast .U64 i10)
+    let i11 ← Array.index_usize kbe1 1#usize
+    let i12 ← lift (UScalar.cast .U64 i11)
+    let na1 ← lift (core.num.U64.wrapping_sub i5 i12)
+    let i13 ← Array.index_usize kbe1 2#usize
+    let a2 ← lift (UScalar.cast .U64 i13)
+    let i14 ← Array.index_usize kbe1 3#usize
+    let i15 ← lift (UScalar.cast .U64 i14)
+    let na3 ← lift (core.num.U64.wrapping_sub i5 i15)
+    let i16 ← lift (core.num.U64.wrapping_mul a0 d0)
+    let i17 ← lift (core.num.U64.wrapping_mul a2 wd1)
+    let i18 ← lift (core.num.U64.wrapping_add i16 i17)
+    let c0 ← i18 % i5
+    let i19 ← lift (core.num.U64.wrapping_mul na1 d0)
+    let i20 ← lift (core.num.U64.wrapping_mul na3 wd1)
+    let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+    let c1 ← i21 % i5
+    let i22 ← lift (core.num.U64.wrapping_mul a0 d1)
+    let i23 ← lift (core.num.U64.wrapping_mul a2 d0)
+    let i24 ← lift (core.num.U64.wrapping_add i22 i23)
+    let c2 ← i24 % i5
+    let i25 ← lift (core.num.U64.wrapping_mul na1 d1)
+    let i26 ← lift (core.num.U64.wrapping_mul na3 d0)
+    let i27 ← lift (core.num.U64.wrapping_add i25 i26)
+    let c3 ← i27 % i5
+    let i28 ← lift (UScalar.cast .U32 c0)
+    let i29 ← lift (UScalar.cast .U32 c1)
+    let i30 ← lift (UScalar.cast .U32 c2)
+    let i31 ← lift (UScalar.cast .U32 c3)
+    let s ←
+      Slice.update vals j1 (Array.make 4#usize [ i28, i29, i30, i31 ] : Array
+        Std.U32 4#usize)
+    ok (cont (s, inv_acc1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop 1:
+    Source: 'src/koala_bear/mod.rs', lines 636:8-656:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBearExt4.batch_inv_loop1
+  (vals : Slice koala_bear.KoalaBearExt4)
+  (scratch : Slice koala_bear.KoalaBearExt4) (inv_acc : Std.U64)
+  (j : Std.Usize) :
+  Result (Slice koala_bear.KoalaBearExt4)
+  := do
+  loop
+    (fun (vals1, inv_acc1, j1) => koala_bear.KoalaBearExt4.batch_inv_loop1.body
+      scratch vals1 inv_acc1 j1)
+    (vals, inv_acc, j)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]:
+    Source: 'src/koala_bear/mod.rs', lines 593:4-658:5
+    Visibility: public -/
+def koala_bear.KoalaBearExt4.batch_inv
+  (vals : Slice koala_bear.KoalaBearExt4)
+  (scratch : Slice koala_bear.KoalaBearExt4) :
+  Result (Bool × (Slice koala_bear.KoalaBearExt4) × (Slice
+    koala_bear.KoalaBearExt4))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          koala_bear.KoalaBearExt4) scratch { «end» := n }
+      let (scratch2, acc) ←
+        koala_bear.KoalaBearExt4.batch_inv_loop0 vals n scratch1 1#u64 0#usize
+      let i1 ← lift (UScalar.cast .U32 acc)
+      let o ← koala_bear.KoalaBear.try_inv i1
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let inv_acc ← lift (UScalar.cast .U64 v)
+        let vals1 ←
+          koala_bear.KoalaBearExt4.batch_inv_loop1 vals scratch2 inv_acc n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::eval_poly]: loop body 0:
+    Source: 'src/koala_bear/mod.rs', lines 677:8-712:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBearExt4.eval_poly_loop.body
+  (i : Std.U64) (coeffs : Slice koala_bear.KoalaBearExt4) (b0 : Std.U64)
+  (b1 : Std.U64) (b2 : Std.U64) (b3 : Std.U64) (wb1 : Std.U64) (wb2 : Std.U64)
+  (wb3 : Std.U64) (a0 : Std.U64) (a1 : Std.U64) (a2 : Std.U64) (a3 : Std.U64)
+  (i1 : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.Usize)
+    (Std.U64 × Std.U64 × Std.U64 × Std.U64))
+  := do
+  if i1 > 0#usize
+  then
+    let i2 ← lift (core.num.Usize.wrapping_sub i1 1#usize)
+    let kbe ← Slice.index_usize coeffs i2
+    let i3 ← lift (core.num.U64.wrapping_mul a0 b0)
+    let i4 ← lift (core.num.U64.wrapping_mul a1 wb3)
+    let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+    let i6 ← lift (core.num.U64.wrapping_mul a2 wb2)
+    let i7 ← lift (core.num.U64.wrapping_add i5 i6)
+    let i8 ← lift (core.num.U64.wrapping_mul a3 wb1)
+    let i9 ← lift (core.num.U64.wrapping_add i7 i8)
+    let i10 ← Array.index_usize kbe 0#usize
+    let i11 ← lift (UScalar.cast .U64 i10)
+    let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+    let c0 ← i12 % i
+    let i13 ← lift (core.num.U64.wrapping_mul a0 b1)
+    let i14 ← lift (core.num.U64.wrapping_mul a1 b0)
+    let i15 ← lift (core.num.U64.wrapping_add i13 i14)
+    let i16 ← lift (core.num.U64.wrapping_mul a2 wb3)
+    let i17 ← lift (core.num.U64.wrapping_add i15 i16)
+    let i18 ← lift (core.num.U64.wrapping_mul a3 wb2)
+    let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+    let i20 ← Array.index_usize kbe 1#usize
+    let i21 ← lift (UScalar.cast .U64 i20)
+    let i22 ← lift (core.num.U64.wrapping_add i19 i21)
+    let c1 ← i22 % i
+    let i23 ← lift (core.num.U64.wrapping_mul a0 b2)
+    let i24 ← lift (core.num.U64.wrapping_mul a1 b1)
+    let i25 ← lift (core.num.U64.wrapping_add i23 i24)
+    let i26 ← lift (core.num.U64.wrapping_mul a2 b0)
+    let i27 ← lift (core.num.U64.wrapping_add i25 i26)
+    let i28 ← lift (core.num.U64.wrapping_mul a3 wb3)
+    let i29 ← lift (core.num.U64.wrapping_add i27 i28)
+    let i30 ← Array.index_usize kbe 2#usize
+    let i31 ← lift (UScalar.cast .U64 i30)
+    let i32 ← lift (core.num.U64.wrapping_add i29 i31)
+    let c2 ← i32 % i
+    let i33 ← lift (core.num.U64.wrapping_mul a0 b3)
+    let i34 ← lift (core.num.U64.wrapping_mul a1 b2)
+    let i35 ← lift (core.num.U64.wrapping_add i33 i34)
+    let i36 ← lift (core.num.U64.wrapping_mul a2 b1)
+    let i37 ← lift (core.num.U64.wrapping_add i35 i36)
+    let i38 ← lift (core.num.U64.wrapping_mul a3 b0)
+    let i39 ← lift (core.num.U64.wrapping_add i37 i38)
+    let i40 ← Array.index_usize kbe 3#usize
+    let i41 ← lift (UScalar.cast .U64 i40)
+    let i42 ← lift (core.num.U64.wrapping_add i39 i41)
+    let c3 ← i42 % i
+    ok (cont (c0, c1, c2, c3, i2))
+  else ok (done (a0, a1, a2, a3))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::eval_poly]: loop 0:
+    Source: 'src/koala_bear/mod.rs', lines 677:8-712:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBearExt4.eval_poly_loop
+  (i : Std.U64) (coeffs : Slice koala_bear.KoalaBearExt4) (b0 : Std.U64)
+  (b1 : Std.U64) (b2 : Std.U64) (b3 : Std.U64) (wb1 : Std.U64) (wb2 : Std.U64)
+  (wb3 : Std.U64) (a0 : Std.U64) (a1 : Std.U64) (a2 : Std.U64) (a3 : Std.U64)
+  (i1 : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (a01, a11, a21, a31, i2) =>
+      koala_bear.KoalaBearExt4.eval_poly_loop.body i coeffs b0 b1 b2 b3 wb1 wb2
+      wb3 a01 a11 a21 a31 i2)
+    (a0, a1, a2, a3, i1)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::eval_poly]:
+    Source: 'src/koala_bear/mod.rs', lines 664:4-714:5
+    Visibility: public -/
+def koala_bear.KoalaBearExt4.eval_poly
+  (coeffs : Slice koala_bear.KoalaBearExt4) (x : koala_bear.KoalaBearExt4) :
+  Result koala_bear.KoalaBearExt4
+  := do
+  let i ← Array.index_usize x 0#usize
+  let b0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize x 1#usize
+  let b1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize x 2#usize
+  let b2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize x 3#usize
+  let b3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← lift (core.num.U64.wrapping_mul koala_bear.W64 b1)
+  let i5 ← koala_bear.P64
+  let wb1 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_mul koala_bear.W64 b2)
+  let wb2 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_mul koala_bear.W64 b3)
+  let wb3 ← i7 % i5
+  let i8 := Slice.len coeffs
+  let (a0, a1, a2, a3) ←
+    koala_bear.KoalaBearExt4.eval_poly_loop i5 coeffs b0 b1 b2 b3 wb1 wb2 wb3
+      0#u64 0#u64 0#u64 0#u64 i8
+  let i9 ← lift (UScalar.cast .U32 a0)
+  let i10 ← lift (UScalar.cast .U32 a1)
+  let i11 ← lift (UScalar.cast .U32 a2)
+  let i12 ← lift (UScalar.cast .U32 a3)
+  ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::from_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 347:4-356:5
+    Source: 'src/koala_bear/mod.rs', lines 718:4-728:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option koala_bear.KoalaBearExt4) := do
@@ -5264,75 +8134,81 @@ def koala_bear.KoalaBearExt4.from_le_bytes
   let i2 ← Array.index_usize b 2#usize
   let i3 ← Array.index_usize b 3#usize
   let a ←
-    koala_bear.KoalaBear.from_le_bytes (Array.make 4#usize [ i, i1, i2, i3 ])
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i, i1, i2, i3 ]))
   let i4 ← Array.index_usize b 4#usize
   let i5 ← Array.index_usize b 5#usize
   let i6 ← Array.index_usize b 6#usize
   let i7 ← Array.index_usize b 7#usize
   let c ←
-    koala_bear.KoalaBear.from_le_bytes (Array.make 4#usize [ i4, i5, i6, i7 ])
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i4, i5, i6, i7 ]))
   let i8 ← Array.index_usize b 8#usize
   let i9 ← Array.index_usize b 9#usize
   let i10 ← Array.index_usize b 10#usize
   let i11 ← Array.index_usize b 11#usize
   let d ←
-    koala_bear.KoalaBear.from_le_bytes
-      (Array.make 4#usize [ i8, i9, i10, i11 ])
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i8, i9, i10, i11 ]))
   let i12 ← Array.index_usize b 12#usize
   let i13 ← Array.index_usize b 13#usize
   let i14 ← Array.index_usize b 14#usize
   let i15 ← Array.index_usize b 15#usize
   let e ←
-    koala_bear.KoalaBear.from_le_bytes
-      (Array.make 4#usize [ i12, i13, i14, i15 ])
-  match a with
-  | none => ok none
-  | some a1 =>
-    match c with
-    | none => ok none
-    | some c1 =>
-      match d with
-      | none => ok none
-      | some d1 =>
-        match e with
-        | none => ok none
-        | some e1 =>
-          let kbe ← koala_bear.KoalaBearExt4.new a1 c1 d1 e1
-          ok (some kbe)
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i12, i13, i14, i15 ]))
+  if a < koala_bear.P
+  then
+    if c < koala_bear.P
+    then
+      if d < koala_bear.P
+      then
+        if e < koala_bear.P
+        then ok (some (Array.make 4#usize [ a, c, d, e ]))
+        else ok none
+      else ok none
+    else ok none
+  else ok none
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::to_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 359:4-368:5
+    Source: 'src/koala_bear/mod.rs', lines 731:4-738:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.to_le_bytes
   (self : koala_bear.KoalaBearExt4) : Result (Array Std.U8 16#usize) := do
+  let out := Array.repeat 16#usize 0#u8
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out
+      { start := 0#usize, «end» := 4#usize }
   let i ← Array.index_usize self 0#usize
   let a ← lift (core.num.U32.to_le_bytes i)
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let out1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out1
+      { start := 4#usize, «end» := 8#usize }
   let i1 ← Array.index_usize self 1#usize
-  let b ← lift (core.num.U32.to_le_bytes i1)
+  let a1 ← lift (core.num.U32.to_le_bytes i1)
+  let s4 ← lift (Array.to_slice a1)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  let out2 := index_mut_back1 s5
+  let (s6, index_mut_back2) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out2
+      { start := 8#usize, «end» := 12#usize }
   let i2 ← Array.index_usize self 2#usize
-  let c ← lift (core.num.U32.to_le_bytes i2)
+  let a2 ← lift (core.num.U32.to_le_bytes i2)
+  let s7 ← lift (Array.to_slice a2)
+  let s8 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s6 s7
+  let out3 := index_mut_back2 s8
+  let (s9, index_mut_back3) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out3
+      { start := 12#usize, «end» := 16#usize }
   let i3 ← Array.index_usize self 3#usize
-  let d ← lift (core.num.U32.to_le_bytes i3)
-  let i4 ← Array.index_usize a 0#usize
-  let i5 ← Array.index_usize a 1#usize
-  let i6 ← Array.index_usize a 2#usize
-  let i7 ← Array.index_usize a 3#usize
-  let i8 ← Array.index_usize b 0#usize
-  let i9 ← Array.index_usize b 1#usize
-  let i10 ← Array.index_usize b 2#usize
-  let i11 ← Array.index_usize b 3#usize
-  let i12 ← Array.index_usize c 0#usize
-  let i13 ← Array.index_usize c 1#usize
-  let i14 ← Array.index_usize c 2#usize
-  let i15 ← Array.index_usize c 3#usize
-  let i16 ← Array.index_usize d 0#usize
-  let i17 ← Array.index_usize d 1#usize
-  let i18 ← Array.index_usize d 2#usize
-  let i19 ← Array.index_usize d 3#usize
-  ok
-    (Array.make 16#usize [
-      i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19
-      ])
+  let a3 ← lift (core.num.U32.to_le_bytes i3)
+  let s10 ← lift (Array.to_slice a3)
+  let s11 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s9 s10
+  ok (index_mut_back3 s11)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::WIDTH]
     Source: 'src/koala_bear/poseidon2.rs', lines 15:4-15:32
@@ -5446,468 +8322,650 @@ def koala_bear.poseidon2.w16.sbox (x : Std.U64) : Result Std.U64 := do
   let i2 ← lift (core.num.U64.wrapping_mul x2 x)
   i2 % i1
 
-/-- [solmath_fields::koala_bear::poseidon2::w16::mix_blocks]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 92:8-103:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.mix_blocks_loop.body
-  (s : Array Std.U64 16#usize) (k : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if k < koala_bear.poseidon2.w16.WIDTH
-  then
-    let a ← Array.index_usize s k
-    let i ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let b ← Array.index_usize s i
-    let i1 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let c ← Array.index_usize s i1
-    let i2 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let d ← Array.index_usize s i2
-    let i3 ← lift (core.num.U64.wrapping_add a b)
-    let i4 ← lift (core.num.U64.wrapping_add i3 c)
-    let t ← lift (core.num.U64.wrapping_add i4 d)
-    let i5 ← lift (core.num.U64.wrapping_add t a)
-    let i6 ← lift (Std.U64.wrapping_shl b 1#u32)
-    let i7 ← lift (core.num.U64.wrapping_add i5 i6)
-    let s1 ← Array.update s k i7
-    let i8 ← lift (core.num.U64.wrapping_add t b)
-    let i9 ← lift (Std.U64.wrapping_shl c 1#u32)
-    let i10 ← lift (core.num.U64.wrapping_add i8 i9)
-    let i11 ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let s2 ← Array.update s1 i11 i10
-    let i12 ← lift (core.num.U64.wrapping_add t c)
-    let i13 ← lift (Std.U64.wrapping_shl d 1#u32)
-    let i14 ← lift (core.num.U64.wrapping_add i12 i13)
-    let i15 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let s3 ← Array.update s2 i15 i14
-    let i16 ← lift (core.num.U64.wrapping_add t d)
-    let i17 ← lift (Std.U64.wrapping_shl a 1#u32)
-    let i18 ← lift (core.num.U64.wrapping_add i16 i17)
-    let i19 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let a1 ← Array.update s3 i19 i18
-    let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
-    ok (cont (a1, k1))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::mix_blocks]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 92:8-103:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.mix_blocks_loop
-  (s : Array Std.U64 16#usize) (k : Std.Usize) :
+/-- [solmath_fields::koala_bear::poseidon2::w16::block4_inline]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 90:4-100:5 -/
+def koala_bear.poseidon2.w16.block4_inline
+  (s : Array Std.U64 16#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
+  (c : Std.U64) (d : Std.U64) :
   Result (Array Std.U64 16#usize)
   := do
-  loop
-    (fun (s1, k1) => koala_bear.poseidon2.w16.mix_blocks_loop.body s1 k1)
-    (s, k)
+  let t01 ← lift (core.num.U64.wrapping_add a b)
+  let t23 ← lift (core.num.U64.wrapping_add c d)
+  let t0123 ← lift (core.num.U64.wrapping_add t01 t23)
+  let t01123 ← lift (core.num.U64.wrapping_add t0123 b)
+  let t01233 ← lift (core.num.U64.wrapping_add t0123 d)
+  let i ← lift (core.num.U64.wrapping_add t01123 t01)
+  let s1 ← Array.update s k i
+  let i1 ← lift (Std.U64.wrapping_shl c 1#u32)
+  let i2 ← lift (core.num.U64.wrapping_add t01123 i1)
+  let i3 ← lift (core.num.Usize.wrapping_add k 1#usize)
+  let s2 ← Array.update s1 i3 i2
+  let i4 ← lift (core.num.U64.wrapping_add t01233 t23)
+  let i5 ← lift (core.num.Usize.wrapping_add k 2#usize)
+  let s3 ← Array.update s2 i5 i4
+  let i6 ← lift (Std.U64.wrapping_shl a 1#u32)
+  let i7 ← lift (core.num.U64.wrapping_add t01233 i6)
+  let i8 ← lift (core.num.Usize.wrapping_add k 3#usize)
+  Array.update s3 i8 i7
 
-/-- [solmath_fields::koala_bear::poseidon2::w16::mix_blocks]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 90:4-104:5 -/
-@[reducible]
-def koala_bear.poseidon2.w16.mix_blocks
-  (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
-  koala_bear.poseidon2.w16.mix_blocks_loop s 0#usize
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::mix_columns]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 111:8-121:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.mix_columns_loop.body
-  (s : Array Std.U64 16#usize) (c : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
+/-- [solmath_fields::koala_bear::poseidon2::w16::block4_0]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 103:4-105:5 -/
+def koala_bear.poseidon2.w16.block4_0
+  (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 16#usize)
   := do
-  if c < 4#usize
-  then
-    let i ← Array.index_usize s c
-    let i1 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i2 ← Array.index_usize s i1
-    let i3 ← lift (core.num.U64.wrapping_add i i2)
-    let i4 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let i5 ← Array.index_usize s i4
-    let i6 ← lift (core.num.U64.wrapping_add i3 i5)
-    let i7 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i8 ← Array.index_usize s i7
-    let sum ← lift (core.num.U64.wrapping_add i6 i8)
-    let i9 ← lift (core.num.U64.wrapping_add i sum)
-    let s1 ← Array.update s c i9
-    let i10 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i11 ← Array.index_usize s1 i10
-    let i12 ← lift (core.num.U64.wrapping_add i11 sum)
-    let i13 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let s2 ← Array.update s1 i13 i12
-    let i14 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let i15 ← Array.index_usize s2 i14
-    let i16 ← lift (core.num.U64.wrapping_add i15 sum)
-    let i17 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let s3 ← Array.update s2 i17 i16
-    let i18 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i19 ← Array.index_usize s3 i18
-    let i20 ← lift (core.num.U64.wrapping_add i19 sum)
-    let i21 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let a ← Array.update s3 i21 i20
-    let c1 ← lift (core.num.Usize.wrapping_add c 1#usize)
-    ok (cont (a, c1))
-  else ok (done s)
+  koala_bear.poseidon2.w16.block4_inline s 0#usize a b c d
 
-/-- [solmath_fields::koala_bear::poseidon2::w16::mix_columns]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 111:8-121:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.mix_columns_loop
+/-- [solmath_fields::koala_bear::poseidon2::w16::block4_4]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 108:4-110:5 -/
+def koala_bear.poseidon2.w16.block4_4
+  (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 16#usize)
+  := do
+  koala_bear.poseidon2.w16.block4_inline s 4#usize a b c d
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::block4_8]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 113:4-115:5 -/
+def koala_bear.poseidon2.w16.block4_8
+  (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 16#usize)
+  := do
+  koala_bear.poseidon2.w16.block4_inline s 8#usize a b c d
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::block4_12]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 118:4-120:5 -/
+def koala_bear.poseidon2.w16.block4_12
+  (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 16#usize)
+  := do
+  koala_bear.poseidon2.w16.block4_inline s 12#usize a b c d
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::mix_col]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 123:4-133:5 -/
+def koala_bear.poseidon2.w16.mix_col
   (s : Array Std.U64 16#usize) (c : Std.Usize) :
   Result (Array Std.U64 16#usize)
   := do
-  loop
-    (fun (s1, c1) => koala_bear.poseidon2.w16.mix_columns_loop.body s1 c1)
-    (s, c)
+  let x0 ← Array.index_usize s c
+  let i ← lift (core.num.Usize.wrapping_add c 4#usize)
+  let x1 ← Array.index_usize s i
+  let i1 ← lift (core.num.Usize.wrapping_add c 8#usize)
+  let x2 ← Array.index_usize s i1
+  let i2 ← lift (core.num.Usize.wrapping_add c 12#usize)
+  let x3 ← Array.index_usize s i2
+  let i3 ← lift (core.num.U64.wrapping_add x0 x1)
+  let i4 ← lift (core.num.U64.wrapping_add i3 x2)
+  let sum ← lift (core.num.U64.wrapping_add i4 x3)
+  let i5 ← lift (core.num.U64.wrapping_add x0 sum)
+  let s1 ← Array.update s c i5
+  let i6 ← lift (core.num.U64.wrapping_add x1 sum)
+  let i7 ← lift (core.num.Usize.wrapping_add c 4#usize)
+  let s2 ← Array.update s1 i7 i6
+  let i8 ← lift (core.num.U64.wrapping_add x2 sum)
+  let i9 ← lift (core.num.Usize.wrapping_add c 8#usize)
+  let s3 ← Array.update s2 i9 i8
+  let i10 ← lift (core.num.U64.wrapping_add x3 sum)
+  let i11 ← lift (core.num.Usize.wrapping_add c 12#usize)
+  Array.update s3 i11 i10
 
-/-- [solmath_fields::koala_bear::poseidon2::w16::mix_columns]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 109:4-122:5 -/
-@[reducible]
-def koala_bear.poseidon2.w16.mix_columns
+/-- [solmath_fields::koala_bear::poseidon2::w16::mix_all_cols]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 136:4-141:5 -/
+def koala_bear.poseidon2.w16.mix_all_cols
   (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
-  koala_bear.poseidon2.w16.mix_columns_loop s 0#usize
+  let s1 ← koala_bear.poseidon2.w16.mix_col s 0#usize
+  let s2 ← koala_bear.poseidon2.w16.mix_col s1 1#usize
+  let s3 ← koala_bear.poseidon2.w16.mix_col s2 2#usize
+  koala_bear.poseidon2.w16.mix_col s3 3#usize
 
-/-- [solmath_fields::koala_bear::poseidon2::w16::full_sbox]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 128:8-131:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.full_sbox_loop.body
-  (rc : Array Std.U32 16#usize) (s : Array Std.U64 16#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if i < koala_bear.poseidon2.w16.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let i2 ← Array.index_usize rc i
-    let i3 ← lift (UScalar.cast .U64 i2)
-    let i4 ← lift (core.num.U64.wrapping_add i1 i3)
-    let i5 ← koala_bear.P64
-    let i6 ← i4 % i5
-    let i7 ← koala_bear.poseidon2.w16.sbox i6
-    let a ← Array.update s i i7
-    let i8 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::full_sbox]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 128:8-131:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.full_sbox_loop
-  (s : Array Std.U64 16#usize) (rc : Array Std.U32 16#usize) (i : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, i1) => koala_bear.poseidon2.w16.full_sbox_loop.body rc s1 i1)
-    (s, i)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::full_sbox]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 126:4-132:5 -/
-@[reducible]
-def koala_bear.poseidon2.w16.full_sbox
+/-- [solmath_fields::koala_bear::poseidon2::w16::full_sbox_blocks]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 144:4-165:5 -/
+def koala_bear.poseidon2.w16.full_sbox_blocks
   (s : Array Std.U64 16#usize) (rc : Array Std.U32 16#usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  koala_bear.poseidon2.w16.full_sbox_loop s rc 0#usize
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::full_round]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 135:4-139:5 -/
-def koala_bear.poseidon2.w16.full_round
-  (s : Array Std.U64 16#usize) (rc : Array Std.U32 16#usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  let s1 ← koala_bear.poseidon2.w16.full_sbox s rc
-  let s2 ← koala_bear.poseidon2.w16.mix_blocks s1
-  koala_bear.poseidon2.w16.mix_columns s2
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::lane_sum]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 145:8-148:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.lane_sum_loop.body
-  (s : Array Std.U64 16#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
-  := do
-  if i < koala_bear.poseidon2.w16.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let sum1 ← lift (core.num.U64.wrapping_add sum i1)
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (sum1, i2))
-  else ok (done sum)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::lane_sum]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 145:8-148:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.lane_sum_loop
-  (s : Array Std.U64 16#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result Std.U64
-  := do
-  loop
-    (fun (sum1, i1) => koala_bear.poseidon2.w16.lane_sum_loop.body s sum1 i1)
-    (sum, i)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::lane_sum]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 142:4-150:5 -/
-@[reducible]
-def koala_bear.poseidon2.w16.lane_sum
-  (s : Array Std.U64 16#usize) : Result Std.U64 := do
-  koala_bear.poseidon2.w16.lane_sum_loop s 0#u64 0#usize
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::partial_round]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 159:8-162:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.partial_round_loop.body
-  (i : Std.U64) (sum : Std.U64) (s : Array Std.U64 16#usize) (i1 : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if i1 < koala_bear.poseidon2.w16.WIDTH
-  then
-    let i2 ← Array.index_usize s i1
-    let i3 ← Array.index_usize koala_bear.poseidon2.w16.DIAG i1
-    let i4 ← lift (UScalar.cast .U64 i3)
-    let i5 ← lift (core.num.U64.wrapping_mul i2 i4)
-    let i6 ← lift (core.num.U64.wrapping_add sum i5)
-    let i7 ← i6 % i
-    let a ← Array.update s i1 i7
-    let i8 ← lift (core.num.Usize.wrapping_add i1 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::partial_round]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 159:8-162:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.partial_round_loop
-  (i : Std.U64) (s : Array Std.U64 16#usize) (sum : Std.U64) (i1 : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, i2) => koala_bear.poseidon2.w16.partial_round_loop.body i sum s1
-      i2)
-    (s, i1)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::partial_round]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 155:4-163:5 -/
-def koala_bear.poseidon2.w16.partial_round
-  (s : Array Std.U64 16#usize) (rc : Std.U32) :
   Result (Array Std.U64 16#usize)
   := do
   let i ← Array.index_usize s 0#usize
-  let i1 ← lift (UScalar.cast .U64 rc)
-  let i2 ← lift (core.num.U64.wrapping_add i i1)
+  let i1 ← Array.index_usize rc 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_add i i2)
+  let i4 ← koala_bear.P64
+  let i5 ← i3 % i4
+  let a ← koala_bear.poseidon2.w16.sbox i5
+  let i6 ← Array.index_usize s 1#usize
+  let i7 ← Array.index_usize rc 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+  let i10 ← i9 % i4
+  let b ← koala_bear.poseidon2.w16.sbox i10
+  let i11 ← Array.index_usize s 2#usize
+  let i12 ← Array.index_usize rc 2#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_add i11 i13)
+  let i15 ← i14 % i4
+  let c ← koala_bear.poseidon2.w16.sbox i15
+  let i16 ← Array.index_usize s 3#usize
+  let i17 ← Array.index_usize rc 3#usize
+  let i18 ← lift (UScalar.cast .U64 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i16 i18)
+  let i20 ← i19 % i4
+  let d ← koala_bear.poseidon2.w16.sbox i20
+  let s1 ← koala_bear.poseidon2.w16.block4_0 s a b c d
+  let i21 ← Array.index_usize s1 4#usize
+  let i22 ← Array.index_usize rc 4#usize
+  let i23 ← lift (UScalar.cast .U64 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i21 i23)
+  let i25 ← i24 % i4
+  let a1 ← koala_bear.poseidon2.w16.sbox i25
+  let i26 ← Array.index_usize s1 5#usize
+  let i27 ← Array.index_usize rc 5#usize
+  let i28 ← lift (UScalar.cast .U64 i27)
+  let i29 ← lift (core.num.U64.wrapping_add i26 i28)
+  let i30 ← i29 % i4
+  let b1 ← koala_bear.poseidon2.w16.sbox i30
+  let i31 ← Array.index_usize s1 6#usize
+  let i32 ← Array.index_usize rc 6#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_add i31 i33)
+  let i35 ← i34 % i4
+  let c1 ← koala_bear.poseidon2.w16.sbox i35
+  let i36 ← Array.index_usize s1 7#usize
+  let i37 ← Array.index_usize rc 7#usize
+  let i38 ← lift (UScalar.cast .U64 i37)
+  let i39 ← lift (core.num.U64.wrapping_add i36 i38)
+  let i40 ← i39 % i4
+  let d1 ← koala_bear.poseidon2.w16.sbox i40
+  let s2 ← koala_bear.poseidon2.w16.block4_4 s1 a1 b1 c1 d1
+  let i41 ← Array.index_usize s2 8#usize
+  let i42 ← Array.index_usize rc 8#usize
+  let i43 ← lift (UScalar.cast .U64 i42)
+  let i44 ← lift (core.num.U64.wrapping_add i41 i43)
+  let i45 ← i44 % i4
+  let a2 ← koala_bear.poseidon2.w16.sbox i45
+  let i46 ← Array.index_usize s2 9#usize
+  let i47 ← Array.index_usize rc 9#usize
+  let i48 ← lift (UScalar.cast .U64 i47)
+  let i49 ← lift (core.num.U64.wrapping_add i46 i48)
+  let i50 ← i49 % i4
+  let b2 ← koala_bear.poseidon2.w16.sbox i50
+  let i51 ← Array.index_usize s2 10#usize
+  let i52 ← Array.index_usize rc 10#usize
+  let i53 ← lift (UScalar.cast .U64 i52)
+  let i54 ← lift (core.num.U64.wrapping_add i51 i53)
+  let i55 ← i54 % i4
+  let c2 ← koala_bear.poseidon2.w16.sbox i55
+  let i56 ← Array.index_usize s2 11#usize
+  let i57 ← Array.index_usize rc 11#usize
+  let i58 ← lift (UScalar.cast .U64 i57)
+  let i59 ← lift (core.num.U64.wrapping_add i56 i58)
+  let i60 ← i59 % i4
+  let d2 ← koala_bear.poseidon2.w16.sbox i60
+  let s3 ← koala_bear.poseidon2.w16.block4_8 s2 a2 b2 c2 d2
+  let i61 ← Array.index_usize s3 12#usize
+  let i62 ← Array.index_usize rc 12#usize
+  let i63 ← lift (UScalar.cast .U64 i62)
+  let i64 ← lift (core.num.U64.wrapping_add i61 i63)
+  let i65 ← i64 % i4
+  let a3 ← koala_bear.poseidon2.w16.sbox i65
+  let i66 ← Array.index_usize s3 13#usize
+  let i67 ← Array.index_usize rc 13#usize
+  let i68 ← lift (UScalar.cast .U64 i67)
+  let i69 ← lift (core.num.U64.wrapping_add i66 i68)
+  let i70 ← i69 % i4
+  let b3 ← koala_bear.poseidon2.w16.sbox i70
+  let i71 ← Array.index_usize s3 14#usize
+  let i72 ← Array.index_usize rc 14#usize
+  let i73 ← lift (UScalar.cast .U64 i72)
+  let i74 ← lift (core.num.U64.wrapping_add i71 i73)
+  let i75 ← i74 % i4
+  let c3 ← koala_bear.poseidon2.w16.sbox i75
+  let i76 ← Array.index_usize s3 15#usize
+  let i77 ← Array.index_usize rc 15#usize
+  let i78 ← lift (UScalar.cast .U64 i77)
+  let i79 ← lift (core.num.U64.wrapping_add i76 i78)
+  let i80 ← i79 % i4
+  let d3 ← koala_bear.poseidon2.w16.sbox i80
+  koala_bear.poseidon2.w16.block4_12 s3 a3 b3 c3 d3
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::init_blocks]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 169:4-174:5 -/
+def koala_bear.poseidon2.w16.init_blocks
+  (state : Array koala_bear.KoalaBear 16#usize) (s : Array Std.U64 16#usize) :
+  Result (Array Std.U64 16#usize)
+  := do
+  let kb ← Array.index_usize state 0#usize
+  let i ← lift (UScalar.cast .U64 kb)
+  let kb1 ← Array.index_usize state 1#usize
+  let i1 ← lift (UScalar.cast .U64 kb1)
+  let kb2 ← Array.index_usize state 2#usize
+  let i2 ← lift (UScalar.cast .U64 kb2)
+  let kb3 ← Array.index_usize state 3#usize
+  let i3 ← lift (UScalar.cast .U64 kb3)
+  let s1 ← koala_bear.poseidon2.w16.block4_inline s 0#usize i i1 i2 i3
+  let kb4 ← Array.index_usize state 4#usize
+  let i4 ← lift (UScalar.cast .U64 kb4)
+  let kb5 ← Array.index_usize state 5#usize
+  let i5 ← lift (UScalar.cast .U64 kb5)
+  let kb6 ← Array.index_usize state 6#usize
+  let i6 ← lift (UScalar.cast .U64 kb6)
+  let kb7 ← Array.index_usize state 7#usize
+  let i7 ← lift (UScalar.cast .U64 kb7)
+  let s2 ← koala_bear.poseidon2.w16.block4_inline s1 4#usize i4 i5 i6 i7
+  let kb8 ← Array.index_usize state 8#usize
+  let i8 ← lift (UScalar.cast .U64 kb8)
+  let kb9 ← Array.index_usize state 9#usize
+  let i9 ← lift (UScalar.cast .U64 kb9)
+  let kb10 ← Array.index_usize state 10#usize
+  let i10 ← lift (UScalar.cast .U64 kb10)
+  let kb11 ← Array.index_usize state 11#usize
+  let i11 ← lift (UScalar.cast .U64 kb11)
+  let s3 ← koala_bear.poseidon2.w16.block4_inline s2 8#usize i8 i9 i10 i11
+  let kb12 ← Array.index_usize state 12#usize
+  let i12 ← lift (UScalar.cast .U64 kb12)
+  let kb13 ← Array.index_usize state 13#usize
+  let i13 ← lift (UScalar.cast .U64 kb13)
+  let kb14 ← Array.index_usize state 14#usize
+  let i14 ← lift (UScalar.cast .U64 kb14)
+  let kb15 ← Array.index_usize state 15#usize
+  let i15 ← lift (UScalar.cast .U64 kb15)
+  koala_bear.poseidon2.w16.block4_inline s3 12#usize i12 i13 i14 i15
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::col_to_partial_1]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 177:4-192:5 -/
+def koala_bear.poseidon2.w16.col_to_partial_1
+  (s : Array Std.U64 16#usize) :
+  Result (Std.U64 × (Array Std.U64 16#usize))
+  := do
+  let x0 ← Array.index_usize s 1#usize
+  let x1 ← Array.index_usize s 5#usize
+  let x2 ← Array.index_usize s 9#usize
+  let x3 ← Array.index_usize s 13#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let sum ← lift (core.num.U64.wrapping_add i1 x3)
+  let i2 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i3 ← koala_bear.P64
+  let v0 ← i2 % i3
+  let i4 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i4 % i3
+  let i5 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i5 % i3
+  let i6 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i6 % i3
+  let s1 ← Array.update s 1#usize v0
+  let s2 ← Array.update s1 5#usize v1
+  let s3 ← Array.update s2 9#usize v2
+  let s4 ← Array.update s3 13#usize v3
+  let i7 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 v2)
+  let i9 ← lift (core.num.U64.wrapping_add i8 v3)
+  ok (i9, s4)
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::col_to_partial_2]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 195:4-210:5 -/
+def koala_bear.poseidon2.w16.col_to_partial_2
+  (s : Array Std.U64 16#usize) :
+  Result (Std.U64 × (Array Std.U64 16#usize))
+  := do
+  let x0 ← Array.index_usize s 2#usize
+  let x1 ← Array.index_usize s 6#usize
+  let x2 ← Array.index_usize s 10#usize
+  let x3 ← Array.index_usize s 14#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let sum ← lift (core.num.U64.wrapping_add i1 x3)
+  let i2 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i3 ← koala_bear.P64
+  let v0 ← i2 % i3
+  let i4 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i4 % i3
+  let i5 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i5 % i3
+  let i6 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i6 % i3
+  let s1 ← Array.update s 2#usize v0
+  let s2 ← Array.update s1 6#usize v1
+  let s3 ← Array.update s2 10#usize v2
+  let s4 ← Array.update s3 14#usize v3
+  let i7 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 v2)
+  let i9 ← lift (core.num.U64.wrapping_add i8 v3)
+  ok (i9, s4)
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::col_to_partial_3]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 213:4-228:5 -/
+def koala_bear.poseidon2.w16.col_to_partial_3
+  (s : Array Std.U64 16#usize) :
+  Result (Std.U64 × (Array Std.U64 16#usize))
+  := do
+  let x0 ← Array.index_usize s 3#usize
+  let x1 ← Array.index_usize s 7#usize
+  let x2 ← Array.index_usize s 11#usize
+  let x3 ← Array.index_usize s 15#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let sum ← lift (core.num.U64.wrapping_add i1 x3)
+  let i2 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i3 ← koala_bear.P64
+  let v0 ← i2 % i3
+  let i4 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i4 % i3
+  let i5 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i5 % i3
+  let i6 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i6 % i3
+  let s1 ← Array.update s 3#usize v0
+  let s2 ← Array.update s1 7#usize v1
+  let s3 ← Array.update s2 11#usize v2
+  let s4 ← Array.update s3 15#usize v3
+  let i7 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 v2)
+  let i9 ← lift (core.num.U64.wrapping_add i8 v3)
+  ok (i9, s4)
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::cols_to_partial]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 233:4-252:5 -/
+def koala_bear.poseidon2.w16.cols_to_partial
+  (s : Array Std.U64 16#usize) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 16#usize))
+  := do
+  let x0 ← Array.index_usize s 0#usize
+  let x1 ← Array.index_usize s 4#usize
+  let x2 ← Array.index_usize s 8#usize
+  let x3 ← Array.index_usize s 12#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let sum0 ← lift (core.num.U64.wrapping_add i1 x3)
+  let s0 ← lift (core.num.U64.wrapping_add x0 sum0)
+  let i2 ← lift (core.num.U64.wrapping_add x1 sum0)
+  let i3 ← koala_bear.P64
+  let v1 ← i2 % i3
+  let i4 ← lift (core.num.U64.wrapping_add x2 sum0)
+  let v2 ← i4 % i3
+  let i5 ← lift (core.num.U64.wrapping_add x3 sum0)
+  let v3 ← i5 % i3
+  let s1 ← Array.update s 4#usize v1
+  let s2 ← Array.update s1 8#usize v2
+  let s3 ← Array.update s2 12#usize v3
+  let i6 ← lift (core.num.U64.wrapping_add v1 v2)
+  let rest0 ← lift (core.num.U64.wrapping_add i6 v3)
+  let (i7, s4) ← koala_bear.poseidon2.w16.col_to_partial_1 s3
+  let i8 ← lift (core.num.U64.wrapping_add rest0 i7)
+  let (i9, s5) ← koala_bear.poseidon2.w16.col_to_partial_2 s4
+  let i10 ← lift (core.num.U64.wrapping_add i8 i9)
+  let (i11, s6) ← koala_bear.poseidon2.w16.col_to_partial_3 s5
+  let rest ← lift (core.num.U64.wrapping_add i10 i11)
+  ok ((s0, rest), s6)
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::partial_lane]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 255:4-259:5 -/
+def koala_bear.poseidon2.w16.partial_lane
+  (s : Array Std.U64 16#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
+  :
+  Result (Std.U64 × (Array Std.U64 16#usize))
+  := do
+  let i1 ← Array.index_usize s i
+  let i2 ← Array.index_usize koala_bear.poseidon2.w16.DIAG i
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add sum i4)
+  let i6 ← koala_bear.P64
+  let v ← i5 % i6
+  let s1 ← Array.update s i v
+  let i7 ← lift (core.num.U64.wrapping_add rest v)
+  ok (i7, s1)
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::partial_step]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 263:4-284:5 -/
+def koala_bear.poseidon2.w16.partial_step
+  (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 16#usize))
+  := do
+  let i ← lift (UScalar.cast .U64 rc)
+  let i1 ← lift (core.num.U64.wrapping_add s0 i)
+  let i2 ← koala_bear.P64
+  let i3 ← i1 % i2
+  let x0 ← koala_bear.poseidon2.w16.sbox i3
+  let sum ← lift (core.num.U64.wrapping_add rest x0)
+  let i4 ← lift (core.num.U64.wrapping_add rest i2)
+  let next_s0 ← lift (core.num.U64.wrapping_sub i4 x0)
+  let (next_rest, s1) ←
+    koala_bear.poseidon2.w16.partial_lane s 1#usize sum 0#u64
+  let (next_rest1, s2) ←
+    koala_bear.poseidon2.w16.partial_lane s1 2#usize sum next_rest
+  let (next_rest2, s3) ←
+    koala_bear.poseidon2.w16.partial_lane s2 3#usize sum next_rest1
+  let (next_rest3, s4) ←
+    koala_bear.poseidon2.w16.partial_lane s3 4#usize sum next_rest2
+  let (next_rest4, s5) ←
+    koala_bear.poseidon2.w16.partial_lane s4 5#usize sum next_rest3
+  let (next_rest5, s6) ←
+    koala_bear.poseidon2.w16.partial_lane s5 6#usize sum next_rest4
+  let (next_rest6, s7) ←
+    koala_bear.poseidon2.w16.partial_lane s6 7#usize sum next_rest5
+  let (next_rest7, s8) ←
+    koala_bear.poseidon2.w16.partial_lane s7 8#usize sum next_rest6
+  let (next_rest8, s9) ←
+    koala_bear.poseidon2.w16.partial_lane s8 9#usize sum next_rest7
+  let (next_rest9, s10) ←
+    koala_bear.poseidon2.w16.partial_lane s9 10#usize sum next_rest8
+  let (next_rest10, s11) ←
+    koala_bear.poseidon2.w16.partial_lane s10 11#usize sum next_rest9
+  let (next_rest11, s12) ←
+    koala_bear.poseidon2.w16.partial_lane s11 12#usize sum next_rest10
+  let (next_rest12, s13) ←
+    koala_bear.poseidon2.w16.partial_lane s12 13#usize sum next_rest11
+  let (next_rest13, s14) ←
+    koala_bear.poseidon2.w16.partial_lane s13 14#usize sum next_rest12
+  let (next_rest14, s15) ←
+    koala_bear.poseidon2.w16.partial_lane s14 15#usize sum next_rest13
+  ok ((next_s0, next_rest14), s15)
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::last_partial_sbox]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 287:4-293:5 -/
+def koala_bear.poseidon2.w16.last_partial_sbox
+  (s : Array Std.U64 16#usize) (i : Std.Usize) (sum : Std.U64) :
+  Result Std.U64
+  := do
+  let i1 ← Array.index_usize s i
+  let i2 ← Array.index_usize koala_bear.poseidon2.w16.DIAG i
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add sum i4)
+  let a ← Array.index_usize koala_bear.poseidon2.w16.FINAL 0#usize
+  let i6 ← Array.index_usize a i
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add i5 i7)
+  let i9 ← koala_bear.P64
+  let i10 ← i8 % i9
+  koala_bear.poseidon2.w16.sbox i10
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::last_partial_and_final0_blocks]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 297:4-321:5 -/
+def koala_bear.poseidon2.w16.last_partial_and_final0_blocks
+  (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) :
+  Result (Array Std.U64 16#usize)
+  := do
+  let i ← Array.index_usize koala_bear.poseidon2.w16.INTERNAL 19#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (core.num.U64.wrapping_add s0 i1)
   let i3 ← koala_bear.P64
   let i4 ← i2 % i3
-  let i5 ← koala_bear.poseidon2.w16.sbox i4
-  let s1 ← Array.update s 0#usize i5
-  let sum ← koala_bear.poseidon2.w16.lane_sum s1
-  koala_bear.poseidon2.w16.partial_round_loop i3 s1 sum 0#usize
+  let x0 ← koala_bear.poseidon2.w16.sbox i4
+  let sum ← lift (core.num.U64.wrapping_add rest x0)
+  let i5 ← lift (core.num.U64.wrapping_add rest i3)
+  let v0 ← lift (core.num.U64.wrapping_sub i5 x0)
+  let a ← Array.index_usize koala_bear.poseidon2.w16.FINAL 0#usize
+  let i6 ← Array.index_usize a 0#usize
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add v0 i7)
+  let i9 ← i8 % i3
+  let a1 ← koala_bear.poseidon2.w16.sbox i9
+  let b ← koala_bear.poseidon2.w16.last_partial_sbox s 1#usize sum
+  let c ← koala_bear.poseidon2.w16.last_partial_sbox s 2#usize sum
+  let d ← koala_bear.poseidon2.w16.last_partial_sbox s 3#usize sum
+  let s1 ← koala_bear.poseidon2.w16.block4_0 s a1 b c d
+  let a2 ← koala_bear.poseidon2.w16.last_partial_sbox s1 4#usize sum
+  let b1 ← koala_bear.poseidon2.w16.last_partial_sbox s1 5#usize sum
+  let c1 ← koala_bear.poseidon2.w16.last_partial_sbox s1 6#usize sum
+  let d1 ← koala_bear.poseidon2.w16.last_partial_sbox s1 7#usize sum
+  let s2 ← koala_bear.poseidon2.w16.block4_4 s1 a2 b1 c1 d1
+  let a3 ← koala_bear.poseidon2.w16.last_partial_sbox s2 8#usize sum
+  let b2 ← koala_bear.poseidon2.w16.last_partial_sbox s2 9#usize sum
+  let c2 ← koala_bear.poseidon2.w16.last_partial_sbox s2 10#usize sum
+  let d2 ← koala_bear.poseidon2.w16.last_partial_sbox s2 11#usize sum
+  let s3 ← koala_bear.poseidon2.w16.block4_8 s2 a3 b2 c2 d2
+  let a4 ← koala_bear.poseidon2.w16.last_partial_sbox s3 12#usize sum
+  let b3 ← koala_bear.poseidon2.w16.last_partial_sbox s3 13#usize sum
+  let c3 ← koala_bear.poseidon2.w16.last_partial_sbox s3 14#usize sum
+  let d3 ← koala_bear.poseidon2.w16.last_partial_sbox s3 15#usize sum
+  koala_bear.poseidon2.w16.block4_12 s3 a4 b3 c3 d3
 
-/-- [solmath_fields::koala_bear::poseidon2::w16::reduce_lanes]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 168:8-171:9 -/
+/-- [solmath_fields::koala_bear::poseidon2::w16::cols_to_state]: loop body 0:
+    Source: 'src/koala_bear/poseidon2.rs', lines 327:8-338:9 -/
 @[rust_loop_body]
-def koala_bear.poseidon2.w16.reduce_lanes_loop.body
-  (s : Array Std.U64 16#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if i < koala_bear.poseidon2.w16.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let i2 ← koala_bear.P64
-    let i3 ← i1 % i2
-    let a ← Array.update s i i3
-    let i4 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i4))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::reduce_lanes]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 168:8-171:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.reduce_lanes_loop
-  (s : Array Std.U64 16#usize) (i : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, i1) => koala_bear.poseidon2.w16.reduce_lanes_loop.body s1 i1)
-    (s, i)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::reduce_lanes]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 166:4-172:5 -/
-@[reducible]
-def koala_bear.poseidon2.w16.reduce_lanes
-  (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
-  koala_bear.poseidon2.w16.reduce_lanes_loop s 0#usize
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 180:8-183:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.permute_lanes_loop0.body
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if r < 4#usize
-  then
-    let a ← Array.index_usize koala_bear.poseidon2.w16.INITIAL r
-    let s1 ← koala_bear.poseidon2.w16.full_round s a
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 180:8-183:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.permute_lanes_loop0
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, r1) => koala_bear.poseidon2.w16.permute_lanes_loop0.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 186:8-189:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.permute_lanes_loop1.body
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if r < 20#usize
-  then
-    let i ← Array.index_usize koala_bear.poseidon2.w16.INTERNAL r
-    let s1 ← koala_bear.poseidon2.w16.partial_round s i
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 186:8-189:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.permute_lanes_loop1
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, r1) => koala_bear.poseidon2.w16.permute_lanes_loop1.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]: loop body 2:
-    Source: 'src/koala_bear/poseidon2.rs', lines 191:8-194:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.permute_lanes_loop2.body
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if r < 4#usize
-  then
-    let a ← Array.index_usize koala_bear.poseidon2.w16.FINAL r
-    let s1 ← koala_bear.poseidon2.w16.full_round s a
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]: loop 2:
-    Source: 'src/koala_bear/poseidon2.rs', lines 191:8-194:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.permute_lanes_loop2
-  (s : Array Std.U64 16#usize) (r : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, r1) => koala_bear.poseidon2.w16.permute_lanes_loop2.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 176:4-196:5 -/
-def koala_bear.poseidon2.w16.permute_lanes
-  (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
-  let s1 ← koala_bear.poseidon2.w16.mix_blocks s
-  let s2 ← koala_bear.poseidon2.w16.mix_columns s1
-  let s3 ← koala_bear.poseidon2.w16.permute_lanes_loop0 s2 0#usize
-  let s4 ← koala_bear.poseidon2.w16.reduce_lanes s3
-  let s5 ← koala_bear.poseidon2.w16.permute_lanes_loop1 s4 0#usize
-  let s6 ← koala_bear.poseidon2.w16.permute_lanes_loop2 s5 0#usize
-  koala_bear.poseidon2.w16.reduce_lanes s6
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 203:8-206:9
-    Visibility: public -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.permute_loop0.body
-  (state : Array koala_bear.KoalaBear 16#usize) (s : Array Std.U64 16#usize)
-  (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
-    16#usize))
-  := do
-  if i < koala_bear.poseidon2.w16.WIDTH
-  then
-    let kb ← Array.index_usize state i
-    let i1 ← lift (UScalar.cast .U64 kb)
-    let a ← Array.update s i i1
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i2))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 203:8-206:9
-    Visibility: public -/
-@[rust_loop]
-def koala_bear.poseidon2.w16.permute_loop0
-  (state : Array koala_bear.KoalaBear 16#usize) (s : Array Std.U64 16#usize)
-  (i : Std.Usize) :
-  Result (Array Std.U64 16#usize)
-  := do
-  loop
-    (fun (s1, i1) => koala_bear.poseidon2.w16.permute_loop0.body state s1 i1)
-    (s, i)
-
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 209:8-212:9
-    Visibility: public -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w16.permute_loop1.body
+def koala_bear.poseidon2.w16.cols_to_state_loop.body
   (s : Array Std.U64 16#usize) (state : Array koala_bear.KoalaBear 16#usize)
-  (i : Std.Usize) :
+  (c : Std.Usize) :
   Result (ControlFlow ((Array koala_bear.KoalaBear 16#usize) × Std.Usize)
     (Array koala_bear.KoalaBear 16#usize))
   := do
-  if i < koala_bear.poseidon2.w16.WIDTH
+  if c < 4#usize
   then
-    let i1 ← Array.index_usize s i
-    let i2 ← lift (UScalar.cast .U32 i1)
-    let a ← Array.update state i i2
-    let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i3))
+    let x0 ← Array.index_usize s c
+    let i ← lift (core.num.Usize.wrapping_add c 4#usize)
+    let x1 ← Array.index_usize s i
+    let i1 ← lift (core.num.Usize.wrapping_add c 8#usize)
+    let x2 ← Array.index_usize s i1
+    let i2 ← lift (core.num.Usize.wrapping_add c 12#usize)
+    let x3 ← Array.index_usize s i2
+    let i3 ← lift (core.num.U64.wrapping_add x0 x1)
+    let i4 ← lift (core.num.U64.wrapping_add i3 x2)
+    let sum ← lift (core.num.U64.wrapping_add i4 x3)
+    let i5 ← lift (core.num.U64.wrapping_add x0 sum)
+    let i6 ← koala_bear.P64
+    let i7 ← i5 % i6
+    let i8 ← lift (UScalar.cast .U32 i7)
+    let state1 ← Array.update state c i8
+    let i9 ← lift (core.num.U64.wrapping_add x1 sum)
+    let i10 ← i9 % i6
+    let i11 ← lift (UScalar.cast .U32 i10)
+    let i12 ← lift (core.num.Usize.wrapping_add c 4#usize)
+    let state2 ← Array.update state1 i12 i11
+    let i13 ← lift (core.num.U64.wrapping_add x2 sum)
+    let i14 ← i13 % i6
+    let i15 ← lift (UScalar.cast .U32 i14)
+    let i16 ← lift (core.num.Usize.wrapping_add c 8#usize)
+    let state3 ← Array.update state2 i16 i15
+    let i17 ← lift (core.num.U64.wrapping_add x3 sum)
+    let i18 ← i17 % i6
+    let i19 ← lift (UScalar.cast .U32 i18)
+    let i20 ← lift (core.num.Usize.wrapping_add c 12#usize)
+    let a ← Array.update state3 i20 i19
+    let c1 ← lift (core.num.Usize.wrapping_add c 1#usize)
+    ok (cont (a, c1))
   else ok (done state)
 
-/-- [solmath_fields::koala_bear::poseidon2::w16::permute]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 209:8-212:9
-    Visibility: public -/
+/-- [solmath_fields::koala_bear::poseidon2::w16::cols_to_state]: loop 0:
+    Source: 'src/koala_bear/poseidon2.rs', lines 327:8-338:9 -/
 @[rust_loop]
-def koala_bear.poseidon2.w16.permute_loop1
-  (state : Array koala_bear.KoalaBear 16#usize) (s : Array Std.U64 16#usize)
-  (i : Std.Usize) :
+def koala_bear.poseidon2.w16.cols_to_state_loop
+  (s : Array Std.U64 16#usize) (state : Array koala_bear.KoalaBear 16#usize)
+  (c : Std.Usize) :
   Result (Array koala_bear.KoalaBear 16#usize)
   := do
   loop
-    (fun (state1, i1) => koala_bear.poseidon2.w16.permute_loop1.body s state1
-      i1)
-    (state, i)
+    (fun (state1, c1) => koala_bear.poseidon2.w16.cols_to_state_loop.body s
+      state1 c1)
+    (state, c)
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::cols_to_state]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 325:4-339:5 -/
+@[reducible]
+def koala_bear.poseidon2.w16.cols_to_state
+  (s : Array Std.U64 16#usize) (state : Array koala_bear.KoalaBear 16#usize) :
+  Result (Array koala_bear.KoalaBear 16#usize)
+  := do
+  koala_bear.poseidon2.w16.cols_to_state_loop s state 0#usize
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]: loop body 0:
+    Source: 'src/koala_bear/poseidon2.rs', lines 354:8-357:9 -/
+@[rust_loop_body]
+def koala_bear.poseidon2.w16.permute_lanes_loop.body
+  (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (r : Std.Usize)
+  :
+  Result (ControlFlow ((Array Std.U64 16#usize) × Std.U64 × Std.U64 ×
+    Std.Usize) ((Array Std.U64 16#usize) × Std.U64 × Std.U64))
+  := do
+  if r < 19#usize
+  then
+    let i ← Array.index_usize koala_bear.poseidon2.w16.INTERNAL r
+    let ((s01, rest1), s1) ←
+      koala_bear.poseidon2.w16.partial_step s s0 rest i
+    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
+    ok (cont (s1, s01, rest1, r1))
+  else ok (done (s, s0, rest))
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]: loop 0:
+    Source: 'src/koala_bear/poseidon2.rs', lines 354:8-357:9 -/
+@[rust_loop]
+def koala_bear.poseidon2.w16.permute_lanes_loop
+  (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (r : Std.Usize)
+  :
+  Result ((Array Std.U64 16#usize) × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (s1, s01, rest1, r1) =>
+      koala_bear.poseidon2.w16.permute_lanes_loop.body s1 s01 rest1 r1)
+    (s, s0, rest, r)
+
+/-- [solmath_fields::koala_bear::poseidon2::w16::permute_lanes]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 343:4-365:5 -/
+def koala_bear.poseidon2.w16.permute_lanes
+  (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
+  let s1 ← koala_bear.poseidon2.w16.mix_all_cols s
+  let a ← Array.index_usize koala_bear.poseidon2.w16.INITIAL 0#usize
+  let s2 ← koala_bear.poseidon2.w16.full_sbox_blocks s1 a
+  let s3 ← koala_bear.poseidon2.w16.mix_all_cols s2
+  let a1 ← Array.index_usize koala_bear.poseidon2.w16.INITIAL 1#usize
+  let s4 ← koala_bear.poseidon2.w16.full_sbox_blocks s3 a1
+  let s5 ← koala_bear.poseidon2.w16.mix_all_cols s4
+  let a2 ← Array.index_usize koala_bear.poseidon2.w16.INITIAL 2#usize
+  let s6 ← koala_bear.poseidon2.w16.full_sbox_blocks s5 a2
+  let s7 ← koala_bear.poseidon2.w16.mix_all_cols s6
+  let a3 ← Array.index_usize koala_bear.poseidon2.w16.INITIAL 3#usize
+  let s8 ← koala_bear.poseidon2.w16.full_sbox_blocks s7 a3
+  let ((s0, rest), s9) ← koala_bear.poseidon2.w16.cols_to_partial s8
+  let (s10, s01, rest1) ←
+    koala_bear.poseidon2.w16.permute_lanes_loop s9 s0 rest 0#usize
+  let s11 ←
+    koala_bear.poseidon2.w16.last_partial_and_final0_blocks s10 s01 rest1
+  let s12 ← koala_bear.poseidon2.w16.mix_all_cols s11
+  let a4 ← Array.index_usize koala_bear.poseidon2.w16.FINAL 1#usize
+  let s13 ← koala_bear.poseidon2.w16.full_sbox_blocks s12 a4
+  let s14 ← koala_bear.poseidon2.w16.mix_all_cols s13
+  let a5 ← Array.index_usize koala_bear.poseidon2.w16.FINAL 2#usize
+  let s15 ← koala_bear.poseidon2.w16.full_sbox_blocks s14 a5
+  let s16 ← koala_bear.poseidon2.w16.mix_all_cols s15
+  let a6 ← Array.index_usize koala_bear.poseidon2.w16.FINAL 3#usize
+  koala_bear.poseidon2.w16.full_sbox_blocks s16 a6
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::permute]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 200:4-213:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 369:4-374:5
     Visibility: public -/
 def koala_bear.poseidon2.w16.permute
   (state : Array koala_bear.KoalaBear 16#usize) :
   Result (Array koala_bear.KoalaBear 16#usize)
   := do
   let s := Array.repeat 16#usize 0#u64
-  let s1 ← koala_bear.poseidon2.w16.permute_loop0 state s 0#usize
+  let s1 ← koala_bear.poseidon2.w16.init_blocks state s
   let s2 ← koala_bear.poseidon2.w16.permute_lanes s1
-  koala_bear.poseidon2.w16.permute_loop1 state s2 0#usize
+  koala_bear.poseidon2.w16.cols_to_state s2 state
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::digest]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 215:4-217:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 376:4-378:5 -/
 def koala_bear.poseidon2.w16.digest
   (st : Array koala_bear.KoalaBear 16#usize) :
   Result (Array koala_bear.KoalaBear 8#usize)
@@ -5923,7 +8981,7 @@ def koala_bear.poseidon2.w16.digest
   ok (Array.make 8#usize [ kb, kb1, kb2, kb3, kb4, kb5, kb6, kb7 ])
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::compress]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 223:8-227:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 384:8-388:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w16.compress_loop.body
@@ -5946,7 +9004,7 @@ def koala_bear.poseidon2.w16.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::compress]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 223:8-227:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 384:8-388:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w16.compress_loop
@@ -5961,7 +9019,7 @@ def koala_bear.poseidon2.w16.compress_loop
     (st, i)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::compress]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 220:4-230:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 381:4-391:5
     Visibility: public -/
 def koala_bear.poseidon2.w16.compress
   (left : Array koala_bear.KoalaBear 8#usize)
@@ -5974,7 +9032,7 @@ def koala_bear.poseidon2.w16.compress
   koala_bear.poseidon2.w16.digest st2
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 243:12-247:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 404:12-408:13
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w16.hash_loop0_loop0.body
@@ -6000,7 +9058,7 @@ def koala_bear.poseidon2.w16.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 243:12-247:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 404:12-408:13
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w16.hash_loop0_loop0
@@ -6015,7 +9073,7 @@ def koala_bear.poseidon2.w16.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 241:8-249:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 402:8-410:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w16.hash_loop0.body
@@ -6034,7 +9092,7 @@ def koala_bear.poseidon2.w16.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 241:8-249:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 402:8-410:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w16.hash_loop0
@@ -6047,7 +9105,7 @@ def koala_bear.poseidon2.w16.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 233:4-251:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 394:4-412:5
     Visibility: public -/
 def koala_bear.poseidon2.w16.hash
   (domain : koala_bear.KoalaBear) (input : Slice koala_bear.KoalaBear) :
@@ -6071,25 +9129,25 @@ def koala_bear.poseidon2.w16.hash
   koala_bear.poseidon2.w16.digest st3
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::WIDTH]
-    Source: 'src/koala_bear/poseidon2.rs', lines 260:4-260:32
+    Source: 'src/koala_bear/poseidon2.rs', lines 421:4-421:32
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.WIDTH : Std.Usize := 24#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::RATE]
-    Source: 'src/koala_bear/poseidon2.rs', lines 262:4-262:31
+    Source: 'src/koala_bear/poseidon2.rs', lines 423:4-423:31
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.RATE : Std.Usize := 16#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::DIGEST]
-    Source: 'src/koala_bear/poseidon2.rs', lines 264:4-264:32
+    Source: 'src/koala_bear/poseidon2.rs', lines 425:4-425:32
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.DIGEST : Std.Usize := 8#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::INITIAL]
-    Source: 'src/koala_bear/poseidon2.rs', lines 267:4-292:6 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 428:4-453:6 -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.INITIAL
   : Array (Array Std.U32 24#usize) 4#usize :=
@@ -6129,7 +9187,7 @@ def koala_bear.poseidon2.w24.INITIAL
     ]
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::FINAL]
-    Source: 'src/koala_bear/poseidon2.rs', lines 294:4-319:6 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 455:4-480:6 -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -6168,7 +9226,7 @@ def koala_bear.poseidon2.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::INTERNAL]
-    Source: 'src/koala_bear/poseidon2.rs', lines 321:4-326:6 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 482:4-487:6 -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.INTERNAL : Array Std.U32 23#usize :=
   Array.make 23#usize [
@@ -6181,7 +9239,7 @@ def koala_bear.poseidon2.w24.INTERNAL : Array Std.U32 23#usize :=
     ]
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::DIAG]
-    Source: 'src/koala_bear/poseidon2.rs', lines 329:4-334:6 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 490:4-495:6 -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.DIAG : Array Std.U32 24#usize :=
   Array.make 24#usize [
@@ -6193,7 +9251,7 @@ def koala_bear.poseidon2.w24.DIAG : Array Std.U32 24#usize :=
     ]
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::sbox]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 337:4-340:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 498:4-501:5 -/
 def koala_bear.poseidon2.w24.sbox (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
   let i1 ← koala_bear.P64
@@ -6201,484 +9259,874 @@ def koala_bear.poseidon2.w24.sbox (x : Std.U64) : Result Std.U64 := do
   let i2 ← lift (core.num.U64.wrapping_mul x2 x)
   i2 % i1
 
-/-- [solmath_fields::koala_bear::poseidon2::w24::mix_blocks]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 347:8-358:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.mix_blocks_loop.body
-  (s : Array Std.U64 24#usize) (k : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if k < koala_bear.poseidon2.w24.WIDTH
-  then
-    let a ← Array.index_usize s k
-    let i ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let b ← Array.index_usize s i
-    let i1 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let c ← Array.index_usize s i1
-    let i2 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let d ← Array.index_usize s i2
-    let i3 ← lift (core.num.U64.wrapping_add a b)
-    let i4 ← lift (core.num.U64.wrapping_add i3 c)
-    let t ← lift (core.num.U64.wrapping_add i4 d)
-    let i5 ← lift (core.num.U64.wrapping_add t a)
-    let i6 ← lift (Std.U64.wrapping_shl b 1#u32)
-    let i7 ← lift (core.num.U64.wrapping_add i5 i6)
-    let s1 ← Array.update s k i7
-    let i8 ← lift (core.num.U64.wrapping_add t b)
-    let i9 ← lift (Std.U64.wrapping_shl c 1#u32)
-    let i10 ← lift (core.num.U64.wrapping_add i8 i9)
-    let i11 ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let s2 ← Array.update s1 i11 i10
-    let i12 ← lift (core.num.U64.wrapping_add t c)
-    let i13 ← lift (Std.U64.wrapping_shl d 1#u32)
-    let i14 ← lift (core.num.U64.wrapping_add i12 i13)
-    let i15 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let s3 ← Array.update s2 i15 i14
-    let i16 ← lift (core.num.U64.wrapping_add t d)
-    let i17 ← lift (Std.U64.wrapping_shl a 1#u32)
-    let i18 ← lift (core.num.U64.wrapping_add i16 i17)
-    let i19 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let a1 ← Array.update s3 i19 i18
-    let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
-    ok (cont (a1, k1))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::mix_blocks]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 347:8-358:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.mix_blocks_loop
-  (s : Array Std.U64 24#usize) (k : Std.Usize) :
+/-- [solmath_fields::koala_bear::poseidon2::w24::block4_inline]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 506:4-516:5 -/
+def koala_bear.poseidon2.w24.block4_inline
+  (s : Array Std.U64 24#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
+  (c : Std.U64) (d : Std.U64) :
   Result (Array Std.U64 24#usize)
   := do
-  loop
-    (fun (s1, k1) => koala_bear.poseidon2.w24.mix_blocks_loop.body s1 k1)
-    (s, k)
+  let t01 ← lift (core.num.U64.wrapping_add a b)
+  let t23 ← lift (core.num.U64.wrapping_add c d)
+  let t0123 ← lift (core.num.U64.wrapping_add t01 t23)
+  let t01123 ← lift (core.num.U64.wrapping_add t0123 b)
+  let t01233 ← lift (core.num.U64.wrapping_add t0123 d)
+  let i ← lift (core.num.U64.wrapping_add t01123 t01)
+  let s1 ← Array.update s k i
+  let i1 ← lift (Std.U64.wrapping_shl c 1#u32)
+  let i2 ← lift (core.num.U64.wrapping_add t01123 i1)
+  let i3 ← lift (core.num.Usize.wrapping_add k 1#usize)
+  let s2 ← Array.update s1 i3 i2
+  let i4 ← lift (core.num.U64.wrapping_add t01233 t23)
+  let i5 ← lift (core.num.Usize.wrapping_add k 2#usize)
+  let s3 ← Array.update s2 i5 i4
+  let i6 ← lift (Std.U64.wrapping_shl a 1#u32)
+  let i7 ← lift (core.num.U64.wrapping_add t01233 i6)
+  let i8 ← lift (core.num.Usize.wrapping_add k 3#usize)
+  Array.update s3 i8 i7
 
-/-- [solmath_fields::koala_bear::poseidon2::w24::mix_blocks]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 345:4-359:5 -/
-@[reducible]
-def koala_bear.poseidon2.w24.mix_blocks
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  koala_bear.poseidon2.w24.mix_blocks_loop s 0#usize
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::mix_columns]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 366:8-380:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.mix_columns_loop.body
-  (s : Array Std.U64 24#usize) (c : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
+/-- [solmath_fields::koala_bear::poseidon2::w24::block4_0]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 519:4-521:5 -/
+def koala_bear.poseidon2.w24.block4_0
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
   := do
-  if c < 4#usize
-  then
-    let i ← Array.index_usize s c
-    let i1 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i2 ← Array.index_usize s i1
-    let i3 ← lift (core.num.U64.wrapping_add i i2)
-    let i4 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let i5 ← Array.index_usize s i4
-    let i6 ← lift (core.num.U64.wrapping_add i3 i5)
-    let i7 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i8 ← Array.index_usize s i7
-    let i9 ← lift (core.num.U64.wrapping_add i6 i8)
-    let i10 ← lift (core.num.Usize.wrapping_add c 16#usize)
-    let i11 ← Array.index_usize s i10
-    let i12 ← lift (core.num.U64.wrapping_add i9 i11)
-    let i13 ← lift (core.num.Usize.wrapping_add c 20#usize)
-    let i14 ← Array.index_usize s i13
-    let sum ← lift (core.num.U64.wrapping_add i12 i14)
-    let i15 ← lift (core.num.U64.wrapping_add i sum)
-    let s1 ← Array.update s c i15
-    let i16 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i17 ← Array.index_usize s1 i16
-    let i18 ← lift (core.num.U64.wrapping_add i17 sum)
-    let i19 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let s2 ← Array.update s1 i19 i18
-    let i20 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let i21 ← Array.index_usize s2 i20
-    let i22 ← lift (core.num.U64.wrapping_add i21 sum)
-    let i23 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let s3 ← Array.update s2 i23 i22
-    let i24 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i25 ← Array.index_usize s3 i24
-    let i26 ← lift (core.num.U64.wrapping_add i25 sum)
-    let i27 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let s4 ← Array.update s3 i27 i26
-    let i28 ← lift (core.num.Usize.wrapping_add c 16#usize)
-    let i29 ← Array.index_usize s4 i28
-    let i30 ← lift (core.num.U64.wrapping_add i29 sum)
-    let i31 ← lift (core.num.Usize.wrapping_add c 16#usize)
-    let s5 ← Array.update s4 i31 i30
-    let i32 ← lift (core.num.Usize.wrapping_add c 20#usize)
-    let i33 ← Array.index_usize s5 i32
-    let i34 ← lift (core.num.U64.wrapping_add i33 sum)
-    let i35 ← lift (core.num.Usize.wrapping_add c 20#usize)
-    let a ← Array.update s5 i35 i34
-    let c1 ← lift (core.num.Usize.wrapping_add c 1#usize)
-    ok (cont (a, c1))
-  else ok (done s)
+  koala_bear.poseidon2.w24.block4_inline s 0#usize a b c d
 
-/-- [solmath_fields::koala_bear::poseidon2::w24::mix_columns]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 366:8-380:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.mix_columns_loop
+/-- [solmath_fields::koala_bear::poseidon2::w24::block4_4]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 524:4-526:5 -/
+def koala_bear.poseidon2.w24.block4_4
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  koala_bear.poseidon2.w24.block4_inline s 4#usize a b c d
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::block4_8]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 529:4-531:5 -/
+def koala_bear.poseidon2.w24.block4_8
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  koala_bear.poseidon2.w24.block4_inline s 8#usize a b c d
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::block4_12]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 534:4-536:5 -/
+def koala_bear.poseidon2.w24.block4_12
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  koala_bear.poseidon2.w24.block4_inline s 12#usize a b c d
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::block4_16]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 539:4-541:5 -/
+def koala_bear.poseidon2.w24.block4_16
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  koala_bear.poseidon2.w24.block4_inline s 16#usize a b c d
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::block4_20]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 544:4-546:5 -/
+def koala_bear.poseidon2.w24.block4_20
+  (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
+  (d : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  koala_bear.poseidon2.w24.block4_inline s 20#usize a b c d
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::mix_col]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 549:4-563:5 -/
+def koala_bear.poseidon2.w24.mix_col
   (s : Array Std.U64 24#usize) (c : Std.Usize) :
   Result (Array Std.U64 24#usize)
   := do
-  loop
-    (fun (s1, c1) => koala_bear.poseidon2.w24.mix_columns_loop.body s1 c1)
-    (s, c)
+  let x0 ← Array.index_usize s c
+  let i ← lift (core.num.Usize.wrapping_add c 4#usize)
+  let x1 ← Array.index_usize s i
+  let i1 ← lift (core.num.Usize.wrapping_add c 8#usize)
+  let x2 ← Array.index_usize s i1
+  let i2 ← lift (core.num.Usize.wrapping_add c 12#usize)
+  let x3 ← Array.index_usize s i2
+  let i3 ← lift (core.num.Usize.wrapping_add c 16#usize)
+  let x4 ← Array.index_usize s i3
+  let i4 ← lift (core.num.Usize.wrapping_add c 20#usize)
+  let x5 ← Array.index_usize s i4
+  let i5 ← lift (core.num.U64.wrapping_add x0 x1)
+  let i6 ← lift (core.num.U64.wrapping_add i5 x2)
+  let i7 ← lift (core.num.U64.wrapping_add i6 x3)
+  let i8 ← lift (core.num.U64.wrapping_add i7 x4)
+  let sum ← lift (core.num.U64.wrapping_add i8 x5)
+  let i9 ← lift (core.num.U64.wrapping_add x0 sum)
+  let s1 ← Array.update s c i9
+  let i10 ← lift (core.num.U64.wrapping_add x1 sum)
+  let i11 ← lift (core.num.Usize.wrapping_add c 4#usize)
+  let s2 ← Array.update s1 i11 i10
+  let i12 ← lift (core.num.U64.wrapping_add x2 sum)
+  let i13 ← lift (core.num.Usize.wrapping_add c 8#usize)
+  let s3 ← Array.update s2 i13 i12
+  let i14 ← lift (core.num.U64.wrapping_add x3 sum)
+  let i15 ← lift (core.num.Usize.wrapping_add c 12#usize)
+  let s4 ← Array.update s3 i15 i14
+  let i16 ← lift (core.num.U64.wrapping_add x4 sum)
+  let i17 ← lift (core.num.Usize.wrapping_add c 16#usize)
+  let s5 ← Array.update s4 i17 i16
+  let i18 ← lift (core.num.U64.wrapping_add x5 sum)
+  let i19 ← lift (core.num.Usize.wrapping_add c 20#usize)
+  Array.update s5 i19 i18
 
-/-- [solmath_fields::koala_bear::poseidon2::w24::mix_columns]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 364:4-381:5 -/
-@[reducible]
-def koala_bear.poseidon2.w24.mix_columns
+/-- [solmath_fields::koala_bear::poseidon2::w24::mix_all_cols]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 566:4-571:5 -/
+def koala_bear.poseidon2.w24.mix_all_cols
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  koala_bear.poseidon2.w24.mix_columns_loop s 0#usize
+  let s1 ← koala_bear.poseidon2.w24.mix_col s 0#usize
+  let s2 ← koala_bear.poseidon2.w24.mix_col s1 1#usize
+  let s3 ← koala_bear.poseidon2.w24.mix_col s2 2#usize
+  koala_bear.poseidon2.w24.mix_col s3 3#usize
 
-/-- [solmath_fields::koala_bear::poseidon2::w24::full_sbox]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 387:8-390:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.full_sbox_loop.body
-  (rc : Array Std.U32 24#usize) (s : Array Std.U64 24#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i < koala_bear.poseidon2.w24.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let i2 ← Array.index_usize rc i
-    let i3 ← lift (UScalar.cast .U64 i2)
-    let i4 ← lift (core.num.U64.wrapping_add i1 i3)
-    let i5 ← koala_bear.P64
-    let i6 ← i4 % i5
-    let i7 ← koala_bear.poseidon2.w24.sbox i6
-    let a ← Array.update s i i7
-    let i8 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::full_sbox]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 387:8-390:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.full_sbox_loop
-  (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) (i : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i1) => koala_bear.poseidon2.w24.full_sbox_loop.body rc s1 i1)
-    (s, i)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::full_sbox]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 385:4-391:5 -/
-@[reducible]
-def koala_bear.poseidon2.w24.full_sbox
+/-- [solmath_fields::koala_bear::poseidon2::w24::full_sbox_blocks]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 574:4-605:5 -/
+def koala_bear.poseidon2.w24.full_sbox_blocks
   (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  koala_bear.poseidon2.w24.full_sbox_loop s rc 0#usize
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::full_round]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 394:4-398:5 -/
-def koala_bear.poseidon2.w24.full_round
-  (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  let s1 ← koala_bear.poseidon2.w24.full_sbox s rc
-  let s2 ← koala_bear.poseidon2.w24.mix_blocks s1
-  koala_bear.poseidon2.w24.mix_columns s2
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::lane_sum]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 404:8-407:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.lane_sum_loop.body
-  (s : Array Std.U64 24#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
-  := do
-  if i < koala_bear.poseidon2.w24.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let sum1 ← lift (core.num.U64.wrapping_add sum i1)
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (sum1, i2))
-  else ok (done sum)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::lane_sum]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 404:8-407:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.lane_sum_loop
-  (s : Array Std.U64 24#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result Std.U64
-  := do
-  loop
-    (fun (sum1, i1) => koala_bear.poseidon2.w24.lane_sum_loop.body s sum1 i1)
-    (sum, i)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::lane_sum]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 401:4-409:5 -/
-@[reducible]
-def koala_bear.poseidon2.w24.lane_sum
-  (s : Array Std.U64 24#usize) : Result Std.U64 := do
-  koala_bear.poseidon2.w24.lane_sum_loop s 0#u64 0#usize
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::partial_round]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 418:8-421:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.partial_round_loop.body
-  (i : Std.U64) (sum : Std.U64) (s : Array Std.U64 24#usize) (i1 : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i1 < koala_bear.poseidon2.w24.WIDTH
-  then
-    let i2 ← Array.index_usize s i1
-    let i3 ← Array.index_usize koala_bear.poseidon2.w24.DIAG i1
-    let i4 ← lift (UScalar.cast .U64 i3)
-    let i5 ← lift (core.num.U64.wrapping_mul i2 i4)
-    let i6 ← lift (core.num.U64.wrapping_add sum i5)
-    let i7 ← i6 % i
-    let a ← Array.update s i1 i7
-    let i8 ← lift (core.num.Usize.wrapping_add i1 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::partial_round]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 418:8-421:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.partial_round_loop
-  (i : Std.U64) (s : Array Std.U64 24#usize) (sum : Std.U64) (i1 : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i2) => koala_bear.poseidon2.w24.partial_round_loop.body i sum s1
-      i2)
-    (s, i1)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::partial_round]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 414:4-422:5 -/
-def koala_bear.poseidon2.w24.partial_round
-  (s : Array Std.U64 24#usize) (rc : Std.U32) :
   Result (Array Std.U64 24#usize)
   := do
   let i ← Array.index_usize s 0#usize
-  let i1 ← lift (UScalar.cast .U64 rc)
-  let i2 ← lift (core.num.U64.wrapping_add i i1)
+  let i1 ← Array.index_usize rc 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_add i i2)
+  let i4 ← koala_bear.P64
+  let i5 ← i3 % i4
+  let a ← koala_bear.poseidon2.w24.sbox i5
+  let i6 ← Array.index_usize s 1#usize
+  let i7 ← Array.index_usize rc 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+  let i10 ← i9 % i4
+  let b ← koala_bear.poseidon2.w24.sbox i10
+  let i11 ← Array.index_usize s 2#usize
+  let i12 ← Array.index_usize rc 2#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_add i11 i13)
+  let i15 ← i14 % i4
+  let c ← koala_bear.poseidon2.w24.sbox i15
+  let i16 ← Array.index_usize s 3#usize
+  let i17 ← Array.index_usize rc 3#usize
+  let i18 ← lift (UScalar.cast .U64 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i16 i18)
+  let i20 ← i19 % i4
+  let d ← koala_bear.poseidon2.w24.sbox i20
+  let s1 ← koala_bear.poseidon2.w24.block4_0 s a b c d
+  let i21 ← Array.index_usize s1 4#usize
+  let i22 ← Array.index_usize rc 4#usize
+  let i23 ← lift (UScalar.cast .U64 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i21 i23)
+  let i25 ← i24 % i4
+  let a1 ← koala_bear.poseidon2.w24.sbox i25
+  let i26 ← Array.index_usize s1 5#usize
+  let i27 ← Array.index_usize rc 5#usize
+  let i28 ← lift (UScalar.cast .U64 i27)
+  let i29 ← lift (core.num.U64.wrapping_add i26 i28)
+  let i30 ← i29 % i4
+  let b1 ← koala_bear.poseidon2.w24.sbox i30
+  let i31 ← Array.index_usize s1 6#usize
+  let i32 ← Array.index_usize rc 6#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_add i31 i33)
+  let i35 ← i34 % i4
+  let c1 ← koala_bear.poseidon2.w24.sbox i35
+  let i36 ← Array.index_usize s1 7#usize
+  let i37 ← Array.index_usize rc 7#usize
+  let i38 ← lift (UScalar.cast .U64 i37)
+  let i39 ← lift (core.num.U64.wrapping_add i36 i38)
+  let i40 ← i39 % i4
+  let d1 ← koala_bear.poseidon2.w24.sbox i40
+  let s2 ← koala_bear.poseidon2.w24.block4_4 s1 a1 b1 c1 d1
+  let i41 ← Array.index_usize s2 8#usize
+  let i42 ← Array.index_usize rc 8#usize
+  let i43 ← lift (UScalar.cast .U64 i42)
+  let i44 ← lift (core.num.U64.wrapping_add i41 i43)
+  let i45 ← i44 % i4
+  let a2 ← koala_bear.poseidon2.w24.sbox i45
+  let i46 ← Array.index_usize s2 9#usize
+  let i47 ← Array.index_usize rc 9#usize
+  let i48 ← lift (UScalar.cast .U64 i47)
+  let i49 ← lift (core.num.U64.wrapping_add i46 i48)
+  let i50 ← i49 % i4
+  let b2 ← koala_bear.poseidon2.w24.sbox i50
+  let i51 ← Array.index_usize s2 10#usize
+  let i52 ← Array.index_usize rc 10#usize
+  let i53 ← lift (UScalar.cast .U64 i52)
+  let i54 ← lift (core.num.U64.wrapping_add i51 i53)
+  let i55 ← i54 % i4
+  let c2 ← koala_bear.poseidon2.w24.sbox i55
+  let i56 ← Array.index_usize s2 11#usize
+  let i57 ← Array.index_usize rc 11#usize
+  let i58 ← lift (UScalar.cast .U64 i57)
+  let i59 ← lift (core.num.U64.wrapping_add i56 i58)
+  let i60 ← i59 % i4
+  let d2 ← koala_bear.poseidon2.w24.sbox i60
+  let s3 ← koala_bear.poseidon2.w24.block4_8 s2 a2 b2 c2 d2
+  let i61 ← Array.index_usize s3 12#usize
+  let i62 ← Array.index_usize rc 12#usize
+  let i63 ← lift (UScalar.cast .U64 i62)
+  let i64 ← lift (core.num.U64.wrapping_add i61 i63)
+  let i65 ← i64 % i4
+  let a3 ← koala_bear.poseidon2.w24.sbox i65
+  let i66 ← Array.index_usize s3 13#usize
+  let i67 ← Array.index_usize rc 13#usize
+  let i68 ← lift (UScalar.cast .U64 i67)
+  let i69 ← lift (core.num.U64.wrapping_add i66 i68)
+  let i70 ← i69 % i4
+  let b3 ← koala_bear.poseidon2.w24.sbox i70
+  let i71 ← Array.index_usize s3 14#usize
+  let i72 ← Array.index_usize rc 14#usize
+  let i73 ← lift (UScalar.cast .U64 i72)
+  let i74 ← lift (core.num.U64.wrapping_add i71 i73)
+  let i75 ← i74 % i4
+  let c3 ← koala_bear.poseidon2.w24.sbox i75
+  let i76 ← Array.index_usize s3 15#usize
+  let i77 ← Array.index_usize rc 15#usize
+  let i78 ← lift (UScalar.cast .U64 i77)
+  let i79 ← lift (core.num.U64.wrapping_add i76 i78)
+  let i80 ← i79 % i4
+  let d3 ← koala_bear.poseidon2.w24.sbox i80
+  let s4 ← koala_bear.poseidon2.w24.block4_12 s3 a3 b3 c3 d3
+  let i81 ← Array.index_usize s4 16#usize
+  let i82 ← Array.index_usize rc 16#usize
+  let i83 ← lift (UScalar.cast .U64 i82)
+  let i84 ← lift (core.num.U64.wrapping_add i81 i83)
+  let i85 ← i84 % i4
+  let a4 ← koala_bear.poseidon2.w24.sbox i85
+  let i86 ← Array.index_usize s4 17#usize
+  let i87 ← Array.index_usize rc 17#usize
+  let i88 ← lift (UScalar.cast .U64 i87)
+  let i89 ← lift (core.num.U64.wrapping_add i86 i88)
+  let i90 ← i89 % i4
+  let b4 ← koala_bear.poseidon2.w24.sbox i90
+  let i91 ← Array.index_usize s4 18#usize
+  let i92 ← Array.index_usize rc 18#usize
+  let i93 ← lift (UScalar.cast .U64 i92)
+  let i94 ← lift (core.num.U64.wrapping_add i91 i93)
+  let i95 ← i94 % i4
+  let c4 ← koala_bear.poseidon2.w24.sbox i95
+  let i96 ← Array.index_usize s4 19#usize
+  let i97 ← Array.index_usize rc 19#usize
+  let i98 ← lift (UScalar.cast .U64 i97)
+  let i99 ← lift (core.num.U64.wrapping_add i96 i98)
+  let i100 ← i99 % i4
+  let d4 ← koala_bear.poseidon2.w24.sbox i100
+  let s5 ← koala_bear.poseidon2.w24.block4_16 s4 a4 b4 c4 d4
+  let i101 ← Array.index_usize s5 20#usize
+  let i102 ← Array.index_usize rc 20#usize
+  let i103 ← lift (UScalar.cast .U64 i102)
+  let i104 ← lift (core.num.U64.wrapping_add i101 i103)
+  let i105 ← i104 % i4
+  let a5 ← koala_bear.poseidon2.w24.sbox i105
+  let i106 ← Array.index_usize s5 21#usize
+  let i107 ← Array.index_usize rc 21#usize
+  let i108 ← lift (UScalar.cast .U64 i107)
+  let i109 ← lift (core.num.U64.wrapping_add i106 i108)
+  let i110 ← i109 % i4
+  let b5 ← koala_bear.poseidon2.w24.sbox i110
+  let i111 ← Array.index_usize s5 22#usize
+  let i112 ← Array.index_usize rc 22#usize
+  let i113 ← lift (UScalar.cast .U64 i112)
+  let i114 ← lift (core.num.U64.wrapping_add i111 i113)
+  let i115 ← i114 % i4
+  let c5 ← koala_bear.poseidon2.w24.sbox i115
+  let i116 ← Array.index_usize s5 23#usize
+  let i117 ← Array.index_usize rc 23#usize
+  let i118 ← lift (UScalar.cast .U64 i117)
+  let i119 ← lift (core.num.U64.wrapping_add i116 i118)
+  let i120 ← i119 % i4
+  let d5 ← koala_bear.poseidon2.w24.sbox i120
+  koala_bear.poseidon2.w24.block4_20 s5 a5 b5 c5 d5
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::init_blocks]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 609:4-616:5 -/
+def koala_bear.poseidon2.w24.init_blocks
+  (state : Array koala_bear.KoalaBear 24#usize) (s : Array Std.U64 24#usize) :
+  Result (Array Std.U64 24#usize)
+  := do
+  let kb ← Array.index_usize state 0#usize
+  let i ← lift (UScalar.cast .U64 kb)
+  let kb1 ← Array.index_usize state 1#usize
+  let i1 ← lift (UScalar.cast .U64 kb1)
+  let kb2 ← Array.index_usize state 2#usize
+  let i2 ← lift (UScalar.cast .U64 kb2)
+  let kb3 ← Array.index_usize state 3#usize
+  let i3 ← lift (UScalar.cast .U64 kb3)
+  let s1 ← koala_bear.poseidon2.w24.block4_inline s 0#usize i i1 i2 i3
+  let kb4 ← Array.index_usize state 4#usize
+  let i4 ← lift (UScalar.cast .U64 kb4)
+  let kb5 ← Array.index_usize state 5#usize
+  let i5 ← lift (UScalar.cast .U64 kb5)
+  let kb6 ← Array.index_usize state 6#usize
+  let i6 ← lift (UScalar.cast .U64 kb6)
+  let kb7 ← Array.index_usize state 7#usize
+  let i7 ← lift (UScalar.cast .U64 kb7)
+  let s2 ← koala_bear.poseidon2.w24.block4_inline s1 4#usize i4 i5 i6 i7
+  let kb8 ← Array.index_usize state 8#usize
+  let i8 ← lift (UScalar.cast .U64 kb8)
+  let kb9 ← Array.index_usize state 9#usize
+  let i9 ← lift (UScalar.cast .U64 kb9)
+  let kb10 ← Array.index_usize state 10#usize
+  let i10 ← lift (UScalar.cast .U64 kb10)
+  let kb11 ← Array.index_usize state 11#usize
+  let i11 ← lift (UScalar.cast .U64 kb11)
+  let s3 ← koala_bear.poseidon2.w24.block4_inline s2 8#usize i8 i9 i10 i11
+  let kb12 ← Array.index_usize state 12#usize
+  let i12 ← lift (UScalar.cast .U64 kb12)
+  let kb13 ← Array.index_usize state 13#usize
+  let i13 ← lift (UScalar.cast .U64 kb13)
+  let kb14 ← Array.index_usize state 14#usize
+  let i14 ← lift (UScalar.cast .U64 kb14)
+  let kb15 ← Array.index_usize state 15#usize
+  let i15 ← lift (UScalar.cast .U64 kb15)
+  let s4 ← koala_bear.poseidon2.w24.block4_inline s3 12#usize i12 i13 i14 i15
+  let kb16 ← Array.index_usize state 16#usize
+  let i16 ← lift (UScalar.cast .U64 kb16)
+  let kb17 ← Array.index_usize state 17#usize
+  let i17 ← lift (UScalar.cast .U64 kb17)
+  let kb18 ← Array.index_usize state 18#usize
+  let i18 ← lift (UScalar.cast .U64 kb18)
+  let kb19 ← Array.index_usize state 19#usize
+  let i19 ← lift (UScalar.cast .U64 kb19)
+  let s5 ← koala_bear.poseidon2.w24.block4_inline s4 16#usize i16 i17 i18 i19
+  let kb20 ← Array.index_usize state 20#usize
+  let i20 ← lift (UScalar.cast .U64 kb20)
+  let kb21 ← Array.index_usize state 21#usize
+  let i21 ← lift (UScalar.cast .U64 kb21)
+  let kb22 ← Array.index_usize state 22#usize
+  let i22 ← lift (UScalar.cast .U64 kb22)
+  let kb23 ← Array.index_usize state 23#usize
+  let i23 ← lift (UScalar.cast .U64 kb23)
+  koala_bear.poseidon2.w24.block4_inline s5 20#usize i20 i21 i22 i23
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::col_to_partial_1]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 619:4-640:5 -/
+def koala_bear.poseidon2.w24.col_to_partial_1
+  (s : Array Std.U64 24#usize) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let x0 ← Array.index_usize s 1#usize
+  let x1 ← Array.index_usize s 5#usize
+  let x2 ← Array.index_usize s 9#usize
+  let x3 ← Array.index_usize s 13#usize
+  let x4 ← Array.index_usize s 17#usize
+  let x5 ← Array.index_usize s 21#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let i2 ← lift (core.num.U64.wrapping_add i1 x3)
+  let i3 ← lift (core.num.U64.wrapping_add i2 x4)
+  let sum ← lift (core.num.U64.wrapping_add i3 x5)
+  let i4 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i5 ← koala_bear.P64
+  let v0 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i7 % i5
+  let i8 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i8 % i5
+  let i9 ← lift (core.num.U64.wrapping_add x4 sum)
+  let v4 ← i9 % i5
+  let i10 ← lift (core.num.U64.wrapping_add x5 sum)
+  let v5 ← i10 % i5
+  let s1 ← Array.update s 1#usize v0
+  let s2 ← Array.update s1 5#usize v1
+  let s3 ← Array.update s2 9#usize v2
+  let s4 ← Array.update s3 13#usize v3
+  let s5 ← Array.update s4 17#usize v4
+  let s6 ← Array.update s5 21#usize v5
+  let i11 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 v2)
+  let i13 ← lift (core.num.U64.wrapping_add i12 v3)
+  let i14 ← lift (core.num.U64.wrapping_add i13 v4)
+  let i15 ← lift (core.num.U64.wrapping_add i14 v5)
+  ok (i15, s6)
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::col_to_partial_2]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 643:4-664:5 -/
+def koala_bear.poseidon2.w24.col_to_partial_2
+  (s : Array Std.U64 24#usize) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let x0 ← Array.index_usize s 2#usize
+  let x1 ← Array.index_usize s 6#usize
+  let x2 ← Array.index_usize s 10#usize
+  let x3 ← Array.index_usize s 14#usize
+  let x4 ← Array.index_usize s 18#usize
+  let x5 ← Array.index_usize s 22#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let i2 ← lift (core.num.U64.wrapping_add i1 x3)
+  let i3 ← lift (core.num.U64.wrapping_add i2 x4)
+  let sum ← lift (core.num.U64.wrapping_add i3 x5)
+  let i4 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i5 ← koala_bear.P64
+  let v0 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i7 % i5
+  let i8 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i8 % i5
+  let i9 ← lift (core.num.U64.wrapping_add x4 sum)
+  let v4 ← i9 % i5
+  let i10 ← lift (core.num.U64.wrapping_add x5 sum)
+  let v5 ← i10 % i5
+  let s1 ← Array.update s 2#usize v0
+  let s2 ← Array.update s1 6#usize v1
+  let s3 ← Array.update s2 10#usize v2
+  let s4 ← Array.update s3 14#usize v3
+  let s5 ← Array.update s4 18#usize v4
+  let s6 ← Array.update s5 22#usize v5
+  let i11 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 v2)
+  let i13 ← lift (core.num.U64.wrapping_add i12 v3)
+  let i14 ← lift (core.num.U64.wrapping_add i13 v4)
+  let i15 ← lift (core.num.U64.wrapping_add i14 v5)
+  ok (i15, s6)
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::col_to_partial_3]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 667:4-688:5 -/
+def koala_bear.poseidon2.w24.col_to_partial_3
+  (s : Array Std.U64 24#usize) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let x0 ← Array.index_usize s 3#usize
+  let x1 ← Array.index_usize s 7#usize
+  let x2 ← Array.index_usize s 11#usize
+  let x3 ← Array.index_usize s 15#usize
+  let x4 ← Array.index_usize s 19#usize
+  let x5 ← Array.index_usize s 23#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let i2 ← lift (core.num.U64.wrapping_add i1 x3)
+  let i3 ← lift (core.num.U64.wrapping_add i2 x4)
+  let sum ← lift (core.num.U64.wrapping_add i3 x5)
+  let i4 ← lift (core.num.U64.wrapping_add x0 sum)
+  let i5 ← koala_bear.P64
+  let v0 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_add x1 sum)
+  let v1 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_add x2 sum)
+  let v2 ← i7 % i5
+  let i8 ← lift (core.num.U64.wrapping_add x3 sum)
+  let v3 ← i8 % i5
+  let i9 ← lift (core.num.U64.wrapping_add x4 sum)
+  let v4 ← i9 % i5
+  let i10 ← lift (core.num.U64.wrapping_add x5 sum)
+  let v5 ← i10 % i5
+  let s1 ← Array.update s 3#usize v0
+  let s2 ← Array.update s1 7#usize v1
+  let s3 ← Array.update s2 11#usize v2
+  let s4 ← Array.update s3 15#usize v3
+  let s5 ← Array.update s4 19#usize v4
+  let s6 ← Array.update s5 23#usize v5
+  let i11 ← lift (core.num.U64.wrapping_add v0 v1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 v2)
+  let i13 ← lift (core.num.U64.wrapping_add i12 v3)
+  let i14 ← lift (core.num.U64.wrapping_add i13 v4)
+  let i15 ← lift (core.num.U64.wrapping_add i14 v5)
+  ok (i15, s6)
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::cols_to_partial]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 693:4-718:5 -/
+def koala_bear.poseidon2.w24.cols_to_partial
+  (s : Array Std.U64 24#usize) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let x0 ← Array.index_usize s 0#usize
+  let x1 ← Array.index_usize s 4#usize
+  let x2 ← Array.index_usize s 8#usize
+  let x3 ← Array.index_usize s 12#usize
+  let x4 ← Array.index_usize s 16#usize
+  let x5 ← Array.index_usize s 20#usize
+  let i ← lift (core.num.U64.wrapping_add x0 x1)
+  let i1 ← lift (core.num.U64.wrapping_add i x2)
+  let i2 ← lift (core.num.U64.wrapping_add i1 x3)
+  let i3 ← lift (core.num.U64.wrapping_add i2 x4)
+  let sum0 ← lift (core.num.U64.wrapping_add i3 x5)
+  let s0 ← lift (core.num.U64.wrapping_add x0 sum0)
+  let i4 ← lift (core.num.U64.wrapping_add x1 sum0)
+  let i5 ← koala_bear.P64
+  let v1 ← i4 % i5
+  let i6 ← lift (core.num.U64.wrapping_add x2 sum0)
+  let v2 ← i6 % i5
+  let i7 ← lift (core.num.U64.wrapping_add x3 sum0)
+  let v3 ← i7 % i5
+  let i8 ← lift (core.num.U64.wrapping_add x4 sum0)
+  let v4 ← i8 % i5
+  let i9 ← lift (core.num.U64.wrapping_add x5 sum0)
+  let v5 ← i9 % i5
+  let s1 ← Array.update s 4#usize v1
+  let s2 ← Array.update s1 8#usize v2
+  let s3 ← Array.update s2 12#usize v3
+  let s4 ← Array.update s3 16#usize v4
+  let s5 ← Array.update s4 20#usize v5
+  let i10 ← lift (core.num.U64.wrapping_add v1 v2)
+  let i11 ← lift (core.num.U64.wrapping_add i10 v3)
+  let i12 ← lift (core.num.U64.wrapping_add i11 v4)
+  let rest0 ← lift (core.num.U64.wrapping_add i12 v5)
+  let (i13, s6) ← koala_bear.poseidon2.w24.col_to_partial_1 s5
+  let i14 ← lift (core.num.U64.wrapping_add rest0 i13)
+  let (i15, s7) ← koala_bear.poseidon2.w24.col_to_partial_2 s6
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let (i17, s8) ← koala_bear.poseidon2.w24.col_to_partial_3 s7
+  let rest ← lift (core.num.U64.wrapping_add i16 i17)
+  ok ((s0, rest), s8)
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::partial_lane]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 721:4-725:5 -/
+def koala_bear.poseidon2.w24.partial_lane
+  (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
+  :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let i1 ← Array.index_usize s i
+  let i2 ← Array.index_usize koala_bear.poseidon2.w24.DIAG i
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add sum i4)
+  let i6 ← koala_bear.P64
+  let v ← i5 % i6
+  let s1 ← Array.update s i v
+  let i7 ← lift (core.num.U64.wrapping_add rest v)
+  ok (i7, s1)
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::partial_lanes_lo]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 728:4-739:5 -/
+def koala_bear.poseidon2.w24.partial_lanes_lo
+  (s : Array Std.U64 24#usize) (sum : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let (acc, s1) ← koala_bear.poseidon2.w24.partial_lane s 1#usize sum 0#u64
+  let (acc1, s2) ← koala_bear.poseidon2.w24.partial_lane s1 2#usize sum acc
+  let (acc2, s3) ← koala_bear.poseidon2.w24.partial_lane s2 3#usize sum acc1
+  let (acc3, s4) ← koala_bear.poseidon2.w24.partial_lane s3 4#usize sum acc2
+  let (acc4, s5) ← koala_bear.poseidon2.w24.partial_lane s4 5#usize sum acc3
+  let (acc5, s6) ← koala_bear.poseidon2.w24.partial_lane s5 6#usize sum acc4
+  let (acc6, s7) ← koala_bear.poseidon2.w24.partial_lane s6 7#usize sum acc5
+  koala_bear.poseidon2.w24.partial_lane s7 8#usize sum acc6
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::partial_lanes_mid]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 742:4-753:5 -/
+def koala_bear.poseidon2.w24.partial_lanes_mid
+  (s : Array Std.U64 24#usize) (sum : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let (acc, s1) ← koala_bear.poseidon2.w24.partial_lane s 9#usize sum 0#u64
+  let (acc1, s2) ← koala_bear.poseidon2.w24.partial_lane s1 10#usize sum acc
+  let (acc2, s3) ← koala_bear.poseidon2.w24.partial_lane s2 11#usize sum acc1
+  let (acc3, s4) ← koala_bear.poseidon2.w24.partial_lane s3 12#usize sum acc2
+  let (acc4, s5) ← koala_bear.poseidon2.w24.partial_lane s4 13#usize sum acc3
+  let (acc5, s6) ← koala_bear.poseidon2.w24.partial_lane s5 14#usize sum acc4
+  let (acc6, s7) ← koala_bear.poseidon2.w24.partial_lane s6 15#usize sum acc5
+  koala_bear.poseidon2.w24.partial_lane s7 16#usize sum acc6
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::partial_lanes_hi]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 756:4-766:5 -/
+def koala_bear.poseidon2.w24.partial_lanes_hi
+  (s : Array Std.U64 24#usize) (sum : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 24#usize))
+  := do
+  let (acc, s1) ← koala_bear.poseidon2.w24.partial_lane s 17#usize sum 0#u64
+  let (acc1, s2) ← koala_bear.poseidon2.w24.partial_lane s1 18#usize sum acc
+  let (acc2, s3) ← koala_bear.poseidon2.w24.partial_lane s2 19#usize sum acc1
+  let (acc3, s4) ← koala_bear.poseidon2.w24.partial_lane s3 20#usize sum acc2
+  let (acc4, s5) ← koala_bear.poseidon2.w24.partial_lane s4 21#usize sum acc3
+  let (acc5, s6) ← koala_bear.poseidon2.w24.partial_lane s5 22#usize sum acc4
+  koala_bear.poseidon2.w24.partial_lane s6 23#usize sum acc5
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::partial_step]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 770:4-778:5 -/
+def koala_bear.poseidon2.w24.partial_step
+  (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let i ← lift (UScalar.cast .U64 rc)
+  let i1 ← lift (core.num.U64.wrapping_add s0 i)
+  let i2 ← koala_bear.P64
+  let i3 ← i1 % i2
+  let x0 ← koala_bear.poseidon2.w24.sbox i3
+  let sum ← lift (core.num.U64.wrapping_add rest x0)
+  let i4 ← lift (core.num.U64.wrapping_add rest i2)
+  let next_s0 ← lift (core.num.U64.wrapping_sub i4 x0)
+  let (i5, s1) ← koala_bear.poseidon2.w24.partial_lanes_lo s sum
+  let (i6, s2) ← koala_bear.poseidon2.w24.partial_lanes_mid s1 sum
+  let i7 ← lift (core.num.U64.wrapping_add i5 i6)
+  let (i8, s3) ← koala_bear.poseidon2.w24.partial_lanes_hi s2 sum
+  let next_rest ← lift (core.num.U64.wrapping_add i7 i8)
+  ok ((next_s0, next_rest), s3)
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::last_partial_sbox]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 781:4-787:5 -/
+def koala_bear.poseidon2.w24.last_partial_sbox
+  (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) :
+  Result Std.U64
+  := do
+  let i1 ← Array.index_usize s i
+  let i2 ← Array.index_usize koala_bear.poseidon2.w24.DIAG i
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add sum i4)
+  let a ← Array.index_usize koala_bear.poseidon2.w24.FINAL 0#usize
+  let i6 ← Array.index_usize a i
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add i5 i7)
+  let i9 ← koala_bear.P64
+  let i10 ← i8 % i9
+  koala_bear.poseidon2.w24.sbox i10
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::last_partial_and_final0_blocks]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 791:4-825:5 -/
+def koala_bear.poseidon2.w24.last_partial_and_final0_blocks
+  (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  let i ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 22#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (core.num.U64.wrapping_add s0 i1)
   let i3 ← koala_bear.P64
   let i4 ← i2 % i3
-  let i5 ← koala_bear.poseidon2.w24.sbox i4
-  let s1 ← Array.update s 0#usize i5
-  let sum ← koala_bear.poseidon2.w24.lane_sum s1
-  koala_bear.poseidon2.w24.partial_round_loop i3 s1 sum 0#usize
+  let x0 ← koala_bear.poseidon2.w24.sbox i4
+  let sum ← lift (core.num.U64.wrapping_add rest x0)
+  let i5 ← lift (core.num.U64.wrapping_add rest i3)
+  let v0 ← lift (core.num.U64.wrapping_sub i5 x0)
+  let a ← Array.index_usize koala_bear.poseidon2.w24.FINAL 0#usize
+  let i6 ← Array.index_usize a 0#usize
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add v0 i7)
+  let i9 ← i8 % i3
+  let a1 ← koala_bear.poseidon2.w24.sbox i9
+  let b ← koala_bear.poseidon2.w24.last_partial_sbox s 1#usize sum
+  let c ← koala_bear.poseidon2.w24.last_partial_sbox s 2#usize sum
+  let d ← koala_bear.poseidon2.w24.last_partial_sbox s 3#usize sum
+  let s1 ← koala_bear.poseidon2.w24.block4_0 s a1 b c d
+  let a2 ← koala_bear.poseidon2.w24.last_partial_sbox s1 4#usize sum
+  let b1 ← koala_bear.poseidon2.w24.last_partial_sbox s1 5#usize sum
+  let c1 ← koala_bear.poseidon2.w24.last_partial_sbox s1 6#usize sum
+  let d1 ← koala_bear.poseidon2.w24.last_partial_sbox s1 7#usize sum
+  let s2 ← koala_bear.poseidon2.w24.block4_4 s1 a2 b1 c1 d1
+  let a3 ← koala_bear.poseidon2.w24.last_partial_sbox s2 8#usize sum
+  let b2 ← koala_bear.poseidon2.w24.last_partial_sbox s2 9#usize sum
+  let c2 ← koala_bear.poseidon2.w24.last_partial_sbox s2 10#usize sum
+  let d2 ← koala_bear.poseidon2.w24.last_partial_sbox s2 11#usize sum
+  let s3 ← koala_bear.poseidon2.w24.block4_8 s2 a3 b2 c2 d2
+  let a4 ← koala_bear.poseidon2.w24.last_partial_sbox s3 12#usize sum
+  let b3 ← koala_bear.poseidon2.w24.last_partial_sbox s3 13#usize sum
+  let c3 ← koala_bear.poseidon2.w24.last_partial_sbox s3 14#usize sum
+  let d3 ← koala_bear.poseidon2.w24.last_partial_sbox s3 15#usize sum
+  let s4 ← koala_bear.poseidon2.w24.block4_12 s3 a4 b3 c3 d3
+  let a5 ← koala_bear.poseidon2.w24.last_partial_sbox s4 16#usize sum
+  let b4 ← koala_bear.poseidon2.w24.last_partial_sbox s4 17#usize sum
+  let c4 ← koala_bear.poseidon2.w24.last_partial_sbox s4 18#usize sum
+  let d4 ← koala_bear.poseidon2.w24.last_partial_sbox s4 19#usize sum
+  let s5 ← koala_bear.poseidon2.w24.block4_16 s4 a5 b4 c4 d4
+  let a6 ← koala_bear.poseidon2.w24.last_partial_sbox s5 20#usize sum
+  let b5 ← koala_bear.poseidon2.w24.last_partial_sbox s5 21#usize sum
+  let c5 ← koala_bear.poseidon2.w24.last_partial_sbox s5 22#usize sum
+  let d5 ← koala_bear.poseidon2.w24.last_partial_sbox s5 23#usize sum
+  koala_bear.poseidon2.w24.block4_20 s5 a6 b5 c5 d5
 
-/-- [solmath_fields::koala_bear::poseidon2::w24::reduce_lanes]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 427:8-430:9 -/
+/-- [solmath_fields::koala_bear::poseidon2::w24::cols_to_state]: loop body 0:
+    Source: 'src/koala_bear/poseidon2.rs', lines 831:8-846:9 -/
 @[rust_loop_body]
-def koala_bear.poseidon2.w24.reduce_lanes_loop.body
-  (s : Array Std.U64 24#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i < koala_bear.poseidon2.w24.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let i2 ← koala_bear.P64
-    let i3 ← i1 % i2
-    let a ← Array.update s i i3
-    let i4 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i4))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::reduce_lanes]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 427:8-430:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.reduce_lanes_loop
-  (s : Array Std.U64 24#usize) (i : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i1) => koala_bear.poseidon2.w24.reduce_lanes_loop.body s1 i1)
-    (s, i)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::reduce_lanes]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 425:4-431:5 -/
-@[reducible]
-def koala_bear.poseidon2.w24.reduce_lanes
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  koala_bear.poseidon2.w24.reduce_lanes_loop s 0#usize
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute_lanes]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 439:8-442:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.permute_lanes_loop0.body
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if r < 4#usize
-  then
-    let a ← Array.index_usize koala_bear.poseidon2.w24.INITIAL r
-    let s1 ← koala_bear.poseidon2.w24.full_round s a
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute_lanes]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 439:8-442:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.permute_lanes_loop0
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, r1) => koala_bear.poseidon2.w24.permute_lanes_loop0.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute_lanes]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 445:8-448:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.permute_lanes_loop1.body
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if r < 23#usize
-  then
-    let i ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL r
-    let s1 ← koala_bear.poseidon2.w24.partial_round s i
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute_lanes]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 445:8-448:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.permute_lanes_loop1
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, r1) => koala_bear.poseidon2.w24.permute_lanes_loop1.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute_lanes]: loop body 2:
-    Source: 'src/koala_bear/poseidon2.rs', lines 450:8-453:9 -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.permute_lanes_loop2.body
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if r < 4#usize
-  then
-    let a ← Array.index_usize koala_bear.poseidon2.w24.FINAL r
-    let s1 ← koala_bear.poseidon2.w24.full_round s a
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute_lanes]: loop 2:
-    Source: 'src/koala_bear/poseidon2.rs', lines 450:8-453:9 -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.permute_lanes_loop2
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, r1) => koala_bear.poseidon2.w24.permute_lanes_loop2.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute_lanes]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 435:4-455:5 -/
-def koala_bear.poseidon2.w24.permute_lanes
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  let s1 ← koala_bear.poseidon2.w24.mix_blocks s
-  let s2 ← koala_bear.poseidon2.w24.mix_columns s1
-  let s3 ← koala_bear.poseidon2.w24.permute_lanes_loop0 s2 0#usize
-  let s4 ← koala_bear.poseidon2.w24.reduce_lanes s3
-  let s5 ← koala_bear.poseidon2.w24.permute_lanes_loop1 s4 0#usize
-  let s6 ← koala_bear.poseidon2.w24.permute_lanes_loop2 s5 0#usize
-  koala_bear.poseidon2.w24.reduce_lanes s6
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 462:8-465:9
-    Visibility: public -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.permute_loop0.body
-  (state : Array koala_bear.KoalaBear 24#usize) (s : Array Std.U64 24#usize)
-  (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i < koala_bear.poseidon2.w24.WIDTH
-  then
-    let kb ← Array.index_usize state i
-    let i1 ← lift (UScalar.cast .U64 kb)
-    let a ← Array.update s i i1
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i2))
-  else ok (done s)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 462:8-465:9
-    Visibility: public -/
-@[rust_loop]
-def koala_bear.poseidon2.w24.permute_loop0
-  (state : Array koala_bear.KoalaBear 24#usize) (s : Array Std.U64 24#usize)
-  (i : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i1) => koala_bear.poseidon2.w24.permute_loop0.body state s1 i1)
-    (s, i)
-
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 468:8-471:9
-    Visibility: public -/
-@[rust_loop_body]
-def koala_bear.poseidon2.w24.permute_loop1.body
+def koala_bear.poseidon2.w24.cols_to_state_loop.body
   (s : Array Std.U64 24#usize) (state : Array koala_bear.KoalaBear 24#usize)
-  (i : Std.Usize) :
+  (c : Std.Usize) :
   Result (ControlFlow ((Array koala_bear.KoalaBear 24#usize) × Std.Usize)
     (Array koala_bear.KoalaBear 24#usize))
   := do
-  if i < koala_bear.poseidon2.w24.WIDTH
+  if c < 4#usize
   then
-    let i1 ← Array.index_usize s i
-    let i2 ← lift (UScalar.cast .U32 i1)
-    let a ← Array.update state i i2
-    let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i3))
+    let x0 ← Array.index_usize s c
+    let i ← lift (core.num.Usize.wrapping_add c 4#usize)
+    let x1 ← Array.index_usize s i
+    let i1 ← lift (core.num.Usize.wrapping_add c 8#usize)
+    let x2 ← Array.index_usize s i1
+    let i2 ← lift (core.num.Usize.wrapping_add c 12#usize)
+    let x3 ← Array.index_usize s i2
+    let i3 ← lift (core.num.Usize.wrapping_add c 16#usize)
+    let x4 ← Array.index_usize s i3
+    let i4 ← lift (core.num.Usize.wrapping_add c 20#usize)
+    let x5 ← Array.index_usize s i4
+    let i5 ← lift (core.num.U64.wrapping_add x0 x1)
+    let i6 ← lift (core.num.U64.wrapping_add i5 x2)
+    let i7 ← lift (core.num.U64.wrapping_add i6 x3)
+    let i8 ← lift (core.num.U64.wrapping_add i7 x4)
+    let sum ← lift (core.num.U64.wrapping_add i8 x5)
+    let i9 ← lift (core.num.U64.wrapping_add x0 sum)
+    let i10 ← koala_bear.P64
+    let i11 ← i9 % i10
+    let i12 ← lift (UScalar.cast .U32 i11)
+    let state1 ← Array.update state c i12
+    let i13 ← lift (core.num.U64.wrapping_add x1 sum)
+    let i14 ← i13 % i10
+    let i15 ← lift (UScalar.cast .U32 i14)
+    let i16 ← lift (core.num.Usize.wrapping_add c 4#usize)
+    let state2 ← Array.update state1 i16 i15
+    let i17 ← lift (core.num.U64.wrapping_add x2 sum)
+    let i18 ← i17 % i10
+    let i19 ← lift (UScalar.cast .U32 i18)
+    let i20 ← lift (core.num.Usize.wrapping_add c 8#usize)
+    let state3 ← Array.update state2 i20 i19
+    let i21 ← lift (core.num.U64.wrapping_add x3 sum)
+    let i22 ← i21 % i10
+    let i23 ← lift (UScalar.cast .U32 i22)
+    let i24 ← lift (core.num.Usize.wrapping_add c 12#usize)
+    let state4 ← Array.update state3 i24 i23
+    let i25 ← lift (core.num.U64.wrapping_add x4 sum)
+    let i26 ← i25 % i10
+    let i27 ← lift (UScalar.cast .U32 i26)
+    let i28 ← lift (core.num.Usize.wrapping_add c 16#usize)
+    let state5 ← Array.update state4 i28 i27
+    let i29 ← lift (core.num.U64.wrapping_add x5 sum)
+    let i30 ← i29 % i10
+    let i31 ← lift (UScalar.cast .U32 i30)
+    let i32 ← lift (core.num.Usize.wrapping_add c 20#usize)
+    let a ← Array.update state5 i32 i31
+    let c1 ← lift (core.num.Usize.wrapping_add c 1#usize)
+    ok (cont (a, c1))
   else ok (done state)
 
-/-- [solmath_fields::koala_bear::poseidon2::w24::permute]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 468:8-471:9
-    Visibility: public -/
+/-- [solmath_fields::koala_bear::poseidon2::w24::cols_to_state]: loop 0:
+    Source: 'src/koala_bear/poseidon2.rs', lines 831:8-846:9 -/
 @[rust_loop]
-def koala_bear.poseidon2.w24.permute_loop1
-  (state : Array koala_bear.KoalaBear 24#usize) (s : Array Std.U64 24#usize)
-  (i : Std.Usize) :
+def koala_bear.poseidon2.w24.cols_to_state_loop
+  (s : Array Std.U64 24#usize) (state : Array koala_bear.KoalaBear 24#usize)
+  (c : Std.Usize) :
   Result (Array koala_bear.KoalaBear 24#usize)
   := do
   loop
-    (fun (state1, i1) => koala_bear.poseidon2.w24.permute_loop1.body s state1
-      i1)
-    (state, i)
+    (fun (state1, c1) => koala_bear.poseidon2.w24.cols_to_state_loop.body s
+      state1 c1)
+    (state, c)
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::cols_to_state]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 829:4-847:5 -/
+@[reducible]
+def koala_bear.poseidon2.w24.cols_to_state
+  (s : Array Std.U64 24#usize) (state : Array koala_bear.KoalaBear 24#usize) :
+  Result (Array koala_bear.KoalaBear 24#usize)
+  := do
+  koala_bear.poseidon2.w24.cols_to_state_loop s state 0#usize
+
+/-- [solmath_fields::koala_bear::poseidon2::w24::permute_lanes]:
+    Source: 'src/koala_bear/poseidon2.rs', lines 851:4-890:5 -/
+def koala_bear.poseidon2.w24.permute_lanes
+  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
+  let s1 ← koala_bear.poseidon2.w24.mix_all_cols s
+  let a ← Array.index_usize koala_bear.poseidon2.w24.INITIAL 0#usize
+  let s2 ← koala_bear.poseidon2.w24.full_sbox_blocks s1 a
+  let s3 ← koala_bear.poseidon2.w24.mix_all_cols s2
+  let a1 ← Array.index_usize koala_bear.poseidon2.w24.INITIAL 1#usize
+  let s4 ← koala_bear.poseidon2.w24.full_sbox_blocks s3 a1
+  let s5 ← koala_bear.poseidon2.w24.mix_all_cols s4
+  let a2 ← Array.index_usize koala_bear.poseidon2.w24.INITIAL 2#usize
+  let s6 ← koala_bear.poseidon2.w24.full_sbox_blocks s5 a2
+  let s7 ← koala_bear.poseidon2.w24.mix_all_cols s6
+  let a3 ← Array.index_usize koala_bear.poseidon2.w24.INITIAL 3#usize
+  let s8 ← koala_bear.poseidon2.w24.full_sbox_blocks s7 a3
+  let ((s0, rest), s9) ← koala_bear.poseidon2.w24.cols_to_partial s8
+  let i ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 0#usize
+  let ((s01, rest1), s10) ←
+    koala_bear.poseidon2.w24.partial_step s9 s0 rest i
+  let i1 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 1#usize
+  let ((s02, rest2), s11) ←
+    koala_bear.poseidon2.w24.partial_step s10 s01 rest1 i1
+  let i2 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 2#usize
+  let ((s03, rest3), s12) ←
+    koala_bear.poseidon2.w24.partial_step s11 s02 rest2 i2
+  let i3 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 3#usize
+  let ((s04, rest4), s13) ←
+    koala_bear.poseidon2.w24.partial_step s12 s03 rest3 i3
+  let i4 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 4#usize
+  let ((s05, rest5), s14) ←
+    koala_bear.poseidon2.w24.partial_step s13 s04 rest4 i4
+  let i5 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 5#usize
+  let ((s06, rest6), s15) ←
+    koala_bear.poseidon2.w24.partial_step s14 s05 rest5 i5
+  let i6 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 6#usize
+  let ((s07, rest7), s16) ←
+    koala_bear.poseidon2.w24.partial_step s15 s06 rest6 i6
+  let i7 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 7#usize
+  let ((s08, rest8), s17) ←
+    koala_bear.poseidon2.w24.partial_step s16 s07 rest7 i7
+  let i8 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 8#usize
+  let ((s09, rest9), s18) ←
+    koala_bear.poseidon2.w24.partial_step s17 s08 rest8 i8
+  let i9 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 9#usize
+  let ((s010, rest10), s19) ←
+    koala_bear.poseidon2.w24.partial_step s18 s09 rest9 i9
+  let i10 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 10#usize
+  let ((s011, rest11), s20) ←
+    koala_bear.poseidon2.w24.partial_step s19 s010 rest10 i10
+  let i11 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 11#usize
+  let ((s012, rest12), s21) ←
+    koala_bear.poseidon2.w24.partial_step s20 s011 rest11 i11
+  let i12 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 12#usize
+  let ((s013, rest13), s22) ←
+    koala_bear.poseidon2.w24.partial_step s21 s012 rest12 i12
+  let i13 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 13#usize
+  let ((s014, rest14), s23) ←
+    koala_bear.poseidon2.w24.partial_step s22 s013 rest13 i13
+  let i14 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 14#usize
+  let ((s015, rest15), s24) ←
+    koala_bear.poseidon2.w24.partial_step s23 s014 rest14 i14
+  let i15 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 15#usize
+  let ((s016, rest16), s25) ←
+    koala_bear.poseidon2.w24.partial_step s24 s015 rest15 i15
+  let i16 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 16#usize
+  let ((s017, rest17), s26) ←
+    koala_bear.poseidon2.w24.partial_step s25 s016 rest16 i16
+  let i17 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 17#usize
+  let ((s018, rest18), s27) ←
+    koala_bear.poseidon2.w24.partial_step s26 s017 rest17 i17
+  let i18 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 18#usize
+  let ((s019, rest19), s28) ←
+    koala_bear.poseidon2.w24.partial_step s27 s018 rest18 i18
+  let i19 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 19#usize
+  let ((s020, rest20), s29) ←
+    koala_bear.poseidon2.w24.partial_step s28 s019 rest19 i19
+  let i20 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 20#usize
+  let ((s021, rest21), s30) ←
+    koala_bear.poseidon2.w24.partial_step s29 s020 rest20 i20
+  let i21 ← Array.index_usize koala_bear.poseidon2.w24.INTERNAL 21#usize
+  let ((s022, rest22), s31) ←
+    koala_bear.poseidon2.w24.partial_step s30 s021 rest21 i21
+  let s32 ←
+    koala_bear.poseidon2.w24.last_partial_and_final0_blocks s31 s022 rest22
+  let s33 ← koala_bear.poseidon2.w24.mix_all_cols s32
+  let a4 ← Array.index_usize koala_bear.poseidon2.w24.FINAL 1#usize
+  let s34 ← koala_bear.poseidon2.w24.full_sbox_blocks s33 a4
+  let s35 ← koala_bear.poseidon2.w24.mix_all_cols s34
+  let a5 ← Array.index_usize koala_bear.poseidon2.w24.FINAL 2#usize
+  let s36 ← koala_bear.poseidon2.w24.full_sbox_blocks s35 a5
+  let s37 ← koala_bear.poseidon2.w24.mix_all_cols s36
+  let a6 ← Array.index_usize koala_bear.poseidon2.w24.FINAL 3#usize
+  koala_bear.poseidon2.w24.full_sbox_blocks s37 a6
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::permute]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 459:4-472:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 894:4-899:5
     Visibility: public -/
 def koala_bear.poseidon2.w24.permute
   (state : Array koala_bear.KoalaBear 24#usize) :
   Result (Array koala_bear.KoalaBear 24#usize)
   := do
   let s := Array.repeat 24#usize 0#u64
-  let s1 ← koala_bear.poseidon2.w24.permute_loop0 state s 0#usize
+  let s1 ← koala_bear.poseidon2.w24.init_blocks state s
   let s2 ← koala_bear.poseidon2.w24.permute_lanes s1
-  koala_bear.poseidon2.w24.permute_loop1 state s2 0#usize
+  koala_bear.poseidon2.w24.cols_to_state s2 state
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::digest]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 474:4-476:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 901:4-903:5 -/
 def koala_bear.poseidon2.w24.digest
   (st : Array koala_bear.KoalaBear 24#usize) :
   Result (Array koala_bear.KoalaBear 8#usize)
@@ -6694,7 +10142,7 @@ def koala_bear.poseidon2.w24.digest
   ok (Array.make 8#usize [ kb, kb1, kb2, kb3, kb4, kb5, kb6, kb7 ])
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::compress]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 482:8-486:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 909:8-913:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.compress_loop.body
@@ -6717,7 +10165,7 @@ def koala_bear.poseidon2.w24.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::compress]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 482:8-486:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 909:8-913:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.compress_loop
@@ -6732,7 +10180,7 @@ def koala_bear.poseidon2.w24.compress_loop
     (st, i)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::compress]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 479:4-490:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 906:4-917:5
     Visibility: public -/
 def koala_bear.poseidon2.w24.compress
   (domain : koala_bear.KoalaBear) (left : Array koala_bear.KoalaBear 8#usize)
@@ -6746,7 +10194,7 @@ def koala_bear.poseidon2.w24.compress
   koala_bear.poseidon2.w24.digest st3
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 503:12-507:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 930:12-934:13
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.hash_loop0_loop0.body
@@ -6772,7 +10220,7 @@ def koala_bear.poseidon2.w24.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 503:12-507:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 930:12-934:13
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.hash_loop0_loop0
@@ -6787,7 +10235,7 @@ def koala_bear.poseidon2.w24.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 501:8-509:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 928:8-936:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.hash_loop0.body
@@ -6806,7 +10254,7 @@ def koala_bear.poseidon2.w24.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 501:8-509:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 928:8-936:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.hash_loop0
@@ -6819,7 +10267,7 @@ def koala_bear.poseidon2.w24.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 493:4-511:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 920:4-938:5
     Visibility: public -/
 def koala_bear.poseidon2.w24.hash
   (domain : koala_bear.KoalaBear) (input : Slice koala_bear.KoalaBear) :

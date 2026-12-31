@@ -214,659 +214,6 @@ theorem permutationW_agree {m Rp : ℕ} (hm : 0 < m)
   apply rounds_agreeW _ (fun r _ _ => fullRound_agreeW (initC r)) 4
   exact external_agreeW h
 
-/-! ## Width-generic kernel proofs -/
-
-/-- `sbox x = x^3 % pKB` without overflow for `x < 2^31`. -/
-theorem sbox_kernel_ok (f : U64 → Result U64)
-    (hf : ∀ x, f x = do
-      let i ← lift (core.num.U64.wrapping_mul x x)
-      let i1 ← koala_bear.P64
-      let x2 ← i % i1
-      let i2 ← lift (core.num.U64.wrapping_mul x2 x)
-      i2 % i1)
-    (x : U64) (h : x.val < 2 ^ 31) :
-    ∃ y, f x = .ok y ∧ y.val = x.val ^ 3 % pKB := by
-  rw [hf]
-  simp only [KoalaBear.p64_ok, lift, bind_ok]
-  have hsq : ∀ a b : ℕ, a < 2 ^ 31 → b < 2 ^ 31 → a * b < 2 ^ 64 := fun a b ha hb =>
-    lt_trans (Nat.mul_lt_mul'' ha hb) (by decide)
-  obtain ⟨x2, h2, v2⟩ := modpKB (core.num.U64.wrapping_mul x x)
-  rw [h2, bind_ok]
-  rw [mul64 (hsq _ _ h h)] at v2
-  have b2 : x2.val < 2 ^ 31 := by
-    rw [v2]; exact lt_trans (Nat.mod_lt _ pKB_pos) (by decide)
-  obtain ⟨x3, h3, v3⟩ := modpKB (core.num.U64.wrapping_mul x2 x)
-  rw [mul64 (hsq _ _ b2 h)] at v3
-  refine ⟨x3, h3, ?_⟩
-  rw [v3, v2, show x.val ^ 3 = x.val * x.val * x.val by ring, Nat.mod_mul_mod]
-
-/-- Width-generic `mix_blocks`: applies `blockN` to every group of 4 lanes for `W = 4 * m ≤ 24`. -/
-theorem mix_blocks_generic {W : Usize} (m : ℕ) (hW : W.val = 4 * m) (hm : m ≤ 6)
-    (body : Array U64 W × Usize → Result (ControlFlow (Array U64 W × Usize) (Array U64 W)))
-    (hbody : ∀ s k, body (s, k) =
-      if k < W then do
-        let a ← Array.index_usize s k
-        let i ← lift (core.num.Usize.wrapping_add k 1#usize)
-        let b ← Array.index_usize s i
-        let i1 ← lift (core.num.Usize.wrapping_add k 2#usize)
-        let c ← Array.index_usize s i1
-        let i2 ← lift (core.num.Usize.wrapping_add k 3#usize)
-        let d ← Array.index_usize s i2
-        let i3 ← lift (core.num.U64.wrapping_add a b)
-        let i4 ← lift (core.num.U64.wrapping_add i3 c)
-        let t ← lift (core.num.U64.wrapping_add i4 d)
-        let i5 ← lift (core.num.U64.wrapping_add t a)
-        let i6 ← lift (Std.U64.wrapping_shl b 1#u32)
-        let i7 ← lift (core.num.U64.wrapping_add i5 i6)
-        let s1 ← Array.update s k i7
-        let i8 ← lift (core.num.U64.wrapping_add t b)
-        let i9 ← lift (Std.U64.wrapping_shl c 1#u32)
-        let i10 ← lift (core.num.U64.wrapping_add i8 i9)
-        let i11 ← lift (core.num.Usize.wrapping_add k 1#usize)
-        let s2 ← Array.update s1 i11 i10
-        let i12 ← lift (core.num.U64.wrapping_add t c)
-        let i13 ← lift (Std.U64.wrapping_shl d 1#u32)
-        let i14 ← lift (core.num.U64.wrapping_add i12 i13)
-        let i15 ← lift (core.num.Usize.wrapping_add k 2#usize)
-        let s3 ← Array.update s2 i15 i14
-        let i16 ← lift (core.num.U64.wrapping_add t d)
-        let i17 ← lift (Std.U64.wrapping_shl a 1#u32)
-        let i18 ← lift (core.num.U64.wrapping_add i16 i17)
-        let i19 ← lift (core.num.Usize.wrapping_add k 3#usize)
-        let a1 ← Array.update s3 i19 i18
-        let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
-        ok (cont (a1, k1))
-      else ok (done s))
-    (s : Array U64 W) (hB : ∀ k < W.val, laneW s k < 2 ^ 40) :
-    ∃ t, loop body (s, 0#usize) = .ok t ∧ ∀ k < W.val, laneW t k = blockN (laneW s) k := by
-  refine loop_spec body
-    (fun n x => x.2.val + 4 * n = W.val ∧ (∀ k < x.2.val, laneW x.1 k = blockN (laneW s) k) ∧
-      ∀ k, x.2.val ≤ k → laneW x.1 k = laneW s k)
-    (fun t => ∀ k < W.val, laneW t k = blockN (laneW s) k) ?_ ?_ m (s, 0#usize)
-    ⟨by change 0 + 4 * m = W.val; omega, fun _ hj => absurd hj (Nat.not_lt_zero _), fun _ _ => rfl⟩
-  · rintro n ⟨u, k⟩ ⟨hn, hd, hr⟩
-    dsimp only at hn hd hr ⊢
-    have hc : k < W := by change k.val < W.val; omega
-    rw [hbody]
-    simp only [hc, ↓reduceIte, lift, bind_ok]
-    have e1 : (core.num.Usize.wrapping_add k 1#usize).val = k.val + 1 := addU (by change k.val + 1 < _; omega)
-    have e2 : (core.num.Usize.wrapping_add k 2#usize).val = k.val + 2 := addU (by change k.val + 2 < _; omega)
-    have e3 : (core.num.Usize.wrapping_add k 3#usize).val = k.val + 3 := addU (by change k.val + 3 < _; omega)
-    have e4 : (core.num.Usize.wrapping_add k 4#usize).val = k.val + 4 := addU (by change k.val + 4 < _; omega)
-    obtain ⟨a, ha, va⟩ := idxW u k (by omega)
-    obtain ⟨b, hb, vb⟩ := idxW u _ (by rw [e1]; omega : (core.num.Usize.wrapping_add k 1#usize).val < W.val)
-    obtain ⟨c, hc', vc⟩ := idxW u _ (by rw [e2]; omega : (core.num.Usize.wrapping_add k 2#usize).val < W.val)
-    obtain ⟨d, hd', vd⟩ := idxW u _ (by rw [e3]; omega : (core.num.Usize.wrapping_add k 3#usize).val < W.val)
-    simp only [ha, hb, hc', hd', bind_ok]
-    rw [hr _ (le_refl _)] at va
-    rw [e1, hr _ (by omega)] at vb
-    rw [e2, hr _ (by omega)] at vc
-    rw [e3, hr _ (by omega)] at vd
-    have Ba := hB k.val (by omega)
-    have Bb := hB (k.val + 1) (by omega)
-    have Bc := hB (k.val + 2) (by omega)
-    have Bd := hB (k.val + 3) (by omega)
-    rw [← va] at Ba; rw [← vb] at Bb; rw [← vc] at Bc; rw [← vd] at Bd
-    have t1 : (core.num.U64.wrapping_add a b).val = a.val + b.val := add64 (by omega)
-    have t2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add a b) c).val = a.val + b.val + c.val := by
-      rw [add64 (by rw [t1]; omega), t1]
-    have t3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add a b) c) d).val =
-        a.val + b.val + c.val + d.val := by
-      rw [add64 (by rw [t2]; omega), t2]
-    generalize core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add a b) c) d = t at t3 ⊢
-    have out : ∀ x y : U64, x.val < 2 ^ 40 → y.val < 2 ^ 40 →
-        (core.num.U64.wrapping_add (core.num.U64.wrapping_add t x) (U64.wrapping_shl y 1#u32)).val =
-          t.val + x.val + 2 * y.val := by
-      intro x y hx hy
-      have q1 : (core.num.U64.wrapping_add t x).val = t.val + x.val := add64 (by omega)
-      have q2 : (U64.wrapping_shl y 1#u32).val = 2 * y.val := dbl64 (by omega)
-      rw [add64 (by rw [q1, q2]; omega), q1, q2]
-    obtain ⟨u1, h1, w1⟩ := updW u k (core.num.U64.wrapping_add (core.num.U64.wrapping_add t a) (U64.wrapping_shl b 1#u32)) (by omega)
-    simp only [h1, bind_ok]
-    obtain ⟨u2, h2, w2⟩ := updW u1 (core.num.Usize.wrapping_add k 1#usize) (core.num.U64.wrapping_add (core.num.U64.wrapping_add t b) (U64.wrapping_shl c 1#u32)) (by rw [e1]; omega)
-    simp only [h2, bind_ok]
-    obtain ⟨u3, h3, w3⟩ := updW u2 (core.num.Usize.wrapping_add k 2#usize) (core.num.U64.wrapping_add (core.num.U64.wrapping_add t c) (U64.wrapping_shl d 1#u32)) (by rw [e2]; omega)
-    simp only [h3, bind_ok]
-    obtain ⟨u4, h4, w4⟩ := updW u3 (core.num.Usize.wrapping_add k 3#usize) (core.num.U64.wrapping_add (core.num.U64.wrapping_add t d) (U64.wrapping_shl a 1#u32)) (by rw [e3]; omega)
-    simp only [h4, bind_ok]
-    rw [e1, out _ _ Bb Bc] at w2
-    rw [e2, out _ _ Bc Bd] at w3
-    rw [e3, out _ _ Bd Ba] at w4
-    rw [out _ _ Ba Bb] at w1
-    refine ⟨_, rfl, by rw [e4]; omega, ?_, ?_⟩
-    · intro j hj
-      dsimp only at hj ⊢
-      rw [e4] at hj
-      rw [w4, w3, w2, w1]
-      by_cases hlt : j < k.val
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-        exact hd j hlt
-      · have hb4 : 4 * (j / 4) = k.val := by omega
-        unfold blockN
-        simp only [hb4, ← va, ← vb, ← vc, ← vd]
-        split_ifs <;> omega
-    · intro j hj
-      dsimp only at hj ⊢
-      rw [e4] at hj
-      rw [w4, w3, w2, w1, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-      exact hr j (by omega)
-  · rintro ⟨u, k⟩ ⟨hn, hd, _⟩
-    dsimp only at hn hd ⊢
-    have hc : ¬ k < W := by change ¬ k.val < W.val; omega
-    rw [hbody]
-    simp only [hc, ↓reduceIte]
-    exact ⟨u, rfl, fun j hj => hd j (by omega)⟩
-
-/-- Width-generic `full_sbox`: adds `rc[i]` and applies `x^3 % pKB` to every lane. -/
-theorem full_sbox_generic {W : Usize} (hW : W.val < 100)
-    (sboxFn : U64 → Result U64)
-    (hsbox : ∀ x : U64, x.val < 2 ^ 31 → ∃ y, sboxFn x = .ok y ∧ y.val = x.val ^ 3 % pKB)
-    (rc : Array U32 W)
-    (body : Array U64 W × Usize → Result (ControlFlow (Array U64 W × Usize) (Array U64 W)))
-    (hbody : ∀ s i, body (s, i) =
-      if i < W then do
-        let i1 ← Array.index_usize s i
-        let i2 ← Array.index_usize rc i
-        let i3 ← lift (UScalar.cast .U64 i2)
-        let i4 ← lift (core.num.U64.wrapping_add i1 i3)
-        let i5 ← koala_bear.P64
-        let i6 ← i4 % i5
-        let i7 ← sboxFn i6
-        let a ← Array.update s i i7
-        let i8 ← lift (core.num.Usize.wrapping_add i 1#usize)
-        ok (cont (a, i8))
-      else ok (done s))
-    (s : Array U64 W) (hB : ∀ k < W.val, laneW s k < 2 ^ 40) :
-    ∃ t, loop body (s, 0#usize) = .ok t ∧
-      ∀ k < W.val, laneW t k = ((laneW s k + conW rc k) % pKB) ^ 3 % pKB := by
-  refine map_loopW body s (fun k => ((laneW s k + conW rc k) % pKB) ^ 3 % pKB) ?_ ?_
-  · intro u i hi hu
-    have hlt : i < W := hi
-    rw [hbody]
-    simp only [hlt, ↓reduceIte, KoalaBear.p64_ok, lift, bind_ok]
-    obtain ⟨x, hx, vx⟩ := idxW u i hi
-    obtain ⟨c, hc, vc⟩ := idxU32W rc i hi
-    simp only [hx, hc, bind_ok]
-    have B := hB _ hi
-    rw [hu] at vx
-    have C := conW_lt rc i.val
-    have a1 : (core.num.U64.wrapping_add x (UScalar.cast .U64 c)).val = laneW s i.val + conW rc i.val := by
-      rw [add64 (by rw [cast64, vc, vx]; omega), cast64, vc, vx]
-    obtain ⟨y, hy, vy⟩ := modpKB (core.num.U64.wrapping_add x (UScalar.cast .U64 c))
-    rw [a1] at vy
-    simp only [hy, bind_ok]
-    have By : y.val < 2 ^ 31 := by rw [vy]; exact lt_trans (Nat.mod_lt _ pKB_pos) (by decide)
-    obtain ⟨z, hz, vz⟩ := hsbox y By
-    obtain ⟨u', h', w'⟩ := updW u i z hi
-    simp only [hz, h', bind_ok]
-    refine ⟨u', _, rfl, nextW hW i hi, fun k => ?_⟩
-    rw [w', vz, vy]
-  · intro u i hi
-    have hnl : ¬ i < W := by change ¬ i.val < W.val; omega
-    rw [hbody]
-    simp only [hnl, ↓reduceIte]
-
-/-- Width-generic `reduce_lanes`: reduces every lane modulo `pKB`. -/
-theorem reduce_lanes_generic {W : Usize} (hW : W.val < 100)
-    (body : Array U64 W × Usize → Result (ControlFlow (Array U64 W × Usize) (Array U64 W)))
-    (hbody : ∀ s i, body (s, i) =
-      if i < W then do
-        let i1 ← Array.index_usize s i
-        let i2 ← koala_bear.P64
-        let i3 ← i1 % i2
-        let a ← Array.update s i i3
-        let i4 ← lift (core.num.Usize.wrapping_add i 1#usize)
-        ok (cont (a, i4))
-      else ok (done s))
-    (s : Array U64 W) :
-    ∃ t, loop body (s, 0#usize) = .ok t ∧ ∀ k < W.val, laneW t k = laneW s k % pKB := by
-  refine map_loopW body s (fun k => laneW s k % pKB) ?_ ?_
-  · intro u i hi hu
-    have hlt : i < W := hi
-    rw [hbody]
-    simp only [hlt, ↓reduceIte, KoalaBear.p64_ok, lift, bind_ok]
-    obtain ⟨x, hx, vx⟩ := idxW u i hi
-    obtain ⟨y, hy, vy⟩ := modpKB x
-    obtain ⟨u', h', w'⟩ := updW u i y hi
-    simp only [hx, hy, h', bind_ok]
-    refine ⟨u', _, rfl, nextW hW i hi, fun k => ?_⟩
-    rw [w', vy, vx, hu]
-  · intro u i hi
-    have hnl : ¬ i < W := by change ¬ i.val < W.val; omega
-    rw [hbody]
-    simp only [hnl, ↓reduceIte]
-
-/-- Width-generic `lane_sum`: sums all `W` lanes without overflow for lanes `< 2^40` and `W ≤ 24`. -/
-theorem lane_sum_generic {W : Usize} (hW : W.val ≤ 24)
-    (s : Array U64 W)
-    (body : U64 × Usize → Result (ControlFlow (U64 × Usize) U64))
-    (hbody : ∀ sum i, body (sum, i) =
-      if i < W then do
-        let i1 ← Array.index_usize s i
-        let sum1 ← lift (core.num.U64.wrapping_add sum i1)
-        let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-        ok (cont (sum1, i2))
-      else ok (done sum))
-    (hB : ∀ k < W.val, laneW s k < 2 ^ 40) :
-    ∃ r, loop body (0#u64, 0#usize) = .ok r ∧ r.val = ∑ k ∈ Finset.range W.val, laneW s k := by
-  have bound : ∀ n ≤ W.val, ∑ k ∈ Finset.range n, laneW s k ≤ n * 2 ^ 40 := by
-    intro n hn
-    calc _ ≤ ∑ _k ∈ Finset.range n, 2 ^ 40 :=
-          Finset.sum_le_sum fun k hk => (hB k (by have := Finset.mem_range.mp hk; omega)).le
-      _ = _ := by simp
-  refine loop_spec body
-    (fun n x => x.2.val + n = W.val ∧ x.1.val = ∑ k ∈ Finset.range x.2.val, laneW s k)
-    (fun r => r.val = ∑ k ∈ Finset.range W.val, laneW s k) ?_ ?_ W.val (0#u64, 0#usize)
-    ⟨Nat.zero_add _, rfl⟩
-  · rintro n ⟨r, i⟩ ⟨hn, hr⟩
-    dsimp only at hn hr ⊢
-    have hi : i.val < W.val := by omega
-    have hlt : i < W := hi
-    rw [hbody]
-    obtain ⟨x, hx, vx⟩ := idxW s i hi
-    simp only [hlt, ↓reduceIte, lift, hx, bind_ok]
-    refine ⟨_, rfl, by rw [nextW (by omega) i hi]; omega, ?_⟩
-    dsimp only
-    have h1 := bound i.val (by omega)
-    have h2 := hB _ hi
-    rw [nextW (by omega) i hi, Finset.sum_range_succ, add64 (by rw [hr, vx]; omega), hr, vx]
-  · rintro ⟨r, i⟩ ⟨hn, hr⟩
-    dsimp only at hn hr ⊢
-    have hnl : ¬ i < W := by change ¬ i.val < W.val; omega
-    rw [hbody]
-    simp only [hnl, ↓reduceIte]
-    exact ⟨r, rfl, by rw [hr, show i.val = W.val by omega]⟩
-
-/-- Width-generic `partial_round`: applies `x^3` on lane 0 and then `(J + Diag(V))` on all `W` lanes. -/
-theorem partial_round_generic {W : Usize} (hW0 : 0 < W.val) (hW : W.val ≤ 24)
-    (diag : Array U32 W)
-    (sboxFn : U64 → Result U64)
-    (hsbox : ∀ x : U64, x.val < 2 ^ 31 → ∃ y, sboxFn x = .ok y ∧ y.val = x.val ^ 3 % pKB)
-    (sumFn : Array U64 W → Result U64)
-    (hsum : ∀ u : Array U64 W, (∀ k < W.val, laneW u k < 2 ^ 40) →
-      ∃ r, sumFn u = .ok r ∧ r.val = ∑ k ∈ Finset.range W.val, laneW u k)
-    (loopBody : U64 → U64 → Array U64 W × Usize → Result (ControlFlow (Array U64 W × Usize) (Array U64 W)))
-    (hloopBody : ∀ p_ sum u i, loopBody p_ sum (u, i) =
-      if i < W then do
-        let i2 ← Array.index_usize u i
-        let i3 ← Array.index_usize diag i
-        let i4 ← lift (UScalar.cast .U64 i3)
-        let i5 ← lift (core.num.U64.wrapping_mul i2 i4)
-        let i6 ← lift (core.num.U64.wrapping_add sum i5)
-        let i7 ← i6 % p_
-        let a ← Array.update u i i7
-        let i8 ← lift (core.num.Usize.wrapping_add i 1#usize)
-        ok (cont (a, i8))
-      else ok (done u))
-    (prFn : Array U64 W → U32 → Result (Array U64 W))
-    (hpr : ∀ s rc, prFn s rc = do
-      let i ← Array.index_usize s 0#usize
-      let i1 ← lift (UScalar.cast .U64 rc)
-      let i2 ← lift (core.num.U64.wrapping_add i i1)
-      let i3 ← koala_bear.P64
-      let i4 ← i2 % i3
-      let i5 ← sboxFn i4
-      let s1 ← Array.update s 0#usize i5
-      let sum ← sumFn s1
-      loop (loopBody i3 sum) (s1, 0#usize))
-    (s : Array U64 W) (rc : U32) (hB : ∀ k < W.val, laneW s k < pKB) :
-    let x := ((laneW s 0 + rc.val) % pKB) ^ 3 % pKB
-    let f := fun k => if k = 0 then x else laneW s k
-    let S := ∑ k ∈ Finset.range W.val, f k
-    ∃ t, prFn s rc = .ok t ∧
-      ∀ k < W.val, laneW t k = (S + f k * conW diag k) % pKB := by
-  intro x f S
-  have hp : pKB = 2130706433 := rfl
-  rw [hpr]
-  simp only [KoalaBear.p64_ok, lift, bind_ok]
-  obtain ⟨a, ha, va⟩ := idxW s 0#usize (by change 0 < W.val; omega)
-  have R := u32_lt rc
-  have A := hB 0 hW0
-  change a.val = laneW s 0 at va
-  obtain ⟨b, hb, vb⟩ := modpKB (core.num.U64.wrapping_add a (UScalar.cast .U64 rc))
-  rw [add64 (by rw [cast64, va]; omega), cast64, va] at vb
-  have Bb : b.val < 2 ^ 31 := by rw [vb]; exact lt_trans (Nat.mod_lt _ pKB_pos) (by decide)
-  obtain ⟨c, hc, vc⟩ := hsbox b Bb
-  rw [vb] at vc
-  change c.val = x at vc
-  have Bx : x < pKB := Nat.mod_lt _ pKB_pos
-  obtain ⟨u, hu, wu⟩ := updW s 0#usize c (by change 0 < W.val; omega)
-  have wu' : ∀ k, laneW u k = f k := fun k => by rw [wu, vc]; rfl
-  have Bu : ∀ k < W.val, laneW u k < pKB := by
-    intro k hk; rw [wu']; dsimp only [f]; split_ifs
-    · exact Bx
-    · exact hB k hk
-  obtain ⟨r, hr, vr⟩ := hsum u (fun k hk => lt_trans (Bu k hk) (by decide))
-  have vr' : r.val = S := by rw [vr]; exact Finset.sum_congr rfl fun k _ => wu' k
-  have BS : S ≤ 24 * pKB := by
-    rw [← vr', vr]
-    calc _ ≤ ∑ _k ∈ Finset.range W.val, pKB :=
-          Finset.sum_le_sum fun k hk => (Bu k (Finset.mem_range.mp hk)).le
-      _ = W.val * pKB := by simp
-      _ ≤ 24 * pKB := Nat.mul_le_mul_right _ hW
-  simp only [ha, hb, hc, hu, hr, bind_ok]
-  refine map_loopW (loopBody pKBU r) u (fun k => (S + f k * conW diag k) % pKB) ?_ ?_
-  · intro v i hi hv
-    have hlt : i < W := hi
-    rw [hloopBody]
-    simp only [hlt, ↓reduceIte, lift, bind_ok]
-    obtain ⟨y, hy, vy⟩ := idxW v i hi
-    obtain ⟨d, hd, vd⟩ := idxU32W diag i hi
-    have vy' : y.val = f i.val := by rw [vy, hv, wu']
-    have By : y.val < pKB := by rw [vy, hv]; exact Bu _ hi
-    have Bd : d.val < 2 ^ 32 := u32_lt d
-    have hmul_lt : y.val * (UScalar.cast .U64 d).val < 2 ^ 64 := by
-      rw [cast64]
-      have : y.val * d.val < pKB * 2 ^ 32 := Nat.mul_lt_mul'' By Bd
-      omega
-    have hm : (core.num.U64.wrapping_mul y (UScalar.cast .U64 d)).val = f i.val * conW diag i.val := by
-      rw [mul64 hmul_lt, cast64, vy', vd]
-    have hprod_lt : f i.val * conW diag i.val < pKB * 2 ^ 32 := by
-      rw [← vy', ← vd]; exact Nat.mul_lt_mul'' By Bd
-    obtain ⟨z, hz, vz⟩ := modpKB (core.num.U64.wrapping_add r
-      (core.num.U64.wrapping_mul y (UScalar.cast .U64 d)))
-    rw [add64 (by rw [vr', hm]; omega), vr', hm] at vz
-    obtain ⟨v', hv', wv'⟩ := updW v i z hi
-    simp only [hy, hd, hz, hv', bind_ok]
-    refine ⟨v', _, rfl, nextW (by omega) i hi, fun k => ?_⟩
-    rw [wv', vz]
-  · intro v i hi
-    have hnl : ¬ i < W := by change ¬ i.val < W.val; omega
-    rw [hloopBody]
-    simp only [hnl, ↓reduceIte]
-
-/-! ## Width-generic representation and full permutation proof -/
-
-/-- The `W` `u64` lanes of `s` represent field state `z`. -/
-def RepW {W : Usize} (s : Array U64 W) (z : ℕ → FKB) : Prop :=
-  ∀ k < W.val, (laneW s k : FKB) = z k
-
-theorem external_repW {W : Usize} (m : ℕ) (hW : W.val = 4 * m) (hm : m ≤ 6)
-    (mixB mixC : Array U64 W → Result (Array U64 W))
-    (hmixB : ∀ s, (∀ k < W.val, laneW s k < 2 ^ 40) →
-      ∃ t, mixB s = .ok t ∧ ∀ k < W.val, laneW t k = blockN (laneW s) k)
-    (hmixC : ∀ s, (∀ k < W.val, laneW s k < 2 ^ 40) →
-      ∃ t, mixC s = .ok t ∧ ∀ k < W.val, laneW t k = columnsNW m (laneW s) k)
-    {s : Array U64 W} {z : ℕ → FKB} (hB : ∀ k < W.val, laneW s k < pKB) (h : RepW s z) :
-    ∃ t u, mixB s = .ok t ∧ mixC t = .ok u ∧ RepW u (externalLayerW m z) ∧
-      ∀ k < W.val, laneW u k < 2 ^ 40 := by
-  have hp : pKB = 2130706433 := rfl
-  obtain ⟨t, ht, vt⟩ := hmixB s fun k hk => lt_trans (hB k hk) (by decide)
-  have Bt : ∀ k < W.val, laneW t k < 7 * pKB := by
-    intro k hk
-    have h0 := hB (4 * (k / 4)) (by omega)
-    have h1 := hB (4 * (k / 4) + 1) (by omega)
-    have h2 := hB (4 * (k / 4) + 2) (by omega)
-    have h3 := hB (4 * (k / 4) + 3) (by omega)
-    rw [vt k hk]; unfold blockN; dsimp only; split_ifs <;> omega
-  obtain ⟨u, hu, vu⟩ := hmixC t fun k hk => lt_trans (Bt k hk) (by decide)
-  have Rt : RepW t (blockN z) := by
-    intro k hk
-    have h0 := h (4 * (k / 4)) (by omega)
-    have h1 := h (4 * (k / 4) + 1) (by omega)
-    have h2 := h (4 * (k / 4) + 2) (by omega)
-    have h3 := h (4 * (k / 4) + 3) (by omega)
-    rw [vt k hk]; unfold blockN; dsimp only
-    rw [← h0, ← h1, ← h2, ← h3]; split_ifs <;> push_cast <;> rfl
-  refine ⟨t, u, ht, hu, ?_, ?_⟩
-  · intro k hk
-    rw [vu k hk]; unfold externalLayerW columnsNW; push_cast
-    rw [Rt k hk]
-    congr 1
-    refine Finset.sum_congr rfl fun r hr => ?_
-    rw [Finset.mem_range] at hr
-    exact Rt _ (by omega)
-  · intro k hk
-    rw [vu k hk]; unfold columnsNW
-    have hsum : ∑ r ∈ Finset.range m, laneW t (k % 4 + 4 * r) ≤ m * (7 * pKB) := by
-      calc _ ≤ ∑ _r ∈ Finset.range m, (7 * pKB) :=
-            Finset.sum_le_sum fun r hr => (Bt _ (by rw [Finset.mem_range] at hr; omega)).le
-        _ = m * (7 * pKB) := by simp
-    have hm_le : m * (7 * pKB) ≤ 6 * (7 * pKB) := Nat.mul_le_mul_right _ hm
-    have hk' := Bt k hk
-    omega
-
-theorem full_round_repW {W : Usize} (m : ℕ) (hW : W.val = 4 * m) (hm : m ≤ 6)
-    (fsbox : Array U64 W → Array U32 W → Result (Array U64 W))
-    (mixB mixC : Array U64 W → Result (Array U64 W))
-    (fround : Array U64 W → Array U32 W → Result (Array U64 W))
-    (hfround : ∀ s rc, fround s rc = do
-      let s1 ← fsbox s rc
-      let s2 ← mixB s1
-      mixC s2)
-    (hfs : ∀ s rc, (∀ k < W.val, laneW s k < 2 ^ 40) →
-      ∃ t, fsbox s rc = .ok t ∧ ∀ k < W.val, laneW t k = ((laneW s k + conW rc k) % pKB) ^ 3 % pKB)
-    (hmixB : ∀ s, (∀ k < W.val, laneW s k < 2 ^ 40) →
-      ∃ t, mixB s = .ok t ∧ ∀ k < W.val, laneW t k = blockN (laneW s) k)
-    (hmixC : ∀ s, (∀ k < W.val, laneW s k < 2 ^ 40) →
-      ∃ t, mixC s = .ok t ∧ ∀ k < W.val, laneW t k = columnsNW m (laneW s) k)
-    {s : Array U64 W} {z : ℕ → FKB} (rc : Array U32 W)
-    (hB : ∀ k < W.val, laneW s k < 2 ^ 40) (h : RepW s z) :
-    ∃ t, fround s rc = .ok t ∧ RepW t (fullRoundW m (fun k => (conW rc k : FKB)) z) ∧
-      ∀ k < W.val, laneW t k < 2 ^ 40 := by
-  obtain ⟨a, ha, va⟩ := hfs s rc hB
-  have Ra : RepW a fun k => (z k + (conW rc k : FKB)) ^ 3 := by
-    intro k hk
-    rw [va k hk, cast_modKB, Nat.cast_pow, cast_modKB, Nat.cast_add, h k hk]
-  obtain ⟨b, c, hb, hc, Rc, Bc⟩ :=
-    external_repW m hW hm mixB mixC hmixB hmixC (fun k hk => by rw [va k hk]; exact Nat.mod_lt _ pKB_pos) Ra
-  exact ⟨c, by rw [hfround, ha, bind_ok, hb, bind_ok, hc], Rc, Bc⟩
-
-theorem partial_round_repW {W : Usize} (hW0 : 0 < W.val)
-    (diag : Array U32 W) (pround : Array U64 W → U32 → Result (Array U64 W))
-    (hpround : ∀ s rc, (∀ k < W.val, laneW s k < pKB) →
-      let x := ((laneW s 0 + rc.val) % pKB) ^ 3 % pKB
-      let f := fun k => if k = 0 then x else laneW s k
-      let S := ∑ k ∈ Finset.range W.val, f k
-      ∃ t, pround s rc = .ok t ∧ ∀ k < W.val, laneW t k = (S + f k * conW diag k) % pKB)
-    {s : Array U64 W} {z : ℕ → FKB} (rc : U32) (hB : ∀ k < W.val, laneW s k < pKB) (h : RepW s z) :
-    ∃ t, pround s rc = .ok t ∧
-      RepW t (partialRoundW W.val (fun k => (conW diag k : FKB)) (rc.val : FKB) z) ∧
-      ∀ k < W.val, laneW t k < pKB := by
-  obtain ⟨t, ht, vt⟩ := hpround s rc hB
-  have Bt : ∀ k < W.val, laneW t k < pKB := fun k hk => by rw [vt k hk]; exact Nat.mod_lt _ pKB_pos
-  refine ⟨t, ht, ?_, Bt⟩
-  have hx : ((((laneW s 0 + rc.val) % pKB) ^ 3 % pKB : ℕ) : FKB) = (z 0 + rc.val) ^ 3 := by
-    rw [cast_modKB, Nat.cast_pow, cast_modKB, Nat.cast_add, h 0 hW0]
-  have hS : ((∑ k ∈ Finset.range W.val,
-      (if k = 0 then ((laneW s 0 + rc.val) % pKB) ^ 3 % pKB else laneW s k) : ℕ) : FKB) =
-      ∑ k ∈ Finset.range W.val, (if k = 0 then (z 0 + (rc.val : FKB)) ^ 3 else z k) := by
-    rw [Nat.cast_sum]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    split_ifs
-    · exact hx
-    · exact h k (Finset.mem_range.mp hk)
-  intro k hk
-  rw [vt k hk]
-  unfold partialRoundW internalLayerW
-  rw [cast_modKB, Nat.cast_add, hS, Nat.cast_mul]
-  by_cases hk0 : k = 0
-  · simp only [hk0, ↓reduceIte, hx]; ring
-  · simp only [hk0, ↓reduceIte, h k hk]; ring
-
-/-- Width-generic round loop over a constant table. -/
-theorem rounds_loopW {W : Usize} {α : Type} (N : Usize) (hN : N.val < 100)
-    (tab : Array α N) (dflt : α)
-    (f : Array U64 W → α → Result (Array U64 W)) (step : ℕ → (ℕ → FKB) → ℕ → FKB) (B : ℕ)
-    (body : Array U64 W × Usize → Result (ControlFlow (Array U64 W × Usize) (Array U64 W)))
-    (hbody : ∀ (s : Array U64 W) (r : Usize) (a : α) (t : Array U64 W),
-      r.val < N.val → Array.index_usize tab r = .ok a → f s a = .ok t →
-      body (s, r) = .ok (.cont (t, core.num.Usize.wrapping_add r 1#usize)))
-    (hend : ∀ (s : Array U64 W) (r : Usize), r.val = N.val → body (s, r) = .ok (.done s))
-    (hstep : ∀ (s : Array U64 W) (z : ℕ → FKB) (r : ℕ), r < N.val →
-      (∀ k < W.val, laneW s k < B) → RepW s z →
-      ∃ t, f s (tab.val.getD r dflt) = .ok t ∧ RepW t (step r z) ∧ ∀ k < W.val, laneW t k < B)
-    (s : Array U64 W) (z : ℕ → FKB) (hB : ∀ k < W.val, laneW s k < B) (h : RepW s z) :
-    ∃ t, loop body (s, 0#usize) = .ok t ∧ RepW t (roundsKB step N.val z) ∧
-      ∀ k < W.val, laneW t k < B := by
-  refine loop_spec body
-    (fun n x => x.2.val + n = N.val ∧ RepW x.1 (roundsKB step x.2.val z) ∧
-      ∀ k < W.val, laneW x.1 k < B)
-    (fun t => RepW t (roundsKB step N.val z) ∧ ∀ k < W.val, laneW t k < B)
-    ?_ ?_ N.val (s, 0#usize) ⟨Nat.zero_add _, h, hB⟩
-  · rintro n ⟨u, r⟩ ⟨hn, hR, hb⟩
-    dsimp only at hn hR hb ⊢
-    have hr : r.val < N.val := by omega
-    obtain ⟨t, ht, Rt, Bt⟩ := hstep u _ r.val hr hb hR
-    have hi := index_ok tab r hr
-    rw [List.getD_eq_getElem _ _ (by have := tab.property; omega)] at ht
-    have e : (core.num.Usize.wrapping_add r 1#usize).val = r.val + 1 := addU (by change r.val + 1 < _; omega)
-    refine ⟨_, hbody u r _ t hr hi ht, by dsimp only; omega, ?_, Bt⟩
-    dsimp only; rw [e]; exact Rt
-  · rintro ⟨u, r⟩ ⟨hn, hR, hb⟩
-    dsimp only at hn hR hb ⊢
-    have hr : r.val = N.val := by omega
-    exact ⟨u, hend u r hr, by rw [← hr]; exact hR, hb⟩
-
-/-- Width-generic `permute_lanes` proof. -/
-theorem permute_lanes_generic {W Rp : Usize} (m : ℕ) (hW : W.val = 4 * m) (hm : m ≤ 6)
-    (hRp : Rp.val < 100)
-    (initTab finTab : Array (Array U32 W) 4#usize) (intTab : Array U32 Rp) (diag : Array U32 W)
-    (mixB mixC redL : Array U64 W → Result (Array U64 W))
-    (fround : Array U64 W → Array U32 W → Result (Array U64 W))
-    (pround : Array U64 W → U32 → Result (Array U64 W))
-    (body0 body1 body2 : Array U64 W × Usize → Result (ControlFlow (Array U64 W × Usize) (Array U64 W)))
-    (permL : Array U64 W → Result (Array U64 W))
-    (hpermL : ∀ s, permL s = do
-      let s1 ← mixB s
-      let s2 ← mixC s1
-      let s3 ← loop body0 (s2, 0#usize)
-      let s4 ← redL s3
-      let s5 ← loop body1 (s4, 0#usize)
-      let s6 ← loop body2 (s5, 0#usize)
-      redL s6)
-    (hb0 : ∀ s r a t, r.val < 4 → Array.index_usize initTab r = .ok a → fround s a = .ok t →
-      body0 (s, r) = .ok (.cont (t, core.num.Usize.wrapping_add r 1#usize)))
-    (he0 : ∀ s r, r.val = 4 → body0 (s, r) = .ok (.done s))
-    (hb1 : ∀ s r a t, r.val < Rp.val → Array.index_usize intTab r = .ok a → pround s a = .ok t →
-      body1 (s, r) = .ok (.cont (t, core.num.Usize.wrapping_add r 1#usize)))
-    (he1 : ∀ s r, r.val = Rp.val → body1 (s, r) = .ok (.done s))
-    (hb2 : ∀ s r a t, r.val < 4 → Array.index_usize finTab r = .ok a → fround s a = .ok t →
-      body2 (s, r) = .ok (.cont (t, core.num.Usize.wrapping_add r 1#usize)))
-    (he2 : ∀ s r, r.val = 4 → body2 (s, r) = .ok (.done s))
-    (hmixB : ∀ s, (∀ k < W.val, laneW s k < 2 ^ 40) →
-      ∃ t, mixB s = .ok t ∧ ∀ k < W.val, laneW t k = blockN (laneW s) k)
-    (hmixC : ∀ s, (∀ k < W.val, laneW s k < 2 ^ 40) →
-      ∃ t, mixC s = .ok t ∧ ∀ k < W.val, laneW t k = columnsNW m (laneW s) k)
-    (hred : ∀ s, ∃ t, redL s = .ok t ∧ ∀ k < W.val, laneW t k = laneW s k % pKB)
-    (hfr : ∀ s z rc, (∀ k < W.val, laneW s k < 2 ^ 40) → RepW s z →
-      ∃ t, fround s rc = .ok t ∧ RepW t (fullRoundW m (fun k => (conW rc k : FKB)) z) ∧
-        ∀ k < W.val, laneW t k < 2 ^ 40)
-    (hpr : ∀ s z rc, (∀ k < W.val, laneW s k < pKB) → RepW s z →
-      ∃ t, pround s rc = .ok t ∧
-        RepW t (partialRoundW (4 * m) (fun k => (conW diag k : FKB)) (rc.val : FKB) z) ∧
-        ∀ k < W.val, laneW t k < pKB)
-    {s : Array U64 W} {z : ℕ → FKB} (hB : ∀ k < W.val, laneW s k < pKB) (h : RepW s z) :
-    let initC := fun r k => (conW (initTab.val.getD r (Array.repeat W 0#u32)) k : FKB)
-    let finC := fun r k => (conW (finTab.val.getD r (Array.repeat W 0#u32)) k : FKB)
-    let intC := fun r => ((intTab.val.getD r 0#u32).val : FKB)
-    let diagC := fun k => (conW diag k : FKB)
-    ∃ t, permL s = .ok t ∧ RepW t (permutationW m Rp.val initC finC intC diagC z) ∧
-      ∀ k < W.val, laneW t k < pKB := by
-  intro initC finC intC diagC
-  obtain ⟨a, b, ha, hb, Rb, Bb⟩ := external_repW m hW hm mixB mixC hmixB hmixC hB h
-  obtain ⟨c, hc, Rc, _⟩ := rounds_loopW 4#usize (by decide) initTab (Array.repeat W 0#u32)
-    fround (fun r => fullRoundW m (initC r)) (2 ^ 40) body0 hb0 he0
-    (fun u w r _ hBu hRu => hfr u w _ hBu hRu) b (externalLayerW m z) Bb Rb
-  obtain ⟨d, hd, vd⟩ := hred c
-  have Rd : RepW d (roundsKB (fun r => fullRoundW m (initC r)) 4 (externalLayerW m z)) :=
-    fun k hk => by rw [vd k hk, cast_modKB]; exact Rc k hk
-  obtain ⟨e, he, Re, Be⟩ := rounds_loopW Rp hRp intTab 0#u32
-    pround (fun r => partialRoundW (4 * m) diagC (intC r)) pKB body1 hb1 he1
-    (fun u w r _ hBu hRu => hpr u w _ hBu hRu) d
-    (roundsKB (fun r => fullRoundW m (initC r)) 4 (externalLayerW m z))
-    (fun k hk => by rw [vd k hk]; exact Nat.mod_lt _ pKB_pos) Rd
-  obtain ⟨f, hf, Rf, _⟩ := rounds_loopW 4#usize (by decide) finTab (Array.repeat W 0#u32)
-    fround (fun r => fullRoundW m (finC r)) (2 ^ 40) body2 hb2 he2
-    (fun u w r _ hBu hRu => hfr u w _ hBu hRu) e
-    (roundsKB (fun r => partialRoundW (4 * m) diagC (intC r)) Rp.val
-      (roundsKB (fun r => fullRoundW m (initC r)) 4 (externalLayerW m z)))
-    (fun k hk => lt_trans (Be k hk) (by decide)) Re
-  obtain ⟨g, hg, vg⟩ := hred f
-  refine ⟨g, ?_, fun k hk => by rw [vg k hk, cast_modKB]; exact Rf k hk,
-    fun k hk => by rw [vg k hk]; exact Nat.mod_lt _ pKB_pos⟩
-  rw [hpermL, ha, bind_ok, hb, bind_ok, hc, bind_ok, hd, bind_ok, he, bind_ok, hf, bind_ok, hg]
-
-/-- Width-generic `permute` wrapper proof (u32 -> u64 -> permute_lanes -> u32). -/
-theorem permute_generic {W : Usize} (hW : W.val < 100)
-    (spec : (ℕ → FKB) → ℕ → FKB)
-    (permL : Array U64 W → Result (Array U64 W))
-    (hpermL : ∀ s z, (∀ k < W.val, laneW s k < pKB) → RepW s z →
-      ∃ t, permL s = .ok t ∧ RepW t (spec z) ∧ ∀ k < W.val, laneW t k < pKB)
-    (body0 : Array koala_bear.KoalaBear W → Array U64 W × Usize →
-      Result (ControlFlow (Array U64 W × Usize) (Array U64 W)))
-    (hbody0 : ∀ st s i, body0 st (s, i) =
-      if i < W then do
-        let kb ← Array.index_usize st i
-        let i1 ← lift (UScalar.cast .U64 kb)
-        let a ← Array.update s i i1
-        let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-        ok (cont (a, i2))
-      else ok (done s))
-    (body1 : Array U64 W → Array koala_bear.KoalaBear W × Usize →
-      Result (ControlFlow (Array koala_bear.KoalaBear W × Usize) (Array koala_bear.KoalaBear W)))
-    (hbody1 : ∀ s st i, body1 s (st, i) =
-      if i < W then do
-        let i1 ← Array.index_usize s i
-        let i2 ← lift (UScalar.cast .U32 i1)
-        let a ← Array.update st i i2
-        let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
-        ok (cont (a, i3))
-      else ok (done st))
-    (permFn : Array koala_bear.KoalaBear W → Result (Array koala_bear.KoalaBear W))
-    (hperm : ∀ st, permFn st = do
-      let s1 ← loop (body0 st) (Array.repeat W 0#u64, 0#usize)
-      let s2 ← permL s1
-      loop (body1 s2) (st, 0#usize))
-    (st : Array koala_bear.KoalaBear W) (hB : ∀ k < W.val, conW st k < pKB) :
-    ∃ out, permFn st = .ok out ∧ (∀ k < W.val, conW out k < pKB) ∧
-      ∀ k < W.val, (conW out k : FKB) = spec (fun j => (conW st j : FKB)) k := by
-  obtain ⟨s, hs, vs⟩ := map_loopW (body0 st) (Array.repeat W 0#u64) (fun k => conW st k)
-    (by
-      intro u i hi _
-      have hlt : i < W := hi
-      rw [hbody0]
-      obtain ⟨c, hc, vc⟩ := idxU32W st i hi
-      simp only [hlt, ↓reduceIte, hc, lift, bind_ok]
-      obtain ⟨u', h', w'⟩ := updW u i (UScalar.cast .U64 c) hi
-      simp only [h', bind_ok]
-      exact ⟨u', _, rfl, nextW hW i hi, fun k => by rw [w', cast64, vc]⟩)
-    (by
-      intro u i hi
-      have hnl : ¬ i < W := by change ¬ i.val < W.val; omega
-      rw [hbody0]; simp only [hnl, ↓reduceIte])
-  obtain ⟨t, ht, Rt, Bt⟩ := hpermL s (fun j => (conW st j : FKB))
-    (fun k hk => by rw [vs k hk]; exact hB k hk) (fun k hk => by rw [vs k hk])
-  obtain ⟨out, ho, vo⟩ : ∃ out, loop (body1 t) (st, 0#usize) = .ok out ∧
-      ∀ k < W.val, conW out k = laneW t k := by
-    refine loop_spec (body1 t)
-      (fun n x => x.2.val + n = W.val ∧ ∀ k < x.2.val, conW x.1 k = laneW t k)
-      (fun out => ∀ k < W.val, conW out k = laneW t k) ?_ ?_ W.val (st, 0#usize)
-      ⟨Nat.zero_add _, fun _ hk => absurd hk (Nat.not_lt_zero _)⟩
-    · rintro n ⟨u, i⟩ ⟨hn, hd⟩
-      dsimp only at hn hd ⊢
-      have hi : i.val < W.val := by omega
-      have hlt : i < W := hi
-      rw [hbody1]
-      obtain ⟨x, hx, vx⟩ := idxW t i hi
-      simp only [hlt, ↓reduceIte, hx, updU32W u i _ hi, lift, bind_ok]
-      refine ⟨_, rfl, by rw [nextW hW i hi]; omega, fun k hk => ?_⟩
-      dsimp only at hk ⊢
-      rw [nextW hW i hi] at hk
-      rw [conW_set u i _ hi]
-      by_cases h : k = i.val
-      · subst h
-        rw [ite_eq_left rfl, cast32 (by rw [vx]; exact lt_trans (Bt _ hi) (by decide)), vx]
-      · rw [ite_eq_right h]; exact hd k (by omega)
-    · rintro ⟨u, i⟩ ⟨hn, hd⟩
-      dsimp only at hn hd ⊢
-      have hnl : ¬ i < W := by change ¬ i.val < W.val; omega
-      rw [hbody1]; simp only [hnl, ↓reduceIte]
-      exact ⟨u, rfl, fun k hk => hd k (by omega)⟩
-  refine ⟨out, ?_, fun k hk => by rw [vo k hk]; exact Bt k hk,
-    fun k hk => by rw [vo k hk]; exact Rt k hk⟩
-  rw [hperm, hs, bind_ok, ht, bind_ok, ho]
-
 /-! ## Width-generic sponge (`compress` and `hash`) specifications and proofs -/
 
 /-- Canonical `KoalaBear` state representation at width `W`. -/
@@ -1275,6 +622,1475 @@ Parameters: `WIDTH = 16`, `RATE = 8`, `DIGEST = 8`, 4 initial full rounds (`w16.
 20 partial rounds (`w16.INTERNAL`, diagonal `w16.DIAG`), 4 final full rounds (`w16.FINAL`),
 S-box `x^3`. -/
 
+/-! # Poseidon2 over KoalaBear at width 16: the Rust computes the permutation
+
+Generated by `proofs/poseidon2/gen.py` from one template shared by every field and width; the proof
+structure follows `Poseidon.lean` (the Mersenne-31 width-24 permutation). -/
+
+namespace W16Impl
+open Aeneas Aeneas.Std Aeneas.Std.Result
+
+abbrev pU : U64 := UScalar.cast .U64 koala_bear.P
+
+theorem p64_ok : koala_bear.P64 = .ok pU := P64_ok
+
+theorem p64_val : pU.val = pKB := P64_val
+
+/-- `x % P` never fails and is the remainder. -/
+theorem modp (x : U64) : ∃ r : U64, (x % pU) = Result.ok r ∧ r.val = x.val % pKB :=
+  ⟨_, remP x, umodP_val x⟩
+
+/-! ## Lanes, states, and loops -/
+
+
+theorem bind_ok_pair {α β γ : Type} (a : α) (b : β) (f : α → β → Result γ) :
+    (do let (x, y) ← Result.ok (a, b); f x y) = f a b := by rw [bind_ok]; rfl
+
+theorem bind_ok_pair2 {α β γ δ : Type} (a : α) (b : β) (c : γ) (f : α → β → γ → Result δ) :
+    (do let ((x, y), z) ← Result.ok ((a, b), c); f x y z) = f a b c := by rw [bind_ok]; rfl
+
+theorem bind_ok_triple {α β γ δ : Type} (a : α) (b : β) (c : γ) (f : α → β → γ → Result δ) :
+    (do let (x, y, z) ← Result.ok (a, b, c); f x y z) = f a b c := by rw [bind_ok]; rfl
+
+abbrev Lanes := Array U64 16#usize
+abbrev State := Array koala_bear.KoalaBear 16#usize
+
+/-- The integer in lane `k` (zero past the end). -/
+def lane (s : Lanes) (k : ℕ) : ℕ := (s.val.getD k 0#u64).val
+
+theorem len (s : Lanes) : s.val.length = 16 := by have h := s.property; simp [h]
+
+/-- Entry `k` of a table of 16 round constants or state elements. -/
+def con (rc : Array U32 16#usize) (k : ℕ) : ℕ := (rc.val.getD k 0#u32).val
+
+theorem con_lt (rc : Array U32 16#usize) (k : ℕ) : con rc k < 2 ^ 32 := u32_lt _
+
+theorem index_ok_impl {α : Type} {n : Usize} (a : Array α n) (i : Usize) (hi : i.val < n.val) :
+    Array.index_usize a i = .ok (a.val[i.val]'(by have := a.property; omega)) := by
+  have hlt : i.val < a.val.length := by have := a.property; omega
+  unfold Array.index_usize
+  change (match a.val[i.val]? with | none => fail Error.arrayOutOfBounds | some x => ok x) =
+    ok (a.val[i.val]'hlt)
+  rw [List.getElem?_eq_getElem hlt]
+
+theorem update_ok_impl {α : Type} {n : Usize} (a : Array α n) (i : Usize) (x : α) (hi : i.val < n.val) :
+    ∃ a' : Array α n, Array.update a i x = .ok a' ∧ a'.val = a.val.set i.val x := by
+  have hlt : i.val < a.val.length := by have := a.property; omega
+  unfold Array.update
+  have hget : a[i]? = some (a.val[i.val]'hlt) := by
+    change a.val[i.val]? = some (a.val[i.val]'hlt)
+    exact List.getElem?_eq_getElem hlt
+  rw [hget]
+  exact ⟨_, rfl, Array.from_val _ _⟩
+
+theorem idx (s : Lanes) (i : Usize) (h : i.val < 16) :
+    ∃ x, Array.index_usize s i = .ok x ∧ x.val = lane s i.val := by
+  refine ⟨_, index_ok_impl s i h, ?_⟩
+  unfold lane
+  rw [List.getD_eq_getElem _ _ (by rw [len]; exact h)]
+
+theorem upd (s : Lanes) (i : Usize) (v : U64) (h : i.val < 16) :
+    ∃ s' : Lanes, Array.update s i v = .ok s' ∧
+      ∀ k, lane s' k = if k = i.val then v.val else lane s k := by
+  obtain ⟨s', h1, h2⟩ := update_ok_impl s i v h
+  refine ⟨s', h1, fun k => ?_⟩
+  unfold lane
+  rw [h2]
+  by_cases hk : k = i.val
+  · subst hk
+    rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by rw [List.length_set, len]; exact h),
+      List.getElem_set_self]
+  · rw [ite_eq_right hk]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hk)]
+
+theorem state_idx (st : State) (i : Usize) (h : i.val < 16) :
+    ∃ x : koala_bear.KoalaBear, Array.index_usize st i = .ok x ∧ x.val = con st i.val := by
+  refine ⟨_, index_ok_impl st i h, ?_⟩
+  unfold con
+  rw [List.getD_eq_getElem _ _ (by have := st.property; have h2 : (16#usize).val = 16 := rfl; omega)]
+
+theorem rc_idx (rc : Array U32 16#usize) (i : Usize) (h : i.val < 16) :
+    ∃ x : U32, Array.index_usize rc i = .ok x ∧ x.val = con rc i.val := by
+  refine ⟨_, index_ok_impl rc i h, ?_⟩
+  unfold con
+  rw [List.getD_eq_getElem _ _ (by have := rc.property; have h2 : (16#usize).val = 16 := rfl; omega)]
+
+theorem state_upd (st : State) (i : Usize) (v : koala_bear.KoalaBear) (h : i.val < 16) :
+    ∃ st' : State, Array.update st i v = .ok st' ∧
+      ∀ k, con st' k = if k = i.val then v.val else con st k := by
+  obtain ⟨st', h1, h2⟩ := update_ok_impl st i v h
+  have hlen : st.val.length = 16 := by have := st.property; simp [this]
+  refine ⟨st', h1, fun k => ?_⟩
+  unfold con
+  rw [h2]
+  by_cases hk : k = i.val
+  · subst hk
+    rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact h),
+      List.getElem_set_self]
+  · rw [ite_eq_right hk]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hk)]
+
+
+theorem table_idxK {α : Type} {n : Usize} (a : Array α n) (i : Usize) (k : ℕ) (d : α)
+    (hk : i.val = k) (h : k < n.val) : Array.index_usize a i = .ok (a.val.getD k d) := by
+  have hi : i.val < n.val := by omega
+  have hlt : k < a.val.length := by have := a.property; omega
+  rw [index_ok_impl a i hi, List.getD_eq_getElem _ _ hlt]
+  congr 1; simp only [hk]
+
+theorem idxK (s : Lanes) (i : Usize) (k : ℕ) (hk : i.val = k) (h : k < 16) :
+    ∃ x, Array.index_usize s i = .ok x ∧ x.val = lane s k := by
+  obtain ⟨x, hx, vx⟩ := idx s i (by omega)
+  exact ⟨x, hx, by rw [vx, hk]⟩
+
+theorem updK (s : Lanes) (i : Usize) (k : ℕ) (v : U64) (hk : i.val = k) (h : k < 16) :
+    ∃ s' : Lanes, Array.update s i v = .ok s' ∧
+      ∀ j, lane s' j = if j = k then v.val else lane s j := by
+  obtain ⟨s', hs', ws'⟩ := upd s i v (by omega)
+  exact ⟨s', hs', fun j => by rw [ws' j, hk]⟩
+
+theorem state_idxK (st : State) (i : Usize) (k : ℕ) (hk : i.val = k) (h : k < 16) :
+    ∃ x : koala_bear.KoalaBear, Array.index_usize st i = .ok x ∧ x.val = con st k := by
+  obtain ⟨x, hx, vx⟩ := state_idx st i (by omega)
+  exact ⟨x, hx, by rw [vx, hk]⟩
+
+theorem rc_idxK (rc : Array U32 16#usize) (i : Usize) (k : ℕ) (hk : i.val = k) (h : k < 16) :
+    ∃ x : U32, Array.index_usize rc i = .ok x ∧ x.val = con rc k := by
+  obtain ⟨x, hx, vx⟩ := rc_idx rc i (by omega)
+  exact ⟨x, hx, by rw [vx, hk]⟩
+
+/-- A loop whose counter reaches its end in `n` steps. -/
+theorem loop_spec_impl {α β : Type} (body : α → Result (ControlFlow α β))
+    (I : ℕ → α → Prop) (Q : β → Prop)
+    (step : ∀ n x, I (n + 1) x → ∃ x', body x = .ok (.cont x') ∧ I n x')
+    (last : ∀ x, I 0 x → ∃ y, body x = .ok (.done y) ∧ Q y) :
+    ∀ n x, I n x → ∃ y, loop body x = .ok y ∧ Q y := by
+  intro n
+  induction n with
+  | zero =>
+    intro x hx
+    obtain ⟨y, hb, hq⟩ := last x hx
+    exact ⟨y, by rw [loop.eq_1, hb, bind_ok], hq⟩
+  | succ n ih =>
+    intro x hx
+    obtain ⟨x', hb, hx'⟩ := step n x hx
+    obtain ⟨y, hl, hq⟩ := ih x' hx'
+    exact ⟨y, by rw [loop.eq_1, hb, bind_ok]; exact hl, hq⟩
+
+/-! ## Integer meaning of each kernel -/
+
+theorem width : koala_bear.poseidon2.w16.WIDTH.val = 16 := by unfold koala_bear.poseidon2.w16.WIDTH; rfl
+
+/-- Entry `k` of the internal diagonal `DIAG`, stored as a canonical residue. -/
+def dg (k : ℕ) : ℕ := (koala_bear.poseidon2.w16.DIAG.val.getD k 0#u32).val
+
+theorem dg0 : dg 0 = pKB - 2 := by
+  unfold dg koala_bear.poseidon2.w16.DIAG; rfl
+
+theorem sbox_ok (x : U64) (h : x.val < 2 ^ 31) :
+    ∃ y, koala_bear.poseidon2.w16.sbox x = .ok y ∧ y.val = x.val ^ 3 % pKB := by
+  unfold koala_bear.poseidon2.w16.sbox
+  simp only [p64_ok, lift, bind_ok]
+  have hsq : ∀ a b : ℕ, a < 2 ^ 31 → b < 2 ^ 31 → a * b < 2 ^ 64 := fun a b ha hb =>
+    lt_trans (Nat.mul_lt_mul'' ha hb) (by decide)
+  have hm : ∀ n, n % pKB < 2 ^ 31 := fun n => lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨x2, h2, v2⟩ := modp (core.num.U64.wrapping_mul x x)
+  rw [h2, bind_ok]
+  rw [mul64 (hsq _ _ h h)] at v2
+  have b2 : x2.val < 2 ^ 31 := by rw [v2]; exact hm _
+  obtain ⟨x3, h3, v3⟩ := modp (core.num.U64.wrapping_mul x2 x)
+  rw [mul64 (hsq _ _ b2 h)] at v3
+  refine ⟨x3, h3, ?_⟩
+  rw [v3, v2]
+  apply (ZMod.natCast_eq_natCast_iff' _ _ pKB).mp
+  simp only [Nat.cast_mul, Nat.cast_pow, ZMod.natCast_mod]
+  ring
+
+theorem sbox_umod_ok (x : U64) (c : U32) (hx : x.val < 2 ^ 40) :
+    ∃ y, koala_bear.poseidon2.w16.sbox (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU) = .ok y ∧
+      y.val = ((x.val + c.val) % pKB) ^ 3 % pKB := by
+  have hc : c.val < 2 ^ 32 := u32_lt c
+  have hv : (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU).val = (x.val + c.val) % pKB := by
+    rw [umodP_val, add64 (by rw [cast64]; omega), cast64]
+  have Br : (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU).val < 2 ^ 31 := by
+    rw [hv]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y, hy, vy⟩ := sbox_ok _ Br
+  rw [hv] at vy
+  exact ⟨y, hy, vy⟩
+
+/-- The four-lane block, over the integers. -/
+def blockN_impl {R : Type} [Semiring R] (f : ℕ → R) (k : ℕ) : R :=
+  let b := 4 * (k / 4)
+  if k % 4 = 0 then 2 * f b + 3 * f (b + 1) + f (b + 2) + f (b + 3)
+  else if k % 4 = 1 then f b + 2 * f (b + 1) + 3 * f (b + 2) + f (b + 3)
+  else if k % 4 = 2 then f b + f (b + 1) + 2 * f (b + 2) + 3 * f (b + 3)
+  else 3 * f b + f (b + 1) + f (b + 2) + 2 * f (b + 3)
+
+theorem block4_inline_ok (s : Lanes) (k : Usize) (a b c d : U64)
+    (hk : k.val + 4 ≤ 16)
+    (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40) (hc : c.val < 2 ^ 40) (hd : d.val < 2 ^ 40) :
+    ∃ s', koala_bear.poseidon2.w16.block4_inline s k a b c d = .ok s' ∧
+      ∀ j, lane s' j =
+        if j = k.val then 2 * a.val + 3 * b.val + c.val + d.val
+        else if j = k.val + 1 then a.val + 2 * b.val + 3 * c.val + d.val
+        else if j = k.val + 2 then a.val + b.val + 2 * c.val + 3 * d.val
+        else if j = k.val + 3 then 3 * a.val + b.val + c.val + 2 * d.val
+        else lane s j := by
+  unfold koala_bear.poseidon2.w16.block4_inline
+  simp only [lift, bind_ok]
+  have e1 : (core.num.Usize.wrapping_add k 1#usize).val = k.val + 1 := addU (by change k.val + 1 < _; omega)
+  have e2 : (core.num.Usize.wrapping_add k 2#usize).val = k.val + 2 := addU (by change k.val + 2 < _; omega)
+  have e3 : (core.num.Usize.wrapping_add k 3#usize).val = k.val + 3 := addU (by change k.val + 3 < _; omega)
+  have ht01 : (core.num.U64.wrapping_add a b).val = a.val + b.val := add64 (by omega)
+  have ht23 : (core.num.U64.wrapping_add c d).val = c.val + d.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add a b = t01 at ht01 ⊢
+  generalize core.num.U64.wrapping_add c d = t23 at ht23 ⊢
+  have ht0123 : (core.num.U64.wrapping_add t01 t23).val = t01.val + t23.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add t01 t23 = t0123 at ht0123 ⊢
+  have ht01123 : (core.num.U64.wrapping_add t0123 b).val = t0123.val + b.val := add64 (by omega)
+  have ht01233 : (core.num.U64.wrapping_add t0123 d).val = t0123.val + d.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add t0123 b = t01123 at ht01123 ⊢
+  generalize core.num.U64.wrapping_add t0123 d = t01233 at ht01233 ⊢
+  have hv0 : (core.num.U64.wrapping_add t01123 t01).val = t01123.val + t01.val := add64 (by omega)
+  have h2c : (U64.wrapping_shl c 1#u32).val = 2 * c.val := dbl64 (by omega)
+  have hv1 : (core.num.U64.wrapping_add t01123 (U64.wrapping_shl c 1#u32)).val = t01123.val + 2 * c.val := by
+    rw [add64 (by rw [h2c]; omega), h2c]
+  have hv2 : (core.num.U64.wrapping_add t01233 t23).val = t01233.val + t23.val := add64 (by omega)
+  have h2a : (U64.wrapping_shl a 1#u32).val = 2 * a.val := dbl64 (by omega)
+  have hv3 : (core.num.U64.wrapping_add t01233 (U64.wrapping_shl a 1#u32)).val = t01233.val + 2 * a.val := by
+    rw [add64 (by rw [h2a]; omega), h2a]
+  obtain ⟨s1, h1, w1⟩ := upd s k (core.num.U64.wrapping_add t01123 t01) (by omega)
+  obtain ⟨s2, h2, w2⟩ := upd s1 (core.num.Usize.wrapping_add k 1#usize) (core.num.U64.wrapping_add t01123 (U64.wrapping_shl c 1#u32)) (by rw [e1]; omega)
+  obtain ⟨s3, h3, w3⟩ := upd s2 (core.num.Usize.wrapping_add k 2#usize) (core.num.U64.wrapping_add t01233 t23) (by rw [e2]; omega)
+  obtain ⟨s4, h4, w4⟩ := upd s3 (core.num.Usize.wrapping_add k 3#usize) (core.num.U64.wrapping_add t01233 (U64.wrapping_shl a 1#u32)) (by rw [e3]; omega)
+  simp only [h1, h2, h3, h4, bind_ok]
+  refine ⟨s4, rfl, fun j => ?_⟩
+  rw [w4, w3, w2, w1, e1, e2, e3, hv0, hv1, hv2, hv3]
+  split_ifs <;> omega
+
+theorem block4_inline_okK (s : Lanes) (i : Usize) (k : ℕ) (a b c d : U64)
+    (hi : i.val = k) (hk : k + 4 ≤ 16)
+    (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40) (hc : c.val < 2 ^ 40) (hd : d.val < 2 ^ 40) :
+    ∃ s', koala_bear.poseidon2.w16.block4_inline s i a b c d = .ok s' ∧
+      ∀ j, lane s' j =
+        if j = k then 2 * a.val + 3 * b.val + c.val + d.val
+        else if j = k + 1 then a.val + 2 * b.val + 3 * c.val + d.val
+        else if j = k + 2 then a.val + b.val + 2 * c.val + 3 * d.val
+        else if j = k + 3 then 3 * a.val + b.val + c.val + 2 * d.val
+        else lane s j := by
+  obtain ⟨s', hs', ws'⟩ := block4_inline_ok s i a b c d (by omega) ha hb hc hd
+  exact ⟨s', hs', fun j => by rw [ws' j, hi]⟩
+
+/-- Every lane plus the sum of its column. -/
+def columnsN {R : Type} [Semiring R] (f : ℕ → R) (k : ℕ) : R :=
+  f k + (f (k % 4) + f (k % 4 + 4) + f (k % 4 + 8) + f (k % 4 + 12))
+
+theorem init_blocks_ok (state : State) (s : Lanes) (hB : ∀ k < 16, con state k < pKB) :
+    ∃ t, koala_bear.poseidon2.w16.init_blocks state s = .ok t ∧ ∀ k < 16, lane t k = blockN_impl (con state) k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w16.init_blocks
+  simp only [lift, bind_ok]
+  obtain ⟨x0, hx0, vx0⟩ := state_idxK state 0#usize 0 rfl (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := state_idxK state 1#usize 1 rfl (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := state_idxK state 2#usize 2 rfl (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := state_idxK state 3#usize 3 rfl (by decide)
+  obtain ⟨s1, hs1, ws1⟩ := block4_inline_okK s 0#usize 0 (UScalar.cast .U64 x0) (UScalar.cast .U64 x1) (UScalar.cast .U64 x2) (UScalar.cast .U64 x3) rfl (by decide) (by rw [cast64, vx0]; have := hB 0 (by decide); omega) (by rw [cast64, vx1]; have := hB 1 (by decide); omega) (by rw [cast64, vx2]; have := hB 2 (by decide); omega) (by rw [cast64, vx3]; have := hB 3 (by decide); omega)
+  obtain ⟨x4, hx4, vx4⟩ := state_idxK state 4#usize 4 rfl (by decide)
+  obtain ⟨x5, hx5, vx5⟩ := state_idxK state 5#usize 5 rfl (by decide)
+  obtain ⟨x6, hx6, vx6⟩ := state_idxK state 6#usize 6 rfl (by decide)
+  obtain ⟨x7, hx7, vx7⟩ := state_idxK state 7#usize 7 rfl (by decide)
+  obtain ⟨s2, hs2, ws2⟩ := block4_inline_okK s1 4#usize 4 (UScalar.cast .U64 x4) (UScalar.cast .U64 x5) (UScalar.cast .U64 x6) (UScalar.cast .U64 x7) rfl (by decide) (by rw [cast64, vx4]; have := hB 4 (by decide); omega) (by rw [cast64, vx5]; have := hB 5 (by decide); omega) (by rw [cast64, vx6]; have := hB 6 (by decide); omega) (by rw [cast64, vx7]; have := hB 7 (by decide); omega)
+  obtain ⟨x8, hx8, vx8⟩ := state_idxK state 8#usize 8 rfl (by decide)
+  obtain ⟨x9, hx9, vx9⟩ := state_idxK state 9#usize 9 rfl (by decide)
+  obtain ⟨x10, hx10, vx10⟩ := state_idxK state 10#usize 10 rfl (by decide)
+  obtain ⟨x11, hx11, vx11⟩ := state_idxK state 11#usize 11 rfl (by decide)
+  obtain ⟨s3, hs3, ws3⟩ := block4_inline_okK s2 8#usize 8 (UScalar.cast .U64 x8) (UScalar.cast .U64 x9) (UScalar.cast .U64 x10) (UScalar.cast .U64 x11) rfl (by decide) (by rw [cast64, vx8]; have := hB 8 (by decide); omega) (by rw [cast64, vx9]; have := hB 9 (by decide); omega) (by rw [cast64, vx10]; have := hB 10 (by decide); omega) (by rw [cast64, vx11]; have := hB 11 (by decide); omega)
+  obtain ⟨x12, hx12, vx12⟩ := state_idxK state 12#usize 12 rfl (by decide)
+  obtain ⟨x13, hx13, vx13⟩ := state_idxK state 13#usize 13 rfl (by decide)
+  obtain ⟨x14, hx14, vx14⟩ := state_idxK state 14#usize 14 rfl (by decide)
+  obtain ⟨x15, hx15, vx15⟩ := state_idxK state 15#usize 15 rfl (by decide)
+  obtain ⟨s4, hs4, ws4⟩ := block4_inline_okK s3 12#usize 12 (UScalar.cast .U64 x12) (UScalar.cast .U64 x13) (UScalar.cast .U64 x14) (UScalar.cast .U64 x15) rfl (by decide) (by rw [cast64, vx12]; have := hB 12 (by decide); omega) (by rw [cast64, vx13]; have := hB 13 (by decide); omega) (by rw [cast64, vx14]; have := hB 14 (by decide); omega) (by rw [cast64, vx15]; have := hB 15 (by decide); omega)
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, hx6, hx7, hx8, hx9, hx10, hx11, hx12, hx13, hx14, hx15, hs1, hs2, hs3, hs4, bind_ok]
+  refine ⟨s4, rfl, fun k hk => ?_⟩
+  by_cases h0 : k < 4
+  · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws1]; simp only [cast64, vx0, vx1, vx2, vx3]
+    have hdiv : 4 * (k / 4) = 0 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h1 : k < 8
+  · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2]; simp only [cast64, vx4, vx5, vx6, vx7]
+    have hdiv : 4 * (k / 4) = 4 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h2 : k < 12
+  · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3]; simp only [cast64, vx8, vx9, vx10, vx11]
+    have hdiv : 4 * (k / 4) = 8 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  rw [ws4]; simp only [cast64, vx12, vx13, vx14, vx15]
+  have hdiv : 4 * (k / 4) = 12 := by omega
+  unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+
+theorem mix_col_ok (s : Lanes) (c : Usize) (hc : c.val < 4) (hB : ∀ m < 4, lane s (c.val + 4 * m) < 2 ^ 40) :
+    ∃ t, koala_bear.poseidon2.w16.mix_col s c = .ok t ∧
+      ∀ j < 16, lane t j = if j % 4 = c.val then columnsN (lane s) j else lane s j := by
+  unfold koala_bear.poseidon2.w16.mix_col
+  simp only [lift, bind_ok]
+  have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
+  have e8 : (core.num.Usize.wrapping_add c 8#usize).val = c.val + 8 := addU (by change c.val + 8 < _; omega)
+  have e12 : (core.num.Usize.wrapping_add c 12#usize).val = c.val + 12 := addU (by change c.val + 12 < _; omega)
+  obtain ⟨x0, h0, v0⟩ := idx s c (by omega)
+  obtain ⟨x1, h1, v1⟩ := idx s (core.num.Usize.wrapping_add c 4#usize) (by rw [e4]; omega)
+  rw [e4] at v1
+  obtain ⟨x2, h2, v2⟩ := idx s (core.num.Usize.wrapping_add c 8#usize) (by rw [e8]; omega)
+  rw [e8] at v2
+  obtain ⟨x3, h3, v3⟩ := idx s (core.num.Usize.wrapping_add c 12#usize) (by rw [e12]; omega)
+  rw [e12] at v3
+  simp only [h0, h1, h2, h3, bind_ok]
+  have B0 : x0.val < 2 ^ 40 := by rw [v0]; simpa using hB 0 (by decide)
+  have B1 : x1.val < 2 ^ 40 := by rw [v1]; simpa using hB 1 (by decide)
+  have B2 : x2.val < 2 ^ 40 := by rw [v2]; simpa using hB 2 (by decide)
+  have B3 : x3.val < 2 ^ 40 := by rw [v3]; simpa using hB 3 (by decide)
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = sum at t3 ⊢
+  have go : ∀ x : U64, x.val < 2 ^ 40 → (core.num.U64.wrapping_add x sum).val = x.val + sum.val := fun x hx => add64 (by omega)
+  obtain ⟨u0, g0, w0⟩ := upd s c (core.num.U64.wrapping_add x0 sum) (by omega)
+  rw [go _ B0] at w0
+  obtain ⟨u1, g1, w1⟩ := upd u0 (core.num.Usize.wrapping_add c 4#usize) (core.num.U64.wrapping_add x1 sum) (by rw [e4]; omega)
+  rw [e4, go _ B1] at w1
+  obtain ⟨u2, g2, w2⟩ := upd u1 (core.num.Usize.wrapping_add c 8#usize) (core.num.U64.wrapping_add x2 sum) (by rw [e8]; omega)
+  rw [e8, go _ B2] at w2
+  obtain ⟨u3, g3, w3⟩ := upd u2 (core.num.Usize.wrapping_add c 12#usize) (core.num.U64.wrapping_add x3 sum) (by rw [e12]; omega)
+  rw [e12, go _ B3] at w3
+  simp only [g0, g1, g2, g3, bind_ok]
+  refine ⟨u3, rfl, fun j hj => ?_⟩
+  rw [w3, w2, w1, w0]
+  by_cases hmod : j % 4 = c.val
+  · rw [ite_eq_left hmod]; unfold columnsN; rw [hmod]
+    have hj' : j = c.val ∨ j = c.val + 4 ∨ j = c.val + 8 ∨ j = c.val + 12 := by omega
+    rcases hj' with h | h | h | h <;> subst h <;> simp only [← v0, ← v1, ← v2, ← v3] <;> split_ifs <;> omega
+  · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
+
+theorem mix_col_okK (s : Lanes) (ci : Usize) (c : ℕ) (hci : ci.val = c) (hc : c < 4)
+    (hB : ∀ m < 4, lane s (c + 4 * m) < 2 ^ 40) :
+    ∃ t, koala_bear.poseidon2.w16.mix_col s ci = .ok t ∧ ∀ j < 16, lane t j = if j % 4 = c then columnsN (lane s) j else lane s j := by
+  obtain ⟨t, ht, wt⟩ := mix_col_ok s ci (by omega) (fun m hm => by rw [hci]; exact hB m hm)
+  exact ⟨t, ht, fun j hj => by rw [wt j hj, hci]⟩
+
+theorem mix_all_cols_ok (s : Lanes) (hB : ∀ k < 16, lane s k < 2 ^ 40) :
+    ∃ t, koala_bear.poseidon2.w16.mix_all_cols s = .ok t ∧ ∀ k < 16, lane t k = columnsN (lane s) k := by
+  unfold koala_bear.poseidon2.w16.mix_all_cols
+  obtain ⟨s1, h1, w1⟩ := mix_col_okK s 0#usize 0 rfl (by decide) (fun m hm => hB _ (by omega))
+  obtain ⟨s2, h2, w2⟩ := mix_col_okK s1 1#usize 1 rfl (by decide) (fun m hm => by rw [w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
+  obtain ⟨s3, h3, w3⟩ := mix_col_okK s2 2#usize 2 rfl (by decide) (fun m hm => by rw [w2 _ (by omega), ite_eq_right (by omega), w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
+  obtain ⟨s4, h4, w4⟩ := mix_col_okK s3 3#usize 3 rfl (by decide) (fun m hm => by rw [w3 _ (by omega), ite_eq_right (by omega), w2 _ (by omega), ite_eq_right (by omega), w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
+  simp only [h1, h2, h3, h4, bind_ok]
+  refine ⟨s4, rfl, fun k hk => ?_⟩
+  have hcols : ∀ (u : Lanes) (c : ℕ), c < 4 → (∀ j < 16, j % 4 = c → lane u j = lane s j) →
+      ∀ j < 16, j % 4 = c → columnsN (lane u) j = columnsN (lane s) j := by
+    intro u c hc hu j hj hmod; unfold columnsN
+    rw [hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega)]
+  rw [w4 k hk]; by_cases h3' : k % 4 = 3
+  · rw [ite_eq_left h3']; exact hcols s3 3 (by decide) (fun j hj hm => by rw [w3 j hj, ite_eq_right (by omega), w2 j hj, ite_eq_right (by omega), w1 j hj, ite_eq_right (by omega)]) k hk h3'
+  · rw [ite_eq_right h3', w3 k hk]; by_cases h2' : k % 4 = 2
+    · rw [ite_eq_left h2']; exact hcols s2 2 (by decide) (fun j hj hm => by rw [w2 j hj, ite_eq_right (by omega), w1 j hj, ite_eq_right (by omega)]) k hk h2'
+    · rw [ite_eq_right h2', w2 k hk]; by_cases h1' : k % 4 = 1
+      · rw [ite_eq_left h1']; exact hcols s1 1 (by decide) (fun j hj hm => by rw [w1 j hj, ite_eq_right (by omega)]) k hk h1'
+      · rw [ite_eq_right h1', w1 k hk, ite_eq_left (by omega)]
+
+theorem full_sbox_blocks_ok (s : Lanes) (rc : Array U32 16#usize) (hB : ∀ k < 16, lane s k < 2 ^ 40) :
+    ∃ t, koala_bear.poseidon2.w16.full_sbox_blocks s rc = .ok t ∧
+      ∀ k < 16, lane t k = blockN_impl (fun j => ((lane s j + con rc j) % pKB) ^ 3 % pKB) k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w16.full_sbox_blocks koala_bear.poseidon2.w16.block4_0 koala_bear.poseidon2.w16.block4_4 koala_bear.poseidon2.w16.block4_8 koala_bear.poseidon2.w16.block4_12
+  simp only [p64_ok, remP, lift, bind_ok]
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 0#usize 0 rfl (by decide)
+  obtain ⟨c0, hc0, vc0⟩ := rc_idxK rc 0#usize 0 rfl (by decide)
+  obtain ⟨y0, hy0, vy0⟩ := sbox_umod_ok x0 c0 (by rw [vx0]; exact hB 0 (by decide))
+  rw [vx0, vc0] at vy0
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 1#usize 1 rfl (by decide)
+  obtain ⟨c1, hc1, vc1⟩ := rc_idxK rc 1#usize 1 rfl (by decide)
+  obtain ⟨y1, hy1, vy1⟩ := sbox_umod_ok x1 c1 (by rw [vx1]; exact hB 1 (by decide))
+  rw [vx1, vc1] at vy1
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 2#usize 2 rfl (by decide)
+  obtain ⟨c2, hc2, vc2⟩ := rc_idxK rc 2#usize 2 rfl (by decide)
+  obtain ⟨y2, hy2, vy2⟩ := sbox_umod_ok x2 c2 (by rw [vx2]; exact hB 2 (by decide))
+  rw [vx2, vc2] at vy2
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 3#usize 3 rfl (by decide)
+  obtain ⟨c3, hc3, vc3⟩ := rc_idxK rc 3#usize 3 rfl (by decide)
+  obtain ⟨y3, hy3, vy3⟩ := sbox_umod_ok x3 c3 (by rw [vx3]; exact hB 3 (by decide))
+  rw [vx3, vc3] at vy3
+  obtain ⟨s1, hs1, ws1⟩ := block4_inline_okK s 0#usize 0 y0 y1 y2 y3 rfl (by decide) (by rw [vy0]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy1]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy2]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy3]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  obtain ⟨x4, hx4, vx4⟩ := idxK s1 4#usize 4 rfl (by decide)
+  rw [ws1] at vx4; simp at vx4
+  obtain ⟨c4, hc4, vc4⟩ := rc_idxK rc 4#usize 4 rfl (by decide)
+  obtain ⟨y4, hy4, vy4⟩ := sbox_umod_ok x4 c4 (by rw [vx4]; exact hB 4 (by decide))
+  rw [vx4, vc4] at vy4
+  obtain ⟨x5, hx5, vx5⟩ := idxK s1 5#usize 5 rfl (by decide)
+  rw [ws1] at vx5; simp at vx5
+  obtain ⟨c5, hc5, vc5⟩ := rc_idxK rc 5#usize 5 rfl (by decide)
+  obtain ⟨y5, hy5, vy5⟩ := sbox_umod_ok x5 c5 (by rw [vx5]; exact hB 5 (by decide))
+  rw [vx5, vc5] at vy5
+  obtain ⟨x6, hx6, vx6⟩ := idxK s1 6#usize 6 rfl (by decide)
+  rw [ws1] at vx6; simp at vx6
+  obtain ⟨c6, hc6, vc6⟩ := rc_idxK rc 6#usize 6 rfl (by decide)
+  obtain ⟨y6, hy6, vy6⟩ := sbox_umod_ok x6 c6 (by rw [vx6]; exact hB 6 (by decide))
+  rw [vx6, vc6] at vy6
+  obtain ⟨x7, hx7, vx7⟩ := idxK s1 7#usize 7 rfl (by decide)
+  rw [ws1] at vx7; simp at vx7
+  obtain ⟨c7, hc7, vc7⟩ := rc_idxK rc 7#usize 7 rfl (by decide)
+  obtain ⟨y7, hy7, vy7⟩ := sbox_umod_ok x7 c7 (by rw [vx7]; exact hB 7 (by decide))
+  rw [vx7, vc7] at vy7
+  obtain ⟨s2, hs2, ws2⟩ := block4_inline_okK s1 4#usize 4 y4 y5 y6 y7 rfl (by decide) (by rw [vy4]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy5]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy6]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy7]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  obtain ⟨x8, hx8, vx8⟩ := idxK s2 8#usize 8 rfl (by decide)
+  rw [ws2, ws1] at vx8; simp at vx8
+  obtain ⟨c8, hc8, vc8⟩ := rc_idxK rc 8#usize 8 rfl (by decide)
+  obtain ⟨y8, hy8, vy8⟩ := sbox_umod_ok x8 c8 (by rw [vx8]; exact hB 8 (by decide))
+  rw [vx8, vc8] at vy8
+  obtain ⟨x9, hx9, vx9⟩ := idxK s2 9#usize 9 rfl (by decide)
+  rw [ws2, ws1] at vx9; simp at vx9
+  obtain ⟨c9, hc9, vc9⟩ := rc_idxK rc 9#usize 9 rfl (by decide)
+  obtain ⟨y9, hy9, vy9⟩ := sbox_umod_ok x9 c9 (by rw [vx9]; exact hB 9 (by decide))
+  rw [vx9, vc9] at vy9
+  obtain ⟨x10, hx10, vx10⟩ := idxK s2 10#usize 10 rfl (by decide)
+  rw [ws2, ws1] at vx10; simp at vx10
+  obtain ⟨c10, hc10, vc10⟩ := rc_idxK rc 10#usize 10 rfl (by decide)
+  obtain ⟨y10, hy10, vy10⟩ := sbox_umod_ok x10 c10 (by rw [vx10]; exact hB 10 (by decide))
+  rw [vx10, vc10] at vy10
+  obtain ⟨x11, hx11, vx11⟩ := idxK s2 11#usize 11 rfl (by decide)
+  rw [ws2, ws1] at vx11; simp at vx11
+  obtain ⟨c11, hc11, vc11⟩ := rc_idxK rc 11#usize 11 rfl (by decide)
+  obtain ⟨y11, hy11, vy11⟩ := sbox_umod_ok x11 c11 (by rw [vx11]; exact hB 11 (by decide))
+  rw [vx11, vc11] at vy11
+  obtain ⟨s3, hs3, ws3⟩ := block4_inline_okK s2 8#usize 8 y8 y9 y10 y11 rfl (by decide) (by rw [vy8]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy9]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy10]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy11]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  obtain ⟨x12, hx12, vx12⟩ := idxK s3 12#usize 12 rfl (by decide)
+  rw [ws3, ws2, ws1] at vx12; simp at vx12
+  obtain ⟨c12, hc12, vc12⟩ := rc_idxK rc 12#usize 12 rfl (by decide)
+  obtain ⟨y12, hy12, vy12⟩ := sbox_umod_ok x12 c12 (by rw [vx12]; exact hB 12 (by decide))
+  rw [vx12, vc12] at vy12
+  obtain ⟨x13, hx13, vx13⟩ := idxK s3 13#usize 13 rfl (by decide)
+  rw [ws3, ws2, ws1] at vx13; simp at vx13
+  obtain ⟨c13, hc13, vc13⟩ := rc_idxK rc 13#usize 13 rfl (by decide)
+  obtain ⟨y13, hy13, vy13⟩ := sbox_umod_ok x13 c13 (by rw [vx13]; exact hB 13 (by decide))
+  rw [vx13, vc13] at vy13
+  obtain ⟨x14, hx14, vx14⟩ := idxK s3 14#usize 14 rfl (by decide)
+  rw [ws3, ws2, ws1] at vx14; simp at vx14
+  obtain ⟨c14, hc14, vc14⟩ := rc_idxK rc 14#usize 14 rfl (by decide)
+  obtain ⟨y14, hy14, vy14⟩ := sbox_umod_ok x14 c14 (by rw [vx14]; exact hB 14 (by decide))
+  rw [vx14, vc14] at vy14
+  obtain ⟨x15, hx15, vx15⟩ := idxK s3 15#usize 15 rfl (by decide)
+  rw [ws3, ws2, ws1] at vx15; simp at vx15
+  obtain ⟨c15, hc15, vc15⟩ := rc_idxK rc 15#usize 15 rfl (by decide)
+  obtain ⟨y15, hy15, vy15⟩ := sbox_umod_ok x15 c15 (by rw [vx15]; exact hB 15 (by decide))
+  rw [vx15, vc15] at vy15
+  obtain ⟨s4, hs4, ws4⟩ := block4_inline_okK s3 12#usize 12 y12 y13 y14 y15 rfl (by decide) (by rw [vy12]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy13]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy14]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy15]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  simp only [hx0, hc0, hy0, hx1, hc1, hy1, hx2, hc2, hy2, hx3, hc3, hy3, hx4, hc4, hy4, hx5, hc5, hy5, hx6, hc6, hy6, hx7, hc7, hy7, hx8, hc8, hy8, hx9, hc9, hy9, hx10, hc10, hy10, hx11, hc11, hy11, hx12, hc12, hy12, hx13, hc13, hy13, hx14, hc14, hy14, hx15, hc15, hy15, hs1, hs2, hs3, hs4, bind_ok]
+  refine ⟨s4, rfl, fun k hk => ?_⟩
+  by_cases h0 : k < 4
+  · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws1]; simp only [vy0, vy1, vy2, vy3]
+    have hdiv : 4 * (k / 4) = 0 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h1 : k < 8
+  · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2]; simp only [vy4, vy5, vy6, vy7]
+    have hdiv : 4 * (k / 4) = 4 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h2 : k < 12
+  · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3]; simp only [vy8, vy9, vy10, vy11]
+    have hdiv : 4 * (k / 4) = 8 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  rw [ws4]; simp only [vy12, vy13, vy14, vy15]
+  have hdiv : 4 * (k / 4) = 12 := by omega
+  unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+
+theorem sum_ico_expand (f : ℕ → ℕ) : ∑ k ∈ Finset.Ico 1 16, f k = f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 + f 9 + f 10 + f 11 + f 12 + f 13 + f 14 + f 15 := by
+  rw [Finset.sum_Ico_succ_top (by decide : 1 ≤ 15), Finset.sum_Ico_succ_top (by decide : 1 ≤ 14), Finset.sum_Ico_succ_top (by decide : 1 ≤ 13), Finset.sum_Ico_succ_top (by decide : 1 ≤ 12), Finset.sum_Ico_succ_top (by decide : 1 ≤ 11), Finset.sum_Ico_succ_top (by decide : 1 ≤ 10), Finset.sum_Ico_succ_top (by decide : 1 ≤ 9), Finset.sum_Ico_succ_top (by decide : 1 ≤ 8), Finset.sum_Ico_succ_top (by decide : 1 ≤ 7), Finset.sum_Ico_succ_top (by decide : 1 ≤ 6), Finset.sum_Ico_succ_top (by decide : 1 ≤ 5), Finset.sum_Ico_succ_top (by decide : 1 ≤ 4), Finset.sum_Ico_succ_top (by decide : 1 ≤ 3), Finset.sum_Ico_succ_top (by decide : 1 ≤ 2), Finset.sum_Ico_succ_top (by decide : 1 ≤ 1), Finset.Ico_self, Finset.sum_empty, Nat.zero_add]
+
+theorem col_to_partial_1_ok (s : Lanes) (hB : ∀ m < 4, lane s (1 + 4 * m) < 2 ^ 40) :
+    ∃ r s', koala_bear.poseidon2.w16.col_to_partial_1 s = .ok (r, s') ∧
+      r.val = columnsN (lane s) 1 % pKB + columnsN (lane s) 5 % pKB + columnsN (lane s) 9 % pKB + columnsN (lane s) 13 % pKB ∧
+      ∀ j < 16, lane s' j = if j % 4 = 1 then columnsN (lane s) j % pKB else lane s j := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w16.col_to_partial_1
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 1#usize 1 rfl (by decide)
+  have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 5#usize 5 rfl (by decide)
+  have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB 1 (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 9#usize 9 rfl (by decide)
+  have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB 2 (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 13#usize 13 rfl (by decide)
+  have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB 3 (by decide)
+  simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = sum at t3 ⊢
+  have ha_x0 : (core.num.U64.wrapping_add x0 sum).val = x0.val + sum.val := add64 (by omega)
+  set v0 : U64 := umod (core.num.U64.wrapping_add x0 sum) pU
+  have hv0 : v0.val = columnsN (lane s) 1 % pKB := by
+    simp only [v0, umodP_val, ha_x0]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv0 : v0.val < pKB := by rw [hv0]; exact Nat.mod_lt _ (by decide)
+  have ha_x1 : (core.num.U64.wrapping_add x1 sum).val = x1.val + sum.val := add64 (by omega)
+  set v1 : U64 := umod (core.num.U64.wrapping_add x1 sum) pU
+  have hv1 : v1.val = columnsN (lane s) 5 % pKB := by
+    simp only [v1, umodP_val, ha_x1]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv1 : v1.val < pKB := by rw [hv1]; exact Nat.mod_lt _ (by decide)
+  have ha_x2 : (core.num.U64.wrapping_add x2 sum).val = x2.val + sum.val := add64 (by omega)
+  set v2 : U64 := umod (core.num.U64.wrapping_add x2 sum) pU
+  have hv2 : v2.val = columnsN (lane s) 9 % pKB := by
+    simp only [v2, umodP_val, ha_x2]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv2 : v2.val < pKB := by rw [hv2]; exact Nat.mod_lt _ (by decide)
+  have ha_x3 : (core.num.U64.wrapping_add x3 sum).val = x3.val + sum.val := add64 (by omega)
+  set v3 : U64 := umod (core.num.U64.wrapping_add x3 sum) pU
+  have hv3 : v3.val = columnsN (lane s) 13 % pKB := by
+    simp only [v3, umodP_val, ha_x3]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv3 : v3.val < pKB := by rw [hv3]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨u1, hu1, wu1⟩ := updK s 1#usize 1 v0 rfl (by decide)
+  obtain ⟨u2, hu2, wu2⟩ := updK u1 5#usize 5 v1 rfl (by decide)
+  obtain ⟨u3, hu3, wu3⟩ := updK u2 9#usize 9 v2 rfl (by decide)
+  obtain ⟨u4, hu4, wu4⟩ := updK u3 13#usize 13 v3 rfl (by decide)
+  simp only [hu1, hu2, hu3, hu4, bind_ok]
+  refine ⟨_, u4, rfl, ?_, ?_⟩
+  · have r1 : (core.num.U64.wrapping_add v0 v1).val = v0.val + v1.val := add64 (by omega)
+    have r2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2).val = v0.val + v1.val + v2.val := by rw [add64 (by rw [r1]; omega), r1]
+    have r3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3).val = v0.val + v1.val + v2.val + v3.val := by rw [add64 (by rw [r2]; omega), r2]
+    change ((core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3)).val = _
+    rw [r3, hv0, hv1, hv2, hv3]
+  · intro j hj
+    rw [wu4, wu3, wu2, wu1]
+    by_cases hmod : j % 4 = 1
+    · rw [ite_eq_left hmod]
+      have hj' : j = 1 ∨ j = 5 ∨ j = 9 ∨ j = 13 := by omega
+      rcases hj' with h | h | h | h <;> subst h <;> simp [hv0, hv1, hv2, hv3]
+    · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
+
+theorem col_to_partial_2_ok (s : Lanes) (hB : ∀ m < 4, lane s (2 + 4 * m) < 2 ^ 40) :
+    ∃ r s', koala_bear.poseidon2.w16.col_to_partial_2 s = .ok (r, s') ∧
+      r.val = columnsN (lane s) 2 % pKB + columnsN (lane s) 6 % pKB + columnsN (lane s) 10 % pKB + columnsN (lane s) 14 % pKB ∧
+      ∀ j < 16, lane s' j = if j % 4 = 2 then columnsN (lane s) j % pKB else lane s j := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w16.col_to_partial_2
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 2#usize 2 rfl (by decide)
+  have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 6#usize 6 rfl (by decide)
+  have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB 1 (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 10#usize 10 rfl (by decide)
+  have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB 2 (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 14#usize 14 rfl (by decide)
+  have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB 3 (by decide)
+  simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = sum at t3 ⊢
+  have ha_x0 : (core.num.U64.wrapping_add x0 sum).val = x0.val + sum.val := add64 (by omega)
+  set v0 : U64 := umod (core.num.U64.wrapping_add x0 sum) pU
+  have hv0 : v0.val = columnsN (lane s) 2 % pKB := by
+    simp only [v0, umodP_val, ha_x0]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv0 : v0.val < pKB := by rw [hv0]; exact Nat.mod_lt _ (by decide)
+  have ha_x1 : (core.num.U64.wrapping_add x1 sum).val = x1.val + sum.val := add64 (by omega)
+  set v1 : U64 := umod (core.num.U64.wrapping_add x1 sum) pU
+  have hv1 : v1.val = columnsN (lane s) 6 % pKB := by
+    simp only [v1, umodP_val, ha_x1]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv1 : v1.val < pKB := by rw [hv1]; exact Nat.mod_lt _ (by decide)
+  have ha_x2 : (core.num.U64.wrapping_add x2 sum).val = x2.val + sum.val := add64 (by omega)
+  set v2 : U64 := umod (core.num.U64.wrapping_add x2 sum) pU
+  have hv2 : v2.val = columnsN (lane s) 10 % pKB := by
+    simp only [v2, umodP_val, ha_x2]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv2 : v2.val < pKB := by rw [hv2]; exact Nat.mod_lt _ (by decide)
+  have ha_x3 : (core.num.U64.wrapping_add x3 sum).val = x3.val + sum.val := add64 (by omega)
+  set v3 : U64 := umod (core.num.U64.wrapping_add x3 sum) pU
+  have hv3 : v3.val = columnsN (lane s) 14 % pKB := by
+    simp only [v3, umodP_val, ha_x3]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv3 : v3.val < pKB := by rw [hv3]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨u1, hu1, wu1⟩ := updK s 2#usize 2 v0 rfl (by decide)
+  obtain ⟨u2, hu2, wu2⟩ := updK u1 6#usize 6 v1 rfl (by decide)
+  obtain ⟨u3, hu3, wu3⟩ := updK u2 10#usize 10 v2 rfl (by decide)
+  obtain ⟨u4, hu4, wu4⟩ := updK u3 14#usize 14 v3 rfl (by decide)
+  simp only [hu1, hu2, hu3, hu4, bind_ok]
+  refine ⟨_, u4, rfl, ?_, ?_⟩
+  · have r1 : (core.num.U64.wrapping_add v0 v1).val = v0.val + v1.val := add64 (by omega)
+    have r2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2).val = v0.val + v1.val + v2.val := by rw [add64 (by rw [r1]; omega), r1]
+    have r3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3).val = v0.val + v1.val + v2.val + v3.val := by rw [add64 (by rw [r2]; omega), r2]
+    change ((core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3)).val = _
+    rw [r3, hv0, hv1, hv2, hv3]
+  · intro j hj
+    rw [wu4, wu3, wu2, wu1]
+    by_cases hmod : j % 4 = 2
+    · rw [ite_eq_left hmod]
+      have hj' : j = 2 ∨ j = 6 ∨ j = 10 ∨ j = 14 := by omega
+      rcases hj' with h | h | h | h <;> subst h <;> simp [hv0, hv1, hv2, hv3]
+    · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
+
+theorem col_to_partial_3_ok (s : Lanes) (hB : ∀ m < 4, lane s (3 + 4 * m) < 2 ^ 40) :
+    ∃ r s', koala_bear.poseidon2.w16.col_to_partial_3 s = .ok (r, s') ∧
+      r.val = columnsN (lane s) 3 % pKB + columnsN (lane s) 7 % pKB + columnsN (lane s) 11 % pKB + columnsN (lane s) 15 % pKB ∧
+      ∀ j < 16, lane s' j = if j % 4 = 3 then columnsN (lane s) j % pKB else lane s j := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w16.col_to_partial_3
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 3#usize 3 rfl (by decide)
+  have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 7#usize 7 rfl (by decide)
+  have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB 1 (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 11#usize 11 rfl (by decide)
+  have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB 2 (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 15#usize 15 rfl (by decide)
+  have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB 3 (by decide)
+  simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = sum at t3 ⊢
+  have ha_x0 : (core.num.U64.wrapping_add x0 sum).val = x0.val + sum.val := add64 (by omega)
+  set v0 : U64 := umod (core.num.U64.wrapping_add x0 sum) pU
+  have hv0 : v0.val = columnsN (lane s) 3 % pKB := by
+    simp only [v0, umodP_val, ha_x0]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv0 : v0.val < pKB := by rw [hv0]; exact Nat.mod_lt _ (by decide)
+  have ha_x1 : (core.num.U64.wrapping_add x1 sum).val = x1.val + sum.val := add64 (by omega)
+  set v1 : U64 := umod (core.num.U64.wrapping_add x1 sum) pU
+  have hv1 : v1.val = columnsN (lane s) 7 % pKB := by
+    simp only [v1, umodP_val, ha_x1]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv1 : v1.val < pKB := by rw [hv1]; exact Nat.mod_lt _ (by decide)
+  have ha_x2 : (core.num.U64.wrapping_add x2 sum).val = x2.val + sum.val := add64 (by omega)
+  set v2 : U64 := umod (core.num.U64.wrapping_add x2 sum) pU
+  have hv2 : v2.val = columnsN (lane s) 11 % pKB := by
+    simp only [v2, umodP_val, ha_x2]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv2 : v2.val < pKB := by rw [hv2]; exact Nat.mod_lt _ (by decide)
+  have ha_x3 : (core.num.U64.wrapping_add x3 sum).val = x3.val + sum.val := add64 (by omega)
+  set v3 : U64 := umod (core.num.U64.wrapping_add x3 sum) pU
+  have hv3 : v3.val = columnsN (lane s) 15 % pKB := by
+    simp only [v3, umodP_val, ha_x3]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv3 : v3.val < pKB := by rw [hv3]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨u1, hu1, wu1⟩ := updK s 3#usize 3 v0 rfl (by decide)
+  obtain ⟨u2, hu2, wu2⟩ := updK u1 7#usize 7 v1 rfl (by decide)
+  obtain ⟨u3, hu3, wu3⟩ := updK u2 11#usize 11 v2 rfl (by decide)
+  obtain ⟨u4, hu4, wu4⟩ := updK u3 15#usize 15 v3 rfl (by decide)
+  simp only [hu1, hu2, hu3, hu4, bind_ok]
+  refine ⟨_, u4, rfl, ?_, ?_⟩
+  · have r1 : (core.num.U64.wrapping_add v0 v1).val = v0.val + v1.val := add64 (by omega)
+    have r2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2).val = v0.val + v1.val + v2.val := by rw [add64 (by rw [r1]; omega), r1]
+    have r3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3).val = v0.val + v1.val + v2.val + v3.val := by rw [add64 (by rw [r2]; omega), r2]
+    change ((core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3)).val = _
+    rw [r3, hv0, hv1, hv2, hv3]
+  · intro j hj
+    rw [wu4, wu3, wu2, wu1]
+    by_cases hmod : j % 4 = 3
+    · rw [ite_eq_left hmod]
+      have hj' : j = 3 ∨ j = 7 ∨ j = 11 ∨ j = 15 := by omega
+      rcases hj' with h | h | h | h <;> subst h <;> simp [hv0, hv1, hv2, hv3]
+    · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
+
+theorem cols_to_partial_ok (s : Lanes) (hB : ∀ k < 16, lane s k < 7 * pKB) :
+    ∃ s0 rest s', koala_bear.poseidon2.w16.cols_to_partial s = .ok ((s0, rest), s') ∧
+      s0.val = columnsN (lane s) 0 ∧
+      (∀ k, 1 ≤ k → k < 16 → lane s' k = columnsN (lane s) k % pKB) ∧
+      rest.val = ∑ k ∈ Finset.Ico 1 16, lane s' k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w16.cols_to_partial
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 0#usize 0 rfl (by decide)
+  have B0 : x0.val < 7 * pKB := by rw [vx0]; exact hB 0 (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 4#usize 4 rfl (by decide)
+  have B1 : x1.val < 7 * pKB := by rw [vx1]; exact hB 4 (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 8#usize 8 rfl (by decide)
+  have B2 : x2.val < 7 * pKB := by rw [vx2]; exact hB 8 (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 12#usize 12 rfl (by decide)
+  have B3 : x3.val < 7 * pKB := by rw [vx3]; exact hB 12 (by decide)
+  simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = sum0 at t3 ⊢
+  have ha_x0 : (core.num.U64.wrapping_add x0 sum0).val = x0.val + sum0.val := add64 (by omega)
+  set s0 : U64 := core.num.U64.wrapping_add x0 sum0
+  have hs0 : s0.val = columnsN (lane s) 0 := by
+    simp only [s0, ha_x0]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; omega
+  have ha_x1 : (core.num.U64.wrapping_add x1 sum0).val = x1.val + sum0.val := add64 (by omega)
+  set v1 : U64 := umod (core.num.U64.wrapping_add x1 sum0) pU
+  have hv1 : v1.val = columnsN (lane s) 4 % pKB := by
+    simp only [v1, umodP_val, ha_x1]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv1 : v1.val < pKB := by rw [hv1]; exact Nat.mod_lt _ (by decide)
+  have ha_x2 : (core.num.U64.wrapping_add x2 sum0).val = x2.val + sum0.val := add64 (by omega)
+  set v2 : U64 := umod (core.num.U64.wrapping_add x2 sum0) pU
+  have hv2 : v2.val = columnsN (lane s) 8 % pKB := by
+    simp only [v2, umodP_val, ha_x2]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv2 : v2.val < pKB := by rw [hv2]; exact Nat.mod_lt _ (by decide)
+  have ha_x3 : (core.num.U64.wrapping_add x3 sum0).val = x3.val + sum0.val := add64 (by omega)
+  set v3 : U64 := umod (core.num.U64.wrapping_add x3 sum0) pU
+  have hv3 : v3.val = columnsN (lane s) 12 % pKB := by
+    simp only [v3, umodP_val, ha_x3]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3]; congr 1; omega
+  have Bv3 : v3.val < pKB := by rw [hv3]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨u1, hu1, wu1⟩ := updK s 4#usize 4 v1 rfl (by decide)
+  obtain ⟨u2, hu2, wu2⟩ := updK u1 8#usize 8 v2 rfl (by decide)
+  obtain ⟨u3, hu3, wu3⟩ := updK u2 12#usize 12 v3 rfl (by decide)
+  set rest0 : U64 := (core.num.U64.wrapping_add (core.num.U64.wrapping_add v1 v2) v3)
+  have hrest0 : rest0.val = v1.val + v2.val + v3.val := by
+    simp only [rest0]
+    have rr2 : (core.num.U64.wrapping_add v1 v2).val = v1.val + v2.val := add64 (by omega)
+    have rr3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add v1 v2) v3).val = v1.val + v2.val + v3.val := by rw [add64 (by rw [rr2]; omega), rr2]
+    exact rr3
+  have hB_u : ∀ c : ℕ, 1 ≤ c → c < 4 → ∀ m < 4, lane u3 (c + 4 * m) = lane s (c + 4 * m) := by
+    intro c hc1 hc4 m hm; rw [wu3, wu2, wu1]; split_ifs <;> first | rfl | omega
+  have hcol_eq : ∀ (u : Lanes) (c : ℕ), c < 4 → (∀ j < 16, j % 4 = c → lane u j = lane s j) →
+      ∀ j < 16, j % 4 = c → columnsN (lane u) j = columnsN (lane s) j := by
+    intro u c hc hu j hj hm; unfold columnsN; rw [hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega)]
+  obtain ⟨r1, s4, hc1, vr1, ws4⟩ := col_to_partial_1_ok u3 (fun m hm => by rw [hB_u 1 (by decide) (by decide) m hm]; have := hB (1 + 4 * m) (by omega); omega)
+  obtain ⟨r2, s5, hc2, vr2, ws5⟩ := col_to_partial_2_ok s4 (fun m hm => by rw [ws4 _ (by omega), ite_eq_right (by omega), hB_u 2 (by decide) (by decide) m hm]; have := hB (2 + 4 * m) (by omega); omega)
+  obtain ⟨r3, s6, hc3, vr3, ws6⟩ := col_to_partial_3_ok s5 (fun m hm => by rw [ws5 _ (by omega), ite_eq_right (by omega), ws4 _ (by omega), ite_eq_right (by omega), hB_u 3 (by decide) (by decide) m hm]; have := hB (3 + 4 * m) (by omega); omega)
+  have hce1 : ∀ j < 16, j % 4 = 1 → columnsN (lane u3) j = columnsN (lane s) j := hcol_eq u3 1 (by decide) (fun j hj hm => by rw [wu3, wu2, wu1]; split_ifs <;> first | rfl | omega)
+  have hce2 : ∀ j < 16, j % 4 = 2 → columnsN (lane s4) j = columnsN (lane s) j := hcol_eq s4 2 (by decide) (fun j hj hm => by rw [ws4 j hj, ite_eq_right (by omega), wu3, wu2, wu1]; split_ifs <;> first | rfl | omega)
+  have hce3 : ∀ j < 16, j % 4 = 3 → columnsN (lane s5) j = columnsN (lane s) j := hcol_eq s5 3 (by decide) (fun j hj hm => by rw [ws5 j hj, ite_eq_right (by omega), ws4 j hj, ite_eq_right (by omega), wu3, wu2, wu1]; split_ifs <;> first | rfl | omega)
+  rw [hce1 1 (by decide) (by decide), hce1 5 (by decide) (by decide), hce1 9 (by decide) (by decide), hce1 13 (by decide) (by decide)] at vr1
+  rw [hce2 2 (by decide) (by decide), hce2 6 (by decide) (by decide), hce2 10 (by decide) (by decide), hce2 14 (by decide) (by decide)] at vr2
+  rw [hce3 3 (by decide) (by decide), hce3 7 (by decide) (by decide), hce3 11 (by decide) (by decide), hce3 15 (by decide) (by decide)] at vr3
+  have hlanes : ∀ k, 1 ≤ k → k < 16 → lane s6 k = columnsN (lane s) k % pKB := by
+    intro k hk1 hkW; rw [ws6 k hkW]
+    by_cases m3 : k % 4 = 3
+    · rw [ite_eq_left m3, hce3 k hkW m3]
+    · rw [ite_eq_right m3, ws5 k hkW]; by_cases m2 : k % 4 = 2
+      · rw [ite_eq_left m2, hce2 k hkW m2]
+      · rw [ite_eq_right m2, ws4 k hkW]; by_cases m1 : k % 4 = 1
+        · rw [ite_eq_left m1, hce1 k hkW m1]
+        · rw [ite_eq_right m1, wu3, wu2, wu1]
+          have hk0 : k = 4 ∨ k = 8 ∨ k = 12 := by omega
+          rcases hk0 with h | h | h <;> subst h <;> simp [hv1, hv2, hv3]
+  simp only [hu1, hu2, hu3, bind_ok]; rw [hc1, bind_ok_pair, hc2, bind_ok_pair, hc3, bind_ok_pair]
+  refine ⟨s0, _, s6, rfl, hs0, hlanes, ?_⟩
+  have Br1 : r1.val < 4 * pKB := by rw [vr1]; have := Nat.mod_lt (columnsN (lane s) 1) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 5) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 9) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 13) (by decide : 0 < pKB); omega
+  have Br2 : r2.val < 4 * pKB := by rw [vr2]; have := Nat.mod_lt (columnsN (lane s) 2) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 6) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 10) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 14) (by decide : 0 < pKB); omega
+  have Br3 : r3.val < 4 * pKB := by rw [vr3]; have := Nat.mod_lt (columnsN (lane s) 3) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 7) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 11) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 15) (by decide : 0 < pKB); omega
+  have ha1 : (core.num.U64.wrapping_add rest0 r1).val = rest0.val + r1.val := add64 (by omega)
+  have ha2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add rest0 r1) r2).val = rest0.val + r1.val + r2.val := by rw [add64 (by rw [ha1]; omega), ha1]
+  have ha3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add rest0 r1) r2) r3).val = rest0.val + r1.val + r2.val + r3.val := by rw [add64 (by rw [ha2]; omega), ha2]
+  change (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add rest0 r1) r2) r3).val = _
+  rw [ha3, hrest0, hv1, hv2, hv3, vr1, vr2, vr3]
+  rw [sum_ico_expand (lane s6)]
+  simp only [hlanes 1 (by decide) (by decide), hlanes 2 (by decide) (by decide), hlanes 3 (by decide) (by decide), hlanes 4 (by decide) (by decide), hlanes 5 (by decide) (by decide), hlanes 6 (by decide) (by decide), hlanes 7 (by decide) (by decide), hlanes 8 (by decide) (by decide), hlanes 9 (by decide) (by decide), hlanes 10 (by decide) (by decide), hlanes 11 (by decide) (by decide), hlanes 12 (by decide) (by decide), hlanes 13 (by decide) (by decide), hlanes 14 (by decide) (by decide), hlanes 15 (by decide) (by decide)]
+  omega
+
+theorem partial_lane_ok (s : Lanes) (i : Usize) (sum rest : U64)
+    (hi : i.val < 16) (hs : lane s i.val < pKB) (hsum : sum.val < 16 * pKB) (hrest : rest.val < 16 * pKB) :
+    ∃ rest' s', koala_bear.poseidon2.w16.partial_lane s i sum rest = .ok (rest', s') ∧
+      rest'.val = rest.val + (sum.val + lane s i.val * dg i.val) % pKB ∧
+      ∀ k, lane s' k = if k = i.val then (sum.val + lane s i.val * dg i.val) % pKB else lane s k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w16.partial_lane
+  obtain ⟨x, hx, vx⟩ := idx s i hi
+  have hd := index_ok_impl koala_bear.poseidon2.w16.DIAG i hi
+  have vd : (koala_bear.poseidon2.w16.DIAG.val[i.val]'(by have := koala_bear.poseidon2.w16.DIAG.property; have h2 : (16#usize).val = 16 := rfl; omega)).val = dg i.val := by
+    unfold dg; rw [List.getD_eq_getElem]
+  simp only [hx, hd, p64_ok, remP, lift, bind_ok]
+  generalize (koala_bear.poseidon2.w16.DIAG.val[i.val]'_) = d at vd ⊢
+  have Bx : x.val < 2 ^ 31 := by rw [vx]; exact lt_trans hs (by decide)
+  have Bd : d.val < 2 ^ 32 := u32_lt d
+  have Bp : x.val * d.val < 2 ^ 63 := lt_of_lt_of_le (Nat.mul_lt_mul'' Bx Bd) (by decide)
+  have hmul : (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)).val = lane s i.val * dg i.val := by
+    rw [mul64 (by rw [cast64]; omega), cast64, vx, vd]
+  rw [vx, vd] at Bp
+  set v : U64 := umod (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d))) pU
+  have hv : v.val = (sum.val + lane s i.val * dg i.val) % pKB := by
+    simp only [v, umodP_val]; rw [add64 (by rw [hmul]; omega), hmul]
+  have Bv : v.val < pKB := by rw [hv]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨s', hupd, ws'⟩ := upd s i v hi
+  simp only [hupd, bind_ok]
+  refine ⟨core.num.U64.wrapping_add rest v, s', rfl, ?_, fun k => ?_⟩
+  · rw [add64 (by omega), hv]
+  · rw [ws', hv]
+
+theorem partial_lane_okK (s : Lanes) (i : Usize) (k : ℕ) (sum rest : U64)
+    (hk : i.val = k) (hi : k < 16) (hs : lane s k < pKB) (hsum : sum.val < 16 * pKB) (hrest : rest.val < 16 * pKB) :
+    ∃ rest' s', koala_bear.poseidon2.w16.partial_lane s i sum rest = .ok (rest', s') ∧
+      rest'.val = rest.val + (sum.val + lane s k * dg k) % pKB ∧
+      ∀ j, lane s' j = if j = k then (sum.val + lane s k * dg k) % pKB else lane s j := by
+  obtain ⟨r', s', hok, vr', ws'⟩ := partial_lane_ok s i sum rest (by omega) (by rw [hk]; exact hs) hsum hrest
+  exact ⟨r', s', hok, by rw [vr', hk], fun j => by rw [ws' j, hk]⟩
+
+theorem partial_step_ok (s : Lanes) (s0 rest : U64) (rc : U32)
+    (hs0 : s0.val < 2 ^ 40) (hB : ∀ k, 1 ≤ k → k < 16 → lane s k < pKB)
+    (hrest : rest.val = ∑ k ∈ Finset.Ico 1 16, lane s k) :
+    let x0 := ((s0.val + rc.val) % pKB) ^ 3 % pKB
+    let S := rest.val + x0
+    ∃ next_s0 next_rest s', koala_bear.poseidon2.w16.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
+      next_s0.val = rest.val + pKB - x0 ∧
+      (∀ k, 1 ≤ k → k < 16 → lane s' k = (S + lane s k * dg k) % pKB) ∧
+      next_rest.val = ∑ k ∈ Finset.Ico 1 16, lane s' k := by
+  intro x0 S
+  have hp : pKB = 2130706433 := rfl
+  have Brc : rc.val < 2 ^ 32 := u32_lt rc
+  have hrest_lt : rest.val < 15 * pKB := by
+    rw [hrest, sum_ico_expand]
+    have := hB 1 (by decide) (by decide); have := hB 2 (by decide) (by decide); have := hB 3 (by decide) (by decide); have := hB 4 (by decide) (by decide); have := hB 5 (by decide) (by decide); have := hB 6 (by decide) (by decide); have := hB 7 (by decide) (by decide); have := hB 8 (by decide) (by decide); have := hB 9 (by decide) (by decide); have := hB 10 (by decide) (by decide); have := hB 11 (by decide) (by decide); have := hB 12 (by decide) (by decide); have := hB 13 (by decide) (by decide); have := hB 14 (by decide) (by decide); have := hB 15 (by decide) (by decide); omega
+  unfold koala_bear.poseidon2.w16.partial_step
+  simp only [p64_ok, remP, lift, bind_ok]
+  obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 rc hs0
+  rw [hx0, bind_ok]
+  change ux0.val = x0 at vx0
+  have Bx0 : ux0.val < pKB := by rw [vx0]; exact Nat.mod_lt _ (by decide)
+  set sum : U64 := core.num.U64.wrapping_add rest ux0
+  have hsum : sum.val = S := by simp only [sum, S]; rw [add64 (by omega), vx0]
+  have Bsum : sum.val < 16 * pKB := by rw [hsum]; omega
+  have hns0 : (core.num.U64.wrapping_sub (core.num.U64.wrapping_add rest pU) ux0).val = rest.val + pKB - x0 := by
+    have ha : (core.num.U64.wrapping_add rest pU).val = rest.val + pKB := by rw [add64 (by rw [p64_val]; omega), p64_val]
+    rw [sub64 (by rw [ha]; omega), ha, vx0]
+  obtain ⟨r1, s1, hp1, vr1, ws1⟩ := partial_lane_okK s 1#usize 1 sum 0#u64 rfl (by decide) (hB 1 (by decide) (by decide)) Bsum (by change (0 : ℕ) < 16 * pKB; omega)
+  obtain ⟨r2, s2, hp2, vr2, ws2⟩ := partial_lane_okK s1 2#usize 2 sum r1 rfl (by decide) (by rw [ws1]; simp; exact hB 2 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); omega)
+  have eq2 : lane s1 2 = lane s 2 := by rw [ws1]; simp
+  rw [eq2] at vr2 ws2
+  obtain ⟨r3, s3, hp3, vr3, ws3⟩ := partial_lane_okK s2 3#usize 3 sum r2 rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 3 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); omega)
+  have eq3 : lane s2 3 = lane s 3 := by rw [ws2, ws1]; simp
+  rw [eq3] at vr3 ws3
+  obtain ⟨r4, s4, hp4, vr4, ws4⟩ := partial_lane_okK s3 4#usize 4 sum r3 rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 4 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); omega)
+  have eq4 : lane s3 4 = lane s 4 := by rw [ws3, ws2, ws1]; simp
+  rw [eq4] at vr4 ws4
+  obtain ⟨r5, s5, hp5, vr5, ws5⟩ := partial_lane_okK s4 5#usize 5 sum r4 rfl (by decide) (by rw [ws4, ws3, ws2, ws1]; simp; exact hB 5 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); omega)
+  have eq5 : lane s4 5 = lane s 5 := by rw [ws4, ws3, ws2, ws1]; simp
+  rw [eq5] at vr5 ws5
+  obtain ⟨r6, s6, hp6, vr6, ws6⟩ := partial_lane_okK s5 6#usize 6 sum r5 rfl (by decide) (by rw [ws5, ws4, ws3, ws2, ws1]; simp; exact hB 6 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); omega)
+  have eq6 : lane s5 6 = lane s 6 := by rw [ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq6] at vr6 ws6
+  obtain ⟨r7, s7, hp7, vr7, ws7⟩ := partial_lane_okK s6 7#usize 7 sum r6 rfl (by decide) (by rw [ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 7 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); omega)
+  have eq7 : lane s6 7 = lane s 7 := by rw [ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq7] at vr7 ws7
+  obtain ⟨r8, s8, hp8, vr8, ws8⟩ := partial_lane_okK s7 8#usize 8 sum r7 rfl (by decide) (by rw [ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 8 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); omega)
+  have eq8 : lane s7 8 = lane s 8 := by rw [ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq8] at vr8 ws8
+  obtain ⟨r9, s9, hp9, vr9, ws9⟩ := partial_lane_okK s8 9#usize 9 sum r8 rfl (by decide) (by rw [ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 9 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 8 * dg 8) (by decide : 0 < pKB); omega)
+  have eq9 : lane s8 9 = lane s 9 := by rw [ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq9] at vr9 ws9
+  obtain ⟨r10, s10, hp10, vr10, ws10⟩ := partial_lane_okK s9 10#usize 10 sum r9 rfl (by decide) (by rw [ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 10 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr9, vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 8 * dg 8) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); omega)
+  have eq10 : lane s9 10 = lane s 10 := by rw [ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq10] at vr10 ws10
+  obtain ⟨r11, s11, hp11, vr11, ws11⟩ := partial_lane_okK s10 11#usize 11 sum r10 rfl (by decide) (by rw [ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 11 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr10, vr9, vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 8 * dg 8) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); omega)
+  have eq11 : lane s10 11 = lane s 11 := by rw [ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq11] at vr11 ws11
+  obtain ⟨r12, s12, hp12, vr12, ws12⟩ := partial_lane_okK s11 12#usize 12 sum r11 rfl (by decide) (by rw [ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 12 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr11, vr10, vr9, vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 8 * dg 8) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); omega)
+  have eq12 : lane s11 12 = lane s 12 := by rw [ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq12] at vr12 ws12
+  obtain ⟨r13, s13, hp13, vr13, ws13⟩ := partial_lane_okK s12 13#usize 13 sum r12 rfl (by decide) (by rw [ws12, ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 13 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr12, vr11, vr10, vr9, vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 8 * dg 8) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 12 * dg 12) (by decide : 0 < pKB); omega)
+  have eq13 : lane s12 13 = lane s 13 := by rw [ws12, ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq13] at vr13 ws13
+  obtain ⟨r14, s14, hp14, vr14, ws14⟩ := partial_lane_okK s13 14#usize 14 sum r13 rfl (by decide) (by rw [ws13, ws12, ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 14 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr13, vr12, vr11, vr10, vr9, vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 8 * dg 8) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 12 * dg 12) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 13 * dg 13) (by decide : 0 < pKB); omega)
+  have eq14 : lane s13 14 = lane s 14 := by rw [ws13, ws12, ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq14] at vr14 ws14
+  obtain ⟨r15, s15, hp15, vr15, ws15⟩ := partial_lane_okK s14 15#usize 15 sum r14 rfl (by decide) (by rw [ws14, ws13, ws12, ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 15 (by decide) (by decide)) Bsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr14, vr13, vr12, vr11, vr10, vr9, vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 8 * dg 8) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 12 * dg 12) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 13 * dg 13) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 14 * dg 14) (by decide : 0 < pKB); omega)
+  have eq15 : lane s14 15 = lane s 15 := by rw [ws14, ws13, ws12, ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq15] at vr15 ws15
+  rw [hp1, bind_ok_pair, hp2, bind_ok_pair, hp3, bind_ok_pair, hp4, bind_ok_pair, hp5, bind_ok_pair, hp6, bind_ok_pair, hp7, bind_ok_pair, hp8, bind_ok_pair, hp9, bind_ok_pair, hp10, bind_ok_pair, hp11, bind_ok_pair, hp12, bind_ok_pair, hp13, bind_ok_pair, hp14, bind_ok_pair, hp15, bind_ok_pair]
+  refine ⟨_, r15, s15, rfl, hns0, ?_, ?_⟩
+  · intro k hk1 hk16
+    interval_cases k <;> (rw [ws15, ws14, ws13, ws12, ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1, hsum]; simp)
+  · rw [sum_ico_expand (lane s15), vr15, vr14, vr13, vr12, vr11, vr10, vr9, vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1]
+    have hvs : ∀ k, 1 ≤ k → k < 16 → lane s15 k = (sum.val + lane s k * dg k) % pKB := by
+      intro k hk1 hk16; interval_cases k <;> (rw [ws15, ws14, ws13, ws12, ws11, ws10, ws9, ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp)
+    simp only [hvs 1 (by decide) (by decide), hvs 2 (by decide) (by decide), hvs 3 (by decide) (by decide), hvs 4 (by decide) (by decide), hvs 5 (by decide) (by decide), hvs 6 (by decide) (by decide), hvs 7 (by decide) (by decide), hvs 8 (by decide) (by decide), hvs 9 (by decide) (by decide), hvs 10 (by decide) (by decide), hvs 11 (by decide) (by decide), hvs 12 (by decide) (by decide), hvs 13 (by decide) (by decide), hvs 14 (by decide) (by decide), hvs 15 (by decide) (by decide)]
+    have h0 : (0#u64).val = 0 := rfl; rw [h0]; omega
+
+theorem last_partial_sbox_ok (s : Lanes) (i : Usize) (sum : U64)
+    (hi : i.val < 16) (hs : lane s i.val < pKB) (hsum : sum.val < 16 * pKB) :
+    ∃ y, koala_bear.poseidon2.w16.last_partial_sbox s i sum = .ok y ∧
+      y.val = ((sum.val + lane s i.val * dg i.val +
+        con (koala_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) i.val) % pKB) ^ 3 % pKB := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w16.last_partial_sbox
+  obtain ⟨x, hx, vx⟩ := idx s i hi
+  have hd := index_ok_impl koala_bear.poseidon2.w16.DIAG i hi
+  have vd : (koala_bear.poseidon2.w16.DIAG.val[i.val]'(by have := koala_bear.poseidon2.w16.DIAG.property; have h2 : (16#usize).val = 16 := rfl; omega)).val = dg i.val := by
+    unfold dg; rw [List.getD_eq_getElem]
+  have hf0 := table_idxK koala_bear.poseidon2.w16.FINAL 0#usize 0 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  obtain ⟨cf, hcf, vcf⟩ := rc_idx (koala_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) i hi
+  simp only [hx, hd, hf0, hcf, p64_ok, remP, lift, bind_ok]
+  generalize (koala_bear.poseidon2.w16.DIAG.val[i.val]'_) = d at vd ⊢
+  have Bx : x.val < 2 ^ 31 := by rw [vx]; exact lt_trans hs (by decide)
+  have Bd : d.val < 2 ^ 32 := u32_lt d
+  have Bp : x.val * d.val < 2 ^ 63 := lt_of_lt_of_le (Nat.mul_lt_mul'' Bx Bd) (by decide)
+  have hmul : (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)).val = lane s i.val * dg i.val := by
+    rw [mul64 (by rw [cast64]; omega), cast64, vx, vd]
+  rw [vx, vd] at Bp
+  have hadd1 : (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d))).val =
+      sum.val + lane s i.val * dg i.val := by
+    rw [add64 (by rw [hmul]; omega), hmul]
+  have Bcf : cf.val < 2 ^ 32 := u32_lt cf
+  have hadd2 : (core.num.U64.wrapping_add
+      (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
+      (UScalar.cast .U64 cf)).val = sum.val + lane s i.val * dg i.val + cf.val := by
+    rw [add64 (by rw [hadd1, cast64]; omega), hadd1, cast64]
+  have hmod : (umod (core.num.U64.wrapping_add
+      (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
+      (UScalar.cast .U64 cf)) pU).val =
+      (sum.val + lane s i.val * dg i.val + con (koala_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) i.val) % pKB := by
+    rw [umodP_val, hadd2, vcf]
+  have Bmod : (umod (core.num.U64.wrapping_add
+      (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
+      (UScalar.cast .U64 cf)) pU).val < 2 ^ 31 := by
+    rw [hmod]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y, hy, vy⟩ := sbox_ok _ Bmod
+  rw [hmod] at vy
+  exact ⟨y, hy, vy⟩
+
+theorem last_partial_sbox_okK (s : Lanes) (i : Usize) (k : ℕ) (sum : U64)
+    (hk : i.val = k) (hi : k < 16) (hs : lane s k < pKB) (hsum : sum.val < 16 * pKB) :
+    ∃ y, koala_bear.poseidon2.w16.last_partial_sbox s i sum = .ok y ∧
+      y.val = ((sum.val + lane s k * dg k +
+        con (koala_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) k) % pKB) ^ 3 % pKB := by
+  obtain ⟨y, hy, vy⟩ := last_partial_sbox_ok s i sum (by omega) (by rw [hk]; exact hs) hsum
+  exact ⟨y, hy, by rw [vy, hk]⟩
+
+theorem last_partial_and_final0_blocks_ok (s : Lanes) (s0 rest : U64)
+    (hs0 : s0.val < 2 ^ 40) (hB : ∀ k, 1 ≤ k → k < 16 → lane s k < pKB)
+    (hrest : rest.val = ∑ k ∈ Finset.Ico 1 16, lane s k) :
+    let x0 := ((s0.val + (koala_bear.poseidon2.w16.INTERNAL.val.getD 19 0#u32).val) % pKB) ^ 3 % pKB
+    let S := rest.val + x0
+    let f := fun k =>
+      if k = 0 then ((rest.val + pKB - x0 + con (koala_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) 0) % pKB) ^ 3 % pKB
+      else ((S + lane s k * dg k + con (koala_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) k) % pKB) ^ 3 % pKB
+    ∃ t, koala_bear.poseidon2.w16.last_partial_and_final0_blocks s s0 rest = .ok t ∧
+      ∀ k < 16, lane t k = blockN_impl f k := by
+  intro x0 S f
+  have hp : pKB = 2130706433 := rfl
+  have hrest_lt : rest.val < 15 * pKB := by
+    rw [hrest, sum_ico_expand]
+    have := hB 1 (by decide) (by decide); have := hB 2 (by decide) (by decide); have := hB 3 (by decide) (by decide); have := hB 4 (by decide) (by decide); have := hB 5 (by decide) (by decide); have := hB 6 (by decide) (by decide); have := hB 7 (by decide) (by decide); have := hB 8 (by decide) (by decide); have := hB 9 (by decide) (by decide); have := hB 10 (by decide) (by decide); have := hB 11 (by decide) (by decide); have := hB 12 (by decide) (by decide); have := hB 13 (by decide) (by decide); have := hB 14 (by decide) (by decide); have := hB 15 (by decide) (by decide); omega
+  unfold koala_bear.poseidon2.w16.last_partial_and_final0_blocks koala_bear.poseidon2.w16.block4_0 koala_bear.poseidon2.w16.block4_4 koala_bear.poseidon2.w16.block4_8 koala_bear.poseidon2.w16.block4_12
+  have hi_rc := table_idxK koala_bear.poseidon2.w16.INTERNAL 19#usize 19 0#u32 rfl (by decide)
+  obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 (koala_bear.poseidon2.w16.INTERNAL.val.getD 19 0#u32) hs0
+  have hf0 := table_idxK koala_bear.poseidon2.w16.FINAL 0#usize 0 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  obtain ⟨cf0, hcf0, vcf0⟩ := rc_idxK (koala_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) 0#usize 0 rfl (by decide)
+  simp only [hi_rc, hf0, hcf0, p64_ok, remP, lift, bind_ok]
+  rw [hx0, bind_ok]
+  change ux0.val = x0 at vx0
+  have Bx0 : ux0.val < pKB := by rw [vx0]; exact Nat.mod_lt _ (by decide)
+  set sum : U64 := core.num.U64.wrapping_add rest ux0
+  have hsum : sum.val = S := by simp only [sum, S]; rw [add64 (by omega), vx0]
+  have Bsum : sum.val < 16 * pKB := by rw [hsum]; omega
+  set v0 : U64 := core.num.U64.wrapping_sub (core.num.U64.wrapping_add rest pU) ux0
+  have hv0 : v0.val = rest.val + pKB - x0 := by
+    have ha : (core.num.U64.wrapping_add rest pU).val = rest.val + pKB := by rw [add64 (by rw [p64_val]; omega), p64_val]
+    simp only [v0]; rw [sub64 (by rw [ha]; omega), ha, vx0]
+  have Bv0 : v0.val < 2 ^ 40 := by rw [hv0]; omega
+  obtain ⟨y0, hy0, vy0⟩ := sbox_umod_ok v0 cf0 Bv0
+  rw [hv0, vcf0] at vy0
+  have By0 : y0.val < 2 ^ 40 := by rw [vy0]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y1, hy1, vy1⟩ := last_partial_sbox_okK s 1#usize 1 sum rfl (by decide) (hB 1 (by decide) (by decide)) Bsum
+  rw [hsum] at vy1
+  have By1 : y1.val < 2 ^ 40 := by rw [vy1]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y2, hy2, vy2⟩ := last_partial_sbox_okK s 2#usize 2 sum rfl (by decide) (hB 2 (by decide) (by decide)) Bsum
+  rw [hsum] at vy2
+  have By2 : y2.val < 2 ^ 40 := by rw [vy2]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y3, hy3, vy3⟩ := last_partial_sbox_okK s 3#usize 3 sum rfl (by decide) (hB 3 (by decide) (by decide)) Bsum
+  rw [hsum] at vy3
+  have By3 : y3.val < 2 ^ 40 := by rw [vy3]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s1, hs1, ws1⟩ := block4_inline_okK s 0#usize 0 y0 y1 y2 y3 rfl (by decide) By0 By1 By2 By3
+  obtain ⟨y4, hy4, vy4⟩ := last_partial_sbox_okK s1 4#usize 4 sum rfl (by decide) (by rw [ws1]; simp; exact hB 4 (by decide) (by decide)) Bsum
+  have eq4 : lane s1 4 = lane s 4 := by rw [ws1]; simp
+  rw [eq4] at vy4
+  rw [hsum] at vy4
+  have By4 : y4.val < 2 ^ 40 := by rw [vy4]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y5, hy5, vy5⟩ := last_partial_sbox_okK s1 5#usize 5 sum rfl (by decide) (by rw [ws1]; simp; exact hB 5 (by decide) (by decide)) Bsum
+  have eq5 : lane s1 5 = lane s 5 := by rw [ws1]; simp
+  rw [eq5] at vy5
+  rw [hsum] at vy5
+  have By5 : y5.val < 2 ^ 40 := by rw [vy5]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y6, hy6, vy6⟩ := last_partial_sbox_okK s1 6#usize 6 sum rfl (by decide) (by rw [ws1]; simp; exact hB 6 (by decide) (by decide)) Bsum
+  have eq6 : lane s1 6 = lane s 6 := by rw [ws1]; simp
+  rw [eq6] at vy6
+  rw [hsum] at vy6
+  have By6 : y6.val < 2 ^ 40 := by rw [vy6]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y7, hy7, vy7⟩ := last_partial_sbox_okK s1 7#usize 7 sum rfl (by decide) (by rw [ws1]; simp; exact hB 7 (by decide) (by decide)) Bsum
+  have eq7 : lane s1 7 = lane s 7 := by rw [ws1]; simp
+  rw [eq7] at vy7
+  rw [hsum] at vy7
+  have By7 : y7.val < 2 ^ 40 := by rw [vy7]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s2, hs2, ws2⟩ := block4_inline_okK s1 4#usize 4 y4 y5 y6 y7 rfl (by decide) By4 By5 By6 By7
+  obtain ⟨y8, hy8, vy8⟩ := last_partial_sbox_okK s2 8#usize 8 sum rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 8 (by decide) (by decide)) Bsum
+  have eq8 : lane s2 8 = lane s 8 := by rw [ws2, ws1]; simp
+  rw [eq8] at vy8
+  rw [hsum] at vy8
+  have By8 : y8.val < 2 ^ 40 := by rw [vy8]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y9, hy9, vy9⟩ := last_partial_sbox_okK s2 9#usize 9 sum rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 9 (by decide) (by decide)) Bsum
+  have eq9 : lane s2 9 = lane s 9 := by rw [ws2, ws1]; simp
+  rw [eq9] at vy9
+  rw [hsum] at vy9
+  have By9 : y9.val < 2 ^ 40 := by rw [vy9]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y10, hy10, vy10⟩ := last_partial_sbox_okK s2 10#usize 10 sum rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 10 (by decide) (by decide)) Bsum
+  have eq10 : lane s2 10 = lane s 10 := by rw [ws2, ws1]; simp
+  rw [eq10] at vy10
+  rw [hsum] at vy10
+  have By10 : y10.val < 2 ^ 40 := by rw [vy10]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y11, hy11, vy11⟩ := last_partial_sbox_okK s2 11#usize 11 sum rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 11 (by decide) (by decide)) Bsum
+  have eq11 : lane s2 11 = lane s 11 := by rw [ws2, ws1]; simp
+  rw [eq11] at vy11
+  rw [hsum] at vy11
+  have By11 : y11.val < 2 ^ 40 := by rw [vy11]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s3, hs3, ws3⟩ := block4_inline_okK s2 8#usize 8 y8 y9 y10 y11 rfl (by decide) By8 By9 By10 By11
+  obtain ⟨y12, hy12, vy12⟩ := last_partial_sbox_okK s3 12#usize 12 sum rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 12 (by decide) (by decide)) Bsum
+  have eq12 : lane s3 12 = lane s 12 := by rw [ws3, ws2, ws1]; simp
+  rw [eq12] at vy12
+  rw [hsum] at vy12
+  have By12 : y12.val < 2 ^ 40 := by rw [vy12]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y13, hy13, vy13⟩ := last_partial_sbox_okK s3 13#usize 13 sum rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 13 (by decide) (by decide)) Bsum
+  have eq13 : lane s3 13 = lane s 13 := by rw [ws3, ws2, ws1]; simp
+  rw [eq13] at vy13
+  rw [hsum] at vy13
+  have By13 : y13.val < 2 ^ 40 := by rw [vy13]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y14, hy14, vy14⟩ := last_partial_sbox_okK s3 14#usize 14 sum rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 14 (by decide) (by decide)) Bsum
+  have eq14 : lane s3 14 = lane s 14 := by rw [ws3, ws2, ws1]; simp
+  rw [eq14] at vy14
+  rw [hsum] at vy14
+  have By14 : y14.val < 2 ^ 40 := by rw [vy14]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y15, hy15, vy15⟩ := last_partial_sbox_okK s3 15#usize 15 sum rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 15 (by decide) (by decide)) Bsum
+  have eq15 : lane s3 15 = lane s 15 := by rw [ws3, ws2, ws1]; simp
+  rw [eq15] at vy15
+  rw [hsum] at vy15
+  have By15 : y15.val < 2 ^ 40 := by rw [vy15]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s4, hs4, ws4⟩ := block4_inline_okK s3 12#usize 12 y12 y13 y14 y15 rfl (by decide) By12 By13 By14 By15
+  simp only [hy0, hy1, hy2, hy3, hy4, hy5, hy6, hy7, hy8, hy9, hy10, hy11, hy12, hy13, hy14, hy15, hs1, hs2, hs3, hs4, bind_ok]
+  refine ⟨s4, rfl, fun k hk => ?_⟩
+  by_cases h0 : k < 4
+  · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws1]; simp only [vy0, vy1, vy2, vy3]
+    have hdiv : 4 * (k / 4) = 0 := by omega
+    unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h1 : k < 8
+  · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2]; simp only [vy4, vy5, vy6, vy7]
+    have hdiv : 4 * (k / 4) = 4 := by omega
+    unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h2 : k < 12
+  · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3]; simp only [vy8, vy9, vy10, vy11]
+    have hdiv : 4 * (k / 4) = 8 := by omega
+    unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+  rw [ws4]; simp only [vy12, vy13, vy14, vy15]
+  have hdiv : 4 * (k / 4) = 12 := by omega
+  unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+
+theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 16, lane s k < 2 ^ 40) :
+    ∃ out : State, koala_bear.poseidon2.w16.cols_to_state s st = .ok out ∧
+      ∀ k < 16, con out k = columnsN (lane s) k % pKB := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w16.cols_to_state koala_bear.poseidon2.w16.cols_to_state_loop
+  refine loop_spec_impl (fun (x : State × Usize) => koala_bear.poseidon2.w16.cols_to_state_loop.body s x.1 x.2)
+    (fun n x => x.2.val + n = 4 ∧ ∀ k < 16, k % 4 < x.2.val → con x.1 k = columnsN (lane s) k % pKB)
+    (fun out => ∀ k < 16, con out k = columnsN (lane s) k % pKB) ?_ ?_ 4 (st, 0#usize) ⟨rfl, fun _ _ h => absurd h (Nat.not_lt_zero _)⟩
+  · rintro n ⟨u, c⟩ ⟨hn, hd⟩
+    dsimp only at hn hd ⊢
+    have hc : c < 4#usize := by change c.val < 4; omega
+    unfold koala_bear.poseidon2.w16.cols_to_state_loop.body
+    simp only [hc, ↓reduceIte, p64_ok, remP, lift, bind_ok]
+    have e1 : (core.num.Usize.wrapping_add c 1#usize).val = c.val + 1 := addU (by change c.val + 1 < _; omega)
+    have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
+    have e8 : (core.num.Usize.wrapping_add c 8#usize).val = c.val + 8 := addU (by change c.val + 8 < _; omega)
+    have e12 : (core.num.Usize.wrapping_add c 12#usize).val = c.val + 12 := addU (by change c.val + 12 < _; omega)
+    obtain ⟨x0, hx0, vx0⟩ := idx s c (by omega)
+    obtain ⟨x1, hx1, vx1⟩ := idx s (core.num.Usize.wrapping_add c 4#usize) (by rw [e4]; omega)
+    rw [e4] at vx1
+    obtain ⟨x2, hx2, vx2⟩ := idx s (core.num.Usize.wrapping_add c 8#usize) (by rw [e8]; omega)
+    rw [e8] at vx2
+    obtain ⟨x3, hx3, vx3⟩ := idx s (core.num.Usize.wrapping_add c 12#usize) (by rw [e12]; omega)
+    rw [e12] at vx3
+    simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+    have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB _ (by omega)
+    have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB _ (by omega)
+    have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB _ (by omega)
+    have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB _ (by omega)
+    have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+    generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+    have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+    generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+    have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+    generalize core.num.U64.wrapping_add q2 x3 = sum at t3 ⊢
+    set w0 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x0 sum) pU)
+    have hw0 : w0.val = (x0.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x0 sum) pU).val = (x0.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w0]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    set w1 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x1 sum) pU)
+    have hw1 : w1.val = (x1.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x1 sum) pU).val = (x1.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w1]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    set w2 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x2 sum) pU)
+    have hw2 : w2.val = (x2.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x2 sum) pU).val = (x2.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w2]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    set w3 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x3 sum) pU)
+    have hw3 : w3.val = (x3.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x3 sum) pU).val = (x3.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w3]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    obtain ⟨u0, g0, wu0⟩ := state_upd u c w0 (by omega)
+    obtain ⟨u1, g1, wu1⟩ := state_upd u0 (core.num.Usize.wrapping_add c 4#usize) w1 (by rw [e4]; omega)
+    rw [e4] at wu1
+    obtain ⟨u2, g2, wu2⟩ := state_upd u1 (core.num.Usize.wrapping_add c 8#usize) w2 (by rw [e8]; omega)
+    rw [e8] at wu2
+    obtain ⟨u3, g3, wu3⟩ := state_upd u2 (core.num.Usize.wrapping_add c 12#usize) w3 (by rw [e12]; omega)
+    rw [e12] at wu3
+    simp only [g0, g1, g2, g3, bind_ok]
+    refine ⟨_, rfl, by dsimp only; rw [e1]; omega, fun j hj hjc => ?_⟩
+    dsimp only at hjc ⊢; rw [e1] at hjc
+    rw [wu3, wu2, wu1, wu0]
+    by_cases hlt : j % 4 < c.val
+    · split_ifs <;> first | exact hd j hj hlt | omega
+    · have hm : j % 4 = c.val := by omega
+      have hj' : j = c.val ∨ j = c.val + 4 ∨ j = c.val + 8 ∨ j = c.val + 12 := by omega
+      unfold columnsN; rw [hm]
+      rcases hj' with h | h | h | h <;> subst h <;> simp only [hw0, hw1, hw2, hw3, ← vx0, ← vx1, ← vx2, ← vx3] <;> split_ifs <;> first | (congr 1; omega) | omega
+  · rintro ⟨u, c⟩ ⟨hn, hd⟩
+    dsimp only at hn hd ⊢
+    have hc : ¬ c < 4#usize := by change ¬ c.val < 4; omega
+    unfold koala_bear.poseidon2.w16.cols_to_state_loop.body
+    simp only [hc, ↓reduceIte]
+    exact ⟨u, rfl, fun j hj => hd j hj (by omega)⟩
+
+/-! ## Specification
+
+Poseidon2 (Grassi, Khovratovich and Schofnegger) at width 16 over `FKB = ZMod pKB`, written without reference
+to the Rust. A state is a function on lane numbers; only lanes `0..15` matter. -/
+
+/-- The external matrix: the four-lane block, then every lane plus its column sum. -/
+def externalLayer (z : ℕ → FKB) : ℕ → FKB := columnsN (blockN_impl z)
+
+/-- The internal matrix `J + diag(V)`, where `J` is all ones and `V` is the crate's `DIAG` table. -/
+def internalLayer (z : ℕ → FKB) (k : ℕ) : FKB :=
+  ∑ j ∈ Finset.range 16, z j + (dg k : FKB) * z k
+
+def fullRound (rc : ℕ → FKB) (z : ℕ → FKB) : ℕ → FKB := externalLayer fun k => (z k + rc k) ^ 3
+
+def partialRound (rc : FKB) (z : ℕ → FKB) : ℕ → FKB := internalLayer fun k => if k = 0 then (z 0 + rc) ^ 3 else z k
+
+/-- `step (n - 1) (.. (step 1 (step 0 z)))`. -/
+def rounds (step : ℕ → (ℕ → FKB) → ℕ → FKB) : ℕ → (ℕ → FKB) → ℕ → FKB
+  | 0, z => z
+  | n + 1, z => step n (rounds step n z)
+
+/-- Round constants, read from the crate's tables. -/
+def initialC (r k : ℕ) : FKB := con (koala_bear.poseidon2.w16.INITIAL.val.getD r (Array.repeat 16#usize 0#u32)) k
+def finalC (r k : ℕ) : FKB := con (koala_bear.poseidon2.w16.FINAL.val.getD r (Array.repeat 16#usize 0#u32)) k
+def internalC (r : ℕ) : FKB := (koala_bear.poseidon2.w16.INTERNAL.val.getD r 0#u32).val
+
+/-- An external layer, 4 full rounds, 20 partial rounds, 4 full rounds. -/
+def permutation (z : ℕ → FKB) : ℕ → FKB :=
+  rounds (fun r => fullRound (finalC r)) 4
+    (rounds (fun r => partialRound (internalC r)) 20
+      (rounds (fun r => fullRound (initialC r)) 4 (externalLayer z)))
+
+/-! ## The kernels compute the specification -/
+
+/-- The lanes of `s` represent the field state `z`. -/
+def Rep (s : Lanes) (z : ℕ → FKB) : Prop := ∀ k < 16, (lane s k : FKB) = z k
+
+/-- Invariant during the partial rounds: lane 0 lives unreduced in `s0`, lanes `1..15` live
+reduced in `s`, and `rest` holds their integer sum. -/
+def PRep (s : Lanes) (s0 rest : U64) (z : ℕ → FKB) : Prop :=
+  s0.val < 2 ^ 40 ∧ (s0.val : FKB) = z 0 ∧
+  (∀ k, 1 ≤ k → k < 16 → lane s k < pKB ∧ (lane s k : FKB) = z k) ∧
+  rest.val = ∑ k ∈ Finset.Ico 1 16, lane s k
+
+theorem cast_mod (n : ℕ) : ((n % pKB : ℕ) : FKB) = n := ZMod.natCast_mod n pKB
+
+theorem columnsN_cast {f : ℕ → ℕ} {g : ℕ → FKB} (h : ∀ k < 16, (f k : FKB) = g k) :
+    ∀ k < 16, ((columnsN f k : ℕ) : FKB) = columnsN g k := by
+  intro k hk
+  unfold columnsN
+  push_cast
+  rw [h k hk, h (k % 4) (by omega), h (k % 4 + 4) (by omega), h (k % 4 + 8) (by omega), h (k % 4 + 12) (by omega)]
+
+theorem blockN_impl_cast {f : ℕ → ℕ} {g : ℕ → FKB} (h : ∀ k < 16, (f k : FKB) = g k) :
+    ∀ k < 16, ((blockN_impl f k : ℕ) : FKB) = blockN_impl g k := by
+  intro k hk
+  have h0 := h (4 * (k / 4)) (by omega)
+  have h1 := h (4 * (k / 4) + 1) (by omega)
+  have h2 := h (4 * (k / 4) + 2) (by omega)
+  have h3 := h (4 * (k / 4) + 3) (by omega)
+  unfold blockN_impl; try dsimp only
+  rw [← h0, ← h1, ← h2, ← h3]; split_ifs <;> push_cast <;> rfl
+
+theorem blockN_impl_bound {f : ℕ → ℕ} (hB : ∀ k < 16, f k < pKB) :
+    ∀ k < 16, blockN_impl f k < 7 * pKB := by
+  intro k hk
+  have h0 := hB (4 * (k / 4)) (by omega)
+  have h1 := hB (4 * (k / 4) + 1) (by omega)
+  have h2 := hB (4 * (k / 4) + 2) (by omega)
+  have h3 := hB (4 * (k / 4) + 3) (by omega)
+  unfold blockN_impl; try dsimp only; split_ifs <;> omega
+
+theorem columnsN_bound {f : ℕ → ℕ} (hB : ∀ k < 16, f k < 7 * pKB) :
+    ∀ k < 16, columnsN f k < 2 ^ 40 := by
+  have hp : pKB = 2130706433 := rfl
+  intro k hk
+  unfold columnsN
+  have h0 := hB k hk
+  have hm0 := hB (k % 4) (by omega)
+  have hm1 := hB (k % 4 + 4) (by omega)
+  have hm2 := hB (k % 4 + 8) (by omega)
+  have hm3 := hB (k % 4 + 12) (by omega)
+  omega
+
+theorem full_step_rep {s : Lanes} {prev : ℕ → FKB} (rc : Array U32 16#usize)
+    (hB : ∀ k < 16, lane s k < 7 * pKB) (h : Rep s (blockN_impl prev)) :
+    ∃ s1 s2, koala_bear.poseidon2.w16.mix_all_cols s = .ok s1 ∧ koala_bear.poseidon2.w16.full_sbox_blocks s1 rc = .ok s2 ∧
+      Rep s2 (blockN_impl (fun k => (externalLayer prev k + (con rc k : FKB)) ^ 3)) ∧
+      ∀ k < 16, lane s2 k < 7 * pKB := by
+  have hp : pKB = 2130706433 := rfl
+  obtain ⟨s1, h1, v1⟩ := mix_all_cols_ok s (fun k hk => by have := hB k hk; omega)
+  have Bs1 : ∀ k < 16, lane s1 k < 2 ^ 40 := fun k hk => by rw [v1 k hk]; exact columnsN_bound hB k hk
+  have Rs1 : Rep s1 (externalLayer prev) := fun k hk => by
+    rw [v1 k hk]; exact columnsN_cast h k hk
+  obtain ⟨s2, h2, v2⟩ := full_sbox_blocks_ok s1 rc Bs1
+  refine ⟨s1, s2, h1, h2, ?_, ?_⟩
+  · intro k hk
+    rw [v2 k hk]
+    refine blockN_impl_cast (fun j hj => ?_) k hk
+    rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, Rs1 j hj]
+  · intro k hk
+    rw [v2 k hk]
+    exact blockN_impl_bound (fun j _ => Nat.mod_lt _ (by decide)) k hk
+
+theorem cols_to_partial_rep {s : Lanes} {prev : ℕ → FKB}
+    (hB : ∀ k < 16, lane s k < 7 * pKB) (h : Rep s (blockN_impl prev)) :
+    ∃ s0 rest s', koala_bear.poseidon2.w16.cols_to_partial s = .ok ((s0, rest), s') ∧
+      PRep s' s0 rest (externalLayer prev) := by
+  obtain ⟨s0, rest, s', hok, hs0, hlanes, hrest⟩ := cols_to_partial_ok s hB
+  refine ⟨s0, rest, s', hok, ?_, ?_, ?_, hrest⟩
+  · rw [hs0]; exact columnsN_bound hB 0 (by decide)
+  · rw [hs0]; exact columnsN_cast h 0 (by decide)
+  · intro k hk1 hkW
+    rw [hlanes k hk1 hkW]
+    exact ⟨Nat.mod_lt _ (by decide), by rw [cast_mod]; exact columnsN_cast h k hkW⟩
+
+
+theorem full_step_rounds {s : Lanes} {stepC : ℕ → ℕ → FKB} {z0 : ℕ → FKB}
+    (r : ℕ) (rc : Array U32 16#usize) (hrc : ∀ k, (con rc k : FKB) = stepC (r + 1) k)
+    (hB : ∀ k < 16, lane s k < 7 * pKB)
+    (h : Rep s (blockN_impl (fun k => (rounds (fun i => fullRound (stepC i)) r z0 k + stepC r k) ^ 3))) :
+    ∃ s1 s2, koala_bear.poseidon2.w16.mix_all_cols s = .ok s1 ∧ koala_bear.poseidon2.w16.full_sbox_blocks s1 rc = .ok s2 ∧
+      Rep s2 (blockN_impl (fun k => (rounds (fun i => fullRound (stepC i)) (r + 1) z0 k + stepC (r + 1) k) ^ 3)) ∧
+      ∀ k < 16, lane s2 k < 7 * pKB := by
+  obtain ⟨s1, s2, h1, h2, R, B⟩ := full_step_rep rc hB h
+  refine ⟨s1, s2, h1, h2, ?_, B⟩
+  have heq : (fun k => (externalLayer (fun j => (rounds (fun i => fullRound (stepC i)) r z0 j + stepC r j) ^ 3) k + (con rc k : FKB)) ^ 3) =
+      (fun k => (rounds (fun i => fullRound (stepC i)) (r + 1) z0 k + stepC (r + 1) k) ^ 3) := by
+    funext k; rw [hrc k]; rfl
+  rw [heq] at R; exact R
+
+theorem cols_to_partial_rounds {s : Lanes} {stepC : ℕ → ℕ → FKB} {z0 : ℕ → FKB}
+    (r : ℕ) (hB : ∀ k < 16, lane s k < 7 * pKB)
+    (h : Rep s (blockN_impl (fun k => (rounds (fun i => fullRound (stepC i)) r z0 k + stepC r k) ^ 3))) :
+    ∃ s0 rest s', koala_bear.poseidon2.w16.cols_to_partial s = .ok ((s0, rest), s') ∧
+      PRep s' s0 rest (rounds (fun i => fullRound (stepC i)) (r + 1) z0) :=
+  cols_to_partial_rep hB h
+
+theorem partial_step_rep {s : Lanes} {s0 rest : U64} {z : ℕ → FKB}
+    (hP : PRep s s0 rest z) (rc : U32) :
+    ∃ next_s0 next_rest s', koala_bear.poseidon2.w16.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
+      PRep s' next_s0 next_rest (partialRound (rc.val : FKB) z) := by
+  have hp : pKB = 2130706433 := rfl
+  rcases hP with ⟨hs0B, hs0F, hlanes, hrest⟩
+  obtain ⟨ns0, nrest, s', hok, hns0, hsl, hnrest⟩ :=
+    partial_step_ok s s0 rest rc hs0B (fun k h1 hW => (hlanes k h1 hW).1) hrest
+  set x0 : ℕ := ((s0.val + rc.val) % pKB) ^ 3 % pKB
+  have Bx0 : x0 < pKB := Nat.mod_lt _ (by decide)
+  have hrestB : rest.val < 15 * pKB := by
+    rw [hrest]
+    calc ∑ k ∈ Finset.Ico 1 16, lane s k < ∑ _k ∈ Finset.Ico 1 16, pKB := by
+          apply Finset.sum_lt_sum_of_nonempty (⟨1, by decide⟩ : (Finset.Ico 1 16).Nonempty)
+          intro k hk; simp only [Finset.mem_Ico] at hk; exact (hlanes k hk.1 hk.2).1
+      _ = 15 * pKB := by simp
+  have Fx0 : (x0 : FKB) = (z 0 + (rc.val : FKB)) ^ 3 := by
+    simp only [x0]; rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, hs0F]
+  have Frest : (rest.val : FKB) = ∑ k ∈ Finset.Ico 1 16, z k := by
+    rw [hrest, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    simp only [Finset.mem_Ico] at hk
+    exact (hlanes k hk.1 hk.2).2
+  have Fsum : ((rest.val + x0 : ℕ) : FKB) =
+      ∑ k ∈ Finset.range 16, (if k = 0 then (z 0 + (rc.val : FKB)) ^ 3 else z k) := by
+    rw [← Nat.Ico_zero_eq_range, Finset.sum_eq_sum_Ico_succ_bot (by decide : 0 < 16)]
+    simp only [ite_true]
+    have hrest_eq : ∑ k ∈ Finset.Ico 1 16, (if k = 0 then (z 0 + (rc.val : FKB)) ^ 3 else z k) =
+        ∑ k ∈ Finset.Ico 1 16, z k := by
+      refine Finset.sum_congr rfl fun k hk => ?_
+      simp only [Finset.mem_Ico] at hk; rw [ite_eq_right (by omega)]
+    rw [hrest_eq, Nat.cast_add, Frest, Fx0]; ring
+  have Fdg0 : (dg 0 : FKB) = -2 := by
+    rw [dg0, Nat.cast_sub (by decide : 2 ≤ pKB), ZMod.natCast_self]; ring
+  refine ⟨ns0, nrest, s', hok, ?_, ?_, ?_, hnrest⟩
+  · rw [hns0]; omega
+  · rw [hns0, Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, add_zero]
+    unfold partialRound internalLayer
+    beta_reduce
+    rw [← Fsum, ite_eq_left rfl, Fdg0, ← Fx0, Nat.cast_add]; ring
+  · intro k hk1 hkW
+    rw [hsl k hk1 hkW]
+    refine ⟨Nat.mod_lt _ (by decide), ?_⟩
+    unfold partialRound internalLayer
+    beta_reduce
+    rw [cast_mod, Nat.cast_add, Nat.cast_mul, Fsum, ite_eq_right (by omega), (hlanes k hk1 hkW).2]; ring
+
+theorem last_partial_and_final0_blocks_rep {s : Lanes} {s0 rest : U64} {z : ℕ → FKB}
+    (hP : PRep s s0 rest z) :
+    ∃ t, koala_bear.poseidon2.w16.last_partial_and_final0_blocks s s0 rest = .ok t ∧
+      Rep t (blockN_impl (fun k => (partialRound (internalC 19) z k + finalC 0 k) ^ 3)) ∧
+      ∀ k < 16, lane t k < 7 * pKB := by
+  have hp : pKB = 2130706433 := rfl
+  rcases hP with ⟨hs0B, hs0F, hlanes, hrest⟩
+  obtain ⟨t, hok, vt⟩ :=
+    last_partial_and_final0_blocks_ok s s0 rest hs0B (fun k h1 hW => (hlanes k h1 hW).1) hrest
+  set x0 : ℕ := ((s0.val + (koala_bear.poseidon2.w16.INTERNAL.val.getD 19 0#u32).val) % pKB) ^ 3 % pKB
+  have Bx0 : x0 < pKB := Nat.mod_lt _ (by decide)
+  have Fx0 : (x0 : FKB) = (z 0 + internalC 19) ^ 3 := by
+    simp only [x0, internalC]; rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, hs0F]
+  have Frest : (rest.val : FKB) = ∑ k ∈ Finset.Ico 1 16, z k := by
+    rw [hrest, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    simp only [Finset.mem_Ico] at hk
+    exact (hlanes k hk.1 hk.2).2
+  have Fsum : ((rest.val + x0 : ℕ) : FKB) =
+      ∑ k ∈ Finset.range 16, (if k = 0 then (z 0 + internalC 19) ^ 3 else z k) := by
+    rw [← Nat.Ico_zero_eq_range, Finset.sum_eq_sum_Ico_succ_bot (by decide : 0 < 16)]
+    simp only [ite_true]
+    have hrest_eq : ∑ k ∈ Finset.Ico 1 16, (if k = 0 then (z 0 + internalC 19) ^ 3 else z k) =
+        ∑ k ∈ Finset.Ico 1 16, z k := by
+      refine Finset.sum_congr rfl fun k hk => ?_
+      simp only [Finset.mem_Ico] at hk; rw [ite_eq_right (by omega)]
+    rw [hrest_eq, Nat.cast_add, Frest, Fx0]; ring
+  have Fdg0 : (dg 0 : FKB) = -2 := by
+    rw [dg0, Nat.cast_sub (by decide : 2 ≤ pKB), ZMod.natCast_self]; ring
+  refine ⟨t, hok, ?_, ?_⟩
+  · intro k hk
+    rw [vt k hk]
+    refine blockN_impl_cast (fun j hj => ?_) k hk
+    by_cases hj0 : j = 0
+    · subst hj0
+      simp only [ite_true]
+      rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, Nat.cast_sub (by omega), Nat.cast_add,
+        ZMod.natCast_self, add_zero]
+      unfold partialRound internalLayer finalC
+      beta_reduce
+      rw [← Fsum, ite_eq_left rfl, Fdg0, ← Fx0, Nat.cast_add]; ring
+    · simp only [ite_eq_right hj0]
+      rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, Nat.cast_add, Nat.cast_mul]
+      unfold partialRound internalLayer finalC
+      beta_reduce
+      rw [Fsum, ite_eq_right hj0, (hlanes j (by omega) hj).2]; ring
+  · intro k hk
+    rw [vt k hk]
+    refine blockN_impl_bound (fun j _ => ?_) k hk
+    split_ifs <;> exact Nat.mod_lt _ (by decide)
+
+theorem permute_lanes_rep {s : Lanes} {z : ℕ → FKB}
+    (hB : ∀ k < 16, lane s k < 7 * pKB) (h : Rep s (blockN_impl z)) :
+    let z_f2 := rounds (fun r => fullRound (finalC r)) 3
+      (rounds (fun r => partialRound (internalC r)) 20
+        (rounds (fun r => fullRound (initialC r)) 4 (externalLayer z)))
+    ∃ t, koala_bear.poseidon2.w16.permute_lanes s = .ok t ∧
+      Rep t (blockN_impl (fun k => (z_f2 k + finalC 3 k) ^ 3)) ∧
+      ∀ k < 16, lane t k < 7 * pKB := by
+  dsimp only
+  have hi0 := table_idxK koala_bear.poseidon2.w16.INITIAL 0#usize 0 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hi1 := table_idxK koala_bear.poseidon2.w16.INITIAL 1#usize 1 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hi2 := table_idxK koala_bear.poseidon2.w16.INITIAL 2#usize 2 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hi3 := table_idxK koala_bear.poseidon2.w16.INITIAL 3#usize 3 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hf1 := table_idxK koala_bear.poseidon2.w16.FINAL 1#usize 1 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hf2 := table_idxK koala_bear.poseidon2.w16.FINAL 2#usize 2 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hf3 := table_idxK koala_bear.poseidon2.w16.FINAL 3#usize 3 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  obtain ⟨s1, s2, hm1, hf_i0, R2, B2⟩ := full_step_rep (koala_bear.poseidon2.w16.INITIAL.val.getD 0 (Array.repeat 16#usize 0#u32)) hB h
+  have R2' : Rep s2 (blockN_impl (fun k => (rounds (fun i => fullRound (initialC i)) 0 (externalLayer z) k + initialC 0 k) ^ 3)) := R2
+  obtain ⟨s3, s4, hm2, hf_i1, R4, B4⟩ := full_step_rounds (stepC := initialC) 0 (koala_bear.poseidon2.w16.INITIAL.val.getD 1 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B2 R2'
+  obtain ⟨s5, s6, hm3, hf_i2, R6, B6⟩ := full_step_rounds (stepC := initialC) 1 (koala_bear.poseidon2.w16.INITIAL.val.getD 2 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B4 R4
+  obtain ⟨s7, s8, hm4, hf_i3, R8, B8⟩ := full_step_rounds (stepC := initialC) 2 (koala_bear.poseidon2.w16.INITIAL.val.getD 3 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B6 R6
+  obtain ⟨s0, rest, s9, hcp, hp9⟩ := cols_to_partial_rounds (stepC := initialC) 3 B8 R8
+  generalize rounds (fun r => fullRound (initialC r)) 4 (externalLayer z) = z5 at hp9 ⊢
+  obtain ⟨⟨s10, s01, rest1⟩, hloop, hp10⟩ : ∃ res,
+      koala_bear.poseidon2.w16.permute_lanes_loop s9 s0 rest 0#usize = .ok res ∧
+        PRep res.1 res.2.1 res.2.2 (rounds (fun r => partialRound (internalC r)) 19 z5) := by
+    unfold koala_bear.poseidon2.w16.permute_lanes_loop
+    refine loop_spec_impl (fun x => koala_bear.poseidon2.w16.permute_lanes_loop.body x.1 x.2.1 x.2.2.1 x.2.2.2)
+      (fun n x => x.2.2.2.val + n = 19 ∧ PRep x.1 x.2.1 x.2.2.1 (rounds (fun r => partialRound (internalC r)) x.2.2.2.val z5))
+      (fun res => PRep res.1 res.2.1 res.2.2 (rounds (fun r => partialRound (internalC r)) 19 z5))
+      ?_ ?_ 19 (s9, s0, rest, 0#usize) ⟨rfl, hp9⟩
+    · rintro n ⟨u, u0, ur, r⟩ ⟨hn, hP⟩
+      dsimp only at hn hP ⊢
+      have hr : r < 19#usize := by change r.val < 19; omega
+      have hi : Array.index_usize koala_bear.poseidon2.w16.INTERNAL r = .ok (koala_bear.poseidon2.w16.INTERNAL.val.getD r.val 0#u32) :=
+        table_idxK koala_bear.poseidon2.w16.INTERNAL r r.val 0#u32 rfl (by change r.val < 20; omega)
+      obtain ⟨u0', ur', u', hstep, hP'⟩ := partial_step_rep hP (koala_bear.poseidon2.w16.INTERNAL.val.getD r.val 0#u32)
+      have er : (core.num.Usize.wrapping_add r 1#usize).val = r.val + 1 := addU (by change r.val + 1 < _; omega)
+      unfold koala_bear.poseidon2.w16.permute_lanes_loop.body
+      simp only [hr, ↓reduceIte, hi, hstep, lift, bind_ok]
+      refine ⟨(u', u0', ur', core.num.Usize.wrapping_add r 1#usize), rfl, by dsimp only; omega, ?_⟩
+      dsimp only; rw [er]; exact hP'
+    · rintro ⟨u, u0, ur, r⟩ ⟨hn, hP⟩
+      dsimp only at hn hP ⊢
+      have hr : ¬ r < 19#usize := by change ¬ r.val < 19; omega
+      unfold koala_bear.poseidon2.w16.permute_lanes_loop.body
+      simp only [hr, ↓reduceIte]
+      have heq : r.val = 19 := by omega
+      exact ⟨(u, u0, ur), rfl, by rw [← heq]; exact hP⟩
+  try dsimp only at hp10
+  obtain ⟨s11, hlp, R11, B11⟩ := last_partial_and_final0_blocks_rep hp10
+  have R11' : Rep s11 (blockN_impl (fun k => (rounds (fun i => fullRound (finalC i)) 0 (rounds (fun r => partialRound (internalC r)) 20 z5) k + finalC 0 k) ^ 3)) := R11
+  generalize rounds (fun r => partialRound (internalC r)) 20 z5 = zp at R11' ⊢
+  obtain ⟨s12, s13, hm5, hf_f1, R13, B13⟩ := full_step_rounds (stepC := finalC) 0 (koala_bear.poseidon2.w16.FINAL.val.getD 1 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B11 R11'
+  obtain ⟨s14, s15, hm6, hf_f2, R15, B15⟩ := full_step_rounds (stepC := finalC) 1 (koala_bear.poseidon2.w16.FINAL.val.getD 2 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B13 R13
+  obtain ⟨s16, s17, hm7, hf_f3, R17, B17⟩ := full_step_rounds (stepC := finalC) 2 (koala_bear.poseidon2.w16.FINAL.val.getD 3 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B15 R15
+  refine ⟨s17, ?_, R17, B17⟩
+  unfold koala_bear.poseidon2.w16.permute_lanes
+  rw [hm1, bind_ok, hi0, bind_ok, hf_i0, bind_ok,
+      hm2, bind_ok, hi1, bind_ok, hf_i1, bind_ok,
+      hm3, bind_ok, hi2, bind_ok, hf_i2, bind_ok,
+      hm4, bind_ok, hi3, bind_ok, hf_i3, bind_ok,
+      hcp, bind_ok_pair2]
+  rw [hloop, bind_ok_triple]
+  rw [hlp, bind_ok, hm5, bind_ok, hf1, bind_ok, hf_f1, bind_ok,
+      hm6, bind_ok, hf2, bind_ok, hf_f2, bind_ok,
+      hm7, bind_ok, hf3, bind_ok, hf_f3]
+
+/-! ## The public function -/
+
+/-- **`koala_bear::poseidon2::w16::permute` is Poseidon2.** On every state whose elements are below `pKB` (which the `KoalaBear` type
+guarantees), the Rust returns without panicking, every output is below `pKB`, and the output is the
+specification's permutation of the input. -/
+theorem permute_correct (st : State) (hB : ∀ k < 16, con st k < pKB) :
+    ∃ out : State, koala_bear.poseidon2.w16.permute st = .ok out ∧ (∀ k < 16, con out k < pKB) ∧
+      ∀ k < 16, (con out k : FKB) = permutation (fun j => (con st j : FKB)) k := by
+  have hp : pKB = 2130706433 := rfl
+  obtain ⟨s1, h1, v1⟩ := init_blocks_ok st (Array.repeat 16#usize 0#u64) hB
+  have Bs1 : ∀ k < 16, lane s1 k < 7 * pKB := fun k hk => by rw [v1 k hk]; exact blockN_impl_bound hB k hk
+  have Rs1 : Rep s1 (blockN_impl (fun j => (con st j : FKB))) := fun k hk => by
+    rw [v1 k hk]; exact blockN_impl_cast (fun _ _ => rfl) k hk
+  obtain ⟨s2, h2, R2, B2⟩ := permute_lanes_rep Bs1 Rs1
+  obtain ⟨out, h3, v3⟩ := cols_to_state_ok s2 st (fun k hk => by have := B2 k hk; omega)
+  refine ⟨out, ?_, fun k hk => by rw [v3 k hk]; exact Nat.mod_lt _ (by decide), fun k hk => ?_⟩
+  · unfold koala_bear.poseidon2.w16.permute
+    simp only [h1, h2, h3, bind_ok]
+  · rw [v3 k hk, cast_mod]
+    exact columnsN_cast R2 k hk
+
+
+
+
+end W16Impl
+
 namespace W16
 
 theorem width_val : koala_bear.poseidon2.w16.WIDTH.val = 16 := by
@@ -1308,199 +2124,43 @@ def compressSpec (l r : ℕ → FKB) : ℕ → FKB :=
 def hashSpec (domain : FKB) (xs : List FKB) : ℕ → FKB :=
   hashSpecW 8 (by decide) permutation domain xs
 
-theorem sbox_ok (x : U64) (h : x.val < 2 ^ 31) :
-    ∃ y, koala_bear.poseidon2.w16.sbox x = .ok y ∧ y.val = x.val ^ 3 % pKB :=
-  sbox_kernel_ok koala_bear.poseidon2.w16.sbox (fun _ => rfl) x h
 
-theorem mix_blocks_ok (s : Array U64 16#usize) (hB : ∀ k < 16, laneW s k < 2 ^ 40) :
-    ∃ t, koala_bear.poseidon2.w16.mix_blocks s = .ok t ∧ ∀ k < 16, laneW t k = blockN (laneW s) k :=
-  mix_blocks_generic 4 rfl (by decide)
-    (fun x => koala_bear.poseidon2.w16.mix_blocks_loop.body x.1 x.2)
-    (fun s k => by
-      unfold koala_bear.poseidon2.w16.mix_blocks_loop.body koala_bear.poseidon2.w16.WIDTH; rfl)
-    s hB
+private theorem impl_block_eq (f : ℕ → FKB) : W16Impl.blockN_impl f = blockN f := rfl
 
-theorem mix_columns_ok (s : Array U64 16#usize) (hB : ∀ k < 16, laneW s k < 2 ^ 40) :
-    ∃ t, koala_bear.poseidon2.w16.mix_columns s = .ok t ∧
-      ∀ k < 16, laneW t k = columnsNW 4 (laneW s) k := by
-  have col4 : ∀ (f : ℕ → ℕ) (k : ℕ),
-      columnsNW 4 f k = f k + (f (k % 4) + f (k % 4 + 4) + f (k % 4 + 8) + f (k % 4 + 12)) := by
-    intro f k; unfold columnsNW; simp [Finset.sum_range_succ]
-  refine loop_spec (fun x => koala_bear.poseidon2.w16.mix_columns_loop.body x.1 x.2)
-    (fun n x => x.2.val + n = 4 ∧
-      (∀ k < 16, k % 4 < x.2.val → laneW x.1 k = columnsNW 4 (laneW s) k) ∧
-      ∀ k < 16, x.2.val ≤ k % 4 → laneW x.1 k = laneW s k)
-    (fun t => ∀ k < 16, laneW t k = columnsNW 4 (laneW s) k) ?_ ?_ 4 (s, 0#usize)
-    ⟨rfl, fun _ _ hj => absurd hj (Nat.not_lt_zero _), fun _ _ _ => rfl⟩
-  · rintro n ⟨u, c⟩ ⟨hn, hd, hr⟩
-    dsimp only at hn hd hr ⊢
-    have hc : c < 4#usize := by change c.val < 4; omega
-    unfold koala_bear.poseidon2.w16.mix_columns_loop.body
-    simp only [hc, ↓reduceIte, lift, bind_ok]
-    have e1 : (core.num.Usize.wrapping_add c 1#usize).val = c.val + 1 := addU (by change c.val + 1 < _; omega)
-    have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
-    have e8 : (core.num.Usize.wrapping_add c 8#usize).val = c.val + 8 := addU (by change c.val + 8 < _; omega)
-    have e12 : (core.num.Usize.wrapping_add c 12#usize).val = c.val + 12 := addU (by change c.val + 12 < _; omega)
-    generalize core.num.Usize.wrapping_add c 1#usize = c1 at e1 ⊢
-    generalize core.num.Usize.wrapping_add c 4#usize = c4 at e4 ⊢
-    generalize core.num.Usize.wrapping_add c 8#usize = c8 at e8 ⊢
-    generalize core.num.Usize.wrapping_add c 12#usize = c12 at e12 ⊢
-    obtain ⟨x0, h0, v0⟩ := idxW u c (by change c.val < 16; omega)
-    obtain ⟨x1, h1, v1⟩ := idxW u c4 (by change c4.val < 16; omega)
-    obtain ⟨x2, h2, v2⟩ := idxW u c8 (by change c8.val < 16; omega)
-    obtain ⟨x3, h3, v3⟩ := idxW u c12 (by change c12.val < 16; omega)
-    simp only [h0, h1, h2, h3, bind_ok]
-    rw [hr _ (by omega) (by omega)] at v0 v1 v2 v3
-    rw [e4] at v1; rw [e8] at v2; rw [e12] at v3
-    have B0 := hB c.val (by omega)
-    have B1 := hB (c.val + 4) (by omega)
-    have B2 := hB (c.val + 8) (by omega)
-    have B3 := hB (c.val + 12) (by omega)
-    rw [← v0] at B0; rw [← v1] at B1; rw [← v2] at B2; rw [← v3] at B3
-    have t1 := add64 (a := x0) (b := x1) (by omega)
-    generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
-    have t2 := add64 (a := q1) (b := x2) (by omega)
-    generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
-    have t3 := add64 (a := q2) (b := x3) (by omega)
-    generalize core.num.U64.wrapping_add q2 x3 = sum at t3 ⊢
-    have go : ∀ x : U64, x.val < 2 ^ 40 → (core.num.U64.wrapping_add x sum).val = x.val + sum.val :=
-      fun x hx => add64 (by omega)
-    obtain ⟨u0, g0, w0⟩ := updW u c (core.num.U64.wrapping_add x0 sum) (by change c.val < 16; omega)
-    simp only [g0, bind_ok]
-    rw [go _ B0] at w0
-    obtain ⟨y1, k1, z1⟩ := idxW u0 c4 (by change c4.val < 16; omega)
-    rw [w0, ite_eq_right (by omega), hr _ (by omega) (by omega), e4, ← v1] at z1
-    obtain ⟨u1, g1, w1⟩ := updW u0 c4 (core.num.U64.wrapping_add y1 sum) (by change c4.val < 16; omega)
-    simp only [k1, g1, bind_ok]
-    rw [go _ (by omega), z1] at w1
-    obtain ⟨y2, k2, z2⟩ := idxW u1 c8 (by change c8.val < 16; omega)
-    rw [w1, ite_eq_right (by omega), w0, ite_eq_right (by omega), hr _ (by omega) (by omega), e8, ← v2] at z2
-    obtain ⟨u2, g2, w2⟩ := updW u1 c8 (core.num.U64.wrapping_add y2 sum) (by change c8.val < 16; omega)
-    simp only [k2, g2, bind_ok]
-    rw [go _ (by omega), z2] at w2
-    obtain ⟨y3, k3, z3⟩ := idxW u2 c12 (by change c12.val < 16; omega)
-    rw [w2, ite_eq_right (by omega), w1, ite_eq_right (by omega), w0, ite_eq_right (by omega),
-      hr _ (by omega) (by omega), e12, ← v3] at z3
-    obtain ⟨u3, g3, w3⟩ := updW u2 c12 (core.num.U64.wrapping_add y3 sum) (by change c12.val < 16; omega)
-    simp only [k3, g3, bind_ok]
-    rw [go _ (by omega), z3] at w3
-    refine ⟨_, rfl, by dsimp only; omega, ?_, ?_⟩
-    · intro j hj hj4
-      dsimp only at hj4 ⊢
-      rw [w3, w2, w1, w0, e4, e8, e12]
-      by_cases hlt : j % 4 < c.val
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-        exact hd j hj hlt
-      · have hm : j % 4 = c.val := by omega
-        have hj' : j = c.val ∨ j = c.val + 4 ∨ j = c.val + 8 ∨ j = c.val + 12 := by omega
-        rw [col4, hm, ← v0, ← v1, ← v2, ← v3]
-        rcases hj' with h | h | h | h <;> subst h <;>
-          simp only [← v0, ← v1, ← v2, ← v3] <;> split_ifs <;> omega
-    · intro j hj hj4
-      dsimp only at hj4 ⊢
-      rw [w3, w2, w1, w0, e4, e8, e12, ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega)]
-      exact hr j hj (by omega)
-  · rintro ⟨u, c⟩ ⟨hn, hd, _⟩
-    dsimp only at hn hd ⊢
-    have hc : ¬ c < 4#usize := by change ¬ c.val < 4; omega
-    unfold koala_bear.poseidon2.w16.mix_columns_loop.body
-    simp only [hc, ↓reduceIte]
-    exact ⟨u, rfl, fun j hj => hd j hj (by omega)⟩
+private theorem impl_columns_eq (f : ℕ → FKB) (k : ℕ) :
+    W16Impl.columnsN f k = columnsNW 4 f k := by
+  unfold W16Impl.columnsN columnsNW
+  simp [Finset.sum_range_succ]
 
-theorem full_sbox_ok (s : Array U64 16#usize) (rc : Array U32 16#usize)
-    (hB : ∀ k < 16, laneW s k < 2 ^ 40) :
-    ∃ t, koala_bear.poseidon2.w16.full_sbox s rc = .ok t ∧
-      ∀ k < 16, laneW t k = ((laneW s k + conW rc k) % pKB) ^ 3 % pKB :=
-  full_sbox_generic (by decide) koala_bear.poseidon2.w16.sbox sbox_ok rc
-    (fun x => koala_bear.poseidon2.w16.full_sbox_loop.body rc x.1 x.2)
-    (fun s i => by
-      unfold koala_bear.poseidon2.w16.full_sbox_loop.body koala_bear.poseidon2.w16.WIDTH; rfl)
-    s hB
+private theorem impl_ext_eq (z : ℕ → FKB) :
+    W16Impl.externalLayer z = externalLayerW 4 z := by
+  funext k
+  unfold W16Impl.externalLayer externalLayerW
+  rw [impl_columns_eq, impl_block_eq]
 
-theorem reduce_lanes_ok (s : Array U64 16#usize) :
-    ∃ t, koala_bear.poseidon2.w16.reduce_lanes s = .ok t ∧ ∀ k < 16, laneW t k = laneW s k % pKB :=
-  reduce_lanes_generic (by decide)
-    (fun x => koala_bear.poseidon2.w16.reduce_lanes_loop.body x.1 x.2)
-    (fun s i => by
-      unfold koala_bear.poseidon2.w16.reduce_lanes_loop.body koala_bear.poseidon2.w16.WIDTH; rfl)
-    s
+private theorem impl_full_eq (rc z : ℕ → FKB) :
+    W16Impl.fullRound rc z = fullRoundW 4 rc z := by
+  unfold W16Impl.fullRound fullRoundW; exact impl_ext_eq _
 
-theorem lane_sum_ok (s : Array U64 16#usize) (hB : ∀ k < 16, laneW s k < 2 ^ 40) :
-    ∃ r, koala_bear.poseidon2.w16.lane_sum s = .ok r ∧ r.val = ∑ k ∈ Finset.range 16, laneW s k :=
-  lane_sum_generic (by decide) s
-    (fun x => koala_bear.poseidon2.w16.lane_sum_loop.body s x.1 x.2)
-    (fun sum i => by
-      unfold koala_bear.poseidon2.w16.lane_sum_loop.body koala_bear.poseidon2.w16.WIDTH; rfl)
-    hB
+private theorem impl_partial_eq (rc : FKB) (z : ℕ → FKB) :
+    W16Impl.partialRound rc z = partialRoundW 16 diagC rc z := by
+  funext k; unfold W16Impl.partialRound partialRoundW W16Impl.internalLayer internalLayerW diagC W16Impl.dg conW; rfl
 
-theorem partial_round_ok (s : Array U64 16#usize) (rc : U32) (hB : ∀ k < 16, laneW s k < pKB) :
-    let x := ((laneW s 0 + rc.val) % pKB) ^ 3 % pKB
-    let f := fun k => if k = 0 then x else laneW s k
-    let S := ∑ k ∈ Finset.range 16, f k
-    ∃ t, koala_bear.poseidon2.w16.partial_round s rc = .ok t ∧
-      ∀ k < 16, laneW t k = (S + f k * conW koala_bear.poseidon2.w16.DIAG k) % pKB :=
-  partial_round_generic (by decide) (by decide) koala_bear.poseidon2.w16.DIAG
-    koala_bear.poseidon2.w16.sbox sbox_ok
-    koala_bear.poseidon2.w16.lane_sum lane_sum_ok
-    (fun p_ sum x => koala_bear.poseidon2.w16.partial_round_loop.body p_ sum x.1 x.2)
-    (fun p_ sum u i => by
-      unfold koala_bear.poseidon2.w16.partial_round_loop.body koala_bear.poseidon2.w16.WIDTH; rfl)
-    koala_bear.poseidon2.w16.partial_round
-    (fun s rc => by
-      unfold koala_bear.poseidon2.w16.partial_round koala_bear.poseidon2.w16.partial_round_loop; rfl)
-    s rc hB
+private theorem impl_rounds_eq {s1 s2 : ℕ → (ℕ → FKB) → ℕ → FKB}
+    (hs : ∀ r z, s1 r z = s2 r z) :
+    ∀ n z, W16Impl.rounds s1 n z = roundsKB s2 n z := by
+  intro n; induction n with
+  | zero => intro z; rfl
+  | succ n ih => intro z; unfold W16Impl.rounds roundsKB; rw [ih, hs]
 
-theorem permute_lanes_rep {s : Array U64 16#usize} {z : ℕ → FKB}
-    (hB : ∀ k < 16, laneW s k < pKB) (h : RepW s z) :
-    ∃ t, koala_bear.poseidon2.w16.permute_lanes s = .ok t ∧
-      RepW t (permutation z) ∧ ∀ k < 16, laneW t k < pKB :=
-  permute_lanes_generic (W := 16#usize) (Rp := 20#usize) 4 rfl (by decide) (by decide)
-    koala_bear.poseidon2.w16.INITIAL koala_bear.poseidon2.w16.FINAL
-    koala_bear.poseidon2.w16.INTERNAL koala_bear.poseidon2.w16.DIAG
-    koala_bear.poseidon2.w16.mix_blocks koala_bear.poseidon2.w16.mix_columns
-    koala_bear.poseidon2.w16.reduce_lanes koala_bear.poseidon2.w16.full_round
-    koala_bear.poseidon2.w16.partial_round
-    (fun x => koala_bear.poseidon2.w16.permute_lanes_loop0.body x.1 x.2)
-    (fun x => koala_bear.poseidon2.w16.permute_lanes_loop1.body x.1 x.2)
-    (fun x => koala_bear.poseidon2.w16.permute_lanes_loop2.body x.1 x.2)
-    koala_bear.poseidon2.w16.permute_lanes
-    (fun s => by
-      unfold koala_bear.poseidon2.w16.permute_lanes koala_bear.poseidon2.w16.permute_lanes_loop0
-        koala_bear.poseidon2.w16.permute_lanes_loop1 koala_bear.poseidon2.w16.permute_lanes_loop2
-      rfl)
-    (fun s r x t hr hx ht => by
-      have hr' : r < 4#usize := hr
-      unfold koala_bear.poseidon2.w16.permute_lanes_loop0.body
-      simp only [hr', ↓reduceIte, hx, ht, lift, bind_ok])
-    (fun s r hr => by
-      have hr' : ¬ r < 4#usize := by change ¬ r.val < 4; omega
-      unfold koala_bear.poseidon2.w16.permute_lanes_loop0.body
-      simp only [hr', ↓reduceIte])
-    (fun s r x t hr hx ht => by
-      have hr' : r < 20#usize := hr
-      unfold koala_bear.poseidon2.w16.permute_lanes_loop1.body
-      simp only [hr', ↓reduceIte, hx, ht, lift, bind_ok])
-    (fun s r hr => by
-      have hr' : ¬ r < 20#usize := by change r.val = 20 at hr; change ¬ r.val < 20; omega
-      unfold koala_bear.poseidon2.w16.permute_lanes_loop1.body
-      simp only [hr', ↓reduceIte])
-    (fun s r x t hr hx ht => by
-      have hr' : r < 4#usize := hr
-      unfold koala_bear.poseidon2.w16.permute_lanes_loop2.body
-      simp only [hr', ↓reduceIte, hx, ht, lift, bind_ok])
-    (fun s r hr => by
-      have hr' : ¬ r < 4#usize := by change ¬ r.val < 4; omega
-      unfold koala_bear.poseidon2.w16.permute_lanes_loop2.body
-      simp only [hr', ↓reduceIte])
-    mix_blocks_ok mix_columns_ok reduce_lanes_ok
-    (fun s z rc hB h => full_round_repW 4 rfl (by decide)
-      koala_bear.poseidon2.w16.full_sbox koala_bear.poseidon2.w16.mix_blocks
-      koala_bear.poseidon2.w16.mix_columns koala_bear.poseidon2.w16.full_round
-      (fun _ _ => rfl) full_sbox_ok mix_blocks_ok mix_columns_ok rc hB h)
-    (fun s z rc hB h => partial_round_repW (by decide) koala_bear.poseidon2.w16.DIAG
-      koala_bear.poseidon2.w16.partial_round partial_round_ok rc hB h)
-    hB h
+private theorem impl_perm_eq (z : ℕ → FKB) :
+    W16Impl.permutation z = permutation z := by
+  unfold W16Impl.permutation permutation permutationW
+  rw [impl_ext_eq]
+  rw [impl_rounds_eq (fun r w => impl_full_eq _ w)]
+  rw [impl_rounds_eq (fun r w => impl_partial_eq _ w)]
+  rw [impl_rounds_eq (fun r w => impl_full_eq _ w)]
+  rfl
 
 /-- **`koala_bear::poseidon2::w16::permute`** never panics or overflows on canonical inputs,
 returns canonical outputs, and equals the width-16 Poseidon2 permutation. -/
@@ -1508,20 +2168,9 @@ theorem permute_correct (st : Array koala_bear.KoalaBear 16#usize)
     (hB : ∀ k < 16, conW st k < pKB) :
     ∃ out, koala_bear.poseidon2.w16.permute st = .ok out ∧
       (∀ k < 16, conW out k < pKB) ∧
-      ∀ k < 16, (conW out k : FKB) = permutation (fun j => (conW st j : FKB)) k :=
-  permute_generic (by decide) permutation koala_bear.poseidon2.w16.permute_lanes
-    (fun _ _ hB h => permute_lanes_rep hB h)
-    (fun st x => koala_bear.poseidon2.w16.permute_loop0.body st x.1 x.2)
-    (fun st s i => by
-      unfold koala_bear.poseidon2.w16.permute_loop0.body koala_bear.poseidon2.w16.WIDTH; rfl)
-    (fun s x => koala_bear.poseidon2.w16.permute_loop1.body s x.1 x.2)
-    (fun s st i => by
-      unfold koala_bear.poseidon2.w16.permute_loop1.body koala_bear.poseidon2.w16.WIDTH; rfl)
-    koala_bear.poseidon2.w16.permute
-    (fun st => by
-      unfold koala_bear.poseidon2.w16.permute koala_bear.poseidon2.w16.permute_loop0
-        koala_bear.poseidon2.w16.permute_loop1; rfl)
-    st hB
+      ∀ k < 16, (conW out k : FKB) = permutation (fun j => (conW st j : FKB)) k := by
+  obtain ⟨out, hok, hcan, hval⟩ := W16Impl.permute_correct st hB
+  exact ⟨out, hok, hcan, fun k hk => by rw [← impl_perm_eq]; exact hval k hk⟩
 
 theorem permute_rep {st : Array koala_bear.KoalaBear 16#usize} {z : ℕ → FKB} (h : RepSW st z) :
     ∃ out, koala_bear.poseidon2.w16.permute st = .ok out ∧ RepSW out (permutation z) := by
@@ -1641,6 +2290,1893 @@ Parameters: `WIDTH = 24`, `RATE = 16`, `DIGEST = 8`, 4 initial full rounds (`w24
 23 partial rounds (`w24.INTERNAL`, diagonal `w24.DIAG`), 4 final full rounds (`w24.FINAL`),
 S-box `x^3`. -/
 
+/-! # Poseidon2 over KoalaBear at width 24: the Rust computes the permutation
+
+Generated by `proofs/poseidon2/gen.py` from one template shared by every field and width; the proof
+structure follows `Poseidon.lean` (the Mersenne-31 width-24 permutation). -/
+
+namespace W24Impl
+open Aeneas Aeneas.Std Aeneas.Std.Result
+
+abbrev pU : U64 := UScalar.cast .U64 koala_bear.P
+
+theorem p64_ok : koala_bear.P64 = .ok pU := P64_ok
+
+theorem p64_val : pU.val = pKB := P64_val
+
+/-- `x % P` never fails and is the remainder. -/
+theorem modp (x : U64) : ∃ r : U64, (x % pU) = Result.ok r ∧ r.val = x.val % pKB :=
+  ⟨_, remP x, umodP_val x⟩
+
+/-! ## Lanes, states, and loops -/
+
+
+theorem bind_ok_pair {α β γ : Type} (a : α) (b : β) (f : α → β → Result γ) :
+    (do let (x, y) ← Result.ok (a, b); f x y) = f a b := by rw [bind_ok]; rfl
+
+theorem bind_ok_pair2 {α β γ δ : Type} (a : α) (b : β) (c : γ) (f : α → β → γ → Result δ) :
+    (do let ((x, y), z) ← Result.ok ((a, b), c); f x y z) = f a b c := by rw [bind_ok]; rfl
+
+theorem bind_ok_triple {α β γ δ : Type} (a : α) (b : β) (c : γ) (f : α → β → γ → Result δ) :
+    (do let (x, y, z) ← Result.ok (a, b, c); f x y z) = f a b c := by rw [bind_ok]; rfl
+
+abbrev Lanes := Array U64 24#usize
+abbrev State := Array koala_bear.KoalaBear 24#usize
+
+/-- The integer in lane `k` (zero past the end). -/
+def lane (s : Lanes) (k : ℕ) : ℕ := (s.val.getD k 0#u64).val
+
+theorem len (s : Lanes) : s.val.length = 24 := by have h := s.property; simp [h]
+
+/-- Entry `k` of a table of 24 round constants or state elements. -/
+def con (rc : Array U32 24#usize) (k : ℕ) : ℕ := (rc.val.getD k 0#u32).val
+
+theorem con_lt (rc : Array U32 24#usize) (k : ℕ) : con rc k < 2 ^ 32 := u32_lt _
+
+theorem index_ok_impl {α : Type} {n : Usize} (a : Array α n) (i : Usize) (hi : i.val < n.val) :
+    Array.index_usize a i = .ok (a.val[i.val]'(by have := a.property; omega)) := by
+  have hlt : i.val < a.val.length := by have := a.property; omega
+  unfold Array.index_usize
+  change (match a.val[i.val]? with | none => fail Error.arrayOutOfBounds | some x => ok x) =
+    ok (a.val[i.val]'hlt)
+  rw [List.getElem?_eq_getElem hlt]
+
+theorem update_ok_impl {α : Type} {n : Usize} (a : Array α n) (i : Usize) (x : α) (hi : i.val < n.val) :
+    ∃ a' : Array α n, Array.update a i x = .ok a' ∧ a'.val = a.val.set i.val x := by
+  have hlt : i.val < a.val.length := by have := a.property; omega
+  unfold Array.update
+  have hget : a[i]? = some (a.val[i.val]'hlt) := by
+    change a.val[i.val]? = some (a.val[i.val]'hlt)
+    exact List.getElem?_eq_getElem hlt
+  rw [hget]
+  exact ⟨_, rfl, Array.from_val _ _⟩
+
+theorem idx (s : Lanes) (i : Usize) (h : i.val < 24) :
+    ∃ x, Array.index_usize s i = .ok x ∧ x.val = lane s i.val := by
+  refine ⟨_, index_ok_impl s i h, ?_⟩
+  unfold lane
+  rw [List.getD_eq_getElem _ _ (by rw [len]; exact h)]
+
+theorem upd (s : Lanes) (i : Usize) (v : U64) (h : i.val < 24) :
+    ∃ s' : Lanes, Array.update s i v = .ok s' ∧
+      ∀ k, lane s' k = if k = i.val then v.val else lane s k := by
+  obtain ⟨s', h1, h2⟩ := update_ok_impl s i v h
+  refine ⟨s', h1, fun k => ?_⟩
+  unfold lane
+  rw [h2]
+  by_cases hk : k = i.val
+  · subst hk
+    rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by rw [List.length_set, len]; exact h),
+      List.getElem_set_self]
+  · rw [ite_eq_right hk]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hk)]
+
+theorem state_idx (st : State) (i : Usize) (h : i.val < 24) :
+    ∃ x : koala_bear.KoalaBear, Array.index_usize st i = .ok x ∧ x.val = con st i.val := by
+  refine ⟨_, index_ok_impl st i h, ?_⟩
+  unfold con
+  rw [List.getD_eq_getElem _ _ (by have := st.property; have h2 : (24#usize).val = 24 := rfl; omega)]
+
+theorem rc_idx (rc : Array U32 24#usize) (i : Usize) (h : i.val < 24) :
+    ∃ x : U32, Array.index_usize rc i = .ok x ∧ x.val = con rc i.val := by
+  refine ⟨_, index_ok_impl rc i h, ?_⟩
+  unfold con
+  rw [List.getD_eq_getElem _ _ (by have := rc.property; have h2 : (24#usize).val = 24 := rfl; omega)]
+
+theorem state_upd (st : State) (i : Usize) (v : koala_bear.KoalaBear) (h : i.val < 24) :
+    ∃ st' : State, Array.update st i v = .ok st' ∧
+      ∀ k, con st' k = if k = i.val then v.val else con st k := by
+  obtain ⟨st', h1, h2⟩ := update_ok_impl st i v h
+  have hlen : st.val.length = 24 := by have := st.property; simp [this]
+  refine ⟨st', h1, fun k => ?_⟩
+  unfold con
+  rw [h2]
+  by_cases hk : k = i.val
+  · subst hk
+    rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact h),
+      List.getElem_set_self]
+  · rw [ite_eq_right hk]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hk)]
+
+
+theorem table_idxK {α : Type} {n : Usize} (a : Array α n) (i : Usize) (k : ℕ) (d : α)
+    (hk : i.val = k) (h : k < n.val) : Array.index_usize a i = .ok (a.val.getD k d) := by
+  have hi : i.val < n.val := by omega
+  have hlt : k < a.val.length := by have := a.property; omega
+  rw [index_ok_impl a i hi, List.getD_eq_getElem _ _ hlt]
+  congr 1; simp only [hk]
+
+theorem idxK (s : Lanes) (i : Usize) (k : ℕ) (hk : i.val = k) (h : k < 24) :
+    ∃ x, Array.index_usize s i = .ok x ∧ x.val = lane s k := by
+  obtain ⟨x, hx, vx⟩ := idx s i (by omega)
+  exact ⟨x, hx, by rw [vx, hk]⟩
+
+theorem updK (s : Lanes) (i : Usize) (k : ℕ) (v : U64) (hk : i.val = k) (h : k < 24) :
+    ∃ s' : Lanes, Array.update s i v = .ok s' ∧
+      ∀ j, lane s' j = if j = k then v.val else lane s j := by
+  obtain ⟨s', hs', ws'⟩ := upd s i v (by omega)
+  exact ⟨s', hs', fun j => by rw [ws' j, hk]⟩
+
+theorem state_idxK (st : State) (i : Usize) (k : ℕ) (hk : i.val = k) (h : k < 24) :
+    ∃ x : koala_bear.KoalaBear, Array.index_usize st i = .ok x ∧ x.val = con st k := by
+  obtain ⟨x, hx, vx⟩ := state_idx st i (by omega)
+  exact ⟨x, hx, by rw [vx, hk]⟩
+
+theorem rc_idxK (rc : Array U32 24#usize) (i : Usize) (k : ℕ) (hk : i.val = k) (h : k < 24) :
+    ∃ x : U32, Array.index_usize rc i = .ok x ∧ x.val = con rc k := by
+  obtain ⟨x, hx, vx⟩ := rc_idx rc i (by omega)
+  exact ⟨x, hx, by rw [vx, hk]⟩
+
+/-- A loop whose counter reaches its end in `n` steps. -/
+theorem loop_spec_impl {α β : Type} (body : α → Result (ControlFlow α β))
+    (I : ℕ → α → Prop) (Q : β → Prop)
+    (step : ∀ n x, I (n + 1) x → ∃ x', body x = .ok (.cont x') ∧ I n x')
+    (last : ∀ x, I 0 x → ∃ y, body x = .ok (.done y) ∧ Q y) :
+    ∀ n x, I n x → ∃ y, loop body x = .ok y ∧ Q y := by
+  intro n
+  induction n with
+  | zero =>
+    intro x hx
+    obtain ⟨y, hb, hq⟩ := last x hx
+    exact ⟨y, by rw [loop.eq_1, hb, bind_ok], hq⟩
+  | succ n ih =>
+    intro x hx
+    obtain ⟨x', hb, hx'⟩ := step n x hx
+    obtain ⟨y, hl, hq⟩ := ih x' hx'
+    exact ⟨y, by rw [loop.eq_1, hb, bind_ok]; exact hl, hq⟩
+
+/-! ## Integer meaning of each kernel -/
+
+theorem width : koala_bear.poseidon2.w24.WIDTH.val = 24 := by unfold koala_bear.poseidon2.w24.WIDTH; rfl
+
+/-- Entry `k` of the internal diagonal `DIAG`, stored as a canonical residue. -/
+def dg (k : ℕ) : ℕ := (koala_bear.poseidon2.w24.DIAG.val.getD k 0#u32).val
+
+theorem dg0 : dg 0 = pKB - 2 := by
+  unfold dg koala_bear.poseidon2.w24.DIAG; rfl
+
+theorem sbox_ok (x : U64) (h : x.val < 2 ^ 31) :
+    ∃ y, koala_bear.poseidon2.w24.sbox x = .ok y ∧ y.val = x.val ^ 3 % pKB := by
+  unfold koala_bear.poseidon2.w24.sbox
+  simp only [p64_ok, lift, bind_ok]
+  have hsq : ∀ a b : ℕ, a < 2 ^ 31 → b < 2 ^ 31 → a * b < 2 ^ 64 := fun a b ha hb =>
+    lt_trans (Nat.mul_lt_mul'' ha hb) (by decide)
+  have hm : ∀ n, n % pKB < 2 ^ 31 := fun n => lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨x2, h2, v2⟩ := modp (core.num.U64.wrapping_mul x x)
+  rw [h2, bind_ok]
+  rw [mul64 (hsq _ _ h h)] at v2
+  have b2 : x2.val < 2 ^ 31 := by rw [v2]; exact hm _
+  obtain ⟨x3, h3, v3⟩ := modp (core.num.U64.wrapping_mul x2 x)
+  rw [mul64 (hsq _ _ b2 h)] at v3
+  refine ⟨x3, h3, ?_⟩
+  rw [v3, v2]
+  apply (ZMod.natCast_eq_natCast_iff' _ _ pKB).mp
+  simp only [Nat.cast_mul, Nat.cast_pow, ZMod.natCast_mod]
+  ring
+
+theorem sbox_umod_ok (x : U64) (c : U32) (hx : x.val < 2 ^ 40) :
+    ∃ y, koala_bear.poseidon2.w24.sbox (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU) = .ok y ∧
+      y.val = ((x.val + c.val) % pKB) ^ 3 % pKB := by
+  have hc : c.val < 2 ^ 32 := u32_lt c
+  have hv : (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU).val = (x.val + c.val) % pKB := by
+    rw [umodP_val, add64 (by rw [cast64]; omega), cast64]
+  have Br : (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU).val < 2 ^ 31 := by
+    rw [hv]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y, hy, vy⟩ := sbox_ok _ Br
+  rw [hv] at vy
+  exact ⟨y, hy, vy⟩
+
+/-- The four-lane block, over the integers. -/
+def blockN_impl {R : Type} [Semiring R] (f : ℕ → R) (k : ℕ) : R :=
+  let b := 4 * (k / 4)
+  if k % 4 = 0 then 2 * f b + 3 * f (b + 1) + f (b + 2) + f (b + 3)
+  else if k % 4 = 1 then f b + 2 * f (b + 1) + 3 * f (b + 2) + f (b + 3)
+  else if k % 4 = 2 then f b + f (b + 1) + 2 * f (b + 2) + 3 * f (b + 3)
+  else 3 * f b + f (b + 1) + f (b + 2) + 2 * f (b + 3)
+
+theorem block4_inline_ok (s : Lanes) (k : Usize) (a b c d : U64)
+    (hk : k.val + 4 ≤ 24)
+    (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40) (hc : c.val < 2 ^ 40) (hd : d.val < 2 ^ 40) :
+    ∃ s', koala_bear.poseidon2.w24.block4_inline s k a b c d = .ok s' ∧
+      ∀ j, lane s' j =
+        if j = k.val then 2 * a.val + 3 * b.val + c.val + d.val
+        else if j = k.val + 1 then a.val + 2 * b.val + 3 * c.val + d.val
+        else if j = k.val + 2 then a.val + b.val + 2 * c.val + 3 * d.val
+        else if j = k.val + 3 then 3 * a.val + b.val + c.val + 2 * d.val
+        else lane s j := by
+  unfold koala_bear.poseidon2.w24.block4_inline
+  simp only [lift, bind_ok]
+  have e1 : (core.num.Usize.wrapping_add k 1#usize).val = k.val + 1 := addU (by change k.val + 1 < _; omega)
+  have e2 : (core.num.Usize.wrapping_add k 2#usize).val = k.val + 2 := addU (by change k.val + 2 < _; omega)
+  have e3 : (core.num.Usize.wrapping_add k 3#usize).val = k.val + 3 := addU (by change k.val + 3 < _; omega)
+  have ht01 : (core.num.U64.wrapping_add a b).val = a.val + b.val := add64 (by omega)
+  have ht23 : (core.num.U64.wrapping_add c d).val = c.val + d.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add a b = t01 at ht01 ⊢
+  generalize core.num.U64.wrapping_add c d = t23 at ht23 ⊢
+  have ht0123 : (core.num.U64.wrapping_add t01 t23).val = t01.val + t23.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add t01 t23 = t0123 at ht0123 ⊢
+  have ht01123 : (core.num.U64.wrapping_add t0123 b).val = t0123.val + b.val := add64 (by omega)
+  have ht01233 : (core.num.U64.wrapping_add t0123 d).val = t0123.val + d.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add t0123 b = t01123 at ht01123 ⊢
+  generalize core.num.U64.wrapping_add t0123 d = t01233 at ht01233 ⊢
+  have hv0 : (core.num.U64.wrapping_add t01123 t01).val = t01123.val + t01.val := add64 (by omega)
+  have h2c : (U64.wrapping_shl c 1#u32).val = 2 * c.val := dbl64 (by omega)
+  have hv1 : (core.num.U64.wrapping_add t01123 (U64.wrapping_shl c 1#u32)).val = t01123.val + 2 * c.val := by
+    rw [add64 (by rw [h2c]; omega), h2c]
+  have hv2 : (core.num.U64.wrapping_add t01233 t23).val = t01233.val + t23.val := add64 (by omega)
+  have h2a : (U64.wrapping_shl a 1#u32).val = 2 * a.val := dbl64 (by omega)
+  have hv3 : (core.num.U64.wrapping_add t01233 (U64.wrapping_shl a 1#u32)).val = t01233.val + 2 * a.val := by
+    rw [add64 (by rw [h2a]; omega), h2a]
+  obtain ⟨s1, h1, w1⟩ := upd s k (core.num.U64.wrapping_add t01123 t01) (by omega)
+  obtain ⟨s2, h2, w2⟩ := upd s1 (core.num.Usize.wrapping_add k 1#usize) (core.num.U64.wrapping_add t01123 (U64.wrapping_shl c 1#u32)) (by rw [e1]; omega)
+  obtain ⟨s3, h3, w3⟩ := upd s2 (core.num.Usize.wrapping_add k 2#usize) (core.num.U64.wrapping_add t01233 t23) (by rw [e2]; omega)
+  obtain ⟨s4, h4, w4⟩ := upd s3 (core.num.Usize.wrapping_add k 3#usize) (core.num.U64.wrapping_add t01233 (U64.wrapping_shl a 1#u32)) (by rw [e3]; omega)
+  simp only [h1, h2, h3, h4, bind_ok]
+  refine ⟨s4, rfl, fun j => ?_⟩
+  rw [w4, w3, w2, w1, e1, e2, e3, hv0, hv1, hv2, hv3]
+  split_ifs <;> omega
+
+theorem block4_inline_okK (s : Lanes) (i : Usize) (k : ℕ) (a b c d : U64)
+    (hi : i.val = k) (hk : k + 4 ≤ 24)
+    (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40) (hc : c.val < 2 ^ 40) (hd : d.val < 2 ^ 40) :
+    ∃ s', koala_bear.poseidon2.w24.block4_inline s i a b c d = .ok s' ∧
+      ∀ j, lane s' j =
+        if j = k then 2 * a.val + 3 * b.val + c.val + d.val
+        else if j = k + 1 then a.val + 2 * b.val + 3 * c.val + d.val
+        else if j = k + 2 then a.val + b.val + 2 * c.val + 3 * d.val
+        else if j = k + 3 then 3 * a.val + b.val + c.val + 2 * d.val
+        else lane s j := by
+  obtain ⟨s', hs', ws'⟩ := block4_inline_ok s i a b c d (by omega) ha hb hc hd
+  exact ⟨s', hs', fun j => by rw [ws' j, hi]⟩
+
+/-- Every lane plus the sum of its column. -/
+def columnsN {R : Type} [Semiring R] (f : ℕ → R) (k : ℕ) : R :=
+  f k + (f (k % 4) + f (k % 4 + 4) + f (k % 4 + 8) + f (k % 4 + 12) + f (k % 4 + 16) + f (k % 4 + 20))
+
+theorem init_blocks_ok (state : State) (s : Lanes) (hB : ∀ k < 24, con state k < pKB) :
+    ∃ t, koala_bear.poseidon2.w24.init_blocks state s = .ok t ∧ ∀ k < 24, lane t k = blockN_impl (con state) k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.init_blocks
+  simp only [lift, bind_ok]
+  obtain ⟨x0, hx0, vx0⟩ := state_idxK state 0#usize 0 rfl (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := state_idxK state 1#usize 1 rfl (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := state_idxK state 2#usize 2 rfl (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := state_idxK state 3#usize 3 rfl (by decide)
+  obtain ⟨s1, hs1, ws1⟩ := block4_inline_okK s 0#usize 0 (UScalar.cast .U64 x0) (UScalar.cast .U64 x1) (UScalar.cast .U64 x2) (UScalar.cast .U64 x3) rfl (by decide) (by rw [cast64, vx0]; have := hB 0 (by decide); omega) (by rw [cast64, vx1]; have := hB 1 (by decide); omega) (by rw [cast64, vx2]; have := hB 2 (by decide); omega) (by rw [cast64, vx3]; have := hB 3 (by decide); omega)
+  obtain ⟨x4, hx4, vx4⟩ := state_idxK state 4#usize 4 rfl (by decide)
+  obtain ⟨x5, hx5, vx5⟩ := state_idxK state 5#usize 5 rfl (by decide)
+  obtain ⟨x6, hx6, vx6⟩ := state_idxK state 6#usize 6 rfl (by decide)
+  obtain ⟨x7, hx7, vx7⟩ := state_idxK state 7#usize 7 rfl (by decide)
+  obtain ⟨s2, hs2, ws2⟩ := block4_inline_okK s1 4#usize 4 (UScalar.cast .U64 x4) (UScalar.cast .U64 x5) (UScalar.cast .U64 x6) (UScalar.cast .U64 x7) rfl (by decide) (by rw [cast64, vx4]; have := hB 4 (by decide); omega) (by rw [cast64, vx5]; have := hB 5 (by decide); omega) (by rw [cast64, vx6]; have := hB 6 (by decide); omega) (by rw [cast64, vx7]; have := hB 7 (by decide); omega)
+  obtain ⟨x8, hx8, vx8⟩ := state_idxK state 8#usize 8 rfl (by decide)
+  obtain ⟨x9, hx9, vx9⟩ := state_idxK state 9#usize 9 rfl (by decide)
+  obtain ⟨x10, hx10, vx10⟩ := state_idxK state 10#usize 10 rfl (by decide)
+  obtain ⟨x11, hx11, vx11⟩ := state_idxK state 11#usize 11 rfl (by decide)
+  obtain ⟨s3, hs3, ws3⟩ := block4_inline_okK s2 8#usize 8 (UScalar.cast .U64 x8) (UScalar.cast .U64 x9) (UScalar.cast .U64 x10) (UScalar.cast .U64 x11) rfl (by decide) (by rw [cast64, vx8]; have := hB 8 (by decide); omega) (by rw [cast64, vx9]; have := hB 9 (by decide); omega) (by rw [cast64, vx10]; have := hB 10 (by decide); omega) (by rw [cast64, vx11]; have := hB 11 (by decide); omega)
+  obtain ⟨x12, hx12, vx12⟩ := state_idxK state 12#usize 12 rfl (by decide)
+  obtain ⟨x13, hx13, vx13⟩ := state_idxK state 13#usize 13 rfl (by decide)
+  obtain ⟨x14, hx14, vx14⟩ := state_idxK state 14#usize 14 rfl (by decide)
+  obtain ⟨x15, hx15, vx15⟩ := state_idxK state 15#usize 15 rfl (by decide)
+  obtain ⟨s4, hs4, ws4⟩ := block4_inline_okK s3 12#usize 12 (UScalar.cast .U64 x12) (UScalar.cast .U64 x13) (UScalar.cast .U64 x14) (UScalar.cast .U64 x15) rfl (by decide) (by rw [cast64, vx12]; have := hB 12 (by decide); omega) (by rw [cast64, vx13]; have := hB 13 (by decide); omega) (by rw [cast64, vx14]; have := hB 14 (by decide); omega) (by rw [cast64, vx15]; have := hB 15 (by decide); omega)
+  obtain ⟨x16, hx16, vx16⟩ := state_idxK state 16#usize 16 rfl (by decide)
+  obtain ⟨x17, hx17, vx17⟩ := state_idxK state 17#usize 17 rfl (by decide)
+  obtain ⟨x18, hx18, vx18⟩ := state_idxK state 18#usize 18 rfl (by decide)
+  obtain ⟨x19, hx19, vx19⟩ := state_idxK state 19#usize 19 rfl (by decide)
+  obtain ⟨s5, hs5, ws5⟩ := block4_inline_okK s4 16#usize 16 (UScalar.cast .U64 x16) (UScalar.cast .U64 x17) (UScalar.cast .U64 x18) (UScalar.cast .U64 x19) rfl (by decide) (by rw [cast64, vx16]; have := hB 16 (by decide); omega) (by rw [cast64, vx17]; have := hB 17 (by decide); omega) (by rw [cast64, vx18]; have := hB 18 (by decide); omega) (by rw [cast64, vx19]; have := hB 19 (by decide); omega)
+  obtain ⟨x20, hx20, vx20⟩ := state_idxK state 20#usize 20 rfl (by decide)
+  obtain ⟨x21, hx21, vx21⟩ := state_idxK state 21#usize 21 rfl (by decide)
+  obtain ⟨x22, hx22, vx22⟩ := state_idxK state 22#usize 22 rfl (by decide)
+  obtain ⟨x23, hx23, vx23⟩ := state_idxK state 23#usize 23 rfl (by decide)
+  obtain ⟨s6, hs6, ws6⟩ := block4_inline_okK s5 20#usize 20 (UScalar.cast .U64 x20) (UScalar.cast .U64 x21) (UScalar.cast .U64 x22) (UScalar.cast .U64 x23) rfl (by decide) (by rw [cast64, vx20]; have := hB 20 (by decide); omega) (by rw [cast64, vx21]; have := hB 21 (by decide); omega) (by rw [cast64, vx22]; have := hB 22 (by decide); omega) (by rw [cast64, vx23]; have := hB 23 (by decide); omega)
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, hx6, hx7, hx8, hx9, hx10, hx11, hx12, hx13, hx14, hx15, hx16, hx17, hx18, hx19, hx20, hx21, hx22, hx23, hs1, hs2, hs3, hs4, hs5, hs6, bind_ok]
+  refine ⟨s6, rfl, fun k hk => ?_⟩
+  by_cases h0 : k < 4
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws1]; simp only [cast64, vx0, vx1, vx2, vx3]
+    have hdiv : 4 * (k / 4) = 0 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h1 : k < 8
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2]; simp only [cast64, vx4, vx5, vx6, vx7]
+    have hdiv : 4 * (k / 4) = 4 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h2 : k < 12
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3]; simp only [cast64, vx8, vx9, vx10, vx11]
+    have hdiv : 4 * (k / 4) = 8 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h3 : k < 16
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4]; simp only [cast64, vx12, vx13, vx14, vx15]
+    have hdiv : 4 * (k / 4) = 12 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h4 : k < 20
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5]; simp only [cast64, vx16, vx17, vx18, vx19]
+    have hdiv : 4 * (k / 4) = 16 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  rw [ws6]; simp only [cast64, vx20, vx21, vx22, vx23]
+  have hdiv : 4 * (k / 4) = 20 := by omega
+  unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+
+theorem mix_col_ok (s : Lanes) (c : Usize) (hc : c.val < 4) (hB : ∀ m < 6, lane s (c.val + 4 * m) < 2 ^ 40) :
+    ∃ t, koala_bear.poseidon2.w24.mix_col s c = .ok t ∧
+      ∀ j < 24, lane t j = if j % 4 = c.val then columnsN (lane s) j else lane s j := by
+  unfold koala_bear.poseidon2.w24.mix_col
+  simp only [lift, bind_ok]
+  have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
+  have e8 : (core.num.Usize.wrapping_add c 8#usize).val = c.val + 8 := addU (by change c.val + 8 < _; omega)
+  have e12 : (core.num.Usize.wrapping_add c 12#usize).val = c.val + 12 := addU (by change c.val + 12 < _; omega)
+  have e16 : (core.num.Usize.wrapping_add c 16#usize).val = c.val + 16 := addU (by change c.val + 16 < _; omega)
+  have e20 : (core.num.Usize.wrapping_add c 20#usize).val = c.val + 20 := addU (by change c.val + 20 < _; omega)
+  obtain ⟨x0, h0, v0⟩ := idx s c (by omega)
+  obtain ⟨x1, h1, v1⟩ := idx s (core.num.Usize.wrapping_add c 4#usize) (by rw [e4]; omega)
+  rw [e4] at v1
+  obtain ⟨x2, h2, v2⟩ := idx s (core.num.Usize.wrapping_add c 8#usize) (by rw [e8]; omega)
+  rw [e8] at v2
+  obtain ⟨x3, h3, v3⟩ := idx s (core.num.Usize.wrapping_add c 12#usize) (by rw [e12]; omega)
+  rw [e12] at v3
+  obtain ⟨x4, h4, v4⟩ := idx s (core.num.Usize.wrapping_add c 16#usize) (by rw [e16]; omega)
+  rw [e16] at v4
+  obtain ⟨x5, h5, v5⟩ := idx s (core.num.Usize.wrapping_add c 20#usize) (by rw [e20]; omega)
+  rw [e20] at v5
+  simp only [h0, h1, h2, h3, h4, h5, bind_ok]
+  have B0 : x0.val < 2 ^ 40 := by rw [v0]; simpa using hB 0 (by decide)
+  have B1 : x1.val < 2 ^ 40 := by rw [v1]; simpa using hB 1 (by decide)
+  have B2 : x2.val < 2 ^ 40 := by rw [v2]; simpa using hB 2 (by decide)
+  have B3 : x3.val < 2 ^ 40 := by rw [v3]; simpa using hB 3 (by decide)
+  have B4 : x4.val < 2 ^ 40 := by rw [v4]; simpa using hB 4 (by decide)
+  have B5 : x5.val < 2 ^ 40 := by rw [v5]; simpa using hB 5 (by decide)
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = q3 at t3 ⊢
+  have t4 : (core.num.U64.wrapping_add q3 x4).val = q3.val + x4.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q3 x4 = q4 at t4 ⊢
+  have t5 : (core.num.U64.wrapping_add q4 x5).val = q4.val + x5.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q4 x5 = sum at t5 ⊢
+  have go : ∀ x : U64, x.val < 2 ^ 40 → (core.num.U64.wrapping_add x sum).val = x.val + sum.val := fun x hx => add64 (by omega)
+  obtain ⟨u0, g0, w0⟩ := upd s c (core.num.U64.wrapping_add x0 sum) (by omega)
+  rw [go _ B0] at w0
+  obtain ⟨u1, g1, w1⟩ := upd u0 (core.num.Usize.wrapping_add c 4#usize) (core.num.U64.wrapping_add x1 sum) (by rw [e4]; omega)
+  rw [e4, go _ B1] at w1
+  obtain ⟨u2, g2, w2⟩ := upd u1 (core.num.Usize.wrapping_add c 8#usize) (core.num.U64.wrapping_add x2 sum) (by rw [e8]; omega)
+  rw [e8, go _ B2] at w2
+  obtain ⟨u3, g3, w3⟩ := upd u2 (core.num.Usize.wrapping_add c 12#usize) (core.num.U64.wrapping_add x3 sum) (by rw [e12]; omega)
+  rw [e12, go _ B3] at w3
+  obtain ⟨u4, g4, w4⟩ := upd u3 (core.num.Usize.wrapping_add c 16#usize) (core.num.U64.wrapping_add x4 sum) (by rw [e16]; omega)
+  rw [e16, go _ B4] at w4
+  obtain ⟨u5, g5, w5⟩ := upd u4 (core.num.Usize.wrapping_add c 20#usize) (core.num.U64.wrapping_add x5 sum) (by rw [e20]; omega)
+  rw [e20, go _ B5] at w5
+  simp only [g0, g1, g2, g3, g4, g5, bind_ok]
+  refine ⟨u5, rfl, fun j hj => ?_⟩
+  rw [w5, w4, w3, w2, w1, w0]
+  by_cases hmod : j % 4 = c.val
+  · rw [ite_eq_left hmod]; unfold columnsN; rw [hmod]
+    have hj' : j = c.val ∨ j = c.val + 4 ∨ j = c.val + 8 ∨ j = c.val + 12 ∨ j = c.val + 16 ∨ j = c.val + 20 := by omega
+    rcases hj' with h | h | h | h | h | h <;> subst h <;> simp only [← v0, ← v1, ← v2, ← v3, ← v4, ← v5] <;> split_ifs <;> omega
+  · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
+
+theorem mix_col_okK (s : Lanes) (ci : Usize) (c : ℕ) (hci : ci.val = c) (hc : c < 4)
+    (hB : ∀ m < 6, lane s (c + 4 * m) < 2 ^ 40) :
+    ∃ t, koala_bear.poseidon2.w24.mix_col s ci = .ok t ∧ ∀ j < 24, lane t j = if j % 4 = c then columnsN (lane s) j else lane s j := by
+  obtain ⟨t, ht, wt⟩ := mix_col_ok s ci (by omega) (fun m hm => by rw [hci]; exact hB m hm)
+  exact ⟨t, ht, fun j hj => by rw [wt j hj, hci]⟩
+
+theorem mix_all_cols_ok (s : Lanes) (hB : ∀ k < 24, lane s k < 2 ^ 40) :
+    ∃ t, koala_bear.poseidon2.w24.mix_all_cols s = .ok t ∧ ∀ k < 24, lane t k = columnsN (lane s) k := by
+  unfold koala_bear.poseidon2.w24.mix_all_cols
+  obtain ⟨s1, h1, w1⟩ := mix_col_okK s 0#usize 0 rfl (by decide) (fun m hm => hB _ (by omega))
+  obtain ⟨s2, h2, w2⟩ := mix_col_okK s1 1#usize 1 rfl (by decide) (fun m hm => by rw [w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
+  obtain ⟨s3, h3, w3⟩ := mix_col_okK s2 2#usize 2 rfl (by decide) (fun m hm => by rw [w2 _ (by omega), ite_eq_right (by omega), w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
+  obtain ⟨s4, h4, w4⟩ := mix_col_okK s3 3#usize 3 rfl (by decide) (fun m hm => by rw [w3 _ (by omega), ite_eq_right (by omega), w2 _ (by omega), ite_eq_right (by omega), w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
+  simp only [h1, h2, h3, h4, bind_ok]
+  refine ⟨s4, rfl, fun k hk => ?_⟩
+  have hcols : ∀ (u : Lanes) (c : ℕ), c < 4 → (∀ j < 24, j % 4 = c → lane u j = lane s j) →
+      ∀ j < 24, j % 4 = c → columnsN (lane u) j = columnsN (lane s) j := by
+    intro u c hc hu j hj hmod; unfold columnsN
+    rw [hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega)]
+  rw [w4 k hk]; by_cases h3' : k % 4 = 3
+  · rw [ite_eq_left h3']; exact hcols s3 3 (by decide) (fun j hj hm => by rw [w3 j hj, ite_eq_right (by omega), w2 j hj, ite_eq_right (by omega), w1 j hj, ite_eq_right (by omega)]) k hk h3'
+  · rw [ite_eq_right h3', w3 k hk]; by_cases h2' : k % 4 = 2
+    · rw [ite_eq_left h2']; exact hcols s2 2 (by decide) (fun j hj hm => by rw [w2 j hj, ite_eq_right (by omega), w1 j hj, ite_eq_right (by omega)]) k hk h2'
+    · rw [ite_eq_right h2', w2 k hk]; by_cases h1' : k % 4 = 1
+      · rw [ite_eq_left h1']; exact hcols s1 1 (by decide) (fun j hj hm => by rw [w1 j hj, ite_eq_right (by omega)]) k hk h1'
+      · rw [ite_eq_right h1', w1 k hk, ite_eq_left (by omega)]
+
+theorem full_sbox_blocks_ok (s : Lanes) (rc : Array U32 24#usize) (hB : ∀ k < 24, lane s k < 2 ^ 40) :
+    ∃ t, koala_bear.poseidon2.w24.full_sbox_blocks s rc = .ok t ∧
+      ∀ k < 24, lane t k = blockN_impl (fun j => ((lane s j + con rc j) % pKB) ^ 3 % pKB) k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.full_sbox_blocks koala_bear.poseidon2.w24.block4_0 koala_bear.poseidon2.w24.block4_4 koala_bear.poseidon2.w24.block4_8 koala_bear.poseidon2.w24.block4_12 koala_bear.poseidon2.w24.block4_16 koala_bear.poseidon2.w24.block4_20
+  simp only [p64_ok, remP, lift, bind_ok]
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 0#usize 0 rfl (by decide)
+  obtain ⟨c0, hc0, vc0⟩ := rc_idxK rc 0#usize 0 rfl (by decide)
+  obtain ⟨y0, hy0, vy0⟩ := sbox_umod_ok x0 c0 (by rw [vx0]; exact hB 0 (by decide))
+  rw [vx0, vc0] at vy0
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 1#usize 1 rfl (by decide)
+  obtain ⟨c1, hc1, vc1⟩ := rc_idxK rc 1#usize 1 rfl (by decide)
+  obtain ⟨y1, hy1, vy1⟩ := sbox_umod_ok x1 c1 (by rw [vx1]; exact hB 1 (by decide))
+  rw [vx1, vc1] at vy1
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 2#usize 2 rfl (by decide)
+  obtain ⟨c2, hc2, vc2⟩ := rc_idxK rc 2#usize 2 rfl (by decide)
+  obtain ⟨y2, hy2, vy2⟩ := sbox_umod_ok x2 c2 (by rw [vx2]; exact hB 2 (by decide))
+  rw [vx2, vc2] at vy2
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 3#usize 3 rfl (by decide)
+  obtain ⟨c3, hc3, vc3⟩ := rc_idxK rc 3#usize 3 rfl (by decide)
+  obtain ⟨y3, hy3, vy3⟩ := sbox_umod_ok x3 c3 (by rw [vx3]; exact hB 3 (by decide))
+  rw [vx3, vc3] at vy3
+  obtain ⟨s1, hs1, ws1⟩ := block4_inline_okK s 0#usize 0 y0 y1 y2 y3 rfl (by decide) (by rw [vy0]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy1]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy2]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy3]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  obtain ⟨x4, hx4, vx4⟩ := idxK s1 4#usize 4 rfl (by decide)
+  rw [ws1] at vx4; simp at vx4
+  obtain ⟨c4, hc4, vc4⟩ := rc_idxK rc 4#usize 4 rfl (by decide)
+  obtain ⟨y4, hy4, vy4⟩ := sbox_umod_ok x4 c4 (by rw [vx4]; exact hB 4 (by decide))
+  rw [vx4, vc4] at vy4
+  obtain ⟨x5, hx5, vx5⟩ := idxK s1 5#usize 5 rfl (by decide)
+  rw [ws1] at vx5; simp at vx5
+  obtain ⟨c5, hc5, vc5⟩ := rc_idxK rc 5#usize 5 rfl (by decide)
+  obtain ⟨y5, hy5, vy5⟩ := sbox_umod_ok x5 c5 (by rw [vx5]; exact hB 5 (by decide))
+  rw [vx5, vc5] at vy5
+  obtain ⟨x6, hx6, vx6⟩ := idxK s1 6#usize 6 rfl (by decide)
+  rw [ws1] at vx6; simp at vx6
+  obtain ⟨c6, hc6, vc6⟩ := rc_idxK rc 6#usize 6 rfl (by decide)
+  obtain ⟨y6, hy6, vy6⟩ := sbox_umod_ok x6 c6 (by rw [vx6]; exact hB 6 (by decide))
+  rw [vx6, vc6] at vy6
+  obtain ⟨x7, hx7, vx7⟩ := idxK s1 7#usize 7 rfl (by decide)
+  rw [ws1] at vx7; simp at vx7
+  obtain ⟨c7, hc7, vc7⟩ := rc_idxK rc 7#usize 7 rfl (by decide)
+  obtain ⟨y7, hy7, vy7⟩ := sbox_umod_ok x7 c7 (by rw [vx7]; exact hB 7 (by decide))
+  rw [vx7, vc7] at vy7
+  obtain ⟨s2, hs2, ws2⟩ := block4_inline_okK s1 4#usize 4 y4 y5 y6 y7 rfl (by decide) (by rw [vy4]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy5]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy6]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy7]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  obtain ⟨x8, hx8, vx8⟩ := idxK s2 8#usize 8 rfl (by decide)
+  rw [ws2, ws1] at vx8; simp at vx8
+  obtain ⟨c8, hc8, vc8⟩ := rc_idxK rc 8#usize 8 rfl (by decide)
+  obtain ⟨y8, hy8, vy8⟩ := sbox_umod_ok x8 c8 (by rw [vx8]; exact hB 8 (by decide))
+  rw [vx8, vc8] at vy8
+  obtain ⟨x9, hx9, vx9⟩ := idxK s2 9#usize 9 rfl (by decide)
+  rw [ws2, ws1] at vx9; simp at vx9
+  obtain ⟨c9, hc9, vc9⟩ := rc_idxK rc 9#usize 9 rfl (by decide)
+  obtain ⟨y9, hy9, vy9⟩ := sbox_umod_ok x9 c9 (by rw [vx9]; exact hB 9 (by decide))
+  rw [vx9, vc9] at vy9
+  obtain ⟨x10, hx10, vx10⟩ := idxK s2 10#usize 10 rfl (by decide)
+  rw [ws2, ws1] at vx10; simp at vx10
+  obtain ⟨c10, hc10, vc10⟩ := rc_idxK rc 10#usize 10 rfl (by decide)
+  obtain ⟨y10, hy10, vy10⟩ := sbox_umod_ok x10 c10 (by rw [vx10]; exact hB 10 (by decide))
+  rw [vx10, vc10] at vy10
+  obtain ⟨x11, hx11, vx11⟩ := idxK s2 11#usize 11 rfl (by decide)
+  rw [ws2, ws1] at vx11; simp at vx11
+  obtain ⟨c11, hc11, vc11⟩ := rc_idxK rc 11#usize 11 rfl (by decide)
+  obtain ⟨y11, hy11, vy11⟩ := sbox_umod_ok x11 c11 (by rw [vx11]; exact hB 11 (by decide))
+  rw [vx11, vc11] at vy11
+  obtain ⟨s3, hs3, ws3⟩ := block4_inline_okK s2 8#usize 8 y8 y9 y10 y11 rfl (by decide) (by rw [vy8]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy9]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy10]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy11]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  obtain ⟨x12, hx12, vx12⟩ := idxK s3 12#usize 12 rfl (by decide)
+  rw [ws3, ws2, ws1] at vx12; simp at vx12
+  obtain ⟨c12, hc12, vc12⟩ := rc_idxK rc 12#usize 12 rfl (by decide)
+  obtain ⟨y12, hy12, vy12⟩ := sbox_umod_ok x12 c12 (by rw [vx12]; exact hB 12 (by decide))
+  rw [vx12, vc12] at vy12
+  obtain ⟨x13, hx13, vx13⟩ := idxK s3 13#usize 13 rfl (by decide)
+  rw [ws3, ws2, ws1] at vx13; simp at vx13
+  obtain ⟨c13, hc13, vc13⟩ := rc_idxK rc 13#usize 13 rfl (by decide)
+  obtain ⟨y13, hy13, vy13⟩ := sbox_umod_ok x13 c13 (by rw [vx13]; exact hB 13 (by decide))
+  rw [vx13, vc13] at vy13
+  obtain ⟨x14, hx14, vx14⟩ := idxK s3 14#usize 14 rfl (by decide)
+  rw [ws3, ws2, ws1] at vx14; simp at vx14
+  obtain ⟨c14, hc14, vc14⟩ := rc_idxK rc 14#usize 14 rfl (by decide)
+  obtain ⟨y14, hy14, vy14⟩ := sbox_umod_ok x14 c14 (by rw [vx14]; exact hB 14 (by decide))
+  rw [vx14, vc14] at vy14
+  obtain ⟨x15, hx15, vx15⟩ := idxK s3 15#usize 15 rfl (by decide)
+  rw [ws3, ws2, ws1] at vx15; simp at vx15
+  obtain ⟨c15, hc15, vc15⟩ := rc_idxK rc 15#usize 15 rfl (by decide)
+  obtain ⟨y15, hy15, vy15⟩ := sbox_umod_ok x15 c15 (by rw [vx15]; exact hB 15 (by decide))
+  rw [vx15, vc15] at vy15
+  obtain ⟨s4, hs4, ws4⟩ := block4_inline_okK s3 12#usize 12 y12 y13 y14 y15 rfl (by decide) (by rw [vy12]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy13]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy14]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy15]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  obtain ⟨x16, hx16, vx16⟩ := idxK s4 16#usize 16 rfl (by decide)
+  rw [ws4, ws3, ws2, ws1] at vx16; simp at vx16
+  obtain ⟨c16, hc16, vc16⟩ := rc_idxK rc 16#usize 16 rfl (by decide)
+  obtain ⟨y16, hy16, vy16⟩ := sbox_umod_ok x16 c16 (by rw [vx16]; exact hB 16 (by decide))
+  rw [vx16, vc16] at vy16
+  obtain ⟨x17, hx17, vx17⟩ := idxK s4 17#usize 17 rfl (by decide)
+  rw [ws4, ws3, ws2, ws1] at vx17; simp at vx17
+  obtain ⟨c17, hc17, vc17⟩ := rc_idxK rc 17#usize 17 rfl (by decide)
+  obtain ⟨y17, hy17, vy17⟩ := sbox_umod_ok x17 c17 (by rw [vx17]; exact hB 17 (by decide))
+  rw [vx17, vc17] at vy17
+  obtain ⟨x18, hx18, vx18⟩ := idxK s4 18#usize 18 rfl (by decide)
+  rw [ws4, ws3, ws2, ws1] at vx18; simp at vx18
+  obtain ⟨c18, hc18, vc18⟩ := rc_idxK rc 18#usize 18 rfl (by decide)
+  obtain ⟨y18, hy18, vy18⟩ := sbox_umod_ok x18 c18 (by rw [vx18]; exact hB 18 (by decide))
+  rw [vx18, vc18] at vy18
+  obtain ⟨x19, hx19, vx19⟩ := idxK s4 19#usize 19 rfl (by decide)
+  rw [ws4, ws3, ws2, ws1] at vx19; simp at vx19
+  obtain ⟨c19, hc19, vc19⟩ := rc_idxK rc 19#usize 19 rfl (by decide)
+  obtain ⟨y19, hy19, vy19⟩ := sbox_umod_ok x19 c19 (by rw [vx19]; exact hB 19 (by decide))
+  rw [vx19, vc19] at vy19
+  obtain ⟨s5, hs5, ws5⟩ := block4_inline_okK s4 16#usize 16 y16 y17 y18 y19 rfl (by decide) (by rw [vy16]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy17]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy18]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy19]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  obtain ⟨x20, hx20, vx20⟩ := idxK s5 20#usize 20 rfl (by decide)
+  rw [ws5, ws4, ws3, ws2, ws1] at vx20; simp at vx20
+  obtain ⟨c20, hc20, vc20⟩ := rc_idxK rc 20#usize 20 rfl (by decide)
+  obtain ⟨y20, hy20, vy20⟩ := sbox_umod_ok x20 c20 (by rw [vx20]; exact hB 20 (by decide))
+  rw [vx20, vc20] at vy20
+  obtain ⟨x21, hx21, vx21⟩ := idxK s5 21#usize 21 rfl (by decide)
+  rw [ws5, ws4, ws3, ws2, ws1] at vx21; simp at vx21
+  obtain ⟨c21, hc21, vc21⟩ := rc_idxK rc 21#usize 21 rfl (by decide)
+  obtain ⟨y21, hy21, vy21⟩ := sbox_umod_ok x21 c21 (by rw [vx21]; exact hB 21 (by decide))
+  rw [vx21, vc21] at vy21
+  obtain ⟨x22, hx22, vx22⟩ := idxK s5 22#usize 22 rfl (by decide)
+  rw [ws5, ws4, ws3, ws2, ws1] at vx22; simp at vx22
+  obtain ⟨c22, hc22, vc22⟩ := rc_idxK rc 22#usize 22 rfl (by decide)
+  obtain ⟨y22, hy22, vy22⟩ := sbox_umod_ok x22 c22 (by rw [vx22]; exact hB 22 (by decide))
+  rw [vx22, vc22] at vy22
+  obtain ⟨x23, hx23, vx23⟩ := idxK s5 23#usize 23 rfl (by decide)
+  rw [ws5, ws4, ws3, ws2, ws1] at vx23; simp at vx23
+  obtain ⟨c23, hc23, vc23⟩ := rc_idxK rc 23#usize 23 rfl (by decide)
+  obtain ⟨y23, hy23, vy23⟩ := sbox_umod_ok x23 c23 (by rw [vx23]; exact hB 23 (by decide))
+  rw [vx23, vc23] at vy23
+  obtain ⟨s6, hs6, ws6⟩ := block4_inline_okK s5 20#usize 20 y20 y21 y22 y23 rfl (by decide) (by rw [vy20]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy21]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy22]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy23]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+  simp only [hx0, hc0, hy0, hx1, hc1, hy1, hx2, hc2, hy2, hx3, hc3, hy3, hx4, hc4, hy4, hx5, hc5, hy5, hx6, hc6, hy6, hx7, hc7, hy7, hx8, hc8, hy8, hx9, hc9, hy9, hx10, hc10, hy10, hx11, hc11, hy11, hx12, hc12, hy12, hx13, hc13, hy13, hx14, hc14, hy14, hx15, hc15, hy15, hx16, hc16, hy16, hx17, hc17, hy17, hx18, hc18, hy18, hx19, hc19, hy19, hx20, hc20, hy20, hx21, hc21, hy21, hx22, hc22, hy22, hx23, hc23, hy23, hs1, hs2, hs3, hs4, hs5, hs6, bind_ok]
+  refine ⟨s6, rfl, fun k hk => ?_⟩
+  by_cases h0 : k < 4
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws1]; simp only [vy0, vy1, vy2, vy3]
+    have hdiv : 4 * (k / 4) = 0 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h1 : k < 8
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2]; simp only [vy4, vy5, vy6, vy7]
+    have hdiv : 4 * (k / 4) = 4 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h2 : k < 12
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3]; simp only [vy8, vy9, vy10, vy11]
+    have hdiv : 4 * (k / 4) = 8 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h3 : k < 16
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4]; simp only [vy12, vy13, vy14, vy15]
+    have hdiv : 4 * (k / 4) = 12 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h4 : k < 20
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5]; simp only [vy16, vy17, vy18, vy19]
+    have hdiv : 4 * (k / 4) = 16 := by omega
+    unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+  rw [ws6]; simp only [vy20, vy21, vy22, vy23]
+  have hdiv : 4 * (k / 4) = 20 := by omega
+  unfold blockN_impl; simp only [hdiv]; interval_cases k <;> simp
+
+theorem sum_ico_expand (f : ℕ → ℕ) : ∑ k ∈ Finset.Ico 1 24, f k = f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 + f 9 + f 10 + f 11 + f 12 + f 13 + f 14 + f 15 + f 16 + f 17 + f 18 + f 19 + f 20 + f 21 + f 22 + f 23 := by
+  rw [Finset.sum_Ico_succ_top (by decide : 1 ≤ 23), Finset.sum_Ico_succ_top (by decide : 1 ≤ 22), Finset.sum_Ico_succ_top (by decide : 1 ≤ 21), Finset.sum_Ico_succ_top (by decide : 1 ≤ 20), Finset.sum_Ico_succ_top (by decide : 1 ≤ 19), Finset.sum_Ico_succ_top (by decide : 1 ≤ 18), Finset.sum_Ico_succ_top (by decide : 1 ≤ 17), Finset.sum_Ico_succ_top (by decide : 1 ≤ 16), Finset.sum_Ico_succ_top (by decide : 1 ≤ 15), Finset.sum_Ico_succ_top (by decide : 1 ≤ 14), Finset.sum_Ico_succ_top (by decide : 1 ≤ 13), Finset.sum_Ico_succ_top (by decide : 1 ≤ 12), Finset.sum_Ico_succ_top (by decide : 1 ≤ 11), Finset.sum_Ico_succ_top (by decide : 1 ≤ 10), Finset.sum_Ico_succ_top (by decide : 1 ≤ 9), Finset.sum_Ico_succ_top (by decide : 1 ≤ 8), Finset.sum_Ico_succ_top (by decide : 1 ≤ 7), Finset.sum_Ico_succ_top (by decide : 1 ≤ 6), Finset.sum_Ico_succ_top (by decide : 1 ≤ 5), Finset.sum_Ico_succ_top (by decide : 1 ≤ 4), Finset.sum_Ico_succ_top (by decide : 1 ≤ 3), Finset.sum_Ico_succ_top (by decide : 1 ≤ 2), Finset.sum_Ico_succ_top (by decide : 1 ≤ 1), Finset.Ico_self, Finset.sum_empty, Nat.zero_add]
+
+theorem col_to_partial_1_ok (s : Lanes) (hB : ∀ m < 6, lane s (1 + 4 * m) < 2 ^ 40) :
+    ∃ r s', koala_bear.poseidon2.w24.col_to_partial_1 s = .ok (r, s') ∧
+      r.val = columnsN (lane s) 1 % pKB + columnsN (lane s) 5 % pKB + columnsN (lane s) 9 % pKB + columnsN (lane s) 13 % pKB + columnsN (lane s) 17 % pKB + columnsN (lane s) 21 % pKB ∧
+      ∀ j < 24, lane s' j = if j % 4 = 1 then columnsN (lane s) j % pKB else lane s j := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.col_to_partial_1
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 1#usize 1 rfl (by decide)
+  have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 5#usize 5 rfl (by decide)
+  have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB 1 (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 9#usize 9 rfl (by decide)
+  have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB 2 (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 13#usize 13 rfl (by decide)
+  have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB 3 (by decide)
+  obtain ⟨x4, hx4, vx4⟩ := idxK s 17#usize 17 rfl (by decide)
+  have B4 : x4.val < 2 ^ 40 := by rw [vx4]; exact hB 4 (by decide)
+  obtain ⟨x5, hx5, vx5⟩ := idxK s 21#usize 21 rfl (by decide)
+  have B5 : x5.val < 2 ^ 40 := by rw [vx5]; exact hB 5 (by decide)
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = q3 at t3 ⊢
+  have t4 : (core.num.U64.wrapping_add q3 x4).val = q3.val + x4.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q3 x4 = q4 at t4 ⊢
+  have t5 : (core.num.U64.wrapping_add q4 x5).val = q4.val + x5.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q4 x5 = sum at t5 ⊢
+  have ha_x0 : (core.num.U64.wrapping_add x0 sum).val = x0.val + sum.val := add64 (by omega)
+  set v0 : U64 := umod (core.num.U64.wrapping_add x0 sum) pU
+  have hv0 : v0.val = columnsN (lane s) 1 % pKB := by
+    simp only [v0, umodP_val, ha_x0]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv0 : v0.val < pKB := by rw [hv0]; exact Nat.mod_lt _ (by decide)
+  have ha_x1 : (core.num.U64.wrapping_add x1 sum).val = x1.val + sum.val := add64 (by omega)
+  set v1 : U64 := umod (core.num.U64.wrapping_add x1 sum) pU
+  have hv1 : v1.val = columnsN (lane s) 5 % pKB := by
+    simp only [v1, umodP_val, ha_x1]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv1 : v1.val < pKB := by rw [hv1]; exact Nat.mod_lt _ (by decide)
+  have ha_x2 : (core.num.U64.wrapping_add x2 sum).val = x2.val + sum.val := add64 (by omega)
+  set v2 : U64 := umod (core.num.U64.wrapping_add x2 sum) pU
+  have hv2 : v2.val = columnsN (lane s) 9 % pKB := by
+    simp only [v2, umodP_val, ha_x2]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv2 : v2.val < pKB := by rw [hv2]; exact Nat.mod_lt _ (by decide)
+  have ha_x3 : (core.num.U64.wrapping_add x3 sum).val = x3.val + sum.val := add64 (by omega)
+  set v3 : U64 := umod (core.num.U64.wrapping_add x3 sum) pU
+  have hv3 : v3.val = columnsN (lane s) 13 % pKB := by
+    simp only [v3, umodP_val, ha_x3]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv3 : v3.val < pKB := by rw [hv3]; exact Nat.mod_lt _ (by decide)
+  have ha_x4 : (core.num.U64.wrapping_add x4 sum).val = x4.val + sum.val := add64 (by omega)
+  set v4 : U64 := umod (core.num.U64.wrapping_add x4 sum) pU
+  have hv4 : v4.val = columnsN (lane s) 17 % pKB := by
+    simp only [v4, umodP_val, ha_x4]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv4 : v4.val < pKB := by rw [hv4]; exact Nat.mod_lt _ (by decide)
+  have ha_x5 : (core.num.U64.wrapping_add x5 sum).val = x5.val + sum.val := add64 (by omega)
+  set v5 : U64 := umod (core.num.U64.wrapping_add x5 sum) pU
+  have hv5 : v5.val = columnsN (lane s) 21 % pKB := by
+    simp only [v5, umodP_val, ha_x5]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv5 : v5.val < pKB := by rw [hv5]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨u1, hu1, wu1⟩ := updK s 1#usize 1 v0 rfl (by decide)
+  obtain ⟨u2, hu2, wu2⟩ := updK u1 5#usize 5 v1 rfl (by decide)
+  obtain ⟨u3, hu3, wu3⟩ := updK u2 9#usize 9 v2 rfl (by decide)
+  obtain ⟨u4, hu4, wu4⟩ := updK u3 13#usize 13 v3 rfl (by decide)
+  obtain ⟨u5, hu5, wu5⟩ := updK u4 17#usize 17 v4 rfl (by decide)
+  obtain ⟨u6, hu6, wu6⟩ := updK u5 21#usize 21 v5 rfl (by decide)
+  simp only [hu1, hu2, hu3, hu4, hu5, hu6, bind_ok]
+  refine ⟨_, u6, rfl, ?_, ?_⟩
+  · have r1 : (core.num.U64.wrapping_add v0 v1).val = v0.val + v1.val := add64 (by omega)
+    have r2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2).val = v0.val + v1.val + v2.val := by rw [add64 (by rw [r1]; omega), r1]
+    have r3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3).val = v0.val + v1.val + v2.val + v3.val := by rw [add64 (by rw [r2]; omega), r2]
+    have r4 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3) v4).val = v0.val + v1.val + v2.val + v3.val + v4.val := by rw [add64 (by rw [r3]; omega), r3]
+    have r5 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3) v4) v5).val = v0.val + v1.val + v2.val + v3.val + v4.val + v5.val := by rw [add64 (by rw [r4]; omega), r4]
+    change ((core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3) v4) v5)).val = _
+    rw [r5, hv0, hv1, hv2, hv3, hv4, hv5]
+  · intro j hj
+    rw [wu6, wu5, wu4, wu3, wu2, wu1]
+    by_cases hmod : j % 4 = 1
+    · rw [ite_eq_left hmod]
+      have hj' : j = 1 ∨ j = 5 ∨ j = 9 ∨ j = 13 ∨ j = 17 ∨ j = 21 := by omega
+      rcases hj' with h | h | h | h | h | h <;> subst h <;> simp [hv0, hv1, hv2, hv3, hv4, hv5]
+    · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
+
+theorem col_to_partial_2_ok (s : Lanes) (hB : ∀ m < 6, lane s (2 + 4 * m) < 2 ^ 40) :
+    ∃ r s', koala_bear.poseidon2.w24.col_to_partial_2 s = .ok (r, s') ∧
+      r.val = columnsN (lane s) 2 % pKB + columnsN (lane s) 6 % pKB + columnsN (lane s) 10 % pKB + columnsN (lane s) 14 % pKB + columnsN (lane s) 18 % pKB + columnsN (lane s) 22 % pKB ∧
+      ∀ j < 24, lane s' j = if j % 4 = 2 then columnsN (lane s) j % pKB else lane s j := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.col_to_partial_2
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 2#usize 2 rfl (by decide)
+  have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 6#usize 6 rfl (by decide)
+  have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB 1 (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 10#usize 10 rfl (by decide)
+  have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB 2 (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 14#usize 14 rfl (by decide)
+  have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB 3 (by decide)
+  obtain ⟨x4, hx4, vx4⟩ := idxK s 18#usize 18 rfl (by decide)
+  have B4 : x4.val < 2 ^ 40 := by rw [vx4]; exact hB 4 (by decide)
+  obtain ⟨x5, hx5, vx5⟩ := idxK s 22#usize 22 rfl (by decide)
+  have B5 : x5.val < 2 ^ 40 := by rw [vx5]; exact hB 5 (by decide)
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = q3 at t3 ⊢
+  have t4 : (core.num.U64.wrapping_add q3 x4).val = q3.val + x4.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q3 x4 = q4 at t4 ⊢
+  have t5 : (core.num.U64.wrapping_add q4 x5).val = q4.val + x5.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q4 x5 = sum at t5 ⊢
+  have ha_x0 : (core.num.U64.wrapping_add x0 sum).val = x0.val + sum.val := add64 (by omega)
+  set v0 : U64 := umod (core.num.U64.wrapping_add x0 sum) pU
+  have hv0 : v0.val = columnsN (lane s) 2 % pKB := by
+    simp only [v0, umodP_val, ha_x0]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv0 : v0.val < pKB := by rw [hv0]; exact Nat.mod_lt _ (by decide)
+  have ha_x1 : (core.num.U64.wrapping_add x1 sum).val = x1.val + sum.val := add64 (by omega)
+  set v1 : U64 := umod (core.num.U64.wrapping_add x1 sum) pU
+  have hv1 : v1.val = columnsN (lane s) 6 % pKB := by
+    simp only [v1, umodP_val, ha_x1]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv1 : v1.val < pKB := by rw [hv1]; exact Nat.mod_lt _ (by decide)
+  have ha_x2 : (core.num.U64.wrapping_add x2 sum).val = x2.val + sum.val := add64 (by omega)
+  set v2 : U64 := umod (core.num.U64.wrapping_add x2 sum) pU
+  have hv2 : v2.val = columnsN (lane s) 10 % pKB := by
+    simp only [v2, umodP_val, ha_x2]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv2 : v2.val < pKB := by rw [hv2]; exact Nat.mod_lt _ (by decide)
+  have ha_x3 : (core.num.U64.wrapping_add x3 sum).val = x3.val + sum.val := add64 (by omega)
+  set v3 : U64 := umod (core.num.U64.wrapping_add x3 sum) pU
+  have hv3 : v3.val = columnsN (lane s) 14 % pKB := by
+    simp only [v3, umodP_val, ha_x3]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv3 : v3.val < pKB := by rw [hv3]; exact Nat.mod_lt _ (by decide)
+  have ha_x4 : (core.num.U64.wrapping_add x4 sum).val = x4.val + sum.val := add64 (by omega)
+  set v4 : U64 := umod (core.num.U64.wrapping_add x4 sum) pU
+  have hv4 : v4.val = columnsN (lane s) 18 % pKB := by
+    simp only [v4, umodP_val, ha_x4]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv4 : v4.val < pKB := by rw [hv4]; exact Nat.mod_lt _ (by decide)
+  have ha_x5 : (core.num.U64.wrapping_add x5 sum).val = x5.val + sum.val := add64 (by omega)
+  set v5 : U64 := umod (core.num.U64.wrapping_add x5 sum) pU
+  have hv5 : v5.val = columnsN (lane s) 22 % pKB := by
+    simp only [v5, umodP_val, ha_x5]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv5 : v5.val < pKB := by rw [hv5]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨u1, hu1, wu1⟩ := updK s 2#usize 2 v0 rfl (by decide)
+  obtain ⟨u2, hu2, wu2⟩ := updK u1 6#usize 6 v1 rfl (by decide)
+  obtain ⟨u3, hu3, wu3⟩ := updK u2 10#usize 10 v2 rfl (by decide)
+  obtain ⟨u4, hu4, wu4⟩ := updK u3 14#usize 14 v3 rfl (by decide)
+  obtain ⟨u5, hu5, wu5⟩ := updK u4 18#usize 18 v4 rfl (by decide)
+  obtain ⟨u6, hu6, wu6⟩ := updK u5 22#usize 22 v5 rfl (by decide)
+  simp only [hu1, hu2, hu3, hu4, hu5, hu6, bind_ok]
+  refine ⟨_, u6, rfl, ?_, ?_⟩
+  · have r1 : (core.num.U64.wrapping_add v0 v1).val = v0.val + v1.val := add64 (by omega)
+    have r2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2).val = v0.val + v1.val + v2.val := by rw [add64 (by rw [r1]; omega), r1]
+    have r3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3).val = v0.val + v1.val + v2.val + v3.val := by rw [add64 (by rw [r2]; omega), r2]
+    have r4 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3) v4).val = v0.val + v1.val + v2.val + v3.val + v4.val := by rw [add64 (by rw [r3]; omega), r3]
+    have r5 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3) v4) v5).val = v0.val + v1.val + v2.val + v3.val + v4.val + v5.val := by rw [add64 (by rw [r4]; omega), r4]
+    change ((core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3) v4) v5)).val = _
+    rw [r5, hv0, hv1, hv2, hv3, hv4, hv5]
+  · intro j hj
+    rw [wu6, wu5, wu4, wu3, wu2, wu1]
+    by_cases hmod : j % 4 = 2
+    · rw [ite_eq_left hmod]
+      have hj' : j = 2 ∨ j = 6 ∨ j = 10 ∨ j = 14 ∨ j = 18 ∨ j = 22 := by omega
+      rcases hj' with h | h | h | h | h | h <;> subst h <;> simp [hv0, hv1, hv2, hv3, hv4, hv5]
+    · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
+
+theorem col_to_partial_3_ok (s : Lanes) (hB : ∀ m < 6, lane s (3 + 4 * m) < 2 ^ 40) :
+    ∃ r s', koala_bear.poseidon2.w24.col_to_partial_3 s = .ok (r, s') ∧
+      r.val = columnsN (lane s) 3 % pKB + columnsN (lane s) 7 % pKB + columnsN (lane s) 11 % pKB + columnsN (lane s) 15 % pKB + columnsN (lane s) 19 % pKB + columnsN (lane s) 23 % pKB ∧
+      ∀ j < 24, lane s' j = if j % 4 = 3 then columnsN (lane s) j % pKB else lane s j := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.col_to_partial_3
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 3#usize 3 rfl (by decide)
+  have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 7#usize 7 rfl (by decide)
+  have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB 1 (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 11#usize 11 rfl (by decide)
+  have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB 2 (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 15#usize 15 rfl (by decide)
+  have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB 3 (by decide)
+  obtain ⟨x4, hx4, vx4⟩ := idxK s 19#usize 19 rfl (by decide)
+  have B4 : x4.val < 2 ^ 40 := by rw [vx4]; exact hB 4 (by decide)
+  obtain ⟨x5, hx5, vx5⟩ := idxK s 23#usize 23 rfl (by decide)
+  have B5 : x5.val < 2 ^ 40 := by rw [vx5]; exact hB 5 (by decide)
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = q3 at t3 ⊢
+  have t4 : (core.num.U64.wrapping_add q3 x4).val = q3.val + x4.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q3 x4 = q4 at t4 ⊢
+  have t5 : (core.num.U64.wrapping_add q4 x5).val = q4.val + x5.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q4 x5 = sum at t5 ⊢
+  have ha_x0 : (core.num.U64.wrapping_add x0 sum).val = x0.val + sum.val := add64 (by omega)
+  set v0 : U64 := umod (core.num.U64.wrapping_add x0 sum) pU
+  have hv0 : v0.val = columnsN (lane s) 3 % pKB := by
+    simp only [v0, umodP_val, ha_x0]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv0 : v0.val < pKB := by rw [hv0]; exact Nat.mod_lt _ (by decide)
+  have ha_x1 : (core.num.U64.wrapping_add x1 sum).val = x1.val + sum.val := add64 (by omega)
+  set v1 : U64 := umod (core.num.U64.wrapping_add x1 sum) pU
+  have hv1 : v1.val = columnsN (lane s) 7 % pKB := by
+    simp only [v1, umodP_val, ha_x1]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv1 : v1.val < pKB := by rw [hv1]; exact Nat.mod_lt _ (by decide)
+  have ha_x2 : (core.num.U64.wrapping_add x2 sum).val = x2.val + sum.val := add64 (by omega)
+  set v2 : U64 := umod (core.num.U64.wrapping_add x2 sum) pU
+  have hv2 : v2.val = columnsN (lane s) 11 % pKB := by
+    simp only [v2, umodP_val, ha_x2]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv2 : v2.val < pKB := by rw [hv2]; exact Nat.mod_lt _ (by decide)
+  have ha_x3 : (core.num.U64.wrapping_add x3 sum).val = x3.val + sum.val := add64 (by omega)
+  set v3 : U64 := umod (core.num.U64.wrapping_add x3 sum) pU
+  have hv3 : v3.val = columnsN (lane s) 15 % pKB := by
+    simp only [v3, umodP_val, ha_x3]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv3 : v3.val < pKB := by rw [hv3]; exact Nat.mod_lt _ (by decide)
+  have ha_x4 : (core.num.U64.wrapping_add x4 sum).val = x4.val + sum.val := add64 (by omega)
+  set v4 : U64 := umod (core.num.U64.wrapping_add x4 sum) pU
+  have hv4 : v4.val = columnsN (lane s) 19 % pKB := by
+    simp only [v4, umodP_val, ha_x4]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv4 : v4.val < pKB := by rw [hv4]; exact Nat.mod_lt _ (by decide)
+  have ha_x5 : (core.num.U64.wrapping_add x5 sum).val = x5.val + sum.val := add64 (by omega)
+  set v5 : U64 := umod (core.num.U64.wrapping_add x5 sum) pU
+  have hv5 : v5.val = columnsN (lane s) 23 % pKB := by
+    simp only [v5, umodP_val, ha_x5]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv5 : v5.val < pKB := by rw [hv5]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨u1, hu1, wu1⟩ := updK s 3#usize 3 v0 rfl (by decide)
+  obtain ⟨u2, hu2, wu2⟩ := updK u1 7#usize 7 v1 rfl (by decide)
+  obtain ⟨u3, hu3, wu3⟩ := updK u2 11#usize 11 v2 rfl (by decide)
+  obtain ⟨u4, hu4, wu4⟩ := updK u3 15#usize 15 v3 rfl (by decide)
+  obtain ⟨u5, hu5, wu5⟩ := updK u4 19#usize 19 v4 rfl (by decide)
+  obtain ⟨u6, hu6, wu6⟩ := updK u5 23#usize 23 v5 rfl (by decide)
+  simp only [hu1, hu2, hu3, hu4, hu5, hu6, bind_ok]
+  refine ⟨_, u6, rfl, ?_, ?_⟩
+  · have r1 : (core.num.U64.wrapping_add v0 v1).val = v0.val + v1.val := add64 (by omega)
+    have r2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2).val = v0.val + v1.val + v2.val := by rw [add64 (by rw [r1]; omega), r1]
+    have r3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3).val = v0.val + v1.val + v2.val + v3.val := by rw [add64 (by rw [r2]; omega), r2]
+    have r4 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3) v4).val = v0.val + v1.val + v2.val + v3.val + v4.val := by rw [add64 (by rw [r3]; omega), r3]
+    have r5 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3) v4) v5).val = v0.val + v1.val + v2.val + v3.val + v4.val + v5.val := by rw [add64 (by rw [r4]; omega), r4]
+    change ((core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v0 v1) v2) v3) v4) v5)).val = _
+    rw [r5, hv0, hv1, hv2, hv3, hv4, hv5]
+  · intro j hj
+    rw [wu6, wu5, wu4, wu3, wu2, wu1]
+    by_cases hmod : j % 4 = 3
+    · rw [ite_eq_left hmod]
+      have hj' : j = 3 ∨ j = 7 ∨ j = 11 ∨ j = 15 ∨ j = 19 ∨ j = 23 := by omega
+      rcases hj' with h | h | h | h | h | h <;> subst h <;> simp [hv0, hv1, hv2, hv3, hv4, hv5]
+    · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
+
+theorem cols_to_partial_ok (s : Lanes) (hB : ∀ k < 24, lane s k < 7 * pKB) :
+    ∃ s0 rest s', koala_bear.poseidon2.w24.cols_to_partial s = .ok ((s0, rest), s') ∧
+      s0.val = columnsN (lane s) 0 ∧
+      (∀ k, 1 ≤ k → k < 24 → lane s' k = columnsN (lane s) k % pKB) ∧
+      rest.val = ∑ k ∈ Finset.Ico 1 24, lane s' k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.cols_to_partial
+  obtain ⟨x0, hx0, vx0⟩ := idxK s 0#usize 0 rfl (by decide)
+  have B0 : x0.val < 7 * pKB := by rw [vx0]; exact hB 0 (by decide)
+  obtain ⟨x1, hx1, vx1⟩ := idxK s 4#usize 4 rfl (by decide)
+  have B1 : x1.val < 7 * pKB := by rw [vx1]; exact hB 4 (by decide)
+  obtain ⟨x2, hx2, vx2⟩ := idxK s 8#usize 8 rfl (by decide)
+  have B2 : x2.val < 7 * pKB := by rw [vx2]; exact hB 8 (by decide)
+  obtain ⟨x3, hx3, vx3⟩ := idxK s 12#usize 12 rfl (by decide)
+  have B3 : x3.val < 7 * pKB := by rw [vx3]; exact hB 12 (by decide)
+  obtain ⟨x4, hx4, vx4⟩ := idxK s 16#usize 16 rfl (by decide)
+  have B4 : x4.val < 7 * pKB := by rw [vx4]; exact hB 16 (by decide)
+  obtain ⟨x5, hx5, vx5⟩ := idxK s 20#usize 20 rfl (by decide)
+  have B5 : x5.val < 7 * pKB := by rw [vx5]; exact hB 20 (by decide)
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+  have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+  have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+  have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q2 x3 = q3 at t3 ⊢
+  have t4 : (core.num.U64.wrapping_add q3 x4).val = q3.val + x4.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q3 x4 = q4 at t4 ⊢
+  have t5 : (core.num.U64.wrapping_add q4 x5).val = q4.val + x5.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add q4 x5 = sum0 at t5 ⊢
+  have ha_x0 : (core.num.U64.wrapping_add x0 sum0).val = x0.val + sum0.val := add64 (by omega)
+  set s0 : U64 := core.num.U64.wrapping_add x0 sum0
+  have hs0 : s0.val = columnsN (lane s) 0 := by
+    simp only [s0, ha_x0]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; omega
+  have ha_x1 : (core.num.U64.wrapping_add x1 sum0).val = x1.val + sum0.val := add64 (by omega)
+  set v1 : U64 := umod (core.num.U64.wrapping_add x1 sum0) pU
+  have hv1 : v1.val = columnsN (lane s) 4 % pKB := by
+    simp only [v1, umodP_val, ha_x1]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv1 : v1.val < pKB := by rw [hv1]; exact Nat.mod_lt _ (by decide)
+  have ha_x2 : (core.num.U64.wrapping_add x2 sum0).val = x2.val + sum0.val := add64 (by omega)
+  set v2 : U64 := umod (core.num.U64.wrapping_add x2 sum0) pU
+  have hv2 : v2.val = columnsN (lane s) 8 % pKB := by
+    simp only [v2, umodP_val, ha_x2]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv2 : v2.val < pKB := by rw [hv2]; exact Nat.mod_lt _ (by decide)
+  have ha_x3 : (core.num.U64.wrapping_add x3 sum0).val = x3.val + sum0.val := add64 (by omega)
+  set v3 : U64 := umod (core.num.U64.wrapping_add x3 sum0) pU
+  have hv3 : v3.val = columnsN (lane s) 12 % pKB := by
+    simp only [v3, umodP_val, ha_x3]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv3 : v3.val < pKB := by rw [hv3]; exact Nat.mod_lt _ (by decide)
+  have ha_x4 : (core.num.U64.wrapping_add x4 sum0).val = x4.val + sum0.val := add64 (by omega)
+  set v4 : U64 := umod (core.num.U64.wrapping_add x4 sum0) pU
+  have hv4 : v4.val = columnsN (lane s) 16 % pKB := by
+    simp only [v4, umodP_val, ha_x4]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv4 : v4.val < pKB := by rw [hv4]; exact Nat.mod_lt _ (by decide)
+  have ha_x5 : (core.num.U64.wrapping_add x5 sum0).val = x5.val + sum0.val := add64 (by omega)
+  set v5 : U64 := umod (core.num.U64.wrapping_add x5 sum0) pU
+  have hv5 : v5.val = columnsN (lane s) 20 % pKB := by
+    simp only [v5, umodP_val, ha_x5]; unfold columnsN; simp only [← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5]; congr 1; omega
+  have Bv5 : v5.val < pKB := by rw [hv5]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨u1, hu1, wu1⟩ := updK s 4#usize 4 v1 rfl (by decide)
+  obtain ⟨u2, hu2, wu2⟩ := updK u1 8#usize 8 v2 rfl (by decide)
+  obtain ⟨u3, hu3, wu3⟩ := updK u2 12#usize 12 v3 rfl (by decide)
+  obtain ⟨u4, hu4, wu4⟩ := updK u3 16#usize 16 v4 rfl (by decide)
+  obtain ⟨u5, hu5, wu5⟩ := updK u4 20#usize 20 v5 rfl (by decide)
+  set rest0 : U64 := (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v1 v2) v3) v4) v5)
+  have hrest0 : rest0.val = v1.val + v2.val + v3.val + v4.val + v5.val := by
+    simp only [rest0]
+    have rr2 : (core.num.U64.wrapping_add v1 v2).val = v1.val + v2.val := add64 (by omega)
+    have rr3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add v1 v2) v3).val = v1.val + v2.val + v3.val := by rw [add64 (by rw [rr2]; omega), rr2]
+    have rr4 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v1 v2) v3) v4).val = v1.val + v2.val + v3.val + v4.val := by rw [add64 (by rw [rr3]; omega), rr3]
+    have rr5 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add v1 v2) v3) v4) v5).val = v1.val + v2.val + v3.val + v4.val + v5.val := by rw [add64 (by rw [rr4]; omega), rr4]
+    exact rr5
+  have hB_u : ∀ c : ℕ, 1 ≤ c → c < 4 → ∀ m < 6, lane u5 (c + 4 * m) = lane s (c + 4 * m) := by
+    intro c hc1 hc4 m hm; rw [wu5, wu4, wu3, wu2, wu1]; split_ifs <;> first | rfl | omega
+  have hcol_eq : ∀ (u : Lanes) (c : ℕ), c < 4 → (∀ j < 24, j % 4 = c → lane u j = lane s j) →
+      ∀ j < 24, j % 4 = c → columnsN (lane u) j = columnsN (lane s) j := by
+    intro u c hc hu j hj hm; unfold columnsN; rw [hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega), hu _ (by omega) (by omega)]
+  obtain ⟨r1, s4, hc1, vr1, ws4⟩ := col_to_partial_1_ok u5 (fun m hm => by rw [hB_u 1 (by decide) (by decide) m hm]; have := hB (1 + 4 * m) (by omega); omega)
+  obtain ⟨r2, s5, hc2, vr2, ws5⟩ := col_to_partial_2_ok s4 (fun m hm => by rw [ws4 _ (by omega), ite_eq_right (by omega), hB_u 2 (by decide) (by decide) m hm]; have := hB (2 + 4 * m) (by omega); omega)
+  obtain ⟨r3, s6, hc3, vr3, ws6⟩ := col_to_partial_3_ok s5 (fun m hm => by rw [ws5 _ (by omega), ite_eq_right (by omega), ws4 _ (by omega), ite_eq_right (by omega), hB_u 3 (by decide) (by decide) m hm]; have := hB (3 + 4 * m) (by omega); omega)
+  have hce1 : ∀ j < 24, j % 4 = 1 → columnsN (lane u5) j = columnsN (lane s) j := hcol_eq u5 1 (by decide) (fun j hj hm => by rw [wu5, wu4, wu3, wu2, wu1]; split_ifs <;> first | rfl | omega)
+  have hce2 : ∀ j < 24, j % 4 = 2 → columnsN (lane s4) j = columnsN (lane s) j := hcol_eq s4 2 (by decide) (fun j hj hm => by rw [ws4 j hj, ite_eq_right (by omega), wu5, wu4, wu3, wu2, wu1]; split_ifs <;> first | rfl | omega)
+  have hce3 : ∀ j < 24, j % 4 = 3 → columnsN (lane s5) j = columnsN (lane s) j := hcol_eq s5 3 (by decide) (fun j hj hm => by rw [ws5 j hj, ite_eq_right (by omega), ws4 j hj, ite_eq_right (by omega), wu5, wu4, wu3, wu2, wu1]; split_ifs <;> first | rfl | omega)
+  rw [hce1 1 (by decide) (by decide), hce1 5 (by decide) (by decide), hce1 9 (by decide) (by decide), hce1 13 (by decide) (by decide), hce1 17 (by decide) (by decide), hce1 21 (by decide) (by decide)] at vr1
+  rw [hce2 2 (by decide) (by decide), hce2 6 (by decide) (by decide), hce2 10 (by decide) (by decide), hce2 14 (by decide) (by decide), hce2 18 (by decide) (by decide), hce2 22 (by decide) (by decide)] at vr2
+  rw [hce3 3 (by decide) (by decide), hce3 7 (by decide) (by decide), hce3 11 (by decide) (by decide), hce3 15 (by decide) (by decide), hce3 19 (by decide) (by decide), hce3 23 (by decide) (by decide)] at vr3
+  have hlanes : ∀ k, 1 ≤ k → k < 24 → lane s6 k = columnsN (lane s) k % pKB := by
+    intro k hk1 hkW; rw [ws6 k hkW]
+    by_cases m3 : k % 4 = 3
+    · rw [ite_eq_left m3, hce3 k hkW m3]
+    · rw [ite_eq_right m3, ws5 k hkW]; by_cases m2 : k % 4 = 2
+      · rw [ite_eq_left m2, hce2 k hkW m2]
+      · rw [ite_eq_right m2, ws4 k hkW]; by_cases m1 : k % 4 = 1
+        · rw [ite_eq_left m1, hce1 k hkW m1]
+        · rw [ite_eq_right m1, wu5, wu4, wu3, wu2, wu1]
+          have hk0 : k = 4 ∨ k = 8 ∨ k = 12 ∨ k = 16 ∨ k = 20 := by omega
+          rcases hk0 with h | h | h | h | h <;> subst h <;> simp [hv1, hv2, hv3, hv4, hv5]
+  simp only [hu1, hu2, hu3, hu4, hu5, bind_ok]; rw [hc1, bind_ok_pair, hc2, bind_ok_pair, hc3, bind_ok_pair]
+  refine ⟨s0, _, s6, rfl, hs0, hlanes, ?_⟩
+  have Br1 : r1.val < 6 * pKB := by rw [vr1]; have := Nat.mod_lt (columnsN (lane s) 1) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 5) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 9) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 13) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 17) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 21) (by decide : 0 < pKB); omega
+  have Br2 : r2.val < 6 * pKB := by rw [vr2]; have := Nat.mod_lt (columnsN (lane s) 2) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 6) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 10) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 14) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 18) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 22) (by decide : 0 < pKB); omega
+  have Br3 : r3.val < 6 * pKB := by rw [vr3]; have := Nat.mod_lt (columnsN (lane s) 3) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 7) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 11) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 15) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 19) (by decide : 0 < pKB); have := Nat.mod_lt (columnsN (lane s) 23) (by decide : 0 < pKB); omega
+  have ha1 : (core.num.U64.wrapping_add rest0 r1).val = rest0.val + r1.val := add64 (by omega)
+  have ha2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add rest0 r1) r2).val = rest0.val + r1.val + r2.val := by rw [add64 (by rw [ha1]; omega), ha1]
+  have ha3 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add rest0 r1) r2) r3).val = rest0.val + r1.val + r2.val + r3.val := by rw [add64 (by rw [ha2]; omega), ha2]
+  change (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add rest0 r1) r2) r3).val = _
+  rw [ha3, hrest0, hv1, hv2, hv3, hv4, hv5, vr1, vr2, vr3]
+  rw [sum_ico_expand (lane s6)]
+  simp only [hlanes 1 (by decide) (by decide), hlanes 2 (by decide) (by decide), hlanes 3 (by decide) (by decide), hlanes 4 (by decide) (by decide), hlanes 5 (by decide) (by decide), hlanes 6 (by decide) (by decide), hlanes 7 (by decide) (by decide), hlanes 8 (by decide) (by decide), hlanes 9 (by decide) (by decide), hlanes 10 (by decide) (by decide), hlanes 11 (by decide) (by decide), hlanes 12 (by decide) (by decide), hlanes 13 (by decide) (by decide), hlanes 14 (by decide) (by decide), hlanes 15 (by decide) (by decide), hlanes 16 (by decide) (by decide), hlanes 17 (by decide) (by decide), hlanes 18 (by decide) (by decide), hlanes 19 (by decide) (by decide), hlanes 20 (by decide) (by decide), hlanes 21 (by decide) (by decide), hlanes 22 (by decide) (by decide), hlanes 23 (by decide) (by decide)]
+  omega
+
+theorem partial_lane_ok (s : Lanes) (i : Usize) (sum rest : U64)
+    (hi : i.val < 24) (hs : lane s i.val < pKB) (hsum : sum.val < 24 * pKB) (hrest : rest.val < 24 * pKB) :
+    ∃ rest' s', koala_bear.poseidon2.w24.partial_lane s i sum rest = .ok (rest', s') ∧
+      rest'.val = rest.val + (sum.val + lane s i.val * dg i.val) % pKB ∧
+      ∀ k, lane s' k = if k = i.val then (sum.val + lane s i.val * dg i.val) % pKB else lane s k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.partial_lane
+  obtain ⟨x, hx, vx⟩ := idx s i hi
+  have hd := index_ok_impl koala_bear.poseidon2.w24.DIAG i hi
+  have vd : (koala_bear.poseidon2.w24.DIAG.val[i.val]'(by have := koala_bear.poseidon2.w24.DIAG.property; have h2 : (24#usize).val = 24 := rfl; omega)).val = dg i.val := by
+    unfold dg; rw [List.getD_eq_getElem]
+  simp only [hx, hd, p64_ok, remP, lift, bind_ok]
+  generalize (koala_bear.poseidon2.w24.DIAG.val[i.val]'_) = d at vd ⊢
+  have Bx : x.val < 2 ^ 31 := by rw [vx]; exact lt_trans hs (by decide)
+  have Bd : d.val < 2 ^ 32 := u32_lt d
+  have Bp : x.val * d.val < 2 ^ 63 := lt_of_lt_of_le (Nat.mul_lt_mul'' Bx Bd) (by decide)
+  have hmul : (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)).val = lane s i.val * dg i.val := by
+    rw [mul64 (by rw [cast64]; omega), cast64, vx, vd]
+  rw [vx, vd] at Bp
+  set v : U64 := umod (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d))) pU
+  have hv : v.val = (sum.val + lane s i.val * dg i.val) % pKB := by
+    simp only [v, umodP_val]; rw [add64 (by rw [hmul]; omega), hmul]
+  have Bv : v.val < pKB := by rw [hv]; exact Nat.mod_lt _ (by decide)
+  obtain ⟨s', hupd, ws'⟩ := upd s i v hi
+  simp only [hupd, bind_ok]
+  refine ⟨core.num.U64.wrapping_add rest v, s', rfl, ?_, fun k => ?_⟩
+  · rw [add64 (by omega), hv]
+  · rw [ws', hv]
+
+theorem partial_lane_okK (s : Lanes) (i : Usize) (k : ℕ) (sum rest : U64)
+    (hk : i.val = k) (hi : k < 24) (hs : lane s k < pKB) (hsum : sum.val < 24 * pKB) (hrest : rest.val < 24 * pKB) :
+    ∃ rest' s', koala_bear.poseidon2.w24.partial_lane s i sum rest = .ok (rest', s') ∧
+      rest'.val = rest.val + (sum.val + lane s k * dg k) % pKB ∧
+      ∀ j, lane s' j = if j = k then (sum.val + lane s k * dg k) % pKB else lane s j := by
+  obtain ⟨r', s', hok, vr', ws'⟩ := partial_lane_ok s i sum rest (by omega) (by rw [hk]; exact hs) hsum hrest
+  exact ⟨r', s', hok, by rw [vr', hk], fun j => by rw [ws' j, hk]⟩
+
+theorem partial_lanes_lo_ok (s : Lanes) (sum : U64)
+    (hB : ∀ k, 1 ≤ k → k < 9 → lane s k < pKB) (hsum : sum.val < 24 * pKB) :
+    ∃ acc s', koala_bear.poseidon2.w24.partial_lanes_lo s sum = .ok (acc, s') ∧
+      acc.val = (sum.val + lane s 1 * dg 1) % pKB + (sum.val + lane s 2 * dg 2) % pKB + (sum.val + lane s 3 * dg 3) % pKB + (sum.val + lane s 4 * dg 4) % pKB + (sum.val + lane s 5 * dg 5) % pKB + (sum.val + lane s 6 * dg 6) % pKB + (sum.val + lane s 7 * dg 7) % pKB + (sum.val + lane s 8 * dg 8) % pKB ∧
+      ∀ k, lane s' k = if 1 ≤ k ∧ k < 9 then (sum.val + lane s k * dg k) % pKB else lane s k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.partial_lanes_lo
+  obtain ⟨r1, s1, hp1, vr1, ws1⟩ := partial_lane_okK s 1#usize 1 sum 0#u64 rfl (by decide) (hB 1 (by decide) (by decide)) hsum (by change (0 : ℕ) < 24 * pKB; omega)
+  obtain ⟨r2, s2, hp2, vr2, ws2⟩ := partial_lane_okK s1 2#usize 2 sum r1 rfl (by decide) (by rw [ws1]; simp; exact hB 2 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); omega)
+  have eq2 : lane s1 2 = lane s 2 := by rw [ws1]; simp
+  rw [eq2] at vr2 ws2
+  obtain ⟨r3, s3, hp3, vr3, ws3⟩ := partial_lane_okK s2 3#usize 3 sum r2 rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 3 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); omega)
+  have eq3 : lane s2 3 = lane s 3 := by rw [ws2, ws1]; simp
+  rw [eq3] at vr3 ws3
+  obtain ⟨r4, s4, hp4, vr4, ws4⟩ := partial_lane_okK s3 4#usize 4 sum r3 rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 4 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); omega)
+  have eq4 : lane s3 4 = lane s 4 := by rw [ws3, ws2, ws1]; simp
+  rw [eq4] at vr4 ws4
+  obtain ⟨r5, s5, hp5, vr5, ws5⟩ := partial_lane_okK s4 5#usize 5 sum r4 rfl (by decide) (by rw [ws4, ws3, ws2, ws1]; simp; exact hB 5 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); omega)
+  have eq5 : lane s4 5 = lane s 5 := by rw [ws4, ws3, ws2, ws1]; simp
+  rw [eq5] at vr5 ws5
+  obtain ⟨r6, s6, hp6, vr6, ws6⟩ := partial_lane_okK s5 6#usize 6 sum r5 rfl (by decide) (by rw [ws5, ws4, ws3, ws2, ws1]; simp; exact hB 6 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); omega)
+  have eq6 : lane s5 6 = lane s 6 := by rw [ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq6] at vr6 ws6
+  obtain ⟨r7, s7, hp7, vr7, ws7⟩ := partial_lane_okK s6 7#usize 7 sum r6 rfl (by decide) (by rw [ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 7 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); omega)
+  have eq7 : lane s6 7 = lane s 7 := by rw [ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq7] at vr7 ws7
+  obtain ⟨r8, s8, hp8, vr8, ws8⟩ := partial_lane_okK s7 8#usize 8 sum r7 rfl (by decide) (by rw [ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 8 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); omega)
+  have eq8 : lane s7 8 = lane s 8 := by rw [ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq8] at vr8 ws8
+  rw [hp1, bind_ok_pair, hp2, bind_ok_pair, hp3, bind_ok_pair, hp4, bind_ok_pair, hp5, bind_ok_pair, hp6, bind_ok_pair, hp7, bind_ok_pair, hp8]
+  refine ⟨r8, s8, rfl, ?_, ?_⟩
+  · have h0 : (0#u64).val = 0 := rfl; rw [vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; omega
+  · intro k
+    by_cases h : 1 ≤ k ∧ k < 9
+    · rw [ite_eq_left h]; rcases h with ⟨h1, h2⟩; interval_cases k <;> (rw [ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp)
+    · rw [ite_eq_right h, ws8, ite_eq_right (by omega), ws7, ite_eq_right (by omega), ws6, ite_eq_right (by omega), ws5, ite_eq_right (by omega), ws4, ite_eq_right (by omega), ws3, ite_eq_right (by omega), ws2, ite_eq_right (by omega), ws1, ite_eq_right (by omega)]
+
+theorem partial_lanes_mid_ok (s : Lanes) (sum : U64)
+    (hB : ∀ k, 9 ≤ k → k < 17 → lane s k < pKB) (hsum : sum.val < 24 * pKB) :
+    ∃ acc s', koala_bear.poseidon2.w24.partial_lanes_mid s sum = .ok (acc, s') ∧
+      acc.val = (sum.val + lane s 9 * dg 9) % pKB + (sum.val + lane s 10 * dg 10) % pKB + (sum.val + lane s 11 * dg 11) % pKB + (sum.val + lane s 12 * dg 12) % pKB + (sum.val + lane s 13 * dg 13) % pKB + (sum.val + lane s 14 * dg 14) % pKB + (sum.val + lane s 15 * dg 15) % pKB + (sum.val + lane s 16 * dg 16) % pKB ∧
+      ∀ k, lane s' k = if 9 ≤ k ∧ k < 17 then (sum.val + lane s k * dg k) % pKB else lane s k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.partial_lanes_mid
+  obtain ⟨r1, s1, hp1, vr1, ws1⟩ := partial_lane_okK s 9#usize 9 sum 0#u64 rfl (by decide) (hB 9 (by decide) (by decide)) hsum (by change (0 : ℕ) < 24 * pKB; omega)
+  obtain ⟨r2, s2, hp2, vr2, ws2⟩ := partial_lane_okK s1 10#usize 10 sum r1 rfl (by decide) (by rw [ws1]; simp; exact hB 10 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr1, h0]; have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); omega)
+  have eq2 : lane s1 10 = lane s 10 := by rw [ws1]; simp
+  rw [eq2] at vr2 ws2
+  obtain ⟨r3, s3, hp3, vr3, ws3⟩ := partial_lane_okK s2 11#usize 11 sum r2 rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 11 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); omega)
+  have eq3 : lane s2 11 = lane s 11 := by rw [ws2, ws1]; simp
+  rw [eq3] at vr3 ws3
+  obtain ⟨r4, s4, hp4, vr4, ws4⟩ := partial_lane_okK s3 12#usize 12 sum r3 rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 12 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); omega)
+  have eq4 : lane s3 12 = lane s 12 := by rw [ws3, ws2, ws1]; simp
+  rw [eq4] at vr4 ws4
+  obtain ⟨r5, s5, hp5, vr5, ws5⟩ := partial_lane_okK s4 13#usize 13 sum r4 rfl (by decide) (by rw [ws4, ws3, ws2, ws1]; simp; exact hB 13 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 12 * dg 12) (by decide : 0 < pKB); omega)
+  have eq5 : lane s4 13 = lane s 13 := by rw [ws4, ws3, ws2, ws1]; simp
+  rw [eq5] at vr5 ws5
+  obtain ⟨r6, s6, hp6, vr6, ws6⟩ := partial_lane_okK s5 14#usize 14 sum r5 rfl (by decide) (by rw [ws5, ws4, ws3, ws2, ws1]; simp; exact hB 14 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 12 * dg 12) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 13 * dg 13) (by decide : 0 < pKB); omega)
+  have eq6 : lane s5 14 = lane s 14 := by rw [ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq6] at vr6 ws6
+  obtain ⟨r7, s7, hp7, vr7, ws7⟩ := partial_lane_okK s6 15#usize 15 sum r6 rfl (by decide) (by rw [ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 15 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 12 * dg 12) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 13 * dg 13) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 14 * dg 14) (by decide : 0 < pKB); omega)
+  have eq7 : lane s6 15 = lane s 15 := by rw [ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq7] at vr7 ws7
+  obtain ⟨r8, s8, hp8, vr8, ws8⟩ := partial_lane_okK s7 16#usize 16 sum r7 rfl (by decide) (by rw [ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 16 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 12 * dg 12) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 13 * dg 13) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 14 * dg 14) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 15 * dg 15) (by decide : 0 < pKB); omega)
+  have eq8 : lane s7 16 = lane s 16 := by rw [ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq8] at vr8 ws8
+  rw [hp1, bind_ok_pair, hp2, bind_ok_pair, hp3, bind_ok_pair, hp4, bind_ok_pair, hp5, bind_ok_pair, hp6, bind_ok_pair, hp7, bind_ok_pair, hp8]
+  refine ⟨r8, s8, rfl, ?_, ?_⟩
+  · have h0 : (0#u64).val = 0 := rfl; rw [vr8, vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; omega
+  · intro k
+    by_cases h : 9 ≤ k ∧ k < 17
+    · rw [ite_eq_left h]; rcases h with ⟨h1, h2⟩; interval_cases k <;> (rw [ws8, ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp)
+    · rw [ite_eq_right h, ws8, ite_eq_right (by omega), ws7, ite_eq_right (by omega), ws6, ite_eq_right (by omega), ws5, ite_eq_right (by omega), ws4, ite_eq_right (by omega), ws3, ite_eq_right (by omega), ws2, ite_eq_right (by omega), ws1, ite_eq_right (by omega)]
+
+theorem partial_lanes_hi_ok (s : Lanes) (sum : U64)
+    (hB : ∀ k, 17 ≤ k → k < 24 → lane s k < pKB) (hsum : sum.val < 24 * pKB) :
+    ∃ acc s', koala_bear.poseidon2.w24.partial_lanes_hi s sum = .ok (acc, s') ∧
+      acc.val = (sum.val + lane s 17 * dg 17) % pKB + (sum.val + lane s 18 * dg 18) % pKB + (sum.val + lane s 19 * dg 19) % pKB + (sum.val + lane s 20 * dg 20) % pKB + (sum.val + lane s 21 * dg 21) % pKB + (sum.val + lane s 22 * dg 22) % pKB + (sum.val + lane s 23 * dg 23) % pKB ∧
+      ∀ k, lane s' k = if 17 ≤ k ∧ k < 24 then (sum.val + lane s k * dg k) % pKB else lane s k := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.partial_lanes_hi
+  obtain ⟨r1, s1, hp1, vr1, ws1⟩ := partial_lane_okK s 17#usize 17 sum 0#u64 rfl (by decide) (hB 17 (by decide) (by decide)) hsum (by change (0 : ℕ) < 24 * pKB; omega)
+  obtain ⟨r2, s2, hp2, vr2, ws2⟩ := partial_lane_okK s1 18#usize 18 sum r1 rfl (by decide) (by rw [ws1]; simp; exact hB 18 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr1, h0]; have := Nat.mod_lt (sum.val + lane s 17 * dg 17) (by decide : 0 < pKB); omega)
+  have eq2 : lane s1 18 = lane s 18 := by rw [ws1]; simp
+  rw [eq2] at vr2 ws2
+  obtain ⟨r3, s3, hp3, vr3, ws3⟩ := partial_lane_okK s2 19#usize 19 sum r2 rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 19 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 17 * dg 17) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 18 * dg 18) (by decide : 0 < pKB); omega)
+  have eq3 : lane s2 19 = lane s 19 := by rw [ws2, ws1]; simp
+  rw [eq3] at vr3 ws3
+  obtain ⟨r4, s4, hp4, vr4, ws4⟩ := partial_lane_okK s3 20#usize 20 sum r3 rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 20 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 17 * dg 17) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 18 * dg 18) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 19 * dg 19) (by decide : 0 < pKB); omega)
+  have eq4 : lane s3 20 = lane s 20 := by rw [ws3, ws2, ws1]; simp
+  rw [eq4] at vr4 ws4
+  obtain ⟨r5, s5, hp5, vr5, ws5⟩ := partial_lane_okK s4 21#usize 21 sum r4 rfl (by decide) (by rw [ws4, ws3, ws2, ws1]; simp; exact hB 21 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 17 * dg 17) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 18 * dg 18) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 19 * dg 19) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 20 * dg 20) (by decide : 0 < pKB); omega)
+  have eq5 : lane s4 21 = lane s 21 := by rw [ws4, ws3, ws2, ws1]; simp
+  rw [eq5] at vr5 ws5
+  obtain ⟨r6, s6, hp6, vr6, ws6⟩ := partial_lane_okK s5 22#usize 22 sum r5 rfl (by decide) (by rw [ws5, ws4, ws3, ws2, ws1]; simp; exact hB 22 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 17 * dg 17) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 18 * dg 18) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 19 * dg 19) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 20 * dg 20) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 21 * dg 21) (by decide : 0 < pKB); omega)
+  have eq6 : lane s5 22 = lane s 22 := by rw [ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq6] at vr6 ws6
+  obtain ⟨r7, s7, hp7, vr7, ws7⟩ := partial_lane_okK s6 23#usize 23 sum r6 rfl (by decide) (by rw [ws6, ws5, ws4, ws3, ws2, ws1]; simp; exact hB 23 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr6, vr5, vr4, vr3, vr2, vr1, h0]; have := Nat.mod_lt (sum.val + lane s 17 * dg 17) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 18 * dg 18) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 19 * dg 19) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 20 * dg 20) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 21 * dg 21) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 22 * dg 22) (by decide : 0 < pKB); omega)
+  have eq7 : lane s6 23 = lane s 23 := by rw [ws6, ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq7] at vr7 ws7
+  rw [hp1, bind_ok_pair, hp2, bind_ok_pair, hp3, bind_ok_pair, hp4, bind_ok_pair, hp5, bind_ok_pair, hp6, bind_ok_pair, hp7]
+  refine ⟨r7, s7, rfl, ?_, ?_⟩
+  · have h0 : (0#u64).val = 0 := rfl; rw [vr7, vr6, vr5, vr4, vr3, vr2, vr1, h0]; omega
+  · intro k
+    by_cases h : 17 ≤ k ∧ k < 24
+    · rw [ite_eq_left h]; rcases h with ⟨h1, h2⟩; interval_cases k <;> (rw [ws7, ws6, ws5, ws4, ws3, ws2, ws1]; simp)
+    · rw [ite_eq_right h, ws7, ite_eq_right (by omega), ws6, ite_eq_right (by omega), ws5, ite_eq_right (by omega), ws4, ite_eq_right (by omega), ws3, ite_eq_right (by omega), ws2, ite_eq_right (by omega), ws1, ite_eq_right (by omega)]
+
+theorem partial_step_ok (s : Lanes) (s0 rest : U64) (rc : U32)
+    (hs0 : s0.val < 2 ^ 40) (hB : ∀ k, 1 ≤ k → k < 24 → lane s k < pKB)
+    (hrest : rest.val = ∑ k ∈ Finset.Ico 1 24, lane s k) :
+    let x0 := ((s0.val + rc.val) % pKB) ^ 3 % pKB
+    let S := rest.val + x0
+    ∃ next_s0 next_rest s', koala_bear.poseidon2.w24.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
+      next_s0.val = rest.val + pKB - x0 ∧
+      (∀ k, 1 ≤ k → k < 24 → lane s' k = (S + lane s k * dg k) % pKB) ∧
+      next_rest.val = ∑ k ∈ Finset.Ico 1 24, lane s' k := by
+  intro x0 S
+  have hp : pKB = 2130706433 := rfl
+  have Brc : rc.val < 2 ^ 32 := u32_lt rc
+  have hrest_lt : rest.val < 23 * pKB := by
+    rw [hrest, sum_ico_expand]
+    have := hB 1 (by decide) (by decide); have := hB 2 (by decide) (by decide); have := hB 3 (by decide) (by decide); have := hB 4 (by decide) (by decide); have := hB 5 (by decide) (by decide); have := hB 6 (by decide) (by decide); have := hB 7 (by decide) (by decide); have := hB 8 (by decide) (by decide); have := hB 9 (by decide) (by decide); have := hB 10 (by decide) (by decide); have := hB 11 (by decide) (by decide); have := hB 12 (by decide) (by decide); have := hB 13 (by decide) (by decide); have := hB 14 (by decide) (by decide); have := hB 15 (by decide) (by decide); have := hB 16 (by decide) (by decide); have := hB 17 (by decide) (by decide); have := hB 18 (by decide) (by decide); have := hB 19 (by decide) (by decide); have := hB 20 (by decide) (by decide); have := hB 21 (by decide) (by decide); have := hB 22 (by decide) (by decide); have := hB 23 (by decide) (by decide); omega
+  unfold koala_bear.poseidon2.w24.partial_step
+  simp only [p64_ok, remP, lift, bind_ok]
+  obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 rc hs0
+  rw [hx0, bind_ok]
+  change ux0.val = x0 at vx0
+  have Bx0 : ux0.val < pKB := by rw [vx0]; exact Nat.mod_lt _ (by decide)
+  set sum : U64 := core.num.U64.wrapping_add rest ux0
+  have hsum : sum.val = S := by simp only [sum, S]; rw [add64 (by omega), vx0]
+  have Bsum : sum.val < 24 * pKB := by rw [hsum]; omega
+  have hns0 : (core.num.U64.wrapping_sub (core.num.U64.wrapping_add rest pU) ux0).val = rest.val + pKB - x0 := by
+    have ha : (core.num.U64.wrapping_add rest pU).val = rest.val + pKB := by rw [add64 (by rw [p64_val]; omega), p64_val]
+    rw [sub64 (by rw [ha]; omega), ha, vx0]
+  obtain ⟨r1, s1, hlo, vr1, ws1⟩ := partial_lanes_lo_ok s sum (fun k h1 h2 => hB k h1 (by omega)) Bsum
+  obtain ⟨r2, s2, hmid, vr2, ws2⟩ := partial_lanes_mid_ok s1 sum (fun k h1 h2 => by rw [ws1, ite_eq_right (by omega)]; exact hB k (by omega) (by omega)) Bsum
+  obtain ⟨r3, s3, hhi, vr3, ws3⟩ := partial_lanes_hi_ok s2 sum (fun k h1 h2 => by rw [ws2, ite_eq_right (by omega), ws1, ite_eq_right (by omega)]; exact hB k (by omega) h2) Bsum
+  rw [hlo, bind_ok_pair, hmid, bind_ok_pair, hhi, bind_ok_pair]
+  have e_mid : ∀ k, 9 ≤ k → k < 17 → lane s1 k = lane s k := fun k h1 h2 => by rw [ws1, ite_eq_right (by omega)]
+  have e_hi : ∀ k, 17 ≤ k → k < 24 → lane s2 k = lane s k := fun k h1 h2 => by rw [ws2, ite_eq_right (by omega), ws1, ite_eq_right (by omega)]
+  rw [e_mid 9 (by decide) (by decide), e_mid 10 (by decide) (by decide), e_mid 11 (by decide) (by decide), e_mid 12 (by decide) (by decide), e_mid 13 (by decide) (by decide), e_mid 14 (by decide) (by decide), e_mid 15 (by decide) (by decide), e_mid 16 (by decide) (by decide)] at vr2
+  rw [e_hi 17 (by decide) (by decide), e_hi 18 (by decide) (by decide), e_hi 19 (by decide) (by decide), e_hi 20 (by decide) (by decide), e_hi 21 (by decide) (by decide), e_hi 22 (by decide) (by decide), e_hi 23 (by decide) (by decide)] at vr3
+  have Br1 : r1.val < 8 * pKB := by rw [vr1]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 2 * dg 2) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 3 * dg 3) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 4 * dg 4) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 5 * dg 5) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 6 * dg 6) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 7 * dg 7) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 8 * dg 8) (by decide : 0 < pKB); omega
+  have Br2 : r2.val < 8 * pKB := by rw [vr2]; have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 10 * dg 10) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 11 * dg 11) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 12 * dg 12) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 13 * dg 13) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 14 * dg 14) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 15 * dg 15) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 16 * dg 16) (by decide : 0 < pKB); omega
+  have Br3 : r3.val < 7 * pKB := by rw [vr3]; have := Nat.mod_lt (sum.val + lane s 17 * dg 17) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 18 * dg 18) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 19 * dg 19) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 20 * dg 20) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 21 * dg 21) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 22 * dg 22) (by decide : 0 < pKB); have := Nat.mod_lt (sum.val + lane s 23 * dg 23) (by decide : 0 < pKB); omega
+  have hlanes : ∀ k, 1 ≤ k → k < 24 → lane s3 k = (S + lane s k * dg k) % pKB := by
+    intro k hk1 hk24; rw [ws3]
+    by_cases h3 : 17 ≤ k ∧ k < 24
+    · rw [ite_eq_left h3, e_hi k h3.1 h3.2, hsum]
+    · rw [ite_eq_right h3, ws2]; by_cases h2 : 9 ≤ k ∧ k < 17
+      · rw [ite_eq_left h2, e_mid k h2.1 h2.2, hsum]
+      · rw [ite_eq_right h2, ws1, ite_eq_left (by omega), hsum]
+  refine ⟨_, _, s3, rfl, hns0, hlanes, ?_⟩
+  have ha1 : (core.num.U64.wrapping_add r1 r2).val = r1.val + r2.val := add64 (by omega)
+  have ha2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add r1 r2) r3).val = r1.val + r2.val + r3.val := by rw [add64 (by rw [ha1]; omega), ha1]
+  rw [ha2, vr1, vr2, vr3, sum_ico_expand (lane s3)]
+  simp only [hlanes 1 (by decide) (by decide), hlanes 2 (by decide) (by decide), hlanes 3 (by decide) (by decide), hlanes 4 (by decide) (by decide), hlanes 5 (by decide) (by decide), hlanes 6 (by decide) (by decide), hlanes 7 (by decide) (by decide), hlanes 8 (by decide) (by decide), hlanes 9 (by decide) (by decide), hlanes 10 (by decide) (by decide), hlanes 11 (by decide) (by decide), hlanes 12 (by decide) (by decide), hlanes 13 (by decide) (by decide), hlanes 14 (by decide) (by decide), hlanes 15 (by decide) (by decide), hlanes 16 (by decide) (by decide), hlanes 17 (by decide) (by decide), hlanes 18 (by decide) (by decide), hlanes 19 (by decide) (by decide), hlanes 20 (by decide) (by decide), hlanes 21 (by decide) (by decide), hlanes 22 (by decide) (by decide), hlanes 23 (by decide) (by decide), hsum]
+  omega
+
+theorem last_partial_sbox_ok (s : Lanes) (i : Usize) (sum : U64)
+    (hi : i.val < 24) (hs : lane s i.val < pKB) (hsum : sum.val < 24 * pKB) :
+    ∃ y, koala_bear.poseidon2.w24.last_partial_sbox s i sum = .ok y ∧
+      y.val = ((sum.val + lane s i.val * dg i.val +
+        con (koala_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) i.val) % pKB) ^ 3 % pKB := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.last_partial_sbox
+  obtain ⟨x, hx, vx⟩ := idx s i hi
+  have hd := index_ok_impl koala_bear.poseidon2.w24.DIAG i hi
+  have vd : (koala_bear.poseidon2.w24.DIAG.val[i.val]'(by have := koala_bear.poseidon2.w24.DIAG.property; have h2 : (24#usize).val = 24 := rfl; omega)).val = dg i.val := by
+    unfold dg; rw [List.getD_eq_getElem]
+  have hf0 := table_idxK koala_bear.poseidon2.w24.FINAL 0#usize 0 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  obtain ⟨cf, hcf, vcf⟩ := rc_idx (koala_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) i hi
+  simp only [hx, hd, hf0, hcf, p64_ok, remP, lift, bind_ok]
+  generalize (koala_bear.poseidon2.w24.DIAG.val[i.val]'_) = d at vd ⊢
+  have Bx : x.val < 2 ^ 31 := by rw [vx]; exact lt_trans hs (by decide)
+  have Bd : d.val < 2 ^ 32 := u32_lt d
+  have Bp : x.val * d.val < 2 ^ 63 := lt_of_lt_of_le (Nat.mul_lt_mul'' Bx Bd) (by decide)
+  have hmul : (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)).val = lane s i.val * dg i.val := by
+    rw [mul64 (by rw [cast64]; omega), cast64, vx, vd]
+  rw [vx, vd] at Bp
+  have hadd1 : (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d))).val =
+      sum.val + lane s i.val * dg i.val := by
+    rw [add64 (by rw [hmul]; omega), hmul]
+  have Bcf : cf.val < 2 ^ 32 := u32_lt cf
+  have hadd2 : (core.num.U64.wrapping_add
+      (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
+      (UScalar.cast .U64 cf)).val = sum.val + lane s i.val * dg i.val + cf.val := by
+    rw [add64 (by rw [hadd1, cast64]; omega), hadd1, cast64]
+  have hmod : (umod (core.num.U64.wrapping_add
+      (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
+      (UScalar.cast .U64 cf)) pU).val =
+      (sum.val + lane s i.val * dg i.val + con (koala_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) i.val) % pKB := by
+    rw [umodP_val, hadd2, vcf]
+  have Bmod : (umod (core.num.U64.wrapping_add
+      (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
+      (UScalar.cast .U64 cf)) pU).val < 2 ^ 31 := by
+    rw [hmod]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y, hy, vy⟩ := sbox_ok _ Bmod
+  rw [hmod] at vy
+  exact ⟨y, hy, vy⟩
+
+theorem last_partial_sbox_okK (s : Lanes) (i : Usize) (k : ℕ) (sum : U64)
+    (hk : i.val = k) (hi : k < 24) (hs : lane s k < pKB) (hsum : sum.val < 24 * pKB) :
+    ∃ y, koala_bear.poseidon2.w24.last_partial_sbox s i sum = .ok y ∧
+      y.val = ((sum.val + lane s k * dg k +
+        con (koala_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k) % pKB) ^ 3 % pKB := by
+  obtain ⟨y, hy, vy⟩ := last_partial_sbox_ok s i sum (by omega) (by rw [hk]; exact hs) hsum
+  exact ⟨y, hy, by rw [vy, hk]⟩
+
+theorem last_partial_and_final0_blocks_ok (s : Lanes) (s0 rest : U64)
+    (hs0 : s0.val < 2 ^ 40) (hB : ∀ k, 1 ≤ k → k < 24 → lane s k < pKB)
+    (hrest : rest.val = ∑ k ∈ Finset.Ico 1 24, lane s k) :
+    let x0 := ((s0.val + (koala_bear.poseidon2.w24.INTERNAL.val.getD 22 0#u32).val) % pKB) ^ 3 % pKB
+    let S := rest.val + x0
+    let f := fun k =>
+      if k = 0 then ((rest.val + pKB - x0 + con (koala_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) 0) % pKB) ^ 3 % pKB
+      else ((S + lane s k * dg k + con (koala_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k) % pKB) ^ 3 % pKB
+    ∃ t, koala_bear.poseidon2.w24.last_partial_and_final0_blocks s s0 rest = .ok t ∧
+      ∀ k < 24, lane t k = blockN_impl f k := by
+  intro x0 S f
+  have hp : pKB = 2130706433 := rfl
+  have hrest_lt : rest.val < 23 * pKB := by
+    rw [hrest, sum_ico_expand]
+    have := hB 1 (by decide) (by decide); have := hB 2 (by decide) (by decide); have := hB 3 (by decide) (by decide); have := hB 4 (by decide) (by decide); have := hB 5 (by decide) (by decide); have := hB 6 (by decide) (by decide); have := hB 7 (by decide) (by decide); have := hB 8 (by decide) (by decide); have := hB 9 (by decide) (by decide); have := hB 10 (by decide) (by decide); have := hB 11 (by decide) (by decide); have := hB 12 (by decide) (by decide); have := hB 13 (by decide) (by decide); have := hB 14 (by decide) (by decide); have := hB 15 (by decide) (by decide); have := hB 16 (by decide) (by decide); have := hB 17 (by decide) (by decide); have := hB 18 (by decide) (by decide); have := hB 19 (by decide) (by decide); have := hB 20 (by decide) (by decide); have := hB 21 (by decide) (by decide); have := hB 22 (by decide) (by decide); have := hB 23 (by decide) (by decide); omega
+  unfold koala_bear.poseidon2.w24.last_partial_and_final0_blocks koala_bear.poseidon2.w24.block4_0 koala_bear.poseidon2.w24.block4_4 koala_bear.poseidon2.w24.block4_8 koala_bear.poseidon2.w24.block4_12 koala_bear.poseidon2.w24.block4_16 koala_bear.poseidon2.w24.block4_20
+  have hi_rc := table_idxK koala_bear.poseidon2.w24.INTERNAL 22#usize 22 0#u32 rfl (by decide)
+  obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 (koala_bear.poseidon2.w24.INTERNAL.val.getD 22 0#u32) hs0
+  have hf0 := table_idxK koala_bear.poseidon2.w24.FINAL 0#usize 0 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  obtain ⟨cf0, hcf0, vcf0⟩ := rc_idxK (koala_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) 0#usize 0 rfl (by decide)
+  simp only [hi_rc, hf0, hcf0, p64_ok, remP, lift, bind_ok]
+  rw [hx0, bind_ok]
+  change ux0.val = x0 at vx0
+  have Bx0 : ux0.val < pKB := by rw [vx0]; exact Nat.mod_lt _ (by decide)
+  set sum : U64 := core.num.U64.wrapping_add rest ux0
+  have hsum : sum.val = S := by simp only [sum, S]; rw [add64 (by omega), vx0]
+  have Bsum : sum.val < 24 * pKB := by rw [hsum]; omega
+  set v0 : U64 := core.num.U64.wrapping_sub (core.num.U64.wrapping_add rest pU) ux0
+  have hv0 : v0.val = rest.val + pKB - x0 := by
+    have ha : (core.num.U64.wrapping_add rest pU).val = rest.val + pKB := by rw [add64 (by rw [p64_val]; omega), p64_val]
+    simp only [v0]; rw [sub64 (by rw [ha]; omega), ha, vx0]
+  have Bv0 : v0.val < 2 ^ 40 := by rw [hv0]; omega
+  obtain ⟨y0, hy0, vy0⟩ := sbox_umod_ok v0 cf0 Bv0
+  rw [hv0, vcf0] at vy0
+  have By0 : y0.val < 2 ^ 40 := by rw [vy0]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y1, hy1, vy1⟩ := last_partial_sbox_okK s 1#usize 1 sum rfl (by decide) (hB 1 (by decide) (by decide)) Bsum
+  rw [hsum] at vy1
+  have By1 : y1.val < 2 ^ 40 := by rw [vy1]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y2, hy2, vy2⟩ := last_partial_sbox_okK s 2#usize 2 sum rfl (by decide) (hB 2 (by decide) (by decide)) Bsum
+  rw [hsum] at vy2
+  have By2 : y2.val < 2 ^ 40 := by rw [vy2]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y3, hy3, vy3⟩ := last_partial_sbox_okK s 3#usize 3 sum rfl (by decide) (hB 3 (by decide) (by decide)) Bsum
+  rw [hsum] at vy3
+  have By3 : y3.val < 2 ^ 40 := by rw [vy3]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s1, hs1, ws1⟩ := block4_inline_okK s 0#usize 0 y0 y1 y2 y3 rfl (by decide) By0 By1 By2 By3
+  obtain ⟨y4, hy4, vy4⟩ := last_partial_sbox_okK s1 4#usize 4 sum rfl (by decide) (by rw [ws1]; simp; exact hB 4 (by decide) (by decide)) Bsum
+  have eq4 : lane s1 4 = lane s 4 := by rw [ws1]; simp
+  rw [eq4] at vy4
+  rw [hsum] at vy4
+  have By4 : y4.val < 2 ^ 40 := by rw [vy4]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y5, hy5, vy5⟩ := last_partial_sbox_okK s1 5#usize 5 sum rfl (by decide) (by rw [ws1]; simp; exact hB 5 (by decide) (by decide)) Bsum
+  have eq5 : lane s1 5 = lane s 5 := by rw [ws1]; simp
+  rw [eq5] at vy5
+  rw [hsum] at vy5
+  have By5 : y5.val < 2 ^ 40 := by rw [vy5]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y6, hy6, vy6⟩ := last_partial_sbox_okK s1 6#usize 6 sum rfl (by decide) (by rw [ws1]; simp; exact hB 6 (by decide) (by decide)) Bsum
+  have eq6 : lane s1 6 = lane s 6 := by rw [ws1]; simp
+  rw [eq6] at vy6
+  rw [hsum] at vy6
+  have By6 : y6.val < 2 ^ 40 := by rw [vy6]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y7, hy7, vy7⟩ := last_partial_sbox_okK s1 7#usize 7 sum rfl (by decide) (by rw [ws1]; simp; exact hB 7 (by decide) (by decide)) Bsum
+  have eq7 : lane s1 7 = lane s 7 := by rw [ws1]; simp
+  rw [eq7] at vy7
+  rw [hsum] at vy7
+  have By7 : y7.val < 2 ^ 40 := by rw [vy7]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s2, hs2, ws2⟩ := block4_inline_okK s1 4#usize 4 y4 y5 y6 y7 rfl (by decide) By4 By5 By6 By7
+  obtain ⟨y8, hy8, vy8⟩ := last_partial_sbox_okK s2 8#usize 8 sum rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 8 (by decide) (by decide)) Bsum
+  have eq8 : lane s2 8 = lane s 8 := by rw [ws2, ws1]; simp
+  rw [eq8] at vy8
+  rw [hsum] at vy8
+  have By8 : y8.val < 2 ^ 40 := by rw [vy8]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y9, hy9, vy9⟩ := last_partial_sbox_okK s2 9#usize 9 sum rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 9 (by decide) (by decide)) Bsum
+  have eq9 : lane s2 9 = lane s 9 := by rw [ws2, ws1]; simp
+  rw [eq9] at vy9
+  rw [hsum] at vy9
+  have By9 : y9.val < 2 ^ 40 := by rw [vy9]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y10, hy10, vy10⟩ := last_partial_sbox_okK s2 10#usize 10 sum rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 10 (by decide) (by decide)) Bsum
+  have eq10 : lane s2 10 = lane s 10 := by rw [ws2, ws1]; simp
+  rw [eq10] at vy10
+  rw [hsum] at vy10
+  have By10 : y10.val < 2 ^ 40 := by rw [vy10]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y11, hy11, vy11⟩ := last_partial_sbox_okK s2 11#usize 11 sum rfl (by decide) (by rw [ws2, ws1]; simp; exact hB 11 (by decide) (by decide)) Bsum
+  have eq11 : lane s2 11 = lane s 11 := by rw [ws2, ws1]; simp
+  rw [eq11] at vy11
+  rw [hsum] at vy11
+  have By11 : y11.val < 2 ^ 40 := by rw [vy11]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s3, hs3, ws3⟩ := block4_inline_okK s2 8#usize 8 y8 y9 y10 y11 rfl (by decide) By8 By9 By10 By11
+  obtain ⟨y12, hy12, vy12⟩ := last_partial_sbox_okK s3 12#usize 12 sum rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 12 (by decide) (by decide)) Bsum
+  have eq12 : lane s3 12 = lane s 12 := by rw [ws3, ws2, ws1]; simp
+  rw [eq12] at vy12
+  rw [hsum] at vy12
+  have By12 : y12.val < 2 ^ 40 := by rw [vy12]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y13, hy13, vy13⟩ := last_partial_sbox_okK s3 13#usize 13 sum rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 13 (by decide) (by decide)) Bsum
+  have eq13 : lane s3 13 = lane s 13 := by rw [ws3, ws2, ws1]; simp
+  rw [eq13] at vy13
+  rw [hsum] at vy13
+  have By13 : y13.val < 2 ^ 40 := by rw [vy13]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y14, hy14, vy14⟩ := last_partial_sbox_okK s3 14#usize 14 sum rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 14 (by decide) (by decide)) Bsum
+  have eq14 : lane s3 14 = lane s 14 := by rw [ws3, ws2, ws1]; simp
+  rw [eq14] at vy14
+  rw [hsum] at vy14
+  have By14 : y14.val < 2 ^ 40 := by rw [vy14]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y15, hy15, vy15⟩ := last_partial_sbox_okK s3 15#usize 15 sum rfl (by decide) (by rw [ws3, ws2, ws1]; simp; exact hB 15 (by decide) (by decide)) Bsum
+  have eq15 : lane s3 15 = lane s 15 := by rw [ws3, ws2, ws1]; simp
+  rw [eq15] at vy15
+  rw [hsum] at vy15
+  have By15 : y15.val < 2 ^ 40 := by rw [vy15]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s4, hs4, ws4⟩ := block4_inline_okK s3 12#usize 12 y12 y13 y14 y15 rfl (by decide) By12 By13 By14 By15
+  obtain ⟨y16, hy16, vy16⟩ := last_partial_sbox_okK s4 16#usize 16 sum rfl (by decide) (by rw [ws4, ws3, ws2, ws1]; simp; exact hB 16 (by decide) (by decide)) Bsum
+  have eq16 : lane s4 16 = lane s 16 := by rw [ws4, ws3, ws2, ws1]; simp
+  rw [eq16] at vy16
+  rw [hsum] at vy16
+  have By16 : y16.val < 2 ^ 40 := by rw [vy16]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y17, hy17, vy17⟩ := last_partial_sbox_okK s4 17#usize 17 sum rfl (by decide) (by rw [ws4, ws3, ws2, ws1]; simp; exact hB 17 (by decide) (by decide)) Bsum
+  have eq17 : lane s4 17 = lane s 17 := by rw [ws4, ws3, ws2, ws1]; simp
+  rw [eq17] at vy17
+  rw [hsum] at vy17
+  have By17 : y17.val < 2 ^ 40 := by rw [vy17]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y18, hy18, vy18⟩ := last_partial_sbox_okK s4 18#usize 18 sum rfl (by decide) (by rw [ws4, ws3, ws2, ws1]; simp; exact hB 18 (by decide) (by decide)) Bsum
+  have eq18 : lane s4 18 = lane s 18 := by rw [ws4, ws3, ws2, ws1]; simp
+  rw [eq18] at vy18
+  rw [hsum] at vy18
+  have By18 : y18.val < 2 ^ 40 := by rw [vy18]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y19, hy19, vy19⟩ := last_partial_sbox_okK s4 19#usize 19 sum rfl (by decide) (by rw [ws4, ws3, ws2, ws1]; simp; exact hB 19 (by decide) (by decide)) Bsum
+  have eq19 : lane s4 19 = lane s 19 := by rw [ws4, ws3, ws2, ws1]; simp
+  rw [eq19] at vy19
+  rw [hsum] at vy19
+  have By19 : y19.val < 2 ^ 40 := by rw [vy19]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s5, hs5, ws5⟩ := block4_inline_okK s4 16#usize 16 y16 y17 y18 y19 rfl (by decide) By16 By17 By18 By19
+  obtain ⟨y20, hy20, vy20⟩ := last_partial_sbox_okK s5 20#usize 20 sum rfl (by decide) (by rw [ws5, ws4, ws3, ws2, ws1]; simp; exact hB 20 (by decide) (by decide)) Bsum
+  have eq20 : lane s5 20 = lane s 20 := by rw [ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq20] at vy20
+  rw [hsum] at vy20
+  have By20 : y20.val < 2 ^ 40 := by rw [vy20]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y21, hy21, vy21⟩ := last_partial_sbox_okK s5 21#usize 21 sum rfl (by decide) (by rw [ws5, ws4, ws3, ws2, ws1]; simp; exact hB 21 (by decide) (by decide)) Bsum
+  have eq21 : lane s5 21 = lane s 21 := by rw [ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq21] at vy21
+  rw [hsum] at vy21
+  have By21 : y21.val < 2 ^ 40 := by rw [vy21]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y22, hy22, vy22⟩ := last_partial_sbox_okK s5 22#usize 22 sum rfl (by decide) (by rw [ws5, ws4, ws3, ws2, ws1]; simp; exact hB 22 (by decide) (by decide)) Bsum
+  have eq22 : lane s5 22 = lane s 22 := by rw [ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq22] at vy22
+  rw [hsum] at vy22
+  have By22 : y22.val < 2 ^ 40 := by rw [vy22]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨y23, hy23, vy23⟩ := last_partial_sbox_okK s5 23#usize 23 sum rfl (by decide) (by rw [ws5, ws4, ws3, ws2, ws1]; simp; exact hB 23 (by decide) (by decide)) Bsum
+  have eq23 : lane s5 23 = lane s 23 := by rw [ws5, ws4, ws3, ws2, ws1]; simp
+  rw [eq23] at vy23
+  rw [hsum] at vy23
+  have By23 : y23.val < 2 ^ 40 := by rw [vy23]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨s6, hs6, ws6⟩ := block4_inline_okK s5 20#usize 20 y20 y21 y22 y23 rfl (by decide) By20 By21 By22 By23
+  simp only [hy0, hy1, hy2, hy3, hy4, hy5, hy6, hy7, hy8, hy9, hy10, hy11, hy12, hy13, hy14, hy15, hy16, hy17, hy18, hy19, hy20, hy21, hy22, hy23, hs1, hs2, hs3, hs4, hs5, hs6, bind_ok]
+  refine ⟨s6, rfl, fun k hk => ?_⟩
+  by_cases h0 : k < 4
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws1]; simp only [vy0, vy1, vy2, vy3]
+    have hdiv : 4 * (k / 4) = 0 := by omega
+    unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h1 : k < 8
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws2]; simp only [vy4, vy5, vy6, vy7]
+    have hdiv : 4 * (k / 4) = 4 := by omega
+    unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h2 : k < 12
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws3]; simp only [vy8, vy9, vy10, vy11]
+    have hdiv : 4 * (k / 4) = 8 := by omega
+    unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h3 : k < 16
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws4]; simp only [vy12, vy13, vy14, vy15]
+    have hdiv : 4 * (k / 4) = 12 := by omega
+    unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+  by_cases h4 : k < 20
+  · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ws5]; simp only [vy16, vy17, vy18, vy19]
+    have hdiv : 4 * (k / 4) = 16 := by omega
+    unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+  rw [ws6]; simp only [vy20, vy21, vy22, vy23]
+  have hdiv : 4 * (k / 4) = 20 := by omega
+  unfold blockN_impl f; simp only [hdiv]; interval_cases k <;> simp
+
+theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 24, lane s k < 2 ^ 40) :
+    ∃ out : State, koala_bear.poseidon2.w24.cols_to_state s st = .ok out ∧
+      ∀ k < 24, con out k = columnsN (lane s) k % pKB := by
+  have hp : pKB = 2130706433 := rfl
+  unfold koala_bear.poseidon2.w24.cols_to_state koala_bear.poseidon2.w24.cols_to_state_loop
+  refine loop_spec_impl (fun (x : State × Usize) => koala_bear.poseidon2.w24.cols_to_state_loop.body s x.1 x.2)
+    (fun n x => x.2.val + n = 4 ∧ ∀ k < 24, k % 4 < x.2.val → con x.1 k = columnsN (lane s) k % pKB)
+    (fun out => ∀ k < 24, con out k = columnsN (lane s) k % pKB) ?_ ?_ 4 (st, 0#usize) ⟨rfl, fun _ _ h => absurd h (Nat.not_lt_zero _)⟩
+  · rintro n ⟨u, c⟩ ⟨hn, hd⟩
+    dsimp only at hn hd ⊢
+    have hc : c < 4#usize := by change c.val < 4; omega
+    unfold koala_bear.poseidon2.w24.cols_to_state_loop.body
+    simp only [hc, ↓reduceIte, p64_ok, remP, lift, bind_ok]
+    have e1 : (core.num.Usize.wrapping_add c 1#usize).val = c.val + 1 := addU (by change c.val + 1 < _; omega)
+    have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
+    have e8 : (core.num.Usize.wrapping_add c 8#usize).val = c.val + 8 := addU (by change c.val + 8 < _; omega)
+    have e12 : (core.num.Usize.wrapping_add c 12#usize).val = c.val + 12 := addU (by change c.val + 12 < _; omega)
+    have e16 : (core.num.Usize.wrapping_add c 16#usize).val = c.val + 16 := addU (by change c.val + 16 < _; omega)
+    have e20 : (core.num.Usize.wrapping_add c 20#usize).val = c.val + 20 := addU (by change c.val + 20 < _; omega)
+    obtain ⟨x0, hx0, vx0⟩ := idx s c (by omega)
+    obtain ⟨x1, hx1, vx1⟩ := idx s (core.num.Usize.wrapping_add c 4#usize) (by rw [e4]; omega)
+    rw [e4] at vx1
+    obtain ⟨x2, hx2, vx2⟩ := idx s (core.num.Usize.wrapping_add c 8#usize) (by rw [e8]; omega)
+    rw [e8] at vx2
+    obtain ⟨x3, hx3, vx3⟩ := idx s (core.num.Usize.wrapping_add c 12#usize) (by rw [e12]; omega)
+    rw [e12] at vx3
+    obtain ⟨x4, hx4, vx4⟩ := idx s (core.num.Usize.wrapping_add c 16#usize) (by rw [e16]; omega)
+    rw [e16] at vx4
+    obtain ⟨x5, hx5, vx5⟩ := idx s (core.num.Usize.wrapping_add c 20#usize) (by rw [e20]; omega)
+    rw [e20] at vx5
+    simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+    have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB _ (by omega)
+    have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB _ (by omega)
+    have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB _ (by omega)
+    have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB _ (by omega)
+    have B4 : x4.val < 2 ^ 40 := by rw [vx4]; exact hB _ (by omega)
+    have B5 : x5.val < 2 ^ 40 := by rw [vx5]; exact hB _ (by omega)
+    have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
+    generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
+    have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
+    generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
+    have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
+    generalize core.num.U64.wrapping_add q2 x3 = q3 at t3 ⊢
+    have t4 : (core.num.U64.wrapping_add q3 x4).val = q3.val + x4.val := add64 (by omega)
+    generalize core.num.U64.wrapping_add q3 x4 = q4 at t4 ⊢
+    have t5 : (core.num.U64.wrapping_add q4 x5).val = q4.val + x5.val := add64 (by omega)
+    generalize core.num.U64.wrapping_add q4 x5 = sum at t5 ⊢
+    set w0 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x0 sum) pU)
+    have hw0 : w0.val = (x0.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x0 sum) pU).val = (x0.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w0]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    set w1 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x1 sum) pU)
+    have hw1 : w1.val = (x1.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x1 sum) pU).val = (x1.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w1]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    set w2 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x2 sum) pU)
+    have hw2 : w2.val = (x2.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x2 sum) pU).val = (x2.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w2]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    set w3 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x3 sum) pU)
+    have hw3 : w3.val = (x3.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x3 sum) pU).val = (x3.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w3]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    set w4 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x4 sum) pU)
+    have hw4 : w4.val = (x4.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x4 sum) pU).val = (x4.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w4]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    set w5 : koala_bear.KoalaBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x5 sum) pU)
+    have hw5 : w5.val = (x5.val + sum.val) % pKB := by
+      have hm : (umod (core.num.U64.wrapping_add x5 sum) pU).val = (x5.val + sum.val) % pKB := by rw [umodP_val, add64 (by omega)]
+      simp only [w5]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
+    obtain ⟨u0, g0, wu0⟩ := state_upd u c w0 (by omega)
+    obtain ⟨u1, g1, wu1⟩ := state_upd u0 (core.num.Usize.wrapping_add c 4#usize) w1 (by rw [e4]; omega)
+    rw [e4] at wu1
+    obtain ⟨u2, g2, wu2⟩ := state_upd u1 (core.num.Usize.wrapping_add c 8#usize) w2 (by rw [e8]; omega)
+    rw [e8] at wu2
+    obtain ⟨u3, g3, wu3⟩ := state_upd u2 (core.num.Usize.wrapping_add c 12#usize) w3 (by rw [e12]; omega)
+    rw [e12] at wu3
+    obtain ⟨u4, g4, wu4⟩ := state_upd u3 (core.num.Usize.wrapping_add c 16#usize) w4 (by rw [e16]; omega)
+    rw [e16] at wu4
+    obtain ⟨u5, g5, wu5⟩ := state_upd u4 (core.num.Usize.wrapping_add c 20#usize) w5 (by rw [e20]; omega)
+    rw [e20] at wu5
+    simp only [g0, g1, g2, g3, g4, g5, bind_ok]
+    refine ⟨_, rfl, by dsimp only; rw [e1]; omega, fun j hj hjc => ?_⟩
+    dsimp only at hjc ⊢; rw [e1] at hjc
+    rw [wu5, wu4, wu3, wu2, wu1, wu0]
+    by_cases hlt : j % 4 < c.val
+    · split_ifs <;> first | exact hd j hj hlt | omega
+    · have hm : j % 4 = c.val := by omega
+      have hj' : j = c.val ∨ j = c.val + 4 ∨ j = c.val + 8 ∨ j = c.val + 12 ∨ j = c.val + 16 ∨ j = c.val + 20 := by omega
+      unfold columnsN; rw [hm]
+      rcases hj' with h | h | h | h | h | h <;> subst h <;> simp only [hw0, hw1, hw2, hw3, hw4, hw5, ← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5] <;> split_ifs <;> first | (congr 1; omega) | omega
+  · rintro ⟨u, c⟩ ⟨hn, hd⟩
+    dsimp only at hn hd ⊢
+    have hc : ¬ c < 4#usize := by change ¬ c.val < 4; omega
+    unfold koala_bear.poseidon2.w24.cols_to_state_loop.body
+    simp only [hc, ↓reduceIte]
+    exact ⟨u, rfl, fun j hj => hd j hj (by omega)⟩
+
+/-! ## Specification
+
+Poseidon2 (Grassi, Khovratovich and Schofnegger) at width 24 over `FKB = ZMod pKB`, written without reference
+to the Rust. A state is a function on lane numbers; only lanes `0..23` matter. -/
+
+/-- The external matrix: the four-lane block, then every lane plus its column sum. -/
+def externalLayer (z : ℕ → FKB) : ℕ → FKB := columnsN (blockN_impl z)
+
+/-- The internal matrix `J + diag(V)`, where `J` is all ones and `V` is the crate's `DIAG` table. -/
+def internalLayer (z : ℕ → FKB) (k : ℕ) : FKB :=
+  ∑ j ∈ Finset.range 24, z j + (dg k : FKB) * z k
+
+def fullRound (rc : ℕ → FKB) (z : ℕ → FKB) : ℕ → FKB := externalLayer fun k => (z k + rc k) ^ 3
+
+def partialRound (rc : FKB) (z : ℕ → FKB) : ℕ → FKB := internalLayer fun k => if k = 0 then (z 0 + rc) ^ 3 else z k
+
+/-- `step (n - 1) (.. (step 1 (step 0 z)))`. -/
+def rounds (step : ℕ → (ℕ → FKB) → ℕ → FKB) : ℕ → (ℕ → FKB) → ℕ → FKB
+  | 0, z => z
+  | n + 1, z => step n (rounds step n z)
+
+/-- Round constants, read from the crate's tables. -/
+def initialC (r k : ℕ) : FKB := con (koala_bear.poseidon2.w24.INITIAL.val.getD r (Array.repeat 24#usize 0#u32)) k
+def finalC (r k : ℕ) : FKB := con (koala_bear.poseidon2.w24.FINAL.val.getD r (Array.repeat 24#usize 0#u32)) k
+def internalC (r : ℕ) : FKB := (koala_bear.poseidon2.w24.INTERNAL.val.getD r 0#u32).val
+
+/-- An external layer, 4 full rounds, 23 partial rounds, 4 full rounds. -/
+def permutation (z : ℕ → FKB) : ℕ → FKB :=
+  rounds (fun r => fullRound (finalC r)) 4
+    (rounds (fun r => partialRound (internalC r)) 23
+      (rounds (fun r => fullRound (initialC r)) 4 (externalLayer z)))
+
+/-! ## The kernels compute the specification -/
+
+/-- The lanes of `s` represent the field state `z`. -/
+def Rep (s : Lanes) (z : ℕ → FKB) : Prop := ∀ k < 24, (lane s k : FKB) = z k
+
+/-- Invariant during the partial rounds: lane 0 lives unreduced in `s0`, lanes `1..23` live
+reduced in `s`, and `rest` holds their integer sum. -/
+def PRep (s : Lanes) (s0 rest : U64) (z : ℕ → FKB) : Prop :=
+  s0.val < 2 ^ 40 ∧ (s0.val : FKB) = z 0 ∧
+  (∀ k, 1 ≤ k → k < 24 → lane s k < pKB ∧ (lane s k : FKB) = z k) ∧
+  rest.val = ∑ k ∈ Finset.Ico 1 24, lane s k
+
+theorem cast_mod (n : ℕ) : ((n % pKB : ℕ) : FKB) = n := ZMod.natCast_mod n pKB
+
+theorem columnsN_cast {f : ℕ → ℕ} {g : ℕ → FKB} (h : ∀ k < 24, (f k : FKB) = g k) :
+    ∀ k < 24, ((columnsN f k : ℕ) : FKB) = columnsN g k := by
+  intro k hk
+  unfold columnsN
+  push_cast
+  rw [h k hk, h (k % 4) (by omega), h (k % 4 + 4) (by omega), h (k % 4 + 8) (by omega), h (k % 4 + 12) (by omega), h (k % 4 + 16) (by omega), h (k % 4 + 20) (by omega)]
+
+theorem blockN_impl_cast {f : ℕ → ℕ} {g : ℕ → FKB} (h : ∀ k < 24, (f k : FKB) = g k) :
+    ∀ k < 24, ((blockN_impl f k : ℕ) : FKB) = blockN_impl g k := by
+  intro k hk
+  have h0 := h (4 * (k / 4)) (by omega)
+  have h1 := h (4 * (k / 4) + 1) (by omega)
+  have h2 := h (4 * (k / 4) + 2) (by omega)
+  have h3 := h (4 * (k / 4) + 3) (by omega)
+  unfold blockN_impl; try dsimp only
+  rw [← h0, ← h1, ← h2, ← h3]; split_ifs <;> push_cast <;> rfl
+
+theorem blockN_impl_bound {f : ℕ → ℕ} (hB : ∀ k < 24, f k < pKB) :
+    ∀ k < 24, blockN_impl f k < 7 * pKB := by
+  intro k hk
+  have h0 := hB (4 * (k / 4)) (by omega)
+  have h1 := hB (4 * (k / 4) + 1) (by omega)
+  have h2 := hB (4 * (k / 4) + 2) (by omega)
+  have h3 := hB (4 * (k / 4) + 3) (by omega)
+  unfold blockN_impl; try dsimp only; split_ifs <;> omega
+
+theorem columnsN_bound {f : ℕ → ℕ} (hB : ∀ k < 24, f k < 7 * pKB) :
+    ∀ k < 24, columnsN f k < 2 ^ 40 := by
+  have hp : pKB = 2130706433 := rfl
+  intro k hk
+  unfold columnsN
+  have h0 := hB k hk
+  have hm0 := hB (k % 4) (by omega)
+  have hm1 := hB (k % 4 + 4) (by omega)
+  have hm2 := hB (k % 4 + 8) (by omega)
+  have hm3 := hB (k % 4 + 12) (by omega)
+  have hm4 := hB (k % 4 + 16) (by omega)
+  have hm5 := hB (k % 4 + 20) (by omega)
+  omega
+
+theorem full_step_rep {s : Lanes} {prev : ℕ → FKB} (rc : Array U32 24#usize)
+    (hB : ∀ k < 24, lane s k < 7 * pKB) (h : Rep s (blockN_impl prev)) :
+    ∃ s1 s2, koala_bear.poseidon2.w24.mix_all_cols s = .ok s1 ∧ koala_bear.poseidon2.w24.full_sbox_blocks s1 rc = .ok s2 ∧
+      Rep s2 (blockN_impl (fun k => (externalLayer prev k + (con rc k : FKB)) ^ 3)) ∧
+      ∀ k < 24, lane s2 k < 7 * pKB := by
+  have hp : pKB = 2130706433 := rfl
+  obtain ⟨s1, h1, v1⟩ := mix_all_cols_ok s (fun k hk => by have := hB k hk; omega)
+  have Bs1 : ∀ k < 24, lane s1 k < 2 ^ 40 := fun k hk => by rw [v1 k hk]; exact columnsN_bound hB k hk
+  have Rs1 : Rep s1 (externalLayer prev) := fun k hk => by
+    rw [v1 k hk]; exact columnsN_cast h k hk
+  obtain ⟨s2, h2, v2⟩ := full_sbox_blocks_ok s1 rc Bs1
+  refine ⟨s1, s2, h1, h2, ?_, ?_⟩
+  · intro k hk
+    rw [v2 k hk]
+    refine blockN_impl_cast (fun j hj => ?_) k hk
+    rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, Rs1 j hj]
+  · intro k hk
+    rw [v2 k hk]
+    exact blockN_impl_bound (fun j _ => Nat.mod_lt _ (by decide)) k hk
+
+theorem cols_to_partial_rep {s : Lanes} {prev : ℕ → FKB}
+    (hB : ∀ k < 24, lane s k < 7 * pKB) (h : Rep s (blockN_impl prev)) :
+    ∃ s0 rest s', koala_bear.poseidon2.w24.cols_to_partial s = .ok ((s0, rest), s') ∧
+      PRep s' s0 rest (externalLayer prev) := by
+  obtain ⟨s0, rest, s', hok, hs0, hlanes, hrest⟩ := cols_to_partial_ok s hB
+  refine ⟨s0, rest, s', hok, ?_, ?_, ?_, hrest⟩
+  · rw [hs0]; exact columnsN_bound hB 0 (by decide)
+  · rw [hs0]; exact columnsN_cast h 0 (by decide)
+  · intro k hk1 hkW
+    rw [hlanes k hk1 hkW]
+    exact ⟨Nat.mod_lt _ (by decide), by rw [cast_mod]; exact columnsN_cast h k hkW⟩
+
+
+theorem full_step_rounds {s : Lanes} {stepC : ℕ → ℕ → FKB} {z0 : ℕ → FKB}
+    (r : ℕ) (rc : Array U32 24#usize) (hrc : ∀ k, (con rc k : FKB) = stepC (r + 1) k)
+    (hB : ∀ k < 24, lane s k < 7 * pKB)
+    (h : Rep s (blockN_impl (fun k => (rounds (fun i => fullRound (stepC i)) r z0 k + stepC r k) ^ 3))) :
+    ∃ s1 s2, koala_bear.poseidon2.w24.mix_all_cols s = .ok s1 ∧ koala_bear.poseidon2.w24.full_sbox_blocks s1 rc = .ok s2 ∧
+      Rep s2 (blockN_impl (fun k => (rounds (fun i => fullRound (stepC i)) (r + 1) z0 k + stepC (r + 1) k) ^ 3)) ∧
+      ∀ k < 24, lane s2 k < 7 * pKB := by
+  obtain ⟨s1, s2, h1, h2, R, B⟩ := full_step_rep rc hB h
+  refine ⟨s1, s2, h1, h2, ?_, B⟩
+  have heq : (fun k => (externalLayer (fun j => (rounds (fun i => fullRound (stepC i)) r z0 j + stepC r j) ^ 3) k + (con rc k : FKB)) ^ 3) =
+      (fun k => (rounds (fun i => fullRound (stepC i)) (r + 1) z0 k + stepC (r + 1) k) ^ 3) := by
+    funext k; rw [hrc k]; rfl
+  rw [heq] at R; exact R
+
+theorem cols_to_partial_rounds {s : Lanes} {stepC : ℕ → ℕ → FKB} {z0 : ℕ → FKB}
+    (r : ℕ) (hB : ∀ k < 24, lane s k < 7 * pKB)
+    (h : Rep s (blockN_impl (fun k => (rounds (fun i => fullRound (stepC i)) r z0 k + stepC r k) ^ 3))) :
+    ∃ s0 rest s', koala_bear.poseidon2.w24.cols_to_partial s = .ok ((s0, rest), s') ∧
+      PRep s' s0 rest (rounds (fun i => fullRound (stepC i)) (r + 1) z0) :=
+  cols_to_partial_rep hB h
+
+theorem partial_step_rep {s : Lanes} {s0 rest : U64} {z : ℕ → FKB}
+    (hP : PRep s s0 rest z) (rc : U32) :
+    ∃ next_s0 next_rest s', koala_bear.poseidon2.w24.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
+      PRep s' next_s0 next_rest (partialRound (rc.val : FKB) z) := by
+  have hp : pKB = 2130706433 := rfl
+  rcases hP with ⟨hs0B, hs0F, hlanes, hrest⟩
+  obtain ⟨ns0, nrest, s', hok, hns0, hsl, hnrest⟩ :=
+    partial_step_ok s s0 rest rc hs0B (fun k h1 hW => (hlanes k h1 hW).1) hrest
+  set x0 : ℕ := ((s0.val + rc.val) % pKB) ^ 3 % pKB
+  have Bx0 : x0 < pKB := Nat.mod_lt _ (by decide)
+  have hrestB : rest.val < 23 * pKB := by
+    rw [hrest]
+    calc ∑ k ∈ Finset.Ico 1 24, lane s k < ∑ _k ∈ Finset.Ico 1 24, pKB := by
+          apply Finset.sum_lt_sum_of_nonempty (⟨1, by decide⟩ : (Finset.Ico 1 24).Nonempty)
+          intro k hk; simp only [Finset.mem_Ico] at hk; exact (hlanes k hk.1 hk.2).1
+      _ = 23 * pKB := by simp
+  have Fx0 : (x0 : FKB) = (z 0 + (rc.val : FKB)) ^ 3 := by
+    simp only [x0]; rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, hs0F]
+  have Frest : (rest.val : FKB) = ∑ k ∈ Finset.Ico 1 24, z k := by
+    rw [hrest, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    simp only [Finset.mem_Ico] at hk
+    exact (hlanes k hk.1 hk.2).2
+  have Fsum : ((rest.val + x0 : ℕ) : FKB) =
+      ∑ k ∈ Finset.range 24, (if k = 0 then (z 0 + (rc.val : FKB)) ^ 3 else z k) := by
+    rw [← Nat.Ico_zero_eq_range, Finset.sum_eq_sum_Ico_succ_bot (by decide : 0 < 24)]
+    simp only [ite_true]
+    have hrest_eq : ∑ k ∈ Finset.Ico 1 24, (if k = 0 then (z 0 + (rc.val : FKB)) ^ 3 else z k) =
+        ∑ k ∈ Finset.Ico 1 24, z k := by
+      refine Finset.sum_congr rfl fun k hk => ?_
+      simp only [Finset.mem_Ico] at hk; rw [ite_eq_right (by omega)]
+    rw [hrest_eq, Nat.cast_add, Frest, Fx0]; ring
+  have Fdg0 : (dg 0 : FKB) = -2 := by
+    rw [dg0, Nat.cast_sub (by decide : 2 ≤ pKB), ZMod.natCast_self]; ring
+  refine ⟨ns0, nrest, s', hok, ?_, ?_, ?_, hnrest⟩
+  · rw [hns0]; omega
+  · rw [hns0, Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, add_zero]
+    unfold partialRound internalLayer
+    beta_reduce
+    rw [← Fsum, ite_eq_left rfl, Fdg0, ← Fx0, Nat.cast_add]; ring
+  · intro k hk1 hkW
+    rw [hsl k hk1 hkW]
+    refine ⟨Nat.mod_lt _ (by decide), ?_⟩
+    unfold partialRound internalLayer
+    beta_reduce
+    rw [cast_mod, Nat.cast_add, Nat.cast_mul, Fsum, ite_eq_right (by omega), (hlanes k hk1 hkW).2]; ring
+
+theorem last_partial_and_final0_blocks_rep {s : Lanes} {s0 rest : U64} {z : ℕ → FKB}
+    (hP : PRep s s0 rest z) :
+    ∃ t, koala_bear.poseidon2.w24.last_partial_and_final0_blocks s s0 rest = .ok t ∧
+      Rep t (blockN_impl (fun k => (partialRound (internalC 22) z k + finalC 0 k) ^ 3)) ∧
+      ∀ k < 24, lane t k < 7 * pKB := by
+  have hp : pKB = 2130706433 := rfl
+  rcases hP with ⟨hs0B, hs0F, hlanes, hrest⟩
+  obtain ⟨t, hok, vt⟩ :=
+    last_partial_and_final0_blocks_ok s s0 rest hs0B (fun k h1 hW => (hlanes k h1 hW).1) hrest
+  set x0 : ℕ := ((s0.val + (koala_bear.poseidon2.w24.INTERNAL.val.getD 22 0#u32).val) % pKB) ^ 3 % pKB
+  have Bx0 : x0 < pKB := Nat.mod_lt _ (by decide)
+  have Fx0 : (x0 : FKB) = (z 0 + internalC 22) ^ 3 := by
+    simp only [x0, internalC]; rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, hs0F]
+  have Frest : (rest.val : FKB) = ∑ k ∈ Finset.Ico 1 24, z k := by
+    rw [hrest, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    simp only [Finset.mem_Ico] at hk
+    exact (hlanes k hk.1 hk.2).2
+  have Fsum : ((rest.val + x0 : ℕ) : FKB) =
+      ∑ k ∈ Finset.range 24, (if k = 0 then (z 0 + internalC 22) ^ 3 else z k) := by
+    rw [← Nat.Ico_zero_eq_range, Finset.sum_eq_sum_Ico_succ_bot (by decide : 0 < 24)]
+    simp only [ite_true]
+    have hrest_eq : ∑ k ∈ Finset.Ico 1 24, (if k = 0 then (z 0 + internalC 22) ^ 3 else z k) =
+        ∑ k ∈ Finset.Ico 1 24, z k := by
+      refine Finset.sum_congr rfl fun k hk => ?_
+      simp only [Finset.mem_Ico] at hk; rw [ite_eq_right (by omega)]
+    rw [hrest_eq, Nat.cast_add, Frest, Fx0]; ring
+  have Fdg0 : (dg 0 : FKB) = -2 := by
+    rw [dg0, Nat.cast_sub (by decide : 2 ≤ pKB), ZMod.natCast_self]; ring
+  refine ⟨t, hok, ?_, ?_⟩
+  · intro k hk
+    rw [vt k hk]
+    refine blockN_impl_cast (fun j hj => ?_) k hk
+    by_cases hj0 : j = 0
+    · subst hj0
+      simp only [ite_true]
+      rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, Nat.cast_sub (by omega), Nat.cast_add,
+        ZMod.natCast_self, add_zero]
+      unfold partialRound internalLayer finalC
+      beta_reduce
+      rw [← Fsum, ite_eq_left rfl, Fdg0, ← Fx0, Nat.cast_add]; ring
+    · simp only [ite_eq_right hj0]
+      rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, Nat.cast_add, Nat.cast_mul]
+      unfold partialRound internalLayer finalC
+      beta_reduce
+      rw [Fsum, ite_eq_right hj0, (hlanes j (by omega) hj).2]; ring
+  · intro k hk
+    rw [vt k hk]
+    refine blockN_impl_bound (fun j _ => ?_) k hk
+    split_ifs <;> exact Nat.mod_lt _ (by decide)
+
+theorem permute_lanes_rep {s : Lanes} {z : ℕ → FKB}
+    (hB : ∀ k < 24, lane s k < 7 * pKB) (h : Rep s (blockN_impl z)) :
+    let z_f2 := rounds (fun r => fullRound (finalC r)) 3
+      (rounds (fun r => partialRound (internalC r)) 23
+        (rounds (fun r => fullRound (initialC r)) 4 (externalLayer z)))
+    ∃ t, koala_bear.poseidon2.w24.permute_lanes s = .ok t ∧
+      Rep t (blockN_impl (fun k => (z_f2 k + finalC 3 k) ^ 3)) ∧
+      ∀ k < 24, lane t k < 7 * pKB := by
+  dsimp only
+  have hi0 := table_idxK koala_bear.poseidon2.w24.INITIAL 0#usize 0 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hi1 := table_idxK koala_bear.poseidon2.w24.INITIAL 1#usize 1 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hi2 := table_idxK koala_bear.poseidon2.w24.INITIAL 2#usize 2 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hi3 := table_idxK koala_bear.poseidon2.w24.INITIAL 3#usize 3 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hf1 := table_idxK koala_bear.poseidon2.w24.FINAL 1#usize 1 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hf2 := table_idxK koala_bear.poseidon2.w24.FINAL 2#usize 2 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hf3 := table_idxK koala_bear.poseidon2.w24.FINAL 3#usize 3 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  obtain ⟨s1, s2, hm1, hf_i0, R2, B2⟩ := full_step_rep (koala_bear.poseidon2.w24.INITIAL.val.getD 0 (Array.repeat 24#usize 0#u32)) hB h
+  have R2' : Rep s2 (blockN_impl (fun k => (rounds (fun i => fullRound (initialC i)) 0 (externalLayer z) k + initialC 0 k) ^ 3)) := R2
+  obtain ⟨s3, s4, hm2, hf_i1, R4, B4⟩ := full_step_rounds (stepC := initialC) 0 (koala_bear.poseidon2.w24.INITIAL.val.getD 1 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B2 R2'
+  obtain ⟨s5, s6, hm3, hf_i2, R6, B6⟩ := full_step_rounds (stepC := initialC) 1 (koala_bear.poseidon2.w24.INITIAL.val.getD 2 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B4 R4
+  obtain ⟨s7, s8, hm4, hf_i3, R8, B8⟩ := full_step_rounds (stepC := initialC) 2 (koala_bear.poseidon2.w24.INITIAL.val.getD 3 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B6 R6
+  obtain ⟨s0, rest, s9, hcp, hp9⟩ := cols_to_partial_rounds (stepC := initialC) 3 B8 R8
+  generalize rounds (fun r => fullRound (initialC r)) 4 (externalLayer z) = z5 at hp9 ⊢
+  have hic0 := table_idxK koala_bear.poseidon2.w24.INTERNAL 0#usize 0 0#u32 rfl (by decide)
+  obtain ⟨s0p1, rp1, sp1, hps0, hpp1⟩ := partial_step_rep hp9 (koala_bear.poseidon2.w24.INTERNAL.val.getD 0 0#u32)
+  change PRep sp1 s0p1 rp1 (rounds (fun r => partialRound (internalC r)) 1 z5) at hpp1
+  have hic1 := table_idxK koala_bear.poseidon2.w24.INTERNAL 1#usize 1 0#u32 rfl (by decide)
+  obtain ⟨s0p2, rp2, sp2, hps1, hpp2⟩ := partial_step_rep hpp1 (koala_bear.poseidon2.w24.INTERNAL.val.getD 1 0#u32)
+  change PRep sp2 s0p2 rp2 (rounds (fun r => partialRound (internalC r)) 2 z5) at hpp2
+  have hic2 := table_idxK koala_bear.poseidon2.w24.INTERNAL 2#usize 2 0#u32 rfl (by decide)
+  obtain ⟨s0p3, rp3, sp3, hps2, hpp3⟩ := partial_step_rep hpp2 (koala_bear.poseidon2.w24.INTERNAL.val.getD 2 0#u32)
+  change PRep sp3 s0p3 rp3 (rounds (fun r => partialRound (internalC r)) 3 z5) at hpp3
+  have hic3 := table_idxK koala_bear.poseidon2.w24.INTERNAL 3#usize 3 0#u32 rfl (by decide)
+  obtain ⟨s0p4, rp4, sp4, hps3, hpp4⟩ := partial_step_rep hpp3 (koala_bear.poseidon2.w24.INTERNAL.val.getD 3 0#u32)
+  change PRep sp4 s0p4 rp4 (rounds (fun r => partialRound (internalC r)) 4 z5) at hpp4
+  have hic4 := table_idxK koala_bear.poseidon2.w24.INTERNAL 4#usize 4 0#u32 rfl (by decide)
+  obtain ⟨s0p5, rp5, sp5, hps4, hpp5⟩ := partial_step_rep hpp4 (koala_bear.poseidon2.w24.INTERNAL.val.getD 4 0#u32)
+  change PRep sp5 s0p5 rp5 (rounds (fun r => partialRound (internalC r)) 5 z5) at hpp5
+  have hic5 := table_idxK koala_bear.poseidon2.w24.INTERNAL 5#usize 5 0#u32 rfl (by decide)
+  obtain ⟨s0p6, rp6, sp6, hps5, hpp6⟩ := partial_step_rep hpp5 (koala_bear.poseidon2.w24.INTERNAL.val.getD 5 0#u32)
+  change PRep sp6 s0p6 rp6 (rounds (fun r => partialRound (internalC r)) 6 z5) at hpp6
+  have hic6 := table_idxK koala_bear.poseidon2.w24.INTERNAL 6#usize 6 0#u32 rfl (by decide)
+  obtain ⟨s0p7, rp7, sp7, hps6, hpp7⟩ := partial_step_rep hpp6 (koala_bear.poseidon2.w24.INTERNAL.val.getD 6 0#u32)
+  change PRep sp7 s0p7 rp7 (rounds (fun r => partialRound (internalC r)) 7 z5) at hpp7
+  have hic7 := table_idxK koala_bear.poseidon2.w24.INTERNAL 7#usize 7 0#u32 rfl (by decide)
+  obtain ⟨s0p8, rp8, sp8, hps7, hpp8⟩ := partial_step_rep hpp7 (koala_bear.poseidon2.w24.INTERNAL.val.getD 7 0#u32)
+  change PRep sp8 s0p8 rp8 (rounds (fun r => partialRound (internalC r)) 8 z5) at hpp8
+  have hic8 := table_idxK koala_bear.poseidon2.w24.INTERNAL 8#usize 8 0#u32 rfl (by decide)
+  obtain ⟨s0p9, rp9, sp9, hps8, hpp9⟩ := partial_step_rep hpp8 (koala_bear.poseidon2.w24.INTERNAL.val.getD 8 0#u32)
+  change PRep sp9 s0p9 rp9 (rounds (fun r => partialRound (internalC r)) 9 z5) at hpp9
+  have hic9 := table_idxK koala_bear.poseidon2.w24.INTERNAL 9#usize 9 0#u32 rfl (by decide)
+  obtain ⟨s0p10, rp10, sp10, hps9, hpp10⟩ := partial_step_rep hpp9 (koala_bear.poseidon2.w24.INTERNAL.val.getD 9 0#u32)
+  change PRep sp10 s0p10 rp10 (rounds (fun r => partialRound (internalC r)) 10 z5) at hpp10
+  have hic10 := table_idxK koala_bear.poseidon2.w24.INTERNAL 10#usize 10 0#u32 rfl (by decide)
+  obtain ⟨s0p11, rp11, sp11, hps10, hpp11⟩ := partial_step_rep hpp10 (koala_bear.poseidon2.w24.INTERNAL.val.getD 10 0#u32)
+  change PRep sp11 s0p11 rp11 (rounds (fun r => partialRound (internalC r)) 11 z5) at hpp11
+  have hic11 := table_idxK koala_bear.poseidon2.w24.INTERNAL 11#usize 11 0#u32 rfl (by decide)
+  obtain ⟨s0p12, rp12, sp12, hps11, hpp12⟩ := partial_step_rep hpp11 (koala_bear.poseidon2.w24.INTERNAL.val.getD 11 0#u32)
+  change PRep sp12 s0p12 rp12 (rounds (fun r => partialRound (internalC r)) 12 z5) at hpp12
+  have hic12 := table_idxK koala_bear.poseidon2.w24.INTERNAL 12#usize 12 0#u32 rfl (by decide)
+  obtain ⟨s0p13, rp13, sp13, hps12, hpp13⟩ := partial_step_rep hpp12 (koala_bear.poseidon2.w24.INTERNAL.val.getD 12 0#u32)
+  change PRep sp13 s0p13 rp13 (rounds (fun r => partialRound (internalC r)) 13 z5) at hpp13
+  have hic13 := table_idxK koala_bear.poseidon2.w24.INTERNAL 13#usize 13 0#u32 rfl (by decide)
+  obtain ⟨s0p14, rp14, sp14, hps13, hpp14⟩ := partial_step_rep hpp13 (koala_bear.poseidon2.w24.INTERNAL.val.getD 13 0#u32)
+  change PRep sp14 s0p14 rp14 (rounds (fun r => partialRound (internalC r)) 14 z5) at hpp14
+  have hic14 := table_idxK koala_bear.poseidon2.w24.INTERNAL 14#usize 14 0#u32 rfl (by decide)
+  obtain ⟨s0p15, rp15, sp15, hps14, hpp15⟩ := partial_step_rep hpp14 (koala_bear.poseidon2.w24.INTERNAL.val.getD 14 0#u32)
+  change PRep sp15 s0p15 rp15 (rounds (fun r => partialRound (internalC r)) 15 z5) at hpp15
+  have hic15 := table_idxK koala_bear.poseidon2.w24.INTERNAL 15#usize 15 0#u32 rfl (by decide)
+  obtain ⟨s0p16, rp16, sp16, hps15, hpp16⟩ := partial_step_rep hpp15 (koala_bear.poseidon2.w24.INTERNAL.val.getD 15 0#u32)
+  change PRep sp16 s0p16 rp16 (rounds (fun r => partialRound (internalC r)) 16 z5) at hpp16
+  have hic16 := table_idxK koala_bear.poseidon2.w24.INTERNAL 16#usize 16 0#u32 rfl (by decide)
+  obtain ⟨s0p17, rp17, sp17, hps16, hpp17⟩ := partial_step_rep hpp16 (koala_bear.poseidon2.w24.INTERNAL.val.getD 16 0#u32)
+  change PRep sp17 s0p17 rp17 (rounds (fun r => partialRound (internalC r)) 17 z5) at hpp17
+  have hic17 := table_idxK koala_bear.poseidon2.w24.INTERNAL 17#usize 17 0#u32 rfl (by decide)
+  obtain ⟨s0p18, rp18, sp18, hps17, hpp18⟩ := partial_step_rep hpp17 (koala_bear.poseidon2.w24.INTERNAL.val.getD 17 0#u32)
+  change PRep sp18 s0p18 rp18 (rounds (fun r => partialRound (internalC r)) 18 z5) at hpp18
+  have hic18 := table_idxK koala_bear.poseidon2.w24.INTERNAL 18#usize 18 0#u32 rfl (by decide)
+  obtain ⟨s0p19, rp19, sp19, hps18, hpp19⟩ := partial_step_rep hpp18 (koala_bear.poseidon2.w24.INTERNAL.val.getD 18 0#u32)
+  change PRep sp19 s0p19 rp19 (rounds (fun r => partialRound (internalC r)) 19 z5) at hpp19
+  have hic19 := table_idxK koala_bear.poseidon2.w24.INTERNAL 19#usize 19 0#u32 rfl (by decide)
+  obtain ⟨s0p20, rp20, sp20, hps19, hpp20⟩ := partial_step_rep hpp19 (koala_bear.poseidon2.w24.INTERNAL.val.getD 19 0#u32)
+  change PRep sp20 s0p20 rp20 (rounds (fun r => partialRound (internalC r)) 20 z5) at hpp20
+  have hic20 := table_idxK koala_bear.poseidon2.w24.INTERNAL 20#usize 20 0#u32 rfl (by decide)
+  obtain ⟨s0p21, rp21, sp21, hps20, hpp21⟩ := partial_step_rep hpp20 (koala_bear.poseidon2.w24.INTERNAL.val.getD 20 0#u32)
+  change PRep sp21 s0p21 rp21 (rounds (fun r => partialRound (internalC r)) 21 z5) at hpp21
+  have hic21 := table_idxK koala_bear.poseidon2.w24.INTERNAL 21#usize 21 0#u32 rfl (by decide)
+  obtain ⟨s0p22, rp22, sp22, hps21, hpp22⟩ := partial_step_rep hpp21 (koala_bear.poseidon2.w24.INTERNAL.val.getD 21 0#u32)
+  change PRep sp22 s0p22 rp22 (rounds (fun r => partialRound (internalC r)) 22 z5) at hpp22
+  let s10 := sp22; let s01 := s0p22; let rest1 := rp22
+  have hp10 : PRep s10 s01 rest1 (rounds (fun r => partialRound (internalC r)) 22 z5) := hpp22
+  try dsimp only at hp10
+  obtain ⟨s11, hlp, R11, B11⟩ := last_partial_and_final0_blocks_rep hp10
+  have R11' : Rep s11 (blockN_impl (fun k => (rounds (fun i => fullRound (finalC i)) 0 (rounds (fun r => partialRound (internalC r)) 23 z5) k + finalC 0 k) ^ 3)) := R11
+  generalize rounds (fun r => partialRound (internalC r)) 23 z5 = zp at R11' ⊢
+  obtain ⟨s12, s13, hm5, hf_f1, R13, B13⟩ := full_step_rounds (stepC := finalC) 0 (koala_bear.poseidon2.w24.FINAL.val.getD 1 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B11 R11'
+  obtain ⟨s14, s15, hm6, hf_f2, R15, B15⟩ := full_step_rounds (stepC := finalC) 1 (koala_bear.poseidon2.w24.FINAL.val.getD 2 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B13 R13
+  obtain ⟨s16, s17, hm7, hf_f3, R17, B17⟩ := full_step_rounds (stepC := finalC) 2 (koala_bear.poseidon2.w24.FINAL.val.getD 3 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B15 R15
+  refine ⟨s17, ?_, R17, B17⟩
+  unfold koala_bear.poseidon2.w24.permute_lanes
+  rw [hm1, bind_ok, hi0, bind_ok, hf_i0, bind_ok,
+      hm2, bind_ok, hi1, bind_ok, hf_i1, bind_ok,
+      hm3, bind_ok, hi2, bind_ok, hf_i2, bind_ok,
+      hm4, bind_ok, hi3, bind_ok, hf_i3, bind_ok,
+      hcp, bind_ok_pair2]
+  rw [hic0, bind_ok, hps0, bind_ok_pair2]
+  rw [hic1, bind_ok, hps1, bind_ok_pair2]
+  rw [hic2, bind_ok, hps2, bind_ok_pair2]
+  rw [hic3, bind_ok, hps3, bind_ok_pair2]
+  rw [hic4, bind_ok, hps4, bind_ok_pair2]
+  rw [hic5, bind_ok, hps5, bind_ok_pair2]
+  rw [hic6, bind_ok, hps6, bind_ok_pair2]
+  rw [hic7, bind_ok, hps7, bind_ok_pair2]
+  rw [hic8, bind_ok, hps8, bind_ok_pair2]
+  rw [hic9, bind_ok, hps9, bind_ok_pair2]
+  rw [hic10, bind_ok, hps10, bind_ok_pair2]
+  rw [hic11, bind_ok, hps11, bind_ok_pair2]
+  rw [hic12, bind_ok, hps12, bind_ok_pair2]
+  rw [hic13, bind_ok, hps13, bind_ok_pair2]
+  rw [hic14, bind_ok, hps14, bind_ok_pair2]
+  rw [hic15, bind_ok, hps15, bind_ok_pair2]
+  rw [hic16, bind_ok, hps16, bind_ok_pair2]
+  rw [hic17, bind_ok, hps17, bind_ok_pair2]
+  rw [hic18, bind_ok, hps18, bind_ok_pair2]
+  rw [hic19, bind_ok, hps19, bind_ok_pair2]
+  rw [hic20, bind_ok, hps20, bind_ok_pair2]
+  rw [hic21, bind_ok, hps21, bind_ok_pair2]
+  rw [hlp, bind_ok, hm5, bind_ok, hf1, bind_ok, hf_f1, bind_ok,
+      hm6, bind_ok, hf2, bind_ok, hf_f2, bind_ok,
+      hm7, bind_ok, hf3, bind_ok, hf_f3]
+
+/-! ## The public function -/
+
+/-- **`koala_bear::poseidon2::w24::permute` is Poseidon2.** On every state whose elements are below `pKB` (which the `KoalaBear` type
+guarantees), the Rust returns without panicking, every output is below `pKB`, and the output is the
+specification's permutation of the input. -/
+theorem permute_correct (st : State) (hB : ∀ k < 24, con st k < pKB) :
+    ∃ out : State, koala_bear.poseidon2.w24.permute st = .ok out ∧ (∀ k < 24, con out k < pKB) ∧
+      ∀ k < 24, (con out k : FKB) = permutation (fun j => (con st j : FKB)) k := by
+  have hp : pKB = 2130706433 := rfl
+  obtain ⟨s1, h1, v1⟩ := init_blocks_ok st (Array.repeat 24#usize 0#u64) hB
+  have Bs1 : ∀ k < 24, lane s1 k < 7 * pKB := fun k hk => by rw [v1 k hk]; exact blockN_impl_bound hB k hk
+  have Rs1 : Rep s1 (blockN_impl (fun j => (con st j : FKB))) := fun k hk => by
+    rw [v1 k hk]; exact blockN_impl_cast (fun _ _ => rfl) k hk
+  obtain ⟨s2, h2, R2, B2⟩ := permute_lanes_rep Bs1 Rs1
+  obtain ⟨out, h3, v3⟩ := cols_to_state_ok s2 st (fun k hk => by have := B2 k hk; omega)
+  refine ⟨out, ?_, fun k hk => by rw [v3 k hk]; exact Nat.mod_lt _ (by decide), fun k hk => ?_⟩
+  · unfold koala_bear.poseidon2.w24.permute
+    simp only [h1, h2, h3, bind_ok]
+  · rw [v3 k hk, cast_mod]
+    exact columnsN_cast R2 k hk
+
+
+
+
+end W24Impl
+
 namespace W24
 
 theorem width_val : koala_bear.poseidon2.w24.WIDTH.val = 24 := by
@@ -1675,227 +4211,43 @@ def compressSpec (domain : FKB) (l r : ℕ → FKB) : ℕ → FKB :=
 def hashSpec (domain : FKB) (xs : List FKB) : ℕ → FKB :=
   hashSpecW 16 (by decide) permutation domain xs
 
-theorem sbox_ok (x : U64) (h : x.val < 2 ^ 31) :
-    ∃ y, koala_bear.poseidon2.w24.sbox x = .ok y ∧ y.val = x.val ^ 3 % pKB :=
-  sbox_kernel_ok koala_bear.poseidon2.w24.sbox (fun _ => rfl) x h
 
-theorem mix_blocks_ok (s : Array U64 24#usize) (hB : ∀ k < 24, laneW s k < 2 ^ 40) :
-    ∃ t, koala_bear.poseidon2.w24.mix_blocks s = .ok t ∧ ∀ k < 24, laneW t k = blockN (laneW s) k :=
-  mix_blocks_generic 6 rfl (by decide)
-    (fun x => koala_bear.poseidon2.w24.mix_blocks_loop.body x.1 x.2)
-    (fun s k => by
-      unfold koala_bear.poseidon2.w24.mix_blocks_loop.body koala_bear.poseidon2.w24.WIDTH; rfl)
-    s hB
+private theorem impl_block_eq (f : ℕ → FKB) : W24Impl.blockN_impl f = blockN f := rfl
 
-theorem mix_columns_ok (s : Array U64 24#usize) (hB : ∀ k < 24, laneW s k < 2 ^ 40) :
-    ∃ t, koala_bear.poseidon2.w24.mix_columns s = .ok t ∧
-      ∀ k < 24, laneW t k = columnsNW 6 (laneW s) k := by
-  have col6 : ∀ (f : ℕ → ℕ) (k : ℕ),
-      columnsNW 6 f k =
-        f k + (f (k % 4) + f (k % 4 + 4) + f (k % 4 + 8) + f (k % 4 + 12) + f (k % 4 + 16) + f (k % 4 + 20)) := by
-    intro f k; unfold columnsNW; simp [Finset.sum_range_succ]
-  refine loop_spec (fun x => koala_bear.poseidon2.w24.mix_columns_loop.body x.1 x.2)
-    (fun n x => x.2.val + n = 4 ∧
-      (∀ k < 24, k % 4 < x.2.val → laneW x.1 k = columnsNW 6 (laneW s) k) ∧
-      ∀ k < 24, x.2.val ≤ k % 4 → laneW x.1 k = laneW s k)
-    (fun t => ∀ k < 24, laneW t k = columnsNW 6 (laneW s) k) ?_ ?_ 4 (s, 0#usize)
-    ⟨rfl, fun _ _ hj => absurd hj (Nat.not_lt_zero _), fun _ _ _ => rfl⟩
-  · rintro n ⟨u, c⟩ ⟨hn, hd, hr⟩
-    dsimp only at hn hd hr ⊢
-    have hc : c < 4#usize := by change c.val < 4; omega
-    unfold koala_bear.poseidon2.w24.mix_columns_loop.body
-    simp only [hc, ↓reduceIte, lift, bind_ok]
-    have e1 : (core.num.Usize.wrapping_add c 1#usize).val = c.val + 1 := addU (by change c.val + 1 < _; omega)
-    have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
-    have e8 : (core.num.Usize.wrapping_add c 8#usize).val = c.val + 8 := addU (by change c.val + 8 < _; omega)
-    have e12 : (core.num.Usize.wrapping_add c 12#usize).val = c.val + 12 := addU (by change c.val + 12 < _; omega)
-    have e16 : (core.num.Usize.wrapping_add c 16#usize).val = c.val + 16 := addU (by change c.val + 16 < _; omega)
-    have e20 : (core.num.Usize.wrapping_add c 20#usize).val = c.val + 20 := addU (by change c.val + 20 < _; omega)
-    generalize core.num.Usize.wrapping_add c 1#usize = c1 at e1 ⊢
-    generalize core.num.Usize.wrapping_add c 4#usize = c4 at e4 ⊢
-    generalize core.num.Usize.wrapping_add c 8#usize = c8 at e8 ⊢
-    generalize core.num.Usize.wrapping_add c 12#usize = c12 at e12 ⊢
-    generalize core.num.Usize.wrapping_add c 16#usize = c16 at e16 ⊢
-    generalize core.num.Usize.wrapping_add c 20#usize = c20 at e20 ⊢
-    obtain ⟨x0, h0, v0⟩ := idxW u c (by change c.val < 24; omega)
-    obtain ⟨x1, h1, v1⟩ := idxW u c4 (by change c4.val < 24; omega)
-    obtain ⟨x2, h2, v2⟩ := idxW u c8 (by change c8.val < 24; omega)
-    obtain ⟨x3, h3, v3⟩ := idxW u c12 (by change c12.val < 24; omega)
-    obtain ⟨x4, h4, v4⟩ := idxW u c16 (by change c16.val < 24; omega)
-    obtain ⟨x5, h5, v5⟩ := idxW u c20 (by change c20.val < 24; omega)
-    simp only [h0, h1, h2, h3, h4, h5, bind_ok]
-    rw [hr _ (by omega) (by omega)] at v0 v1 v2 v3 v4 v5
-    rw [e4] at v1; rw [e8] at v2; rw [e12] at v3; rw [e16] at v4; rw [e20] at v5
-    have B0 := hB c.val (by omega)
-    have B1 := hB (c.val + 4) (by omega)
-    have B2 := hB (c.val + 8) (by omega)
-    have B3 := hB (c.val + 12) (by omega)
-    have B4 := hB (c.val + 16) (by omega)
-    have B5 := hB (c.val + 20) (by omega)
-    rw [← v0] at B0; rw [← v1] at B1; rw [← v2] at B2; rw [← v3] at B3; rw [← v4] at B4; rw [← v5] at B5
-    have t1 := add64 (a := x0) (b := x1) (by omega)
-    generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
-    have t2 := add64 (a := q1) (b := x2) (by omega)
-    generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
-    have t3 := add64 (a := q2) (b := x3) (by omega)
-    generalize core.num.U64.wrapping_add q2 x3 = q3 at t3 ⊢
-    have t4 := add64 (a := q3) (b := x4) (by omega)
-    generalize core.num.U64.wrapping_add q3 x4 = q4 at t4 ⊢
-    have t5 := add64 (a := q4) (b := x5) (by omega)
-    generalize core.num.U64.wrapping_add q4 x5 = sum at t5 ⊢
-    have go : ∀ x : U64, x.val < 2 ^ 40 → (core.num.U64.wrapping_add x sum).val = x.val + sum.val :=
-      fun x hx => add64 (by omega)
-    obtain ⟨u0, g0, w0⟩ := updW u c (core.num.U64.wrapping_add x0 sum) (by change c.val < 24; omega)
-    simp only [g0, bind_ok]
-    rw [go _ B0] at w0
-    obtain ⟨y1, k1, z1⟩ := idxW u0 c4 (by change c4.val < 24; omega)
-    rw [w0, ite_eq_right (by omega), hr _ (by omega) (by omega), e4, ← v1] at z1
-    obtain ⟨u1, g1, w1⟩ := updW u0 c4 (core.num.U64.wrapping_add y1 sum) (by change c4.val < 24; omega)
-    simp only [k1, g1, bind_ok]
-    rw [go _ (by omega), z1] at w1
-    obtain ⟨y2, k2, z2⟩ := idxW u1 c8 (by change c8.val < 24; omega)
-    rw [w1, ite_eq_right (by omega), w0, ite_eq_right (by omega), hr _ (by omega) (by omega), e8, ← v2] at z2
-    obtain ⟨u2, g2, w2⟩ := updW u1 c8 (core.num.U64.wrapping_add y2 sum) (by change c8.val < 24; omega)
-    simp only [k2, g2, bind_ok]
-    rw [go _ (by omega), z2] at w2
-    obtain ⟨y3, k3, z3⟩ := idxW u2 c12 (by change c12.val < 24; omega)
-    rw [w2, ite_eq_right (by omega), w1, ite_eq_right (by omega), w0, ite_eq_right (by omega),
-      hr _ (by omega) (by omega), e12, ← v3] at z3
-    obtain ⟨u3, g3, w3⟩ := updW u2 c12 (core.num.U64.wrapping_add y3 sum) (by change c12.val < 24; omega)
-    simp only [k3, g3, bind_ok]
-    rw [go _ (by omega), z3] at w3
-    obtain ⟨y4, k4, z4⟩ := idxW u3 c16 (by change c16.val < 24; omega)
-    rw [w3, ite_eq_right (by omega), w2, ite_eq_right (by omega), w1, ite_eq_right (by omega), w0,
-      ite_eq_right (by omega), hr _ (by omega) (by omega), e16, ← v4] at z4
-    obtain ⟨u4, g4, w4⟩ := updW u3 c16 (core.num.U64.wrapping_add y4 sum) (by change c16.val < 24; omega)
-    simp only [k4, g4, bind_ok]
-    rw [go _ (by omega), z4] at w4
-    obtain ⟨y5, k5, z5⟩ := idxW u4 c20 (by change c20.val < 24; omega)
-    rw [w4, ite_eq_right (by omega), w3, ite_eq_right (by omega), w2, ite_eq_right (by omega), w1,
-      ite_eq_right (by omega), w0, ite_eq_right (by omega), hr _ (by omega) (by omega), e20, ← v5] at z5
-    obtain ⟨u5, g5, w5⟩ := updW u4 c20 (core.num.U64.wrapping_add y5 sum) (by change c20.val < 24; omega)
-    simp only [k5, g5, bind_ok]
-    rw [go _ (by omega), z5] at w5
-    refine ⟨_, rfl, by dsimp only; omega, ?_, ?_⟩
-    · intro j hj hj4
-      dsimp only at hj4 ⊢
-      rw [w5, w4, w3, w2, w1, w0, e4, e8, e12, e16, e20]
-      by_cases hlt : j % 4 < c.val
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-          ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-        exact hd j hj hlt
-      · have hm : j % 4 = c.val := by omega
-        have hj' : j = c.val ∨ j = c.val + 4 ∨ j = c.val + 8 ∨ j = c.val + 12 ∨ j = c.val + 16 ∨ j = c.val + 20 := by
-          omega
-        rw [col6, hm, ← v0, ← v1, ← v2, ← v3, ← v4, ← v5]
-        rcases hj' with h | h | h | h | h | h <;> subst h <;>
-          simp only [← v0, ← v1, ← v2, ← v3, ← v4, ← v5] <;> split_ifs <;> omega
-    · intro j hj hj4
-      dsimp only at hj4 ⊢
-      rw [w5, w4, w3, w2, w1, w0, e4, e8, e12, e16, e20, ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega)]
-      exact hr j hj (by omega)
-  · rintro ⟨u, c⟩ ⟨hn, hd, _⟩
-    dsimp only at hn hd ⊢
-    have hc : ¬ c < 4#usize := by change ¬ c.val < 4; omega
-    unfold koala_bear.poseidon2.w24.mix_columns_loop.body
-    simp only [hc, ↓reduceIte]
-    exact ⟨u, rfl, fun j hj => hd j hj (by omega)⟩
+private theorem impl_columns_eq (f : ℕ → FKB) (k : ℕ) :
+    W24Impl.columnsN f k = columnsNW 6 f k := by
+  unfold W24Impl.columnsN columnsNW
+  simp [Finset.sum_range_succ]
 
-theorem full_sbox_ok (s : Array U64 24#usize) (rc : Array U32 24#usize)
-    (hB : ∀ k < 24, laneW s k < 2 ^ 40) :
-    ∃ t, koala_bear.poseidon2.w24.full_sbox s rc = .ok t ∧
-      ∀ k < 24, laneW t k = ((laneW s k + conW rc k) % pKB) ^ 3 % pKB :=
-  full_sbox_generic (by decide) koala_bear.poseidon2.w24.sbox sbox_ok rc
-    (fun x => koala_bear.poseidon2.w24.full_sbox_loop.body rc x.1 x.2)
-    (fun s i => by
-      unfold koala_bear.poseidon2.w24.full_sbox_loop.body koala_bear.poseidon2.w24.WIDTH; rfl)
-    s hB
+private theorem impl_ext_eq (z : ℕ → FKB) :
+    W24Impl.externalLayer z = externalLayerW 6 z := by
+  funext k
+  unfold W24Impl.externalLayer externalLayerW
+  rw [impl_columns_eq, impl_block_eq]
 
-theorem reduce_lanes_ok (s : Array U64 24#usize) :
-    ∃ t, koala_bear.poseidon2.w24.reduce_lanes s = .ok t ∧ ∀ k < 24, laneW t k = laneW s k % pKB :=
-  reduce_lanes_generic (by decide)
-    (fun x => koala_bear.poseidon2.w24.reduce_lanes_loop.body x.1 x.2)
-    (fun s i => by
-      unfold koala_bear.poseidon2.w24.reduce_lanes_loop.body koala_bear.poseidon2.w24.WIDTH; rfl)
-    s
+private theorem impl_full_eq (rc z : ℕ → FKB) :
+    W24Impl.fullRound rc z = fullRoundW 6 rc z := by
+  unfold W24Impl.fullRound fullRoundW; exact impl_ext_eq _
 
-theorem lane_sum_ok (s : Array U64 24#usize) (hB : ∀ k < 24, laneW s k < 2 ^ 40) :
-    ∃ r, koala_bear.poseidon2.w24.lane_sum s = .ok r ∧ r.val = ∑ k ∈ Finset.range 24, laneW s k :=
-  lane_sum_generic (by decide) s
-    (fun x => koala_bear.poseidon2.w24.lane_sum_loop.body s x.1 x.2)
-    (fun sum i => by
-      unfold koala_bear.poseidon2.w24.lane_sum_loop.body koala_bear.poseidon2.w24.WIDTH; rfl)
-    hB
+private theorem impl_partial_eq (rc : FKB) (z : ℕ → FKB) :
+    W24Impl.partialRound rc z = partialRoundW 24 diagC rc z := by
+  funext k; unfold W24Impl.partialRound partialRoundW W24Impl.internalLayer internalLayerW diagC W24Impl.dg conW; rfl
 
-theorem partial_round_ok (s : Array U64 24#usize) (rc : U32) (hB : ∀ k < 24, laneW s k < pKB) :
-    let x := ((laneW s 0 + rc.val) % pKB) ^ 3 % pKB
-    let f := fun k => if k = 0 then x else laneW s k
-    let S := ∑ k ∈ Finset.range 24, f k
-    ∃ t, koala_bear.poseidon2.w24.partial_round s rc = .ok t ∧
-      ∀ k < 24, laneW t k = (S + f k * conW koala_bear.poseidon2.w24.DIAG k) % pKB :=
-  partial_round_generic (by decide) (by decide) koala_bear.poseidon2.w24.DIAG
-    koala_bear.poseidon2.w24.sbox sbox_ok
-    koala_bear.poseidon2.w24.lane_sum lane_sum_ok
-    (fun p_ sum x => koala_bear.poseidon2.w24.partial_round_loop.body p_ sum x.1 x.2)
-    (fun p_ sum u i => by
-      unfold koala_bear.poseidon2.w24.partial_round_loop.body koala_bear.poseidon2.w24.WIDTH; rfl)
-    koala_bear.poseidon2.w24.partial_round
-    (fun s rc => by
-      unfold koala_bear.poseidon2.w24.partial_round koala_bear.poseidon2.w24.partial_round_loop; rfl)
-    s rc hB
+private theorem impl_rounds_eq {s1 s2 : ℕ → (ℕ → FKB) → ℕ → FKB}
+    (hs : ∀ r z, s1 r z = s2 r z) :
+    ∀ n z, W24Impl.rounds s1 n z = roundsKB s2 n z := by
+  intro n; induction n with
+  | zero => intro z; rfl
+  | succ n ih => intro z; unfold W24Impl.rounds roundsKB; rw [ih, hs]
 
-theorem permute_lanes_rep {s : Array U64 24#usize} {z : ℕ → FKB}
-    (hB : ∀ k < 24, laneW s k < pKB) (h : RepW s z) :
-    ∃ t, koala_bear.poseidon2.w24.permute_lanes s = .ok t ∧
-      RepW t (permutation z) ∧ ∀ k < 24, laneW t k < pKB :=
-  permute_lanes_generic (W := 24#usize) (Rp := 23#usize) 6 rfl (by decide) (by decide)
-    koala_bear.poseidon2.w24.INITIAL koala_bear.poseidon2.w24.FINAL
-    koala_bear.poseidon2.w24.INTERNAL koala_bear.poseidon2.w24.DIAG
-    koala_bear.poseidon2.w24.mix_blocks koala_bear.poseidon2.w24.mix_columns
-    koala_bear.poseidon2.w24.reduce_lanes koala_bear.poseidon2.w24.full_round
-    koala_bear.poseidon2.w24.partial_round
-    (fun x => koala_bear.poseidon2.w24.permute_lanes_loop0.body x.1 x.2)
-    (fun x => koala_bear.poseidon2.w24.permute_lanes_loop1.body x.1 x.2)
-    (fun x => koala_bear.poseidon2.w24.permute_lanes_loop2.body x.1 x.2)
-    koala_bear.poseidon2.w24.permute_lanes
-    (fun s => by
-      unfold koala_bear.poseidon2.w24.permute_lanes koala_bear.poseidon2.w24.permute_lanes_loop0
-        koala_bear.poseidon2.w24.permute_lanes_loop1 koala_bear.poseidon2.w24.permute_lanes_loop2
-      rfl)
-    (fun s r x t hr hx ht => by
-      have hr' : r < 4#usize := hr
-      unfold koala_bear.poseidon2.w24.permute_lanes_loop0.body
-      simp only [hr', ↓reduceIte, hx, ht, lift, bind_ok])
-    (fun s r hr => by
-      have hr' : ¬ r < 4#usize := by change ¬ r.val < 4; omega
-      unfold koala_bear.poseidon2.w24.permute_lanes_loop0.body
-      simp only [hr', ↓reduceIte])
-    (fun s r x t hr hx ht => by
-      have hr' : r < 23#usize := hr
-      unfold koala_bear.poseidon2.w24.permute_lanes_loop1.body
-      simp only [hr', ↓reduceIte, hx, ht, lift, bind_ok])
-    (fun s r hr => by
-      have hr' : ¬ r < 23#usize := by change r.val = 23 at hr; change ¬ r.val < 23; omega
-      unfold koala_bear.poseidon2.w24.permute_lanes_loop1.body
-      simp only [hr', ↓reduceIte])
-    (fun s r x t hr hx ht => by
-      have hr' : r < 4#usize := hr
-      unfold koala_bear.poseidon2.w24.permute_lanes_loop2.body
-      simp only [hr', ↓reduceIte, hx, ht, lift, bind_ok])
-    (fun s r hr => by
-      have hr' : ¬ r < 4#usize := by change ¬ r.val < 4; omega
-      unfold koala_bear.poseidon2.w24.permute_lanes_loop2.body
-      simp only [hr', ↓reduceIte])
-    mix_blocks_ok mix_columns_ok reduce_lanes_ok
-    (fun s z rc hB h => full_round_repW 6 rfl (by decide)
-      koala_bear.poseidon2.w24.full_sbox koala_bear.poseidon2.w24.mix_blocks
-      koala_bear.poseidon2.w24.mix_columns koala_bear.poseidon2.w24.full_round
-      (fun _ _ => rfl) full_sbox_ok mix_blocks_ok mix_columns_ok rc hB h)
-    (fun s z rc hB h => partial_round_repW (by decide) koala_bear.poseidon2.w24.DIAG
-      koala_bear.poseidon2.w24.partial_round partial_round_ok rc hB h)
-    hB h
+private theorem impl_perm_eq (z : ℕ → FKB) :
+    W24Impl.permutation z = permutation z := by
+  unfold W24Impl.permutation permutation permutationW
+  rw [impl_ext_eq]
+  rw [impl_rounds_eq (fun r w => impl_full_eq _ w)]
+  rw [impl_rounds_eq (fun r w => impl_partial_eq _ w)]
+  rw [impl_rounds_eq (fun r w => impl_full_eq _ w)]
+  rfl
 
 /-- **`koala_bear::poseidon2::w24::permute`** never panics or overflows on canonical inputs,
 returns canonical outputs, and equals the width-24 Poseidon2 permutation. -/
@@ -1903,20 +4255,9 @@ theorem permute_correct (st : Array koala_bear.KoalaBear 24#usize)
     (hB : ∀ k < 24, conW st k < pKB) :
     ∃ out, koala_bear.poseidon2.w24.permute st = .ok out ∧
       (∀ k < 24, conW out k < pKB) ∧
-      ∀ k < 24, (conW out k : FKB) = permutation (fun j => (conW st j : FKB)) k :=
-  permute_generic (by decide) permutation koala_bear.poseidon2.w24.permute_lanes
-    (fun _ _ hB h => permute_lanes_rep hB h)
-    (fun st x => koala_bear.poseidon2.w24.permute_loop0.body st x.1 x.2)
-    (fun st s i => by
-      unfold koala_bear.poseidon2.w24.permute_loop0.body koala_bear.poseidon2.w24.WIDTH; rfl)
-    (fun s x => koala_bear.poseidon2.w24.permute_loop1.body s x.1 x.2)
-    (fun s st i => by
-      unfold koala_bear.poseidon2.w24.permute_loop1.body koala_bear.poseidon2.w24.WIDTH; rfl)
-    koala_bear.poseidon2.w24.permute
-    (fun st => by
-      unfold koala_bear.poseidon2.w24.permute koala_bear.poseidon2.w24.permute_loop0
-        koala_bear.poseidon2.w24.permute_loop1; rfl)
-    st hB
+      ∀ k < 24, (conW out k : FKB) = permutation (fun j => (conW st j : FKB)) k := by
+  obtain ⟨out, hok, hcan, hval⟩ := W24Impl.permute_correct st hB
+  exact ⟨out, hok, hcan, fun k hk => by rw [← impl_perm_eq]; exact hval k hk⟩
 
 theorem permute_rep {st : Array koala_bear.KoalaBear 24#usize} {z : ℕ → FKB} (h : RepSW st z) :
     ∃ out, koala_bear.poseidon2.w24.permute st = .ok out ∧ RepSW out (permutation z) := by

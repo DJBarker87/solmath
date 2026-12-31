@@ -104,6 +104,8 @@ baby_bear	BabyBear::from_le_bytes	SolmathFields.Correct.BabyBear.from_le_bytes_e
 baby_bear	BabyBear::to_le_bytes	SolmathFields.Correct.BabyBear.to_le_bytes_eq,SolmathFields.Correct.BabyBear.bytes_roundtrip	BabyBear.lean
 baby_bear	BabyBear::to_monty	SolmathFields.Correct.BabyBear.to_monty_correct	BabyBear.lean
 baby_bear	BabyBear::from_monty	SolmathFields.Correct.BabyBear.from_monty_correct,SolmathFields.Correct.BabyBear.monty_roundtrip	BabyBear.lean
+baby_bear	BabyBear::batch_inv	SolmathFields.Correct.BabyBear.batch_inv_correct	BabyBear.lean
+baby_bear	BabyBear::eval_poly	SolmathFields.Correct.BabyBear.eval_poly_correct	BabyBear.lean
 baby_bear	BabyBearExt4::new	SolmathFields.Correct.BabyBear.ext_new_eq	BabyBear.lean
 baby_bear	BabyBearExt4::coords	SolmathFields.Correct.BabyBear.ext_coords_eq	BabyBear.lean
 baby_bear	BabyBearExt4::from_base	SolmathFields.Correct.BabyBear.ext_from_base_eq	BabyBear.lean
@@ -116,6 +118,10 @@ baby_bear	BabyBearExt4::mul_base	SolmathFields.Correct.BabyBear.ext_mul_base_cor
 baby_bear	BabyBearExt4::try_inv	SolmathFields.Correct.BabyBear.ext_try_inv_correct	BabyBear.lean
 baby_bear	BabyBearExt4::from_le_bytes	SolmathFields.Correct.BabyBear.ext_from_le_bytes_eq	BabyBear.lean
 baby_bear	BabyBearExt4::to_le_bytes	SolmathFields.Correct.BabyBear.ext_to_le_bytes_eq,SolmathFields.Correct.BabyBear.ext_bytes_roundtrip	BabyBear.lean
+baby_bear	BabyBearExt4::dot_base	SolmathFields.Correct.BabyBear.ext_dot_base_correct	BabyBear.lean
+baby_bear	BabyBearExt4::dot_product	SolmathFields.Correct.BabyBear.ext_dot_product_correct	BabyBear.lean
+baby_bear	BabyBearExt4::batch_inv	SolmathFields.Correct.BabyBear.ext_batch_inv_correct	BabyBear.lean
+baby_bear	BabyBearExt4::eval_poly	SolmathFields.Correct.BabyBear.ext_eval_poly_correct	BabyBear.lean
 baby_bear::poseidon2::w16	permute	SolmathFields.Correct.BabyBear.W16.permute_correct	BabyBearPoseidon2.lean
 baby_bear::poseidon2::w16	compress	SolmathFields.Correct.BabyBear.W16.compress_correct	BabyBearPoseidon2.lean
 baby_bear::poseidon2::w16	hash	SolmathFields.Correct.BabyBear.W16.hash_correct	BabyBearPoseidon2.lean
@@ -136,6 +142,8 @@ koala_bear	KoalaBear::from_le_bytes	SolmathFields.Correct.KoalaBear.from_le_byte
 koala_bear	KoalaBear::to_le_bytes	SolmathFields.Correct.KoalaBear.to_le_bytes_correct,SolmathFields.Correct.KoalaBear.bytes_roundtrip	KoalaBear.lean
 koala_bear	KoalaBear::to_monty	SolmathFields.Correct.KoalaBear.to_monty_correct	KoalaBear.lean
 koala_bear	KoalaBear::from_monty	SolmathFields.Correct.KoalaBear.from_monty_correct,SolmathFields.Correct.KoalaBear.monty_roundtrip	KoalaBear.lean
+koala_bear	KoalaBear::batch_inv	SolmathFields.Correct.KoalaBear.batch_inv_correct	KoalaBear.lean
+koala_bear	KoalaBear::eval_poly	SolmathFields.Correct.KoalaBear.eval_poly_correct	KoalaBear.lean
 koala_bear	KoalaBearExt4::new	SolmathFields.Correct.KoalaBearExt.new_correct	KoalaBearExt.lean
 koala_bear	KoalaBearExt4::coords	SolmathFields.Correct.KoalaBearExt.coords_correct	KoalaBearExt.lean
 koala_bear	KoalaBearExt4::from_base	SolmathFields.Correct.KoalaBearExt.from_base_correct	KoalaBearExt.lean
@@ -147,7 +155,11 @@ koala_bear	KoalaBearExt4::square	SolmathFields.Correct.KoalaBearExt.square_corre
 koala_bear	KoalaBearExt4::mul_base	SolmathFields.Correct.KoalaBearExt.mul_base_correct	KoalaBearExt.lean
 koala_bear	KoalaBearExt4::try_inv	SolmathFields.Correct.KoalaBearExt.try_inv_correct	KoalaBearExt.lean
 koala_bear	KoalaBearExt4::from_le_bytes	SolmathFields.Correct.KoalaBearExt.from_le_bytes_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::to_le_bytes	SolmathFields.Correct.KoalaBearExt.bytes_roundtrip	KoalaBearExt.lean
+koala_bear	KoalaBearExt4::to_le_bytes	SolmathFields.Correct.KoalaBearExt.to_le_bytes_eq,SolmathFields.Correct.KoalaBearExt.bytes_roundtrip	KoalaBearExt.lean
+koala_bear	KoalaBearExt4::dot_base	SolmathFields.Correct.KoalaBearExt.dot_base_correct	KoalaBearExt.lean
+koala_bear	KoalaBearExt4::dot_product	SolmathFields.Correct.KoalaBearExt.dot_product_correct	KoalaBearExt.lean
+koala_bear	KoalaBearExt4::batch_inv	SolmathFields.Correct.KoalaBearExt.batch_inv_correct	KoalaBearExt.lean
+koala_bear	KoalaBearExt4::eval_poly	SolmathFields.Correct.KoalaBearExt.eval_poly_correct	KoalaBearExt.lean
 koala_bear::poseidon2::w16	permute	SolmathFields.Correct.KoalaBearPoseidon.W16.permute_correct	KoalaBearPoseidon.lean
 koala_bear::poseidon2::w16	compress	SolmathFields.Correct.KoalaBearPoseidon.W16.compress_correct	KoalaBearPoseidon.lean
 koala_bear::poseidon2::w16	hash	SolmathFields.Correct.KoalaBearPoseidon.W16.hash_correct	KoalaBearPoseidon.lean
