@@ -1,0 +1,18 @@
+theorem sbox_ok (x : U64) (h : x.val < 2 ^ 31) :
+    ∃ y, @MOD@.sbox x = .ok y ∧ y.val = x.val ^ @E@ % p := by
+  unfold @MOD@.sbox
+  simp only [p64_ok, lift, bind_ok]
+  have hsq : ∀ a b : ℕ, a < 2 ^ 31 → b < 2 ^ 31 → a * b < 2 ^ 64 := fun a b ha hb =>
+    lt_trans (Nat.mul_lt_mul'' ha hb) (by decide)
+  have hm : ∀ n, n % p < 2 ^ 31 := fun n => lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+  obtain ⟨x2, h2, v2⟩ := modp (core.num.U64.wrapping_mul x x)
+  rw [h2, bind_ok]
+  rw [mul64 (hsq _ _ h h)] at v2
+  have b2 : x2.val < 2 ^ 31 := by rw [v2]; exact hm _
+  obtain ⟨x3, h3, v3⟩ := modp (core.num.U64.wrapping_mul x2 x)
+  rw [mul64 (hsq _ _ b2 h)] at v3
+  refine ⟨x3, h3, ?_⟩
+  rw [v3, v2]
+  apply (ZMod.natCast_eq_natCast_iff' _ _ p).mp
+  simp only [Nat.cast_mul, Nat.cast_pow, ZMod.natCast_mod]
+  ring
