@@ -822,6 +822,67 @@ theorem ext_from_le_bytes_eq (b : Array U8 16#usize) :
   simp only [bind_ok, from_le_bytes_eq]
   split_ifs <;> simp_all [ext_new_eq] <;> omega
 
+/-- **`BabyBearExt4::from_le_bytes` inverts `BabyBearExt4::to_le_bytes`** on canonical elements. -/
+theorem ext_bytes_roundtrip (a : baby_bear.BabyBearExt4) (ha : Canon a) :
+    ∃ out : Array U8 16#usize, baby_bear.BabyBearExt4.to_le_bytes a = .ok out ∧
+      baby_bear.BabyBearExt4.from_le_bytes out = .ok (some a) := by
+  obtain ⟨out, hto, hout⟩ := ext_to_le_bytes_eq a
+  refine ⟨out, hto, ?_⟩
+  rw [ext_from_le_bytes_eq out]
+  set a0 := a.val.getD 0 default
+  set a1 := a.val.getD 1 default
+  set a2 := a.val.getD 2 default
+  set a3 := a.val.getD 3 default
+  set b0 := core.num.U32.to_le_bytes a0
+  set b1 := core.num.U32.to_le_bytes a1
+  set b2 := core.num.U32.to_le_bytes a2
+  set b3 := core.num.U32.to_le_bytes a3
+  have hbytes : out.val =
+      [b0.val.getD 0 default, b0.val.getD 1 default, b0.val.getD 2 default, b0.val.getD 3 default,
+       b1.val.getD 0 default, b1.val.getD 1 default, b1.val.getD 2 default, b1.val.getD 3 default,
+       b2.val.getD 0 default, b2.val.getD 1 default, b2.val.getD 2 default, b2.val.getD 3 default,
+       b3.val.getD 0 default, b3.val.getD 1 default, b3.val.getD 2 default, b3.val.getD 3 default] := by
+    rw [hout, ← expand4 b0, ← expand4 b1, ← expand4 b2, ← expand4 b3]
+    rfl
+  have c0 : core.num.U32.from_le_bytes (Array.make 4#usize
+      [out.val.getD 0 default, out.val.getD 1 default, out.val.getD 2 default, out.val.getD 3 default]) = a0 := by
+    have h : Array.make 4#usize
+        [out.val.getD 0 default, out.val.getD 1 default, out.val.getD 2 default, out.val.getD 3 default] = b0 := by
+      apply (Array.eq_iff _ _).2; rw [Array.make_val, hbytes]
+      simp only [List.getD_cons_zero, List.getD_cons_succ]
+      exact (Array.eq_iff _ _).1 (expand4 b0)
+    rw [h, u32_bytes_roundtrip]
+  have c1 : core.num.U32.from_le_bytes (Array.make 4#usize
+      [out.val.getD 4 default, out.val.getD 5 default, out.val.getD 6 default, out.val.getD 7 default]) = a1 := by
+    have h : Array.make 4#usize
+        [out.val.getD 4 default, out.val.getD 5 default, out.val.getD 6 default, out.val.getD 7 default] = b1 := by
+      apply (Array.eq_iff _ _).2; rw [Array.make_val, hbytes]
+      simp only [List.getD_cons_zero, List.getD_cons_succ]
+      exact (Array.eq_iff _ _).1 (expand4 b1)
+    rw [h, u32_bytes_roundtrip]
+  have c2 : core.num.U32.from_le_bytes (Array.make 4#usize
+      [out.val.getD 8 default, out.val.getD 9 default, out.val.getD 10 default, out.val.getD 11 default]) = a2 := by
+    have h : Array.make 4#usize
+        [out.val.getD 8 default, out.val.getD 9 default, out.val.getD 10 default, out.val.getD 11 default] = b2 := by
+      apply (Array.eq_iff _ _).2; rw [Array.make_val, hbytes]
+      simp only [List.getD_cons_zero, List.getD_cons_succ]
+      exact (Array.eq_iff _ _).1 (expand4 b2)
+    rw [h, u32_bytes_roundtrip]
+  have c3 : core.num.U32.from_le_bytes (Array.make 4#usize
+      [out.val.getD 12 default, out.val.getD 13 default, out.val.getD 14 default, out.val.getD 15 default]) = a3 := by
+    have h : Array.make 4#usize
+        [out.val.getD 12 default, out.val.getD 13 default, out.val.getD 14 default, out.val.getD 15 default] = b3 := by
+      apply (Array.eq_iff _ _).2; rw [Array.make_val, hbytes]
+      simp only [List.getD_cons_zero, List.getD_cons_succ]
+      exact (Array.eq_iff _ _).1 (expand4 b3)
+    rw [h, u32_bytes_roundtrip]
+  have hA0 : a0.val < p := ha 0 (by omega)
+  have hA1 : a1.val < p := ha 1 (by omega)
+  have hA2 : a2.val < p := ha 2 (by omega)
+  have hA3 : a3.val < p := ha 3 (by omega)
+  have heqa : Array.make 4#usize [a0, a1, a2, a3] = a := expand4 a
+  rw [c0, c1, c2, c3, if_pos ⟨hA0, hA1, hA2, hA3⟩, heqa]
+
 #print axioms reduce_correct
 #print axioms add_correct
 #print axioms sub_correct
@@ -846,5 +907,6 @@ theorem ext_from_le_bytes_eq (b : Array U8 16#usize) :
 #print axioms ext_try_inv_correct
 #print axioms ext_from_le_bytes_eq
 #print axioms ext_to_le_bytes_eq
+#print axioms ext_bytes_roundtrip
 
 end SolmathFields.Correct.BabyBear

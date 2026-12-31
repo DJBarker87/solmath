@@ -414,6 +414,259 @@ theorem dense_dot_gf_finish_correct {d : decic.DenseDotGF} {n : ℕ} {v : G10}
   · simp only [decic.DenseDotGF.finish, elo, ehi, bind_ok]
   · simp only [absG10, rlo, rhi, hlo.2, hhi.2, hv]
 
+/-! ## Byte codecs and samplers -/
+
+/-- **`Decic::from_le_bytes`** returns `None` if the slice length is not 40; otherwise it
+decodes ten little-endian `u32` words into `(lo, hi)` and accepts them without reduction
+iff all ten are `< p`. -/
+theorem decic_from_le_bytes_correct (b : Slice U8) :
+    decic.Decic.from_le_bytes b = .ok (
+      if b.val.length = 40 then
+        let l := fun k => core.num.U32.from_le_bytes (Array.make 4#usize
+          [b.val.getD (4 * k) default, b.val.getD (4 * k + 1) default,
+           b.val.getD (4 * k + 2) default, b.val.getD (4 * k + 3) default])
+        if ((l 0).val < p ∧ (l 1).val < p ∧ (l 2).val < p ∧ (l 3).val < p ∧ (l 4).val < p) ∧
+           ((l 5).val < p ∧ (l 6).val < p ∧ (l 7).val < p ∧ (l 8).val < p ∧ (l 9).val < p) then
+          some { lo := Array.make 5#usize [l 0, l 1, l 2, l 3, l 4],
+                 hi := Array.make 5#usize [l 5, l 6, l 7, l 8, l 9] }
+        else none
+      else none) := by
+  unfold decic.Decic.from_le_bytes
+  have hne : (Slice.len b != 40#usize) = decide (b.val.length ≠ 40) := by
+    simp only [bne]
+    have : Slice.len b = 40#usize ↔ b.val.length = 40 := by
+      constructor
+      · intro h; have := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length] using this
+      · intro h; apply UScalar.val_eq_imp; simpa [Slice.len_val, Slice.length] using h
+    by_cases hb : b.val.length = 40 <;> simp [this, hb]
+  by_cases hlen : b.val.length = 40
+  · have h20 : (20#usize : Usize) ≤ Slice.len b := by
+      change (20#usize).val ≤ (Slice.len b).val
+      rw [Slice.len_val, Slice.length, hlen]; decide
+    have h40 : (40#usize : Usize) ≤ Slice.len b := by
+      change (40#usize).val ≤ (Slice.len b).val
+      rw [Slice.len_val, Slice.length, hlen]; decide
+    have hs0 : core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice U8) b { «end» := 20#usize } =
+        .ok (Slice.from (b.val.slice 0 20) (by scalar_tac)) := by
+      simp only [core.slice.index.Slice.index, core.slice.index.SliceIndexRangeToUsizeSlice.index,
+        Slice.length, hlen]
+      simp
+    have hs1 : core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeUsizeSlice U8) b { start := 20#usize, «end» := 40#usize } =
+        .ok (Slice.from (b.val.slice 20 40) (by scalar_tac)) := by
+      simp only [core.slice.index.Slice.index, core.slice.index.SliceIndexRangeUsizeSlice.index,
+        Slice.length, hlen]
+      simp
+    set s0 := Slice.from (b.val.slice 0 20) (by scalar_tac)
+    set s1 := Slice.from (b.val.slice 20 40) (by scalar_tac)
+    have ls0 : s0.val.length = 20 := by
+      simp only [s0, Slice.from_val, slice_list_len b.val 0 20 (by decide) (by omega)]
+    have ls1 : s1.val.length = 20 := by
+      simp only [s1, Slice.from_val, slice_list_len b.val 20 40 (by decide) (by omega)]
+    have gs0 : ∀ j < 20, s0.val.getD j default = b.val.getD j default := by
+      intro j hj
+      rw [List.getD_eq_getElem _ _ (by omega : j < s0.val.length),
+        List.getD_eq_getElem _ _ (by omega : j < b.val.length)]
+      simp [s0, List.slice, List.getElem_take]
+    have gs1 : ∀ j < 20, s1.val.getD j default = b.val.getD (20 + j) default := by
+      intro j hj
+      rw [List.getD_eq_getElem _ _ (by omega : j < s1.val.length),
+        List.getD_eq_getElem _ _ (by omega : 20 + j < b.val.length)]
+      simp [s1, List.slice, List.getElem_take, List.getElem_drop]
+    have hq0 : quintic.Quintic.from_le_bytes s0 = .ok (
+        let l := fun k => core.num.U32.from_le_bytes (Array.make 4#usize
+          [b.val.getD (4 * k) default, b.val.getD (4 * k + 1) default,
+           b.val.getD (4 * k + 2) default, b.val.getD (4 * k + 3) default])
+        if (l 0).val < p ∧ (l 1).val < p ∧ (l 2).val < p ∧ (l 3).val < p ∧ (l 4).val < p then
+          some (Array.make 5#usize [l 0, l 1, l 2, l 3, l 4])
+        else none) := by
+      rw [quintic_from_le_bytes_correct s0]
+      simp only [ls0, ↓reduceIte]
+      have hg : ∀ k < 5,
+          [s0.val.getD (4 * k) default, s0.val.getD (4 * k + 1) default,
+           s0.val.getD (4 * k + 2) default, s0.val.getD (4 * k + 3) default] =
+          [b.val.getD (4 * k) default, b.val.getD (4 * k + 1) default,
+           b.val.getD (4 * k + 2) default, b.val.getD (4 * k + 3) default] := by
+        intro k hk
+        rw [gs0 (4 * k) (by omega), gs0 (4 * k + 1) (by omega),
+          gs0 (4 * k + 2) (by omega), gs0 (4 * k + 3) (by omega)]
+      simp only [hg 0 (by decide), hg 1 (by decide), hg 2 (by decide), hg 3 (by decide), hg 4 (by decide)]
+    have hq1 : quintic.Quintic.from_le_bytes s1 = .ok (
+        let l := fun k => core.num.U32.from_le_bytes (Array.make 4#usize
+          [b.val.getD (4 * k) default, b.val.getD (4 * k + 1) default,
+           b.val.getD (4 * k + 2) default, b.val.getD (4 * k + 3) default])
+        if (l 5).val < p ∧ (l 6).val < p ∧ (l 7).val < p ∧ (l 8).val < p ∧ (l 9).val < p then
+          some (Array.make 5#usize [l 5, l 6, l 7, l 8, l 9])
+        else none) := by
+      rw [quintic_from_le_bytes_correct s1]
+      simp only [ls1, ↓reduceIte]
+      have hg : ∀ k < 5,
+          [s1.val.getD (4 * k) default, s1.val.getD (4 * k + 1) default,
+           s1.val.getD (4 * k + 2) default, s1.val.getD (4 * k + 3) default] =
+          [b.val.getD (4 * (k + 5)) default, b.val.getD (4 * (k + 5) + 1) default,
+           b.val.getD (4 * (k + 5) + 2) default, b.val.getD (4 * (k + 5) + 3) default] := by
+        intro k hk
+        rw [gs1 (4 * k) (by omega), gs1 (4 * k + 1) (by omega),
+          gs1 (4 * k + 2) (by omega), gs1 (4 * k + 3) (by omega)]
+        simp only [show 20 + 4 * k = 4 * (k + 5) by omega,
+          show 20 + (4 * k + 1) = 4 * (k + 5) + 1 by omega,
+          show 20 + (4 * k + 2) = 4 * (k + 5) + 2 by omega,
+          show 20 + (4 * k + 3) = 4 * (k + 5) + 3 by omega]
+      simp only [hg 0 (by decide), hg 1 (by decide), hg 2 (by decide), hg 3 (by decide), hg 4 (by decide)]
+    have hne_f : (Slice.len b != 40#usize) = false := by rw [hne, hlen]; decide
+    let l := fun k => core.num.U32.from_le_bytes (Array.make 4#usize
+      [b.val.getD (4 * k) default, b.val.getD (4 * k + 1) default,
+       b.val.getD (4 * k + 2) default, b.val.getD (4 * k + 3) default])
+    simp only [hne_f, hlen, Bool.false_eq_true, ↓reduceIte, hs0, bind_ok, hq0]
+    by_cases c0 : (l 0).val < p ∧ (l 1).val < p ∧ (l 2).val < p ∧ (l 3).val < p ∧ (l 4).val < p
+    · dsimp only [l] at c0
+      simp only [c0, ↓reduceIte, true_and, core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+        bind_ok, hs1, hq1]
+      by_cases c1 : (l 5).val < p ∧ (l 6).val < p ∧ (l 7).val < p ∧ (l 8).val < p ∧ (l 9).val < p
+      · dsimp only [l] at c1
+        simp only [c1, and_self, ↓reduceIte, bind_ok]
+      · dsimp only [l] at c1
+        simp only [c1, ↓reduceIte,
+          core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, bind_ok]
+    · dsimp only [l] at c0
+      simp only [c0, ↓reduceIte, false_and, core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+        core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, bind_ok]
+  · simp [hne, hlen]
+
+/-- **`Decic::to_le_bytes`** encodes `lo` followed by `hi` as 40 little-endian bytes. -/
+theorem decic_to_le_bytes_correct (x : decic.Decic) :
+    ∃ bs : Array U8 40#usize, decic.Decic.to_le_bytes x = .ok bs ∧
+      ∃ blo bhi : Array U8 20#usize,
+        quintic.Quintic.to_le_bytes x.lo = .ok blo ∧
+        quintic.Quintic.to_le_bytes x.hi = .ok bhi ∧
+        bs.val = blo.val ++ bhi.val := by
+  obtain ⟨blo, hlo, _⟩ := quintic_to_le_bytes_correct x.lo
+  obtain ⟨bhi, hhi, _⟩ := quintic_to_le_bytes_correct x.hi
+  let out0 := Array.repeat 40#usize 0#u8
+  obtain ⟨sl0, bk0, him0, hc0, hv0⟩ := array_index_mut_copy_range_to out0 blo 20#usize (by decide) (by decide)
+  let out1 := bk0 (Array.to_slice blo)
+  obtain ⟨sl1, bk1, him1, hc1, hv1⟩ := array_index_mut_copy_range out1 bhi 20#usize 40#usize (by decide) (by decide) (by decide)
+  let out2 := bk1 (Array.to_slice bhi)
+  refine ⟨out2, ?_, blo, bhi, hlo, hhi, ?_⟩
+  · have h1 :
+        (do
+          let (s3, index_mut_back1) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) out1 { start := 20#usize, «end» := 40#usize }
+          let a1 ← quintic.Quintic.to_le_bytes x.hi
+          let s4 ← lift (Array.to_slice a1)
+          let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+          ok (index_mut_back1 s5)) = .ok out2 := by
+      rw [him1]; refine (Aeneas.Std.bind_ok _ _).trans ?_
+      rw [hhi]; refine (Aeneas.Std.bind_ok _ _).trans ((bind_lift _ _).trans ?_)
+      rw [hc1]; exact Aeneas.Std.bind_ok _ _
+    have h0 :
+        (do
+          let (s, index_mut_back) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeToUsizeSlice U8)) out0 { «end» := 20#usize }
+          let a ← quintic.Quintic.to_le_bytes x.lo
+          let s1 ← lift (Array.to_slice a)
+          let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+          let out1 := index_mut_back s2
+          let (s3, index_mut_back1) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) out1 { start := 20#usize, «end» := 40#usize }
+          let a1 ← quintic.Quintic.to_le_bytes x.hi
+          let s4 ← lift (Array.to_slice a1)
+          let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+          ok (index_mut_back1 s5)) = .ok out2 := by
+      rw [him0]; refine (Aeneas.Std.bind_ok _ _).trans ?_
+      rw [hlo]; refine (Aeneas.Std.bind_ok _ _).trans ((bind_lift _ _).trans ?_)
+      rw [hc0]; exact (Aeneas.Std.bind_ok _ _).trans h1
+    exact h0
+  · have llo : blo.val.length = 20 := blo.property
+    have lhi : bhi.val.length = 20 := bhi.property
+    have l0 : out0.val.length = 40 := out0.property
+    have l1 : out1.val.length = 40 := out1.property
+    have e1 : out1.val = blo.val ++ out0.val.drop 20 := by
+      have : out1.val = out0.val.setSlice! 0 blo.val := hv0
+      rw [this, list_setSlice!_eq _ _ _ (by omega)]; simp [llo]
+    have e2 : out2.val = blo.val ++ bhi.val := by
+      have : out2.val = out1.val.setSlice! 20 bhi.val := hv1
+      rw [this, list_setSlice!_eq _ _ _ (by omega), e1, lhi]
+      rw [List.take_left' llo, List.drop_eq_nil_of_le (by simp [llo, l0])]
+      simp
+    exact e2
+
+/-- **`Decic::from_le_bytes` inverts `Decic::to_le_bytes`** on canonical elements. -/
+theorem decic_bytes_roundtrip (x : decic.Decic) (hx : Canon10 x) :
+    ∃ bs : Array U8 40#usize, decic.Decic.to_le_bytes x = .ok bs ∧
+      decic.Decic.from_le_bytes bs.to_slice = .ok (some x) := by
+  obtain ⟨bs, hto, blo, bhi, hlo, hhi, hbs⟩ := decic_to_le_bytes_correct x
+  obtain ⟨blo', hlo', hrt_lo⟩ := quintic_bytes_roundtrip x.lo hx.1
+  obtain ⟨bhi', hhi', hrt_hi⟩ := quintic_bytes_roundtrip x.hi hx.2
+  have eqlo : blo = blo' := by simpa using hlo.symm.trans hlo'
+  have eqhi : bhi = bhi' := by simpa using hhi.symm.trans hhi'
+  subst eqlo; subst eqhi
+  refine ⟨bs, hto, ?_⟩
+  unfold decic.Decic.from_le_bytes
+  have hlen : bs.to_slice.val.length = 40 := by simp [Array.to_slice, bs.property]
+  have hne : (Slice.len bs.to_slice != 40#usize) = false := by
+    simp only [bne, beq_iff_eq, Bool.not_eq_false']
+    apply UScalar.val_eq_imp; simp
+  have hs0 : core.slice.index.Slice.index
+      (core.slice.index.SliceIndexRangeToUsizeSlice U8) bs.to_slice { «end» := 20#usize } =
+      .ok blo.to_slice := by
+    simp only [core.slice.index.Slice.index, core.slice.index.SliceIndexRangeToUsizeSlice.index,
+      Slice.length, hlen]
+    have h20 : (20#usize).val ≤ 40 := by decide
+    simp only [h20, ↓reduceIte, Result.ok.injEq]
+    apply Aeneas.Std.Slice.ext
+    simp only [Slice.from_val, Array.to_slice, hbs, List.slice, List.drop_zero]
+    have hl : (20#usize).val - 0 = blo.val.length := by rw [blo.property]; rfl
+    rw [hl, List.take_left]
+  have hs1 : core.slice.index.Slice.index
+      (core.slice.index.SliceIndexRangeUsizeSlice U8) bs.to_slice { start := 20#usize, «end» := 40#usize } =
+      .ok bhi.to_slice := by
+    simp only [core.slice.index.Slice.index, core.slice.index.SliceIndexRangeUsizeSlice.index,
+      Slice.length, hlen]
+    have h1 : (20#usize : Usize) ≤ 40#usize := by decide
+    have h2 : (40#usize).val ≤ 40 := by decide
+    simp only [h1, h2, and_self, ↓reduceIte, Result.ok.injEq]
+    apply Aeneas.Std.Slice.ext
+    simp only [Slice.from_val, Array.to_slice, hbs, List.slice,
+      List.drop_left' blo.property]
+    rw [List.take_of_length_le (by rw [bhi.property]; decide)]
+  simp only [hne, Bool.false_eq_true, ↓reduceIte, hs0, bind_ok, hrt_lo,
+    core.option.Option.Insts.CoreOpsTry_traitTry.branch, hs1, hrt_hi]
+
+/-- **`decic::ordinary_sample_g`** never panics on any pair of 32-byte blocks and returns the
+canonical `Decic` whose `(lo, hi)` components have base-`p` values
+`leVal block0.val % p ^ 5` and `leVal block1.val % p ^ 5`. -/
+theorem ordinary_sample_g_correct (block0 block1 : Array U8 32#usize) :
+    ∃ d : decic.Decic, decic.ordinary_sample_g block0 block1 = .ok d ∧
+      Canon10 d ∧
+      baseP d.lo = leVal block0.val % p ^ 5 ∧
+      baseP d.hi = leVal block1.val % p ^ 5 := by
+  obtain ⟨q0, hq0, hc0, hb0⟩ := ordinary_sample_f_correct block0
+  obtain ⟨q1, hq1, hc1, hb1⟩ := ordinary_sample_f_correct block1
+  refine ⟨{ lo := q0, hi := q1 }, ?_, ⟨hc0, hc1⟩, hb0, hb1⟩
+  simp only [decic.ordinary_sample_g, hq0, hq1, bind_ok]
+
+/-- **`decic::gamma_sample_g`** never panics on any pair of 32-byte blocks and returns a
+canonical nonzero `Decic` whose `lo` component has base-`p` value
+`leVal block0.val % (p ^ 5 - 1) + 1` (hence nonzero) and whose `hi` component has base-`p`
+value `leVal block1.val % p ^ 5`. -/
+theorem gamma_sample_g_correct (block0 block1 : Array U8 32#usize) :
+    ∃ d : decic.Decic, decic.gamma_sample_g block0 block1 = .ok d ∧
+      Canon10 d ∧ absG10 d ≠ 0 ∧
+      baseP d.lo = leVal block0.val % (p ^ 5 - 1) + 1 ∧
+      baseP d.hi = leVal block1.val % p ^ 5 := by
+  obtain ⟨q0, hq0, hc0, hnz0, hb0⟩ := gamma_sample_f_correct block0
+  obtain ⟨q1, hq1, hc1, hb1⟩ := ordinary_sample_f_correct block1
+  refine ⟨{ lo := q0, hi := q1 }, ?_, ⟨hc0, hc1⟩, ?_, hb0, hb1⟩
+  · simp only [decic.gamma_sample_g, hq0, hq1, bind_ok]
+  · intro hz
+    have hnorm : absF5 q0 ^ 2 + absF5 q1 ^ 2 = 0 := (norm_g10_zero_iff { lo := q0, hi := q1 }).mpr hz
+    exact hnz0 (f5_sum_sq_eq_zero hnorm).1
+
 #print axioms decic_irreducible
 #print axioms card_g10
 #print axioms decic_zero_correct
@@ -438,5 +691,10 @@ theorem dense_dot_gf_finish_correct {d : decic.DenseDotGF} {n : ℕ} {v : G10}
 #print axioms dense_dot_gf_new_correct
 #print axioms dense_dot_gf_push_correct
 #print axioms dense_dot_gf_finish_correct
+#print axioms decic_from_le_bytes_correct
+#print axioms decic_to_le_bytes_correct
+#print axioms decic_bytes_roundtrip
+#print axioms ordinary_sample_g_correct
+#print axioms gamma_sample_g_correct
 
 end SolmathFields.Correct

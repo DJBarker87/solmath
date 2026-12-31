@@ -1,5 +1,6 @@
 import Common
 import Inv
+import Bytes
 import Mathlib.FieldTheory.KummerPolynomial
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.RingTheory.AdjoinRoot
@@ -2140,6 +2141,1339 @@ theorem circle_point_from_param_f_correct (t : quintic.Quintic) (ht : Canon5 t) 
         field_simp [hden]
         ring
 
+/-! ## Byte codecs and samplers -/
+
+/-- Base-`p` integer value of the five limbs of a `Quintic`. -/
+def baseP (x : quintic.Quintic) : ℕ :=
+  (q5Limb x 0).val + (q5Limb x 1).val * p + (q5Limb x 2).val * p ^ 2 +
+    (q5Limb x 3).val * p ^ 3 + (q5Limb x 4).val * p ^ 4
+
+theorem baseP_lt {x : quintic.Quintic} (hx : Canon5 x) : baseP x < p ^ 5 := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := hx
+  unfold baseP CanonM31 at *
+  have hp1 : 1 ≤ p := by decide
+  have hle : (q5Limb x 0).val + (q5Limb x 1).val * p + (q5Limb x 2).val * p ^ 2 +
+      (q5Limb x 3).val * p ^ 3 + (q5Limb x 4).val * p ^ 4 ≤
+      (p - 1) + (p - 1) * p + (p - 1) * p ^ 2 + (p - 1) * p ^ 3 + (p - 1) * p ^ 4 := by
+    gcongr <;> omega
+  have heq : (p - 1) + (p - 1) * p + (p - 1) * p ^ 2 + (p - 1) * p ^ 3 + (p - 1) * p ^ 4 + 1 = p ^ 5 := by
+    generalize p = P at hp1 ⊢
+    zify [hp1]; ring
+  omega
+
+theorem baseP_zero_eq : baseP quintic.Quintic.ZERO = 0 := by
+  unfold baseP q5Limb quintic.Quintic.ZERO
+  rfl
+
+theorem baseP_ne_zero_absF5 {x : quintic.Quintic} (hx : Canon5 x) (h : baseP x ≠ 0) :
+    absF5 x ≠ 0 := by
+  intro hz
+  have hzv := (quintic_zero_iff x hx).mpr hz
+  have hx0 : x = quintic.Quintic.ZERO := Aeneas.Std.Array.ext _ _ hzv
+  rw [hx0, baseP_zero_eq] at h
+  exact h rfl
+
+theorem leVal_append (l1 l2 : List U8) : leVal (l1 ++ l2) = leVal l1 + 256 ^ l1.length * leVal l2 := by
+  induction l1 with
+  | nil => simp [leVal]
+  | cons b l ih =>
+    simp only [List.cons_append, List.length_cons, leVal, ih, pow_succ]
+    ring
+
+theorem slice_list_len {α : Type} (l : List α) (s e : ℕ) (hse : s ≤ e) (he : e ≤ l.length) :
+    (l.slice s e).length = e - s := by
+  unfold List.slice
+  rw [List.length_take, List.length_drop]
+  omega
+
+theorem array_index_mut_copy_range {N M : Usize} (out : Array U8 N) (src : Array U8 M)
+    (s e : Usize) (hse : s.val ≤ e.val) (he : e.val ≤ N.val) (hlen : e.val - s.val = M.val) :
+    ∃ sl back,
+      core.array.Array.index_mut
+        (core.ops.index.IndexMutSlice (core.slice.index.SliceIndexRangeUsizeSlice U8))
+        out { start := s, «end» := e } = .ok (sl, back) ∧
+      core.slice.Slice.copy_from_slice core.marker.CopyU8 sl (Array.to_slice src) =
+        .ok (Array.to_slice src) ∧
+      (back (Array.to_slice src)).val = List.setSlice! out.val s.val src.val := by
+  have h1 : s ≤ e := hse
+  have h2 : e ≤ N := he
+  refine ⟨Slice.from (out.val.slice s.val e.val) (by scalar_tac),
+    fun o => out.from_slice (Slice.from (List.setSlice! out.val s.val o.val) (by scalar_tac)), ?_, ?_, ?_⟩
+  · simp only [core.array.Array.index_mut, core.ops.index.IndexMutSlice,
+      core.slice.index.Slice.index_mut, core.slice.index.SliceIndexRangeUsizeSlice.index_mut,
+      Array.to_slice, Slice.length]
+    simp only [UScalar.le_equiv] at h1 h2
+    simp [h1, h2]
+  · have hsl : (Slice.from (out.val.slice s.val e.val) (by scalar_tac)).len = (Array.to_slice src).len := by
+      apply UScalar.val_eq_imp
+      simp only [Slice.len_val, Slice.length, Slice.from_val, Array.to_slice, src.property,
+        slice_list_len out.val s.val e.val hse (by rw [out.property]; exact he), hlen]
+    simp [core.slice.Slice.copy_from_slice, hsl]
+  · simp [Array.from_slice, Array.to_slice]
+
+theorem array_index_mut_copy_range_to {N M : Usize} (out : Array U8 N) (src : Array U8 M)
+    (e : Usize) (he : e.val ≤ N.val) (hlen : e.val = M.val) :
+    ∃ sl back,
+      core.array.Array.index_mut
+        (core.ops.index.IndexMutSlice (core.slice.index.SliceIndexRangeToUsizeSlice U8))
+        out { «end» := e } = .ok (sl, back) ∧
+      core.slice.Slice.copy_from_slice core.marker.CopyU8 sl (Array.to_slice src) =
+        .ok (Array.to_slice src) ∧
+      (back (Array.to_slice src)).val = List.setSlice! out.val 0 src.val := by
+  have h2 : e ≤ N := he
+  refine ⟨Slice.from (out.val.slice 0 e.val) (by scalar_tac),
+    fun o => out.from_slice (Slice.from (List.setSlice! out.val 0 o.val) (by scalar_tac)), ?_, ?_, ?_⟩
+  · simp only [core.array.Array.index_mut, core.ops.index.IndexMutSlice,
+      core.slice.index.Slice.index_mut, core.slice.index.SliceIndexRangeToUsizeSlice.index_mut,
+      Array.to_slice, Slice.length]
+    simp only [UScalar.le_equiv] at h2
+    simp [h2]
+  · have hmin : min e.val N.val = M.val := by omega
+    simp [core.slice.Slice.copy_from_slice, hmin]
+  · simp [Array.from_slice, Array.to_slice]
+
+/-- **`Quintic::from_le_bytes`** returns `None` if the slice length is not 20; otherwise it
+decodes five little-endian `u32` words and accepts them without reduction iff all five are `< p`. -/
+theorem quintic_from_le_bytes_correct (b : Slice U8) :
+    quintic.Quintic.from_le_bytes b = .ok (
+      if b.val.length = 20 then
+        let l := fun k => core.num.U32.from_le_bytes (Array.make 4#usize
+          [b.val.getD (4 * k) default, b.val.getD (4 * k + 1) default,
+           b.val.getD (4 * k + 2) default, b.val.getD (4 * k + 3) default])
+        if (l 0).val < p ∧ (l 1).val < p ∧ (l 2).val < p ∧ (l 3).val < p ∧ (l 4).val < p then
+          some (Array.make 5#usize [l 0, l 1, l 2, l 3, l 4])
+        else none
+      else none) := by
+  unfold quintic.Quintic.from_le_bytes
+  have hne : (Slice.len b != 20#usize) = decide (b.val.length ≠ 20) := by
+    simp only [bne]
+    have : Slice.len b = 20#usize ↔ b.val.length = 20 := by
+      constructor
+      · intro h; have := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length] using this
+      · intro h; apply UScalar.val_eq_imp; simpa [Slice.len_val, Slice.length] using h
+    by_cases hb : b.val.length = 20 <;> simp [this, hb]
+  by_cases hlen : b.val.length = 20
+  · simp only [hne, hlen, ↓reduceIte,
+      slice_idx_k b 0#usize 0 rfl (by omega), slice_idx_k b 1#usize 1 rfl (by omega),
+      slice_idx_k b 2#usize 2 rfl (by omega), slice_idx_k b 3#usize 3 rfl (by omega),
+      slice_idx_k b 4#usize 4 rfl (by omega), slice_idx_k b 5#usize 5 rfl (by omega),
+      slice_idx_k b 6#usize 6 rfl (by omega), slice_idx_k b 7#usize 7 rfl (by omega),
+      slice_idx_k b 8#usize 8 rfl (by omega), slice_idx_k b 9#usize 9 rfl (by omega),
+      slice_idx_k b 10#usize 10 rfl (by omega), slice_idx_k b 11#usize 11 rfl (by omega),
+      slice_idx_k b 12#usize 12 rfl (by omega), slice_idx_k b 13#usize 13 rfl (by omega),
+      slice_idx_k b 14#usize 14 rfl (by omega), slice_idx_k b 15#usize 15 rfl (by omega),
+      slice_idx_k b 16#usize 16 rfl (by omega), slice_idx_k b 17#usize 17 rfl (by omega),
+      slice_idx_k b 18#usize 18 rfl (by omega), slice_idx_k b 19#usize 19 rfl (by omega),
+      lift, bind_ok, quintic_from_limbs_correct]
+    rfl
+  · simp [hne, hlen]
+
+theorem list_setSlice!_eq {α : Type} (l s : List α) (k : ℕ) (hk : k + s.length ≤ l.length) :
+    l.setSlice! k s = l.take k ++ s ++ l.drop (k + s.length) := by
+  unfold List.setSlice!
+  dsimp only
+  have hmin : min s.length (l.length - k) = s.length := Nat.min_eq_left (by omega)
+  rw [hmin, List.take_length]
+
+/-- **`Quintic::write_le_bytes`** overwrites all 20 bytes of `out` with the five little-endian
+4-byte limbs of `x` without panicking. -/
+theorem quintic_write_le_bytes_correct (x : quintic.Quintic) (out : Array U8 20#usize) :
+    ∃ bs : Array U8 20#usize, quintic.Quintic.write_le_bytes x out = .ok bs ∧
+      bs.val = (core.num.U32.to_le_bytes (q5Limb x 0)).val ++
+        (core.num.U32.to_le_bytes (q5Limb x 1)).val ++
+        (core.num.U32.to_le_bytes (q5Limb x 2)).val ++
+        (core.num.U32.to_le_bytes (q5Limb x 3)).val ++
+        (core.num.U32.to_le_bytes (q5Limb x 4)).val := by
+  let b0 := core.num.U32.to_le_bytes (q5Limb x 0)
+  let b1 := core.num.U32.to_le_bytes (q5Limb x 1)
+  let b2 := core.num.U32.to_le_bytes (q5Limb x 2)
+  let b3 := core.num.U32.to_le_bytes (q5Limb x 3)
+  let b4 := core.num.U32.to_le_bytes (q5Limb x 4)
+  obtain ⟨sl0, bk0, him0, hc0, hv0⟩ := array_index_mut_copy_range out b0 0#usize 4#usize (by decide) (by decide) (by decide)
+  let o1 := bk0 (Array.to_slice b0)
+  obtain ⟨sl1, bk1, him1, hc1, hv1⟩ := array_index_mut_copy_range o1 b1 4#usize 8#usize (by decide) (by decide) (by decide)
+  let o2 := bk1 (Array.to_slice b1)
+  obtain ⟨sl2, bk2, him2, hc2, hv2⟩ := array_index_mut_copy_range o2 b2 8#usize 12#usize (by decide) (by decide) (by decide)
+  let o3 := bk2 (Array.to_slice b2)
+  obtain ⟨sl3, bk3, him3, hc3, hv3⟩ := array_index_mut_copy_range o3 b3 12#usize 16#usize (by decide) (by decide) (by decide)
+  let o4 := bk3 (Array.to_slice b3)
+  obtain ⟨sl4, bk4, him4, hc4, hv4⟩ := array_index_mut_copy_range o4 b4 16#usize 20#usize (by decide) (by decide) (by decide)
+  let o5 := bk4 (Array.to_slice b4)
+  refine ⟨o5, ?_, ?_⟩
+  · have h4 :
+        (do
+          let (s12, index_mut_back4) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) o4 { start := 16#usize, «end» := 20#usize }
+          let i4 ← Array.index_usize x 4#usize
+          let a4 ← lift (core.num.U32.to_le_bytes i4)
+          let s13 ← lift (Array.to_slice a4)
+          let s14 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s12 s13
+          ok (index_mut_back4 s14)) = .ok o5 := by
+      rw [him4]; refine (Aeneas.Std.bind_ok _ _).trans ?_
+      rw [q5_idx4]; refine (Aeneas.Std.bind_ok _ _).trans ((bind_lift _ _).trans ((bind_lift _ _).trans ?_))
+      rw [hc4]; exact Aeneas.Std.bind_ok _ _
+    have h3 :
+        (do
+          let (s9, index_mut_back3) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) o3 { start := 12#usize, «end» := 16#usize }
+          let i3 ← Array.index_usize x 3#usize
+          let a3 ← lift (core.num.U32.to_le_bytes i3)
+          let s10 ← lift (Array.to_slice a3)
+          let s11 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s9 s10
+          let out4 := index_mut_back3 s11
+          let (s12, index_mut_back4) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) out4 { start := 16#usize, «end» := 20#usize }
+          let i4 ← Array.index_usize x 4#usize
+          let a4 ← lift (core.num.U32.to_le_bytes i4)
+          let s13 ← lift (Array.to_slice a4)
+          let s14 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s12 s13
+          ok (index_mut_back4 s14)) = .ok o5 := by
+      rw [him3]; refine (Aeneas.Std.bind_ok _ _).trans ?_
+      rw [q5_idx3]; refine (Aeneas.Std.bind_ok _ _).trans ((bind_lift _ _).trans ((bind_lift _ _).trans ?_))
+      rw [hc3]; exact (Aeneas.Std.bind_ok _ _).trans h4
+    have h2 :
+        (do
+          let (s6, index_mut_back2) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) o2 { start := 8#usize, «end» := 12#usize }
+          let i2 ← Array.index_usize x 2#usize
+          let a2 ← lift (core.num.U32.to_le_bytes i2)
+          let s7 ← lift (Array.to_slice a2)
+          let s8 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s6 s7
+          let out3 := index_mut_back2 s8
+          let (s9, index_mut_back3) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) out3 { start := 12#usize, «end» := 16#usize }
+          let i3 ← Array.index_usize x 3#usize
+          let a3 ← lift (core.num.U32.to_le_bytes i3)
+          let s10 ← lift (Array.to_slice a3)
+          let s11 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s9 s10
+          let out4 := index_mut_back3 s11
+          let (s12, index_mut_back4) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) out4 { start := 16#usize, «end» := 20#usize }
+          let i4 ← Array.index_usize x 4#usize
+          let a4 ← lift (core.num.U32.to_le_bytes i4)
+          let s13 ← lift (Array.to_slice a4)
+          let s14 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s12 s13
+          ok (index_mut_back4 s14)) = .ok o5 := by
+      rw [him2]; refine (Aeneas.Std.bind_ok _ _).trans ?_
+      rw [q5_idx2]; refine (Aeneas.Std.bind_ok _ _).trans ((bind_lift _ _).trans ((bind_lift _ _).trans ?_))
+      rw [hc2]; exact (Aeneas.Std.bind_ok _ _).trans h3
+    have h1 :
+        (do
+          let (s3, index_mut_back1) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) o1 { start := 4#usize, «end» := 8#usize }
+          let i1 ← Array.index_usize x 1#usize
+          let a1 ← lift (core.num.U32.to_le_bytes i1)
+          let s4 ← lift (Array.to_slice a1)
+          let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+          let out2 := index_mut_back1 s5
+          let (s6, index_mut_back2) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) out2 { start := 8#usize, «end» := 12#usize }
+          let i2 ← Array.index_usize x 2#usize
+          let a2 ← lift (core.num.U32.to_le_bytes i2)
+          let s7 ← lift (Array.to_slice a2)
+          let s8 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s6 s7
+          let out3 := index_mut_back2 s8
+          let (s9, index_mut_back3) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) out3 { start := 12#usize, «end» := 16#usize }
+          let i3 ← Array.index_usize x 3#usize
+          let a3 ← lift (core.num.U32.to_le_bytes i3)
+          let s10 ← lift (Array.to_slice a3)
+          let s11 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s9 s10
+          let out4 := index_mut_back3 s11
+          let (s12, index_mut_back4) ←
+            core.array.Array.index_mut (core.ops.index.IndexMutSlice
+              (core.slice.index.SliceIndexRangeUsizeSlice U8)) out4 { start := 16#usize, «end» := 20#usize }
+          let i4 ← Array.index_usize x 4#usize
+          let a4 ← lift (core.num.U32.to_le_bytes i4)
+          let s13 ← lift (Array.to_slice a4)
+          let s14 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s12 s13
+          ok (index_mut_back4 s14)) = .ok o5 := by
+      rw [him1]; refine (Aeneas.Std.bind_ok _ _).trans ?_
+      rw [q5_idx1]; refine (Aeneas.Std.bind_ok _ _).trans ((bind_lift _ _).trans ((bind_lift _ _).trans ?_))
+      rw [hc1]; exact (Aeneas.Std.bind_ok _ _).trans h2
+    unfold quintic.Quintic.write_le_bytes
+    rw [him0]; refine (Aeneas.Std.bind_ok _ _).trans ?_
+    rw [q5_idx0]; refine (Aeneas.Std.bind_ok _ _).trans ((bind_lift _ _).trans ((bind_lift _ _).trans ?_))
+    rw [hc0]; exact (Aeneas.Std.bind_ok _ _).trans h1
+  · have l0 : b0.val.length = 4 := b0.property
+    have l1 : b1.val.length = 4 := b1.property
+    have l2 : b2.val.length = 4 := b2.property
+    have l3 : b3.val.length = 4 := b3.property
+    have l4 : b4.val.length = 4 := b4.property
+    have h0 : out.val.length = 20 := out.property
+    have h1 : o1.val.length = 20 := o1.property
+    have h2 : o2.val.length = 20 := o2.property
+    have h3 : o3.val.length = 20 := o3.property
+    have h4 : o4.val.length = 20 := o4.property
+    have e1 : o1.val = b0.val ++ out.val.drop 4 := by
+      have : o1.val = out.val.setSlice! 0 b0.val := hv0
+      rw [this, list_setSlice!_eq _ _ _ (by omega)]; simp [l0]
+    have e2 : o2.val = b0.val ++ b1.val ++ out.val.drop 8 := by
+      have : o2.val = o1.val.setSlice! 4 b1.val := hv1
+      rw [this, list_setSlice!_eq _ _ _ (by omega), e1, l1]
+      rw [List.take_left' l0, List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append, List.drop_drop]
+      simp [l0, List.append_assoc]
+    have e3 : o3.val = b0.val ++ b1.val ++ b2.val ++ out.val.drop 12 := by
+      have : o3.val = o2.val.setSlice! 8 b2.val := hv2
+      rw [this, list_setSlice!_eq _ _ _ (by omega), e2, l2]
+      have hlen : (b0.val ++ b1.val).length = 8 := by simp [l0, l1]
+      rw [List.take_left' hlen, List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append, List.drop_drop]
+      simp [hlen, List.append_assoc]
+    have e4 : o4.val = b0.val ++ b1.val ++ b2.val ++ b3.val ++ out.val.drop 16 := by
+      have : o4.val = o3.val.setSlice! 12 b3.val := hv3
+      rw [this, list_setSlice!_eq _ _ _ (by omega), e3, l3]
+      have hlen : (b0.val ++ b1.val ++ b2.val).length = 12 := by simp [l0, l1, l2]
+      rw [List.take_left' hlen, List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append, List.drop_drop]
+      simp [List.append_assoc]
+    have e5 : o5.val = b0.val ++ b1.val ++ b2.val ++ b3.val ++ b4.val := by
+      have : o5.val = o4.val.setSlice! 16 b4.val := hv4
+      rw [this, list_setSlice!_eq _ _ _ (by omega), e4, l4]
+      have hlen : (b0.val ++ b1.val ++ b2.val ++ b3.val).length = 16 := by simp [l0, l1, l2, l3]
+      rw [List.take_left' hlen, List.drop_eq_nil_of_le (by simp [h0])]
+      simp
+    exact e5
+
+/-- **`Quintic::to_le_bytes`** encodes the five limbs as 20 little-endian bytes. -/
+theorem quintic_to_le_bytes_correct (x : quintic.Quintic) :
+    ∃ bs : Array U8 20#usize, quintic.Quintic.to_le_bytes x = .ok bs ∧
+      bs.val = (core.num.U32.to_le_bytes (q5Limb x 0)).val ++
+        (core.num.U32.to_le_bytes (q5Limb x 1)).val ++
+        (core.num.U32.to_le_bytes (q5Limb x 2)).val ++
+        (core.num.U32.to_le_bytes (q5Limb x 3)).val ++
+        (core.num.U32.to_le_bytes (q5Limb x 4)).val := by
+  unfold quintic.Quintic.to_le_bytes
+  exact quintic_write_le_bytes_correct x (Array.repeat 20#usize 0#u8)
+
+private theorem q5_eta (x : quintic.Quintic) :
+    Array.make 5#usize [q5Limb x 0, q5Limb x 1, q5Limb x 2, q5Limb x 3, q5Limb x 4] = x := by
+  apply Aeneas.Std.Array.ext
+  have h : x.val.length = 5 := x.property
+  simp only [Array.make_val, q5Limb]
+  generalize x.val = l at h ⊢
+  rcases l with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, _ | l⟩⟩⟩⟩⟩ <;> simp_all
+
+/-- **`Quintic::from_le_bytes` inverts `Quintic::to_le_bytes`** on canonical elements. -/
+theorem quintic_bytes_roundtrip (x : quintic.Quintic) (hx : Canon5 x) :
+    ∃ bs : Array U8 20#usize, quintic.Quintic.to_le_bytes x = .ok bs ∧
+      quintic.Quintic.from_le_bytes bs.to_slice = .ok (some x) := by
+  obtain ⟨bs, hto, hbs⟩ := quintic_to_le_bytes_correct x
+  refine ⟨bs, hto, ?_⟩
+  rw [quintic_from_le_bytes_correct bs.to_slice]
+  have hlen : bs.to_slice.val.length = 20 := by simp [Array.to_slice, bs.property]
+  simp only [hlen, ↓reduceIte]
+  set b0 := core.num.U32.to_le_bytes (q5Limb x 0)
+  set b1 := core.num.U32.to_le_bytes (q5Limb x 1)
+  set b2 := core.num.U32.to_le_bytes (q5Limb x 2)
+  set b3 := core.num.U32.to_le_bytes (q5Limb x 3)
+  set b4 := core.num.U32.to_le_bytes (q5Limb x 4)
+  have hchunk : ∀ k < 5,
+      core.num.U32.from_le_bytes (Array.make 4#usize
+        [bs.to_slice.val.getD (4 * k) default, bs.to_slice.val.getD (4 * k + 1) default,
+         bs.to_slice.val.getD (4 * k + 2) default, bs.to_slice.val.getD (4 * k + 3) default]) =
+        q5Limb x k := by
+    intro k hk
+    have ha : Array.make 4#usize
+        [bs.to_slice.val.getD (4 * k) default, bs.to_slice.val.getD (4 * k + 1) default,
+         bs.to_slice.val.getD (4 * k + 2) default, bs.to_slice.val.getD (4 * k + 3) default] =
+        core.num.U32.to_le_bytes (q5Limb x k) := by
+      apply Aeneas.Std.Array.ext
+      have l0 := b0.property; have l1 := b1.property; have l2 := b2.property
+      have l3 := b3.property; have l4 := b4.property
+      have he : bs.to_slice.val = b0.val ++ b1.val ++ b2.val ++ b3.val ++ b4.val := by
+        simpa [Array.to_slice] using hbs
+      have e4 : ∀ (u : Array U8 4#usize), u.val =
+          [u.val.getD 0 default, u.val.getD 1 default, u.val.getD 2 default, u.val.getD 3 default] :=
+        fun u => len4 u.val default u.property
+      have hb : bs.to_slice.val =
+          [b0.val.getD 0 default, b0.val.getD 1 default, b0.val.getD 2 default, b0.val.getD 3 default,
+           b1.val.getD 0 default, b1.val.getD 1 default, b1.val.getD 2 default, b1.val.getD 3 default,
+           b2.val.getD 0 default, b2.val.getD 1 default, b2.val.getD 2 default, b2.val.getD 3 default,
+           b3.val.getD 0 default, b3.val.getD 1 default, b3.val.getD 2 default, b3.val.getD 3 default,
+           b4.val.getD 0 default, b4.val.getD 1 default, b4.val.getD 2 default, b4.val.getD 3 default] := by
+        rw [he, e4 b0, e4 b1, e4 b2, e4 b3, e4 b4]; rfl
+      rw [Array.make_val, hb]
+      interval_cases k
+      · exact (e4 b0).symm
+      · exact (e4 b1).symm
+      · exact (e4 b2).symm
+      · exact (e4 b3).symm
+      · exact (e4 b4).symm
+    rw [ha, u32_bytes_roundtrip]
+  obtain ⟨h0, h1, h2, h3, h4⟩ := hx
+  rw [hchunk 0 (by decide), hchunk 1 (by decide), hchunk 2 (by decide), hchunk 3 (by decide),
+    hchunk 4 (by decide), ite_eq_left ⟨h0, h1, h2, h3, h4⟩, q5_eta x]
+
+/-! ### Samplers (`ordinary_sample_f`, `gamma_sample_f`) -/
+
+private def blockWord (block : Array U8 32#usize) (k : ℕ) : U32 :=
+  core.num.U32.from_le_bytes (Array.make 4#usize
+    [block.val.getD (4 * k) default, block.val.getD (4 * k + 1) default,
+     block.val.getD (4 * k + 2) default, block.val.getD (4 * k + 3) default])
+
+private theorem block_slice_ok (block : Array U8 32#usize) (s e : Usize) (k : ℕ)
+    (hs : s.val = 4 * k) (he : e.val = 4 * k + 4) (hk : k < 8) :
+    ∃ sl,
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeUsizeSlice U8)) block { start := s, «end» := e } = .ok sl ∧
+      core.array.TryFromArrayCopySlice.try_from 4#usize core.marker.CopyU8 sl =
+        .ok (.Ok (Array.make 4#usize
+          [block.val.getD (4 * k) default, block.val.getD (4 * k + 1) default,
+           block.val.getD (4 * k + 2) default, block.val.getD (4 * k + 3) default])) := by
+  have hb32 : block.val.length = 32 := block.property
+  refine ⟨Slice.from (block.val.slice s.val e.val) (by scalar_tac), ?_, ?_⟩
+  · simp only [core.array.Array.index, core.ops.index.IndexSlice, core.slice.index.Slice.index,
+      core.slice.index.SliceIndexRangeUsizeSlice.index, Array.to_slice, Slice.length]
+    have h1 : s.val ≤ e.val := by omega
+    have h2 : e.val ≤ 32 := by omega
+    have h32 : (32#usize).val = 32 := rfl
+    have hc : s ≤ e ∧ e ≤ 32#usize := ⟨h1, by change e.val ≤ (32#usize).val; rw [h32]; exact h2⟩
+    simp [hc, h2]
+  · have hlen : (Slice.from (block.val.slice s.val e.val) (by scalar_tac)).length = (4#usize).val := by
+      have hl : (block.val.slice s.val e.val).length = 4 := by
+        rw [slice_list_len block.val s.val e.val (by omega) (by omega)]; omega
+      have h4 : (4#usize).val = 4 := rfl
+      simp only [Slice.length, Slice.from_val, hl, h4]
+    have haeq : Array.from (block.val.slice s.val e.val) (by scalar_tac) =
+        Array.make 4#usize
+          [block.val.getD (4 * k) default, block.val.getD (4 * k + 1) default,
+           block.val.getD (4 * k + 2) default, block.val.getD (4 * k + 3) default] := by
+      apply Aeneas.Std.Array.ext
+      have hlen' : (block.val.slice s.val e.val).length = 4 := by
+        rw [slice_list_len block.val s.val e.val (by omega) (by omega)]; omega
+      rw [Array.from_val, Array.make_val, len4 _ default hlen']
+      have hget : ∀ j < 4, (block.val.slice s.val e.val).getD j default = block.val.getD (4 * k + j) default := by
+        intro j hj
+        have h1 : j < (block.val.slice s.val e.val).length := by omega
+        have h2 : 4 * k + j < block.val.length := by omega
+        rw [List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h2]
+        simp [List.slice, List.getElem_take, List.getElem_drop, hs]
+      rw [hget 0 (by decide), hget 1 (by decide), hget 2 (by decide), hget 3 (by decide)]
+      simp only [Nat.add_zero]
+    simp only [core.array.TryFromArrayCopySlice.try_from, hlen, ↓reduceDIte, Slice.from_val, haeq]
+
+private theorem block_word_bind {α : Type} (block : Array U8 32#usize) (s e : Usize) (k : ℕ)
+    (hs : s.val = 4 * k) (he : e.val = 4 * k + 4) (hk : k < 8)
+    (f : U64 → Result α) :
+    (do
+      let sl ← core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeUsizeSlice U8)) block { start := s, «end» := e }
+      let r ← core.array.TryFromArrayCopySlice.try_from 4#usize core.marker.CopyU8 sl
+      let a ← core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
+      let i ← lift (core.num.U32.from_le_bytes a)
+      let x ← lift (UScalar.cast .U64 i)
+      f x) = f (UScalar.cast .U64 (blockWord block k)) := by
+  obtain ⟨sl, hi, ht⟩ := block_slice_ok block s e k hs he hk
+  rw [hi, bind_ok, ht, bind_ok]
+  simp only [core.result.Result.unwrap, lift, bind_ok, blockWord]
+
+private theorem leVal_block_words (block : Array U8 32#usize) :
+    leVal block.val =
+      (blockWord block 0).val +
+      2 ^ 32 * (blockWord block 1).val +
+      (2 ^ 32) ^ 2 * (blockWord block 2).val +
+      (2 ^ 32) ^ 3 * (blockWord block 3).val +
+      (2 ^ 32) ^ 4 * (blockWord block 4).val +
+      (2 ^ 32) ^ 5 * (blockWord block 5).val +
+      (2 ^ 32) ^ 6 * (blockWord block 6).val +
+      (2 ^ 32) ^ 7 * (blockWord block 7).val := by
+  have hbw : ∀ k < 8, (blockWord block k).val =
+      leVal [block.val.getD (4 * k) default, block.val.getD (4 * k + 1) default,
+             block.val.getD (4 * k + 2) default, block.val.getD (4 * k + 3) default] :=
+    fun k _ => u32_from_le_val _
+  rw [hbw 0 (by decide), hbw 1 (by decide), hbw 2 (by decide), hbw 3 (by decide),
+    hbw 4 (by decide), hbw 5 (by decide), hbw 6 (by decide), hbw 7 (by decide)]
+  have h32 : block.val.length = 32 := block.property
+  have hsplit : ∀ (l : List U8) (n : ℕ), l.length = n + 4 →
+      leVal l = leVal (l.take 4) + 2 ^ 32 * leVal (l.drop 4) := by
+    intro l n hl
+    have h1 := leVal_append (l.take 4) (l.drop 4)
+    rw [List.take_append_drop, List.length_take, Nat.min_eq_left (by omega)] at h1
+    simpa [show (256 : ℕ) ^ 4 = 2 ^ 32 by decide] using h1
+  have hget : ∀ (l : List U8) (k : ℕ), (l.drop k).length ≥ 4 →
+      (l.drop k).take 4 = [l.getD k default, l.getD (k + 1) default,
+                          l.getD (k + 2) default, l.getD (k + 3) default] := by
+    intro l k hk
+    have hl : ((l.drop k).take 4).length = 4 := by rw [List.length_take]; omega
+    rw [len4 _ default hl]
+    have hg : ∀ j < 4, ((l.drop k).take 4).getD j default = l.getD (k + j) default := by
+      intro j hj
+      have hlen : k + j < l.length := by rw [List.length_drop] at hk; omega
+      simp only [List.getD_eq_getElem?_getD,
+        List.getElem?_eq_getElem (by omega : j < ((l.drop k).take 4).length),
+        List.getElem?_eq_getElem hlen, Option.getD_some, List.getElem_take, List.getElem_drop]
+    rw [hg 0 (by decide), hg 1 (by decide), hg 2 (by decide), hg 3 (by decide)]
+    simp only [Nat.add_zero]
+  have s0 := hsplit block.val 28 h32
+  have s1 := hsplit (block.val.drop 4) 24 (by rw [List.length_drop]; omega)
+  have s2 := hsplit (block.val.drop 8) 20 (by rw [List.length_drop]; omega)
+  have s3 := hsplit (block.val.drop 12) 16 (by rw [List.length_drop]; omega)
+  have s4 := hsplit (block.val.drop 16) 12 (by rw [List.length_drop]; omega)
+  have s5 := hsplit (block.val.drop 20) 8 (by rw [List.length_drop]; omega)
+  have s6 := hsplit (block.val.drop 24) 4 (by rw [List.length_drop]; omega)
+  have s7 : block.val.drop 28 = (block.val.drop 28).take 4 := by
+    rw [List.take_of_length_le (by rw [List.length_drop]; omega)]
+  simp only [List.drop_drop] at s1 s2 s3 s4 s5 s6
+  rw [s0, s1, s2, s3, s4, s5, s6, s7]
+  have g0 := hget block.val 0 (by simp [h32])
+  have g1 := hget block.val 4 (by rw [List.length_drop]; omega)
+  have g2 := hget block.val 8 (by rw [List.length_drop]; omega)
+  have g3 := hget block.val 12 (by rw [List.length_drop]; omega)
+  have g4 := hget block.val 16 (by rw [List.length_drop]; omega)
+  have g5 := hget block.val 20 (by rw [List.length_drop]; omega)
+  have g6 := hget block.val 24 (by rw [List.length_drop]; omega)
+  have g7 := hget block.val 28 (by rw [List.length_drop]; omega)
+  simp only [List.drop_zero] at g0
+  rw [g0, g1, g2, g3, g4, g5, g6, g7]
+  ring
+
+private theorem u64_and_p (a : U64) : (a &&& quintic.P_U64).val = a.val % 2 ^ 31 := by
+  have hp : quintic.P_U64.val = 2 ^ 31 - 1 := by unfold quintic.P_U64; rfl
+  change (a.bv &&& quintic.P_U64.bv).toNat = a.val % 2 ^ 31
+  rw [BitVec.toNat_and]
+  change a.val &&& quintic.P_U64.val = a.val % 2 ^ 31
+  rw [hp, Nat.and_two_pow_sub_one_eq_mod]
+
+private theorem u64_shr31 (a : U64) : (U64.wrapping_shr a 31#u32).val = a.val / 2 ^ 31 := by
+  change (a.bv >>> (31 % 64)).toNat = a.val / 2 ^ 31
+  rw [BitVec.toNat_ushiftRight]
+  exact Nat.shiftRight_eq_div_pow a.val 31
+
+private def m31Stage (a : U64) : U64 × U64 :=
+  let h := U64.wrapping_shr a 31#u32
+  let t := U64.wrapping_add (a &&& quintic.P_U64) h
+  let e := U64.wrapping_shr (U64.wrapping_add t 1#u64) 31#u32
+  let d := U64.wrapping_sub t (U64.wrapping_mul e quintic.P_U64)
+  let c := U64.wrapping_add h e
+  (d, c)
+
+private theorem m31Stage_spec (a : U64) (ha : a.val < 2 ^ 60) :
+    (m31Stage a).1.val < p ∧ a.val = (m31Stage a).1.val + (m31Stage a).2.val * p ∧
+      (m31Stage a).2.val = a.val / p := by
+  unfold m31Stage
+  dsimp only
+  have hp : p = 2147483647 := rfl
+  have hp64 : quintic.P_U64.val = p := by unfold quintic.P_U64; rfl
+  have hh : (U64.wrapping_shr a 31#u32).val = a.val / 2 ^ 31 := u64_shr31 a
+  have hlo : (a &&& quintic.P_U64).val = a.val % 2 ^ 31 := u64_and_p a
+  have ht : (U64.wrapping_add (a &&& quintic.P_U64) (U64.wrapping_shr a 31#u32)).val =
+      a.val % 2 ^ 31 + a.val / 2 ^ 31 := by
+    rw [U64.wrapping_add_val_eq, size64, hlo, hh]
+    exact Nat.mod_eq_of_lt (by omega)
+  have ht1 : (U64.wrapping_add (U64.wrapping_add (a &&& quintic.P_U64) (U64.wrapping_shr a 31#u32)) 1#u64).val =
+      a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1 := by
+    rw [U64.wrapping_add_val_eq, size64, ht, UScalar.ofNatCore_val_eq]
+    exact Nat.mod_eq_of_lt (by omega)
+  have he : (U64.wrapping_shr (U64.wrapping_add (U64.wrapping_add (a &&& quintic.P_U64)
+      (U64.wrapping_shr a 31#u32)) 1#u64) 31#u32).val = (a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1) / 2 ^ 31 := by
+    rw [u64_shr31, ht1]
+  have he_le : (a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1) / 2 ^ 31 ≤ 1 := by omega
+  have hem : (U64.wrapping_mul (U64.wrapping_shr (U64.wrapping_add (U64.wrapping_add (a &&& quintic.P_U64)
+      (U64.wrapping_shr a 31#u32)) 1#u64) 31#u32) quintic.P_U64).val =
+      ((a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1) / 2 ^ 31) * p := by
+    rw [U64.wrapping_mul_val_eq, size64, he, hp64]
+    exact Nat.mod_eq_of_lt (by rw [hp]; omega)
+  have hd : (U64.wrapping_sub (U64.wrapping_add (a &&& quintic.P_U64) (U64.wrapping_shr a 31#u32))
+      (U64.wrapping_mul (U64.wrapping_shr (U64.wrapping_add (U64.wrapping_add (a &&& quintic.P_U64)
+      (U64.wrapping_shr a 31#u32)) 1#u64) 31#u32) quintic.P_U64)).val =
+      (a.val % 2 ^ 31 + a.val / 2 ^ 31) - ((a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1) / 2 ^ 31) * p := by
+    rw [U64.wrapping_sub_val_eq, size64, ht, hem]
+    have hge : ((a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1) / 2 ^ 31) * p ≤ a.val % 2 ^ 31 + a.val / 2 ^ 31 := by
+      rw [hp]; omega
+    have hlt : a.val % 2 ^ 31 + a.val / 2 ^ 31 < 2 ^ 64 := by omega
+    omega
+  have hc : (U64.wrapping_add (U64.wrapping_shr a 31#u32)
+      (U64.wrapping_shr (U64.wrapping_add (U64.wrapping_add (a &&& quintic.P_U64)
+      (U64.wrapping_shr a 31#u32)) 1#u64) 31#u32)).val =
+      a.val / 2 ^ 31 + (a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1) / 2 ^ 31 := by
+    rw [U64.wrapping_add_val_eq, size64, hh, he]
+    exact Nat.mod_eq_of_lt (by omega)
+  rw [hd, hc]
+  have hd_lt : a.val % 2 ^ 31 + a.val / 2 ^ 31 - (a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1) / 2 ^ 31 * p < p := by
+    rw [hp]; omega
+  have ha_eq : a.val = (a.val % 2 ^ 31 + a.val / 2 ^ 31 -
+      (a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1) / 2 ^ 31 * p) +
+      (a.val / 2 ^ 31 + (a.val % 2 ^ 31 + a.val / 2 ^ 31 + 1) / 2 ^ 31) * p := by
+    rw [hp]; omega
+  refine ⟨hd_lt, ha_eq, ?_⟩
+  conv_rhs => rw [ha_eq]
+  rw [Nat.add_mul_div_right _ _ (by decide : 0 < p), Nat.div_eq_of_lt hd_lt, Nat.zero_add]
+
+private theorem m31Stage_bind {α : Type} (a : U64) (f : U64 → U64 → Result α) :
+    (do
+      let h ← lift (U64.wrapping_shr a 31#u32)
+      let i ← lift (a &&& quintic.P_U64)
+      let t ← lift (U64.wrapping_add i h)
+      let i1 ← lift (U64.wrapping_add t 1#u64)
+      let e ← lift (U64.wrapping_shr i1 31#u32)
+      let i2 ← lift (U64.wrapping_mul e quintic.P_U64)
+      let d ← lift (U64.wrapping_sub t i2)
+      let c ← lift (U64.wrapping_add h e)
+      f d c) = f (m31Stage a).1 (m31Stage a).2 := by
+  simp only [lift, bind_ok, m31Stage]
+
+private theorem m31Stage_u32_bind {α : Type} (a : U64) (f : U32 → U64 → Result α) :
+    (do
+      let h ← lift (U64.wrapping_shr a 31#u32)
+      let i ← lift (a &&& quintic.P_U64)
+      let t ← lift (U64.wrapping_add i h)
+      let i1 ← lift (U64.wrapping_add t 1#u64)
+      let e ← lift (U64.wrapping_shr i1 31#u32)
+      let i2 ← lift (U64.wrapping_mul e quintic.P_U64)
+      let d0 ← lift (U64.wrapping_sub t i2)
+      let d ← lift (UScalar.cast .U32 d0)
+      let c ← lift (U64.wrapping_add h e)
+      f d c) = f (UScalar.cast .U32 (m31Stage a).1) (m31Stage a).2 := by
+  simp only [lift, bind_ok, m31Stage]
+
+private theorem m31Stage_u32_last {α : Type} (a : U64) (f : U32 → Result α) :
+    (do
+      let h ← lift (U64.wrapping_shr a 31#u32)
+      let i ← lift (a &&& quintic.P_U64)
+      let t ← lift (U64.wrapping_add i h)
+      let i1 ← lift (U64.wrapping_add t 1#u64)
+      let e ← lift (U64.wrapping_shr i1 31#u32)
+      let i2 ← lift (U64.wrapping_mul e quintic.P_U64)
+      let d0 ← lift (U64.wrapping_sub t i2)
+      let d ← lift (UScalar.cast .U32 d0)
+      f d) = f (UScalar.cast .U32 (m31Stage a).1) := by
+  simp only [lift, bind_ok, m31Stage]
+
+/-- **`quintic::ordinary_sample_f`** never panics on any 32-byte block and returns the canonical
+`Quintic` whose base-`p` integer value is `leVal block.val % p ^ 5`. -/
+theorem ordinary_sample_f_correct (block : Array U8 32#usize) :
+    ∃ q : quintic.Quintic, quintic.ordinary_sample_f block = .ok q ∧
+      Canon5 q ∧ baseP q = leVal block.val % p ^ 5 := by
+  have hM : quintic.ordinary_sample_f.M = quintic.P_U64 := by unfold quintic.ordinary_sample_f.M; rfl
+  have hp : p = 2147483647 := rfl
+  unfold quintic.ordinary_sample_f
+  rw [block_word_bind block 0#usize 4#usize 0 rfl rfl (by decide)]
+  rw [block_word_bind block 4#usize 8#usize 1 rfl rfl (by decide)]
+  rw [block_word_bind block 8#usize 12#usize 2 rfl rfl (by decide)]
+  rw [block_word_bind block 12#usize 16#usize 3 rfl rfl (by decide)]
+  rw [block_word_bind block 16#usize 20#usize 4 rfl rfl (by decide)]
+  rw [block_word_bind block 20#usize 24#usize 5 rfl rfl (by decide)]
+  rw [block_word_bind block 24#usize 28#usize 6 rfl rfl (by decide)]
+  rw [block_word_bind block 28#usize 32#usize 7 rfl rfl (by decide)]
+  rw [hM]
+  have vx0 : (UScalar.cast .U64 (blockWord block 0)).val = (blockWord block 0).val := cast64 _
+  have vx1 : (UScalar.cast .U64 (blockWord block 1)).val = (blockWord block 1).val := cast64 _
+  have vx2 : (UScalar.cast .U64 (blockWord block 2)).val = (blockWord block 2).val := cast64 _
+  have vx3 : (UScalar.cast .U64 (blockWord block 3)).val = (blockWord block 3).val := cast64 _
+  have vx4 : (UScalar.cast .U64 (blockWord block 4)).val = (blockWord block 4).val := cast64 _
+  have vx5 : (UScalar.cast .U64 (blockWord block 5)).val = (blockWord block 5).val := cast64 _
+  have vx6 : (UScalar.cast .U64 (blockWord block 6)).val = (blockWord block 6).val := cast64 _
+  have vx7 : (UScalar.cast .U64 (blockWord block 7)).val = (blockWord block 7).val := cast64 _
+  rw [leVal_block_words block, ← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5, ← vx6, ← vx7]
+  have bx0 : (UScalar.cast .U64 (blockWord block 0)).val < 2 ^ 32 := by rw [vx0]; exact u32v _
+  have bx1 : (UScalar.cast .U64 (blockWord block 1)).val < 2 ^ 32 := by rw [vx1]; exact u32v _
+  have bx2 : (UScalar.cast .U64 (blockWord block 2)).val < 2 ^ 32 := by rw [vx2]; exact u32v _
+  have bx3 : (UScalar.cast .U64 (blockWord block 3)).val < 2 ^ 32 := by rw [vx3]; exact u32v _
+  have bx4 : (UScalar.cast .U64 (blockWord block 4)).val < 2 ^ 32 := by rw [vx4]; exact u32v _
+  have bx5 : (UScalar.cast .U64 (blockWord block 5)).val < 2 ^ 32 := by rw [vx5]; exact u32v _
+  have bx6 : (UScalar.cast .U64 (blockWord block 6)).val < 2 ^ 32 := by rw [vx6]; exact u32v _
+  have bx7 : (UScalar.cast .U64 (blockWord block 7)).val < 2 ^ 32 := by rw [vx7]; exact u32v _
+  generalize UScalar.cast .U64 (blockWord block 0) = x0 at bx0 ⊢
+  generalize UScalar.cast .U64 (blockWord block 1) = x1 at bx1 ⊢
+  generalize UScalar.cast .U64 (blockWord block 2) = x2 at bx2 ⊢
+  generalize UScalar.cast .U64 (blockWord block 3) = x3 at bx3 ⊢
+  generalize UScalar.cast .U64 (blockWord block 4) = x4 at bx4 ⊢
+  generalize UScalar.cast .U64 (blockWord block 5) = x5 at bx5 ⊢
+  generalize UScalar.cast .U64 (blockWord block 6) = x6 at bx6 ⊢
+  generalize UScalar.cast .U64 (blockWord block 7) = x7 at bx7 ⊢
+  -- Stage 0
+  iterate 14 rw [bind_lift]
+  generalize ha0 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add x0 (U64.wrapping_mul 2#u64 x1))
+    (U64.wrapping_mul 4#u64 x2)) (U64.wrapping_mul 8#u64 x3)) (U64.wrapping_mul 16#u64 x4))
+    (U64.wrapping_mul 32#u64 x5)) (U64.wrapping_mul 64#u64 x6)) (U64.wrapping_mul 128#u64 x7) = a0
+  have va0 : a0.val = x0.val + 2 * x1.val + 4 * x2.val + 8 * x3.val + 16 * x4.val +
+      32 * x5.val + 64 * x6.val + 128 * x7.val := by
+    rw [← ha0]
+    simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd0, ha0_eq, hc0_eq⟩ := m31Stage_spec a0 (by omega)
+  rw [m31Stage_u32_bind]
+  generalize hs0 : m31Stage a0 = s0 at hd0 ha0_eq hc0_eq ⊢
+  have bc0 : s0.2.val < 2 ^ 16 := by rw [hc0_eq, va0, hp]; omega
+  -- Stage 1
+  iterate 14 rw [bind_lift]
+  generalize ha1 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add s0.2 (U64.wrapping_mul 2#u64 x1))
+    (U64.wrapping_mul 8#u64 x2)) (U64.wrapping_mul 24#u64 x3)) (U64.wrapping_mul 64#u64 x4))
+    (U64.wrapping_mul 160#u64 x5)) (U64.wrapping_mul 384#u64 x6)) (U64.wrapping_mul 896#u64 x7) = a1
+  have va1 : a1.val = s0.2.val + 2 * x1.val + 8 * x2.val + 24 * x3.val + 64 * x4.val +
+      160 * x5.val + 384 * x6.val + 896 * x7.val := by
+    rw [← ha1]
+    simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd1, ha1_eq, hc1_eq⟩ := m31Stage_spec a1 (by omega)
+  rw [m31Stage_u32_bind]
+  generalize hs1 : m31Stage a1 = s1 at hd1 ha1_eq hc1_eq ⊢
+  have bc1 : s1.2.val < 2 ^ 16 := by rw [hc1_eq, va1, hp]; omega
+  -- Stage 2
+  iterate 12 rw [bind_lift]
+  generalize ha2 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add (U64.wrapping_add s1.2 (U64.wrapping_mul 4#u64 x2))
+    (U64.wrapping_mul 24#u64 x3)) (U64.wrapping_mul 96#u64 x4))
+    (U64.wrapping_mul 320#u64 x5)) (U64.wrapping_mul 960#u64 x6)) (U64.wrapping_mul 2688#u64 x7) = a2
+  have va2 : a2.val = s1.2.val + 4 * x2.val + 24 * x3.val + 96 * x4.val +
+      320 * x5.val + 960 * x6.val + 2688 * x7.val := by
+    rw [← ha2]
+    simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd2, ha2_eq, hc2_eq⟩ := m31Stage_spec a2 (by omega)
+  rw [m31Stage_u32_bind]
+  generalize hs2 : m31Stage a2 = s2 at hd2 ha2_eq hc2_eq ⊢
+  have bc2 : s2.2.val < 2 ^ 16 := by rw [hc2_eq, va2, hp]; omega
+  -- Stage 3
+  iterate 10 rw [bind_lift]
+  generalize ha3 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add s2.2 (U64.wrapping_mul 8#u64 x3)) (U64.wrapping_mul 64#u64 x4))
+    (U64.wrapping_mul 320#u64 x5)) (U64.wrapping_mul 1280#u64 x6)) (U64.wrapping_mul 4480#u64 x7) = a3
+  have va3 : a3.val = s2.2.val + 8 * x3.val + 64 * x4.val + 320 * x5.val +
+      1280 * x6.val + 4480 * x7.val := by
+    rw [← ha3]
+    simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd3, ha3_eq, hc3_eq⟩ := m31Stage_spec a3 (by omega)
+  rw [m31Stage_u32_bind]
+  generalize hs3 : m31Stage a3 = s3 at hd3 ha3_eq hc3_eq ⊢
+  have bc3 : s3.2.val < 2 ^ 16 := by rw [hc3_eq, va3, hp]; omega
+  -- Stage 4
+  iterate 8 rw [bind_lift]
+  generalize ha4 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add s3.2 (U64.wrapping_mul 16#u64 x4)) (U64.wrapping_mul 160#u64 x5))
+    (U64.wrapping_mul 960#u64 x6)) (U64.wrapping_mul 4480#u64 x7) = a4
+  have va4 : a4.val = s3.2.val + 16 * x4.val + 160 * x5.val + 960 * x6.val + 4480 * x7.val := by
+    rw [← ha4]
+    simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd4, ha4_eq, _⟩ := m31Stage_spec a4 (by omega)
+  rw [m31Stage_u32_last]
+  generalize hs4 : m31Stage a4 = s4 at hd4 ha4_eq ⊢
+  refine ⟨_, rfl, ?_⟩
+  have vd0 : (UScalar.cast .U32 s0.1).val = s0.1.val := cast32 (lt_trans hd0 (by decide))
+  have vd1 : (UScalar.cast .U32 s1.1).val = s1.1.val := cast32 (lt_trans hd1 (by decide))
+  have vd2 : (UScalar.cast .U32 s2.1).val = s2.1.val := cast32 (lt_trans hd2 (by decide))
+  have vd3 : (UScalar.cast .U32 s3.1).val = s3.1.val := cast32 (lt_trans hd3 (by decide))
+  have vd4 : (UScalar.cast .U32 s4.1).val = s4.1.val := cast32 (lt_trans hd4 (by decide))
+  have hcan : Canon5 (Array.make 5#usize [UScalar.cast .U32 s0.1, UScalar.cast .U32 s1.1,
+      UScalar.cast .U32 s2.1, UScalar.cast .U32 s3.1, UScalar.cast .U32 s4.1]) :=
+    ⟨by change (UScalar.cast .U32 s0.1).val < p; rw [vd0]; exact hd0,
+     by change (UScalar.cast .U32 s1.1).val < p; rw [vd1]; exact hd1,
+     by change (UScalar.cast .U32 s2.1).val < p; rw [vd2]; exact hd2,
+     by change (UScalar.cast .U32 s3.1).val < p; rw [vd3]; exact hd3,
+     by change (UScalar.cast .U32 s4.1).val < p; rw [vd4]; exact hd4⟩
+  refine ⟨hcan, ?_⟩
+  have hbp : baseP (Array.make 5#usize [UScalar.cast .U32 s0.1, UScalar.cast .U32 s1.1,
+      UScalar.cast .U32 s2.1, UScalar.cast .U32 s3.1, UScalar.cast .U32 s4.1]) =
+      s0.1.val + s1.1.val * p + s2.1.val * p ^ 2 + s3.1.val * p ^ 3 + s4.1.val * p ^ 4 := by
+    simp only [baseP, q5Limb, Array.make_val, List.getElem?_cons_zero, List.getElem?_cons_succ,
+      Option.getD_some, vd0, vd1, vd2, vd3, vd4]
+  have hbp_lt : s0.1.val + s1.1.val * p + s2.1.val * p ^ 2 + s3.1.val * p ^ 3 + s4.1.val * p ^ 4 < p ^ 5 := by
+    rw [← hbp]; exact baseP_lt hcan
+  rw [hbp]
+  have h232 : (2 : ℕ) ^ 32 = 2 * p + 2 := by rw [hp]; norm_num
+  have hdecomp : x0.val + 2 ^ 32 * x1.val + (2 ^ 32) ^ 2 * x2.val + (2 ^ 32) ^ 3 * x3.val +
+      (2 ^ 32) ^ 4 * x4.val + (2 ^ 32) ^ 5 * x5.val + (2 ^ 32) ^ 6 * x6.val + (2 ^ 32) ^ 7 * x7.val =
+      (s0.1.val + s1.1.val * p + s2.1.val * p ^ 2 + s3.1.val * p ^ 3 + s4.1.val * p ^ 4) +
+      p ^ 5 * (s4.2.val + 32 * x5.val + 384 * x6.val + 2688 * x7.val +
+        p * (64 * x6.val + 896 * x7.val) + p ^ 2 * (128 * x7.val)) := by
+    rw [h232]
+    have e0 : x0.val + 2 * x1.val + 4 * x2.val + 8 * x3.val + 16 * x4.val +
+        32 * x5.val + 64 * x6.val + 128 * x7.val = s0.1.val + s0.2.val * p := va0.symm.trans ha0_eq
+    have e1 : s0.2.val + 2 * x1.val + 8 * x2.val + 24 * x3.val + 64 * x4.val +
+        160 * x5.val + 384 * x6.val + 896 * x7.val = s1.1.val + s1.2.val * p := va1.symm.trans ha1_eq
+    have e2 : s1.2.val + 4 * x2.val + 24 * x3.val + 96 * x4.val +
+        320 * x5.val + 960 * x6.val + 2688 * x7.val = s2.1.val + s2.2.val * p := va2.symm.trans ha2_eq
+    have e3 : s2.2.val + 8 * x3.val + 64 * x4.val + 320 * x5.val +
+        1280 * x6.val + 4480 * x7.val = s3.1.val + s3.2.val * p := va3.symm.trans ha3_eq
+    have e4 : s3.2.val + 16 * x4.val + 160 * x5.val + 960 * x6.val + 4480 * x7.val =
+        s4.1.val + s4.2.val * p := va4.symm.trans ha4_eq
+    generalize p = P at e0 e1 e2 e3 e4 ⊢
+    linear_combination e0 + P * e1 + P ^ 2 * e2 + P ^ 3 * e3 + P ^ 4 * e4
+  rw [hdecomp, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hbp_lt]
+
+private theorem gamma_sample_f_loops (loArr hiArr : Array U64 5#usize) (loVal hiVal rankVal : ℕ)
+    (hlo_b : ∀ j < 5, (loArr.val.getD j default).val < p)
+    (hhi_b : ∀ j < 5, (hiArr.val.getD j default).val < p)
+    (hlo_sum : ∑ j ∈ Finset.range 5, (loArr.val.getD j default).val * p ^ j = loVal)
+    (hhi_sum : ∑ j ∈ Finset.range 5, (hiArr.val.getD j default).val * p ^ j = hiVal)
+    (hlo_lt : loVal < p ^ 5) (hhi_lt : hiVal < p ^ 5 - 1)
+    (hrank : rankVal = loVal + p ^ 5 * hiVal) :
+    ∃ q : quintic.Quintic,
+      (do
+        let (out1, c) ← quintic.gamma_sample_f_loop0 loArr hiArr (Array.repeat 5#usize 0#u32) 1#u64 0#usize
+        if c > 0#u64 then
+          let out2 ← quintic.gamma_sample_f_loop1 out1 c 0#usize
+          ok out2
+        else ok out1) = .ok q ∧
+      Canon5 q ∧ absF5 q ≠ 0 ∧ baseP q = rankVal % (p ^ 5 - 1) + 1 := by
+  have hM : quintic.gamma_sample_f.M = quintic.P_U64 := by unfold quintic.gamma_sample_f.M; rfl
+  have hp : p = 2147483647 := rfl
+  have hp1 : 1 ≤ p := by decide
+  have hp64 : quintic.P_U64.val = p := by unfold quintic.P_U64; rfl
+  let partSum (arr : Array U32 5#usize) (k : ℕ) : ℕ :=
+    ∑ j ∈ Finset.range k, (q5Limb arr j).val * p ^ j
+  let partSum64 (arr : Array U64 5#usize) (k : ℕ) : ℕ :=
+    ∑ j ∈ Finset.range k, (arr.val.getD j default).val * p ^ j
+  have hps_lo5 : partSum64 loArr 5 = loVal := hlo_sum
+  have hps_hi5 : partSum64 hiArr 5 = hiVal := hhi_sum
+  have hps_out5 : ∀ arr : Array U32 5#usize, partSum arr 5 = baseP arr := by
+    intro arr
+    simp only [partSum, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, baseP]
+    ring
+  let I0 : ℕ → (Array U32 5#usize × U64 × Usize) → Prop := fun k s =>
+    s.2.2.val ≤ 5 ∧ k = 5 - s.2.2.val ∧ s.2.1.val ≤ 2 ∧
+    (∀ j < s.2.2.val, (q5Limb s.1 j).val < p) ∧
+    partSum s.1 s.2.2.val + s.2.1.val * p ^ s.2.2.val =
+      1 + partSum64 loArr s.2.2.val + partSum64 hiArr s.2.2.val
+  let P0 : (Array U32 5#usize × U64) → Prop := fun r =>
+    Canon5 r.1 ∧ r.2.val ≤ 2 ∧ baseP r.1 + r.2.val * p ^ 5 = 1 + loVal + hiVal
+  have step0 : ∀ k s, I0 (k + 1) s →
+      ∃ s', quintic.gamma_sample_f_loop0.body loArr hiArr s.1 s.2.1 s.2.2 = .ok (.cont s') ∧ I0 k s' := by
+    rintro k ⟨out, c, i⟩ ⟨hle, hk, hc, hcan, hsum⟩
+    dsimp only at hle hk hc hcan hsum ⊢
+    have hi : i < 5#usize := by change i.val < (5#usize).val; change i.val < 5; omega
+    have hilt : i.val < 5 := by omega
+    have hli := hlo_b i.val hilt
+    have hhi := hhi_b i.val hilt
+    have h2p : (U64.wrapping_mul 2#u64 quintic.P_U64).val = 2 * p := by
+      rw [U64.wrapping_mul_val_eq, size64, hp64]; change (2 * p) % 2 ^ 64 = 2 * p; rw [hp]; omega
+    have hsval : (U64.wrapping_add (U64.wrapping_add (loArr.val.getD i.val default)
+        (hiArr.val.getD i.val default)) c).val =
+        (loArr.val.getD i.val default).val + (hiArr.val.getD i.val default).val + c.val := by
+      simp only [U64.wrapping_add_val_eq, size64]
+      simp (disch := (rw [hp] at *; omega)) only [Nat.mod_eq_of_lt]
+    have his : (Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+      rw [Usize.wrapping_add_val_eq, UScalar.size_def]
+      have h1v : (1#usize).val = 1 := rfl
+      have h5b : 5 < 2 ^ UScalarTy.Usize.numBits := (5#usize).hBounds
+      rw [h1v]
+      exact Nat.mod_eq_of_lt (by omega)
+    have hupd : ∀ (v : U32), ∃ a, Array.update out i v = .ok a ∧
+        (∀ j < i.val, q5Limb a j = q5Limb out j) ∧ q5Limb a i.val = v := by
+      intro v
+      refine ⟨Aeneas.Std.Array.set out i v, ?_, ?_, ?_⟩
+      · have hlt : i.val < out.val.length := by rw [out.property]; exact hilt
+        simp [Array.update, List.getElem?_eq_getElem hlt, Aeneas.Std.Array.set]
+      · intro j hj
+        simp only [q5Limb, Aeneas.Std.Array.set_val_eq, List.getElem?_set_ne (by omega : i.val ≠ j)]
+      · simp only [q5Limb, Aeneas.Std.Array.set_val_eq,
+          List.getElem?_set_self (by rw [out.property]; exact hilt), Option.getD_some]
+    have hps_upd : ∀ (a : Array U32 5#usize) (v : U32),
+        (∀ j < i.val, q5Limb a j = q5Limb out j) → q5Limb a i.val = v →
+        partSum a (i.val + 1) = partSum out i.val + v.val * p ^ i.val := by
+      intro a v hprev hcur
+      rw [show partSum a (i.val + 1) = partSum a i.val + (q5Limb a i.val).val * p ^ i.val from
+        Finset.sum_range_succ _ i.val, hcur]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro j hj; rw [hprev j (Finset.mem_range.mp hj)]
+    unfold quintic.gamma_sample_f_loop0.body
+    simp only [hM, hi, ↓reduceIte, idxD loArr i (by change i.val < 5; omega),
+      idxD hiArr i (by change i.val < 5; omega), lift, bind_ok]
+    set s := U64.wrapping_add (U64.wrapping_add (loArr.val.getD i.val default) (hiArr.val.getD i.val default)) c
+    by_cases hge2 : s ≥ U64.wrapping_mul 2#u64 quintic.P_U64
+    · have hge2' : 2 * p ≤ s.val := by
+        have := hge2; change (U64.wrapping_mul 2#u64 quintic.P_U64).val ≤ s.val at this; rwa [h2p] at this
+      set v := UScalar.cast .U32 (U64.wrapping_sub s (U64.wrapping_mul 2#u64 quintic.P_U64))
+      have hv : v.val = s.val - 2 * p := by
+        have hsub : (U64.wrapping_sub s (U64.wrapping_mul 2#u64 quintic.P_U64)).val = s.val - 2 * p := by
+          rw [U64.wrapping_sub_val_eq, size64, h2p]; rw [hp] at *; omega
+        rw [cast32 (by rw [hsub, hsval, hp] at *; omega), hsub]
+      obtain ⟨a, ha, hprev, hcur⟩ := hupd v
+      simp only [hge2, ↓reduceIte, ha, bind_ok]
+      refine ⟨_, rfl, by dsimp only; rw [his]; omega, by dsimp only; rw [his]; omega,
+        by dsimp only; decide, ?_, ?_⟩
+      · dsimp only; intro j hj; rw [his] at hj
+        by_cases hje : j = i.val
+        · subst hje; rw [hcur, hv, hsval]; rw [hp] at *; omega
+        · rw [hprev j (by omega)]; exact hcan j (by omega)
+      · dsimp only; rw [his, hps_upd a v hprev hcur, hv]
+        simp only [partSum64, Finset.sum_range_succ, UScalar.ofNatCore_val_eq, pow_succ] at hsum ⊢
+        have : s.val = (loArr.val.getD i.val default).val + (hiArr.val.getD i.val default).val + c.val := hsval
+        zify [hge2'] at hsum this ⊢
+        linear_combination hsum + (p : ℤ) ^ i.val * this
+    · by_cases hge1 : s ≥ quintic.P_U64
+      · have hlt2' : s.val < 2 * p := by
+          by_contra h; exact hge2 (by change (U64.wrapping_mul 2#u64 quintic.P_U64).val ≤ s.val; rw [h2p]; omega)
+        have hge1' : p ≤ s.val := by
+          have := hge1; change quintic.P_U64.val ≤ s.val at this; rwa [hp64] at this
+        set v := UScalar.cast .U32 (U64.wrapping_sub s quintic.P_U64)
+        have hv : v.val = s.val - p := by
+          have hsub : (U64.wrapping_sub s quintic.P_U64).val = s.val - p := by
+            rw [U64.wrapping_sub_val_eq, size64, hp64]; rw [hp] at *; omega
+          rw [cast32 (by rw [hsub, hp] at *; omega), hsub]
+        obtain ⟨a, ha, hprev, hcur⟩ := hupd v
+        simp only [hge2, hge1, ↓reduceIte, ha, bind_ok]
+        refine ⟨_, rfl, by dsimp only; rw [his]; omega, by dsimp only; rw [his]; omega,
+          by dsimp only; decide, ?_, ?_⟩
+        · dsimp only; intro j hj; rw [his] at hj
+          by_cases hje : j = i.val
+          · subst hje; rw [hcur, hv]; omega
+          · rw [hprev j (by omega)]; exact hcan j (by omega)
+        · dsimp only; rw [his, hps_upd a v hprev hcur, hv]
+          simp only [partSum64, Finset.sum_range_succ, UScalar.ofNatCore_val_eq, pow_succ] at hsum ⊢
+          have : s.val = (loArr.val.getD i.val default).val + (hiArr.val.getD i.val default).val + c.val := hsval
+          zify [hge1'] at hsum this ⊢
+          linear_combination hsum + (p : ℤ) ^ i.val * this
+      · have hlt1' : s.val < p := by
+          by_contra h; exact hge1 (by change quintic.P_U64.val ≤ s.val; rw [hp64]; omega)
+        set v := UScalar.cast .U32 s
+        have hv : v.val = s.val := cast32 (lt_trans hlt1' (by decide))
+        obtain ⟨a, ha, hprev, hcur⟩ := hupd v
+        simp only [hge2, hge1, ↓reduceIte, ha, bind_ok]
+        refine ⟨_, rfl, by dsimp only; rw [his]; omega, by dsimp only; rw [his]; omega,
+          by dsimp only; decide, ?_, ?_⟩
+        · dsimp only; intro j hj; rw [his] at hj
+          by_cases hje : j = i.val
+          · subst hje; rw [hcur, hv]; exact hlt1'
+          · rw [hprev j (by omega)]; exact hcan j (by omega)
+        · dsimp only; rw [his, hps_upd a v hprev hcur, hv]
+          simp only [partSum64, Finset.sum_range_succ, UScalar.ofNatCore_val_eq, pow_succ] at hsum ⊢
+          have : s.val = (loArr.val.getD i.val default).val + (hiArr.val.getD i.val default).val + c.val := hsval
+          linear_combination hsum + p ^ i.val * this
+  have last0 : ∀ s, I0 0 s → ∃ y, quintic.gamma_sample_f_loop0.body loArr hiArr s.1 s.2.1 s.2.2 = .ok (.done y) ∧ P0 y := by
+    rintro ⟨out, c, i⟩ ⟨hle, hk, hc, hcan, hsum⟩
+    dsimp only at hle hk hc hcan hsum ⊢
+    have hi : ¬ i < 5#usize := by change ¬ i.val < (5#usize).val; change ¬ i.val < 5; omega
+    have heq : i.val = 5 := by omega
+    unfold quintic.gamma_sample_f_loop0.body
+    simp only [hi, ↓reduceIte]
+    refine ⟨(out, c), rfl, (canon5_forall out).mpr (heq ▸ hcan), hc, ?_⟩
+    rw [heq, hps_out5, hps_lo5, hps_hi5] at hsum
+    exact hsum
+  obtain ⟨⟨out1, cEnd⟩, hloop0, hcan1, hcEnd2, hsum1⟩ :=
+    loop_spec (fun s => quintic.gamma_sample_f_loop0.body loArr hiArr s.1 s.2.1 s.2.2) I0 P0 step0 last0
+      5 (Array.repeat 5#usize 0#u32, 1#u64, 0#usize)
+      ⟨by decide, by decide, by decide, by intro j hj; exfalso; exact Nat.not_lt_zero j hj, by simp [partSum, partSum64]⟩
+  dsimp only at hcan1 hcEnd2 hsum1
+  have hstep0 :
+      (do
+        let (out1, c) ← quintic.gamma_sample_f_loop0 loArr hiArr (Array.repeat 5#usize 0#u32) 1#u64 0#usize
+        if c > 0#u64 then do
+          let out2 ← quintic.gamma_sample_f_loop1 out1 c 0#usize
+          ok out2
+        else ok out1) =
+      (if cEnd > 0#u64 then do
+        let out2 ← quintic.gamma_sample_f_loop1 out1 cEnd 0#usize
+        ok out2
+      else ok out1) := by
+    unfold quintic.gamma_sample_f_loop0
+    rw [hloop0]; exact Aeneas.Std.bind_ok _ _
+  have hcEnd1 : cEnd.val ≤ 1 := by
+    by_contra h
+    have h2 : cEnd.val ≥ 2 := by omega
+    have : 2 * p ^ 5 ≤ cEnd.val * p ^ 5 := Nat.mul_le_mul_right (p ^ 5) h2
+    omega
+  have hmod_rank : rankVal % (p ^ 5 - 1) = (loVal + hiVal) % (p ^ 5 - 1) := by
+    rw [hrank]
+    have hp5 : p ^ 5 = (p ^ 5 - 1) + 1 := by
+      have : 1 ≤ p ^ 5 := Nat.one_le_pow 5 p hp1
+      omega
+    have h1 : loVal + p ^ 5 * hiVal = (loVal + hiVal) + hiVal * (p ^ 5 - 1) := by
+      conv_lhs => rw [hp5]
+      ring
+    rw [h1, Nat.add_mul_mod_self_right]
+  by_cases hcpos : cEnd > 0#u64
+  · have hc_eq1 : cEnd.val = 1 := by
+      have : (0#u64).val < cEnd.val := hcpos
+      change 0 < cEnd.val at this; omega
+    have hbp1_lt : baseP out1 < p ^ 5 - 1 := by
+      rw [hc_eq1, one_mul] at hsum1; omega
+    have loop_le : ∀ {α β : Type} (body : α → Result (ControlFlow α β))
+        (I : ℕ → α → Prop) (Q : β → Prop)
+        (_ : ∀ n x, I (n + 1) x →
+          (∃ x', body x = .ok (.cont x') ∧ I n x') ∨ (∃ y, body x = .ok (.done y) ∧ Q y))
+        (_ : ∀ x, I 0 x → ∃ y, body x = .ok (.done y) ∧ Q y),
+        ∀ n x, I n x → ∃ y, loop body x = .ok y ∧ Q y := by
+      intro α β body I Q hstep hlast n
+      induction n with
+      | zero =>
+        intro x hx
+        obtain ⟨y, hb, hq⟩ := hlast x hx
+        exact ⟨y, by rw [loop.eq_1, hb, bind_ok], hq⟩
+      | succ n ih =>
+        intro x hx
+        rcases hstep n x hx with ⟨x', hb, hx'⟩ | ⟨y, hb, hq⟩
+        · obtain ⟨y, hl, hq⟩ := ih x' hx'
+          exact ⟨y, by rw [loop.eq_1, hb, bind_ok]; exact hl, hq⟩
+        · exact ⟨y, by rw [loop.eq_1, hb, bind_ok], hq⟩
+    let I1 : ℕ → (Array U32 5#usize × U64 × Usize) → Prop := fun k s =>
+      s.2.2.val ≤ 5 ∧ k = 5 - s.2.2.val ∧ s.2.1.val ≤ 1 ∧
+      Canon5 s.1 ∧ baseP s.1 + s.2.1.val * p ^ s.2.2.val = baseP out1 + 1
+    let P1 : Array U32 5#usize → Prop := fun out2 =>
+      Canon5 out2 ∧ baseP out2 = baseP out1 + 1
+    have step1 : ∀ k s, I1 (k + 1) s →
+        (∃ s', quintic.gamma_sample_f_loop1.body s.1 s.2.1 s.2.2 = .ok (.cont s') ∧ I1 k s') ∨
+        (∃ y, quintic.gamma_sample_f_loop1.body s.1 s.2.1 s.2.2 = .ok (.done y) ∧ P1 y) := by
+      rintro k ⟨out, c, i⟩ ⟨hle, hk, hc, hcan, hsum⟩
+      dsimp only at hle hk hc hcan hsum ⊢
+      have hilt : i.val < 5 := by omega
+      have hi : i < 5#usize := by change i.val < (5#usize).val; change i.val < 5; exact hilt
+      by_cases hc0 : c.val = 0
+      · right
+        have hngt : ¬ c > 0#u64 := by change ¬ (0#u64).val < c.val; change ¬ 0 < c.val; omega
+        unfold quintic.gamma_sample_f_loop1.body
+        simp only [hi, hngt, ↓reduceIte]
+        exact ⟨out, rfl, hcan, by rw [hc0, Nat.zero_mul, Nat.add_zero] at hsum; exact hsum⟩
+      · left
+        have hc1 : c.val = 1 := by omega
+        have hcgt : c > 0#u64 := by change (0#u64).val < c.val; change 0 < c.val; omega
+        have houti : (q5Limb out i.val).val < p := (canon5_forall out).mp hcan i.val hilt
+        have hsval : (U64.wrapping_add (UScalar.cast .U64 (q5Limb out i.val)) c).val =
+            (q5Limb out i.val).val + 1 := by
+          rw [U64.wrapping_add_val_eq, size64, cast64, hc1]
+          exact Nat.mod_eq_of_lt (by rw [hp] at *; omega)
+        have his : (Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+          rw [Usize.wrapping_add_val_eq, UScalar.size_def]
+          have h1v : (1#usize).val = 1 := rfl
+          have h5b : 5 < 2 ^ UScalarTy.Usize.numBits := (5#usize).hBounds
+          rw [h1v]
+          exact Nat.mod_eq_of_lt (by omega)
+        have hupd : ∀ (v : U32), ∃ a, Array.update out i v = .ok a ∧
+            (∀ j < 5, j ≠ i.val → q5Limb a j = q5Limb out j) ∧ q5Limb a i.val = v := by
+          intro v
+          refine ⟨Aeneas.Std.Array.set out i v, ?_, ?_, ?_⟩
+          · have hlt : i.val < out.val.length := by rw [out.property]; exact hilt
+            simp [Array.update, List.getElem?_eq_getElem hlt, Aeneas.Std.Array.set]
+          · intro j _ hne
+            simp only [q5Limb, Aeneas.Std.Array.set_val_eq, List.getElem?_set_ne (Ne.symm hne)]
+          · simp only [q5Limb, Aeneas.Std.Array.set_val_eq,
+              List.getElem?_set_self (by rw [out.property]; exact hilt), Option.getD_some]
+        have hbp_upd : ∀ (a : Array U32 5#usize) (v : U32),
+            (∀ j < 5, j ≠ i.val → q5Limb a j = q5Limb out j) → q5Limb a i.val = v →
+            baseP a + (q5Limb out i.val).val * p ^ i.val = baseP out + v.val * p ^ i.val := by
+          intro a v hother hcur
+          unfold baseP
+          interval_cases h : i.val
+          · rw [hcur, hother 1 (by decide) (by omega), hother 2 (by decide) (by omega),
+              hother 3 (by decide) (by omega), hother 4 (by decide) (by omega)]; ring
+          · rw [hcur, hother 0 (by decide) (by omega), hother 2 (by decide) (by omega),
+              hother 3 (by decide) (by omega), hother 4 (by decide) (by omega)]; ring
+          · rw [hcur, hother 0 (by decide) (by omega), hother 1 (by decide) (by omega),
+              hother 3 (by decide) (by omega), hother 4 (by decide) (by omega)]; ring
+          · rw [hcur, hother 0 (by decide) (by omega), hother 1 (by decide) (by omega),
+              hother 2 (by decide) (by omega), hother 4 (by decide) (by omega)]; ring
+          · rw [hcur, hother 0 (by decide) (by omega), hother 1 (by decide) (by omega),
+              hother 2 (by decide) (by omega), hother 3 (by decide) (by omega)]; ring
+        have hidx_q5 : Array.index_usize out i = .ok (q5Limb out i.val) := by
+          rw [idxD out i (by change i.val < 5; omega)]; rfl
+        unfold quintic.gamma_sample_f_loop1.body
+        simp only [hM, hi, hcgt, ↓reduceIte, hidx_q5, lift, bind_ok]
+        set s := U64.wrapping_add (UScalar.cast .U64 (q5Limb out i.val)) c
+        by_cases hge : s ≥ quintic.P_U64
+        · have hs_eq : s.val = p := by
+            have : p ≤ s.val := by have := hge; change quintic.P_U64.val ≤ s.val at this; rwa [hp64] at this
+            omega
+          let v := UScalar.cast .U32 (U64.wrapping_sub s quintic.P_U64)
+          have hv : v.val = 0 := by
+            have hsub : (U64.wrapping_sub s quintic.P_U64).val = 0 := by
+              rw [U64.wrapping_sub_val_eq, size64, hp64, hs_eq]; omega
+            rw [cast32 (by rw [hsub]; decide), hsub]
+          obtain ⟨a, ha, hother, hcur⟩ := hupd v
+          simp only [hge, ↓reduceIte]
+          refine ⟨(a, 1#u64, i.wrapping_add 1#usize), ?_, by dsimp only; rw [his]; omega,
+            by dsimp only; rw [his]; omega, by dsimp only; decide, ?_, ?_⟩
+          · rw [ha, Aeneas.Std.bind_ok]; exact Aeneas.Std.bind_ok _ _
+          · dsimp only; rw [canon5_forall]; intro j hj
+            by_cases hje : j = i.val
+            · subst hje; rw [hcur, hv, hp]; decide
+            · rw [hother j hj hje]; exact (canon5_forall out).mp hcan j hj
+          · dsimp only; rw [his]
+            have hupd_eq := hbp_upd a v hother hcur
+            rw [hv, Nat.zero_mul, Nat.add_zero] at hupd_eq
+            have h1 : p = (q5Limb out i.val).val + 1 := by omega
+            have hpow : p ^ (i.val + 1) = p ^ i.val * p := pow_succ p i.val
+            rw [hc1, one_mul] at hsum
+            change baseP a + 1 * p ^ (i.val + 1) = baseP out1 + 1
+            rw [one_mul, hpow]
+            linear_combination hupd_eq + hsum + p ^ i.val * h1
+        · have hs_lt : s.val < p := by
+            by_contra h; exact hge (by change quintic.P_U64.val ≤ s.val; rw [hp64]; omega)
+          let v := UScalar.cast .U32 s
+          have hv : v.val = (q5Limb out i.val).val + 1 := by
+            rw [cast32 (lt_trans hs_lt (by decide)), hsval]
+          obtain ⟨a, ha, hother, hcur⟩ := hupd v
+          simp only [hge, ↓reduceIte]
+          refine ⟨(a, 0#u64, i.wrapping_add 1#usize), ?_, by dsimp only; rw [his]; omega,
+            by dsimp only; rw [his]; omega, by dsimp only; decide, ?_, ?_⟩
+          · rw [ha, Aeneas.Std.bind_ok]; exact Aeneas.Std.bind_ok _ _
+          · dsimp only; rw [canon5_forall]; intro j hj
+            by_cases hje : j = i.val
+            · subst hje; rw [hcur, hv, ← hsval]; exact hs_lt
+            · rw [hother j hj hje]; exact (canon5_forall out).mp hcan j hj
+          · dsimp only; rw [his]
+            have hupd_eq := hbp_upd a v hother hcur
+            rw [hv] at hupd_eq
+            rw [hc1, one_mul] at hsum
+            change baseP a + 0 * p ^ (i.val + 1) = baseP out1 + 1
+            rw [Nat.zero_mul, Nat.add_zero]
+            linear_combination hupd_eq + hsum
+    have last1 : ∀ s, I1 0 s → ∃ y, quintic.gamma_sample_f_loop1.body s.1 s.2.1 s.2.2 = .ok (.done y) ∧ P1 y := by
+      rintro ⟨out, c, i⟩ ⟨hle, hk, hc, hcan, hsum⟩
+      dsimp only at hle hk hc hcan hsum ⊢
+      have hi5 : i.val = 5 := by omega
+      have hni : ¬ i < 5#usize := by change ¬ i.val < (5#usize).val; change ¬ i.val < 5; omega
+      have hc0 : c.val = 0 := by
+        rw [hi5] at hsum
+        by_contra h
+        have hc1 : c.val = 1 := by omega
+        rw [hc1, one_mul] at hsum
+        omega
+      unfold quintic.gamma_sample_f_loop1.body
+      simp only [hni, ↓reduceIte]
+      exact ⟨out, rfl, hcan, by rw [hc0, Nat.zero_mul, Nat.add_zero] at hsum; exact hsum⟩
+    obtain ⟨out2, hloop1, hcan2, hbp2⟩ :=
+      loop_le (fun s => quintic.gamma_sample_f_loop1.body s.1 s.2.1 s.2.2) I1 P1 step1 last1
+        5 (out1, cEnd, 0#usize)
+        ⟨by dsimp only; decide, by dsimp only; decide, hcEnd1, hcan1, by dsimp only; rw [hc_eq1]; simp⟩
+    have hres :
+        (if cEnd > 0#u64 then do
+          let out2 ← quintic.gamma_sample_f_loop1 out1 cEnd 0#usize
+          ok out2
+        else ok out1) = .ok out2 := by
+      rw [ite_eq_left hcpos]
+      unfold quintic.gamma_sample_f_loop1
+      rw [hloop1]; exact Aeneas.Std.bind_ok _ _
+    have hbp2_eq : baseP out2 = rankVal % (p ^ 5 - 1) + 1 := by
+      rw [hmod_rank, hbp2]
+      rw [hc_eq1, one_mul] at hsum1
+      have hge : p ^ 5 - 1 ≤ loVal + hiVal := by omega
+      have hlt : loVal + hiVal - (p ^ 5 - 1) < p ^ 5 - 1 := by omega
+      have hsplit : loVal + hiVal = (loVal + hiVal - (p ^ 5 - 1)) + 1 * (p ^ 5 - 1) := by omega
+      rw [hsplit, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt]
+      omega
+    exact ⟨out2, hstep0.trans hres, hcan2, baseP_ne_zero_absF5 hcan2 (by omega), hbp2_eq⟩
+  · have hc_eq0 : cEnd.val = 0 := by
+      by_contra h; exact hcpos (by change (0#u64).val < cEnd.val; change 0 < cEnd.val; omega)
+    have hres :
+        (if cEnd > 0#u64 then do
+          let out2 ← quintic.gamma_sample_f_loop1 out1 cEnd 0#usize
+          ok out2
+        else ok out1) = .ok out1 := by
+      rw [ite_eq_right hcpos]
+    have hbp1 : baseP out1 = 1 + loVal + hiVal := by rw [hc_eq0, Nat.zero_mul, Nat.add_zero] at hsum1; exact hsum1
+    have hsum_lt : loVal + hiVal < p ^ 5 - 1 := by
+      have := baseP_lt hcan1; omega
+    have hbp_eq : baseP out1 = rankVal % (p ^ 5 - 1) + 1 := by
+      rw [hmod_rank, Nat.mod_eq_of_lt hsum_lt]; omega
+    exact ⟨out1, hstep0.trans hres, hcan1, baseP_ne_zero_absF5 hcan1 (by omega), hbp_eq⟩
+
+/-- **`quintic::gamma_sample_f`** never panics on any 32-byte block and returns the canonical
+nonzero `Quintic` whose base-`p` integer value is `leVal block.val % (p ^ 5 - 1) + 1`. -/
+theorem gamma_sample_f_correct (block : Array U8 32#usize) :
+    ∃ q : quintic.Quintic, quintic.gamma_sample_f block = .ok q ∧
+      Canon5 q ∧ absF5 q ≠ 0 ∧ baseP q = leVal block.val % (p ^ 5 - 1) + 1 := by
+  have hM : quintic.gamma_sample_f.M = quintic.P_U64 := by unfold quintic.gamma_sample_f.M; rfl
+  have hp : p = 2147483647 := rfl
+  unfold quintic.gamma_sample_f
+  rw [block_word_bind block 0#usize 4#usize 0 rfl rfl (by decide)]
+  rw [block_word_bind block 4#usize 8#usize 1 rfl rfl (by decide)]
+  rw [block_word_bind block 8#usize 12#usize 2 rfl rfl (by decide)]
+  rw [block_word_bind block 12#usize 16#usize 3 rfl rfl (by decide)]
+  rw [block_word_bind block 16#usize 20#usize 4 rfl rfl (by decide)]
+  rw [block_word_bind block 20#usize 24#usize 5 rfl rfl (by decide)]
+  rw [block_word_bind block 24#usize 28#usize 6 rfl rfl (by decide)]
+  rw [block_word_bind block 28#usize 32#usize 7 rfl rfl (by decide)]
+  rw [hM]
+  have vx0 : (UScalar.cast .U64 (blockWord block 0)).val = (blockWord block 0).val := cast64 _
+  have vx1 : (UScalar.cast .U64 (blockWord block 1)).val = (blockWord block 1).val := cast64 _
+  have vx2 : (UScalar.cast .U64 (blockWord block 2)).val = (blockWord block 2).val := cast64 _
+  have vx3 : (UScalar.cast .U64 (blockWord block 3)).val = (blockWord block 3).val := cast64 _
+  have vx4 : (UScalar.cast .U64 (blockWord block 4)).val = (blockWord block 4).val := cast64 _
+  have vx5 : (UScalar.cast .U64 (blockWord block 5)).val = (blockWord block 5).val := cast64 _
+  have vx6 : (UScalar.cast .U64 (blockWord block 6)).val = (blockWord block 6).val := cast64 _
+  have vx7 : (UScalar.cast .U64 (blockWord block 7)).val = (blockWord block 7).val := cast64 _
+  rw [leVal_block_words block, ← vx0, ← vx1, ← vx2, ← vx3, ← vx4, ← vx5, ← vx6, ← vx7]
+  have bx0 : (UScalar.cast .U64 (blockWord block 0)).val < 2 ^ 32 := by rw [vx0]; exact u32v _
+  have bx1 : (UScalar.cast .U64 (blockWord block 1)).val < 2 ^ 32 := by rw [vx1]; exact u32v _
+  have bx2 : (UScalar.cast .U64 (blockWord block 2)).val < 2 ^ 32 := by rw [vx2]; exact u32v _
+  have bx3 : (UScalar.cast .U64 (blockWord block 3)).val < 2 ^ 32 := by rw [vx3]; exact u32v _
+  have bx4 : (UScalar.cast .U64 (blockWord block 4)).val < 2 ^ 32 := by rw [vx4]; exact u32v _
+  have bx5 : (UScalar.cast .U64 (blockWord block 5)).val < 2 ^ 32 := by rw [vx5]; exact u32v _
+  have bx6 : (UScalar.cast .U64 (blockWord block 6)).val < 2 ^ 32 := by rw [vx6]; exact u32v _
+  have bx7 : (UScalar.cast .U64 (blockWord block 7)).val < 2 ^ 32 := by rw [vx7]; exact u32v _
+  generalize UScalar.cast .U64 (blockWord block 0) = x0 at bx0 ⊢
+  generalize UScalar.cast .U64 (blockWord block 1) = x1 at bx1 ⊢
+  generalize UScalar.cast .U64 (blockWord block 2) = x2 at bx2 ⊢
+  generalize UScalar.cast .U64 (blockWord block 3) = x3 at bx3 ⊢
+  generalize UScalar.cast .U64 (blockWord block 4) = x4 at bx4 ⊢
+  generalize UScalar.cast .U64 (blockWord block 5) = x5 at bx5 ⊢
+  generalize UScalar.cast .U64 (blockWord block 6) = x6 at bx6 ⊢
+  generalize UScalar.cast .U64 (blockWord block 7) = x7 at bx7 ⊢
+  set rankVal := x0.val + 2 ^ 32 * x1.val + (2 ^ 32) ^ 2 * x2.val + (2 ^ 32) ^ 3 * x3.val +
+      (2 ^ 32) ^ 4 * x4.val + (2 ^ 32) ^ 5 * x5.val + (2 ^ 32) ^ 6 * x6.val + (2 ^ 32) ^ 7 * x7.val
+  -- Stage 0
+  iterate 14 rw [bind_lift]
+  generalize ha0 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add x0 (U64.wrapping_mul 2#u64 x1))
+    (U64.wrapping_mul 4#u64 x2)) (U64.wrapping_mul 8#u64 x3)) (U64.wrapping_mul 16#u64 x4))
+    (U64.wrapping_mul 32#u64 x5)) (U64.wrapping_mul 64#u64 x6)) (U64.wrapping_mul 128#u64 x7) = a0
+  have va0 : a0.val = x0.val + 2 * x1.val + 4 * x2.val + 8 * x3.val + 16 * x4.val +
+      32 * x5.val + 64 * x6.val + 128 * x7.val := by
+    rw [← ha0]; simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd0, ha0_eq, hc0_eq⟩ := m31Stage_spec a0 (by omega)
+  rw [m31Stage_bind]
+  generalize hs0 : m31Stage a0 = s0 at hd0 ha0_eq hc0_eq ⊢
+  have bc0 : s0.2.val < 2 ^ 16 := by rw [hc0_eq, va0, hp]; omega
+  -- Stage 1
+  iterate 14 rw [bind_lift]
+  generalize ha1 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add s0.2 (U64.wrapping_mul 2#u64 x1))
+    (U64.wrapping_mul 8#u64 x2)) (U64.wrapping_mul 24#u64 x3)) (U64.wrapping_mul 64#u64 x4))
+    (U64.wrapping_mul 160#u64 x5)) (U64.wrapping_mul 384#u64 x6)) (U64.wrapping_mul 896#u64 x7) = a1
+  have va1 : a1.val = s0.2.val + 2 * x1.val + 8 * x2.val + 24 * x3.val + 64 * x4.val +
+      160 * x5.val + 384 * x6.val + 896 * x7.val := by
+    rw [← ha1]; simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd1, ha1_eq, hc1_eq⟩ := m31Stage_spec a1 (by omega)
+  rw [m31Stage_bind]
+  generalize hs1 : m31Stage a1 = s1 at hd1 ha1_eq hc1_eq ⊢
+  have bc1 : s1.2.val < 2 ^ 16 := by rw [hc1_eq, va1, hp]; omega
+  -- Stage 2
+  iterate 12 rw [bind_lift]
+  generalize ha2 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add (U64.wrapping_add s1.2 (U64.wrapping_mul 4#u64 x2))
+    (U64.wrapping_mul 24#u64 x3)) (U64.wrapping_mul 96#u64 x4))
+    (U64.wrapping_mul 320#u64 x5)) (U64.wrapping_mul 960#u64 x6)) (U64.wrapping_mul 2688#u64 x7) = a2
+  have va2 : a2.val = s1.2.val + 4 * x2.val + 24 * x3.val + 96 * x4.val +
+      320 * x5.val + 960 * x6.val + 2688 * x7.val := by
+    rw [← ha2]; simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd2, ha2_eq, hc2_eq⟩ := m31Stage_spec a2 (by omega)
+  rw [m31Stage_bind]
+  generalize hs2 : m31Stage a2 = s2 at hd2 ha2_eq hc2_eq ⊢
+  have bc2 : s2.2.val < 2 ^ 16 := by rw [hc2_eq, va2, hp]; omega
+  -- Stage 3
+  iterate 10 rw [bind_lift]
+  generalize ha3 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add s2.2 (U64.wrapping_mul 8#u64 x3)) (U64.wrapping_mul 64#u64 x4))
+    (U64.wrapping_mul 320#u64 x5)) (U64.wrapping_mul 1280#u64 x6)) (U64.wrapping_mul 4480#u64 x7) = a3
+  have va3 : a3.val = s2.2.val + 8 * x3.val + 64 * x4.val + 320 * x5.val +
+      1280 * x6.val + 4480 * x7.val := by
+    rw [← ha3]; simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd3, ha3_eq, hc3_eq⟩ := m31Stage_spec a3 (by omega)
+  rw [m31Stage_bind]
+  generalize hs3 : m31Stage a3 = s3 at hd3 ha3_eq hc3_eq ⊢
+  have bc3 : s3.2.val < 2 ^ 16 := by rw [hc3_eq, va3, hp]; omega
+  -- Stage 4
+  iterate 8 rw [bind_lift]
+  generalize ha4 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add
+    (U64.wrapping_add s3.2 (U64.wrapping_mul 16#u64 x4)) (U64.wrapping_mul 160#u64 x5))
+    (U64.wrapping_mul 960#u64 x6)) (U64.wrapping_mul 4480#u64 x7) = a4
+  have va4 : a4.val = s3.2.val + 16 * x4.val + 160 * x5.val + 960 * x6.val + 4480 * x7.val := by
+    rw [← ha4]; simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd4, ha4_eq, hc4_eq⟩ := m31Stage_spec a4 (by omega)
+  rw [m31Stage_bind]
+  generalize hs4 : m31Stage a4 = s4 at hd4 ha4_eq hc4_eq ⊢
+  have bc4 : s4.2.val < 2 ^ 16 := by rw [hc4_eq, va4, hp]; omega
+  -- Stage 5
+  iterate 6 rw [bind_lift]
+  generalize ha5 : U64.wrapping_add (U64.wrapping_add (U64.wrapping_add s4.2 (U64.wrapping_mul 32#u64 x5))
+    (U64.wrapping_mul 384#u64 x6)) (U64.wrapping_mul 2688#u64 x7) = a5
+  have va5 : a5.val = s4.2.val + 32 * x5.val + 384 * x6.val + 2688 * x7.val := by
+    rw [← ha5]; simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd5, ha5_eq, hc5_eq⟩ := m31Stage_spec a5 (by omega)
+  rw [m31Stage_bind]
+  generalize hs5 : m31Stage a5 = s5 at hd5 ha5_eq hc5_eq ⊢
+  have bc5 : s5.2.val < 2 ^ 16 := by rw [hc5_eq, va5, hp]; omega
+  -- Stage 6
+  iterate 4 rw [bind_lift]
+  generalize ha6 : U64.wrapping_add (U64.wrapping_add s5.2 (U64.wrapping_mul 64#u64 x6))
+    (U64.wrapping_mul 896#u64 x7) = a6
+  have va6 : a6.val = s5.2.val + 64 * x6.val + 896 * x7.val := by
+    rw [← ha6]; simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd6, ha6_eq, hc6_eq⟩ := m31Stage_spec a6 (by omega)
+  rw [m31Stage_bind]
+  generalize hs6 : m31Stage a6 = s6 at hd6 ha6_eq hc6_eq ⊢
+  have bc6 : s6.2.val < 2 ^ 16 := by rw [hc6_eq, va6, hp]; omega
+  -- Stage 7
+  iterate 2 rw [bind_lift]
+  generalize ha7 : U64.wrapping_add s6.2 (U64.wrapping_mul 128#u64 x7) = a7
+  have va7 : a7.val = s6.2.val + 128 * x7.val := by
+    rw [← ha7]; simp only [U64.wrapping_add_val_eq, U64.wrapping_mul_val_eq, size64, UScalar.ofNatCore_val_eq]
+    simp (disch := omega) only [Nat.mod_eq_of_lt]
+  obtain ⟨hd7, ha7_eq, hc7_eq⟩ := m31Stage_spec a7 (by omega)
+  rw [m31Stage_bind]
+  generalize hs7 : m31Stage a7 = s7 at hd7 ha7_eq hc7_eq ⊢
+  have hd8 : s7.2.val < 257 := by rw [hc7_eq, va7, hp]; omega
+  have hd8_p : s7.2.val < p := by rw [hp]; omega
+  set loVal := s0.1.val + s1.1.val * p + s2.1.val * p ^ 2 + s3.1.val * p ^ 3 + s4.1.val * p ^ 4
+  set hiVal := s5.1.val + s6.1.val * p + s7.1.val * p ^ 2 + s7.2.val * p ^ 3
+  have hrank : rankVal = loVal + p ^ 5 * hiVal := by
+    have h232 : (2 : ℕ) ^ 32 = 2 * p + 2 := by rw [hp]; norm_num
+    dsimp only [rankVal, loVal, hiVal]
+    rw [h232]
+    have e0 : x0.val + 2 * x1.val + 4 * x2.val + 8 * x3.val + 16 * x4.val +
+        32 * x5.val + 64 * x6.val + 128 * x7.val = s0.1.val + s0.2.val * p := va0.symm.trans ha0_eq
+    have e1 : s0.2.val + 2 * x1.val + 8 * x2.val + 24 * x3.val + 64 * x4.val +
+        160 * x5.val + 384 * x6.val + 896 * x7.val = s1.1.val + s1.2.val * p := va1.symm.trans ha1_eq
+    have e2 : s1.2.val + 4 * x2.val + 24 * x3.val + 96 * x4.val +
+        320 * x5.val + 960 * x6.val + 2688 * x7.val = s2.1.val + s2.2.val * p := va2.symm.trans ha2_eq
+    have e3 : s2.2.val + 8 * x3.val + 64 * x4.val + 320 * x5.val +
+        1280 * x6.val + 4480 * x7.val = s3.1.val + s3.2.val * p := va3.symm.trans ha3_eq
+    have e4 : s3.2.val + 16 * x4.val + 160 * x5.val + 960 * x6.val + 4480 * x7.val =
+        s4.1.val + s4.2.val * p := va4.symm.trans ha4_eq
+    have e5 : s4.2.val + 32 * x5.val + 384 * x6.val + 2688 * x7.val = s5.1.val + s5.2.val * p := va5.symm.trans ha5_eq
+    have e6 : s5.2.val + 64 * x6.val + 896 * x7.val = s6.1.val + s6.2.val * p := va6.symm.trans ha6_eq
+    have e7 : s6.2.val + 128 * x7.val = s7.1.val + s7.2.val * p := va7.symm.trans ha7_eq
+    generalize p = P at e0 e1 e2 e3 e4 e5 e6 e7 ⊢
+    linear_combination e0 + P * e1 + P ^ 2 * e2 + P ^ 3 * e3 + P ^ 4 * e4 + P ^ 5 * e5 + P ^ 6 * e6 + P ^ 7 * e7
+  have hp1 : 1 ≤ p := by decide
+  have hlo_lt : loVal < p ^ 5 := by
+    have hle : loVal ≤ (p - 1) + (p - 1) * p + (p - 1) * p ^ 2 + (p - 1) * p ^ 3 + (p - 1) * p ^ 4 := by
+      dsimp only [loVal]; gcongr <;> omega
+    have heq : (p - 1) + (p - 1) * p + (p - 1) * p ^ 2 + (p - 1) * p ^ 3 + (p - 1) * p ^ 4 + 1 = p ^ 5 := by
+      generalize p = P at hp1 ⊢; zify [hp1]; ring
+    omega
+  have hhi_lt : hiVal < p ^ 5 - 1 := by
+    have hle : hiVal ≤ (p - 1) + (p - 1) * p + (p - 1) * p ^ 2 + 256 * p ^ 3 := by
+      dsimp only [hiVal]; gcongr <;> omega
+    have hp258 : 258 ≤ p := by decide
+    have hlt : (p - 1) + (p - 1) * p + (p - 1) * p ^ 2 + 256 * p ^ 3 + 2 ≤ p ^ 5 := by
+      generalize p = P at hp1 hp258 ⊢
+      have hsum : (P - 1) + (P - 1) * P + (P - 1) * P ^ 2 + 256 * P ^ 3 + 1 = 257 * P ^ 3 := by
+        zify [hp1]; ring
+      have h1 : 258 * P ^ 3 ≤ P * P ^ 3 := Nat.mul_le_mul_right _ hp258
+      have h2 : P * P ^ 3 ≤ P ^ 5 := by
+        have h45 : P ^ 4 ≤ P ^ 5 := Nat.pow_le_pow_right (by omega) (by decide)
+        simpa [pow_succ'] using h45
+      have h3 : 1 ≤ P ^ 3 := Nat.one_le_pow 3 P (by omega)
+      omega
+    omega
+  exact gamma_sample_f_loops
+    (Array.make 5#usize [s0.1, s1.1, s2.1, s3.1, s4.1])
+    (Array.make 5#usize [s5.1, s6.1, s7.1, s7.2, 0#u64])
+    loVal hiVal rankVal
+    (by intro j hj; interval_cases j <;> simpa)
+    (by intro j hj; interval_cases j
+        · simpa using hd5
+        · simpa using hd6
+        · simpa using hd7
+        · simpa using hd8_p
+        · simp [hp])
+    (by simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
+          Array.make_val, List.getD_cons_zero, List.getD_cons_succ, loVal]; ring)
+    (by simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
+          Array.make_val, List.getD_cons_zero, List.getD_cons_succ, hiVal, UScalar.ofNatCore_val_eq]; ring)
+    hlo_lt hhi_lt hrank
+
 #print axioms quintic_irreducible
 #print axioms card_f5
 #print axioms fold_m31_correct
@@ -2185,5 +3519,11 @@ theorem circle_point_from_param_f_correct (t : quintic.Quintic) (ht : Canon5 t) 
 #print axioms m31_dot_correct
 #print axioms double_x_f_correct
 #print axioms circle_point_from_param_f_correct
+#print axioms quintic_from_le_bytes_correct
+#print axioms quintic_write_le_bytes_correct
+#print axioms quintic_to_le_bytes_correct
+#print axioms quintic_bytes_roundtrip
+#print axioms ordinary_sample_f_correct
+#print axioms gamma_sample_f_correct
 
 end SolmathFields.Correct
