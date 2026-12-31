@@ -5,7 +5,9 @@
 # `lake exe cache get && lake build Aeneas` (Lean 4.36.0-rc2).
 set -euo pipefail
 lib=$(cd "$1" && pwd)
-cd "$(dirname "$0")/lean"
+proofs_dir=$(cd "$(dirname "$0")" && pwd)
+"$proofs_dir/coverage.sh"
+cd "$proofs_dir/lean"
 out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
 mkdir "$out/SolmathFields"
 path="$out:$lib/.lake/build/lib/lean"
