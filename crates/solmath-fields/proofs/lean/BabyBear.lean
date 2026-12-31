@@ -473,4 +473,178 @@ theorem ext_to_le_bytes_eq (a : baby_bear.BabyBearExt4) :
   rw [← expand4 x0, ← expand4 x1, ← expand4 x2, ← expand4 x3]
   simp [Array.make_val]
 
+/-! ## Inverse in the extension -/
+
+theorem val_zero {n : ℕ} (hp : n < p) (h : (n : F) = 0) : n = 0 := by
+  by_contra h0; exact natCast_ne_zero h0 hp h
+
+theorem nonsq11 : ∀ r : ZMod 11, ((2013265921 % 11 : ℕ) : ZMod 11) ≠ r * r := by decide
+
+/-- `W = 11` is not a square in `F`, so `X^4 - 11` is irreducible. -/
+theorem W_nonsq (t : F) : t ^ 2 ≠ 11 := by
+  haveI := Fact.mk p_prime
+  haveI : Fact (Nat.Prime 11) := ⟨by norm_num⟩
+  intro h
+  have hs : IsSquare ((11 : ℕ) : F) := ⟨t, by rw [← sq, h]; norm_num⟩
+  rw [ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by decide) (by decide), ← ZMod.natCast_mod p 11] at hs
+  obtain ⟨r, hr⟩ := hs
+  exact nonsq11 r hr
+
+theorem negW_nonsq (t : F) : t ^ 2 ≠ -11 := by
+  intro h
+  haveI := Fact.mk p_prime
+  obtain ⟨i, hi⟩ := ZMod.exists_sq_eq_neg_one_iff.mpr (by decide : p % 4 ≠ 3)
+  exact W_nonsq (t * i) (by rw [mul_pow, h, sq i, ← hi]; ring)
+
+theorem sq_ne (c : F) (hc : ∀ t : F, t ^ 2 ≠ c) {u v : F} (h : u ^ 2 = c * v ^ 2) : u = 0 ∧ v = 0 := by
+  haveI := Fact.mk p_prime
+  by_cases hv : v = 0
+  · subst hv; refine ⟨?_, rfl⟩; simpa using h
+  · exact absurd (by field_simp; linear_combination h) (hc (u / v))
+
+/-- The norm from the extension to `F` vanishes only at zero. -/
+theorem norm_zero (x0 x1 x2 x3 : F)
+    (h : (x0 ^ 2 + 11 * x2 ^ 2 - 11 * (x1 * x3 + x1 * x3)) ^ 2 -
+      11 * (x0 * x2 + x0 * x2 - x1 ^ 2 - 11 * x3 ^ 2) ^ 2 = 0) :
+    x0 = 0 ∧ x1 = 0 ∧ x2 = 0 ∧ x3 = 0 := by
+  obtain ⟨h0, h1⟩ := sq_ne 11 W_nonsq (u := x0 ^ 2 + 11 * x2 ^ 2 - 11 * (x1 * x3 + x1 * x3))
+    (v := x0 * x2 + x0 * x2 - x1 ^ 2 - 11 * x3 ^ 2) (by linear_combination h)
+  obtain ⟨hP, hQ⟩ := sq_ne (-11) negW_nonsq (u := x0 ^ 2 - 11 * x2 ^ 2) (v := x1 ^ 2 - 11 * x3 ^ 2)
+    (by linear_combination (x0 ^ 2 + 11 * x2 ^ 2 + 22 * x1 * x3) * h0 -
+      11 * (2 * x0 * x2 + x1 ^ 2 + 11 * x3 ^ 2) * h1)
+  obtain ⟨a0, a2⟩ := sq_ne 11 W_nonsq (u := x0) (v := x2) (by linear_combination hP)
+  obtain ⟨a1, a3⟩ := sq_ne 11 W_nonsq (u := x1) (v := x3) (by linear_combination hQ)
+  exact ⟨a0, a1, a2, a3⟩
+
+/-- **`BabyBearExt4::try_inv`**: `None` for zero, otherwise an element whose product with the input is one. -/
+theorem ext_try_inv_correct (a : baby_bear.BabyBearExt4) (ha : Canon a) :
+    ((∀ k < 4, lb a k = 0) → baby_bear.BabyBearExt4.try_inv a = .ok none) ∧
+    (¬ (∀ k < 4, lb a k = 0) → ∃ r, baby_bear.BabyBearExt4.try_inv a = .ok (some r) ∧ Canon r ∧
+      let x := fun k => (lb r k : F)
+      let y := fun k => (lb a k : F)
+      x 0 * y 0 + W * (x 1 * y 3 + x 2 * y 2 + x 3 * y 1) = 1 ∧
+      x 0 * y 1 + x 1 * y 0 + W * (x 2 * y 3 + x 3 * y 2) = 0 ∧
+      x 0 * y 2 + x 1 * y 1 + x 2 * y 0 + W * (x 3 * y 3) = 0 ∧
+      x 0 * y 3 + x 1 * y 2 + x 2 * y 1 + x 3 * y 0 = 0) := by
+  have A0 : (a.val.getD 0 default).val < p := ha 0 (by omega)
+  have A1 : (a.val.getD 1 default).val < p := ha 1 (by omega)
+  have A2 : (a.val.getD 2 default).val < p := ha 2 (by omega)
+  have A3 : (a.val.getD 3 default).val < p := ha 3 (by omega)
+  have hW : baby_bear.W.val < p := by rw [W_val]; decide
+  unfold baby_bear.BabyBearExt4.try_inv
+  rw [ext_coords_eq]
+  simp only [ix0, ix1, ix2, ix3, bind_ok]
+  obtain ⟨s0, e1, b1, v1⟩ := square_correct _ A0
+  obtain ⟨s1, e2, b2, v2⟩ := square_correct _ A1
+  obtain ⟨s2, e3, b3, v3⟩ := square_correct _ A2
+  obtain ⟨s3, e4, b4, v4⟩ := square_correct _ A3
+  obtain ⟨m13, e5, b5, v5⟩ := mul_correct _ _ A1 A3
+  obtain ⟨t13, e6, b6, v6⟩ := add_correct _ _ b5 b5
+  obtain ⟨m02, e7, b7, v7⟩ := mul_correct _ _ A0 A2
+  obtain ⟨t02, e8, b8, v8⟩ := add_correct _ _ b7 b7
+  obtain ⟨q2, e9, b9, v9⟩ := mul_correct _ _ hW b3
+  obtain ⟨q3, e10, b10, v10⟩ := add_correct _ _ b1 b9
+  obtain ⟨q4, e11, b11, v11⟩ := mul_correct _ _ hW b6
+  obtain ⟨n0, e12, b12, v12⟩ := sub_correct _ _ b10 b11
+  obtain ⟨q5, e13, b13, v13⟩ := sub_correct _ _ b8 b2
+  obtain ⟨q6, e14, b14, v14⟩ := mul_correct _ _ hW b4
+  obtain ⟨n1, e15, b15, v15⟩ := sub_correct _ _ b13 b14
+  obtain ⟨q7, e16, b16, v16⟩ := square_correct _ b12
+  obtain ⟨q8, e17, b17, v17⟩ := square_correct _ b15
+  obtain ⟨q9, e18, b18, v18⟩ := mul_correct _ _ hW b17
+  obtain ⟨nm, e19, b19, v19⟩ := sub_correct _ _ b16 b18
+  simp only [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19, bind_ok]
+  have EN : (nm.val : F) =
+      (((a.val.getD 0 default).val : F) ^ 2 + 11 * ((a.val.getD 2 default).val : F) ^ 2 -
+        11 * (((a.val.getD 1 default).val : F) * ((a.val.getD 3 default).val : F) +
+          ((a.val.getD 1 default).val : F) * ((a.val.getD 3 default).val : F))) ^ 2 -
+      11 * (((a.val.getD 0 default).val : F) * ((a.val.getD 2 default).val : F) +
+          ((a.val.getD 0 default).val : F) * ((a.val.getD 2 default).val : F) -
+          ((a.val.getD 1 default).val : F) ^ 2 - 11 * ((a.val.getD 3 default).val : F) ^ 2) ^ 2 := by
+    simp only [v19, v18, v17, v16, v15, v14, v13, v12, v11, v10, v9, v8, v7, v6, v5, v4, v3, v2, v1, W_val, W,
+      Nat.cast_ofNat]
+  constructor
+  · intro hz
+    have z : ∀ k < 4, ((a.val.getD k default).val : F) = 0 := fun k hk => by
+      rw [show (a.val.getD k default).val = lb a k from rfl, hz k hk, Nat.cast_zero]
+    have hz0 := z 0 (by omega)
+    have hz1 := z 1 (by omega)
+    have hz2 := z 2 (by omega)
+    have hz3 := z 3 (by omega)
+    have hF : (nm.val : F) = 0 := by rw [EN, hz0, hz1, hz2, hz3]; ring
+    have hn : nm.val = 0 := val_zero b19 hF
+    simp only [(try_inv_correct nm b19).1 hn, bind_ok]
+  · intro hnz
+    have hn : nm.val ≠ 0 := by
+      intro h0
+      have h1 : (nm.val : F) = 0 := by rw [h0, Nat.cast_zero]
+      rw [EN] at h1
+      obtain ⟨z0, z1, z2, z3⟩ := norm_zero _ _ _ _ h1
+      apply hnz
+      intro k hk
+      interval_cases k
+      · exact val_zero A0 z0
+      · exact val_zero A1 z1
+      · exact val_zero A2 z2
+      · exact val_zero A3 z3
+    obtain ⟨v, ev, bv, vv⟩ := (try_inv_correct nm b19).2 hn
+    simp only [ev, bind_ok]
+    obtain ⟨d0, e20, b20, v20⟩ := mul_correct _ _ b12 bv
+    obtain ⟨q10, e21, b21, v21⟩ := neg_correct _ b15
+    obtain ⟨d1, e22, b22, v22⟩ := mul_correct _ _ b21 bv
+    obtain ⟨q11, e23, b23, v23⟩ := mul_correct _ _ A0 b20
+    obtain ⟨q12, e24, b24, v24⟩ := mul_correct _ _ A2 b22
+    obtain ⟨q13, e25, b25, v25⟩ := mul_correct _ _ hW b24
+    obtain ⟨c0, e26, b26, v26⟩ := add_correct _ _ b23 b25
+    obtain ⟨q14, e27, b27, v27⟩ := mul_correct _ _ A0 b22
+    obtain ⟨q15, e28, b28, v28⟩ := mul_correct _ _ A2 b20
+    obtain ⟨c2, e29, b29, v29⟩ := add_correct _ _ b27 b28
+    obtain ⟨q16, e30, b30, v30⟩ := mul_correct _ _ A1 b20
+    obtain ⟨q17, e31, b31, v31⟩ := mul_correct _ _ A3 b22
+    obtain ⟨q18, e32, b32, v32⟩ := mul_correct _ _ hW b31
+    obtain ⟨q19, e33, b33, v33⟩ := add_correct _ _ b30 b32
+    obtain ⟨c1, e34, b34, v34⟩ := neg_correct _ b33
+    obtain ⟨q20, e35, b35, v35⟩ := mul_correct _ _ A1 b22
+    obtain ⟨q21, e36, b36, v36⟩ := mul_correct _ _ A3 b20
+    obtain ⟨q22, e37, b37, v37⟩ := add_correct _ _ b35 b36
+    obtain ⟨c3, e38, b38, v38⟩ := neg_correct _ b37
+    simp only [e20, e21, e22, e23, e24, e25, e26, e27, e28, e29, e30, e31, e32, e33, e34, e35, e36, e37, e38,
+      ext_new_eq, bind_ok]
+    refine ⟨_, rfl, canon_make _ _ _ _ b26 b34 b29 b38, ?_⟩
+    rw [EN] at vv
+    simp only [lb0, lb1, lb2, lb3, v38, v37, v36, v35, v34, v33, v32, v31, v30, v29, v28, v27, v26, v25, v24,
+      v23, v22, v21, v20, v15, v14, v13, v12, v11, v10, v9, v8, v7, v6, v5, v4, v3, v2, v1, W_val, W,
+      Nat.cast_ofNat, getD_lb]
+    simp only [getD_lb] at vv
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · linear_combination vv
+    · ring
+    · ring
+    · ring
+
+/-! ## Extension bytes -/
+
+theorem idxL {α : Type} [Inhabited α] {n : Usize} (a : Array α n) (i : Usize) (k : ℕ) (hk : i.val = k)
+    (h : k < n.val) : Array.index_usize a i = .ok (a.val.getD k default) := by
+  rw [idxD a i (by rw [hk]; exact h), hk]
+
+/-- **`BabyBearExt4::from_le_bytes`** reads four little-endian `u32` limbs and accepts them exactly when all
+four are below `p`. -/
+theorem ext_from_le_bytes_eq (b : Array U8 16#usize) :
+    let w0 := core.num.U32.from_le_bytes (Array.make 4#usize
+      [b.val.getD 0 default, b.val.getD 1 default, b.val.getD 2 default, b.val.getD 3 default])
+    let w1 := core.num.U32.from_le_bytes (Array.make 4#usize
+      [b.val.getD 4 default, b.val.getD 5 default, b.val.getD 6 default, b.val.getD 7 default])
+    let w2 := core.num.U32.from_le_bytes (Array.make 4#usize
+      [b.val.getD 8 default, b.val.getD 9 default, b.val.getD 10 default, b.val.getD 11 default])
+    let w3 := core.num.U32.from_le_bytes (Array.make 4#usize
+      [b.val.getD 12 default, b.val.getD 13 default, b.val.getD 14 default, b.val.getD 15 default])
+    baby_bear.BabyBearExt4.from_le_bytes b =
+      .ok (if w0.val < p ∧ w1.val < p ∧ w2.val < p ∧ w3.val < p then some (Array.make 4#usize [w0, w1, w2, w3])
+        else none) := by
+  unfold baby_bear.BabyBearExt4.from_le_bytes
+  rw [idxL b 0#usize 0 rfl (by decide), idxL b 1#usize 1 rfl (by decide), idxL b 2#usize 2 rfl (by decide), idxL b 3#usize 3 rfl (by decide), idxL b 4#usize 4 rfl (by decide), idxL b 5#usize 5 rfl (by decide), idxL b 6#usize 6 rfl (by decide), idxL b 7#usize 7 rfl (by decide), idxL b 8#usize 8 rfl (by decide), idxL b 9#usize 9 rfl (by decide), idxL b 10#usize 10 rfl (by decide), idxL b 11#usize 11 rfl (by decide), idxL b 12#usize 12 rfl (by decide), idxL b 13#usize 13 rfl (by decide), idxL b 14#usize 14 rfl (by decide), idxL b 15#usize 15 rfl (by decide)]
+  simp only [bind_ok, from_le_bytes_eq]
+  split_ifs <;> simp_all [ext_new_eq] <;> omega
+
 end SolmathFields.Correct.BabyBear
