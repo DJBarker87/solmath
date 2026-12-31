@@ -201,12 +201,16 @@ theorem add_correct (a b : koala_bear.KoalaBear) :
     ∃ r : koala_bear.KoalaBear, koala_bear.KoalaBear.add a b = .ok r ∧
       r.val < pKB ∧ (r.val : FKB) = a.val + b.val := by
   have ha := u32_lt a; have hb := u32_lt b
+  have hp : pKB = 2130706433 := rfl
   unfold koala_bear.KoalaBear.add
-  simp only [lift, bind_ok]
+  simp only [p64_ok, lift, bind_ok]
   obtain ⟨r, h, hr, -, v⟩ := reduce_correct
-    (core.num.U64.wrapping_add (UScalar.cast .U64 a) (UScalar.cast .U64 b))
+    (core.num.U64.wrapping_add (core.num.U64.wrapping_add (UScalar.cast .U64 a) (UScalar.cast .U64 b)) pKBU)
   refine ⟨r, h, hr, ?_⟩
-  rw [v, add64 (by rw [cast64, cast64]; omega), cast64, cast64, Nat.cast_add]
+  have e1 : (core.num.U64.wrapping_add (UScalar.cast .U64 a) (UScalar.cast .U64 b)).val = a.val + b.val := by
+    rw [add64 (by rw [cast64, cast64]; omega), cast64, cast64]
+  rw [v, add64 (by rw [e1, p64_val]; omega), e1, p64_val, Nat.cast_add, Nat.cast_add,
+    ZMod.natCast_self, add_zero]
 
 /-- **`KoalaBear::sub`** computes subtraction in `FKB` whenever `b.val ≤ a.val + pKB`
 (in particular for all canonical inputs `b.val < pKB`). -/
@@ -217,14 +221,18 @@ theorem sub_correct (a b : koala_bear.KoalaBear) (hb : b.val ≤ a.val + pKB) :
   have hp : pKB = 2130706433 := rfl
   unfold koala_bear.KoalaBear.sub
   simp only [p64_ok, lift, bind_ok]
-  have e : (core.num.U64.wrapping_add (UScalar.cast .U64 a) pKBU).val = a.val + pKB := by
-    rw [add64 (by rw [cast64, p64_val]; omega), cast64, p64_val]
+  have h2p : (U64.wrapping_mul 2#u64 pKBU).val = 2 * pKB := by
+    rw [U64.wrapping_mul_val_eq, size64, p64_val]; change (2 * pKB) % 2 ^ 64 = 2 * pKB; omega
+  have e : (core.num.U64.wrapping_add (UScalar.cast .U64 a) (U64.wrapping_mul 2#u64 pKBU)).val = a.val + 2 * pKB := by
+    rw [add64 (by rw [cast64, h2p]; omega), cast64, h2p]
   obtain ⟨r, h, hr, -, v⟩ := reduce_correct
-    (core.num.U64.wrapping_sub (core.num.U64.wrapping_add (UScalar.cast .U64 a) pKBU)
+    (core.num.U64.wrapping_sub
+      (core.num.U64.wrapping_add (UScalar.cast .U64 a) (U64.wrapping_mul 2#u64 pKBU))
       (UScalar.cast .U64 b))
   refine ⟨r, h, hr, ?_⟩
   rw [v, sub64 (by rw [e, cast64]; omega), e, cast64, Nat.cast_sub (by omega), Nat.cast_add,
-    ZMod.natCast_self, add_zero]
+    Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self]
+  ring
 
 /-- **`KoalaBear::neg`** computes negation in `FKB` whenever `a.val ≤ pKB`
 (in particular for all canonical inputs `a.val < pKB`). -/
@@ -260,6 +268,182 @@ theorem square_correct (a : koala_bear.KoalaBear) :
   unfold koala_bear.KoalaBear.square
   obtain ⟨r, h, hr, v⟩ := mul_correct a a
   exact ⟨r, h, hr, by rw [v, sq]⟩
+
+/-- **`KoalaBear::dot_product`** returns without panicking or overflowing for any two slices of
+canonical elements (equal or unequal lengths). The result is canonical and equals the inner
+product in `FKB` over the common prefix `0 .. min a.length b.length`, ignoring any trailing
+elements of the longer slice. -/
+theorem dot_product_correct (a b : Slice koala_bear.KoalaBear)
+    (ha : ∀ i < a.val.length, (a.val.getD i default).val < pKB)
+    (hb : ∀ i < b.val.length, (b.val.getD i default).val < pKB) :
+    ∃ r : koala_bear.KoalaBear, koala_bear.KoalaBear.dot_product a b = .ok r ∧ r.val < pKB ∧
+      (r.val : FKB) = ∑ j ∈ Finset.range (min a.val.length b.val.length),
+        ((a.val.getD j default).val : FKB) * ((b.val.getD j default).val : FKB) := by
+  have hp : pKB = 2130706433 := rfl
+  have pbKB : ∀ {x y : ℕ}, x < pKB → y < pKB → x * y ≤ (pKB - 1) * (pKB - 1) :=
+    fun hx hy => Nat.mul_le_mul (by omega) (by omega)
+  have remPKB : ∀ x : U64, (x % pKBU : Result U64) = Result.ok (umod x pKBU) :=
+    fun x => rem_eq x pKBU (by rw [p64_val]; decide)
+  let term : ℕ → FKB := fun j => ((a.val.getD j default).val : FKB) * ((b.val.getD j default).val : FKB)
+  let I0 : ℕ → (Slice koala_bear.KoalaBear × Slice koala_bear.KoalaBear × U64) → Prop :=
+    fun k s =>
+      let (a1, b1, acc) := s
+      k = min a1.val.length b1.val.length / 3 ∧ acc.val < pKB ∧
+      ∃ d, a1.val = a.val.drop d ∧ b1.val = b.val.drop d ∧ d ≤ min a.val.length b.val.length ∧
+        (acc.val : FKB) = ∑ j ∈ Finset.range d, term j
+  let P0 : (Slice koala_bear.KoalaBear × Slice koala_bear.KoalaBear × U64) → Prop :=
+    fun s =>
+      let (a1, b1, acc) := s
+      min a1.val.length b1.val.length < 3 ∧ acc.val < pKB ∧
+      ∃ d, a1.val = a.val.drop d ∧ b1.val = b.val.drop d ∧ d ≤ min a.val.length b.val.length ∧
+        (acc.val : FKB) = ∑ j ∈ Finset.range d, term j
+  have hgd : ∀ (l : List U32) (d j : ℕ), (l.drop d).getD j default = l.getD (d + j) default := by
+    intro l d j; simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
+  have step0 : ∀ k s, I0 (k + 1) s →
+      ∃ s', koala_bear.KoalaBear.dot_product_loop0.body s.1 s.2.1 s.2.2 = .ok (.cont s') ∧ I0 k s' := by
+    rintro k ⟨a1, b1, acc⟩ ⟨hk, hacc, d, ha1, hb1, hd, vacc⟩
+    have ha1_len : 3 ≤ a1.val.length := by omega
+    have hb1_len : 3 ≤ b1.val.length := by omega
+    have c_a : Slice.len a1 ≥ 3#usize := by
+      change (3#usize).val ≤ (Slice.len a1).val; rw [Slice.len_val]; exact ha1_len
+    have c_b : Slice.len b1 ≥ 3#usize := by
+      change (3#usize).val ≤ (Slice.len b1).val; rw [Slice.len_val]; exact hb1_len
+    have ha0 : (a1.val.getD 0 default).val < pKB := by
+      rw [ha1, hgd]; exact ha (d + 0) (by rw [ha1, List.length_drop] at ha1_len; omega)
+    have ha1v : (a1.val.getD 1 default).val < pKB := by
+      rw [ha1, hgd]; exact ha (d + 1) (by rw [ha1, List.length_drop] at ha1_len; omega)
+    have ha2 : (a1.val.getD 2 default).val < pKB := by
+      rw [ha1, hgd]; exact ha (d + 2) (by rw [ha1, List.length_drop] at ha1_len; omega)
+    have hb0 : (b1.val.getD 0 default).val < pKB := by
+      rw [hb1, hgd]; exact hb (d + 0) (by rw [hb1, List.length_drop] at hb1_len; omega)
+    have hb1v : (b1.val.getD 1 default).val < pKB := by
+      rw [hb1, hgd]; exact hb (d + 1) (by rw [hb1, List.length_drop] at hb1_len; omega)
+    have hb2 : (b1.val.getD 2 default).val < pKB := by
+      rw [hb1, hgd]; exact hb (d + 2) (by rw [hb1, List.length_drop] at hb1_len; omega)
+    have := pbKB ha0 hb0; have := pbKB ha1v hb1v; have := pbKB ha2 hb2
+    unfold koala_bear.KoalaBear.dot_product_loop0.body
+    simp only [c_a, c_b, ↓reduceIte,
+      slice_idx_k a1 0#usize 0 rfl (by omega),
+      slice_idx_k a1 1#usize 1 rfl (by omega),
+      slice_idx_k a1 2#usize 2 rfl (by omega),
+      slice_idx_k b1 0#usize 0 rfl (by omega),
+      slice_idx_k b1 1#usize 1 rfl (by omega),
+      slice_idx_k b1 2#usize 2 rfl (by omega),
+      p64_ok, remPKB,
+      slice_drop_ok a1 3#usize (by change 3 ≤ _; exact ha1_len),
+      slice_drop_ok b1 3#usize (by change 3 ≤ _; exact hb1_len),
+      lift, bind_ok]
+    have h3v : (3#usize).val = 3 := rfl
+    refine ⟨_, rfl, ?_, ?_, d + 3, ?_, ?_, ?_, ?_⟩
+    · rw [slice_drop_val, slice_drop_val, h3v, List.length_drop, List.length_drop]; omega
+    · rw [umod_val, p64_val]; exact Nat.mod_lt _ pKB_pos
+    · rw [slice_drop_val, h3v, ha1, List.drop_drop, Nat.add_comm]
+    · rw [slice_drop_val, h3v, hb1, List.drop_drop, Nat.add_comm]
+    · rw [ha1, List.length_drop] at ha1_len; rw [hb1, List.length_drop] at hb1_len; omega
+    · have e : (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add acc
+          (core.num.U64.wrapping_mul (UScalar.cast .U64 (a1.val.getD 0 default)) (UScalar.cast .U64 (b1.val.getD 0 default))))
+          (core.num.U64.wrapping_mul (UScalar.cast .U64 (a1.val.getD 1 default)) (UScalar.cast .U64 (b1.val.getD 1 default))))
+          (core.num.U64.wrapping_mul (UScalar.cast .U64 (a1.val.getD 2 default)) (UScalar.cast .U64 (b1.val.getD 2 default))))
+          pKBU).val =
+          (acc.val + (a1.val.getD 0 default).val * (b1.val.getD 0 default).val +
+            (a1.val.getD 1 default).val * (b1.val.getD 1 default).val +
+            (a1.val.getD 2 default).val * (b1.val.getD 2 default).val) % pKB := by
+        simp only [umod_val, p64_val, wadd, wmul, cast64]
+        simp (disch := (simp only [pKB] at *; omega)) only [Nat.mod_eq_of_lt]
+      rw [e, ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, Nat.cast_add,
+        Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, vacc, ha1, hb1, hgd, hgd, hgd, hgd, hgd, hgd]
+      simp only [Finset.sum_range_succ, term, Nat.add_zero]
+  have last0 : ∀ s, I0 0 s → ∃ y, koala_bear.KoalaBear.dot_product_loop0.body s.1 s.2.1 s.2.2 = .ok (.done y) ∧ P0 y := by
+    rintro ⟨a1, b1, acc⟩ ⟨hk, hacc, d, ha1, hb1, hd, vacc⟩
+    have hlt : min a1.val.length b1.val.length < 3 := by omega
+    unfold koala_bear.KoalaBear.dot_product_loop0.body
+    by_cases ca : Slice.len a1 ≥ 3#usize
+    · have ha1_ge : 3 ≤ a1.val.length := by
+        have := ca; change (3#usize).val ≤ (Slice.len a1).val at this
+        simp only [Slice.len_val, Slice.length] at this; change 3 ≤ _ at this; exact this
+      have cb : ¬ Slice.len b1 ≥ 3#usize := by
+        intro h; change (3#usize).val ≤ (Slice.len b1).val at h
+        simp only [Slice.len_val, Slice.length] at h; change 3 ≤ _ at h; omega
+      simp only [ca, cb, ↓reduceIte]
+      exact ⟨_, rfl, hlt, hacc, d, ha1, hb1, hd, vacc⟩
+    · simp only [ca, ↓reduceIte]
+      exact ⟨_, rfl, hlt, hacc, d, ha1, hb1, hd, vacc⟩
+  unfold koala_bear.KoalaBear.dot_product koala_bear.KoalaBear.dot_product_loop0 koala_bear.KoalaBear.dot_product_loop1
+  obtain ⟨⟨a1, b1, acc⟩, hloop0, hlt3, hacc, d, ha1, hb1, hd, vacc⟩ :=
+    loop_spec (fun s => koala_bear.KoalaBear.dot_product_loop0.body s.1 s.2.1 s.2.2) I0 P0 step0 last0
+      (min a.val.length b.val.length / 3) (a, b, 0#u64)
+      ⟨rfl, by decide, 0, by simp, by simp, Nat.zero_le _, by simp⟩
+  simp only [hloop0, bind_ok]
+  change ∃ r, (do
+    let n ← if Slice.len a1 < Slice.len b1 then ok (Slice.len a1) else ok (Slice.len b1)
+    let acc1 ← loop (fun x => koala_bear.KoalaBear.dot_product_loop1.body a1 b1 n x.1 x.2) (acc, 0#usize)
+    let i2 ← lift (UScalar.cast .U32 acc1)
+    ok i2) = ok r ∧ _
+  set n : Usize := if Slice.len a1 < Slice.len b1 then Slice.len a1 else Slice.len b1
+  have hn_ok : (if Slice.len a1 < Slice.len b1 then ok (Slice.len a1) else ok (Slice.len b1)) = ok n := by
+    by_cases h : Slice.len a1 < Slice.len b1 <;> simp [n, h]
+  have hn_val : n.val = min a1.val.length b1.val.length := by
+    by_cases h : Slice.len a1 < Slice.len b1
+    · have h' : a1.val.length < b1.val.length := by
+        change (Slice.len a1).val < (Slice.len b1).val at h; simp only [Slice.len_val, Slice.length] at h; exact h
+      simp only [n, h, ↓reduceIte, Slice.len_val, Slice.length]; omega
+    · have h' : ¬ a1.val.length < b1.val.length := by
+        change ¬ (Slice.len a1).val < (Slice.len b1).val at h; simp only [Slice.len_val, Slice.length] at h; exact h
+      simp only [n, h, ↓reduceIte, Slice.len_val, Slice.length]; omega
+  rw [hn_ok, bind_ok]
+  let I1 : ℕ → (U64 × Usize) → Prop := fun k s =>
+    s.2.val ≤ n.val ∧ k = n.val - s.2.val ∧ s.1.val < pKB ∧
+    (s.1.val : FKB) = ∑ j ∈ Finset.range (d + s.2.val), term j
+  let P1 : U64 → Prop := fun r => r.val < pKB ∧
+    (r.val : FKB) = ∑ j ∈ Finset.range (min a.val.length b.val.length), term j
+  have hdn : d + n.val = min a.val.length b.val.length := by
+    rw [hn_val, ha1, hb1, List.length_drop, List.length_drop]; omega
+  have step1 : ∀ k s, I1 (k + 1) s →
+      ∃ s', koala_bear.KoalaBear.dot_product_loop1.body a1 b1 n s.1 s.2 = .ok (.cont s') ∧ I1 k s' := by
+    rintro k ⟨acc1, i⟩ ⟨hle, hk, hacc1, vacc1⟩
+    dsimp only at hle hk hacc1 vacc1 ⊢
+    have hi : i < n := by change i.val < n.val; omega
+    have hia : i.val < a1.val.length := by omega
+    have hib : i.val < b1.val.length := by omega
+    have hai : (a1.val.getD i.val default).val < pKB := by
+      rw [ha1, hgd]; exact ha (d + i.val) (by rw [ha1, List.length_drop] at hia; omega)
+    have hbi : (b1.val.getD i.val default).val < pKB := by
+      rw [hb1, hgd]; exact hb (d + i.val) (by rw [hb1, List.length_drop] at hib; omega)
+    have := pbKB hai hbi
+    have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+      rw [core.num.Usize.wrapping_add_val_eq, UScalar.size_def]
+      have hnb := n.hBounds
+      exact Nat.mod_eq_of_lt (by change i.val + 1 < _; omega)
+    unfold koala_bear.KoalaBear.dot_product_loop1.body
+    simp only [hi, ↓reduceIte, slice_idx_ok a1 i hia, slice_idx_ok b1 i hib, p64_ok, remPKB, lift, bind_ok]
+    refine ⟨_, rfl, ?_, ?_, ?_, ?_⟩
+    · dsimp only; rw [his]; omega
+    · dsimp only; rw [his]; omega
+    · dsimp only; rw [umod_val, p64_val]; exact Nat.mod_lt _ pKB_pos
+    · dsimp only
+      have e : (umod (core.num.U64.wrapping_add acc1 (core.num.U64.wrapping_mul
+          (UScalar.cast .U64 (a1.val.getD i.val default)) (UScalar.cast .U64 (b1.val.getD i.val default))))
+          pKBU).val =
+          (acc1.val + (a1.val.getD i.val default).val * (b1.val.getD i.val default).val) % pKB := by
+        simp only [umod_val, p64_val, wadd, wmul, cast64]
+        simp (disch := (simp only [pKB] at *; omega)) only [Nat.mod_eq_of_lt]
+      rw [e, ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, vacc1, ha1, hb1, hgd, hgd, his]
+      rw [show d + (i.val + 1) = (d + i.val) + 1 by omega, Finset.sum_range_succ]
+  have last1 : ∀ s, I1 0 s → ∃ y, koala_bear.KoalaBear.dot_product_loop1.body a1 b1 n s.1 s.2 = .ok (.done y) ∧ P1 y := by
+    rintro ⟨acc1, i⟩ ⟨hle, hk, hacc1, vacc1⟩
+    dsimp only at hle hk hacc1 vacc1 ⊢
+    have hi : ¬ i < n := by change ¬ i.val < n.val; omega
+    have heq : i.val = n.val := by omega
+    unfold koala_bear.KoalaBear.dot_product_loop1.body
+    simp only [hi, ↓reduceIte]
+    exact ⟨acc1, rfl, hacc1, by rw [vacc1, heq, hdn]⟩
+  obtain ⟨acc1, hloop1, hacc1, vacc1⟩ :=
+    loop_spec (fun s => koala_bear.KoalaBear.dot_product_loop1.body a1 b1 n s.1 s.2) I1 P1 step1 last1
+      n.val (acc, 0#usize) ⟨Nat.zero_le _, by simp, hacc, by simpa using vacc⟩
+  simp only [hloop1, lift, bind_ok]
+  refine ⟨_, rfl, ?_, ?_⟩
+  · rw [cast32 (lt_trans hacc1 (by decide))]; exact hacc1
+  · rw [cast32 (lt_trans hacc1 (by decide))]; exact vacc1
 
 /-! ## Repeated squaring and multiplicative inverse -/
 
@@ -489,6 +673,7 @@ theorem from_to_monty_roundtrip (m : U32) (hm : m.val < pKB) :
 #print axioms neg_correct
 #print axioms mul_correct
 #print axioms square_correct
+#print axioms dot_product_correct
 #print axioms try_inv_correct
 #print axioms from_le_bytes_correct
 #print axioms to_le_bytes_correct

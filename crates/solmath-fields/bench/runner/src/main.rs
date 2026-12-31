@@ -182,10 +182,10 @@ fn rows() -> Vec<Row> {
         r!("ip.bb", P3, "BabyBear 1,000-term inner product", 181, P),
         r!("ip.kb", P3, "KoalaBear 1,000-term inner product", 182, P),
         r!("ip.bb", SR, "BabyBear 1,000-term inner product", 198, P),
+        r!("dot.bb", OURS, "BabyBear dot_product, 1,000 terms", 221, P),
+        r!("dot.kb", OURS, "KoalaBear dot_product, 1,000 terms", 222, P),
         // Present only when the bench program is built with an experiment feature.
         r!("exp.dot.m31", OURS, "M31 dot_product, 1,000 terms (experiment 03F)", 220, P),
-        r!("exp.dot.bb", OURS, "BabyBear dot_product, 1,000 terms (experiment 03)", 221, P),
-        r!("exp.dot.kb", OURS, "KoalaBear dot_product, 1,000 terms (experiment 03)", 222, P),
     ]);
     v
 }

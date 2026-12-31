@@ -238,6 +238,39 @@ fn baby_bear_matches_plonky3() {
         }
     }
     assert_eq!(BabyBear::reduce(u64::MAX).get() as u64, u64::MAX % p as u64);
+    for &(la, lb) in &[
+        (0usize, 0usize),
+        (0, 5),
+        (5, 0),
+        (1, 1),
+        (2, 2),
+        (3, 3),
+        (4, 4),
+        (5, 5),
+        (6, 6),
+        (7, 10),
+        (10, 7),
+        (100, 100),
+    ] {
+        let a: Vec<BabyBear> = (0..la).map(|_| bb(r.limb_mod(p))).collect();
+        let b: Vec<BabyBear> = (0..lb).map(|_| bb(r.limb_mod(p))).collect();
+        let want = a
+            .iter()
+            .zip(&b)
+            .fold(P3BabyBear::ZERO, |acc, (x, y)| {
+                acc + P3BabyBear::from_u32(x.get()) * P3BabyBear::from_u32(y.get())
+            })
+            .as_canonical_u32();
+        assert_eq!(BabyBear::dot_product(&a, &b).get(), want);
+    }
+    let maxv = [bb(p - 1); 7];
+    let want_max = maxv
+        .iter()
+        .fold(P3BabyBear::ZERO, |acc, x| {
+            acc + P3BabyBear::from_u32(x.get()) * P3BabyBear::from_u32(x.get())
+        })
+        .as_canonical_u32();
+    assert_eq!(BabyBear::dot_product(&maxv, &maxv).get(), want_max);
 }
 
 #[test]
@@ -349,6 +382,39 @@ fn koala_bear_matches_plonky3() {
         KoalaBear::reduce(u64::MAX).get() as u64,
         u64::MAX % p as u64
     );
+    for &(la, lb) in &[
+        (0usize, 0usize),
+        (0, 5),
+        (5, 0),
+        (1, 1),
+        (2, 2),
+        (3, 3),
+        (4, 4),
+        (5, 5),
+        (6, 6),
+        (7, 10),
+        (10, 7),
+        (100, 100),
+    ] {
+        let a: Vec<KoalaBear> = (0..la).map(|_| kb(r.limb_mod(p))).collect();
+        let b: Vec<KoalaBear> = (0..lb).map(|_| kb(r.limb_mod(p))).collect();
+        let want = a
+            .iter()
+            .zip(&b)
+            .fold(P3KoalaBear::ZERO, |acc, (x, y)| {
+                acc + P3KoalaBear::from_u32(x.get()) * P3KoalaBear::from_u32(y.get())
+            })
+            .as_canonical_u32();
+        assert_eq!(KoalaBear::dot_product(&a, &b).get(), want);
+    }
+    let maxv = [kb(p - 1); 7];
+    let want_max = maxv
+        .iter()
+        .fold(P3KoalaBear::ZERO, |acc, x| {
+            acc + P3KoalaBear::from_u32(x.get()) * P3KoalaBear::from_u32(x.get())
+        })
+        .as_canonical_u32();
+    assert_eq!(KoalaBear::dot_product(&maxv, &maxv).get(), want_max);
 }
 
 #[test]

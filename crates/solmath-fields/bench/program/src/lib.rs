@@ -760,8 +760,7 @@ fn monty_ref(k: u8, n: u32, i: &In) -> bool {
 
 // ---------------------------------------------------------------- experiments
 
-/// `dot_product` from bench/experiments/03*.patch; absent from src/.
-#[cfg(feature = "exp-dot")]
+/// `dot_product` benchmarks: BabyBear and KoalaBear are public API; M31 is gated on `exp-dot`.
 #[inline(never)]
 fn exp_dot(k: u8, n: u32, i: &In) -> bool {
     macro_rules! dp {
@@ -776,14 +775,11 @@ fn exp_dot(k: u8, n: u32, i: &In) -> bool {
         }};
     }
     match k {
+        #[cfg(feature = "exp-dot")]
         0 => dp!(solmath_fields::M31),
         1 => dp!(solmath_fields::BabyBear),
         2 => dp!(solmath_fields::KoalaBear),
         _ => return false,
     }
     true
-}
-#[cfg(not(feature = "exp-dot"))]
-fn exp_dot(_: u8, _: u32, _: &In) -> bool {
-    false
 }

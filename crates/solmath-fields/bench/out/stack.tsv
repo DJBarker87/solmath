@@ -34,6 +34,7 @@
 0	0	(own frame) baby_bear::8B::try_inv
 0	0	(own frame) koala_bear::9K::try_inv
 0	0	babybear_add
+0	0	babybear_dot_product
 0	0	babybear_from_monty
 0	0	babybear_mul
 0	0	babybear_neg
@@ -55,6 +56,7 @@
 0	0	decic_sub
 0	0	decic_to_le_bytes
 0	0	koalabear_add
+0	0	koalabear_dot_product
 0	0	koalabear_from_monty
 0	0	koalabear_mul
 0	0	koalabear_neg

@@ -20,6 +20,7 @@ for T, ext, mod in [("M31", "Qm31", None), ("BabyBear", "BabyBearExt4", "baby_be
     if mod:
         P(f"{t}_to_monty", f"let a={T}::reduce(rd(i,0)); wr(o, a.to_monty() as u64)")
         P(f"{t}_from_monty", f"wr(o, {T}::from_monty(rd(i,0) as u32).map(|x| x.get()).unwrap_or(0) as u64)")
+        P(f"{t}_dot_product", f"let a:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); let b:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k+8))); wr(o, {T}::dot_product(&a, &b).get() as u64)")
     e = ext.lower()
     mk = lambda k: f"{ext}::new({T}::reduce(rd(i,{k})),{T}::reduce(rd(i,{k+1})),{T}::reduce(rd(i,{k+2})),{T}::reduce(rd(i,{k+3})))"
     out = "wr(o, {x}.coords()[0].get() as u64 ^ {x}.coords()[3].get() as u64)"

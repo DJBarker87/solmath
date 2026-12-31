@@ -69,4 +69,24 @@ theorem u32_bytes_roundtrip (x : U32) : core.num.U32.from_le_bytes (core.num.U32
   rw [congrArg (fun l => (BitVec.fromLEBytes l).toNat) e]
   simp only [BitVec.fromLEBytes_toLEBytes (show UScalarTy.U32.numBits % 8 = 0 by decide), BitVec.toNat_cast]
 
+theorem slice_idx_ok {α : Type} [Inhabited α] (s : Slice α) (i : Usize) (h : i.val < s.val.length) :
+    Slice.index_usize s i = .ok (s.val.getD i.val default) := by
+  unfold Slice.index_usize
+  have h1 : s[i]? = some (s.val.getD i.val default) := by
+    simp [Slice.getElem?_Usize_eq, List.getElem?_eq_getElem h]
+  rw [h1]
+
+theorem slice_idx_k {α : Type} [Inhabited α] (s : Slice α) (i : Usize) (k : ℕ) (hk : i.val = k)
+    (h : k < s.val.length) : Slice.index_usize s i = .ok (s.val.getD k default) := by
+  rw [← hk]; exact slice_idx_ok s i (by omega)
+
+theorem slice_drop_ok {α : Type} (s : Slice α) (k : Usize) (h : k.val ≤ s.val.length) :
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeFromUsizeSlice α) s { start := k } =
+      .ok (s.drop k) := by
+  simp only [core.slice.index.Slice.index, core.slice.index.SliceIndexRangeFromUsizeSlice.index,
+    Slice.length, h, ↓reduceIte]
+
+theorem slice_drop_val {α : Type} (s : Slice α) (k : Usize) : (s.drop k).val = s.val.drop k.val := by
+  simp [Slice.drop]
+
 end SolmathFields.Correct
