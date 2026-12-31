@@ -44,14 +44,20 @@ impl KoalaBear {
         self.0
     }
 
+    /// The sum is offset by `P` so that it may reach `3 P`: with a bound
+    /// below `2 P` LLVM replaces the 1-CU `mod64` by a compare and branch.
     #[inline(always)]
     pub const fn add(self, rhs: Self) -> Self {
-        Self::reduce((self.0 as u64).wrapping_add(rhs.0 as u64))
+        Self::reduce((self.0 as u64).wrapping_add(rhs.0 as u64).wrapping_add(P64))
     }
 
     #[inline(always)]
     pub const fn sub(self, rhs: Self) -> Self {
-        Self::reduce((self.0 as u64).wrapping_add(P64).wrapping_sub(rhs.0 as u64))
+        Self::reduce(
+            (self.0 as u64)
+                .wrapping_add(2 * P64)
+                .wrapping_sub(rhs.0 as u64),
+        )
     }
 
     #[inline(always)]
@@ -67,6 +73,35 @@ impl KoalaBear {
     #[inline(always)]
     pub const fn square(self) -> Self {
         self.mul(self)
+    }
+
+    /// Inner product over the common length of `a` and `b`. Three products
+    /// and the running residue are summed before each reduction, which keeps
+    /// the sum below `3 (P - 1)^2 + P < 2^64`.
+    pub fn dot_product(mut a: &[Self], mut b: &[Self]) -> Self {
+        let mut acc = 0u64;
+        while a.len() >= 3 && b.len() >= 3 {
+            let x0 = a[0].0 as u64;
+            let x1 = a[1].0 as u64;
+            let x2 = a[2].0 as u64;
+            let y0 = b[0].0 as u64;
+            let y1 = b[1].0 as u64;
+            let y2 = b[2].0 as u64;
+            acc = acc
+                .wrapping_add(x0.wrapping_mul(y0))
+                .wrapping_add(x1.wrapping_mul(y1))
+                .wrapping_add(x2.wrapping_mul(y2))
+                % P64;
+            a = &a[3..];
+            b = &b[3..];
+        }
+        let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut i = 0usize;
+        while i < n {
+            acc = acc.wrapping_add((a[i].0 as u64).wrapping_mul(b[i].0 as u64)) % P64;
+            i = i.wrapping_add(1);
+        }
+        Self(acc as u32)
     }
 
     /// Multiplicative inverse, or `None` for zero.

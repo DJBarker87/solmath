@@ -175,7 +175,7 @@ def baby_bear.BabyBear.get (self : baby_bear.BabyBear) : Result Std.U32 := do
   ok self
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::add]:
-    Source: 'src/baby_bear/mod.rs', lines 48:4-50:5
+    Source: 'src/baby_bear/mod.rs', lines 50:4-52:5
     Visibility: public -/
 def baby_bear.BabyBear.add
   (self : baby_bear.BabyBear) (rhs : baby_bear.BabyBear) :
@@ -184,10 +184,12 @@ def baby_bear.BabyBear.add
   let i ← lift (UScalar.cast .U64 self)
   let i1 ← lift (UScalar.cast .U64 rhs)
   let i2 ← lift (core.num.U64.wrapping_add i i1)
-  baby_bear.BabyBear.reduce i2
+  let i3 ← baby_bear.P64
+  let i4 ← lift (core.num.U64.wrapping_add i2 i3)
+  baby_bear.BabyBear.reduce i4
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::sub]:
-    Source: 'src/baby_bear/mod.rs', lines 53:4-55:5
+    Source: 'src/baby_bear/mod.rs', lines 55:4-61:5
     Visibility: public -/
 def baby_bear.BabyBear.sub
   (self : baby_bear.BabyBear) (rhs : baby_bear.BabyBear) :
@@ -195,13 +197,14 @@ def baby_bear.BabyBear.sub
   := do
   let i ← lift (UScalar.cast .U64 self)
   let i1 ← baby_bear.P64
-  let i2 ← lift (core.num.U64.wrapping_add i i1)
-  let i3 ← lift (UScalar.cast .U64 rhs)
-  let i4 ← lift (core.num.U64.wrapping_sub i2 i3)
-  baby_bear.BabyBear.reduce i4
+  let i2 ← lift (Std.U64.wrapping_mul 2#u64 i1)
+  let i3 ← lift (core.num.U64.wrapping_add i i2)
+  let i4 ← lift (UScalar.cast .U64 rhs)
+  let i5 ← lift (core.num.U64.wrapping_sub i3 i4)
+  baby_bear.BabyBear.reduce i5
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::neg]:
-    Source: 'src/baby_bear/mod.rs', lines 58:4-60:5
+    Source: 'src/baby_bear/mod.rs', lines 64:4-66:5
     Visibility: public -/
 def baby_bear.BabyBear.neg
   (self : baby_bear.BabyBear) : Result baby_bear.BabyBear := do
@@ -211,7 +214,7 @@ def baby_bear.BabyBear.neg
   baby_bear.BabyBear.reduce i2
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::mul]:
-    Source: 'src/baby_bear/mod.rs', lines 63:4-65:5
+    Source: 'src/baby_bear/mod.rs', lines 69:4-71:5
     Visibility: public -/
 def baby_bear.BabyBear.mul
   (self : baby_bear.BabyBear) (rhs : baby_bear.BabyBear) :
@@ -223,14 +226,130 @@ def baby_bear.BabyBear.mul
   baby_bear.BabyBear.reduce i2
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::square]:
-    Source: 'src/baby_bear/mod.rs', lines 68:4-70:5
+    Source: 'src/baby_bear/mod.rs', lines 74:4-76:5
     Visibility: public -/
 def baby_bear.BabyBear.square
   (self : baby_bear.BabyBear) : Result baby_bear.BabyBear := do
   baby_bear.BabyBear.mul self self
 
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop body 0:
+    Source: 'src/baby_bear/mod.rs', lines 83:8-97:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBear.dot_product_loop0.body
+  (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear) (acc : Std.U64)
+  :
+  Result (ControlFlow ((Slice baby_bear.BabyBear) × (Slice baby_bear.BabyBear)
+    × Std.U64) ((Slice baby_bear.BabyBear) × (Slice baby_bear.BabyBear) ×
+    Std.U64))
+  := do
+  let i := Slice.len a
+  if i >= 3#usize
+  then
+    let i1 := Slice.len b
+    if i1 >= 3#usize
+    then
+      let bb ← Slice.index_usize a 0#usize
+      let x0 ← lift (UScalar.cast .U64 bb)
+      let bb1 ← Slice.index_usize a 1#usize
+      let x1 ← lift (UScalar.cast .U64 bb1)
+      let bb2 ← Slice.index_usize a 2#usize
+      let x2 ← lift (UScalar.cast .U64 bb2)
+      let bb3 ← Slice.index_usize b 0#usize
+      let y0 ← lift (UScalar.cast .U64 bb3)
+      let bb4 ← Slice.index_usize b 1#usize
+      let y1 ← lift (UScalar.cast .U64 bb4)
+      let bb5 ← Slice.index_usize b 2#usize
+      let y2 ← lift (UScalar.cast .U64 bb5)
+      let i2 ← lift (core.num.U64.wrapping_mul x0 y0)
+      let i3 ← lift (core.num.U64.wrapping_add acc i2)
+      let i4 ← lift (core.num.U64.wrapping_mul x1 y1)
+      let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+      let i6 ← lift (core.num.U64.wrapping_mul x2 y2)
+      let i7 ← lift (core.num.U64.wrapping_add i5 i6)
+      let i8 ← baby_bear.P64
+      let acc1 ← i7 % i8
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice baby_bear.BabyBear) a
+          { start := 3#usize }
+      let b1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice baby_bear.BabyBear) b
+          { start := 3#usize }
+      ok (cont (a1, b1, acc1))
+    else ok (done (a, b, acc))
+  else ok (done (a, b, acc))
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop 0:
+    Source: 'src/baby_bear/mod.rs', lines 83:8-97:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBear.dot_product_loop0
+  (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear) (acc : Std.U64)
+  :
+  Result ((Slice baby_bear.BabyBear) × (Slice baby_bear.BabyBear) × Std.U64)
+  := do
+  loop
+    (fun (a1, b1, acc1) => baby_bear.BabyBear.dot_product_loop0.body a1 b1
+      acc1)
+    (a, b, acc)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop body 1:
+    Source: 'src/baby_bear/mod.rs', lines 100:8-103:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.BabyBear.dot_product_loop1.body
+  (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear) (n : Std.Usize)
+  (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  if i < n
+  then
+    let bb ← Slice.index_usize a i
+    let i1 ← lift (UScalar.cast .U64 bb)
+    let bb1 ← Slice.index_usize b i
+    let i2 ← lift (UScalar.cast .U64 bb1)
+    let i3 ← lift (core.num.U64.wrapping_mul i1 i2)
+    let i4 ← lift (core.num.U64.wrapping_add acc i3)
+    let i5 ← baby_bear.P64
+    let acc1 ← i4 % i5
+    let i6 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (acc1, i6))
+  else ok (done acc)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop 1:
+    Source: 'src/baby_bear/mod.rs', lines 100:8-103:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.BabyBear.dot_product_loop1
+  (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear) (acc : Std.U64)
+  (n : Std.Usize) (i : Std.Usize) :
+  Result Std.U64
+  := do
+  loop
+    (fun (acc1, i1) => baby_bear.BabyBear.dot_product_loop1.body a b n acc1 i1)
+    (acc, i)
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]:
+    Source: 'src/baby_bear/mod.rs', lines 81:4-105:5
+    Visibility: public -/
+def baby_bear.BabyBear.dot_product
+  (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear) :
+  Result baby_bear.BabyBear
+  := do
+  let (a1, b1, acc) ← baby_bear.BabyBear.dot_product_loop0 a b 0#u64
+  let i := Slice.len a1
+  let i1 := Slice.len b1
+  let n ← if i < i1
+            then ok (Slice.len a1)
+            else ok (Slice.len b1)
+  let acc1 ← baby_bear.BabyBear.dot_product_loop1 a1 b1 acc n 0#usize
+  let i2 ← lift (UScalar.cast .U32 acc1)
+  ok i2
+
 /-- [solmath_fields::baby_bear::pow2]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 126:4-129:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 161:4-164:5 -/
 @[rust_loop_body]
 def baby_bear.pow2_loop.body
   (x : baby_bear.BabyBear) (k : Std.U32) :
@@ -244,7 +363,7 @@ def baby_bear.pow2_loop.body
   else ok (done x)
 
 /-- [solmath_fields::baby_bear::pow2]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 126:4-129:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 161:4-164:5 -/
 @[rust_loop]
 def baby_bear.pow2_loop
   (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
@@ -253,14 +372,14 @@ def baby_bear.pow2_loop
     (x, k)
 
 /-- [solmath_fields::baby_bear::pow2]:
-    Source: 'src/baby_bear/mod.rs', lines 125:0-131:1 -/
+    Source: 'src/baby_bear/mod.rs', lines 160:0-166:1 -/
 @[reducible]
 def baby_bear.pow2
   (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
   baby_bear.pow2_loop x k
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::try_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 73:4-90:5
+    Source: 'src/baby_bear/mod.rs', lines 108:4-125:5
     Visibility: public -/
 def baby_bear.BabyBear.try_inv
   (self : baby_bear.BabyBear) : Result (Option baby_bear.BabyBear) := do
@@ -289,7 +408,7 @@ def baby_bear.BabyBear.try_inv
     ok (some bb7)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::from_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 94:4-96:5
+    Source: 'src/baby_bear/mod.rs', lines 129:4-131:5
     Visibility: public -/
 def baby_bear.BabyBear.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option baby_bear.BabyBear) := do
@@ -297,14 +416,14 @@ def baby_bear.BabyBear.from_le_bytes
   baby_bear.BabyBear.new i
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::to_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 99:4-101:5
+    Source: 'src/baby_bear/mod.rs', lines 134:4-136:5
     Visibility: public -/
 def baby_bear.BabyBear.to_le_bytes
   (self : baby_bear.BabyBear) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::to_monty]:
-    Source: 'src/baby_bear/mod.rs', lines 106:4-108:5
+    Source: 'src/baby_bear/mod.rs', lines 141:4-143:5
     Visibility: public -/
 def baby_bear.BabyBear.to_monty
   (self : baby_bear.BabyBear) : Result Std.U32 := do
@@ -315,12 +434,12 @@ def baby_bear.BabyBear.to_monty
   ok (UScalar.cast .U32 i3)
 
 /-- [solmath_fields::baby_bear::R_INV]
-    Source: 'src/baby_bear/mod.rs', lines 122:0-122:35
+    Source: 'src/baby_bear/mod.rs', lines 157:0-157:35
     Visibility: public -/
 @[global_simps, irreducible] def baby_bear.R_INV : Std.U32 := 943718400#u32
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::from_monty]:
-    Source: 'src/baby_bear/mod.rs', lines 112:4-118:5
+    Source: 'src/baby_bear/mod.rs', lines 147:4-153:5
     Visibility: public -/
 def baby_bear.BabyBear.from_monty
   (m : Std.U32) : Result (Option baby_bear.BabyBear) := do
@@ -336,14 +455,14 @@ def baby_bear.BabyBear.from_monty
   else ok none
 
 /-- [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4}::clone]:
-    Source: 'src/baby_bear/mod.rs', lines 135:9-135:14
+    Source: 'src/baby_bear/mod.rs', lines 170:9-170:14
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCloneClone.clone
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 135:9-135:14 -/
+    Source: 'src/baby_bear/mod.rs', lines 170:9-170:14 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCloneClone : core.clone.Clone
   baby_bear.BabyBearExt4 := {
@@ -351,7 +470,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::Copy for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 135:16-135:20 -/
+    Source: 'src/baby_bear/mod.rs', lines 170:16-170:20 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
   baby_bear.BabyBearExt4 := {
@@ -359,14 +478,14 @@ def baby_bear.BabyBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::StructuralPartialEq for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 135:22-135:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 170:22-170:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq baby_bear.BabyBearExt4 := {
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4> for solmath_fields::baby_bear::BabyBearExt4}::eq]:
-    Source: 'src/baby_bear/mod.rs', lines 135:22-135:31
+    Source: 'src/baby_bear/mod.rs', lines 170:22-170:31
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4.eq
   (self : baby_bear.BabyBearExt4) (other : baby_bear.BabyBearExt4) :
@@ -375,7 +494,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4> for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 135:22-135:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 170:22-170:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4 :
   core.cmp.PartialEq baby_bear.BabyBearExt4 baby_bear.BabyBearExt4 := {
@@ -383,14 +502,14 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4 :
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4}::assert_fields_are_eq]:
-    Source: 'src/baby_bear/mod.rs', lines 135:33-135:35
+    Source: 'src/baby_bear/mod.rs', lines 170:33-170:35
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCmpEq.assert_fields_are_eq
   (self : baby_bear.BabyBearExt4) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 135:33-135:35 -/
+    Source: 'src/baby_bear/mod.rs', lines 170:33-170:35 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBearExt4
   := {
@@ -400,7 +519,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBearExt4
 }
 
 /-- [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4}::fmt]:
-    Source: 'src/baby_bear/mod.rs', lines 135:37-135:42
+    Source: 'src/baby_bear/mod.rs', lines 170:37-170:42
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreFmtDebug.fmt
   (self : baby_bear.BabyBearExt4) (f : core.fmt.Formatter) :
@@ -412,7 +531,7 @@ def baby_bear.BabyBearExt4.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "BabyBearExt4") dyn
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 135:37-135:42 -/
+    Source: 'src/baby_bear/mod.rs', lines 170:37-170:42 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
   baby_bear.BabyBearExt4 := {
@@ -420,7 +539,7 @@ def baby_bear.BabyBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4}::default]:
-    Source: 'src/baby_bear/mod.rs', lines 135:44-135:51
+    Source: 'src/baby_bear/mod.rs', lines 170:44-170:51
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault.default
   : Result baby_bear.BabyBearExt4 := do
@@ -428,7 +547,7 @@ def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 135:44-135:51 -/
+    Source: 'src/baby_bear/mod.rs', lines 170:44-170:51 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault : core.default.Default
   baby_bear.BabyBearExt4 := {
@@ -436,7 +555,7 @@ def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::ZERO]
-    Source: 'src/baby_bear/mod.rs', lines 144:4-144:40
+    Source: 'src/baby_bear/mod.rs', lines 179:4-179:40
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4.ZERO : baby_bear.BabyBearExt4 :=
@@ -444,14 +563,14 @@ def baby_bear.BabyBearExt4.ZERO : baby_bear.BabyBearExt4 :=
   a
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::ONE]
-    Source: 'src/baby_bear/mod.rs', lines 145:4-145:45
+    Source: 'src/baby_bear/mod.rs', lines 180:4-180:45
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4.ONE : baby_bear.BabyBearExt4 :=
   Array.make 4#usize [ 1#u32, 0#u32, 0#u32, 0#u32 ]
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::new]:
-    Source: 'src/baby_bear/mod.rs', lines 149:4-151:5
+    Source: 'src/baby_bear/mod.rs', lines 184:4-186:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.new
   (a : baby_bear.BabyBear) (b : baby_bear.BabyBear) (c : baby_bear.BabyBear)
@@ -461,7 +580,7 @@ def baby_bear.BabyBearExt4.new
   ok (Array.make 4#usize [ a, b, c, d ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::coords]:
-    Source: 'src/baby_bear/mod.rs', lines 155:4-162:5
+    Source: 'src/baby_bear/mod.rs', lines 190:4-197:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.coords
   (self : baby_bear.BabyBearExt4) :
@@ -474,14 +593,14 @@ def baby_bear.BabyBearExt4.coords
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::from_base]:
-    Source: 'src/baby_bear/mod.rs', lines 165:4-167:5
+    Source: 'src/baby_bear/mod.rs', lines 200:4-202:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.from_base
   (v : baby_bear.BabyBear) : Result baby_bear.BabyBearExt4 := do
   ok (Array.make 4#usize [ v, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::add]:
-    Source: 'src/baby_bear/mod.rs', lines 170:4-178:5
+    Source: 'src/baby_bear/mod.rs', lines 205:4-213:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.add
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -502,7 +621,7 @@ def baby_bear.BabyBearExt4.add
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::sub]:
-    Source: 'src/baby_bear/mod.rs', lines 181:4-189:5
+    Source: 'src/baby_bear/mod.rs', lines 216:4-224:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.sub
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -523,7 +642,7 @@ def baby_bear.BabyBearExt4.sub
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::neg]:
-    Source: 'src/baby_bear/mod.rs', lines 192:4-200:5
+    Source: 'src/baby_bear/mod.rs', lines 227:4-235:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.neg
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
@@ -538,7 +657,7 @@ def baby_bear.BabyBearExt4.neg
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::mul]:
-    Source: 'src/baby_bear/mod.rs', lines 207:4-242:5
+    Source: 'src/baby_bear/mod.rs', lines 242:4-277:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.mul
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -606,7 +725,7 @@ def baby_bear.BabyBearExt4.mul
   ok (Array.make 4#usize [ i40, i41, i42, i43 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::square]:
-    Source: 'src/baby_bear/mod.rs', lines 248:4-271:5
+    Source: 'src/baby_bear/mod.rs', lines 283:4-306:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.square
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
@@ -654,7 +773,7 @@ def baby_bear.BabyBearExt4.square
   ok (Array.make 4#usize [ i25, i26, i27, i28 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::mul_base]:
-    Source: 'src/baby_bear/mod.rs', lines 274:4-282:5
+    Source: 'src/baby_bear/mod.rs', lines 309:4-317:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.mul_base
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBear) :
@@ -671,7 +790,7 @@ def baby_bear.BabyBearExt4.mul_base
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::try_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 285:4-309:5
+    Source: 'src/baby_bear/mod.rs', lines 320:4-344:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.try_inv
   (self : baby_bear.BabyBearExt4) :
@@ -728,7 +847,7 @@ def baby_bear.BabyBearExt4.try_inv
     ok (some bbe)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::from_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 313:4-322:5
+    Source: 'src/baby_bear/mod.rs', lines 348:4-357:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option baby_bear.BabyBearExt4) := do
@@ -773,7 +892,7 @@ def baby_bear.BabyBearExt4.from_le_bytes
           ok (some bbe)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::to_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 325:4-334:5
+    Source: 'src/baby_bear/mod.rs', lines 360:4-369:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.to_le_bytes
   (self : baby_bear.BabyBearExt4) : Result (Array Std.U8 16#usize) := do
@@ -4462,7 +4581,7 @@ def koala_bear.KoalaBear.get
   ok self
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::add]:
-    Source: 'src/koala_bear/mod.rs', lines 48:4-50:5
+    Source: 'src/koala_bear/mod.rs', lines 50:4-52:5
     Visibility: public -/
 def koala_bear.KoalaBear.add
   (self : koala_bear.KoalaBear) (rhs : koala_bear.KoalaBear) :
@@ -4471,10 +4590,12 @@ def koala_bear.KoalaBear.add
   let i ← lift (UScalar.cast .U64 self)
   let i1 ← lift (UScalar.cast .U64 rhs)
   let i2 ← lift (core.num.U64.wrapping_add i i1)
-  koala_bear.KoalaBear.reduce i2
+  let i3 ← koala_bear.P64
+  let i4 ← lift (core.num.U64.wrapping_add i2 i3)
+  koala_bear.KoalaBear.reduce i4
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::sub]:
-    Source: 'src/koala_bear/mod.rs', lines 53:4-55:5
+    Source: 'src/koala_bear/mod.rs', lines 55:4-61:5
     Visibility: public -/
 def koala_bear.KoalaBear.sub
   (self : koala_bear.KoalaBear) (rhs : koala_bear.KoalaBear) :
@@ -4482,13 +4603,14 @@ def koala_bear.KoalaBear.sub
   := do
   let i ← lift (UScalar.cast .U64 self)
   let i1 ← koala_bear.P64
-  let i2 ← lift (core.num.U64.wrapping_add i i1)
-  let i3 ← lift (UScalar.cast .U64 rhs)
-  let i4 ← lift (core.num.U64.wrapping_sub i2 i3)
-  koala_bear.KoalaBear.reduce i4
+  let i2 ← lift (Std.U64.wrapping_mul 2#u64 i1)
+  let i3 ← lift (core.num.U64.wrapping_add i i2)
+  let i4 ← lift (UScalar.cast .U64 rhs)
+  let i5 ← lift (core.num.U64.wrapping_sub i3 i4)
+  koala_bear.KoalaBear.reduce i5
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::neg]:
-    Source: 'src/koala_bear/mod.rs', lines 58:4-60:5
+    Source: 'src/koala_bear/mod.rs', lines 64:4-66:5
     Visibility: public -/
 def koala_bear.KoalaBear.neg
   (self : koala_bear.KoalaBear) : Result koala_bear.KoalaBear := do
@@ -4498,7 +4620,7 @@ def koala_bear.KoalaBear.neg
   koala_bear.KoalaBear.reduce i2
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::mul]:
-    Source: 'src/koala_bear/mod.rs', lines 63:4-65:5
+    Source: 'src/koala_bear/mod.rs', lines 69:4-71:5
     Visibility: public -/
 def koala_bear.KoalaBear.mul
   (self : koala_bear.KoalaBear) (rhs : koala_bear.KoalaBear) :
@@ -4510,14 +4632,132 @@ def koala_bear.KoalaBear.mul
   koala_bear.KoalaBear.reduce i2
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::square]:
-    Source: 'src/koala_bear/mod.rs', lines 68:4-70:5
+    Source: 'src/koala_bear/mod.rs', lines 74:4-76:5
     Visibility: public -/
 def koala_bear.KoalaBear.square
   (self : koala_bear.KoalaBear) : Result koala_bear.KoalaBear := do
   koala_bear.KoalaBear.mul self self
 
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop body 0:
+    Source: 'src/koala_bear/mod.rs', lines 83:8-97:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBear.dot_product_loop0.body
+  (a : Slice koala_bear.KoalaBear) (b : Slice koala_bear.KoalaBear)
+  (acc : Std.U64) :
+  Result (ControlFlow ((Slice koala_bear.KoalaBear) × (Slice
+    koala_bear.KoalaBear) × Std.U64) ((Slice koala_bear.KoalaBear) × (Slice
+    koala_bear.KoalaBear) × Std.U64))
+  := do
+  let i := Slice.len a
+  if i >= 3#usize
+  then
+    let i1 := Slice.len b
+    if i1 >= 3#usize
+    then
+      let kb ← Slice.index_usize a 0#usize
+      let x0 ← lift (UScalar.cast .U64 kb)
+      let kb1 ← Slice.index_usize a 1#usize
+      let x1 ← lift (UScalar.cast .U64 kb1)
+      let kb2 ← Slice.index_usize a 2#usize
+      let x2 ← lift (UScalar.cast .U64 kb2)
+      let kb3 ← Slice.index_usize b 0#usize
+      let y0 ← lift (UScalar.cast .U64 kb3)
+      let kb4 ← Slice.index_usize b 1#usize
+      let y1 ← lift (UScalar.cast .U64 kb4)
+      let kb5 ← Slice.index_usize b 2#usize
+      let y2 ← lift (UScalar.cast .U64 kb5)
+      let i2 ← lift (core.num.U64.wrapping_mul x0 y0)
+      let i3 ← lift (core.num.U64.wrapping_add acc i2)
+      let i4 ← lift (core.num.U64.wrapping_mul x1 y1)
+      let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+      let i6 ← lift (core.num.U64.wrapping_mul x2 y2)
+      let i7 ← lift (core.num.U64.wrapping_add i5 i6)
+      let i8 ← koala_bear.P64
+      let acc1 ← i7 % i8
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice koala_bear.KoalaBear)
+          a { start := 3#usize }
+      let b1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice koala_bear.KoalaBear)
+          b { start := 3#usize }
+      ok (cont (a1, b1, acc1))
+    else ok (done (a, b, acc))
+  else ok (done (a, b, acc))
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop 0:
+    Source: 'src/koala_bear/mod.rs', lines 83:8-97:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBear.dot_product_loop0
+  (a : Slice koala_bear.KoalaBear) (b : Slice koala_bear.KoalaBear)
+  (acc : Std.U64) :
+  Result ((Slice koala_bear.KoalaBear) × (Slice koala_bear.KoalaBear) ×
+    Std.U64)
+  := do
+  loop
+    (fun (a1, b1, acc1) => koala_bear.KoalaBear.dot_product_loop0.body a1 b1
+      acc1)
+    (a, b, acc)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop body 1:
+    Source: 'src/koala_bear/mod.rs', lines 100:8-103:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.KoalaBear.dot_product_loop1.body
+  (a : Slice koala_bear.KoalaBear) (b : Slice koala_bear.KoalaBear)
+  (n : Std.Usize) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  if i < n
+  then
+    let kb ← Slice.index_usize a i
+    let i1 ← lift (UScalar.cast .U64 kb)
+    let kb1 ← Slice.index_usize b i
+    let i2 ← lift (UScalar.cast .U64 kb1)
+    let i3 ← lift (core.num.U64.wrapping_mul i1 i2)
+    let i4 ← lift (core.num.U64.wrapping_add acc i3)
+    let i5 ← koala_bear.P64
+    let acc1 ← i4 % i5
+    let i6 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (acc1, i6))
+  else ok (done acc)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop 1:
+    Source: 'src/koala_bear/mod.rs', lines 100:8-103:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.KoalaBear.dot_product_loop1
+  (a : Slice koala_bear.KoalaBear) (b : Slice koala_bear.KoalaBear)
+  (acc : Std.U64) (n : Std.Usize) (i : Std.Usize) :
+  Result Std.U64
+  := do
+  loop
+    (fun (acc1, i1) => koala_bear.KoalaBear.dot_product_loop1.body a b n acc1
+      i1)
+    (acc, i)
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]:
+    Source: 'src/koala_bear/mod.rs', lines 81:4-105:5
+    Visibility: public -/
+def koala_bear.KoalaBear.dot_product
+  (a : Slice koala_bear.KoalaBear) (b : Slice koala_bear.KoalaBear) :
+  Result koala_bear.KoalaBear
+  := do
+  let (a1, b1, acc) ← koala_bear.KoalaBear.dot_product_loop0 a b 0#u64
+  let i := Slice.len a1
+  let i1 := Slice.len b1
+  let n ← if i < i1
+            then ok (Slice.len a1)
+            else ok (Slice.len b1)
+  let acc1 ← koala_bear.KoalaBear.dot_product_loop1 a1 b1 acc n 0#usize
+  let i2 ← lift (UScalar.cast .U32 acc1)
+  ok i2
+
 /-- [solmath_fields::koala_bear::pow2]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 125:4-128:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 160:4-163:5 -/
 @[rust_loop_body]
 def koala_bear.pow2_loop.body
   (x : koala_bear.KoalaBear) (k : Std.U32) :
@@ -4531,7 +4771,7 @@ def koala_bear.pow2_loop.body
   else ok (done x)
 
 /-- [solmath_fields::koala_bear::pow2]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 125:4-128:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 160:4-163:5 -/
 @[rust_loop]
 def koala_bear.pow2_loop
   (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
@@ -4540,14 +4780,14 @@ def koala_bear.pow2_loop
     (x, k)
 
 /-- [solmath_fields::koala_bear::pow2]:
-    Source: 'src/koala_bear/mod.rs', lines 124:0-130:1 -/
+    Source: 'src/koala_bear/mod.rs', lines 159:0-165:1 -/
 @[reducible]
 def koala_bear.pow2
   (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
   koala_bear.pow2_loop x k
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::try_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 73:4-89:5
+    Source: 'src/koala_bear/mod.rs', lines 108:4-124:5
     Visibility: public -/
 def koala_bear.KoalaBear.try_inv
   (self : koala_bear.KoalaBear) : Result (Option koala_bear.KoalaBear) := do
@@ -4576,7 +4816,7 @@ def koala_bear.KoalaBear.try_inv
     ok (some kb8)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::from_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 93:4-95:5
+    Source: 'src/koala_bear/mod.rs', lines 128:4-130:5
     Visibility: public -/
 def koala_bear.KoalaBear.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option koala_bear.KoalaBear) := do
@@ -4584,14 +4824,14 @@ def koala_bear.KoalaBear.from_le_bytes
   koala_bear.KoalaBear.new i
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::to_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 98:4-100:5
+    Source: 'src/koala_bear/mod.rs', lines 133:4-135:5
     Visibility: public -/
 def koala_bear.KoalaBear.to_le_bytes
   (self : koala_bear.KoalaBear) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::to_monty]:
-    Source: 'src/koala_bear/mod.rs', lines 105:4-107:5
+    Source: 'src/koala_bear/mod.rs', lines 140:4-142:5
     Visibility: public -/
 def koala_bear.KoalaBear.to_monty
   (self : koala_bear.KoalaBear) : Result Std.U32 := do
@@ -4602,12 +4842,12 @@ def koala_bear.KoalaBear.to_monty
   ok (UScalar.cast .U32 i3)
 
 /-- [solmath_fields::koala_bear::R_INV]
-    Source: 'src/koala_bear/mod.rs', lines 121:0-121:35
+    Source: 'src/koala_bear/mod.rs', lines 156:0-156:35
     Visibility: public -/
 @[global_simps, irreducible] def koala_bear.R_INV : Std.U32 := 1057030144#u32
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::from_monty]:
-    Source: 'src/koala_bear/mod.rs', lines 111:4-117:5
+    Source: 'src/koala_bear/mod.rs', lines 146:4-152:5
     Visibility: public -/
 def koala_bear.KoalaBear.from_monty
   (m : Std.U32) : Result (Option koala_bear.KoalaBear) := do
@@ -4623,14 +4863,14 @@ def koala_bear.KoalaBear.from_monty
   else ok none
 
 /-- [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4}::clone]:
-    Source: 'src/koala_bear/mod.rs', lines 134:9-134:14
+    Source: 'src/koala_bear/mod.rs', lines 169:9-169:14
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCloneClone.clone
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 134:9-134:14 -/
+    Source: 'src/koala_bear/mod.rs', lines 169:9-169:14 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCloneClone : core.clone.Clone
   koala_bear.KoalaBearExt4 := {
@@ -4638,7 +4878,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::Copy for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 134:16-134:20 -/
+    Source: 'src/koala_bear/mod.rs', lines 169:16-169:20 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
   koala_bear.KoalaBearExt4 := {
@@ -4646,14 +4886,14 @@ def koala_bear.KoalaBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::StructuralPartialEq for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 134:22-134:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 169:22-169:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq koala_bear.KoalaBearExt4 := {
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4> for solmath_fields::koala_bear::KoalaBearExt4}::eq]:
-    Source: 'src/koala_bear/mod.rs', lines 134:22-134:31
+    Source: 'src/koala_bear/mod.rs', lines 169:22-169:31
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4.eq
   (self : koala_bear.KoalaBearExt4) (other : koala_bear.KoalaBearExt4) :
@@ -4662,7 +4902,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4> for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 134:22-134:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 169:22-169:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4 :
   core.cmp.PartialEq koala_bear.KoalaBearExt4 koala_bear.KoalaBearExt4 := {
@@ -4670,14 +4910,14 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4 :
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4}::assert_fields_are_eq]:
-    Source: 'src/koala_bear/mod.rs', lines 134:33-134:35
+    Source: 'src/koala_bear/mod.rs', lines 169:33-169:35
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCmpEq.assert_fields_are_eq
   (self : koala_bear.KoalaBearExt4) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 134:33-134:35 -/
+    Source: 'src/koala_bear/mod.rs', lines 169:33-169:35 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCmpEq : core.cmp.Eq
   koala_bear.KoalaBearExt4 := {
@@ -4687,7 +4927,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4}::fmt]:
-    Source: 'src/koala_bear/mod.rs', lines 134:37-134:42
+    Source: 'src/koala_bear/mod.rs', lines 169:37-169:42
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug.fmt
   (self : koala_bear.KoalaBearExt4) (f : core.fmt.Formatter) :
@@ -4699,7 +4939,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "KoalaBearExt4") dyn
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 134:37-134:42 -/
+    Source: 'src/koala_bear/mod.rs', lines 169:37-169:42 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
   koala_bear.KoalaBearExt4 := {
@@ -4707,7 +4947,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4}::default]:
-    Source: 'src/koala_bear/mod.rs', lines 134:44-134:51
+    Source: 'src/koala_bear/mod.rs', lines 169:44-169:51
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault.default
   : Result koala_bear.KoalaBearExt4 := do
@@ -4715,7 +4955,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 134:44-134:51 -/
+    Source: 'src/koala_bear/mod.rs', lines 169:44-169:51 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault : core.default.Default
   koala_bear.KoalaBearExt4 := {
@@ -4723,7 +4963,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::ZERO]
-    Source: 'src/koala_bear/mod.rs', lines 143:4-143:40
+    Source: 'src/koala_bear/mod.rs', lines 178:4-178:40
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4.ZERO : koala_bear.KoalaBearExt4 :=
@@ -4731,14 +4971,14 @@ def koala_bear.KoalaBearExt4.ZERO : koala_bear.KoalaBearExt4 :=
   a
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::ONE]
-    Source: 'src/koala_bear/mod.rs', lines 144:4-144:45
+    Source: 'src/koala_bear/mod.rs', lines 179:4-179:45
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4.ONE : koala_bear.KoalaBearExt4 :=
   Array.make 4#usize [ 1#u32, 0#u32, 0#u32, 0#u32 ]
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::new]:
-    Source: 'src/koala_bear/mod.rs', lines 148:4-150:5
+    Source: 'src/koala_bear/mod.rs', lines 183:4-185:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.new
   (a : koala_bear.KoalaBear) (b : koala_bear.KoalaBear)
@@ -4748,7 +4988,7 @@ def koala_bear.KoalaBearExt4.new
   ok (Array.make 4#usize [ a, b, c, d ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::coords]:
-    Source: 'src/koala_bear/mod.rs', lines 154:4-161:5
+    Source: 'src/koala_bear/mod.rs', lines 189:4-196:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.coords
   (self : koala_bear.KoalaBearExt4) :
@@ -4761,14 +5001,14 @@ def koala_bear.KoalaBearExt4.coords
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::from_base]:
-    Source: 'src/koala_bear/mod.rs', lines 164:4-166:5
+    Source: 'src/koala_bear/mod.rs', lines 199:4-201:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.from_base
   (v : koala_bear.KoalaBear) : Result koala_bear.KoalaBearExt4 := do
   ok (Array.make 4#usize [ v, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::add]:
-    Source: 'src/koala_bear/mod.rs', lines 169:4-177:5
+    Source: 'src/koala_bear/mod.rs', lines 204:4-212:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.add
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -4789,7 +5029,7 @@ def koala_bear.KoalaBearExt4.add
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::sub]:
-    Source: 'src/koala_bear/mod.rs', lines 180:4-188:5
+    Source: 'src/koala_bear/mod.rs', lines 215:4-223:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.sub
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -4810,7 +5050,7 @@ def koala_bear.KoalaBearExt4.sub
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::neg]:
-    Source: 'src/koala_bear/mod.rs', lines 191:4-199:5
+    Source: 'src/koala_bear/mod.rs', lines 226:4-234:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.neg
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
@@ -4825,7 +5065,7 @@ def koala_bear.KoalaBearExt4.neg
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::mul]:
-    Source: 'src/koala_bear/mod.rs', lines 206:4-241:5
+    Source: 'src/koala_bear/mod.rs', lines 241:4-276:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.mul
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -4893,7 +5133,7 @@ def koala_bear.KoalaBearExt4.mul
   ok (Array.make 4#usize [ i40, i41, i42, i43 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::square]:
-    Source: 'src/koala_bear/mod.rs', lines 247:4-270:5
+    Source: 'src/koala_bear/mod.rs', lines 282:4-305:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.square
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
@@ -4941,7 +5181,7 @@ def koala_bear.KoalaBearExt4.square
   ok (Array.make 4#usize [ i25, i26, i27, i28 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::mul_base]:
-    Source: 'src/koala_bear/mod.rs', lines 273:4-281:5
+    Source: 'src/koala_bear/mod.rs', lines 308:4-316:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.mul_base
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBear) :
@@ -4958,7 +5198,7 @@ def koala_bear.KoalaBearExt4.mul_base
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::try_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 284:4-308:5
+    Source: 'src/koala_bear/mod.rs', lines 319:4-343:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.try_inv
   (self : koala_bear.KoalaBearExt4) :
@@ -5015,7 +5255,7 @@ def koala_bear.KoalaBearExt4.try_inv
     ok (some kbe)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::from_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 312:4-321:5
+    Source: 'src/koala_bear/mod.rs', lines 347:4-356:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option koala_bear.KoalaBearExt4) := do
@@ -5061,7 +5301,7 @@ def koala_bear.KoalaBearExt4.from_le_bytes
           ok (some kbe)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::to_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 324:4-333:5
+    Source: 'src/koala_bear/mod.rs', lines 359:4-368:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.to_le_bytes
   (self : koala_bear.KoalaBearExt4) : Result (Array Std.U8 16#usize) := do
