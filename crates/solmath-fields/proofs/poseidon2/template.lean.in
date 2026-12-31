@@ -641,4 +641,10 @@ theorem permute_correct (st : State) (hB : ∀ k < @W@, con st k < p) :
   erw [hs]; rw [bind_ok, ht, bind_ok]; exact ho
 
 
+@HASH@
+
+#print axioms permute_correct
+#print axioms compress_correct
+#print axioms hash_correct
+
 end SolmathFields.Correct.@FNS@.@NS@

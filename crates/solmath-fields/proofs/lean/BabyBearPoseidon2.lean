@@ -757,6 +757,413 @@ theorem permute_correct (st : State) (hB : ∀ k < 16, con st k < p) :
   erw [hs]; rw [bind_ok, ht, bind_ok]; exact ho
 
 
+/-! ## Compression and hashing -/
+
+/-- Entry `k` of an array of `u32`, zero past the end. -/
+def cv {n : Usize} (a : Array U32 n) (k : ℕ) : ℕ := (a.val.getD k 0#u32).val
+
+theorem cv_len {n : Usize} (a : Array U32 n) : a.val.length = n.val := by
+  have h := a.property; simpa using h
+
+theorem getD_set (l : List U32) (i k : ℕ) (x : U32) (hi : i < l.length) :
+    (l.set i x).getD k 0#u32 = if k = i then x else l.getD k 0#u32 := by
+  by_cases hk : k = i
+  · subst hk
+    rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by rw [List.length_set]; exact hi), List.getElem_set_self]
+  · rw [ite_eq_right hk]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hk)]
+
+theorem cv_upd {n : Usize} (a : Array U32 n) (i : Usize) (v : U32) (h : i.val < n.val) :
+    ∃ a' : Array U32 n, Array.update a i v = .ok a' ∧ ∀ k, cv a' k = if k = i.val then v.val else cv a k := by
+  obtain ⟨a', h1, h2⟩ := update_ok a i v h
+  refine ⟨a', h1, fun k => ?_⟩
+  unfold cv
+  rw [h2, getD_set _ _ _ _ (by rw [cv_len]; exact h)]
+  split_ifs <;> rfl
+
+theorem cv_set {n : Usize} (a : Array U32 n) (i : Usize) (v : U32) (h : i.val < n.val) (k : ℕ) :
+    cv (Aeneas.Std.Array.set a i v) k = if k = i.val then v.val else cv a k := by
+  unfold cv
+  rw [Aeneas.Std.Array.set_val_eq, getD_set _ _ _ _ (by rw [cv_len]; exact h)]
+  split_ifs <;> rfl
+
+theorem cv_idx {n : Usize} (a : Array U32 n) (i : Usize) (h : i.val < n.val) :
+    ∃ x : U32, Array.index_usize a i = .ok x ∧ x.val = cv a i.val := by
+  refine ⟨_, index_ok a i h, ?_⟩
+  unfold cv
+  rw [List.getD_eq_getElem]
+
+theorem cv_ge {n : Usize} (a : Array U32 n) (k : ℕ) (h : n.val ≤ k) : cv a k = 0 := by
+  unfold cv
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [cv_len]; exact h)]
+  rfl
+
+theorem zero_val : (baby_bear.BabyBear.ZERO : U32).val = 0 := by unfold baby_bear.BabyBear.ZERO; rfl
+
+theorem cv_repeat (n : Usize) (k : ℕ) : cv (Array.repeat n baby_bear.BabyBear.ZERO) k = 0 := by
+  unfold cv
+  rw [Array.repeat_val, List.getD_eq_getElem?_getD, List.getElem?_replicate]
+  split_ifs
+  · exact zero_val
+  · rfl
+
+theorem digest8 : baby_bear.poseidon2.w16.DIGEST.val = 8 := by unfold baby_bear.poseidon2.w16.DIGEST; rfl
+
+theorem rate_val : baby_bear.poseidon2.w16.RATE.val = 8 := by unfold baby_bear.poseidon2.w16.RATE; rfl
+
+theorem digest_ok (st : Array baby_bear.BabyBear 16#usize) :
+    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w16.digest st = .ok out ∧ ∀ k < 8, cv out k = cv st k := by
+  unfold baby_bear.poseidon2.w16.digest
+  obtain ⟨x0, h0, v0⟩ := cv_idx st 0#usize (by decide)
+  obtain ⟨x1, h1, v1⟩ := cv_idx st 1#usize (by decide)
+  obtain ⟨x2, h2, v2⟩ := cv_idx st 2#usize (by decide)
+  obtain ⟨x3, h3, v3⟩ := cv_idx st 3#usize (by decide)
+  obtain ⟨x4, h4, v4⟩ := cv_idx st 4#usize (by decide)
+  obtain ⟨x5, h5, v5⟩ := cv_idx st 5#usize (by decide)
+  obtain ⟨x6, h6, v6⟩ := cv_idx st 6#usize (by decide)
+  obtain ⟨x7, h7, v7⟩ := cv_idx st 7#usize (by decide)
+  simp only [h0, h1, h2, h3, h4, h5, h6, h7, bind_ok]
+  refine ⟨_, rfl, fun k hk => ?_⟩
+  interval_cases k
+  · exact v0
+  · exact v1
+  · exact v2
+  · exact v3
+  · exact v4
+  · exact v5
+  · exact v6
+  · exact v7
+
+/-- The lanes the compression loop writes: `left`, then `right`, then zeros. -/
+def loopIn (left right : Array baby_bear.BabyBear 8#usize) (k : ℕ) : ℕ :=
+  if k < 8 then cv left k else if k < 16 then cv right (k - 8) else 0
+
+theorem compress_loop_ok (left right : Array baby_bear.BabyBear 8#usize) :
+    ∃ st, baby_bear.poseidon2.w16.compress_loop left right (Array.repeat 16#usize baby_bear.BabyBear.ZERO) 0#usize = .ok st ∧
+      ∀ k, cv st k = loopIn left right k := by
+  unfold baby_bear.poseidon2.w16.compress_loop
+  refine loop_spec (fun (x : Array baby_bear.BabyBear 16#usize × Usize) => baby_bear.poseidon2.w16.compress_loop.body left right x.1 x.2)
+    (fun n x => x.2.val + n = 8 ∧ ∀ k, cv x.1 k =
+      if k < x.2.val then cv left k else if 8 ≤ k ∧ k < 8 + x.2.val then cv right (k - 8) else 0)
+    (fun st => ∀ k, cv st k = loopIn left right k) ?_ ?_ 8
+    (Array.repeat 16#usize baby_bear.BabyBear.ZERO, 0#usize) ⟨rfl, fun k => ?_⟩
+  · rintro n ⟨u, i⟩ ⟨hn, hu⟩
+    dsimp only at hn hu ⊢
+    have hi : i.val < 8 := by omega
+    have hD : i < baby_bear.poseidon2.w16.DIGEST := by change i.val < baby_bear.poseidon2.w16.DIGEST.val; rw [digest8]; exact hi
+    have e8 : (core.num.Usize.wrapping_add i baby_bear.poseidon2.w16.DIGEST).val = i.val + 8 := by
+      rw [addU (by rw [digest8]; omega), digest8]
+    have e1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := addU (by change i.val + 1 < _; omega)
+    unfold baby_bear.poseidon2.w16.compress_loop.body
+    obtain ⟨a, ha, va⟩ := cv_idx left i hi
+    obtain ⟨u1, h1, w1⟩ := cv_upd u i a (by change i.val < 16; omega)
+    obtain ⟨b, hb, vb⟩ := cv_idx right i hi
+    obtain ⟨u2, h2, w2⟩ := cv_upd u1 (core.num.Usize.wrapping_add i baby_bear.poseidon2.w16.DIGEST) b
+      (by rw [e8]; change i.val + 8 < 16; omega)
+    simp only [hD, ↓reduceIte, ha, h1, hb, h2, lift, bind_ok]
+    refine ⟨_, rfl, by dsimp only; rw [e1]; omega, fun k => ?_⟩
+    dsimp only
+    rw [w2, w1, e8, hu k, e1, va, vb]
+    split_ifs <;> first | rfl | omega | (congr 1; omega)
+  · rintro ⟨u, i⟩ ⟨hn, hu⟩
+    dsimp only at hn hu ⊢
+    have hD : ¬ i < baby_bear.poseidon2.w16.DIGEST := by change ¬ i.val < baby_bear.poseidon2.w16.DIGEST.val; rw [digest8]; omega
+    unfold baby_bear.poseidon2.w16.compress_loop.body
+    simp only [hD, ↓reduceIte]
+    refine ⟨u, rfl, fun k => ?_⟩
+    rw [hu k]
+    unfold loopIn
+    split_ifs <;> first | rfl | omega | (congr 1; omega)
+  · rw [cv_repeat]
+    have z : (0#usize : Usize).val = 0 := rfl
+    simp [z]
+
+/-! ### The sponge -/
+
+/-- The lanes of a state as field elements (zero past the end). -/
+def stF (st : Array U32 16#usize) : ℕ → F := fun j => (cv st j : F)
+
+/-- The permutation, extended by zero past the last lane. -/
+def perm (z : ℕ → F) : ℕ → F := fun j => if j < 16 then permutation z j else 0
+
+/-- Add a chunk of input to the first lanes. -/
+def absorb (z : ℕ → F) (c : List F) : ℕ → F := fun j => if j < c.length then z j + c.getD j 0 else z j
+
+/-- Absorb `8` inputs at a time, permuting after each chunk. -/
+def sponge (z : ℕ → F) (xs : List F) : ℕ → F :=
+  if h : xs = [] then z else sponge (perm (absorb z (xs.take 8))) (xs.drop 8)
+termination_by xs.length
+decreasing_by
+  simp only [List.length_drop]
+  have : 0 < xs.length := List.length_pos_of_ne_nil h
+  omega
+
+theorem sponge_nil (z : ℕ → F) : sponge z [] = z := by
+  rw [sponge]; simp
+
+theorem sponge_cons (z : ℕ → F) (xs : List F) (h : xs ≠ []) :
+    sponge z xs = sponge (perm (absorb z (xs.take 8))) (xs.drop 8) := by
+  rw [sponge, dif_neg h]
+
+/-- **The hash.** The domain goes in lane `8` and the input length in lane `8 + 1`; an empty input
+is permuted once, a non-empty input goes through the sponge; the digest is lanes `0..7`. -/
+def hashState (domain : ℕ) (xs : List F) : ℕ → F :=
+  let z0 : ℕ → F := fun j =>
+    if j = 8 then (domain : F) else if j = 8 + 1 then (xs.length : F) else 0
+  if xs = [] then perm z0 else sponge z0 xs
+
+/-- The input as field elements. -/
+def xsF (input : Slice baby_bear.BabyBear) : List F := input.val.map fun x => ((x : U32).val : F)
+
+def xv (input : Slice baby_bear.BabyBear) (i : ℕ) : ℕ := (input.val.getD i 0#u32).val
+
+theorem xsF_len (input : Slice baby_bear.BabyBear) : (xsF input).length = input.val.length := by
+  unfold xsF; rw [List.length_map]
+
+theorem chunk_len (input : Slice baby_bear.BabyBear) (a : ℕ) :
+    (((xsF input).drop a).take 8).length = min 8 (input.val.length - a) := by
+  rw [List.length_take, List.length_drop, xsF_len]
+
+theorem chunk_getD (input : Slice baby_bear.BabyBear) (a j : ℕ) (h : a + j < input.val.length) (hj : j < 8) :
+    (((xsF input).drop a).take 8).getD j 0 = (xv input (a + j) : F) := by
+  unfold xsF xv
+  rw [List.getD_eq_getElem?_getD, List.getElem?_take, if_pos hj, List.getElem?_drop, List.getElem?_map,
+    List.getElem?_eq_getElem h, List.getD_eq_getElem _ _ h]
+  rfl
+
+theorem drop_chunk (xs : List F) (a : ℕ) :
+    (xs.drop a).drop 8 = xs.drop (a + min 8 (xs.length - a)) := by
+  rw [List.drop_drop]
+  by_cases h : 8 ≤ xs.length - a
+  · rw [Nat.min_eq_left h]
+  · rw [Nat.min_eq_right (by omega), List.drop_eq_nil_of_le (by omega), List.drop_eq_nil_of_le (by omega)]
+
+theorem sidx (input : Slice baby_bear.BabyBear) (i : Usize) (h : i.val < input.val.length) :
+    ∃ x : U32, Slice.index_usize input i = .ok x ∧ x.val = xv input i.val := by
+  refine ⟨input.val[i.val]'h, ?_, ?_⟩
+  · unfold Slice.index_usize
+    rw [Slice.getElem?_Usize_eq, List.getElem?_eq_getElem h]
+  · unfold xv; rw [List.getD_eq_getElem]
+
+theorem incU (a : Usize) (n : ℕ) (h : a.val < n) (hn : n ≤ Usize.max) :
+    (core.num.Usize.wrapping_add a 1#usize).val = a.val + 1 := by
+  rw [core.num.Usize.wrapping_add_val_eq]
+  apply Nat.mod_eq_of_lt
+  rw [Usize.max_def, Usize.numBits_def, UScalarTy.Usize_numBits_eq] at hn
+  rw [UScalar.size_def, UScalarTy.Usize_numBits_eq]
+  have h1 : (1#usize : Usize).val = 1 := rfl
+  have h2 : 0 < 2 ^ System.Platform.numBits := Nat.two_pow_pos _
+  omega
+
+theorem permute_stF (st : Array baby_bear.BabyBear 16#usize) (hB : ∀ k < 16, cv st k < p) :
+    ∃ out : Array baby_bear.BabyBear 16#usize, baby_bear.poseidon2.w16.permute st = .ok out ∧ (∀ k < 16, cv out k < p) ∧
+      stF out = perm (stF st) := by
+  obtain ⟨out, h, B, R⟩ := permute_correct st hB
+  refine ⟨out, h, B, funext fun j => ?_⟩
+  unfold stF perm
+  split_ifs with hj
+  · exact R j hj
+  · rw [cv_ge out j (by change 16 ≤ j; omega)]; simp
+
+theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.BabyBear 16#usize) (a0 : Usize)
+    (hB : ∀ k < 16, cv st k < p) (hx : ∀ i < input.val.length, xv input i < p) :
+    ∃ st' a1, baby_bear.poseidon2.w16.hash_loop0_loop0 input st a0 0#usize = .ok (st', a1) ∧
+      a1.val = a0.val + min 8 (input.val.length - a0.val) ∧ (∀ k < 16, cv st' k < p) ∧
+      ∀ k, (cv st' k : F) = if k < min 8 (input.val.length - a0.val)
+        then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F) := by
+  have hmax := input.property
+  unfold baby_bear.poseidon2.w16.hash_loop0_loop0
+  obtain ⟨y, hy, Q⟩ := loop_spec
+    (fun (x : Array baby_bear.BabyBear 16#usize × Usize × Usize) => baby_bear.poseidon2.w16.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
+    (fun n x => x.2.2.val + n = min 8 (input.val.length - a0.val) ∧ x.2.1.val = a0.val + x.2.2.val ∧
+      (∀ k < 16, cv x.1 k < p) ∧
+      ∀ k, (cv x.1 k : F) = if k < x.2.2.val then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F))
+    (fun y => y.2.val = a0.val + min 8 (input.val.length - a0.val) ∧ (∀ k < 16, cv y.1 k < p) ∧
+      ∀ k, (cv y.1 k : F) = if k < min 8 (input.val.length - a0.val)
+        then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F))
+    (by
+      rintro n ⟨u, a, l⟩ ⟨hn, ha, hB', hV⟩
+      dsimp only at hn ha hB' hV ⊢
+      have hl : l.val < 8 := by omega
+      have hal : a.val < input.val.length := by omega
+      have hL : l < baby_bear.poseidon2.w16.RATE := by change l.val < baby_bear.poseidon2.w16.RATE.val; rw [rate_val]; exact hl
+      have hA : a < Slice.len input := by change a.val < (Slice.len input).val; rw [Slice.len_val]; exact hal
+      obtain ⟨x, hxi, vx⟩ := cv_idx u l (by change l.val < 16; omega)
+      obtain ⟨z, hz, vz⟩ := sidx input a hal
+      have Bx : x.val < p := by rw [vx]; exact hB' _ (by omega)
+      have Bz : z.val < p := by rw [vz]; exact hx _ hal
+      obtain ⟨r, hr, Br, vr⟩ := add_correct x z Bx Bz
+      obtain ⟨u', hu', wu'⟩ := cv_upd u l r (by change l.val < 16; omega)
+      have e1 : (core.num.Usize.wrapping_add l 1#usize).val = l.val + 1 := addU (by change l.val + 1 < _; omega)
+      have e2 : (core.num.Usize.wrapping_add a 1#usize).val = a.val + 1 := incU a _ hal hmax
+      unfold baby_bear.poseidon2.w16.hash_loop0_loop0.body
+      simp only [hL, ↓reduceIte, hA, hxi, hz, hr, hu', lift, bind_ok]
+      refine ⟨_, rfl, ?_, ?_, ?_, ?_⟩
+      · dsimp only; rw [e1]; omega
+      · dsimp only; rw [e2, e1, ha]; omega
+      · intro k hk; dsimp only; rw [wu']; split_ifs
+        · exact Br
+        · exact hB' k hk
+      · intro k; dsimp only; rw [wu', e1]
+        split_ifs with h1 h2 h2
+        · subst h1; rw [vr, vx, vz, ha, hV, if_neg (lt_irrefl _)]
+        · omega
+        · rw [hV k, if_pos (by omega)]
+        · rw [hV k, if_neg (by omega)])
+    (by
+      rintro ⟨u, a, l⟩ ⟨hn, ha, hB', hV⟩
+      dsimp only at hn ha hB' hV ⊢
+      have hlm : l.val = min 8 (input.val.length - a0.val) := by omega
+      refine ⟨(u, a), ?_, by dsimp only; omega, hB', fun k => by rw [hV k, hlm]⟩
+      unfold baby_bear.poseidon2.w16.hash_loop0_loop0.body
+      by_cases hl : l.val < 8
+      · have hL : l < baby_bear.poseidon2.w16.RATE := by change l.val < baby_bear.poseidon2.w16.RATE.val; rw [rate_val]; exact hl
+        have hA : ¬ a < Slice.len input := by
+          change ¬ a.val < (Slice.len input).val; rw [Slice.len_val]; simp only [Slice.length]; omega
+        simp only [hL, ↓reduceIte, hA]
+      · have hL : ¬ l < baby_bear.poseidon2.w16.RATE := by change ¬ l.val < baby_bear.poseidon2.w16.RATE.val; rw [rate_val]; exact hl
+        simp only [hL, ↓reduceIte])
+    (min 8 (input.val.length - a0.val)) (st, a0, 0#usize)
+    ⟨Nat.zero_add _, (Nat.add_zero _).symm, hB, fun k => (if_neg (Nat.not_lt_zero k)).symm⟩
+  exact ⟨y.1, y.2, hy, Q.1, Q.2.1, Q.2.2⟩
+
+theorem sponge_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.BabyBear 16#usize) (hB : ∀ k < 16, cv st k < p)
+    (hx : ∀ i < input.val.length, xv input i < p) :
+    ∃ st', baby_bear.poseidon2.w16.hash_loop0 input st 0#usize = .ok st' ∧ (∀ k < 16, cv st' k < p) ∧
+      stF st' = sponge (stF st) (xsF input) := by
+  unfold baby_bear.poseidon2.w16.hash_loop0
+  refine loop_spec (fun (x : Array baby_bear.BabyBear 16#usize × Usize) => baby_bear.poseidon2.w16.hash_loop0.body input x.1 x.2)
+    (fun n x => x.2.val ≤ input.val.length ∧ n = (input.val.length - x.2.val + (8 - 1)) / 8 ∧
+      (∀ k < 16, cv x.1 k < p) ∧ sponge (stF x.1) ((xsF input).drop x.2.val) = sponge (stF st) (xsF input))
+    (fun st' => (∀ k < 16, cv st' k < p) ∧ stF st' = sponge (stF st) (xsF input)) ?_ ?_
+    ((input.val.length + (8 - 1)) / 8) (st, 0#usize) ⟨Nat.zero_le _, rfl, hB, rfl⟩
+  · rintro n ⟨u, a⟩ ⟨ha, hn, hB', hS⟩
+    dsimp only at ha hn hB' hS ⊢
+    have hlt : a.val < input.val.length := by omega
+    obtain ⟨u1, a1, h1, e1, B1, V1⟩ := absorb_loop_ok input u a hB' hx
+    obtain ⟨u2, h2, B2, R2⟩ := permute_stF u1 B1
+    have hc : a < Slice.len input := by change a.val < (Slice.len input).val; rw [Slice.len_val]; exact hlt
+    refine ⟨(u2, a1), ?_, ?_, ?_, B2, ?_⟩
+    · unfold baby_bear.poseidon2.w16.hash_loop0.body
+      simp [hc, h1, h2]
+    · dsimp only; omega
+    · dsimp only; omega
+    · dsimp only
+      have hne : (xsF input).drop a.val ≠ [] := by
+        intro h0
+        have := congrArg List.length h0
+        rw [List.length_drop, xsF_len] at this
+        simp at this; omega
+      have hA : absorb (stF u) (((xsF input).drop a.val).take 8) = stF u1 := by
+        funext j
+        unfold absorb stF
+        rw [V1 j, chunk_len]
+        split_ifs with hj
+        · rw [chunk_getD input a.val j (by omega) (by omega)]
+        · rfl
+      rw [← hS, R2, sponge_cons _ _ hne, hA, drop_chunk, xsF_len, e1]
+  · rintro ⟨u, a⟩ ⟨ha, hn, hB', hS⟩
+    dsimp only at ha hn hB' hS ⊢
+    have he : a.val = input.val.length := by omega
+    have hc : ¬ a < Slice.len input := by
+      change ¬ a.val < (Slice.len input).val; rw [Slice.len_val]; simp only [Slice.length]; omega
+    refine ⟨u, ?_, hB', ?_⟩
+    · unfold baby_bear.poseidon2.w16.hash_loop0.body; simp only [hc, ↓reduceIte]
+    · rw [← hS, he, List.drop_eq_nil_of_le (by rw [xsF_len]), sponge_nil]
+
+theorem cast_len (input : Slice baby_bear.BabyBear) : (UScalar.cast .U64 (Slice.len input)).val = input.val.length := by
+  have h := input.property
+  rw [Usize.max_def, Usize.numBits_def, UScalarTy.Usize_numBits_eq] at h
+  have hb : (Slice.len input).val < 2 ^ UScalarTy.U64.numBits := by
+    rw [Slice.len_val, UScalarTy.U64_numBits_eq]
+    simp only [Slice.length]
+    cases System.Platform.numBits_eq with
+    | inl e => rw [e] at h; omega
+    | inr e => rw [e] at h; omega
+  rw [UScalar.cast_val_mod_pow_of_inBounds_eq _ _ hb, Slice.len_val]
+
+/-- **`baby_bear::poseidon2::w16::hash` is the sponge.** For a canonical domain and canonical inputs, the Rust returns without
+panicking, every output is below `p`, and the output is lanes `0..7` of `hashState`. -/
+theorem hash_correct (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) (hd : (domain : U32).val < p)
+    (hx : ∀ i < input.val.length, xv input i < p) :
+    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w16.hash domain input = .ok out ∧ (∀ k < 8, cv out k < p) ∧
+      ∀ k < 8, (cv out k : F) = hashState (domain : U32).val (xsF input) k := by
+  obtain ⟨st1, h1, w1⟩ := cv_upd (Array.repeat 16#usize baby_bear.BabyBear.ZERO) baby_bear.poseidon2.w16.RATE domain
+    (by rw [rate_val]; decide)
+  obtain ⟨bb, hb, Bbb, vbb⟩ := reduce_correct (UScalar.cast .U64 (Slice.len input))
+  rw [cast_len] at vbb
+  have e2 : (Std.Usize.wrapping_add baby_bear.poseidon2.w16.RATE 1#usize).val = 8 + 1 := by
+    rw [Usize.wrapping_add_val_eq, rate_val]
+    exact Nat.mod_eq_of_lt (lt_of_lt_of_le (show 8 + 1 < 2 ^ 32 by decide) sizeU)
+  have hI := index_ok st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w16.RATE 1#usize) (by rw [e2]; decide)
+  unfold baby_bear.poseidon2.w16.hash
+  simp only [h1, hb, lift, bind_ok, Array.index_mut_usize, hI]
+  have hst : ∀ j, cv (Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w16.RATE 1#usize) bb) j =
+      if j = 8 + 1 then bb.val else if j = 8 then (domain : U32).val else 0 := by
+    intro j
+    rw [cv_set _ _ _ (by rw [e2]; decide), e2, w1, rate_val, cv_repeat]
+  generalize hS2 : Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w16.RATE 1#usize) bb = st2 at hst
+  have v2 : stF st2 = fun j =>
+      if j = 8 then ((domain : U32).val : F) else if j = 8 + 1 then ((xsF input).length : F) else 0 := by
+    funext j
+    unfold stF
+    rw [hst j, xsF_len]
+    split_ifs <;> first | omega | simp [vbb, cast_mod]
+  have B2 : ∀ k < 16, cv st2 k < p := fun k _ => by
+    rw [hst k]
+    split_ifs
+    · exact Bbb
+    · exact hd
+    · decide
+  by_cases hE : input.val.length = 0
+  · have hnil : xsF input = [] := List.eq_nil_of_length_eq_zero (by rw [xsF_len]; exact hE)
+    obtain ⟨st3, h3, B3, R3⟩ := permute_stF st2 B2
+    obtain ⟨st4, h4, B4, R4⟩ := sponge_loop_ok input st3 B3 hx
+    obtain ⟨out, h5, v5⟩ := digest_ok st4
+    refine ⟨out, ?_, fun k hk => by rw [v5 k hk]; exact B4 k (by omega), fun k hk => ?_⟩
+    · simp [Slice.length, hE, hS2, h3, h4, h5]
+    · rw [v5 k hk]
+      change stF st4 k = _
+      rw [R4, show sponge (stF st3) (xsF input) = stF st3 by rw [hnil, sponge_nil], R3, v2]
+      unfold hashState
+      rw [if_pos hnil]
+  · have hnn : xsF input ≠ [] := fun h => hE (by rw [← xsF_len, h]; rfl)
+    obtain ⟨st4, h4, B4, R4⟩ := sponge_loop_ok input st2 B2 hx
+    obtain ⟨out, h5, v5⟩ := digest_ok st4
+    refine ⟨out, ?_, fun k hk => by rw [v5 k hk]; exact B4 k (by omega), fun k hk => ?_⟩
+    · simp [Slice.length, hE, hS2, h4, h5]
+    · rw [v5 k hk]
+      change stF st4 k = _
+      rw [R4, v2]
+      unfold hashState
+      rw [if_neg hnn]
+
+/-- **`baby_bear::poseidon2::w16::compress` is `permute(left || right)[..8]`.** For canonical inputs the Rust returns without
+panicking, every output is below `p`, and the output is lanes `0..7` of the specification's permutation. -/
+theorem compress_correct (left right : Array baby_bear.BabyBear 8#usize) (hl : ∀ k < 8, cv left k < p)
+    (hr : ∀ k < 8, cv right k < p) :
+    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w16.compress left right = .ok out ∧ (∀ k < 8, cv out k < p) ∧
+      ∀ k < 8, (cv out k : F) = permutation (fun j => (loopIn left right j : F)) k := by
+  obtain ⟨st1, h1, v1⟩ := compress_loop_ok left right
+  have B : ∀ k < 16, con st1 k < p := fun k _ => by
+    change cv st1 k < p
+    rw [v1 k]; unfold loopIn; split_ifs <;> first | exact hd | exact hl _ (by assumption) | exact hr _ (by omega) | decide
+  obtain ⟨st2, h2, B2, R2⟩ := permute_correct st1 B
+  obtain ⟨out, h3, v3⟩ := digest_ok st2
+  refine ⟨out, ?_, fun k hk => by rw [v3 k hk]; exact B2 k (by omega), fun k hk => ?_⟩
+  · unfold baby_bear.poseidon2.w16.compress
+    simp only [h1, h2, h3, bind_ok]
+  · rw [v3 k hk]
+    have e : (fun j => (con st1 j : F)) = fun j => (loopIn left right j : F) := funext fun j => by
+      change ((cv st1 j : ℕ) : F) = _; rw [v1 j]
+    have := R2 k (by omega)
+    rw [e] at this
+    exact this
+
+#print axioms permute_correct
+#print axioms compress_correct
+#print axioms hash_correct
+
 end SolmathFields.Correct.BabyBear.W16
 
 /-! # Poseidon2 over BabyBear at width 24: the Rust computes the permutation
@@ -1538,5 +1945,420 @@ theorem permute_correct (st : State) (hB : ∀ k < 24, con st k < p) :
   dsimp only
   erw [hs]; rw [bind_ok, ht, bind_ok]; exact ho
 
+
+/-! ## Compression and hashing -/
+
+/-- Entry `k` of an array of `u32`, zero past the end. -/
+def cv {n : Usize} (a : Array U32 n) (k : ℕ) : ℕ := (a.val.getD k 0#u32).val
+
+theorem cv_len {n : Usize} (a : Array U32 n) : a.val.length = n.val := by
+  have h := a.property; simpa using h
+
+theorem getD_set (l : List U32) (i k : ℕ) (x : U32) (hi : i < l.length) :
+    (l.set i x).getD k 0#u32 = if k = i then x else l.getD k 0#u32 := by
+  by_cases hk : k = i
+  · subst hk
+    rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by rw [List.length_set]; exact hi), List.getElem_set_self]
+  · rw [ite_eq_right hk]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hk)]
+
+theorem cv_upd {n : Usize} (a : Array U32 n) (i : Usize) (v : U32) (h : i.val < n.val) :
+    ∃ a' : Array U32 n, Array.update a i v = .ok a' ∧ ∀ k, cv a' k = if k = i.val then v.val else cv a k := by
+  obtain ⟨a', h1, h2⟩ := update_ok a i v h
+  refine ⟨a', h1, fun k => ?_⟩
+  unfold cv
+  rw [h2, getD_set _ _ _ _ (by rw [cv_len]; exact h)]
+  split_ifs <;> rfl
+
+theorem cv_set {n : Usize} (a : Array U32 n) (i : Usize) (v : U32) (h : i.val < n.val) (k : ℕ) :
+    cv (Aeneas.Std.Array.set a i v) k = if k = i.val then v.val else cv a k := by
+  unfold cv
+  rw [Aeneas.Std.Array.set_val_eq, getD_set _ _ _ _ (by rw [cv_len]; exact h)]
+  split_ifs <;> rfl
+
+theorem cv_idx {n : Usize} (a : Array U32 n) (i : Usize) (h : i.val < n.val) :
+    ∃ x : U32, Array.index_usize a i = .ok x ∧ x.val = cv a i.val := by
+  refine ⟨_, index_ok a i h, ?_⟩
+  unfold cv
+  rw [List.getD_eq_getElem]
+
+theorem cv_ge {n : Usize} (a : Array U32 n) (k : ℕ) (h : n.val ≤ k) : cv a k = 0 := by
+  unfold cv
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [cv_len]; exact h)]
+  rfl
+
+theorem zero_val : (baby_bear.BabyBear.ZERO : U32).val = 0 := by unfold baby_bear.BabyBear.ZERO; rfl
+
+theorem cv_repeat (n : Usize) (k : ℕ) : cv (Array.repeat n baby_bear.BabyBear.ZERO) k = 0 := by
+  unfold cv
+  rw [Array.repeat_val, List.getD_eq_getElem?_getD, List.getElem?_replicate]
+  split_ifs
+  · exact zero_val
+  · rfl
+
+theorem digest8 : baby_bear.poseidon2.w24.DIGEST.val = 8 := by unfold baby_bear.poseidon2.w24.DIGEST; rfl
+
+theorem rate_val : baby_bear.poseidon2.w24.RATE.val = 16 := by unfold baby_bear.poseidon2.w24.RATE; rfl
+
+theorem digest_ok (st : Array baby_bear.BabyBear 24#usize) :
+    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w24.digest st = .ok out ∧ ∀ k < 8, cv out k = cv st k := by
+  unfold baby_bear.poseidon2.w24.digest
+  obtain ⟨x0, h0, v0⟩ := cv_idx st 0#usize (by decide)
+  obtain ⟨x1, h1, v1⟩ := cv_idx st 1#usize (by decide)
+  obtain ⟨x2, h2, v2⟩ := cv_idx st 2#usize (by decide)
+  obtain ⟨x3, h3, v3⟩ := cv_idx st 3#usize (by decide)
+  obtain ⟨x4, h4, v4⟩ := cv_idx st 4#usize (by decide)
+  obtain ⟨x5, h5, v5⟩ := cv_idx st 5#usize (by decide)
+  obtain ⟨x6, h6, v6⟩ := cv_idx st 6#usize (by decide)
+  obtain ⟨x7, h7, v7⟩ := cv_idx st 7#usize (by decide)
+  simp only [h0, h1, h2, h3, h4, h5, h6, h7, bind_ok]
+  refine ⟨_, rfl, fun k hk => ?_⟩
+  interval_cases k
+  · exact v0
+  · exact v1
+  · exact v2
+  · exact v3
+  · exact v4
+  · exact v5
+  · exact v6
+  · exact v7
+
+/-- The lanes the compression loop writes: `left`, then `right`, then zeros. -/
+def loopIn (left right : Array baby_bear.BabyBear 8#usize) (k : ℕ) : ℕ :=
+  if k < 8 then cv left k else if k < 16 then cv right (k - 8) else 0
+
+theorem compress_loop_ok (left right : Array baby_bear.BabyBear 8#usize) :
+    ∃ st, baby_bear.poseidon2.w24.compress_loop left right (Array.repeat 24#usize baby_bear.BabyBear.ZERO) 0#usize = .ok st ∧
+      ∀ k, cv st k = loopIn left right k := by
+  unfold baby_bear.poseidon2.w24.compress_loop
+  refine loop_spec (fun (x : Array baby_bear.BabyBear 24#usize × Usize) => baby_bear.poseidon2.w24.compress_loop.body left right x.1 x.2)
+    (fun n x => x.2.val + n = 8 ∧ ∀ k, cv x.1 k =
+      if k < x.2.val then cv left k else if 8 ≤ k ∧ k < 8 + x.2.val then cv right (k - 8) else 0)
+    (fun st => ∀ k, cv st k = loopIn left right k) ?_ ?_ 8
+    (Array.repeat 24#usize baby_bear.BabyBear.ZERO, 0#usize) ⟨rfl, fun k => ?_⟩
+  · rintro n ⟨u, i⟩ ⟨hn, hu⟩
+    dsimp only at hn hu ⊢
+    have hi : i.val < 8 := by omega
+    have hD : i < baby_bear.poseidon2.w24.DIGEST := by change i.val < baby_bear.poseidon2.w24.DIGEST.val; rw [digest8]; exact hi
+    have e8 : (core.num.Usize.wrapping_add i baby_bear.poseidon2.w24.DIGEST).val = i.val + 8 := by
+      rw [addU (by rw [digest8]; omega), digest8]
+    have e1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := addU (by change i.val + 1 < _; omega)
+    unfold baby_bear.poseidon2.w24.compress_loop.body
+    obtain ⟨a, ha, va⟩ := cv_idx left i hi
+    obtain ⟨u1, h1, w1⟩ := cv_upd u i a (by change i.val < 24; omega)
+    obtain ⟨b, hb, vb⟩ := cv_idx right i hi
+    obtain ⟨u2, h2, w2⟩ := cv_upd u1 (core.num.Usize.wrapping_add i baby_bear.poseidon2.w24.DIGEST) b
+      (by rw [e8]; change i.val + 8 < 24; omega)
+    simp only [hD, ↓reduceIte, ha, h1, hb, h2, lift, bind_ok]
+    refine ⟨_, rfl, by dsimp only; rw [e1]; omega, fun k => ?_⟩
+    dsimp only
+    rw [w2, w1, e8, hu k, e1, va, vb]
+    split_ifs <;> first | rfl | omega | (congr 1; omega)
+  · rintro ⟨u, i⟩ ⟨hn, hu⟩
+    dsimp only at hn hu ⊢
+    have hD : ¬ i < baby_bear.poseidon2.w24.DIGEST := by change ¬ i.val < baby_bear.poseidon2.w24.DIGEST.val; rw [digest8]; omega
+    unfold baby_bear.poseidon2.w24.compress_loop.body
+    simp only [hD, ↓reduceIte]
+    refine ⟨u, rfl, fun k => ?_⟩
+    rw [hu k]
+    unfold loopIn
+    split_ifs <;> first | rfl | omega | (congr 1; omega)
+  · rw [cv_repeat]
+    have z : (0#usize : Usize).val = 0 := rfl
+    simp [z]
+
+/-! ### The sponge -/
+
+/-- The lanes of a state as field elements (zero past the end). -/
+def stF (st : Array U32 24#usize) : ℕ → F := fun j => (cv st j : F)
+
+/-- The permutation, extended by zero past the last lane. -/
+def perm (z : ℕ → F) : ℕ → F := fun j => if j < 24 then permutation z j else 0
+
+/-- Add a chunk of input to the first lanes. -/
+def absorb (z : ℕ → F) (c : List F) : ℕ → F := fun j => if j < c.length then z j + c.getD j 0 else z j
+
+/-- Absorb `16` inputs at a time, permuting after each chunk. -/
+def sponge (z : ℕ → F) (xs : List F) : ℕ → F :=
+  if h : xs = [] then z else sponge (perm (absorb z (xs.take 16))) (xs.drop 16)
+termination_by xs.length
+decreasing_by
+  simp only [List.length_drop]
+  have : 0 < xs.length := List.length_pos_of_ne_nil h
+  omega
+
+theorem sponge_nil (z : ℕ → F) : sponge z [] = z := by
+  rw [sponge]; simp
+
+theorem sponge_cons (z : ℕ → F) (xs : List F) (h : xs ≠ []) :
+    sponge z xs = sponge (perm (absorb z (xs.take 16))) (xs.drop 16) := by
+  rw [sponge, dif_neg h]
+
+/-- **The hash.** The domain goes in lane `16` and the input length in lane `16 + 1`; an empty input
+is permuted once, a non-empty input goes through the sponge; the digest is lanes `0..7`. -/
+def hashState (domain : ℕ) (xs : List F) : ℕ → F :=
+  let z0 : ℕ → F := fun j =>
+    if j = 16 then (domain : F) else if j = 16 + 1 then (xs.length : F) else 0
+  if xs = [] then perm z0 else sponge z0 xs
+
+/-- The input as field elements. -/
+def xsF (input : Slice baby_bear.BabyBear) : List F := input.val.map fun x => ((x : U32).val : F)
+
+def xv (input : Slice baby_bear.BabyBear) (i : ℕ) : ℕ := (input.val.getD i 0#u32).val
+
+theorem xsF_len (input : Slice baby_bear.BabyBear) : (xsF input).length = input.val.length := by
+  unfold xsF; rw [List.length_map]
+
+theorem chunk_len (input : Slice baby_bear.BabyBear) (a : ℕ) :
+    (((xsF input).drop a).take 16).length = min 16 (input.val.length - a) := by
+  rw [List.length_take, List.length_drop, xsF_len]
+
+theorem chunk_getD (input : Slice baby_bear.BabyBear) (a j : ℕ) (h : a + j < input.val.length) (hj : j < 16) :
+    (((xsF input).drop a).take 16).getD j 0 = (xv input (a + j) : F) := by
+  unfold xsF xv
+  rw [List.getD_eq_getElem?_getD, List.getElem?_take, if_pos hj, List.getElem?_drop, List.getElem?_map,
+    List.getElem?_eq_getElem h, List.getD_eq_getElem _ _ h]
+  rfl
+
+theorem drop_chunk (xs : List F) (a : ℕ) :
+    (xs.drop a).drop 16 = xs.drop (a + min 16 (xs.length - a)) := by
+  rw [List.drop_drop]
+  by_cases h : 16 ≤ xs.length - a
+  · rw [Nat.min_eq_left h]
+  · rw [Nat.min_eq_right (by omega), List.drop_eq_nil_of_le (by omega), List.drop_eq_nil_of_le (by omega)]
+
+theorem sidx (input : Slice baby_bear.BabyBear) (i : Usize) (h : i.val < input.val.length) :
+    ∃ x : U32, Slice.index_usize input i = .ok x ∧ x.val = xv input i.val := by
+  refine ⟨input.val[i.val]'h, ?_, ?_⟩
+  · unfold Slice.index_usize
+    rw [Slice.getElem?_Usize_eq, List.getElem?_eq_getElem h]
+  · unfold xv; rw [List.getD_eq_getElem]
+
+theorem incU (a : Usize) (n : ℕ) (h : a.val < n) (hn : n ≤ Usize.max) :
+    (core.num.Usize.wrapping_add a 1#usize).val = a.val + 1 := by
+  rw [core.num.Usize.wrapping_add_val_eq]
+  apply Nat.mod_eq_of_lt
+  rw [Usize.max_def, Usize.numBits_def, UScalarTy.Usize_numBits_eq] at hn
+  rw [UScalar.size_def, UScalarTy.Usize_numBits_eq]
+  have h1 : (1#usize : Usize).val = 1 := rfl
+  have h2 : 0 < 2 ^ System.Platform.numBits := Nat.two_pow_pos _
+  omega
+
+theorem permute_stF (st : Array baby_bear.BabyBear 24#usize) (hB : ∀ k < 24, cv st k < p) :
+    ∃ out : Array baby_bear.BabyBear 24#usize, baby_bear.poseidon2.w24.permute st = .ok out ∧ (∀ k < 24, cv out k < p) ∧
+      stF out = perm (stF st) := by
+  obtain ⟨out, h, B, R⟩ := permute_correct st hB
+  refine ⟨out, h, B, funext fun j => ?_⟩
+  unfold stF perm
+  split_ifs with hj
+  · exact R j hj
+  · rw [cv_ge out j (by change 24 ≤ j; omega)]; simp
+
+theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.BabyBear 24#usize) (a0 : Usize)
+    (hB : ∀ k < 24, cv st k < p) (hx : ∀ i < input.val.length, xv input i < p) :
+    ∃ st' a1, baby_bear.poseidon2.w24.hash_loop0_loop0 input st a0 0#usize = .ok (st', a1) ∧
+      a1.val = a0.val + min 16 (input.val.length - a0.val) ∧ (∀ k < 24, cv st' k < p) ∧
+      ∀ k, (cv st' k : F) = if k < min 16 (input.val.length - a0.val)
+        then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F) := by
+  have hmax := input.property
+  unfold baby_bear.poseidon2.w24.hash_loop0_loop0
+  obtain ⟨y, hy, Q⟩ := loop_spec
+    (fun (x : Array baby_bear.BabyBear 24#usize × Usize × Usize) => baby_bear.poseidon2.w24.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
+    (fun n x => x.2.2.val + n = min 16 (input.val.length - a0.val) ∧ x.2.1.val = a0.val + x.2.2.val ∧
+      (∀ k < 24, cv x.1 k < p) ∧
+      ∀ k, (cv x.1 k : F) = if k < x.2.2.val then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F))
+    (fun y => y.2.val = a0.val + min 16 (input.val.length - a0.val) ∧ (∀ k < 24, cv y.1 k < p) ∧
+      ∀ k, (cv y.1 k : F) = if k < min 16 (input.val.length - a0.val)
+        then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F))
+    (by
+      rintro n ⟨u, a, l⟩ ⟨hn, ha, hB', hV⟩
+      dsimp only at hn ha hB' hV ⊢
+      have hl : l.val < 16 := by omega
+      have hal : a.val < input.val.length := by omega
+      have hL : l < baby_bear.poseidon2.w24.RATE := by change l.val < baby_bear.poseidon2.w24.RATE.val; rw [rate_val]; exact hl
+      have hA : a < Slice.len input := by change a.val < (Slice.len input).val; rw [Slice.len_val]; exact hal
+      obtain ⟨x, hxi, vx⟩ := cv_idx u l (by change l.val < 24; omega)
+      obtain ⟨z, hz, vz⟩ := sidx input a hal
+      have Bx : x.val < p := by rw [vx]; exact hB' _ (by omega)
+      have Bz : z.val < p := by rw [vz]; exact hx _ hal
+      obtain ⟨r, hr, Br, vr⟩ := add_correct x z Bx Bz
+      obtain ⟨u', hu', wu'⟩ := cv_upd u l r (by change l.val < 24; omega)
+      have e1 : (core.num.Usize.wrapping_add l 1#usize).val = l.val + 1 := addU (by change l.val + 1 < _; omega)
+      have e2 : (core.num.Usize.wrapping_add a 1#usize).val = a.val + 1 := incU a _ hal hmax
+      unfold baby_bear.poseidon2.w24.hash_loop0_loop0.body
+      simp only [hL, ↓reduceIte, hA, hxi, hz, hr, hu', lift, bind_ok]
+      refine ⟨_, rfl, ?_, ?_, ?_, ?_⟩
+      · dsimp only; rw [e1]; omega
+      · dsimp only; rw [e2, e1, ha]; omega
+      · intro k hk; dsimp only; rw [wu']; split_ifs
+        · exact Br
+        · exact hB' k hk
+      · intro k; dsimp only; rw [wu', e1]
+        split_ifs with h1 h2 h2
+        · subst h1; rw [vr, vx, vz, ha, hV, if_neg (lt_irrefl _)]
+        · omega
+        · rw [hV k, if_pos (by omega)]
+        · rw [hV k, if_neg (by omega)])
+    (by
+      rintro ⟨u, a, l⟩ ⟨hn, ha, hB', hV⟩
+      dsimp only at hn ha hB' hV ⊢
+      have hlm : l.val = min 16 (input.val.length - a0.val) := by omega
+      refine ⟨(u, a), ?_, by dsimp only; omega, hB', fun k => by rw [hV k, hlm]⟩
+      unfold baby_bear.poseidon2.w24.hash_loop0_loop0.body
+      by_cases hl : l.val < 16
+      · have hL : l < baby_bear.poseidon2.w24.RATE := by change l.val < baby_bear.poseidon2.w24.RATE.val; rw [rate_val]; exact hl
+        have hA : ¬ a < Slice.len input := by
+          change ¬ a.val < (Slice.len input).val; rw [Slice.len_val]; simp only [Slice.length]; omega
+        simp only [hL, ↓reduceIte, hA]
+      · have hL : ¬ l < baby_bear.poseidon2.w24.RATE := by change ¬ l.val < baby_bear.poseidon2.w24.RATE.val; rw [rate_val]; exact hl
+        simp only [hL, ↓reduceIte])
+    (min 16 (input.val.length - a0.val)) (st, a0, 0#usize)
+    ⟨Nat.zero_add _, (Nat.add_zero _).symm, hB, fun k => (if_neg (Nat.not_lt_zero k)).symm⟩
+  exact ⟨y.1, y.2, hy, Q.1, Q.2.1, Q.2.2⟩
+
+theorem sponge_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.BabyBear 24#usize) (hB : ∀ k < 24, cv st k < p)
+    (hx : ∀ i < input.val.length, xv input i < p) :
+    ∃ st', baby_bear.poseidon2.w24.hash_loop0 input st 0#usize = .ok st' ∧ (∀ k < 24, cv st' k < p) ∧
+      stF st' = sponge (stF st) (xsF input) := by
+  unfold baby_bear.poseidon2.w24.hash_loop0
+  refine loop_spec (fun (x : Array baby_bear.BabyBear 24#usize × Usize) => baby_bear.poseidon2.w24.hash_loop0.body input x.1 x.2)
+    (fun n x => x.2.val ≤ input.val.length ∧ n = (input.val.length - x.2.val + (16 - 1)) / 16 ∧
+      (∀ k < 24, cv x.1 k < p) ∧ sponge (stF x.1) ((xsF input).drop x.2.val) = sponge (stF st) (xsF input))
+    (fun st' => (∀ k < 24, cv st' k < p) ∧ stF st' = sponge (stF st) (xsF input)) ?_ ?_
+    ((input.val.length + (16 - 1)) / 16) (st, 0#usize) ⟨Nat.zero_le _, rfl, hB, rfl⟩
+  · rintro n ⟨u, a⟩ ⟨ha, hn, hB', hS⟩
+    dsimp only at ha hn hB' hS ⊢
+    have hlt : a.val < input.val.length := by omega
+    obtain ⟨u1, a1, h1, e1, B1, V1⟩ := absorb_loop_ok input u a hB' hx
+    obtain ⟨u2, h2, B2, R2⟩ := permute_stF u1 B1
+    have hc : a < Slice.len input := by change a.val < (Slice.len input).val; rw [Slice.len_val]; exact hlt
+    refine ⟨(u2, a1), ?_, ?_, ?_, B2, ?_⟩
+    · unfold baby_bear.poseidon2.w24.hash_loop0.body
+      simp [hc, h1, h2]
+    · dsimp only; omega
+    · dsimp only; omega
+    · dsimp only
+      have hne : (xsF input).drop a.val ≠ [] := by
+        intro h0
+        have := congrArg List.length h0
+        rw [List.length_drop, xsF_len] at this
+        simp at this; omega
+      have hA : absorb (stF u) (((xsF input).drop a.val).take 16) = stF u1 := by
+        funext j
+        unfold absorb stF
+        rw [V1 j, chunk_len]
+        split_ifs with hj
+        · rw [chunk_getD input a.val j (by omega) (by omega)]
+        · rfl
+      rw [← hS, R2, sponge_cons _ _ hne, hA, drop_chunk, xsF_len, e1]
+  · rintro ⟨u, a⟩ ⟨ha, hn, hB', hS⟩
+    dsimp only at ha hn hB' hS ⊢
+    have he : a.val = input.val.length := by omega
+    have hc : ¬ a < Slice.len input := by
+      change ¬ a.val < (Slice.len input).val; rw [Slice.len_val]; simp only [Slice.length]; omega
+    refine ⟨u, ?_, hB', ?_⟩
+    · unfold baby_bear.poseidon2.w24.hash_loop0.body; simp only [hc, ↓reduceIte]
+    · rw [← hS, he, List.drop_eq_nil_of_le (by rw [xsF_len]), sponge_nil]
+
+theorem cast_len (input : Slice baby_bear.BabyBear) : (UScalar.cast .U64 (Slice.len input)).val = input.val.length := by
+  have h := input.property
+  rw [Usize.max_def, Usize.numBits_def, UScalarTy.Usize_numBits_eq] at h
+  have hb : (Slice.len input).val < 2 ^ UScalarTy.U64.numBits := by
+    rw [Slice.len_val, UScalarTy.U64_numBits_eq]
+    simp only [Slice.length]
+    cases System.Platform.numBits_eq with
+    | inl e => rw [e] at h; omega
+    | inr e => rw [e] at h; omega
+  rw [UScalar.cast_val_mod_pow_of_inBounds_eq _ _ hb, Slice.len_val]
+
+/-- **`baby_bear::poseidon2::w24::hash` is the sponge.** For a canonical domain and canonical inputs, the Rust returns without
+panicking, every output is below `p`, and the output is lanes `0..7` of `hashState`. -/
+theorem hash_correct (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) (hd : (domain : U32).val < p)
+    (hx : ∀ i < input.val.length, xv input i < p) :
+    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w24.hash domain input = .ok out ∧ (∀ k < 8, cv out k < p) ∧
+      ∀ k < 8, (cv out k : F) = hashState (domain : U32).val (xsF input) k := by
+  obtain ⟨st1, h1, w1⟩ := cv_upd (Array.repeat 24#usize baby_bear.BabyBear.ZERO) baby_bear.poseidon2.w24.RATE domain
+    (by rw [rate_val]; decide)
+  obtain ⟨bb, hb, Bbb, vbb⟩ := reduce_correct (UScalar.cast .U64 (Slice.len input))
+  rw [cast_len] at vbb
+  have e2 : (Std.Usize.wrapping_add baby_bear.poseidon2.w24.RATE 1#usize).val = 16 + 1 := by
+    rw [Usize.wrapping_add_val_eq, rate_val]
+    exact Nat.mod_eq_of_lt (lt_of_lt_of_le (show 16 + 1 < 2 ^ 32 by decide) sizeU)
+  have hI := index_ok st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w24.RATE 1#usize) (by rw [e2]; decide)
+  unfold baby_bear.poseidon2.w24.hash
+  simp only [h1, hb, lift, bind_ok, Array.index_mut_usize, hI]
+  have hst : ∀ j, cv (Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w24.RATE 1#usize) bb) j =
+      if j = 16 + 1 then bb.val else if j = 16 then (domain : U32).val else 0 := by
+    intro j
+    rw [cv_set _ _ _ (by rw [e2]; decide), e2, w1, rate_val, cv_repeat]
+  generalize hS2 : Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w24.RATE 1#usize) bb = st2 at hst
+  have v2 : stF st2 = fun j =>
+      if j = 16 then ((domain : U32).val : F) else if j = 16 + 1 then ((xsF input).length : F) else 0 := by
+    funext j
+    unfold stF
+    rw [hst j, xsF_len]
+    split_ifs <;> first | omega | simp [vbb, cast_mod]
+  have B2 : ∀ k < 24, cv st2 k < p := fun k _ => by
+    rw [hst k]
+    split_ifs
+    · exact Bbb
+    · exact hd
+    · decide
+  by_cases hE : input.val.length = 0
+  · have hnil : xsF input = [] := List.eq_nil_of_length_eq_zero (by rw [xsF_len]; exact hE)
+    obtain ⟨st3, h3, B3, R3⟩ := permute_stF st2 B2
+    obtain ⟨st4, h4, B4, R4⟩ := sponge_loop_ok input st3 B3 hx
+    obtain ⟨out, h5, v5⟩ := digest_ok st4
+    refine ⟨out, ?_, fun k hk => by rw [v5 k hk]; exact B4 k (by omega), fun k hk => ?_⟩
+    · simp [Slice.length, hE, hS2, h3, h4, h5]
+    · rw [v5 k hk]
+      change stF st4 k = _
+      rw [R4, show sponge (stF st3) (xsF input) = stF st3 by rw [hnil, sponge_nil], R3, v2]
+      unfold hashState
+      rw [if_pos hnil]
+  · have hnn : xsF input ≠ [] := fun h => hE (by rw [← xsF_len, h]; rfl)
+    obtain ⟨st4, h4, B4, R4⟩ := sponge_loop_ok input st2 B2 hx
+    obtain ⟨out, h5, v5⟩ := digest_ok st4
+    refine ⟨out, ?_, fun k hk => by rw [v5 k hk]; exact B4 k (by omega), fun k hk => ?_⟩
+    · simp [Slice.length, hE, hS2, h4, h5]
+    · rw [v5 k hk]
+      change stF st4 k = _
+      rw [R4, v2]
+      unfold hashState
+      rw [if_neg hnn]
+
+/-- The state `compress` permutes: `left`, `right`, zeros, and the domain in the last lane. -/
+def compressIn (domain : baby_bear.BabyBear) (left right : Array baby_bear.BabyBear 8#usize) (k : ℕ) : ℕ :=
+  if k = 23 then (domain : U32).val else loopIn left right k
+
+/-- **`baby_bear::poseidon2::w24::compress` is `permute(left || right || 0 || .. || domain)[..8]`.** For canonical inputs the Rust
+returns without panicking, every output is below `p`, and the output is lanes `0..7` of the specification's
+permutation. -/
+theorem compress_correct (domain : baby_bear.BabyBear) (left right : Array baby_bear.BabyBear 8#usize) (hd : (domain : U32).val < p)
+    (hl : ∀ k < 8, cv left k < p) (hr : ∀ k < 8, cv right k < p) :
+    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w24.compress domain left right = .ok out ∧ (∀ k < 8, cv out k < p) ∧
+      ∀ k < 8, (cv out k : F) = permutation (fun j => (compressIn domain left right j : F)) k := by
+  obtain ⟨st1, h1, v1⟩ := compress_loop_ok left right
+  obtain ⟨st2, h2, w2⟩ := cv_upd st1 23#usize domain (by decide)
+  have v2 : ∀ k, cv st2 k = compressIn domain left right k := fun k => by
+    rw [w2, v1]; rfl
+  have B : ∀ k < 24, con st2 k < p := fun k _ => by
+    change cv st2 k < p
+    rw [v2 k]; unfold compressIn loopIn; split_ifs <;> first | exact hd | exact hl _ (by assumption) | exact hr _ (by omega) | decide
+  obtain ⟨st3, h3, B3, R3⟩ := permute_correct st2 B
+  obtain ⟨out, h4, v4⟩ := digest_ok st3
+  refine ⟨out, ?_, fun k hk => by rw [v4 k hk]; exact B3 k (by omega), fun k hk => ?_⟩
+  · unfold baby_bear.poseidon2.w24.compress
+    simp only [h1, h2, h3, h4, bind_ok]
+  · rw [v4 k hk]
+    have e : (fun j => (con st2 j : F)) = fun j => (compressIn domain left right j : F) := funext fun j => by
+      change ((cv st2 j : ℕ) : F) = _; rw [v2 j]
+    have := R3 k (by omega)
+    rw [e] at this
+    exact this
+
+#print axioms permute_correct
+#print axioms compress_correct
+#print axioms hash_correct
 
 end SolmathFields.Correct.BabyBear.W24

@@ -39,10 +39,12 @@ def instance(cfg, w, pr):
     t = read("template.lean.in")
     t = t.replace("@SBOX@", read("sbox_%s.lean.in" % cfg["E"]).rstrip("\n"))
     t = t.replace("@MIXCOLS@", read("mix_columns_%d.lean.in" % w).rstrip("\n"))
+    t = t.replace("@HASH@", read("hash_common.lean.in").rstrip("\n") + "\n\n" +
+                  read("compress_%d.lean.in" % w).rstrip("\n"))
     subs = dict(cfg)
     del subs["widths"]
     subs.update(
-        NS="W%d" % w, W=str(w), W4=str(w // 4), WM1=str(w - 1), PR=str(pr),
+        NS="W%d" % w, W=str(w), RATE=str(w - 8), W4=str(w // 4), WM1=str(w - 1), PR=str(pr),
         MOD="%s.poseidon2.w%d" % (cfg["FP"], w), RUSTMOD="%s::poseidon2::w%d" % (cfg["FP"], w),
     )
     for k in sorted(subs, key=len, reverse=True):

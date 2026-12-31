@@ -647,4 +647,28 @@ theorem ext_from_le_bytes_eq (b : Array U8 16#usize) :
   simp only [bind_ok, from_le_bytes_eq]
   split_ifs <;> simp_all [ext_new_eq] <;> omega
 
+#print axioms reduce_correct
+#print axioms add_correct
+#print axioms sub_correct
+#print axioms neg_correct
+#print axioms mul_correct
+#print axioms square_correct
+#print axioms pow2_correct
+#print axioms try_inv_correct
+#print axioms to_monty_correct
+#print axioms from_monty_correct
+#print axioms monty_roundtrip
+#print axioms from_le_bytes_eq
+#print axioms bytes_roundtrip
+#print axioms ext_coords_eq
+#print axioms ext_add_correct
+#print axioms ext_sub_correct
+#print axioms ext_neg_correct
+#print axioms ext_mul_correct
+#print axioms ext_mul_base_correct
+#print axioms ext_square_correct
+#print axioms ext_try_inv_correct
+#print axioms ext_from_le_bytes_eq
+#print axioms ext_to_le_bytes_eq
+
 end SolmathFields.Correct.BabyBear
