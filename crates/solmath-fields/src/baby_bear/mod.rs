@@ -99,7 +99,27 @@ impl BabyBear {
     pub const fn to_le_bytes(self) -> [u8; 4] {
         self.0.to_le_bytes()
     }
+
+    /// Plonky3's Montgomery representation `x 2^32 mod P` (the integer that
+    /// Plonky3 stores and hashes).
+    #[inline(always)]
+    pub const fn to_monty(self) -> u32 {
+        (((self.0 as u64) << 32u32) % P64) as u32
+    }
+
+    /// Decode Plonky3's Montgomery representation, rejecting `m >= P`.
+    #[inline(always)]
+    pub const fn from_monty(m: u32) -> Option<Self> {
+        if m < P {
+            Some(Self(((m as u64).wrapping_mul(R_INV as u64) % P64) as u32))
+        } else {
+            None
+        }
+    }
 }
+
+/// `2^-32 mod P`, so that `to_monty` and `from_monty` are inverse.
+pub const R_INV: u32 = 0x3840_0000;
 
 #[inline(always)]
 fn pow2(mut x: BabyBear, mut k: u32) -> BabyBear {

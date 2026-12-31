@@ -227,6 +227,8 @@ fn baby_bear_matches_plonky3() {
         assert_eq!(bb(a).square().get(), (x * x).as_canonical_u32());
         assert_eq!(bb(a).neg().get(), (-x).as_canonical_u32());
         assert_eq!(BabyBear::from_le_bytes(bb(a).to_le_bytes()), Some(bb(a)));
+        assert_eq!(bb(a).to_monty(), x.to_unique_u32());
+        assert_eq!(BabyBear::from_monty(x.to_unique_u32()), Some(bb(a)));
         match bb(a).try_inv() {
             Some(inv) => {
                 assert_eq!(inv.mul(bb(a)), BabyBear::ONE);
@@ -333,6 +335,8 @@ fn koala_bear_matches_plonky3() {
         assert_eq!(kb(a).square().get(), (x * x).as_canonical_u32());
         assert_eq!(kb(a).neg().get(), (-x).as_canonical_u32());
         assert_eq!(KoalaBear::from_le_bytes(kb(a).to_le_bytes()), Some(kb(a)));
+        assert_eq!(kb(a).to_monty(), x.to_unique_u32());
+        assert_eq!(KoalaBear::from_monty(x.to_unique_u32()), Some(kb(a)));
         match kb(a).try_inv() {
             Some(inv) => {
                 assert_eq!(inv.mul(kb(a)), KoalaBear::ONE);
@@ -446,6 +450,8 @@ fn decoders_reject_non_canonical_limbs() {
 
     let bp = baby_bear::P;
     assert_eq!(BabyBear::from_le_bytes(bp.to_le_bytes()), None);
+    assert_eq!(BabyBear::from_monty(bp), None);
+    assert_eq!(BabyBear::from_monty(u32::MAX), None);
     assert_eq!(
         BabyBear::from_le_bytes((bp - 1).to_le_bytes()),
         BabyBear::new(bp - 1)
@@ -458,6 +464,8 @@ fn decoders_reject_non_canonical_limbs() {
 
     let kp = koala_bear::P;
     assert_eq!(KoalaBear::from_le_bytes(kp.to_le_bytes()), None);
+    assert_eq!(KoalaBear::from_monty(kp), None);
+    assert_eq!(KoalaBear::from_monty(u32::MAX), None);
     assert_eq!(
         KoalaBear::from_le_bytes((kp - 1).to_le_bytes()),
         KoalaBear::new(kp - 1)
