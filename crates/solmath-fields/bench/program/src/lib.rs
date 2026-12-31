@@ -86,19 +86,6 @@ macro_rules! fib {
     }};
 }
 
-/// Unsigned-addition Montgomery reduction (`MU_NEG = -P^-1 mod 2^32`).
-#[inline(always)]
-const fn monty_mul_add<const P: u32, const MU_NEG: u32>(a: u32, b: u32) -> u32 {
-    let prod = (a as u64).wrapping_mul(b as u64);
-    let q = (prod as u32).wrapping_mul(MU_NEG);
-    let t = (prod.wrapping_add((q as u64).wrapping_mul(P as u64)) >> 32) as u32;
-    if t >= P {
-        t.wrapping_sub(P)
-    } else {
-        t
-    }
-}
-
 #[no_mangle]
 pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
     // no accounts: [0u64 count][u64 len][data]
@@ -167,13 +154,6 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
             }
             let _ = black_box(s);
         }
-        // Inline Montgomery BabyBear multiply (-P^-1 mod 2^32 = 0x77ff_ffff)
-        14 => {
-            let mut x = w(0);
-            let y = w(1);
-            chain!(n, x, monty_mul_add::<0x7800_0001, 0x77ff_ffff>(x, y));
-        }
-
         // KoalaBear (solmath-fields)
         15 => {
             let mut x = KoalaBear::reduce(w(0) as u64);
@@ -199,12 +179,6 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
                 koala_bear::poseidon2::permute_24(&mut s);
             }
             let _ = black_box(s);
-        }
-        // Inline Montgomery KoalaBear multiply (-P^-1 mod 2^32 = 0x7eff_ffff)
-        19 => {
-            let mut x = w(0);
-            let y = w(1);
-            chain!(n, x, monty_mul_add::<0x7f00_0001, 0x7eff_ffff>(x, y));
         }
 
         // Plonky3 0.6.1 baselines
