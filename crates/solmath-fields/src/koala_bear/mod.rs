@@ -75,29 +75,34 @@ impl KoalaBear {
         self.mul(self)
     }
 
-    /// Inner product over the common length of `a` and `b`. Three products
+    /// Inner product over the common length of `a` and `b`. Four products
     /// and the running residue are summed before each reduction, which keeps
-    /// the sum below `3 (P - 1)^2 + P < 2^64`.
-    pub fn dot_product(mut a: &[Self], mut b: &[Self]) -> Self {
-        let mut acc = 0u64;
-        while a.len() >= 3 && b.len() >= 3 {
-            let x0 = a[0].0 as u64;
-            let x1 = a[1].0 as u64;
-            let x2 = a[2].0 as u64;
-            let y0 = b[0].0 as u64;
-            let y1 = b[1].0 as u64;
-            let y2 = b[2].0 as u64;
-            acc = acc
-                .wrapping_add(x0.wrapping_mul(y0))
-                .wrapping_add(x1.wrapping_mul(y1))
-                .wrapping_add(x2.wrapping_mul(y2))
-                % P64;
-            a = &a[3..];
-            b = &b[3..];
-        }
+    /// the sum below `4 (P - 1)^2 + (P - 1) < 2^64`; unrolled to eight terms
+    /// per iteration on equal-length slices so one length counter suffices.
+    pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
         let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut a = &a[..n];
+        let mut b = &b[..n];
+        let mut acc = 0u64;
+        while a.len() >= 8 && b.len() >= 8 {
+            acc = acc
+                .wrapping_add((a[0].0 as u64).wrapping_mul(b[0].0 as u64))
+                .wrapping_add((a[1].0 as u64).wrapping_mul(b[1].0 as u64))
+                .wrapping_add((a[2].0 as u64).wrapping_mul(b[2].0 as u64))
+                .wrapping_add((a[3].0 as u64).wrapping_mul(b[3].0 as u64))
+                % P64;
+            acc = acc
+                .wrapping_add((a[4].0 as u64).wrapping_mul(b[4].0 as u64))
+                .wrapping_add((a[5].0 as u64).wrapping_mul(b[5].0 as u64))
+                .wrapping_add((a[6].0 as u64).wrapping_mul(b[6].0 as u64))
+                .wrapping_add((a[7].0 as u64).wrapping_mul(b[7].0 as u64))
+                % P64;
+            a = &a[8..];
+            b = &b[8..];
+        }
+        let rem = if a.len() < b.len() { a.len() } else { b.len() };
         let mut i = 0usize;
-        while i < n {
+        while i < rem {
             acc = acc.wrapping_add((a[i].0 as u64).wrapping_mul(b[i].0 as u64)) % P64;
             i = i.wrapping_add(1);
         }
@@ -109,18 +114,15 @@ impl KoalaBear {
         if self.0 == 0 {
             return None;
         }
-        // P - 2 = 127 * 2^24 - 1 = 63 * 2^25 + (2^24 - 1).
-        let x2 = self.square();
-        let x3 = x2.mul(self);
-        let u3 = x3.square().mul(self); // x^(2^3 - 1)
-        let u6 = pow2(u3, 3).mul(u3); // x^(2^6 - 1)
-        let u12 = pow2(u6, 6).mul(u6); // x^(2^12 - 1)
-        let u24 = pow2(u12, 12).mul(u12); // x^(2^24 - 1)
-        let p24 = u24.mul(self); // x^(2^24)
-        let p25 = p24.square(); // x^(2^25)
-        let q3 = p25.square().mul(p25).square().mul(p25); // p25^7
-        let q6 = pow2(q3, 3).mul(q3); // p25^63 = x^(63 * 2^25)
-        Some(q6.mul(u24))
+        // P - 2 = 0x7eff_ffff = 63 * (2^25 + 2^18 + 2^12 + 2^6 + 1).
+        // 30 squarings + 7 multiplications = 37 field operations.
+        let x3 = self.square().mul(self); // x^3
+        let u3 = x3.square().mul(self); // x^7
+        let y = pow2(u3, 3).mul(u3); // x^63
+        let t1 = pow2(y, 7).mul(y);
+        let t2 = pow2(t1, 6).mul(y);
+        let t3 = pow2(t2, 6).mul(y);
+        Some(pow2(t3, 6).mul(y))
     }
 
     /// Decode four little-endian bytes, rejecting values that are not below `P`.
@@ -316,54 +318,69 @@ impl KoalaBearExt4 {
     }
 
     /// Multiplicative inverse, or `None` for zero.
+    ///
+    /// Computes the norm into `F[Y] / (Y^2 - W)` and then into `F` in `u64`
+    /// with branchless `P - x` negations; every accumulated sum stays below
+    /// `4 P^2 < 2^64`.
     pub fn try_inv(self) -> Option<Self> {
-        let [a0, a1, a2, a3] = self.coords();
-        // Norm into F[Y] / (Y^2 - W) where Y = X^2.
-        let a0_sq = a0.square();
-        let a1_sq = a1.square();
-        let a2_sq = a2.square();
-        let a3_sq = a3.square();
-        let two_a1a3 = a1.mul(a3).add(a1.mul(a3));
-        let two_a0a2 = a0.mul(a2).add(a0.mul(a2));
-        let n0 = a0_sq.add(W.mul(a2_sq)).sub(W.mul(two_a1a3));
-        let n1 = two_a0a2.sub(a1_sq).sub(W.mul(a3_sq));
-        // Norm into F.
-        let norm = n0.square().sub(W.mul(n1.square()));
-        let inv_norm = match norm.try_inv() {
-            Some(v) => v,
+        let a0 = self.0[0] as u64;
+        let a1 = self.0[1] as u64;
+        let a2 = self.0[2] as u64;
+        let a3 = self.0[3] as u64;
+        let wa2 = W64.wrapping_mul(a2) % P64;
+        let wa3 = W64.wrapping_mul(a3) % P64;
+        let na1 = P64.wrapping_sub(a1);
+        let na3 = P64.wrapping_sub(a3);
+        let n0 = a0
+            .wrapping_mul(a0)
+            .wrapping_add(a2.wrapping_mul(wa2))
+            .wrapping_add((na1 << 1u32).wrapping_mul(wa3))
+            % P64;
+        let n1 = (a0 << 1u32)
+            .wrapping_mul(a2)
+            .wrapping_add(na1.wrapping_mul(a1))
+            .wrapping_add(na3.wrapping_mul(wa3))
+            % P64;
+        let nn1 = P64.wrapping_sub(n1);
+        let norm = n0
+            .wrapping_mul(n0)
+            .wrapping_add(W64.wrapping_mul(nn1.wrapping_mul(n1)))
+            % P64;
+        let inv = match KoalaBear(norm as u32).try_inv() {
+            Some(v) => v.0 as u64,
             None => return None,
         };
-        let d0 = n0.mul(inv_norm);
-        let d1 = n1.neg().mul(inv_norm);
-        let c0 = a0.mul(d0).add(W.mul(a2.mul(d1)));
-        let c2 = a0.mul(d1).add(a2.mul(d0));
-        let c1 = a1.mul(d0).add(W.mul(a3.mul(d1))).neg();
-        let c3 = a1.mul(d1).add(a3.mul(d0)).neg();
-        Some(Self::new(c0, c1, c2, c3))
+        let d0 = n0.wrapping_mul(inv) % P64;
+        let d1 = nn1.wrapping_mul(inv) % P64;
+        let wd1 = W64.wrapping_mul(d1);
+        let c0 = a0.wrapping_mul(d0).wrapping_add(a2.wrapping_mul(wd1)) % P64;
+        let c1 = na1.wrapping_mul(d0).wrapping_add(na3.wrapping_mul(wd1)) % P64;
+        let c2 = a0.wrapping_mul(d1).wrapping_add(a2.wrapping_mul(d0)) % P64;
+        let c3 = na1.wrapping_mul(d1).wrapping_add(na3.wrapping_mul(d0)) % P64;
+        Some(Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32]))
     }
 
     /// Decode 16 little-endian bytes, rejecting non-canonical limbs.
     #[inline(always)]
     pub const fn from_le_bytes(b: &[u8; 16]) -> Option<Self> {
-        let a = KoalaBear::from_le_bytes([b[0], b[1], b[2], b[3]]);
-        let c = KoalaBear::from_le_bytes([b[4], b[5], b[6], b[7]]);
-        let d = KoalaBear::from_le_bytes([b[8], b[9], b[10], b[11]]);
-        let e = KoalaBear::from_le_bytes([b[12], b[13], b[14], b[15]]);
-        match (a, c, d, e) {
-            (Some(a), Some(c), Some(d), Some(e)) => Some(Self::new(a, c, d, e)),
-            _ => None,
+        let a = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
+        let c = u32::from_le_bytes([b[4], b[5], b[6], b[7]]);
+        let d = u32::from_le_bytes([b[8], b[9], b[10], b[11]]);
+        let e = u32::from_le_bytes([b[12], b[13], b[14], b[15]]);
+        if a < P && c < P && d < P && e < P {
+            Some(Self([a, c, d, e]))
+        } else {
+            None
         }
     }
 
     #[inline(always)]
-    pub const fn to_le_bytes(self) -> [u8; 16] {
-        let a = self.0[0].to_le_bytes();
-        let b = self.0[1].to_le_bytes();
-        let c = self.0[2].to_le_bytes();
-        let d = self.0[3].to_le_bytes();
-        [
-            a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], c[0], c[1], c[2], c[3], d[0], d[1],
-            d[2], d[3],
-        ]
+    pub fn to_le_bytes(self) -> [u8; 16] {
+        let mut out = [0u8; 16];
+        out[0..4].copy_from_slice(&self.0[0].to_le_bytes());
+        out[4..8].copy_from_slice(&self.0[1].to_le_bytes());
+        out[8..12].copy_from_slice(&self.0[2].to_le_bytes());
+        out[12..16].copy_from_slice(&self.0[3].to_le_bytes());
+        out
     }
 }
