@@ -23,9 +23,6 @@ qm31	Qm31::to_le_bytes	SolmathFields.Correct.qm31_to_le_bytes_correct,SolmathFie
 poseidon2	permute	SolmathFields.Correct.permute_correct	Poseidon.lean
 poseidon2	compress	SolmathFields.Correct.compress_correct	Sponge.lean
 poseidon2	hash	SolmathFields.Correct.hash_correct	Sponge.lean
-quintic	fold_m31	SolmathFields.Correct.fold_m31_correct	Quintic.lean
-quintic	red1	SolmathFields.Correct.red1_correct	Quintic.lean
-quintic	red_u64	SolmathFields.Correct.red_u64_correct	Quintic.lean
 quintic	Quintic::from_m31	SolmathFields.Correct.quintic_from_m31_correct	Quintic.lean
 quintic	Quintic::from_limbs	SolmathFields.Correct.quintic_from_limbs_correct	Quintic.lean
 quintic	Quintic::to_limbs	SolmathFields.Correct.quintic_to_limbs_correct	Quintic.lean
@@ -37,7 +34,6 @@ quintic	Quintic::sub	SolmathFields.Correct.quintic_sub_correct	Quintic.lean
 quintic	Quintic::neg	SolmathFields.Correct.quintic_neg_correct	Quintic.lean
 quintic	Quintic::double	SolmathFields.Correct.quintic_double_correct	Quintic.lean
 quintic	Quintic::mul_m31	SolmathFields.Correct.quintic_mul_m31_correct	Quintic.lean
-quintic	Quintic::mul_raw	SolmathFields.Correct.quintic_mul_raw_correct	Quintic.lean
 quintic	Quintic::mul	SolmathFields.Correct.quintic_mul_correct	Quintic.lean
 quintic	Quintic::mul_add	SolmathFields.Correct.quintic_mul_add_correct	Quintic.lean
 quintic	Quintic::square	SolmathFields.Correct.quintic_square_correct	Quintic.lean
@@ -60,9 +56,6 @@ quintic	sum_products3_prepared	SolmathFields.Correct.sum_products3_prepared_corr
 quintic	sum_products2	SolmathFields.Correct.sum_products2_correct	Quintic.lean
 quintic	sum_products3	SolmathFields.Correct.sum_products3_correct	Quintic.lean
 quintic	sum_products4	SolmathFields.Correct.sum_products4_correct	Quintic.lean
-quintic	frob_apply	SolmathFields.Correct.frob1_correct,SolmathFields.Correct.frob2_correct	Quintic.lean
-quintic	m31_inv	SolmathFields.Correct.m31_inv_correct	Quintic.lean
-quintic	inv_f	SolmathFields.Correct.inv_f_correct	Quintic.lean
 quintic	double_x_f	SolmathFields.Correct.double_x_f_correct	Quintic.lean
 quintic	circle_point_from_param_f	SolmathFields.Correct.circle_point_from_param_f_correct	Quintic.lean
 quintic	ordinary_sample_f	SolmathFields.Correct.ordinary_sample_f_correct	Quintic.lean

@@ -1,0 +1,142 @@
+{
+  "scope": "quintic-decic",
+  "base_commit": "823f373",
+  "target": "sbpfv3-solana-solana",
+  "platform_tools": "v1.57",
+  "kernels": {
+    "m31.inv": {
+      "baseline_cu": {"overflow_checks_false": 93.62, "overflow_checks_true": 93.62},
+      "foldpin_cu": {"overflow_checks_false": 93.62, "overflow_checks_true": 93.62},
+      "final_cu": {"overflow_checks_false": 92.62, "overflow_checks_true": 92.62},
+      "floor_cu": 87.0,
+      "gap_cu": 5.62,
+      "profile_oc_false": {"mod": 38.0, "mul": 38.0, "mov": 8.12, "alu": 3.38, "branch": 2.12, "call": 1.0, "jump": 1.0, "exit": 1.0},
+      "gap_note": "87 CU in try_inv (38 mul + 38 mod + 6 mov + 2 alu + 1 branch + 1 jump + 1 exit) plus 5.62 CU harness call/dispatch."
+    },
+    "quintic.add": {
+      "baseline_cu": {"overflow_checks_false": 37.08, "overflow_checks_true": 56.12},
+      "foldpin_cu": {"overflow_checks_false": 36.94, "overflow_checks_true": 55.58},
+      "final_cu": {"overflow_checks_false": 18.75, "overflow_checks_true": 18.75},
+      "floor_cu": 15.0,
+      "gap_cu": 3.75,
+      "profile_oc_false": {"alu": 12.88, "mod": 5.0, "load": 0.38, "store": 0.38, "branch": 0.12},
+      "gap_note": "5 limbs * (add + add P + mod P) = 15 CU floor; 3.75 CU is u32->u64 zero-extension and loop/harness spill."
+    },
+    "quintic.sub": {
+      "baseline_cu": {"overflow_checks_false": 33.16, "overflow_checks_true": 65.64},
+      "foldpin_cu": {"overflow_checks_false": 34.93, "overflow_checks_true": 66.32},
+      "final_cu": {"overflow_checks_false": 23.88, "overflow_checks_true": 23.75},
+      "floor_cu": 20.0,
+      "gap_cu": 3.88,
+      "profile_oc_false": {"alu": 17.88, "mod": 5.0, "load": 0.5, "store": 0.38, "branch": 0.12},
+      "gap_note": "5 limbs * (lsh 31 + add P + sub + mod P) = 20 CU floor; 3.88 CU is u32->u64 zero-extension and harness spill."
+    },
+    "quintic.mul": {
+      "baseline_cu": {"overflow_checks_false": 163.0, "overflow_checks_true": 181.62},
+      "foldpin_cu": {"overflow_checks_false": 125.75, "overflow_checks_true": 148.0},
+      "final_cu": {"overflow_checks_false": 125.12, "overflow_checks_true": 125.75},
+      "floor_cu": 106.0,
+      "gap_cu": 19.12,
+      "profile_oc_false": {"mul": 29.0, "alu": 26.88, "mov": 25.62, "load": 24.12, "mod": 10.0, "store": 9.38, "branch": 0.12},
+      "gap_note": "25 products + 4 *6 folding muls + 24 adds + 10 mod64 + ~18 unavoidable 2-address movs = ~106 CU; 19 CU is register spills for 10 inputs + accumulators in 10 sBPF registers."
+    },
+    "quintic.square": {
+      "baseline_cu": {"overflow_checks_false": 110.75, "overflow_checks_true": 112.25},
+      "foldpin_cu": {"overflow_checks_false": 68.12, "overflow_checks_true": 78.62},
+      "final_cu": {"overflow_checks_false": 65.75, "overflow_checks_true": 66.25},
+      "floor_cu": 58.0,
+      "gap_cu": 7.75,
+      "profile_oc_false": {"alu": 21.62, "mul": 19.0, "mov": 11.75, "mod": 10.0, "load": 2.12, "store": 1.12, "branch": 0.12},
+      "gap_note": "15 unique products + 4 *6 muls + 10 mod64 + 19 add/lsh + ~10 2-address movs = ~58 CU; remaining 7.75 CU is spills and zero-extension."
+    },
+    "quintic.mul_base": {
+      "baseline_cu": {"overflow_checks_false": 11.88, "overflow_checks_true": 12.12},
+      "foldpin_cu": {"overflow_checks_false": 12.12, "overflow_checks_true": 11.88},
+      "final_cu": {"overflow_checks_false": 11.88, "overflow_checks_true": 11.88},
+      "floor_cu": 10.0,
+      "gap_cu": 1.88,
+      "profile_oc_false": {"mod": 5.0, "mul": 5.0, "alu": 1.62, "mov": 0.12, "branch": 0.12},
+      "gap_note": "5 mul + 5 mod = 10 CU floor; 1.88 CU is zero-extension and loop branch."
+    },
+    "quintic.inv": {
+      "baseline_cu": {"overflow_checks_false": 769.12, "overflow_checks_true": 782.25},
+      "foldpin_cu": {"overflow_checks_false": 614.88, "overflow_checks_true": 643.25},
+      "final_cu": {"overflow_checks_false": 588.38, "overflow_checks_true": 588.88},
+      "floor_cu": 566.0,
+      "gap_cu": 22.38,
+      "profile_oc_false": {"mul": 167.0, "mov": 117.25, "alu": 108.38, "mod": 80.0, "load": 71.25, "store": 40.25, "branch": 2.12, "call": 1.0, "exit": 1.0, "jump": 0.12},
+      "gap_note": "inv_f itself is 566 CU (3 frobs + 2 qmuls + norm + 38-mul m31_inv + mul_m31 + spills); 22.38 CU is harness call/sret copy."
+    },
+    "quintic.bytes": {
+      "baseline_cu": {"overflow_checks_false": 30.0, "overflow_checks_true": 29.88},
+      "foldpin_cu": {"overflow_checks_false": 28.88, "overflow_checks_true": 28.88},
+      "final_cu": {"overflow_checks_false": 30.62, "overflow_checks_true": 30.62},
+      "floor_cu": 20.0,
+      "gap_cu": 10.62,
+      "profile_oc_false": {"mov": 9.88, "load": 7.12, "store": 7.0, "branch": 5.12, "alu": 1.38, "jump": 0.12},
+      "gap_note": "5 canonical-range checks + 5 loads + 5 stores + 5 movs; safe Rust u32::to_le_bytes/from_le_bytes preserves existing byte proofs."
+    },
+    "decic.add": {
+      "baseline_cu": {"overflow_checks_false": 84.43, "overflow_checks_true": 124.8},
+      "foldpin_cu": {"overflow_checks_false": 83.22, "overflow_checks_true": 125.74},
+      "final_cu": {"overflow_checks_false": 39.88, "overflow_checks_true": 40.0},
+      "floor_cu": 30.0,
+      "gap_cu": 9.88,
+      "profile_oc_false": {"alu": 25.38, "mod": 10.0, "load": 2.25, "store": 2.12, "branch": 0.12},
+      "gap_note": "10 limbs * (add + add P + mod P) = 30 CU floor; 9.88 CU is zero-extension and 2-limb spill for 20 inputs in 10 registers."
+    },
+    "decic.sub": {
+      "baseline_cu": {"overflow_checks_false": 67.59, "overflow_checks_true": 144.63},
+      "foldpin_cu": {"overflow_checks_false": 68.59, "overflow_checks_true": 145.11},
+      "final_cu": {"overflow_checks_false": 49.75, "overflow_checks_true": 49.75},
+      "floor_cu": 40.0,
+      "gap_cu": 9.75,
+      "profile_oc_false": {"alu": 35.38, "mod": 10.0, "load": 2.12, "store": 2.0, "mov": 0.12, "branch": 0.12},
+      "gap_note": "10 limbs * (lsh 31 + add P + sub + mod P) = 40 CU floor; 9.75 CU is zero-extension and 2-limb spill."
+    },
+    "decic.mul": {
+      "baseline_cu": {"overflow_checks_false": 712.74, "overflow_checks_true": 753.42},
+      "foldpin_cu": {"overflow_checks_false": 589.35, "overflow_checks_true": 654.68},
+      "final_cu": {"overflow_checks_false": 514.12, "overflow_checks_true": 510.5},
+      "floor_cu": 440.0,
+      "gap_cu": 74.12,
+      "profile_oc_false": {"load": 126.62, "alu": 118.62, "mul": 87.0, "mov": 76.0, "store": 67.25, "mod": 35.62, "lddw": 2.88, "branch": 0.12},
+      "gap_note": "3 lazy quintic multiplies (87 mul + 35 mod + 118 alu + 76 mov) + Karatsuba combines; ~74 CU is stack spill/reload of 40-byte operands in 10 sBPF registers (outlining loses +75-110 CU due to sret copies)."
+    },
+    "decic.square": {
+      "baseline_cu": {"overflow_checks_false": 425.56, "overflow_checks_true": 504.65},
+      "foldpin_cu": {"overflow_checks_false": 356.75, "overflow_checks_true": 479.33},
+      "final_cu": {"overflow_checks_false": 336.08, "overflow_checks_true": 331.39},
+      "floor_cu": 290.0,
+      "gap_cu": 46.08,
+      "profile_oc_false": {"load": 88.33, "alu": 75.75, "mul": 58.0, "store": 41.9, "mov": 39.18, "mod": 25.75, "branch": 6.38, "lddw": 0.74, "jump": 0.05},
+      "gap_note": "2 quintic multiplies (58 mul + 25 mod + sum/diff/mul_double) = ~290 CU; ~46 CU is register spills across 40-byte chain state (outlining loses +55 CU)."
+    },
+    "decic.inv": {
+      "baseline_cu": {"overflow_checks_false": 1514.62, "overflow_checks_true": 1737.12},
+      "foldpin_cu": {"overflow_checks_false": 1156.88, "overflow_checks_true": 1536.5},
+      "final_cu": {"overflow_checks_false": 1046.88, "overflow_checks_true": 1045.12},
+      "floor_cu": 999.0,
+      "gap_cu": 47.88,
+      "profile_oc_false": {"mul": 259.0, "alu": 204.38, "mov": 189.75, "load": 172.25, "mod": 115.0, "store": 93.25, "branch": 8.12, "call": 2.0, "exit": 2.0, "jump": 1.12},
+      "gap_note": "inv_f (566 CU) + try_inv (433 CU: 15-mod sum_of_squares + 2 qmuls + neg) = 999 CU; 47.88 CU is harness call/sret copy."
+    },
+    "decic.bytes": {
+      "baseline_cu": {"overflow_checks_false": 64.38, "overflow_checks_true": 64.5},
+      "foldpin_cu": {"overflow_checks_false": 64.25, "overflow_checks_true": 64.25},
+      "final_cu": {"overflow_checks_false": 64.75, "overflow_checks_true": 65.12},
+      "floor_cu": 40.0,
+      "gap_cu": 24.75,
+      "profile_oc_false": {"store": 21.75, "load": 21.38, "branch": 10.12, "mov": 10.0, "alu": 1.38, "jump": 0.12},
+      "gap_note": "10 canonical-range checks + 40-byte stack copies; unchanged from baseline to preserve byte proofs."
+    }
+  },
+  "stack_bytes": {
+    "quintic_mul": {"baseline": 32, "final": 8},
+    "quintic_inv_f": {"baseline": 144, "final": 120},
+    "decic_mul": {"baseline": 88, "final": 136},
+    "decic_square": {"baseline": 56, "final": 40},
+    "decic_try_inv": {"baseline": 248, "final": 184}
+  },
+  "aspis_foldpin_identical": false
+}

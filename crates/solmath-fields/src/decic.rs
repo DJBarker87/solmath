@@ -103,91 +103,245 @@ impl Decic {
         }
     }
 
-    /// Delayed-reduction Karatsuba multiplication in G = F[Y]/(Y^2 + 1) (3 F::mul_raw).
-    /// Each raw limb of p0, p1, p2 is strictly below 50*P, so:
-    ///   p0[k] + 64*P - p1[k]          in (14*P, 114*P) < P * 2^31
-    ///   p2[k] + 128*P - p0[k] - p1[k] in (28*P, 178*P) < P * 2^31
-    /// Both reduce canonically with a single `red1`.
+    /// Delayed-reduction Karatsuba multiplication in G = F[Y]/(Y^2 + 1).
+    /// Reduces `p1 = self.hi * rhs.hi` to canonical `[u32; 5]` and keeps `p0` and `p2` lazy.
+    /// Since `lo = p0 - p1 (mod P)`, we have `p0 + p1 = lo + 2*p1 (mod P)`, so `p0` dies
+    /// before `p2` is computed.
     #[inline(always)]
     pub fn mul(self, rhs: Self) -> Self {
-        let p0 = self.lo.mul_raw(rhs.lo);
-        let p1 = self.hi.mul_raw(rhs.hi);
+        let p1 = self.hi.mul(rhs.hi);
+        let p0 = self.lo.mul_lazy(rhs.lo);
+        let lo = F([
+            red1(p0[0].wrapping_add(P_U64).wrapping_sub(p1.0[0] as u64)),
+            red1(p0[1].wrapping_add(P_U64).wrapping_sub(p1.0[1] as u64)),
+            red1(p0[2].wrapping_add(P_U64).wrapping_sub(p1.0[2] as u64)),
+            red1(p0[3].wrapping_add(P_U64).wrapping_sub(p1.0[3] as u64)),
+            red1(p0[4].wrapping_add(P_U64).wrapping_sub(p1.0[4] as u64)),
+        ]);
         let sa = self.lo.add(self.hi);
         let sb = rhs.lo.add(rhs.hi);
-        let p2 = sa.mul_raw(sb);
-        const OFF64: u64 = 64 * P_U64;
-        const OFF128: u64 = 128 * P_U64;
-        Self {
-            lo: F([
-                red1(p0[0] + OFF64 - p1[0]),
-                red1(p0[1] + OFF64 - p1[1]),
-                red1(p0[2] + OFF64 - p1[2]),
-                red1(p0[3] + OFF64 - p1[3]),
-                red1(p0[4] + OFF64 - p1[4]),
-            ]),
-            hi: F([
-                red1(p2[0] + OFF128 - p0[0] - p1[0]),
-                red1(p2[1] + OFF128 - p0[1] - p1[1]),
-                red1(p2[2] + OFF128 - p0[2] - p1[2]),
-                red1(p2[3] + OFF128 - p0[3] - p1[3]),
-                red1(p2[4] + OFF128 - p0[4] - p1[4]),
-            ]),
-        }
+        let p2 = sa.mul_lazy(sb);
+        const OFF3: u64 = 3 * P_U64;
+        let hi = F([
+            red1(
+                p2[0]
+                    .wrapping_add(OFF3)
+                    .wrapping_sub(lo.0[0] as u64)
+                    .wrapping_sub((p1.0[0] as u64).wrapping_add(p1.0[0] as u64)),
+            ),
+            red1(
+                p2[1]
+                    .wrapping_add(OFF3)
+                    .wrapping_sub(lo.0[1] as u64)
+                    .wrapping_sub((p1.0[1] as u64).wrapping_add(p1.0[1] as u64)),
+            ),
+            red1(
+                p2[2]
+                    .wrapping_add(OFF3)
+                    .wrapping_sub(lo.0[2] as u64)
+                    .wrapping_sub((p1.0[2] as u64).wrapping_add(p1.0[2] as u64)),
+            ),
+            red1(
+                p2[3]
+                    .wrapping_add(OFF3)
+                    .wrapping_sub(lo.0[3] as u64)
+                    .wrapping_sub((p1.0[3] as u64).wrapping_add(p1.0[3] as u64)),
+            ),
+            red1(
+                p2[4]
+                    .wrapping_add(OFF3)
+                    .wrapping_sub(lo.0[4] as u64)
+                    .wrapping_sub((p1.0[4] as u64).wrapping_add(p1.0[4] as u64)),
+            ),
+        ]);
+        Self { lo, hi }
     }
 
     /// Fused delayed-reduction Karatsuba multiply-add: self * rhs + add.
     #[inline(always)]
     pub fn mul_add(self, rhs: Self, add: Self) -> Self {
-        let p0 = self.lo.mul_raw(rhs.lo);
-        let p1 = self.hi.mul_raw(rhs.hi);
+        let p1 = self.hi.mul(rhs.hi);
+        let p0 = self.lo.mul_lazy(rhs.lo);
+        let lo = F([
+            red1(
+                p0[0]
+                    .wrapping_add(P_U64)
+                    .wrapping_sub(p1.0[0] as u64)
+                    .wrapping_add(add.lo.0[0] as u64),
+            ),
+            red1(
+                p0[1]
+                    .wrapping_add(P_U64)
+                    .wrapping_sub(p1.0[1] as u64)
+                    .wrapping_add(add.lo.0[1] as u64),
+            ),
+            red1(
+                p0[2]
+                    .wrapping_add(P_U64)
+                    .wrapping_sub(p1.0[2] as u64)
+                    .wrapping_add(add.lo.0[2] as u64),
+            ),
+            red1(
+                p0[3]
+                    .wrapping_add(P_U64)
+                    .wrapping_sub(p1.0[3] as u64)
+                    .wrapping_add(add.lo.0[3] as u64),
+            ),
+            red1(
+                p0[4]
+                    .wrapping_add(P_U64)
+                    .wrapping_sub(p1.0[4] as u64)
+                    .wrapping_add(add.lo.0[4] as u64),
+            ),
+        ]);
+        let s0 = red1(
+            (lo.0[0] as u64)
+                .wrapping_add((p1.0[0] as u64) << 1u32)
+                .wrapping_add(P_U64)
+                .wrapping_sub(add.lo.0[0] as u64),
+        ) as u64;
+        let s1 = red1(
+            (lo.0[1] as u64)
+                .wrapping_add((p1.0[1] as u64) << 1u32)
+                .wrapping_add(P_U64)
+                .wrapping_sub(add.lo.0[1] as u64),
+        ) as u64;
+        let s2 = red1(
+            (lo.0[2] as u64)
+                .wrapping_add((p1.0[2] as u64) << 1u32)
+                .wrapping_add(P_U64)
+                .wrapping_sub(add.lo.0[2] as u64),
+        ) as u64;
+        let s3 = red1(
+            (lo.0[3] as u64)
+                .wrapping_add((p1.0[3] as u64) << 1u32)
+                .wrapping_add(P_U64)
+                .wrapping_sub(add.lo.0[3] as u64),
+        ) as u64;
+        let s4 = red1(
+            (lo.0[4] as u64)
+                .wrapping_add((p1.0[4] as u64) << 1u32)
+                .wrapping_add(P_U64)
+                .wrapping_sub(add.lo.0[4] as u64),
+        ) as u64;
         let sa = self.lo.add(self.hi);
         let sb = rhs.lo.add(rhs.hi);
-        let p2 = sa.mul_raw(sb);
-        const OFF64: u64 = 64 * P_U64;
-        const OFF128: u64 = 128 * P_U64;
-        Self {
-            lo: F([
-                red1(p0[0] + OFF64 - p1[0] + add.lo.0[0] as u64),
-                red1(p0[1] + OFF64 - p1[1] + add.lo.0[1] as u64),
-                red1(p0[2] + OFF64 - p1[2] + add.lo.0[2] as u64),
-                red1(p0[3] + OFF64 - p1[3] + add.lo.0[3] as u64),
-                red1(p0[4] + OFF64 - p1[4] + add.lo.0[4] as u64),
-            ]),
-            hi: F([
-                red1(p2[0] + OFF128 - p0[0] - p1[0] + add.hi.0[0] as u64),
-                red1(p2[1] + OFF128 - p0[1] - p1[1] + add.hi.0[1] as u64),
-                red1(p2[2] + OFF128 - p0[2] - p1[2] + add.hi.0[2] as u64),
-                red1(p2[3] + OFF128 - p0[3] - p1[3] + add.hi.0[3] as u64),
-                red1(p2[4] + OFF128 - p0[4] - p1[4] + add.hi.0[4] as u64),
-            ]),
-        }
+        let p2 = sa.mul_lazy(sb);
+        let hi = F([
+            red1(p2[0].wrapping_add(P_U64).wrapping_sub(s0).wrapping_add(add.hi.0[0] as u64)),
+            red1(p2[1].wrapping_add(P_U64).wrapping_sub(s1).wrapping_add(add.hi.0[1] as u64)),
+            red1(p2[2].wrapping_add(P_U64).wrapping_sub(s2).wrapping_add(add.hi.0[2] as u64)),
+            red1(p2[3].wrapping_add(P_U64).wrapping_sub(s3).wrapping_add(add.hi.0[3] as u64)),
+            red1(p2[4].wrapping_add(P_U64).wrapping_sub(s4).wrapping_add(add.hi.0[4] as u64)),
+        ]);
+        Self { lo, hi }
     }
 
     /// 2-multiplication squaring: (a + b*Y)^2 = (a - b)(a + b) + 2*a*b*Y.
+    /// Uses single-P subtraction `(a + P - b) % P` to avoid `lddw 2*P` register pressure
+    /// inside the squaring kernel, and 12-mod `mul_double` for `2*a*b`.
     #[inline(always)]
     pub fn square(self) -> Self {
-        let lo = self.lo.sub(self.hi).mul(self.lo.add(self.hi));
-        let r = self.lo.mul_raw(self.hi);
-        let hi = F([
-            red1(2 * r[0]),
-            red1(2 * r[1]),
-            red1(2 * r[2]),
-            red1(2 * r[3]),
-            red1(2 * r[4]),
+        let diff = F([
+            red1((self.lo.0[0] as u64).wrapping_add(P_U64).wrapping_sub(self.hi.0[0] as u64)),
+            red1((self.lo.0[1] as u64).wrapping_add(P_U64).wrapping_sub(self.hi.0[1] as u64)),
+            red1((self.lo.0[2] as u64).wrapping_add(P_U64).wrapping_sub(self.hi.0[2] as u64)),
+            red1((self.lo.0[3] as u64).wrapping_add(P_U64).wrapping_sub(self.hi.0[3] as u64)),
+            red1((self.lo.0[4] as u64).wrapping_add(P_U64).wrapping_sub(self.hi.0[4] as u64)),
         ]);
+        let sum = F([
+            red1((self.lo.0[0] as u64).wrapping_add(self.hi.0[0] as u64)),
+            red1((self.lo.0[1] as u64).wrapping_add(self.hi.0[1] as u64)),
+            red1((self.lo.0[2] as u64).wrapping_add(self.hi.0[2] as u64)),
+            red1((self.lo.0[3] as u64).wrapping_add(self.hi.0[3] as u64)),
+            red1((self.lo.0[4] as u64).wrapping_add(self.hi.0[4] as u64)),
+        ]);
+        let lo = diff.mul(sum);
+        let hi = self.lo.mul_double(self.hi);
         Self { lo, hi }
     }
 
     /// Exact multiplicative inverse in G = F[Y]/(Y^2 + 1): (a + bY)^-1 = (a - bY) / (a^2 + b^2).
     #[inline(never)]
     pub fn try_inv(self) -> Option<Self> {
-        let norm = self.lo.square().add(self.hi.square());
-        let inv_norm = inv_f(norm)?;
+        let norm = sum_of_squares(self.lo, self.hi);
+        let inv_norm = match inv_f(norm) {
+            Some(v) => v,
+            None => return None,
+        };
         Some(Self {
             lo: self.lo.mul(inv_norm),
-            hi: self.hi.neg().mul(inv_norm),
+            hi: self.hi.mul(inv_norm).neg(),
         })
     }
+}
+
+/// Fused `a^2 + b^2` in F = M31[X]/(X^5 - X - 6), sharing the degree-5 reduction and
+/// using 15 `mod64` reductions instead of 25 (`a.square() + b.square()`).
+#[inline(always)]
+fn sum_of_squares(a: F, b: F) -> F {
+    let a0 = a.0[0] as u64;
+    let a1 = a.0[1] as u64;
+    let a2 = a.0[2] as u64;
+    let a3 = a.0[3] as u64;
+    let a4 = a.0[4] as u64;
+    let b0 = b.0[0] as u64;
+    let b1 = b.0[1] as u64;
+    let b2 = b.0[2] as u64;
+    let b3 = b.0[3] as u64;
+    let b4 = b.0[4] as u64;
+
+    let t5a = a1.wrapping_mul(a4).wrapping_add(a2.wrapping_mul(a3));
+    let t5b = b1.wrapping_mul(b4).wrapping_add(b2.wrapping_mul(b3));
+    let c5 = (t5a.wrapping_add(t5a) % P_U64).wrapping_add(t5b.wrapping_add(t5b) % P_U64);
+
+    let t6a = a2.wrapping_mul(a4);
+    let t6b = b2.wrapping_mul(b4);
+    let c6 = (t6a.wrapping_add(t6a).wrapping_add(a3.wrapping_mul(a3)) % P_U64)
+        .wrapping_add(t6b.wrapping_add(t6b).wrapping_add(b3.wrapping_mul(b3)) % P_U64);
+
+    let t7 = a3.wrapping_mul(a4).wrapping_add(b3.wrapping_mul(b4));
+    let c7 = t7.wrapping_add(t7) % P_U64;
+    let c8 = a4.wrapping_mul(a4).wrapping_add(b4.wrapping_mul(b4)) % P_U64;
+
+    let r0 = red1(
+        a0.wrapping_mul(a0)
+            .wrapping_add(b0.wrapping_mul(b0))
+            .wrapping_add(6u64.wrapping_mul(c5)),
+    );
+    let t1 = a0.wrapping_mul(a1).wrapping_add(b0.wrapping_mul(b1));
+    let r1 = red1(
+        t1.wrapping_add(t1)
+            .wrapping_add(c5)
+            .wrapping_add(6u64.wrapping_mul(c6)),
+    );
+    let t2a = a0.wrapping_mul(a2);
+    let t2b = b0.wrapping_mul(b2);
+    let r2 = red1(
+        (t2a.wrapping_add(t2a).wrapping_add(a1.wrapping_mul(a1)) % P_U64)
+            .wrapping_add(t2b.wrapping_add(t2b))
+            .wrapping_add(b1.wrapping_mul(b1))
+            .wrapping_add(c6)
+            .wrapping_add(6u64.wrapping_mul(c7)),
+    );
+    let t3a = a0.wrapping_mul(a3).wrapping_add(a1.wrapping_mul(a2));
+    let t3b = b0.wrapping_mul(b3).wrapping_add(b1.wrapping_mul(b2));
+    let r3 = red1(
+        (t3a.wrapping_add(t3a) % P_U64)
+            .wrapping_add(t3b.wrapping_add(t3b))
+            .wrapping_add(c7)
+            .wrapping_add(6u64.wrapping_mul(c8)),
+    );
+    let t4a = a0.wrapping_mul(a4).wrapping_add(a1.wrapping_mul(a3));
+    let t4b = b0.wrapping_mul(b4).wrapping_add(b1.wrapping_mul(b3));
+    let r4 = red1(
+        (t4a.wrapping_add(t4a) % P_U64)
+            .wrapping_add(t4b.wrapping_add(t4b) % P_U64)
+            .wrapping_add(a2.wrapping_mul(a2))
+            .wrapping_add(b2.wrapping_mul(b2))
+            .wrapping_add(c8),
+    );
+    F([r0, r1, r2, r3, r4])
 }
 
 /// Delayed-reduction dot product of G elements with F scalars: sum_i g_i * f_i.
