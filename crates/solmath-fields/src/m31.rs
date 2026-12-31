@@ -104,39 +104,8 @@ impl M31 {
             };
             let mut s = &xs[..chunk_len];
             while s.len() >= 32 {
-                acc = acc
-                    .wrapping_add(s[0].0 as u64)
-                    .wrapping_add(s[1].0 as u64)
-                    .wrapping_add(s[2].0 as u64)
-                    .wrapping_add(s[3].0 as u64)
-                    .wrapping_add(s[4].0 as u64)
-                    .wrapping_add(s[5].0 as u64)
-                    .wrapping_add(s[6].0 as u64)
-                    .wrapping_add(s[7].0 as u64)
-                    .wrapping_add(s[8].0 as u64)
-                    .wrapping_add(s[9].0 as u64)
-                    .wrapping_add(s[10].0 as u64)
-                    .wrapping_add(s[11].0 as u64)
-                    .wrapping_add(s[12].0 as u64)
-                    .wrapping_add(s[13].0 as u64)
-                    .wrapping_add(s[14].0 as u64)
-                    .wrapping_add(s[15].0 as u64)
-                    .wrapping_add(s[16].0 as u64)
-                    .wrapping_add(s[17].0 as u64)
-                    .wrapping_add(s[18].0 as u64)
-                    .wrapping_add(s[19].0 as u64)
-                    .wrapping_add(s[20].0 as u64)
-                    .wrapping_add(s[21].0 as u64)
-                    .wrapping_add(s[22].0 as u64)
-                    .wrapping_add(s[23].0 as u64)
-                    .wrapping_add(s[24].0 as u64)
-                    .wrapping_add(s[25].0 as u64)
-                    .wrapping_add(s[26].0 as u64)
-                    .wrapping_add(s[27].0 as u64)
-                    .wrapping_add(s[28].0 as u64)
-                    .wrapping_add(s[29].0 as u64)
-                    .wrapping_add(s[30].0 as u64)
-                    .wrapping_add(s[31].0 as u64);
+                acc = sum16(acc, s);
+                acc = sum16(acc, &s[16..]);
                 s = &s[32..];
             }
             let mut i = 0usize;
@@ -197,35 +166,8 @@ impl M31 {
         if n == 0 {
             return true;
         }
-        let xs = &xs[..n];
-        let out = &mut out[..n];
-        out[0] = Self::ONE;
-        let mut acc = xs[0].0 as u64;
-        let mut i = 1usize;
-        if n >= 4 {
-            let limit = n - 3;
-            while i < limit {
-                let x3 = xs[i + 3].0 as u64;
-                let x2 = xs[i + 2].0 as u64;
-                let x1 = xs[i + 1].0 as u64;
-                let x0 = xs[i].0 as u64;
-                out[i] = Self(acc as u32);
-                acc = acc.wrapping_mul(x0) % P64;
-                out[i + 1] = Self(acc as u32);
-                acc = acc.wrapping_mul(x1) % P64;
-                out[i + 2] = Self(acc as u32);
-                acc = acc.wrapping_mul(x2) % P64;
-                out[i + 3] = Self(acc as u32);
-                acc = acc.wrapping_mul(x3) % P64;
-                i += 4;
-            }
-        }
-        while i < n {
-            out[i] = Self(acc as u32);
-            acc = acc.wrapping_mul(xs[i].0 as u64) % P64;
-            i += 1;
-        }
-        let inv_all = match Self(acc as u32).try_inv() {
+        let acc = batch_inv_prefixes(xs, out);
+        let inv_all = match Self(acc).try_inv() {
             Some(v) => v,
             None => return false,
         };
@@ -272,66 +214,12 @@ impl M31 {
         if n == 0 {
             return true;
         }
-        let xs = &mut xs[..n];
-        let scratch = &mut scratch[..n];
-        scratch[0] = Self::ONE;
-        let mut acc = xs[0].0 as u64;
-        let mut i = 1usize;
-        if n >= 4 {
-            let limit = n - 3;
-            while i < limit {
-                let x3 = xs[i + 3].0 as u64;
-                let x2 = xs[i + 2].0 as u64;
-                let x1 = xs[i + 1].0 as u64;
-                let x0 = xs[i].0 as u64;
-                scratch[i] = Self(acc as u32);
-                acc = acc.wrapping_mul(x0) % P64;
-                scratch[i + 1] = Self(acc as u32);
-                acc = acc.wrapping_mul(x1) % P64;
-                scratch[i + 2] = Self(acc as u32);
-                acc = acc.wrapping_mul(x2) % P64;
-                scratch[i + 3] = Self(acc as u32);
-                acc = acc.wrapping_mul(x3) % P64;
-                i += 4;
-            }
-        }
-        while i < n {
-            scratch[i] = Self(acc as u32);
-            acc = acc.wrapping_mul(xs[i].0 as u64) % P64;
-            i += 1;
-        }
-        let inv_all = match Self(acc as u32).try_inv() {
+        let acc = batch_inv_prefixes(xs, scratch);
+        let inv_all = match Self(acc).try_inv() {
             Some(v) => v,
             None => return false,
         };
-        let mut inv_acc = inv_all.0 as u64;
-        let mut j = n;
-        while j >= 5 && j <= n {
-            let x0 = xs[j - 1].0 as u64;
-            xs[j - 1] = Self(((scratch[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
-            inv_acc = inv_acc.wrapping_mul(x0) % P64;
-
-            let x1 = xs[j - 2].0 as u64;
-            xs[j - 2] = Self(((scratch[j - 2].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
-            inv_acc = inv_acc.wrapping_mul(x1) % P64;
-
-            let x2 = xs[j - 3].0 as u64;
-            xs[j - 3] = Self(((scratch[j - 3].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
-            inv_acc = inv_acc.wrapping_mul(x2) % P64;
-
-            let x3 = xs[j - 4].0 as u64;
-            xs[j - 4] = Self(((scratch[j - 4].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
-            inv_acc = inv_acc.wrapping_mul(x3) % P64;
-
-            j -= 4;
-        }
-        while j > 1 && j <= n {
-            let xj = xs[j - 1].0 as u64;
-            xs[j - 1] = Self(((scratch[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
-            inv_acc = inv_acc.wrapping_mul(xj) % P64;
-            j -= 1;
-        }
-        xs[0] = Self(inv_acc as u32);
+        batch_inv_finish_in_place(xs, scratch, inv_all);
         true
     }
 
@@ -364,6 +252,91 @@ impl M31 {
     pub const fn to_le_bytes(self) -> [u8; 4] {
         self.0.to_le_bytes()
     }
+}
+
+#[inline(always)]
+fn sum16(acc: u64, s: &[M31]) -> u64 {
+    acc.wrapping_add(s[0].0 as u64)
+        .wrapping_add(s[1].0 as u64)
+        .wrapping_add(s[2].0 as u64)
+        .wrapping_add(s[3].0 as u64)
+        .wrapping_add(s[4].0 as u64)
+        .wrapping_add(s[5].0 as u64)
+        .wrapping_add(s[6].0 as u64)
+        .wrapping_add(s[7].0 as u64)
+        .wrapping_add(s[8].0 as u64)
+        .wrapping_add(s[9].0 as u64)
+        .wrapping_add(s[10].0 as u64)
+        .wrapping_add(s[11].0 as u64)
+        .wrapping_add(s[12].0 as u64)
+        .wrapping_add(s[13].0 as u64)
+        .wrapping_add(s[14].0 as u64)
+        .wrapping_add(s[15].0 as u64)
+}
+
+#[inline(always)]
+fn batch_inv_prefixes(xs: &[M31], prefixes: &mut [M31]) -> u32 {
+    let n = xs.len();
+    prefixes[0] = M31::ONE;
+    let mut acc = xs[0].0 as u64;
+    let mut i = 1usize;
+    if n >= 4 {
+        let limit = n - 3;
+        while i < limit {
+            let x3 = xs[i + 3].0 as u64;
+            let x2 = xs[i + 2].0 as u64;
+            let x1 = xs[i + 1].0 as u64;
+            let x0 = xs[i].0 as u64;
+            prefixes[i] = M31(acc as u32);
+            acc = acc.wrapping_mul(x0) % P64;
+            prefixes[i + 1] = M31(acc as u32);
+            acc = acc.wrapping_mul(x1) % P64;
+            prefixes[i + 2] = M31(acc as u32);
+            acc = acc.wrapping_mul(x2) % P64;
+            prefixes[i + 3] = M31(acc as u32);
+            acc = acc.wrapping_mul(x3) % P64;
+            i += 4;
+        }
+    }
+    while i < n {
+        prefixes[i] = M31(acc as u32);
+        acc = acc.wrapping_mul(xs[i].0 as u64) % P64;
+        i += 1;
+    }
+    acc as u32
+}
+
+#[inline(always)]
+fn batch_inv_finish_in_place(xs: &mut [M31], prefixes: &[M31], inv_all: M31) {
+    let n = xs.len();
+    let mut inv_acc = inv_all.0 as u64;
+    let mut j = n;
+    while j >= 5 && j <= n {
+        let x0 = xs[j - 1].0 as u64;
+        xs[j - 1] = M31(((prefixes[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x0) % P64;
+
+        let x1 = xs[j - 2].0 as u64;
+        xs[j - 2] = M31(((prefixes[j - 2].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x1) % P64;
+
+        let x2 = xs[j - 3].0 as u64;
+        xs[j - 3] = M31(((prefixes[j - 3].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x2) % P64;
+
+        let x3 = xs[j - 4].0 as u64;
+        xs[j - 4] = M31(((prefixes[j - 4].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x3) % P64;
+
+        j -= 4;
+    }
+    while j > 1 && j <= n {
+        let xj = xs[j - 1].0 as u64;
+        xs[j - 1] = M31(((prefixes[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(xj) % P64;
+        j -= 1;
+    }
+    xs[0] = M31(inv_acc as u32);
 }
 
 #[inline(always)]

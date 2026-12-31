@@ -7,6 +7,11 @@ m31	M31::sub	SolmathFields.Correct.sub_correct	Field.lean
 m31	M31::neg	SolmathFields.Correct.neg_correct	Field.lean
 m31	M31::mul	SolmathFields.Correct.mul_correct	Field.lean
 m31	M31::square	SolmathFields.Correct.m31_square_correct	Bytes.lean
+m31	M31::dot_product	SolmathFields.Correct.m31_dot_product_correct	Field.lean
+m31	M31::sum	SolmathFields.Correct.m31_sum_correct	Field.lean
+m31	M31::eval_poly	SolmathFields.Correct.m31_eval_poly_correct	Field.lean
+m31	M31::batch_inv	SolmathFields.Correct.m31_batch_inv_correct	Inv.lean
+m31	M31::batch_inv_in_place	SolmathFields.Correct.m31_batch_inv_in_place_correct	Inv.lean
 m31	M31::try_inv	SolmathFields.Correct.try_inv_correct	Inv.lean
 m31	M31::from_le_bytes	SolmathFields.Correct.m31_from_le_bytes_correct	Bytes.lean
 m31	M31::to_le_bytes	SolmathFields.Correct.m31_to_le_bytes_correct,SolmathFields.Correct.m31_bytes_roundtrip	Bytes.lean
@@ -17,6 +22,8 @@ qm31	Qm31::add	SolmathFields.Correct.qm31_add_correct	Qm31.lean
 qm31	Qm31::sub	SolmathFields.Correct.qm31_sub_correct	Qm31.lean
 qm31	Qm31::neg	SolmathFields.Correct.qm31_neg_correct	Qm31.lean
 qm31	Qm31::mul	SolmathFields.Correct.qm31_mul_field	Qm31.lean
+qm31	Qm31::square	SolmathFields.Correct.qm31_square_correct	Qm31.lean
+qm31	Qm31::try_inv	SolmathFields.Correct.qm31_try_inv_correct	Inv.lean
 qm31	Qm31::mul_m31	SolmathFields.Correct.qm31_mul_m31_correct	Qm31.lean
 qm31	Qm31::from_le_bytes	SolmathFields.Correct.qm31_from_le_bytes_correct	Bytes.lean
 qm31	Qm31::to_le_bytes	SolmathFields.Correct.qm31_to_le_bytes_correct,SolmathFields.Correct.qm31_bytes_roundtrip	Bytes.lean

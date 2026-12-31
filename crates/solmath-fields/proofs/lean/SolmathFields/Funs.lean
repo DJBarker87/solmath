@@ -6978,7 +6978,9 @@ def m31.M31.add (self : m31.M31) (rhs : m31.M31) : Result m31.M31 := do
   let i ← lift (UScalar.cast .U64 self)
   let i1 ← lift (UScalar.cast .U64 rhs)
   let i2 ← lift (core.num.U64.wrapping_add i i1)
-  m31.M31.reduce i2
+  let i3 ← m31.P64
+  let i4 ← lift (core.num.U64.wrapping_add i2 i3)
+  m31.M31.reduce i4
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::sub]:
     Source: 'src/m31.rs', lines 43:4-45:5
@@ -6986,10 +6988,11 @@ def m31.M31.add (self : m31.M31) (rhs : m31.M31) : Result m31.M31 := do
 def m31.M31.sub (self : m31.M31) (rhs : m31.M31) : Result m31.M31 := do
   let i ← lift (UScalar.cast .U64 self)
   let i1 ← m31.P64
-  let i2 ← lift (core.num.U64.wrapping_add i i1)
-  let i3 ← lift (UScalar.cast .U64 rhs)
-  let i4 ← lift (core.num.U64.wrapping_sub i2 i3)
-  m31.M31.reduce i4
+  let i2 ← lift (Std.U64.wrapping_mul 2#u64 i1)
+  let i3 ← lift (core.num.U64.wrapping_add i i2)
+  let i4 ← lift (UScalar.cast .U64 rhs)
+  let i5 ← lift (core.num.U64.wrapping_sub i3 i4)
+  m31.M31.reduce i5
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::neg]:
     Source: 'src/m31.rs', lines 48:4-50:5
@@ -7015,17 +7018,971 @@ def m31.M31.mul (self : m31.M31) (rhs : m31.M31) : Result m31.M31 := do
 def m31.M31.square (self : m31.M31) : Result m31.M31 := do
   m31.M31.mul self self
 
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]: loop body 0:
+    Source: 'src/m31.rs', lines 70:8-85:9
+    Visibility: public -/
+@[rust_loop_body]
+def m31.M31.dot_product_loop0.body
+  (a : Slice m31.M31) (b : Slice m31.M31) (acc : Std.U64) :
+  Result (ControlFlow ((Slice m31.M31) × (Slice m31.M31) × Std.U64) ((Slice
+    m31.M31) × (Slice m31.M31) × Std.U64))
+  := do
+  let i := Slice.len a
+  if i >= 8#usize
+  then
+    let i1 := Slice.len b
+    if i1 >= 8#usize
+    then
+      let m ← Slice.index_usize a 0#usize
+      let i2 ← lift (UScalar.cast .U64 m)
+      let m1 ← Slice.index_usize b 0#usize
+      let i3 ← lift (UScalar.cast .U64 m1)
+      let i4 ← lift (core.num.U64.wrapping_mul i2 i3)
+      let i5 ← lift (core.num.U64.wrapping_add acc i4)
+      let m2 ← Slice.index_usize a 1#usize
+      let i6 ← lift (UScalar.cast .U64 m2)
+      let m3 ← Slice.index_usize b 1#usize
+      let i7 ← lift (UScalar.cast .U64 m3)
+      let i8 ← lift (core.num.U64.wrapping_mul i6 i7)
+      let i9 ← lift (core.num.U64.wrapping_add i5 i8)
+      let m4 ← Slice.index_usize a 2#usize
+      let i10 ← lift (UScalar.cast .U64 m4)
+      let m5 ← Slice.index_usize b 2#usize
+      let i11 ← lift (UScalar.cast .U64 m5)
+      let i12 ← lift (core.num.U64.wrapping_mul i10 i11)
+      let i13 ← lift (core.num.U64.wrapping_add i9 i12)
+      let m6 ← Slice.index_usize a 3#usize
+      let i14 ← lift (UScalar.cast .U64 m6)
+      let m7 ← Slice.index_usize b 3#usize
+      let i15 ← lift (UScalar.cast .U64 m7)
+      let i16 ← lift (core.num.U64.wrapping_mul i14 i15)
+      let i17 ← lift (core.num.U64.wrapping_add i13 i16)
+      let i18 ← m31.P64
+      let acc1 ← i17 % i18
+      let m8 ← Slice.index_usize a 4#usize
+      let i19 ← lift (UScalar.cast .U64 m8)
+      let m9 ← Slice.index_usize b 4#usize
+      let i20 ← lift (UScalar.cast .U64 m9)
+      let i21 ← lift (core.num.U64.wrapping_mul i19 i20)
+      let i22 ← lift (core.num.U64.wrapping_add acc1 i21)
+      let m10 ← Slice.index_usize a 5#usize
+      let i23 ← lift (UScalar.cast .U64 m10)
+      let m11 ← Slice.index_usize b 5#usize
+      let i24 ← lift (UScalar.cast .U64 m11)
+      let i25 ← lift (core.num.U64.wrapping_mul i23 i24)
+      let i26 ← lift (core.num.U64.wrapping_add i22 i25)
+      let m12 ← Slice.index_usize a 6#usize
+      let i27 ← lift (UScalar.cast .U64 m12)
+      let m13 ← Slice.index_usize b 6#usize
+      let i28 ← lift (UScalar.cast .U64 m13)
+      let i29 ← lift (core.num.U64.wrapping_mul i27 i28)
+      let i30 ← lift (core.num.U64.wrapping_add i26 i29)
+      let m14 ← Slice.index_usize a 7#usize
+      let i31 ← lift (UScalar.cast .U64 m14)
+      let m15 ← Slice.index_usize b 7#usize
+      let i32 ← lift (UScalar.cast .U64 m15)
+      let i33 ← lift (core.num.U64.wrapping_mul i31 i32)
+      let i34 ← lift (core.num.U64.wrapping_add i30 i33)
+      let acc2 ← i34 % i18
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice m31.M31) a
+          { start := 8#usize }
+      let b1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice m31.M31) b
+          { start := 8#usize }
+      ok (cont (a1, b1, acc2))
+    else ok (done (a, b, acc))
+  else ok (done (a, b, acc))
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]: loop 0:
+    Source: 'src/m31.rs', lines 70:8-85:9
+    Visibility: public -/
+@[rust_loop]
+def m31.M31.dot_product_loop0
+  (a : Slice m31.M31) (b : Slice m31.M31) (acc : Std.U64) :
+  Result ((Slice m31.M31) × (Slice m31.M31) × Std.U64)
+  := do
+  loop
+    (fun (a1, b1, acc1) => m31.M31.dot_product_loop0.body a1 b1 acc1)
+    (a, b, acc)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]: loop body 1:
+    Source: 'src/m31.rs', lines 87:8-90:9
+    Visibility: public -/
+@[rust_loop_body]
+def m31.M31.dot_product_loop1.body
+  (a : Slice m31.M31) (b : Slice m31.M31) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  let i1 := Slice.len a
+  if i < i1
+  then
+    let i2 := Slice.len b
+    if i < i2
+    then
+      let m ← Slice.index_usize a i
+      let i3 ← lift (UScalar.cast .U64 m)
+      let m1 ← Slice.index_usize b i
+      let i4 ← lift (UScalar.cast .U64 m1)
+      let i5 ← lift (core.num.U64.wrapping_mul i3 i4)
+      let i6 ← lift (core.num.U64.wrapping_add acc i5)
+      let i7 ← m31.P64
+      let acc1 ← i6 % i7
+      let i8 ← lift (core.num.Usize.wrapping_add i 1#usize)
+      ok (cont (acc1, i8))
+    else ok (done acc)
+  else ok (done acc)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]: loop 1:
+    Source: 'src/m31.rs', lines 87:8-90:9
+    Visibility: public -/
+@[rust_loop]
+def m31.M31.dot_product_loop1
+  (a : Slice m31.M31) (b : Slice m31.M31) (acc : Std.U64) (i : Std.Usize) :
+  Result Std.U64
+  := do
+  loop
+    (fun (acc1, i1) => m31.M31.dot_product_loop1.body a b acc1 i1)
+    (acc, i)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]:
+    Source: 'src/m31.rs', lines 65:4-92:5
+    Visibility: public -/
+def m31.M31.dot_product
+  (a : Slice m31.M31) (b : Slice m31.M31) : Result m31.M31 := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      m31.M31) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      m31.M31) b { «end» := n }
+  let (a2, b2, acc) ← m31.M31.dot_product_loop0 a1 b1 0#u64
+  let acc1 ← m31.M31.dot_product_loop1 a2 b2 acc 0#usize
+  let i2 ← lift (UScalar.cast .U32 acc1)
+  ok i2
+
+/-- [solmath_fields::m31::sum16]:
+    Source: 'src/m31.rs', lines 258:0-275:1 -/
+def m31.sum16 (acc : Std.U64) (s : Slice m31.M31) : Result Std.U64 := do
+  let m ← Slice.index_usize s 0#usize
+  let i ← lift (UScalar.cast .U64 m)
+  let i1 ← lift (core.num.U64.wrapping_add acc i)
+  let m1 ← Slice.index_usize s 1#usize
+  let i2 ← lift (UScalar.cast .U64 m1)
+  let i3 ← lift (core.num.U64.wrapping_add i1 i2)
+  let m2 ← Slice.index_usize s 2#usize
+  let i4 ← lift (UScalar.cast .U64 m2)
+  let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+  let m3 ← Slice.index_usize s 3#usize
+  let i6 ← lift (UScalar.cast .U64 m3)
+  let i7 ← lift (core.num.U64.wrapping_add i5 i6)
+  let m4 ← Slice.index_usize s 4#usize
+  let i8 ← lift (UScalar.cast .U64 m4)
+  let i9 ← lift (core.num.U64.wrapping_add i7 i8)
+  let m5 ← Slice.index_usize s 5#usize
+  let i10 ← lift (UScalar.cast .U64 m5)
+  let i11 ← lift (core.num.U64.wrapping_add i9 i10)
+  let m6 ← Slice.index_usize s 6#usize
+  let i12 ← lift (UScalar.cast .U64 m6)
+  let i13 ← lift (core.num.U64.wrapping_add i11 i12)
+  let m7 ← Slice.index_usize s 7#usize
+  let i14 ← lift (UScalar.cast .U64 m7)
+  let i15 ← lift (core.num.U64.wrapping_add i13 i14)
+  let m8 ← Slice.index_usize s 8#usize
+  let i16 ← lift (UScalar.cast .U64 m8)
+  let i17 ← lift (core.num.U64.wrapping_add i15 i16)
+  let m9 ← Slice.index_usize s 9#usize
+  let i18 ← lift (UScalar.cast .U64 m9)
+  let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+  let m10 ← Slice.index_usize s 10#usize
+  let i20 ← lift (UScalar.cast .U64 m10)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let m11 ← Slice.index_usize s 11#usize
+  let i22 ← lift (UScalar.cast .U64 m11)
+  let i23 ← lift (core.num.U64.wrapping_add i21 i22)
+  let m12 ← Slice.index_usize s 12#usize
+  let i24 ← lift (UScalar.cast .U64 m12)
+  let i25 ← lift (core.num.U64.wrapping_add i23 i24)
+  let m13 ← Slice.index_usize s 13#usize
+  let i26 ← lift (UScalar.cast .U64 m13)
+  let i27 ← lift (core.num.U64.wrapping_add i25 i26)
+  let m14 ← Slice.index_usize s 14#usize
+  let i28 ← lift (UScalar.cast .U64 m14)
+  let i29 ← lift (core.num.U64.wrapping_add i27 i28)
+  let m15 ← Slice.index_usize s 15#usize
+  let i30 ← lift (UScalar.cast .U64 m15)
+  ok (core.num.U64.wrapping_add i29 i30)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop body 1:
+    Source: 'src/m31.rs', lines 106:12-110:13
+    Visibility: public -/
+@[rust_loop_body]
+def m31.M31.sum_loop0_loop0.body
+  (acc : Std.U64) (s : Slice m31.M31) :
+  Result (ControlFlow (Std.U64 × (Slice m31.M31)) (Std.U64 × (Slice
+    m31.M31)))
+  := do
+  let i := Slice.len s
+  if i >= 32#usize
+  then
+    let acc1 ← m31.sum16 acc s
+    let s1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice m31.M31) s
+        { start := 16#usize }
+    let acc2 ← m31.sum16 acc1 s1
+    let s2 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice m31.M31) s
+        { start := 32#usize }
+    ok (cont (acc2, s2))
+  else ok (done (acc, s))
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop 1:
+    Source: 'src/m31.rs', lines 106:12-110:13
+    Visibility: public -/
+@[rust_loop]
+def m31.M31.sum_loop0_loop0
+  (acc : Std.U64) (s : Slice m31.M31) :
+  Result (Std.U64 × (Slice m31.M31))
+  := do
+  loop
+    (fun (acc1, s1) => m31.M31.sum_loop0_loop0.body acc1 s1)
+    (acc, s)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop body 2:
+    Source: 'src/m31.rs', lines 112:12-115:13
+    Visibility: public -/
+@[rust_loop_body]
+def m31.M31.sum_loop0_loop1.body
+  (s : Slice m31.M31) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  let i1 := Slice.len s
+  if i < i1
+  then
+    let m ← Slice.index_usize s i
+    let i2 ← lift (UScalar.cast .U64 m)
+    let acc1 ← lift (core.num.U64.wrapping_add acc i2)
+    let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (acc1, i3))
+  else ok (done acc)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop 2:
+    Source: 'src/m31.rs', lines 112:12-115:13
+    Visibility: public -/
+@[rust_loop]
+def m31.M31.sum_loop0_loop1
+  (acc : Std.U64) (s : Slice m31.M31) (i : Std.Usize) : Result Std.U64 := do
+  loop
+    (fun (acc1, i1) => m31.M31.sum_loop0_loop1.body s acc1 i1)
+    (acc, i)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop body 0:
+    Source: 'src/m31.rs', lines 99:8-118:9
+    Visibility: public -/
+@[rust_loop_body]
+def m31.M31.sum_loop0.body
+  (xs : Slice m31.M31) (acc : Std.U64) :
+  Result (ControlFlow ((Slice m31.M31) × Std.U64) Std.U64)
+  := do
+  let b ← core.slice.Slice.is_empty xs
+  if b
+  then ok (done acc)
+  else
+    let i := Slice.len xs
+    let chunk_len ←
+      if i > 1048576#usize
+      then ok 1048576#usize
+      else ok (Slice.len xs)
+    let s ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice m31.M31) xs
+        { «end» := chunk_len }
+    let (acc1, s1) ← m31.M31.sum_loop0_loop0 acc s
+    let acc2 ← m31.M31.sum_loop0_loop1 acc1 s1 0#usize
+    let i1 ← m31.P64
+    let acc3 ← acc2 % i1
+    let xs1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice m31.M31) xs
+        { start := chunk_len }
+    ok (cont (xs1, acc3))
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop 0:
+    Source: 'src/m31.rs', lines 99:8-118:9
+    Visibility: public -/
+@[rust_loop]
+def m31.M31.sum_loop0
+  (xs : Slice m31.M31) (acc : Std.U64) : Result Std.U64 := do
+  loop
+    (fun (xs1, acc1) => m31.M31.sum_loop0.body xs1 acc1)
+    (xs, acc)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]:
+    Source: 'src/m31.rs', lines 97:4-120:5
+    Visibility: public -/
+def m31.M31.sum (xs : Slice m31.M31) : Result m31.M31 := do
+  let acc ← m31.M31.sum_loop0 xs 0#u64
+  let i ← lift (UScalar.cast .U32 acc)
+  ok i
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]: loop body 0:
+    Source: 'src/m31.rs', lines 134:8-145:9
+    Visibility: public -/
+@[rust_loop_body]
+def m31.M31.eval_poly_loop0.body
+  (i : Std.U64) (x1 : Std.U64) (x2 : Std.U64) (x3 : Std.U64) (x4 : Std.U64)
+  (coeffs : Slice m31.M31) (acc : Std.U64) :
+  Result (ControlFlow ((Slice m31.M31) × Std.U64) ((Slice m31.M31) ×
+    Std.U64))
+  := do
+  let i1 := Slice.len coeffs
+  if i1 >= 4#usize
+  then
+    let i2 := Slice.len coeffs
+    let base ← lift (core.num.Usize.wrapping_sub i2 4#usize)
+    let t ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice m31.M31) coeffs
+        { start := base }
+    let i3 ← lift (core.num.U64.wrapping_mul acc x4)
+    let m ← Slice.index_usize t 3#usize
+    let i4 ← lift (UScalar.cast .U64 m)
+    let i5 ← lift (core.num.U64.wrapping_mul i4 x3)
+    let i6 ← lift (core.num.U64.wrapping_add i3 i5)
+    let m1 ← Slice.index_usize t 2#usize
+    let i7 ← lift (UScalar.cast .U64 m1)
+    let i8 ← lift (core.num.U64.wrapping_mul i7 x2)
+    let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+    let m2 ← Slice.index_usize t 1#usize
+    let i10 ← lift (UScalar.cast .U64 m2)
+    let i11 ← lift (core.num.U64.wrapping_mul i10 x1)
+    let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+    let m3 ← Slice.index_usize t 0#usize
+    let i13 ← lift (UScalar.cast .U64 m3)
+    let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+    let acc1 ← i14 % i
+    let coeffs1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice m31.M31) coeffs
+        { «end» := base }
+    ok (cont (coeffs1, acc1))
+  else ok (done (coeffs, acc))
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]: loop 0:
+    Source: 'src/m31.rs', lines 134:8-145:9
+    Visibility: public -/
+@[rust_loop]
+def m31.M31.eval_poly_loop0
+  (i : Std.U64) (coeffs : Slice m31.M31) (x1 : Std.U64) (x2 : Std.U64)
+  (x3 : Std.U64) (x4 : Std.U64) (acc : Std.U64) :
+  Result ((Slice m31.M31) × Std.U64)
+  := do
+  loop
+    (fun (coeffs1, acc1) => m31.M31.eval_poly_loop0.body i x1 x2 x3 x4 coeffs1
+      acc1)
+    (coeffs, acc)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]: loop body 1:
+    Source: 'src/m31.rs', lines 147:8-153:9
+    Visibility: public -/
+@[rust_loop_body]
+def m31.M31.eval_poly_loop1.body
+  (i : Std.U64) (coeffs : Slice m31.M31) (x1 : Std.U64) (acc : Std.U64)
+  (i1 : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  if i1 > 0#usize
+  then
+    let i2 ← lift (core.num.Usize.wrapping_sub i1 1#usize)
+    let i3 ← lift (core.num.U64.wrapping_mul acc x1)
+    let m ← Slice.index_usize coeffs i2
+    let i4 ← lift (UScalar.cast .U64 m)
+    let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+    let acc1 ← i5 % i
+    ok (cont (acc1, i2))
+  else ok (done acc)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]: loop 1:
+    Source: 'src/m31.rs', lines 147:8-153:9
+    Visibility: public -/
+@[rust_loop]
+def m31.M31.eval_poly_loop1
+  (i : Std.U64) (coeffs : Slice m31.M31) (x1 : Std.U64) (acc : Std.U64)
+  (i1 : Std.Usize) :
+  Result Std.U64
+  := do
+  loop
+    (fun (acc1, i2) => m31.M31.eval_poly_loop1.body i coeffs x1 acc1 i2)
+    (acc, i1)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]:
+    Source: 'src/m31.rs', lines 125:4-155:5
+    Visibility: public -/
+def m31.M31.eval_poly
+  (coeffs : Slice m31.M31) (x : m31.M31) : Result m31.M31 := do
+  let b ← core.slice.Slice.is_empty coeffs
+  if b
+  then ok m31.M31.ZERO
+  else
+    let x1 ← lift (UScalar.cast .U64 x)
+    let i ← lift (core.num.U64.wrapping_mul x1 x1)
+    let i1 ← m31.P64
+    let x2 ← i % i1
+    let i2 ← lift (core.num.U64.wrapping_mul x2 x1)
+    let x3 ← i2 % i1
+    let i3 ← lift (core.num.U64.wrapping_mul x2 x2)
+    let x4 ← i3 % i1
+    let (coeffs1, acc) ← m31.M31.eval_poly_loop0 i1 coeffs x1 x2 x3 x4 0#u64
+    let i4 := Slice.len coeffs1
+    let acc1 ← m31.M31.eval_poly_loop1 i1 coeffs1 x1 acc i4
+    let i5 ← lift (UScalar.cast .U32 acc1)
+    ok i5
+
+/-- [solmath_fields::m31::batch_inv_prefixes]: loop body 0:
+    Source: 'src/m31.rs', lines 285:8-299:9 -/
+@[rust_loop_body]
+def m31.batch_inv_prefixes_loop0.body
+  (xs : Slice m31.M31) (limit : Std.Usize) (prefixes : Slice m31.M31)
+  (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice m31.M31) × Std.U64 × Std.Usize) ((Slice
+    m31.M31) × Std.U64 × Std.Usize))
+  := do
+  if i < limit
+  then
+    let i1 ← lift (Std.Usize.wrapping_add i 3#usize)
+    let m ← Slice.index_usize xs i1
+    let x3 ← lift (UScalar.cast .U64 m)
+    let i2 ← lift (Std.Usize.wrapping_add i 2#usize)
+    let m1 ← Slice.index_usize xs i2
+    let x2 ← lift (UScalar.cast .U64 m1)
+    let i3 ← lift (Std.Usize.wrapping_add i 1#usize)
+    let m2 ← Slice.index_usize xs i3
+    let x1 ← lift (UScalar.cast .U64 m2)
+    let m3 ← Slice.index_usize xs i
+    let x0 ← lift (UScalar.cast .U64 m3)
+    let i4 ← lift (UScalar.cast .U32 acc)
+    let prefixes1 ← Slice.update prefixes i i4
+    let i5 ← lift (core.num.U64.wrapping_mul acc x0)
+    let i6 ← m31.P64
+    let acc1 ← i5 % i6
+    let i7 ← lift (UScalar.cast .U32 acc1)
+    let i8 ← lift (Std.Usize.wrapping_add i 1#usize)
+    let prefixes2 ← Slice.update prefixes1 i8 i7
+    let i9 ← lift (core.num.U64.wrapping_mul acc1 x1)
+    let acc2 ← i9 % i6
+    let i10 ← lift (UScalar.cast .U32 acc2)
+    let i11 ← lift (Std.Usize.wrapping_add i 2#usize)
+    let prefixes3 ← Slice.update prefixes2 i11 i10
+    let i12 ← lift (core.num.U64.wrapping_mul acc2 x2)
+    let acc3 ← i12 % i6
+    let i13 ← lift (UScalar.cast .U32 acc3)
+    let i14 ← lift (Std.Usize.wrapping_add i 3#usize)
+    let s ← Slice.update prefixes3 i14 i13
+    let i15 ← lift (core.num.U64.wrapping_mul acc3 x3)
+    let acc4 ← i15 % i6
+    let i16 ← lift (Std.Usize.wrapping_add i 4#usize)
+    ok (cont (s, acc4, i16))
+  else ok (done (prefixes, acc, i))
+
+/-- [solmath_fields::m31::batch_inv_prefixes]: loop 0:
+    Source: 'src/m31.rs', lines 285:8-299:9 -/
+@[rust_loop]
+def m31.batch_inv_prefixes_loop0
+  (xs : Slice m31.M31) (prefixes : Slice m31.M31) (acc : Std.U64)
+  (i : Std.Usize) (limit : Std.Usize) :
+  Result ((Slice m31.M31) × Std.U64 × Std.Usize)
+  := do
+  loop
+    (fun (prefixes1, acc1, i1) => m31.batch_inv_prefixes_loop0.body xs limit
+      prefixes1 acc1 i1)
+    (prefixes, acc, i)
+
+/-- [solmath_fields::m31::batch_inv_prefixes]: loop body 1:
+    Source: 'src/m31.rs', lines 301:4-305:5 -/
+@[rust_loop_body]
+def m31.batch_inv_prefixes_loop1.body
+  (xs : Slice m31.M31) (n : Std.Usize) (prefixes : Slice m31.M31)
+  (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice m31.M31) × Std.U64 × Std.Usize) ((Slice
+    m31.M31) × Std.U64))
+  := do
+  if i < n
+  then
+    let i1 ← lift (UScalar.cast .U32 acc)
+    let s ← Slice.update prefixes i i1
+    let m ← Slice.index_usize xs i
+    let i2 ← lift (UScalar.cast .U64 m)
+    let i3 ← lift (core.num.U64.wrapping_mul acc i2)
+    let i4 ← m31.P64
+    let acc1 ← i3 % i4
+    let i5 ← lift (Std.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i5))
+  else ok (done (prefixes, acc))
+
+/-- [solmath_fields::m31::batch_inv_prefixes]: loop 1:
+    Source: 'src/m31.rs', lines 301:4-305:5 -/
+@[rust_loop]
+def m31.batch_inv_prefixes_loop1
+  (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
+  (acc : Std.U64) (i : Std.Usize) :
+  Result ((Slice m31.M31) × Std.U64)
+  := do
+  loop
+    (fun (prefixes1, acc1, i1) => m31.batch_inv_prefixes_loop1.body xs n
+      prefixes1 acc1 i1)
+    (prefixes, acc, i)
+
+/-- [solmath_fields::m31::batch_inv_prefixes]: loop body 2:
+    Source: 'src/m31.rs', lines 301:4-305:5 -/
+@[rust_loop_body]
+def m31.batch_inv_prefixes_loop2.body
+  (xs : Slice m31.M31) (n : Std.Usize) (prefixes : Slice m31.M31)
+  (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice m31.M31) × Std.U64 × Std.Usize) ((Slice
+    m31.M31) × Std.U64))
+  := do
+  if i < n
+  then
+    let i1 ← lift (UScalar.cast .U32 acc)
+    let s ← Slice.update prefixes i i1
+    let m ← Slice.index_usize xs i
+    let i2 ← lift (UScalar.cast .U64 m)
+    let i3 ← lift (core.num.U64.wrapping_mul acc i2)
+    let i4 ← m31.P64
+    let acc1 ← i3 % i4
+    let i5 ← lift (Std.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i5))
+  else ok (done (prefixes, acc))
+
+/-- [solmath_fields::m31::batch_inv_prefixes]: loop 2:
+    Source: 'src/m31.rs', lines 301:4-305:5 -/
+@[rust_loop]
+def m31.batch_inv_prefixes_loop2
+  (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
+  (acc : Std.U64) (i : Std.Usize) :
+  Result ((Slice m31.M31) × Std.U64)
+  := do
+  loop
+    (fun (prefixes1, acc1, i1) => m31.batch_inv_prefixes_loop2.body xs n
+      prefixes1 acc1 i1)
+    (prefixes, acc, i)
+
+/-- [solmath_fields::m31::batch_inv_prefixes]:
+    Source: 'src/m31.rs', lines 278:0-307:1 -/
+def m31.batch_inv_prefixes
+  (xs : Slice m31.M31) (prefixes : Slice m31.M31) :
+  Result (Std.U32 × (Slice m31.M31))
+  := do
+  let n := Slice.len xs
+  let (_, index_mut_back) ← Slice.index_mut_usize prefixes 0#usize
+  let m ← Slice.index_usize xs 0#usize
+  let acc ← lift (UScalar.cast .U64 m)
+  if n >= 4#usize
+  then
+    let limit ← lift (Std.Usize.wrapping_sub n 3#usize)
+    let s := index_mut_back m31.M31.ONE
+    let (prefixes1, acc1, i) ←
+      m31.batch_inv_prefixes_loop0 xs s acc 1#usize limit
+    let (prefixes2, acc2) ←
+      m31.batch_inv_prefixes_loop1 xs prefixes1 n acc1 i
+    let i1 ← lift (UScalar.cast .U32 acc2)
+    ok (i1, prefixes2)
+  else
+    let s := index_mut_back m31.M31.ONE
+    let (prefixes1, acc1) ← m31.batch_inv_prefixes_loop2 xs s n acc 1#usize
+    let i ← lift (UScalar.cast .U32 acc1)
+    ok (i, prefixes1)
+
+/-- [solmath_fields::m31::pow2]: loop body 0:
+    Source: 'src/m31.rs', lines 344:4-347:5 -/
+@[rust_loop_body]
+def m31.pow2_loop.body
+  (x : m31.M31) (k : Std.U32) :
+  Result (ControlFlow (m31.M31 × Std.U32) m31.M31)
+  := do
+  if k > 0#u32
+  then
+    let x1 ← m31.M31.square x
+    let k1 ← lift (core.num.U32.wrapping_sub k 1#u32)
+    ok (cont (x1, k1))
+  else ok (done x)
+
+/-- [solmath_fields::m31::pow2]: loop 0:
+    Source: 'src/m31.rs', lines 344:4-347:5 -/
+@[rust_loop]
+def m31.pow2_loop (x : m31.M31) (k : Std.U32) : Result m31.M31 := do
+  loop
+    (fun (x1, k1) => m31.pow2_loop.body x1 k1)
+    (x, k)
+
+/-- [solmath_fields::m31::pow2]:
+    Source: 'src/m31.rs', lines 343:0-349:1 -/
+@[reducible]
+def m31.pow2 (x : m31.M31) (k : Std.U32) : Result m31.M31 := do
+  m31.pow2_loop x k
+
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::try_inv]:
-    Source: 'src/m31.rs', lines 63:4-69:5
+    Source: 'src/m31.rs', lines 230:4-243:5
     Visibility: public -/
 def m31.M31.try_inv (self : m31.M31) : Result (Option m31.M31) := do
   if self = 0#u32
   then ok none
-  else let m ← quintic.m31_inv self
-       ok (some m)
+  else
+    let x2 ← m31.M31.square self
+    let x4 ← m31.M31.square x2
+    let x5 ← m31.M31.mul x4 self
+    let m ← m31.M31.square x5
+    let p1 ← m31.M31.mul m x5
+    let m1 ← m31.pow2 p1 4#u32
+    let p2 ← m31.M31.mul m1 p1
+    let m2 ← m31.pow2 p2 4#u32
+    let p3 ← m31.M31.mul m2 p1
+    let m3 ← m31.pow2 p3 12#u32
+    let p6 ← m31.M31.mul m3 p3
+    let m4 ← m31.pow2 p6 4#u32
+    let p7 ← m31.M31.mul m4 p1
+    let m5 ← m31.pow2 p7 3#u32
+    let m6 ← m31.M31.mul m5 x5
+    ok (some m6)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]: loop body 0:
+    Source: 'src/m31.rs', lines 176:8-194:9
+    Visibility: public -/
+@[rust_loop_body]
+def m31.M31.batch_inv_loop0.body
+  (xs : Slice m31.M31) (n : Std.Usize) (out : Slice m31.M31)
+  (inv_acc : Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((Slice m31.M31) × Std.U64 × Std.Usize) ((Slice
+    m31.M31) × Std.U64 × Std.Usize))
+  := do
+  if j >= 5#usize
+  then
+    if j <= n
+    then
+      let i ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let m ← Slice.index_usize xs i
+      let x0 ← lift (UScalar.cast .U64 m)
+      let i1 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let m1 ← Slice.index_usize out i1
+      let i2 ← lift (UScalar.cast .U64 m1)
+      let i3 ← lift (core.num.U64.wrapping_mul i2 inv_acc)
+      let i4 ← m31.P64
+      let i5 ← i3 % i4
+      let i6 ← lift (UScalar.cast .U32 i5)
+      let i7 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let out1 ← Slice.update out i7 i6
+      let i8 ← lift (core.num.U64.wrapping_mul inv_acc x0)
+      let inv_acc1 ← i8 % i4
+      let i9 ← lift (Std.Usize.wrapping_sub j 2#usize)
+      let m2 ← Slice.index_usize xs i9
+      let x1 ← lift (UScalar.cast .U64 m2)
+      let i10 ← lift (Std.Usize.wrapping_sub j 2#usize)
+      let m3 ← Slice.index_usize out1 i10
+      let i11 ← lift (UScalar.cast .U64 m3)
+      let i12 ← lift (core.num.U64.wrapping_mul i11 inv_acc1)
+      let i13 ← i12 % i4
+      let i14 ← lift (UScalar.cast .U32 i13)
+      let i15 ← lift (Std.Usize.wrapping_sub j 2#usize)
+      let out2 ← Slice.update out1 i15 i14
+      let i16 ← lift (core.num.U64.wrapping_mul inv_acc1 x1)
+      let inv_acc2 ← i16 % i4
+      let i17 ← lift (Std.Usize.wrapping_sub j 3#usize)
+      let m4 ← Slice.index_usize xs i17
+      let x2 ← lift (UScalar.cast .U64 m4)
+      let i18 ← lift (Std.Usize.wrapping_sub j 3#usize)
+      let m5 ← Slice.index_usize out2 i18
+      let i19 ← lift (UScalar.cast .U64 m5)
+      let i20 ← lift (core.num.U64.wrapping_mul i19 inv_acc2)
+      let i21 ← i20 % i4
+      let i22 ← lift (UScalar.cast .U32 i21)
+      let i23 ← lift (Std.Usize.wrapping_sub j 3#usize)
+      let out3 ← Slice.update out2 i23 i22
+      let i24 ← lift (core.num.U64.wrapping_mul inv_acc2 x2)
+      let inv_acc3 ← i24 % i4
+      let i25 ← lift (Std.Usize.wrapping_sub j 4#usize)
+      let m6 ← Slice.index_usize xs i25
+      let x3 ← lift (UScalar.cast .U64 m6)
+      let i26 ← lift (Std.Usize.wrapping_sub j 4#usize)
+      let m7 ← Slice.index_usize out3 i26
+      let i27 ← lift (UScalar.cast .U64 m7)
+      let i28 ← lift (core.num.U64.wrapping_mul i27 inv_acc3)
+      let i29 ← i28 % i4
+      let i30 ← lift (UScalar.cast .U32 i29)
+      let i31 ← lift (Std.Usize.wrapping_sub j 4#usize)
+      let s ← Slice.update out3 i31 i30
+      let i32 ← lift (core.num.U64.wrapping_mul inv_acc3 x3)
+      let inv_acc4 ← i32 % i4
+      let j1 ← lift (Std.Usize.wrapping_sub j 4#usize)
+      ok (cont (s, inv_acc4, j1))
+    else ok (done (out, inv_acc, j))
+  else ok (done (out, inv_acc, j))
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]: loop 0:
+    Source: 'src/m31.rs', lines 176:8-194:9
+    Visibility: public -/
+@[rust_loop]
+def m31.M31.batch_inv_loop0
+  (xs : Slice m31.M31) (out : Slice m31.M31) (n : Std.Usize)
+  (inv_acc : Std.U64) (j : Std.Usize) :
+  Result ((Slice m31.M31) × Std.U64 × Std.Usize)
+  := do
+  loop
+    (fun (out1, inv_acc1, j1) => m31.M31.batch_inv_loop0.body xs n out1
+      inv_acc1 j1)
+    (out, inv_acc, j)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]: loop body 1:
+    Source: 'src/m31.rs', lines 195:8-200:9
+    Visibility: public -/
+@[rust_loop_body]
+def m31.M31.batch_inv_loop1.body
+  (xs : Slice m31.M31) (n : Std.Usize) (out : Slice m31.M31)
+  (inv_acc : Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((Slice m31.M31) × Std.U64 × Std.Usize) ((Slice
+    m31.M31) × Std.U64))
+  := do
+  if j > 1#usize
+  then
+    if j <= n
+    then
+      let i ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let m ← Slice.index_usize xs i
+      let xj ← lift (UScalar.cast .U64 m)
+      let i1 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let m1 ← Slice.index_usize out i1
+      let i2 ← lift (UScalar.cast .U64 m1)
+      let i3 ← lift (core.num.U64.wrapping_mul i2 inv_acc)
+      let i4 ← m31.P64
+      let i5 ← i3 % i4
+      let i6 ← lift (UScalar.cast .U32 i5)
+      let i7 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let s ← Slice.update out i7 i6
+      let i8 ← lift (core.num.U64.wrapping_mul inv_acc xj)
+      let inv_acc1 ← i8 % i4
+      let j1 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      ok (cont (s, inv_acc1, j1))
+    else ok (done (out, inv_acc))
+  else ok (done (out, inv_acc))
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]: loop 1:
+    Source: 'src/m31.rs', lines 195:8-200:9
+    Visibility: public -/
+@[rust_loop]
+def m31.M31.batch_inv_loop1
+  (xs : Slice m31.M31) (out : Slice m31.M31) (n : Std.Usize)
+  (inv_acc : Std.U64) (j : Std.Usize) :
+  Result ((Slice m31.M31) × Std.U64)
+  := do
+  loop
+    (fun (out1, inv_acc1, j1) => m31.M31.batch_inv_loop1.body xs n out1
+      inv_acc1 j1)
+    (out, inv_acc, j)
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]:
+    Source: 'src/m31.rs', lines 161:4-203:5
+    Visibility: public -/
+def m31.M31.batch_inv
+  (xs : Slice m31.M31) (out : Slice m31.M31) :
+  Result (Bool × (Slice m31.M31))
+  := do
+  let n := Slice.len xs
+  let i := Slice.len out
+  if i != n
+  then ok (false, out)
+  else
+    if n = 0#usize
+    then ok (true, out)
+    else
+      let (acc, out1) ← m31.batch_inv_prefixes xs out
+      let o ← m31.M31.try_inv acc
+      match o with
+      | none => ok (false, out1)
+      | some v =>
+        let inv_acc ← lift (UScalar.cast .U64 v)
+        let (out2, inv_acc1, j) ← m31.M31.batch_inv_loop0 xs out1 n inv_acc n
+        let (out3, inv_acc2) ← m31.M31.batch_inv_loop1 xs out2 n inv_acc1 j
+        let i1 ← lift (UScalar.cast .U32 inv_acc2)
+        let out4 ← Slice.update out3 0#usize i1
+        ok (true, out4)
+
+/-- [solmath_fields::m31::batch_inv_finish_in_place]: loop body 0:
+    Source: 'src/m31.rs', lines 314:4-332:5 -/
+@[rust_loop_body]
+def m31.batch_inv_finish_in_place_loop0.body
+  (prefixes : Slice m31.M31) (n : Std.Usize) (xs : Slice m31.M31)
+  (inv_acc : Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((Slice m31.M31) × Std.U64 × Std.Usize) ((Slice
+    m31.M31) × Std.U64 × Std.Usize))
+  := do
+  if j >= 5#usize
+  then
+    if j <= n
+    then
+      let i ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let m ← Slice.index_usize xs i
+      let x0 ← lift (UScalar.cast .U64 m)
+      let i1 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let m1 ← Slice.index_usize prefixes i1
+      let i2 ← lift (UScalar.cast .U64 m1)
+      let i3 ← lift (core.num.U64.wrapping_mul i2 inv_acc)
+      let i4 ← m31.P64
+      let i5 ← i3 % i4
+      let i6 ← lift (UScalar.cast .U32 i5)
+      let i7 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let xs1 ← Slice.update xs i7 i6
+      let i8 ← lift (core.num.U64.wrapping_mul inv_acc x0)
+      let inv_acc1 ← i8 % i4
+      let i9 ← lift (Std.Usize.wrapping_sub j 2#usize)
+      let m2 ← Slice.index_usize xs1 i9
+      let x1 ← lift (UScalar.cast .U64 m2)
+      let i10 ← lift (Std.Usize.wrapping_sub j 2#usize)
+      let m3 ← Slice.index_usize prefixes i10
+      let i11 ← lift (UScalar.cast .U64 m3)
+      let i12 ← lift (core.num.U64.wrapping_mul i11 inv_acc1)
+      let i13 ← i12 % i4
+      let i14 ← lift (UScalar.cast .U32 i13)
+      let i15 ← lift (Std.Usize.wrapping_sub j 2#usize)
+      let xs2 ← Slice.update xs1 i15 i14
+      let i16 ← lift (core.num.U64.wrapping_mul inv_acc1 x1)
+      let inv_acc2 ← i16 % i4
+      let i17 ← lift (Std.Usize.wrapping_sub j 3#usize)
+      let m4 ← Slice.index_usize xs2 i17
+      let x2 ← lift (UScalar.cast .U64 m4)
+      let i18 ← lift (Std.Usize.wrapping_sub j 3#usize)
+      let m5 ← Slice.index_usize prefixes i18
+      let i19 ← lift (UScalar.cast .U64 m5)
+      let i20 ← lift (core.num.U64.wrapping_mul i19 inv_acc2)
+      let i21 ← i20 % i4
+      let i22 ← lift (UScalar.cast .U32 i21)
+      let i23 ← lift (Std.Usize.wrapping_sub j 3#usize)
+      let xs3 ← Slice.update xs2 i23 i22
+      let i24 ← lift (core.num.U64.wrapping_mul inv_acc2 x2)
+      let inv_acc3 ← i24 % i4
+      let i25 ← lift (Std.Usize.wrapping_sub j 4#usize)
+      let m6 ← Slice.index_usize xs3 i25
+      let x3 ← lift (UScalar.cast .U64 m6)
+      let i26 ← lift (Std.Usize.wrapping_sub j 4#usize)
+      let m7 ← Slice.index_usize prefixes i26
+      let i27 ← lift (UScalar.cast .U64 m7)
+      let i28 ← lift (core.num.U64.wrapping_mul i27 inv_acc3)
+      let i29 ← i28 % i4
+      let i30 ← lift (UScalar.cast .U32 i29)
+      let i31 ← lift (Std.Usize.wrapping_sub j 4#usize)
+      let s ← Slice.update xs3 i31 i30
+      let i32 ← lift (core.num.U64.wrapping_mul inv_acc3 x3)
+      let inv_acc4 ← i32 % i4
+      let j1 ← lift (Std.Usize.wrapping_sub j 4#usize)
+      ok (cont (s, inv_acc4, j1))
+    else ok (done (xs, inv_acc, j))
+  else ok (done (xs, inv_acc, j))
+
+/-- [solmath_fields::m31::batch_inv_finish_in_place]: loop 0:
+    Source: 'src/m31.rs', lines 314:4-332:5 -/
+@[rust_loop]
+def m31.batch_inv_finish_in_place_loop0
+  (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
+  (inv_acc : Std.U64) (j : Std.Usize) :
+  Result ((Slice m31.M31) × Std.U64 × Std.Usize)
+  := do
+  loop
+    (fun (xs1, inv_acc1, j1) => m31.batch_inv_finish_in_place_loop0.body
+      prefixes n xs1 inv_acc1 j1)
+    (xs, inv_acc, j)
+
+/-- [solmath_fields::m31::batch_inv_finish_in_place]: loop body 1:
+    Source: 'src/m31.rs', lines 333:4-338:5 -/
+@[rust_loop_body]
+def m31.batch_inv_finish_in_place_loop1.body
+  (prefixes : Slice m31.M31) (n : Std.Usize) (xs : Slice m31.M31)
+  (inv_acc : Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((Slice m31.M31) × Std.U64 × Std.Usize) ((Slice
+    m31.M31) × Std.U64))
+  := do
+  if j > 1#usize
+  then
+    if j <= n
+    then
+      let i ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let m ← Slice.index_usize xs i
+      let xj ← lift (UScalar.cast .U64 m)
+      let i1 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let m1 ← Slice.index_usize prefixes i1
+      let i2 ← lift (UScalar.cast .U64 m1)
+      let i3 ← lift (core.num.U64.wrapping_mul i2 inv_acc)
+      let i4 ← m31.P64
+      let i5 ← i3 % i4
+      let i6 ← lift (UScalar.cast .U32 i5)
+      let i7 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      let s ← Slice.update xs i7 i6
+      let i8 ← lift (core.num.U64.wrapping_mul inv_acc xj)
+      let inv_acc1 ← i8 % i4
+      let j1 ← lift (Std.Usize.wrapping_sub j 1#usize)
+      ok (cont (s, inv_acc1, j1))
+    else ok (done (xs, inv_acc))
+  else ok (done (xs, inv_acc))
+
+/-- [solmath_fields::m31::batch_inv_finish_in_place]: loop 1:
+    Source: 'src/m31.rs', lines 333:4-338:5 -/
+@[rust_loop]
+def m31.batch_inv_finish_in_place_loop1
+  (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
+  (inv_acc : Std.U64) (j : Std.Usize) :
+  Result ((Slice m31.M31) × Std.U64)
+  := do
+  loop
+    (fun (xs1, inv_acc1, j1) => m31.batch_inv_finish_in_place_loop1.body
+      prefixes n xs1 inv_acc1 j1)
+    (xs, inv_acc, j)
+
+/-- [solmath_fields::m31::batch_inv_finish_in_place]:
+    Source: 'src/m31.rs', lines 310:0-340:1 -/
+def m31.batch_inv_finish_in_place
+  (xs : Slice m31.M31) (prefixes : Slice m31.M31) (inv_all : m31.M31) :
+  Result (Slice m31.M31)
+  := do
+  let n := Slice.len xs
+  let inv_acc ← lift (UScalar.cast .U64 inv_all)
+  let (xs1, inv_acc1, j) ←
+    m31.batch_inv_finish_in_place_loop0 xs prefixes n inv_acc n
+  let (xs2, inv_acc2) ←
+    m31.batch_inv_finish_in_place_loop1 xs1 prefixes n inv_acc1 j
+  let i ← lift (UScalar.cast .U32 inv_acc2)
+  Slice.update xs2 0#usize i
+
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv_in_place]:
+    Source: 'src/m31.rs', lines 209:4-224:5
+    Visibility: public -/
+def m31.M31.batch_inv_in_place
+  (xs : Slice m31.M31) (scratch : Slice m31.M31) :
+  Result (Bool × (Slice m31.M31) × (Slice m31.M31))
+  := do
+  let n := Slice.len xs
+  let i := Slice.len scratch
+  if i < n
+  then ok (false, xs, scratch)
+  else
+    if n = 0#usize
+    then ok (true, xs, scratch)
+    else
+      let (acc, scratch1) ← m31.batch_inv_prefixes xs scratch
+      let o ← m31.M31.try_inv acc
+      match o with
+      | none => ok (false, xs, scratch1)
+      | some v =>
+        let xs1 ← m31.batch_inv_finish_in_place xs scratch1 v
+        ok (true, xs1, scratch1)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::from_le_bytes]:
-    Source: 'src/m31.rs', lines 73:4-75:5
+    Source: 'src/m31.rs', lines 247:4-249:5
     Visibility: public -/
 def m31.M31.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option m31.M31) := do
@@ -7033,7 +7990,7 @@ def m31.M31.from_le_bytes
   m31.M31.new i
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::to_le_bytes]:
-    Source: 'src/m31.rs', lines 78:4-80:5
+    Source: 'src/m31.rs', lines 252:4-254:5
     Visibility: public -/
 def m31.M31.to_le_bytes (self : m31.M31) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
@@ -7143,9 +8100,32 @@ def poseidon2.INTERNAL : Array Std.U32 22#usize :=
     1454401818#u32, 1916984863#u32, 1010267433#u32, 865826083#u32
     ]
 
-/-- [solmath_fields::poseidon2::sbox]:
-    Source: 'src/poseidon2.rs', lines 80:0-84:1 -/
-def poseidon2.sbox (x : Std.U64) : Result Std.U64 := do
+/-- [solmath_fields::poseidon2::block4]:
+    Source: 'src/poseidon2.rs', lines 82:0-90:1 -/
+def poseidon2.block4
+  (a : Std.U64) (b : Std.U64) (c : Std.U64) (d : Std.U64) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  let i ← lift (core.num.U64.wrapping_add a b)
+  let i1 ← lift (core.num.U64.wrapping_add i c)
+  let t ← lift (core.num.U64.wrapping_add i1 d)
+  let i2 ← lift (core.num.U64.wrapping_add t a)
+  let i3 ← lift (Std.U64.wrapping_shl b 1#u32)
+  let i4 ← lift (core.num.U64.wrapping_add i2 i3)
+  let i5 ← lift (core.num.U64.wrapping_add t b)
+  let i6 ← lift (Std.U64.wrapping_shl c 1#u32)
+  let i7 ← lift (core.num.U64.wrapping_add i5 i6)
+  let i8 ← lift (core.num.U64.wrapping_add t c)
+  let i9 ← lift (Std.U64.wrapping_shl d 1#u32)
+  let i10 ← lift (core.num.U64.wrapping_add i8 i9)
+  let i11 ← lift (core.num.U64.wrapping_add t d)
+  let i12 ← lift (Std.U64.wrapping_shl a 1#u32)
+  let i13 ← lift (core.num.U64.wrapping_add i11 i12)
+  ok (i4, i7, i10, i13)
+
+/-- [solmath_fields::poseidon2::sbox_small]:
+    Source: 'src/poseidon2.rs', lines 94:0-98:1 -/
+def poseidon2.sbox_small (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
   let i1 ← m31.P64
   let x2 ← i % i1
@@ -7154,485 +8134,977 @@ def poseidon2.sbox (x : Std.U64) : Result Std.U64 := do
   let i3 ← lift (core.num.U64.wrapping_mul x4 x)
   i3 % i1
 
-/-- [solmath_fields::poseidon2::mix_blocks]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 91:4-102:5 -/
+/-- [solmath_fields::poseidon2::sbox]:
+    Source: 'src/poseidon2.rs', lines 102:0-104:1 -/
+def poseidon2.sbox (x : Std.U64) : Result Std.U64 := do
+  let i ← m31.P64
+  let i1 ← x % i
+  poseidon2.sbox_small i1
+
+/-- [solmath_fields::poseidon2::sum_cols]: loop body 0:
+    Source: 'src/poseidon2.rs', lines 115:4-121:5 -/
 @[rust_loop_body]
-def poseidon2.mix_blocks_loop.body
-  (s : Array Std.U64 24#usize) (k : Std.Usize) :
+def poseidon2.sum_cols_loop.body
+  (s : Array Std.U64 24#usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64)
+  (c3 : Std.U64) (k : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.Usize)
+    (Std.U64 × Std.U64 × Std.U64 × Std.U64))
+  := do
+  if k < poseidon2.WIDTH
+  then
+    let i ← Array.index_usize s k
+    let c01 ← lift (core.num.U64.wrapping_add c0 i)
+    let i1 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let i2 ← Array.index_usize s i1
+    let c11 ← lift (core.num.U64.wrapping_add c1 i2)
+    let i3 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let i4 ← Array.index_usize s i3
+    let c21 ← lift (core.num.U64.wrapping_add c2 i4)
+    let i5 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let i6 ← Array.index_usize s i5
+    let c31 ← lift (core.num.U64.wrapping_add c3 i6)
+    let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
+    ok (cont (c01, c11, c21, c31, k1))
+  else ok (done (c0, c1, c2, c3))
+
+/-- [solmath_fields::poseidon2::sum_cols]: loop 0:
+    Source: 'src/poseidon2.rs', lines 115:4-121:5 -/
+@[rust_loop]
+def poseidon2.sum_cols_loop
+  (s : Array Std.U64 24#usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64)
+  (c3 : Std.U64) (k : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (c01, c11, c21, c31, k1) => poseidon2.sum_cols_loop.body s c01 c11 c21
+      c31 k1)
+    (c0, c1, c2, c3, k)
+
+/-- [solmath_fields::poseidon2::sum_cols]:
+    Source: 'src/poseidon2.rs', lines 109:0-126:1 -/
+def poseidon2.sum_cols
+  (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize) :
+  Result (Array Std.U64 4#usize)
+  := do
+  let (c0, c1, c2, c3) ←
+    poseidon2.sum_cols_loop s 0#u64 0#u64 0#u64 0#u64 0#usize
+  let col1 ← Array.update col 0#usize c0
+  let col2 ← Array.update col1 1#usize c1
+  let col3 ← Array.update col2 2#usize c2
+  Array.update col3 3#usize c3
+
+/-- [solmath_fields::poseidon2::init_external]: loop body 0:
+    Source: 'src/poseidon2.rs', lines 133:4-145:5 -/
+@[rust_loop_body]
+def poseidon2.init_external_loop.body
+  (state : Array m31.M31 24#usize) (s : Array Std.U64 24#usize) (k : Std.Usize)
+  :
   Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
     24#usize))
   := do
   if k < poseidon2.WIDTH
   then
-    let a ← Array.index_usize s k
-    let i ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let b ← Array.index_usize s i
-    let i1 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let c ← Array.index_usize s i1
-    let i2 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let d ← Array.index_usize s i2
-    let i3 ← lift (core.num.U64.wrapping_add a b)
-    let i4 ← lift (core.num.U64.wrapping_add i3 c)
-    let t ← lift (core.num.U64.wrapping_add i4 d)
-    let i5 ← lift (core.num.U64.wrapping_add t a)
-    let i6 ← lift (Std.U64.wrapping_shl b 1#u32)
-    let i7 ← lift (core.num.U64.wrapping_add i5 i6)
-    let s1 ← Array.update s k i7
-    let i8 ← lift (core.num.U64.wrapping_add t b)
-    let i9 ← lift (Std.U64.wrapping_shl c 1#u32)
-    let i10 ← lift (core.num.U64.wrapping_add i8 i9)
-    let i11 ← lift (core.num.Usize.wrapping_add k 1#usize)
-    let s2 ← Array.update s1 i11 i10
-    let i12 ← lift (core.num.U64.wrapping_add t c)
-    let i13 ← lift (Std.U64.wrapping_shl d 1#u32)
-    let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+    let m ← Array.index_usize state k
+    let i ← lift (UScalar.cast .U64 m)
+    let i1 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let m1 ← Array.index_usize state i1
+    let i2 ← lift (UScalar.cast .U64 m1)
+    let i3 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let m2 ← Array.index_usize state i3
+    let i4 ← lift (UScalar.cast .U64 m2)
+    let i5 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let m3 ← Array.index_usize state i5
+    let i6 ← lift (UScalar.cast .U64 m3)
+    let (y0, y1, y2, y3) ← poseidon2.block4 i i2 i4 i6
+    let s1 ← Array.update s k y0
+    let i7 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let s2 ← Array.update s1 i7 y1
+    let i8 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let s3 ← Array.update s2 i8 y2
+    let i9 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let a ← Array.update s3 i9 y3
+    let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
+    ok (cont (a, k1))
+  else ok (done s)
+
+/-- [solmath_fields::poseidon2::init_external]: loop 0:
+    Source: 'src/poseidon2.rs', lines 133:4-145:5 -/
+@[rust_loop]
+def poseidon2.init_external_loop
+  (state : Array m31.M31 24#usize) (s : Array Std.U64 24#usize) (k : Std.Usize)
+  :
+  Result (Array Std.U64 24#usize)
+  := do
+  loop
+    (fun (s1, k1) => poseidon2.init_external_loop.body state s1 k1)
+    (s, k)
+
+/-- [solmath_fields::poseidon2::init_external]:
+    Source: 'src/poseidon2.rs', lines 131:0-147:1 -/
+def poseidon2.init_external
+  (state : Array m31.M31 24#usize) (s : Array Std.U64 24#usize)
+  (col : Array Std.U64 4#usize) :
+  Result ((Array Std.U64 24#usize) × (Array Std.U64 4#usize))
+  := do
+  let s1 ← poseidon2.init_external_loop state s 0#usize
+  let col1 ← poseidon2.sum_cols s1 col
+  ok (s1, col1)
+
+/-- [solmath_fields::poseidon2::full_round_carry]: loop body 0:
+    Source: 'src/poseidon2.rs', lines 158:4-181:5 -/
+@[rust_loop_body]
+def poseidon2.full_round_carry_loop.body
+  (rc : Array Std.U32 24#usize) (p0 : Std.U64) (p1 : Std.U64) (p2 : Std.U64)
+  (p3 : Std.U64) (s : Array Std.U64 24#usize) (k : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
+    24#usize))
+  := do
+  if k < poseidon2.WIDTH
+  then
+    let i ← Array.index_usize s k
+    let i1 ← lift (core.num.U64.wrapping_add i p0)
+    let i2 ← Array.index_usize rc k
+    let i3 ← lift (UScalar.cast .U64 i2)
+    let i4 ← lift (core.num.U64.wrapping_add i1 i3)
+    let a ← poseidon2.sbox i4
+    let i5 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let i6 ← Array.index_usize s i5
+    let i7 ← lift (core.num.U64.wrapping_add i6 p1)
+    let i8 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let i9 ← Array.index_usize rc i8
+    let i10 ← lift (UScalar.cast .U64 i9)
+    let i11 ← lift (core.num.U64.wrapping_add i7 i10)
+    let b ← poseidon2.sbox i11
+    let i12 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let i13 ← Array.index_usize s i12
+    let i14 ← lift (core.num.U64.wrapping_add i13 p2)
     let i15 ← lift (core.num.Usize.wrapping_add k 2#usize)
-    let s3 ← Array.update s2 i15 i14
-    let i16 ← lift (core.num.U64.wrapping_add t d)
-    let i17 ← lift (Std.U64.wrapping_shl a 1#u32)
-    let i18 ← lift (core.num.U64.wrapping_add i16 i17)
+    let i16 ← Array.index_usize rc i15
+    let i17 ← lift (UScalar.cast .U64 i16)
+    let i18 ← lift (core.num.U64.wrapping_add i14 i17)
+    let c ← poseidon2.sbox i18
     let i19 ← lift (core.num.Usize.wrapping_add k 3#usize)
-    let a1 ← Array.update s3 i19 i18
+    let i20 ← Array.index_usize s i19
+    let i21 ← lift (core.num.U64.wrapping_add i20 p3)
+    let i22 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let i23 ← Array.index_usize rc i22
+    let i24 ← lift (UScalar.cast .U64 i23)
+    let i25 ← lift (core.num.U64.wrapping_add i21 i24)
+    let d ← poseidon2.sbox i25
+    let (y0, y1, y2, y3) ← poseidon2.block4 a b c d
+    let s1 ← Array.update s k y0
+    let i26 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let s2 ← Array.update s1 i26 y1
+    let i27 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let s3 ← Array.update s2 i27 y2
+    let i28 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let a1 ← Array.update s3 i28 y3
     let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
     ok (cont (a1, k1))
   else ok (done s)
 
-/-- [solmath_fields::poseidon2::mix_blocks]: loop 0:
-    Source: 'src/poseidon2.rs', lines 91:4-102:5 -/
+/-- [solmath_fields::poseidon2::full_round_carry]: loop 0:
+    Source: 'src/poseidon2.rs', lines 158:4-181:5 -/
 @[rust_loop]
-def poseidon2.mix_blocks_loop
-  (s : Array Std.U64 24#usize) (k : Std.Usize) :
+def poseidon2.full_round_carry_loop
+  (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) (p0 : Std.U64)
+  (p1 : Std.U64) (p2 : Std.U64) (p3 : Std.U64) (k : Std.Usize) :
   Result (Array Std.U64 24#usize)
   := do
   loop
-    (fun (s1, k1) => poseidon2.mix_blocks_loop.body s1 k1)
+    (fun (s1, k1) => poseidon2.full_round_carry_loop.body rc p0 p1 p2 p3 s1 k1)
     (s, k)
 
-/-- [solmath_fields::poseidon2::mix_blocks]:
-    Source: 'src/poseidon2.rs', lines 89:0-103:1 -/
-@[reducible]
-def poseidon2.mix_blocks
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  poseidon2.mix_blocks_loop s 0#usize
+/-- [solmath_fields::poseidon2::full_round_carry]:
+    Source: 'src/poseidon2.rs', lines 152:0-183:1 -/
+def poseidon2.full_round_carry
+  (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize)
+  (rc : Array Std.U32 24#usize) :
+  Result ((Array Std.U64 24#usize) × (Array Std.U64 4#usize))
+  := do
+  let p0 ← Array.index_usize col 0#usize
+  let p1 ← Array.index_usize col 1#usize
+  let p2 ← Array.index_usize col 2#usize
+  let p3 ← Array.index_usize col 3#usize
+  let s1 ← poseidon2.full_round_carry_loop s rc p0 p1 p2 p3 0#usize
+  let col1 ← poseidon2.sum_cols s1 col
+  ok (s1, col1)
 
-/-- [solmath_fields::poseidon2::mix_columns]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 110:4-124:5 -/
+/-- [solmath_fields::poseidon2::full_round_canon]: loop body 0:
+    Source: 'src/poseidon2.rs', lines 190:4-201:5 -/
 @[rust_loop_body]
-def poseidon2.mix_columns_loop.body
-  (s : Array Std.U64 24#usize) (c : Std.Usize) :
+def poseidon2.full_round_canon_loop.body
+  (rc : Array Std.U32 24#usize) (s : Array Std.U64 24#usize) (k : Std.Usize) :
   Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
     24#usize))
   := do
-  if c < 4#usize
+  if k < poseidon2.WIDTH
   then
-    let i ← Array.index_usize s c
-    let i1 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i2 ← Array.index_usize s i1
+    let i ← Array.index_usize s k
+    let i1 ← Array.index_usize rc k
+    let i2 ← lift (UScalar.cast .U64 i1)
     let i3 ← lift (core.num.U64.wrapping_add i i2)
-    let i4 ← lift (core.num.Usize.wrapping_add c 8#usize)
+    let a ← poseidon2.sbox_small i3
+    let i4 ← lift (core.num.Usize.wrapping_add k 1#usize)
     let i5 ← Array.index_usize s i4
-    let i6 ← lift (core.num.U64.wrapping_add i3 i5)
-    let i7 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i8 ← Array.index_usize s i7
-    let i9 ← lift (core.num.U64.wrapping_add i6 i8)
-    let i10 ← lift (core.num.Usize.wrapping_add c 16#usize)
+    let i6 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let i7 ← Array.index_usize rc i6
+    let i8 ← lift (UScalar.cast .U64 i7)
+    let i9 ← lift (core.num.U64.wrapping_add i5 i8)
+    let b ← poseidon2.sbox_small i9
+    let i10 ← lift (core.num.Usize.wrapping_add k 2#usize)
     let i11 ← Array.index_usize s i10
-    let i12 ← lift (core.num.U64.wrapping_add i9 i11)
-    let i13 ← lift (core.num.Usize.wrapping_add c 20#usize)
-    let i14 ← Array.index_usize s i13
-    let sum ← lift (core.num.U64.wrapping_add i12 i14)
-    let i15 ← lift (core.num.U64.wrapping_add i sum)
-    let s1 ← Array.update s c i15
-    let i16 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let i17 ← Array.index_usize s1 i16
-    let i18 ← lift (core.num.U64.wrapping_add i17 sum)
-    let i19 ← lift (core.num.Usize.wrapping_add c 4#usize)
-    let s2 ← Array.update s1 i19 i18
-    let i20 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let i21 ← Array.index_usize s2 i20
-    let i22 ← lift (core.num.U64.wrapping_add i21 sum)
-    let i23 ← lift (core.num.Usize.wrapping_add c 8#usize)
-    let s3 ← Array.update s2 i23 i22
-    let i24 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let i25 ← Array.index_usize s3 i24
-    let i26 ← lift (core.num.U64.wrapping_add i25 sum)
-    let i27 ← lift (core.num.Usize.wrapping_add c 12#usize)
-    let s4 ← Array.update s3 i27 i26
-    let i28 ← lift (core.num.Usize.wrapping_add c 16#usize)
-    let i29 ← Array.index_usize s4 i28
-    let i30 ← lift (core.num.U64.wrapping_add i29 sum)
-    let i31 ← lift (core.num.Usize.wrapping_add c 16#usize)
-    let s5 ← Array.update s4 i31 i30
-    let i32 ← lift (core.num.Usize.wrapping_add c 20#usize)
-    let i33 ← Array.index_usize s5 i32
-    let i34 ← lift (core.num.U64.wrapping_add i33 sum)
-    let i35 ← lift (core.num.Usize.wrapping_add c 20#usize)
-    let a ← Array.update s5 i35 i34
-    let c1 ← lift (core.num.Usize.wrapping_add c 1#usize)
-    ok (cont (a, c1))
+    let i12 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let i13 ← Array.index_usize rc i12
+    let i14 ← lift (UScalar.cast .U64 i13)
+    let i15 ← lift (core.num.U64.wrapping_add i11 i14)
+    let c ← poseidon2.sbox_small i15
+    let i16 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let i17 ← Array.index_usize s i16
+    let i18 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let i19 ← Array.index_usize rc i18
+    let i20 ← lift (UScalar.cast .U64 i19)
+    let i21 ← lift (core.num.U64.wrapping_add i17 i20)
+    let d ← poseidon2.sbox_small i21
+    let (y0, y1, y2, y3) ← poseidon2.block4 a b c d
+    let s1 ← Array.update s k y0
+    let i22 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let s2 ← Array.update s1 i22 y1
+    let i23 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let s3 ← Array.update s2 i23 y2
+    let i24 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let a1 ← Array.update s3 i24 y3
+    let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
+    ok (cont (a1, k1))
   else ok (done s)
 
-/-- [solmath_fields::poseidon2::mix_columns]: loop 0:
-    Source: 'src/poseidon2.rs', lines 110:4-124:5 -/
+/-- [solmath_fields::poseidon2::full_round_canon]: loop 0:
+    Source: 'src/poseidon2.rs', lines 190:4-201:5 -/
 @[rust_loop]
-def poseidon2.mix_columns_loop
-  (s : Array Std.U64 24#usize) (c : Std.Usize) :
+def poseidon2.full_round_canon_loop
+  (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) (k : Std.Usize) :
   Result (Array Std.U64 24#usize)
   := do
   loop
-    (fun (s1, c1) => poseidon2.mix_columns_loop.body s1 c1)
-    (s, c)
+    (fun (s1, k1) => poseidon2.full_round_canon_loop.body rc s1 k1)
+    (s, k)
 
-/-- [solmath_fields::poseidon2::mix_columns]:
-    Source: 'src/poseidon2.rs', lines 108:0-125:1 -/
-@[reducible]
-def poseidon2.mix_columns
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  poseidon2.mix_columns_loop s 0#usize
+/-- [solmath_fields::poseidon2::full_round_canon]:
+    Source: 'src/poseidon2.rs', lines 188:0-203:1 -/
+def poseidon2.full_round_canon
+  (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize)
+  (rc : Array Std.U32 24#usize) :
+  Result ((Array Std.U64 24#usize) × (Array Std.U64 4#usize))
+  := do
+  let s1 ← poseidon2.full_round_canon_loop s rc 0#usize
+  let col1 ← poseidon2.sum_cols s1 col
+  ok (s1, col1)
 
-/-- [solmath_fields::poseidon2::full_sbox]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 132:4-135:5 -/
+/-- [solmath_fields::poseidon2::add_col_reduce_init_partial]: loop body 0:
+    Source: 'src/poseidon2.rs', lines 218:4-238:5 -/
 @[rust_loop_body]
-def poseidon2.full_sbox_loop.body
-  (rc : Array Std.U32 24#usize) (s : Array Std.U64 24#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
+def poseidon2.add_col_reduce_init_partial_loop.body
+  (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64)
+  (s : Array Std.U64 24#usize) (rest : Std.U64) (w : Std.U64) (k : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 24#usize) × Std.U64 × Std.U64 ×
+    Std.Usize) ((Array Std.U64 24#usize) × Std.U64 × Std.U64))
+  := do
+  if k >= 4#usize
+  then
+    let i ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let i1 ← Array.index_usize s i
+    let i2 ← lift (core.num.U64.wrapping_add i1 c3)
+    let i3 ← m31.P64
+    let v3 ← i2 % i3
+    let i4 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let i5 ← Array.index_usize s i4
+    let i6 ← lift (core.num.U64.wrapping_add i5 c2)
+    let v2 ← i6 % i3
+    let i7 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let i8 ← Array.index_usize s i7
+    let i9 ← lift (core.num.U64.wrapping_add i8 c1)
+    let v1 ← i9 % i3
+    let i10 ← Array.index_usize s k
+    let i11 ← lift (core.num.U64.wrapping_add i10 c0)
+    let v0 ← i11 % i3
+    let i12 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let s1 ← Array.update s i12 v3
+    let i13 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let s2 ← Array.update s1 i13 v2
+    let i14 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let s3 ← Array.update s2 i14 v1
+    let a ← Array.update s3 k v0
+    let i15 ← lift (core.num.U64.wrapping_add rest v3)
+    let i16 ← lift (core.num.U64.wrapping_add i15 v2)
+    let i17 ← lift (core.num.U64.wrapping_add i16 v1)
+    let rest1 ← lift (core.num.U64.wrapping_add i17 v0)
+    let i18 ← lift (Std.U64.wrapping_shl w 4#u32)
+    let i19 ← lift (Std.U64.wrapping_shl v3 3#u32)
+    let i20 ← lift (core.num.U64.wrapping_add i18 i19)
+    let i21 ← lift (Std.U64.wrapping_shl v2 2#u32)
+    let i22 ← lift (core.num.U64.wrapping_add i20 i21)
+    let i23 ← lift (Std.U64.wrapping_shl v1 1#u32)
+    let i24 ← lift (core.num.U64.wrapping_add i22 i23)
+    let w1 ← lift (core.num.U64.wrapping_add i24 v0)
+    let k1 ← lift (core.num.Usize.wrapping_sub k 4#usize)
+    ok (cont (a, rest1, w1, k1))
+  else ok (done (s, rest, w))
+
+/-- [solmath_fields::poseidon2::add_col_reduce_init_partial]: loop 0:
+    Source: 'src/poseidon2.rs', lines 218:4-238:5 -/
+@[rust_loop]
+def poseidon2.add_col_reduce_init_partial_loop
+  (s : Array Std.U64 24#usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64)
+  (c3 : Std.U64) (rest : Std.U64) (w : Std.U64) (k : Std.Usize) :
+  Result ((Array Std.U64 24#usize) × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (s1, rest1, w1, k1) => poseidon2.add_col_reduce_init_partial_loop.body
+      c0 c1 c2 c3 s1 rest1 w1 k1)
+    (s, rest, w, k)
+
+/-- [solmath_fields::poseidon2::add_col_reduce_init_partial]:
+    Source: 'src/poseidon2.rs', lines 210:0-252:1 -/
+def poseidon2.add_col_reduce_init_partial
+  (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let c0 ← Array.index_usize col 0#usize
+  let c1 ← Array.index_usize col 1#usize
+  let c2 ← Array.index_usize col 2#usize
+  let c3 ← Array.index_usize col 3#usize
+  let (s1, rest, w) ←
+    poseidon2.add_col_reduce_init_partial_loop s c0 c1 c2 c3 0#u64 0#u64
+      20#usize
+  let i ← Array.index_usize s1 3#usize
+  let i1 ← lift (core.num.U64.wrapping_add i c3)
+  let i2 ← m31.P64
+  let v3 ← i1 % i2
+  let i3 ← Array.index_usize s1 2#usize
+  let i4 ← lift (core.num.U64.wrapping_add i3 c2)
+  let v2 ← i4 % i2
+  let i5 ← Array.index_usize s1 1#usize
+  let i6 ← lift (core.num.U64.wrapping_add i5 c1)
+  let v1 ← i6 % i2
+  let s2 ← Array.update s1 3#usize v3
+  let s3 ← Array.update s2 2#usize v2
+  let s4 ← Array.update s3 1#usize v1
+  let i7 ← Array.index_usize s4 0#usize
+  let i8 ← lift (core.num.U64.wrapping_add i7 c0)
+  let i9 ← i8 % i2
+  let s5 ← Array.update s4 0#usize i9
+  let i10 ← lift (core.num.U64.wrapping_add rest v3)
+  let i11 ← lift (core.num.U64.wrapping_add i10 v2)
+  let rest1 ← lift (core.num.U64.wrapping_add i11 v1)
+  let i12 ← lift (Std.U64.wrapping_shl w 3#u32)
+  let i13 ← lift (Std.U64.wrapping_shl v3 2#u32)
+  let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+  let i15 ← lift (Std.U64.wrapping_shl v2 1#u32)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let w1 ← lift (core.num.U64.wrapping_add i16 v1)
+  ok ((rest1, w1), s5)
+
+/-- [solmath_fields::poseidon2::add_col_store]: loop body 0:
+    Source: 'src/poseidon2.rs', lines 261:4-270:5 -/
+@[rust_loop_body]
+def poseidon2.add_col_store_loop.body
+  (s : Array Std.U64 24#usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64)
+  (c3 : Std.U64) (state : Array m31.M31 24#usize) (k : Std.Usize) :
+  Result (ControlFlow ((Array m31.M31 24#usize) × Std.Usize) (Array m31.M31
     24#usize))
   := do
-  if i < poseidon2.WIDTH
+  if k < poseidon2.WIDTH
   then
-    let i1 ← Array.index_usize s i
-    let i2 ← Array.index_usize rc i
-    let i3 ← lift (UScalar.cast .U64 i2)
-    let i4 ← lift (core.num.U64.wrapping_add i1 i3)
-    let i5 ← m31.P64
-    let i6 ← i4 % i5
-    let i7 ← poseidon2.sbox i6
-    let a ← Array.update s i i7
-    let i8 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::poseidon2::full_sbox]: loop 0:
-    Source: 'src/poseidon2.rs', lines 132:4-135:5 -/
-@[rust_loop]
-def poseidon2.full_sbox_loop
-  (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) (i : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i1) => poseidon2.full_sbox_loop.body rc s1 i1)
-    (s, i)
-
-/-- [solmath_fields::poseidon2::full_sbox]:
-    Source: 'src/poseidon2.rs', lines 130:0-136:1 -/
-@[reducible]
-def poseidon2.full_sbox
-  (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  poseidon2.full_sbox_loop s rc 0#usize
-
-/-- [solmath_fields::poseidon2::full_round]:
-    Source: 'src/poseidon2.rs', lines 139:0-143:1 -/
-def poseidon2.full_round
-  (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  let s1 ← poseidon2.full_sbox s rc
-  let s2 ← poseidon2.mix_blocks s1
-  poseidon2.mix_columns s2
-
-/-- [solmath_fields::poseidon2::lane_sum]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 149:4-152:5 -/
-@[rust_loop_body]
-def poseidon2.lane_sum_loop.body
-  (s : Array Std.U64 24#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
-  := do
-  if i < poseidon2.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let sum1 ← lift (core.num.U64.wrapping_add sum i1)
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (sum1, i2))
-  else ok (done sum)
-
-/-- [solmath_fields::poseidon2::lane_sum]: loop 0:
-    Source: 'src/poseidon2.rs', lines 149:4-152:5 -/
-@[rust_loop]
-def poseidon2.lane_sum_loop
-  (s : Array Std.U64 24#usize) (sum : Std.U64) (i : Std.Usize) :
-  Result Std.U64
-  := do
-  loop
-    (fun (sum1, i1) => poseidon2.lane_sum_loop.body s sum1 i1)
-    (sum, i)
-
-/-- [solmath_fields::poseidon2::lane_sum]:
-    Source: 'src/poseidon2.rs', lines 146:0-154:1 -/
-@[reducible]
-def poseidon2.lane_sum (s : Array Std.U64 24#usize) : Result Std.U64 := do
-  poseidon2.lane_sum_loop s 0#u64 0#usize
-
-/-- [solmath_fields::poseidon2::partial_round]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 164:4-167:5 -/
-@[rust_loop_body]
-def poseidon2.partial_round_loop.body
-  (i : Std.U64) (sum : Std.U64) (s : Array Std.U64 24#usize) (i1 : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i1 < poseidon2.WIDTH
-  then
-    let i2 ← Array.index_usize s i1
-    let i3 ← lift (core.num.Usize.wrapping_sub i1 1#usize)
-    let i4 ← lift (UScalar.cast .U32 i3)
-    let i5 ← lift (Std.U64.wrapping_shl i2 i4)
-    let i6 ← lift (core.num.U64.wrapping_add sum i5)
-    let i7 ← i6 % i
-    let a ← Array.update s i1 i7
-    let i8 ← lift (core.num.Usize.wrapping_add i1 1#usize)
-    ok (cont (a, i8))
-  else ok (done s)
-
-/-- [solmath_fields::poseidon2::partial_round]: loop 0:
-    Source: 'src/poseidon2.rs', lines 164:4-167:5 -/
-@[rust_loop]
-def poseidon2.partial_round_loop
-  (i : Std.U64) (s : Array Std.U64 24#usize) (sum : Std.U64) (i1 : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i2) => poseidon2.partial_round_loop.body i sum s1 i2)
-    (s, i1)
-
-/-- [solmath_fields::poseidon2::partial_round]:
-    Source: 'src/poseidon2.rs', lines 158:0-168:1 -/
-def poseidon2.partial_round
-  (s : Array Std.U64 24#usize) (rc : Std.U32) :
-  Result (Array Std.U64 24#usize)
-  := do
-  let i ← Array.index_usize s 0#usize
-  let i1 ← lift (UScalar.cast .U64 rc)
-  let i2 ← lift (core.num.U64.wrapping_add i i1)
-  let i3 ← m31.P64
-  let i4 ← i2 % i3
-  let i5 ← poseidon2.sbox i4
-  let s1 ← Array.update s 0#usize i5
-  let sum ← poseidon2.lane_sum s1
-  let i6 ← Array.index_usize s1 0#usize
-  let i7 ← lift (core.num.U64.wrapping_sub i3 i6)
-  let i8 ← lift (Std.U64.wrapping_shl i7 1#u32)
-  let i9 ← lift (core.num.U64.wrapping_add sum i8)
-  let i10 ← i9 % i3
-  let a ← Array.update s1 0#usize i10
-  poseidon2.partial_round_loop i3 a sum 1#usize
-
-/-- [solmath_fields::poseidon2::reduce_lanes]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 173:4-176:5 -/
-@[rust_loop_body]
-def poseidon2.reduce_lanes_loop.body
-  (s : Array Std.U64 24#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i < poseidon2.WIDTH
-  then
-    let i1 ← Array.index_usize s i
+    let i ← Array.index_usize s k
+    let i1 ← lift (core.num.U64.wrapping_add i c0)
     let i2 ← m31.P64
     let i3 ← i1 % i2
-    let a ← Array.update s i i3
-    let i4 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i4))
+    let i4 ← lift (UScalar.cast .U32 i3)
+    let state1 ← Array.update state k i4
+    let i5 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let i6 ← Array.index_usize s i5
+    let i7 ← lift (core.num.U64.wrapping_add i6 c1)
+    let i8 ← i7 % i2
+    let i9 ← lift (UScalar.cast .U32 i8)
+    let i10 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    let state2 ← Array.update state1 i10 i9
+    let i11 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let i12 ← Array.index_usize s i11
+    let i13 ← lift (core.num.U64.wrapping_add i12 c2)
+    let i14 ← i13 % i2
+    let i15 ← lift (UScalar.cast .U32 i14)
+    let i16 ← lift (core.num.Usize.wrapping_add k 2#usize)
+    let state3 ← Array.update state2 i16 i15
+    let i17 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let i18 ← Array.index_usize s i17
+    let i19 ← lift (core.num.U64.wrapping_add i18 c3)
+    let i20 ← i19 % i2
+    let i21 ← lift (UScalar.cast .U32 i20)
+    let i22 ← lift (core.num.Usize.wrapping_add k 3#usize)
+    let a ← Array.update state3 i22 i21
+    let k1 ← lift (core.num.Usize.wrapping_add k 4#usize)
+    ok (cont (a, k1))
+  else ok (done state)
+
+/-- [solmath_fields::poseidon2::add_col_store]: loop 0:
+    Source: 'src/poseidon2.rs', lines 261:4-270:5 -/
+@[rust_loop]
+def poseidon2.add_col_store_loop
+  (s : Array Std.U64 24#usize) (state : Array m31.M31 24#usize) (c0 : Std.U64)
+  (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64) (k : Std.Usize) :
+  Result (Array m31.M31 24#usize)
+  := do
+  loop
+    (fun (state1, k1) => poseidon2.add_col_store_loop.body s c0 c1 c2 c3 state1
+      k1)
+    (state, k)
+
+/-- [solmath_fields::poseidon2::add_col_store]:
+    Source: 'src/poseidon2.rs', lines 255:0-271:1 -/
+def poseidon2.add_col_store
+  (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize)
+  (state : Array m31.M31 24#usize) :
+  Result (Array m31.M31 24#usize)
+  := do
+  let c0 ← Array.index_usize col 0#usize
+  let c1 ← Array.index_usize col 1#usize
+  let c2 ← Array.index_usize col 2#usize
+  let c3 ← Array.index_usize col 3#usize
+  poseidon2.add_col_store_loop s state c0 c1 c2 c3 0#usize
+
+/-- [solmath_fields::poseidon2::k2_g4]:
+    Source: 'src/poseidon2.rs', lines 281:8-307:9; this code is generated from a macro invocation at: 'src/poseidon2.rs', lines 340:0-340:73 -/
+def poseidon2.k2_g4
+  (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let i ← Array.index_usize s 23#usize
+  let i1 ← lift (Std.U64.wrapping_shl i 13#u32)
+  let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
+  let i3 ← lift (core.num.U64.wrapping_add i2 s0)
+  let i4 ← m31.P64
+  let v4 ← i3 % i4
+  let s1 ← Array.update s 23#usize v4
+  let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
+  let i5 ← Array.index_usize s1 22#usize
+  let i6 ← lift (Std.U64.wrapping_shl i5 11#u32)
+  let i7 ← lift (core.num.U64.wrapping_add i6 sum1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 s01)
+  let v3 ← i8 % i4
+  let s2 ← Array.update s1 22#usize v3
+  let s02 ← lift (Std.U64.wrapping_shr s01 1#u32)
+  let i9 ← Array.index_usize s2 21#usize
+  let i10 ← lift (Std.U64.wrapping_shl i9 9#u32)
+  let i11 ← lift (core.num.U64.wrapping_add i10 sum1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 s02)
+  let v2 ← i12 % i4
+  let s3 ← Array.update s2 21#usize v2
+  let s03 ← lift (Std.U64.wrapping_shr s02 1#u32)
+  let i13 ← Array.index_usize s3 20#usize
+  let i14 ← lift (Std.U64.wrapping_shl i13 7#u32)
+  let i15 ← lift (core.num.U64.wrapping_add i14 sum1)
+  let i16 ← lift (core.num.U64.wrapping_add i15 s03)
+  let v1 ← i16 % i4
+  let s4 ← Array.update s3 20#usize v1
+  let s04 ← lift (Std.U64.wrapping_shr s03 1#u32)
+  let i17 ← Array.index_usize s4 19#usize
+  let i18 ← lift (Std.U64.wrapping_shl i17 5#u32)
+  let i19 ← lift (core.num.U64.wrapping_add i18 sum1)
+  let i20 ← lift (core.num.U64.wrapping_add i19 s04)
+  let v0 ← i20 % i4
+  let s5 ← Array.update s4 19#usize v0
+  let i21 ← lift (core.num.U64.wrapping_add v4 v3)
+  let i22 ← lift (core.num.U64.wrapping_add i21 v2)
+  let i23 ← lift (core.num.U64.wrapping_add i22 v1)
+  let r ← lift (core.num.U64.wrapping_add i23 v0)
+  let i24 ← lift (Std.U64.wrapping_shl v4 4#u32)
+  let i25 ← lift (Std.U64.wrapping_shl v3 3#u32)
+  let i26 ← lift (core.num.U64.wrapping_add i24 i25)
+  let i27 ← lift (Std.U64.wrapping_shl v2 2#u32)
+  let i28 ← lift (core.num.U64.wrapping_add i26 i27)
+  let i29 ← lift (Std.U64.wrapping_shl v1 1#u32)
+  let i30 ← lift (core.num.U64.wrapping_add i28 i29)
+  let w ← lift (core.num.U64.wrapping_add i30 v0)
+  ok ((r, w), s5)
+
+/-- [solmath_fields::poseidon2::k2_g3]:
+    Source: 'src/poseidon2.rs', lines 281:8-307:9; this code is generated from a macro invocation at: 'src/poseidon2.rs', lines 341:0-341:74 -/
+def poseidon2.k2_g3
+  (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let i ← Array.index_usize s 18#usize
+  let i1 ← lift (Std.U64.wrapping_shl i 3#u32)
+  let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
+  let i3 ← lift (core.num.U64.wrapping_add i2 s0)
+  let i4 ← m31.P64
+  let v4 ← i3 % i4
+  let s1 ← Array.update s 18#usize v4
+  let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
+  let i5 ← Array.index_usize s1 17#usize
+  let i6 ← lift (Std.U64.wrapping_shl i5 1#u32)
+  let i7 ← lift (core.num.U64.wrapping_add i6 sum1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 s01)
+  let v3 ← i8 % i4
+  let s2 ← Array.update s1 17#usize v3
+  let s02 ← lift (Std.U64.wrapping_shr s01 1#u32)
+  let i9 ← Array.index_usize s2 16#usize
+  let i10 ← lift (Std.U64.wrapping_shl i9 30#u32)
+  let i11 ← lift (core.num.U64.wrapping_add i10 sum1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 s02)
+  let v2 ← i12 % i4
+  let s3 ← Array.update s2 16#usize v2
+  let s03 ← lift (Std.U64.wrapping_shr s02 1#u32)
+  let i13 ← Array.index_usize s3 15#usize
+  let i14 ← lift (Std.U64.wrapping_shl i13 28#u32)
+  let i15 ← lift (core.num.U64.wrapping_add i14 sum1)
+  let i16 ← lift (core.num.U64.wrapping_add i15 s03)
+  let v1 ← i16 % i4
+  let s4 ← Array.update s3 15#usize v1
+  let s04 ← lift (Std.U64.wrapping_shr s03 1#u32)
+  let i17 ← Array.index_usize s4 14#usize
+  let i18 ← lift (Std.U64.wrapping_shl i17 26#u32)
+  let i19 ← lift (core.num.U64.wrapping_add i18 sum1)
+  let i20 ← lift (core.num.U64.wrapping_add i19 s04)
+  let v0 ← i20 % i4
+  let s5 ← Array.update s4 14#usize v0
+  let i21 ← lift (core.num.U64.wrapping_add v4 v3)
+  let i22 ← lift (core.num.U64.wrapping_add i21 v2)
+  let i23 ← lift (core.num.U64.wrapping_add i22 v1)
+  let r ← lift (core.num.U64.wrapping_add i23 v0)
+  let i24 ← lift (Std.U64.wrapping_shl v4 4#u32)
+  let i25 ← lift (Std.U64.wrapping_shl v3 3#u32)
+  let i26 ← lift (core.num.U64.wrapping_add i24 i25)
+  let i27 ← lift (Std.U64.wrapping_shl v2 2#u32)
+  let i28 ← lift (core.num.U64.wrapping_add i26 i27)
+  let i29 ← lift (Std.U64.wrapping_shl v1 1#u32)
+  let i30 ← lift (core.num.U64.wrapping_add i28 i29)
+  let w ← lift (core.num.U64.wrapping_add i30 v0)
+  ok ((r, w), s5)
+
+/-- [solmath_fields::poseidon2::k2_g2]:
+    Source: 'src/poseidon2.rs', lines 281:8-307:9; this code is generated from a macro invocation at: 'src/poseidon2.rs', lines 342:0-342:75 -/
+def poseidon2.k2_g2
+  (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let i ← Array.index_usize s 13#usize
+  let i1 ← lift (Std.U64.wrapping_shl i 24#u32)
+  let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
+  let i3 ← lift (core.num.U64.wrapping_add i2 s0)
+  let i4 ← m31.P64
+  let v4 ← i3 % i4
+  let s1 ← Array.update s 13#usize v4
+  let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
+  let i5 ← Array.index_usize s1 12#usize
+  let i6 ← lift (Std.U64.wrapping_shl i5 22#u32)
+  let i7 ← lift (core.num.U64.wrapping_add i6 sum1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 s01)
+  let v3 ← i8 % i4
+  let s2 ← Array.update s1 12#usize v3
+  let s02 ← lift (Std.U64.wrapping_shr s01 1#u32)
+  let i9 ← Array.index_usize s2 11#usize
+  let i10 ← lift (Std.U64.wrapping_shl i9 20#u32)
+  let i11 ← lift (core.num.U64.wrapping_add i10 sum1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 s02)
+  let v2 ← i12 % i4
+  let s3 ← Array.update s2 11#usize v2
+  let s03 ← lift (Std.U64.wrapping_shr s02 1#u32)
+  let i13 ← Array.index_usize s3 10#usize
+  let i14 ← lift (Std.U64.wrapping_shl i13 18#u32)
+  let i15 ← lift (core.num.U64.wrapping_add i14 sum1)
+  let i16 ← lift (core.num.U64.wrapping_add i15 s03)
+  let v1 ← i16 % i4
+  let s4 ← Array.update s3 10#usize v1
+  let s04 ← lift (Std.U64.wrapping_shr s03 1#u32)
+  let i17 ← Array.index_usize s4 9#usize
+  let i18 ← lift (Std.U64.wrapping_shl i17 16#u32)
+  let i19 ← lift (core.num.U64.wrapping_add i18 sum1)
+  let i20 ← lift (core.num.U64.wrapping_add i19 s04)
+  let v0 ← i20 % i4
+  let s5 ← Array.update s4 9#usize v0
+  let i21 ← lift (core.num.U64.wrapping_add v4 v3)
+  let i22 ← lift (core.num.U64.wrapping_add i21 v2)
+  let i23 ← lift (core.num.U64.wrapping_add i22 v1)
+  let r ← lift (core.num.U64.wrapping_add i23 v0)
+  let i24 ← lift (Std.U64.wrapping_shl v4 4#u32)
+  let i25 ← lift (Std.U64.wrapping_shl v3 3#u32)
+  let i26 ← lift (core.num.U64.wrapping_add i24 i25)
+  let i27 ← lift (Std.U64.wrapping_shl v2 2#u32)
+  let i28 ← lift (core.num.U64.wrapping_add i26 i27)
+  let i29 ← lift (Std.U64.wrapping_shl v1 1#u32)
+  let i30 ← lift (core.num.U64.wrapping_add i28 i29)
+  let w ← lift (core.num.U64.wrapping_add i30 v0)
+  ok ((r, w), s5)
+
+/-- [solmath_fields::poseidon2::k2_g1]:
+    Source: 'src/poseidon2.rs', lines 318:8-336:9; this code is generated from a macro invocation at: 'src/poseidon2.rs', lines 343:0-343:60 -/
+def poseidon2.k2_g1
+  (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let i ← Array.index_usize s 8#usize
+  let i1 ← lift (Std.U64.wrapping_shl i 14#u32)
+  let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
+  let i3 ← lift (core.num.U64.wrapping_add i2 s0)
+  let i4 ← m31.P64
+  let v3 ← i3 % i4
+  let s1 ← Array.update s 8#usize v3
+  let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
+  let i5 ← Array.index_usize s1 7#usize
+  let i6 ← lift (Std.U64.wrapping_shl i5 12#u32)
+  let i7 ← lift (core.num.U64.wrapping_add i6 sum1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 s01)
+  let v2 ← i8 % i4
+  let s2 ← Array.update s1 7#usize v2
+  let s02 ← lift (Std.U64.wrapping_shr s01 1#u32)
+  let i9 ← Array.index_usize s2 6#usize
+  let i10 ← lift (Std.U64.wrapping_shl i9 10#u32)
+  let i11 ← lift (core.num.U64.wrapping_add i10 sum1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 s02)
+  let v1 ← i12 % i4
+  let s3 ← Array.update s2 6#usize v1
+  let s03 ← lift (Std.U64.wrapping_shr s02 1#u32)
+  let i13 ← Array.index_usize s3 5#usize
+  let i14 ← lift (Std.U64.wrapping_shl i13 8#u32)
+  let i15 ← lift (core.num.U64.wrapping_add i14 sum1)
+  let i16 ← lift (core.num.U64.wrapping_add i15 s03)
+  let v0 ← i16 % i4
+  let s4 ← Array.update s3 5#usize v0
+  let i17 ← lift (core.num.U64.wrapping_add v3 v2)
+  let i18 ← lift (core.num.U64.wrapping_add i17 v1)
+  let r ← lift (core.num.U64.wrapping_add i18 v0)
+  let i19 ← lift (Std.U64.wrapping_shl v3 3#u32)
+  let i20 ← lift (Std.U64.wrapping_shl v2 2#u32)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let i22 ← lift (Std.U64.wrapping_shl v1 1#u32)
+  let i23 ← lift (core.num.U64.wrapping_add i21 i22)
+  let w ← lift (core.num.U64.wrapping_add i23 v0)
+  ok ((r, w), s4)
+
+/-- [solmath_fields::poseidon2::k2_g0]:
+    Source: 'src/poseidon2.rs', lines 318:8-336:9; this code is generated from a macro invocation at: 'src/poseidon2.rs', lines 344:0-344:57 -/
+def poseidon2.k2_g0
+  (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let i ← Array.index_usize s 4#usize
+  let i1 ← lift (Std.U64.wrapping_shl i 6#u32)
+  let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
+  let i3 ← lift (core.num.U64.wrapping_add i2 s0)
+  let i4 ← m31.P64
+  let v3 ← i3 % i4
+  let s1 ← Array.update s 4#usize v3
+  let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
+  let i5 ← Array.index_usize s1 3#usize
+  let i6 ← lift (Std.U64.wrapping_shl i5 4#u32)
+  let i7 ← lift (core.num.U64.wrapping_add i6 sum1)
+  let i8 ← lift (core.num.U64.wrapping_add i7 s01)
+  let v2 ← i8 % i4
+  let s2 ← Array.update s1 3#usize v2
+  let s02 ← lift (Std.U64.wrapping_shr s01 1#u32)
+  let i9 ← Array.index_usize s2 2#usize
+  let i10 ← lift (Std.U64.wrapping_shl i9 2#u32)
+  let i11 ← lift (core.num.U64.wrapping_add i10 sum1)
+  let i12 ← lift (core.num.U64.wrapping_add i11 s02)
+  let v1 ← i12 % i4
+  let s3 ← Array.update s2 2#usize v1
+  let s03 ← lift (Std.U64.wrapping_shr s02 1#u32)
+  let i13 ← Array.index_usize s3 1#usize
+  let i14 ← lift (Std.U64.wrapping_shl i13 0#u32)
+  let i15 ← lift (core.num.U64.wrapping_add i14 sum1)
+  let i16 ← lift (core.num.U64.wrapping_add i15 s03)
+  let v0 ← i16 % i4
+  let s4 ← Array.update s3 1#usize v0
+  let i17 ← lift (core.num.U64.wrapping_add v3 v2)
+  let i18 ← lift (core.num.U64.wrapping_add i17 v1)
+  let r ← lift (core.num.U64.wrapping_add i18 v0)
+  let i19 ← lift (Std.U64.wrapping_shl v3 3#u32)
+  let i20 ← lift (Std.U64.wrapping_shl v2 2#u32)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let i22 ← lift (Std.U64.wrapping_shl v1 1#u32)
+  let i23 ← lift (core.num.U64.wrapping_add i21 i22)
+  let w ← lift (core.num.U64.wrapping_add i23 v0)
+  ok ((r, w), s4)
+
+/-- [solmath_fields::poseidon2::partial_k2_lanes]:
+    Source: 'src/poseidon2.rs', lines 350:0-366:1 -/
+def poseidon2.partial_k2_lanes
+  (s : Array Std.U64 24#usize) (sum0 : Std.U64) (sum1 : Std.U64) :
+  Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
+  := do
+  let i ← lift (Std.U64.wrapping_shl sum0 22#u32)
+  let ((r4, w4), s1) ← poseidon2.k2_g4 s i sum1
+  let i1 ← lift (Std.U64.wrapping_shl sum0 17#u32)
+  let ((r3, w3), s2) ← poseidon2.k2_g3 s1 i1 sum1
+  let i2 ← lift (Std.U64.wrapping_shl sum0 12#u32)
+  let ((r2, w2), s3) ← poseidon2.k2_g2 s2 i2 sum1
+  let i3 ← lift (Std.U64.wrapping_shl sum0 7#u32)
+  let ((r1, w1), s4) ← poseidon2.k2_g1 s3 i3 sum1
+  let i4 ← lift (Std.U64.wrapping_shl sum0 3#u32)
+  let ((r0, w0), s5) ← poseidon2.k2_g0 s4 i4 sum1
+  let i5 ← lift (core.num.U64.wrapping_add r4 r3)
+  let i6 ← lift (core.num.U64.wrapping_add i5 r2)
+  let i7 ← lift (core.num.U64.wrapping_add i6 r1)
+  let rest ← lift (core.num.U64.wrapping_add i7 r0)
+  let i8 ← lift (Std.U64.wrapping_shl w4 5#u32)
+  let i9 ← lift (core.num.U64.wrapping_add i8 w3)
+  let i10 ← lift (Std.U64.wrapping_shl i9 5#u32)
+  let i11 ← lift (core.num.U64.wrapping_add i10 w2)
+  let i12 ← lift (Std.U64.wrapping_shl i11 4#u32)
+  let i13 ← lift (core.num.U64.wrapping_add i12 w1)
+  let i14 ← lift (Std.U64.wrapping_shl i13 4#u32)
+  let w ← lift (core.num.U64.wrapping_add i14 w0)
+  ok ((rest, w), s5)
+
+/-- [solmath_fields::poseidon2::partial_k2_last]: loop body 0:
+    Source: 'src/poseidon2.rs', lines 374:4-383:5 -/
+@[rust_loop_body]
+def poseidon2.partial_k2_last_loop0.body
+  (sum1 : Std.U64) (s : Array Std.U64 24#usize) (s0_sh : Std.U64)
+  (i : Std.Usize) (sh2 : Std.U64) :
+  Result (ControlFlow ((Array Std.U64 24#usize) × Std.U64 × Std.Usize ×
+    Std.U64) ((Array Std.U64 24#usize) × Std.U64))
+  := do
+  if i >= 17#usize
+  then
+    let i1 ← Array.index_usize s i
+    let i2 ← lift (UScalar.cast .U32 sh2)
+    let i3 ← lift (core.num.U64.wrapping_shl i1 i2)
+    let i4 ← lift (core.num.U64.wrapping_add i3 sum1)
+    let i5 ← lift (core.num.U64.wrapping_add i4 s0_sh)
+    let i6 ← m31.P64
+    let i7 ← i5 % i6
+    let a ← Array.update s i i7
+    let s0_sh1 ← lift (Std.U64.wrapping_shr s0_sh 1#u32)
+    let sh21 ← lift (core.num.U64.wrapping_sub sh2 2#u64)
+    let i8 ← lift (core.num.Usize.wrapping_sub i 1#usize)
+    ok (cont (a, s0_sh1, i8, sh21))
+  else ok (done (s, s0_sh))
+
+/-- [solmath_fields::poseidon2::partial_k2_last]: loop 0:
+    Source: 'src/poseidon2.rs', lines 374:4-383:5 -/
+@[rust_loop]
+def poseidon2.partial_k2_last_loop0
+  (s : Array Std.U64 24#usize) (sum1 : Std.U64) (s0_sh : Std.U64)
+  (i : Std.Usize) (sh2 : Std.U64) :
+  Result ((Array Std.U64 24#usize) × Std.U64)
+  := do
+  loop
+    (fun (s1, s0_sh1, i1, sh21) => poseidon2.partial_k2_last_loop0.body sum1 s1
+      s0_sh1 i1 sh21)
+    (s, s0_sh, i, sh2)
+
+/-- [solmath_fields::poseidon2::partial_k2_last]: loop body 1:
+    Source: 'src/poseidon2.rs', lines 386:4-395:5 -/
+@[rust_loop_body]
+def poseidon2.partial_k2_last_loop1.body
+  (sum1 : Std.U64) (s : Array Std.U64 24#usize) (s0_sh : Std.U64)
+  (i : Std.Usize) (sh2 : Std.U64) :
+  Result (ControlFlow ((Array Std.U64 24#usize) × Std.U64 × Std.Usize ×
+    Std.U64) (Array Std.U64 24#usize))
+  := do
+  if i >= 1#usize
+  then
+    let i1 ← Array.index_usize s i
+    let i2 ← lift (UScalar.cast .U32 sh2)
+    let i3 ← lift (core.num.U64.wrapping_shl i1 i2)
+    let i4 ← lift (core.num.U64.wrapping_add i3 sum1)
+    let i5 ← lift (core.num.U64.wrapping_add i4 s0_sh)
+    let i6 ← m31.P64
+    let i7 ← i5 % i6
+    let a ← Array.update s i i7
+    let s0_sh1 ← lift (Std.U64.wrapping_shr s0_sh 1#u32)
+    let sh21 ← lift (core.num.U64.wrapping_sub sh2 2#u64)
+    let i8 ← lift (core.num.Usize.wrapping_sub i 1#usize)
+    ok (cont (a, s0_sh1, i8, sh21))
   else ok (done s)
 
-/-- [solmath_fields::poseidon2::reduce_lanes]: loop 0:
-    Source: 'src/poseidon2.rs', lines 173:4-176:5 -/
+/-- [solmath_fields::poseidon2::partial_k2_last]: loop 1:
+    Source: 'src/poseidon2.rs', lines 386:4-395:5 -/
 @[rust_loop]
-def poseidon2.reduce_lanes_loop
-  (s : Array Std.U64 24#usize) (i : Std.Usize) :
+def poseidon2.partial_k2_last_loop1
+  (s : Array Std.U64 24#usize) (sum1 : Std.U64) (s0_sh : Std.U64)
+  (i : Std.Usize) (sh2 : Std.U64) :
   Result (Array Std.U64 24#usize)
   := do
   loop
-    (fun (s1, i1) => poseidon2.reduce_lanes_loop.body s1 i1)
-    (s, i)
+    (fun (s1, s0_sh1, i1, sh21) => poseidon2.partial_k2_last_loop1.body sum1 s1
+      s0_sh1 i1 sh21)
+    (s, s0_sh, i, sh2)
 
-/-- [solmath_fields::poseidon2::reduce_lanes]:
-    Source: 'src/poseidon2.rs', lines 171:0-177:1 -/
-@[reducible]
-def poseidon2.reduce_lanes
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  poseidon2.reduce_lanes_loop s 0#usize
+/-- [solmath_fields::poseidon2::partial_k2_last]:
+    Source: 'src/poseidon2.rs', lines 370:0-396:1 -/
+def poseidon2.partial_k2_last
+  (s : Array Std.U64 24#usize) (sum0 : Std.U64) (sum1 : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  let s0_sh ← lift (Std.U64.wrapping_shl sum0 22#u32)
+  let (s1, s0_sh1) ←
+    poseidon2.partial_k2_last_loop0 s sum1 s0_sh 23#usize 13#u64
+  poseidon2.partial_k2_last_loop1 s1 sum1 s0_sh1 16#usize 30#u64
 
-/-- [solmath_fields::poseidon2::permute_lanes]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 185:4-188:5 -/
+/-- [solmath_fields::poseidon2::partial_rounds_k2]: loop body 0:
+    Source: 'src/poseidon2.rs', lines 404:4-418:5 -/
 @[rust_loop_body]
-def poseidon2.permute_lanes_loop0.body
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
+def poseidon2.partial_rounds_k2_loop.body
+  (s : Array Std.U64 24#usize) (rest0 : Std.U64) (w0 : Std.U64) (s0 : Std.U64)
+  (r : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 24#usize) × Std.U64 × Std.U64 ×
+    Std.U64 × Std.Usize) ((Array Std.U64 24#usize) × Std.U64 × Std.U64 ×
+    Std.U64))
+  := do
+  if r < 20#usize
+  then
+    let i ← Array.index_usize poseidon2.INTERNAL r
+    let i1 ← lift (UScalar.cast .U64 i)
+    let i2 ← lift (core.num.U64.wrapping_add s0 i1)
+    let x0 ← poseidon2.sbox_small i2
+    let i3 ← lift (core.num.U64.wrapping_add rest0 x0)
+    let i4 ← m31.P64
+    let sum0 ← i3 % i4
+    let i5 ← lift (core.num.U64.wrapping_add rest0 i4)
+    let i6 ← lift (core.num.U64.wrapping_sub i5 x0)
+    let s0_mid ← i6 % i4
+    let i7 ← lift (core.num.Usize.wrapping_add r 1#usize)
+    let i8 ← Array.index_usize poseidon2.INTERNAL i7
+    let i9 ← lift (UScalar.cast .U64 i8)
+    let i10 ← lift (core.num.U64.wrapping_add s0_mid i9)
+    let x1 ← poseidon2.sbox_small i10
+    let i11 ← lift (core.num.U64.wrapping_mul sum0 23#u64)
+    let rest1 ← lift (core.num.U64.wrapping_add w0 i11)
+    let i12 ← lift (core.num.U64.wrapping_add rest1 x1)
+    let sum1 ← i12 % i4
+    let i13 ← lift (core.num.U64.wrapping_add rest1 i4)
+    let i14 ← lift (core.num.U64.wrapping_sub i13 x1)
+    let s01 ← i14 % i4
+    let ((rest01, w01), s1) ← poseidon2.partial_k2_lanes s sum0 sum1
+    let r1 ← lift (core.num.Usize.wrapping_add r 2#usize)
+    ok (cont (s1, rest01, w01, s01, r1))
+  else ok (done (s, rest0, w0, s0))
+
+/-- [solmath_fields::poseidon2::partial_rounds_k2]: loop 0:
+    Source: 'src/poseidon2.rs', lines 404:4-418:5 -/
+@[rust_loop]
+def poseidon2.partial_rounds_k2_loop
+  (s : Array Std.U64 24#usize) (rest0 : Std.U64) (w0 : Std.U64) (s0 : Std.U64)
+  (r : Std.Usize) :
+  Result ((Array Std.U64 24#usize) × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (s1, rest01, w01, s01, r1) => poseidon2.partial_rounds_k2_loop.body s1
+      rest01 w01 s01 r1)
+    (s, rest0, w0, s0, r)
+
+/-- [solmath_fields::poseidon2::partial_rounds_k2]:
+    Source: 'src/poseidon2.rs', lines 401:0-428:1 -/
+def poseidon2.partial_rounds_k2
+  (s : Array Std.U64 24#usize) (rest0 : Std.U64) (w0 : Std.U64) :
+  Result (Array Std.U64 24#usize)
+  := do
+  let s0 ← Array.index_usize s 0#usize
+  let (s1, rest01, w01, s01) ←
+    poseidon2.partial_rounds_k2_loop s rest0 w0 s0 0#usize
+  let i ← Array.index_usize poseidon2.INTERNAL 20#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (core.num.U64.wrapping_add s01 i1)
+  let x0 ← poseidon2.sbox_small i2
+  let i3 ← lift (core.num.U64.wrapping_add rest01 x0)
+  let i4 ← m31.P64
+  let sum0 ← i3 % i4
+  let i5 ← lift (core.num.U64.wrapping_add rest01 i4)
+  let i6 ← lift (core.num.U64.wrapping_sub i5 x0)
+  let s0_mid ← i6 % i4
+  let i7 ← Array.index_usize poseidon2.INTERNAL 21#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← lift (core.num.U64.wrapping_add s0_mid i8)
+  let x1 ← poseidon2.sbox_small i9
+  let i10 ← lift (core.num.U64.wrapping_mul sum0 23#u64)
+  let rest1 ← lift (core.num.U64.wrapping_add w01 i10)
+  let i11 ← lift (core.num.U64.wrapping_add rest1 x1)
+  let sum1 ← i11 % i4
+  let i12 ← lift (core.num.U64.wrapping_add rest1 i4)
+  let i13 ← lift (core.num.U64.wrapping_sub i12 x1)
+  let i14 ← i13 % i4
+  let s2 ← Array.update s1 0#usize i14
+  poseidon2.partial_k2_last s2 sum0 sum1
+
+/-- [solmath_fields::poseidon2::permute]: loop body 0:
+    Source: 'src/poseidon2.rs', lines 437:4-440:5
+    Visibility: public -/
+@[rust_loop_body]
+def poseidon2.permute_loop0.body
+  (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize) (r : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 24#usize) × (Array Std.U64 4#usize) ×
+    Std.Usize) ((Array Std.U64 24#usize) × (Array Std.U64 4#usize)))
   := do
   if r < 4#usize
   then
     let a ← Array.index_usize poseidon2.INITIAL r
-    let s1 ← poseidon2.full_round s a
+    let (s1, col1) ← poseidon2.full_round_carry s col a
     let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
+    ok (cont (s1, col1, r1))
+  else ok (done (s, col))
 
-/-- [solmath_fields::poseidon2::permute_lanes]: loop 0:
-    Source: 'src/poseidon2.rs', lines 185:4-188:5 -/
+/-- [solmath_fields::poseidon2::permute]: loop 0:
+    Source: 'src/poseidon2.rs', lines 437:4-440:5
+    Visibility: public -/
 @[rust_loop]
-def poseidon2.permute_lanes_loop0
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (Array Std.U64 24#usize)
+def poseidon2.permute_loop0
+  (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize) (r : Std.Usize) :
+  Result ((Array Std.U64 24#usize) × (Array Std.U64 4#usize))
   := do
   loop
-    (fun (s1, r1) => poseidon2.permute_lanes_loop0.body s1 r1)
-    (s, r)
+    (fun (s1, col1, r1) => poseidon2.permute_loop0.body s1 col1 r1)
+    (s, col, r)
 
-/-- [solmath_fields::poseidon2::permute_lanes]: loop body 1:
-    Source: 'src/poseidon2.rs', lines 191:4-194:5 -/
+/-- [solmath_fields::poseidon2::permute]: loop body 1:
+    Source: 'src/poseidon2.rs', lines 445:4-448:5
+    Visibility: public -/
 @[rust_loop_body]
-def poseidon2.permute_lanes_loop1.body
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if r < 22#usize
-  then
-    let i ← Array.index_usize poseidon2.INTERNAL r
-    let s1 ← poseidon2.partial_round s i
-    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::poseidon2::permute_lanes]: loop 1:
-    Source: 'src/poseidon2.rs', lines 191:4-194:5 -/
-@[rust_loop]
-def poseidon2.permute_lanes_loop1
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, r1) => poseidon2.permute_lanes_loop1.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::poseidon2::permute_lanes]: loop body 2:
-    Source: 'src/poseidon2.rs', lines 196:4-199:5 -/
-@[rust_loop_body]
-def poseidon2.permute_lanes_loop2.body
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
+def poseidon2.permute_loop1.body
+  (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize) (r : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 24#usize) × (Array Std.U64 4#usize) ×
+    Std.Usize) ((Array Std.U64 24#usize) × (Array Std.U64 4#usize)))
   := do
   if r < 4#usize
   then
     let a ← Array.index_usize poseidon2.FINAL r
-    let s1 ← poseidon2.full_round s a
+    let (s1, col1) ← poseidon2.full_round_carry s col a
     let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
-    ok (cont (s1, r1))
-  else ok (done s)
-
-/-- [solmath_fields::poseidon2::permute_lanes]: loop 2:
-    Source: 'src/poseidon2.rs', lines 196:4-199:5 -/
-@[rust_loop]
-def poseidon2.permute_lanes_loop2
-  (s : Array Std.U64 24#usize) (r : Std.Usize) :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, r1) => poseidon2.permute_lanes_loop2.body s1 r1)
-    (s, r)
-
-/-- [solmath_fields::poseidon2::permute_lanes]:
-    Source: 'src/poseidon2.rs', lines 181:0-201:1 -/
-def poseidon2.permute_lanes
-  (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
-  let s1 ← poseidon2.mix_blocks s
-  let s2 ← poseidon2.mix_columns s1
-  let s3 ← poseidon2.permute_lanes_loop0 s2 0#usize
-  let s4 ← poseidon2.reduce_lanes s3
-  let s5 ← poseidon2.permute_lanes_loop1 s4 0#usize
-  let s6 ← poseidon2.permute_lanes_loop2 s5 0#usize
-  poseidon2.reduce_lanes s6
-
-/-- [solmath_fields::poseidon2::permute]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 208:4-211:5
-    Visibility: public -/
-@[rust_loop_body]
-def poseidon2.permute_loop0.body
-  (state : Array m31.M31 24#usize) (s : Array Std.U64 24#usize) (i : Std.Usize)
-  :
-  Result (ControlFlow ((Array Std.U64 24#usize) × Std.Usize) (Array Std.U64
-    24#usize))
-  := do
-  if i < poseidon2.WIDTH
-  then
-    let m ← Array.index_usize state i
-    let i1 ← lift (UScalar.cast .U64 m)
-    let a ← Array.update s i i1
-    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i2))
-  else ok (done s)
-
-/-- [solmath_fields::poseidon2::permute]: loop 0:
-    Source: 'src/poseidon2.rs', lines 208:4-211:5
-    Visibility: public -/
-@[rust_loop]
-def poseidon2.permute_loop0
-  (state : Array m31.M31 24#usize) (s : Array Std.U64 24#usize) (i : Std.Usize)
-  :
-  Result (Array Std.U64 24#usize)
-  := do
-  loop
-    (fun (s1, i1) => poseidon2.permute_loop0.body state s1 i1)
-    (s, i)
-
-/-- [solmath_fields::poseidon2::permute]: loop body 1:
-    Source: 'src/poseidon2.rs', lines 214:4-217:5
-    Visibility: public -/
-@[rust_loop_body]
-def poseidon2.permute_loop1.body
-  (s : Array Std.U64 24#usize) (state : Array m31.M31 24#usize) (i : Std.Usize)
-  :
-  Result (ControlFlow ((Array m31.M31 24#usize) × Std.Usize) (Array m31.M31
-    24#usize))
-  := do
-  if i < poseidon2.WIDTH
-  then
-    let i1 ← Array.index_usize s i
-    let i2 ← lift (UScalar.cast .U32 i1)
-    let a ← Array.update state i i2
-    let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (a, i3))
-  else ok (done state)
+    ok (cont (s1, col1, r1))
+  else ok (done (s, col))
 
 /-- [solmath_fields::poseidon2::permute]: loop 1:
-    Source: 'src/poseidon2.rs', lines 214:4-217:5
+    Source: 'src/poseidon2.rs', lines 445:4-448:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.permute_loop1
-  (state : Array m31.M31 24#usize) (s : Array Std.U64 24#usize) (i : Std.Usize)
-  :
-  Result (Array m31.M31 24#usize)
+  (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize) (r : Std.Usize) :
+  Result ((Array Std.U64 24#usize) × (Array Std.U64 4#usize))
   := do
   loop
-    (fun (state1, i1) => poseidon2.permute_loop1.body s state1 i1)
-    (state, i)
+    (fun (s1, col1, r1) => poseidon2.permute_loop1.body s1 col1 r1)
+    (s, col, r)
 
 /-- [solmath_fields::poseidon2::permute]:
-    Source: 'src/poseidon2.rs', lines 205:0-218:1
+    Source: 'src/poseidon2.rs', lines 432:0-450:1
     Visibility: public -/
 def poseidon2.permute
   (state : Array m31.M31 24#usize) : Result (Array m31.M31 24#usize) := do
   let s := Array.repeat 24#usize 0#u64
-  let s1 ← poseidon2.permute_loop0 state s 0#usize
-  let s2 ← poseidon2.permute_lanes s1
-  poseidon2.permute_loop1 state s2 0#usize
+  let col := Array.repeat 4#usize 0#u64
+  let (s1, col1) ← poseidon2.init_external state s col
+  let (s2, col2) ← poseidon2.permute_loop0 s1 col1 0#usize
+  let ((rest, w), s3) ← poseidon2.add_col_reduce_init_partial s2 col2
+  let s4 ← poseidon2.partial_rounds_k2 s3 rest w
+  let a ← Array.index_usize poseidon2.FINAL 0#usize
+  let (s5, col3) ← poseidon2.full_round_canon s4 col2 a
+  let (s6, col4) ← poseidon2.permute_loop1 s5 col3 1#usize
+  poseidon2.add_col_store s6 col4 state
 
 /-- [solmath_fields::poseidon2::digest]:
-    Source: 'src/poseidon2.rs', lines 220:0-224:1 -/
+    Source: 'src/poseidon2.rs', lines 452:0-456:1 -/
 def poseidon2.digest
   (st : Array m31.M31 24#usize) : Result (Array m31.M31 10#usize) := do
   let m ← Array.index_usize st 0#usize
@@ -7648,7 +9120,7 @@ def poseidon2.digest
   ok (Array.make 10#usize [ m, m1, m2, m3, m4, m5, m6, m7, m8, m9 ])
 
 /-- [solmath_fields::poseidon2::compress]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 230:4-234:5
+    Source: 'src/poseidon2.rs', lines 462:4-466:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.compress_loop.body
@@ -7669,7 +9141,7 @@ def poseidon2.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::poseidon2::compress]: loop 0:
-    Source: 'src/poseidon2.rs', lines 230:4-234:5
+    Source: 'src/poseidon2.rs', lines 462:4-466:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.compress_loop
@@ -7682,7 +9154,7 @@ def poseidon2.compress_loop
     (st, i)
 
 /-- [solmath_fields::poseidon2::compress]:
-    Source: 'src/poseidon2.rs', lines 227:0-238:1
+    Source: 'src/poseidon2.rs', lines 459:0-470:1
     Visibility: public -/
 def poseidon2.compress
   (domain : m31.M31) (left : Array m31.M31 10#usize)
@@ -7696,7 +9168,7 @@ def poseidon2.compress
   poseidon2.digest st3
 
 /-- [solmath_fields::poseidon2::hash]: loop body 1:
-    Source: 'src/poseidon2.rs', lines 251:8-255:9
+    Source: 'src/poseidon2.rs', lines 483:8-487:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.hash_loop0_loop0.body
@@ -7721,7 +9193,7 @@ def poseidon2.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::poseidon2::hash]: loop 1:
-    Source: 'src/poseidon2.rs', lines 251:8-255:9
+    Source: 'src/poseidon2.rs', lines 483:8-487:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.hash_loop0_loop0
@@ -7735,7 +9207,7 @@ def poseidon2.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::poseidon2::hash]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 249:4-257:5
+    Source: 'src/poseidon2.rs', lines 481:4-489:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.hash_loop0.body
@@ -7752,7 +9224,7 @@ def poseidon2.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::poseidon2::hash]: loop 0:
-    Source: 'src/poseidon2.rs', lines 249:4-257:5
+    Source: 'src/poseidon2.rs', lines 481:4-489:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.hash_loop0
@@ -7764,7 +9236,7 @@ def poseidon2.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::poseidon2::hash]:
-    Source: 'src/poseidon2.rs', lines 241:0-259:1
+    Source: 'src/poseidon2.rs', lines 473:0-491:1
     Visibility: public -/
 def poseidon2.hash
   (domain : m31.M31) (input : Slice m31.M31) :
@@ -8043,8 +9515,135 @@ def qm31.Qm31.mul (self : qm31.Qm31) (r : qm31.Qm31) : Result qm31.Qm31 := do
   let i54 ← lift (UScalar.cast .U32 i53)
   ok (Array.make 4#usize [ i26, i34, i45, i54 ])
 
+/-- [solmath_fields::qm31::{solmath_fields::qm31::Qm31}::square]:
+    Source: 'src/qm31.rs', lines 98:4-124:5
+    Visibility: public -/
+def qm31.Qm31.square (self : qm31.Qm31) : Result qm31.Qm31 := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← m31.P64
+  let na1 ← lift (core.num.U64.wrapping_sub i4 a1)
+  let i5 ← lift (core.num.U64.wrapping_add a2 a3)
+  let i6 ← lift (core.num.U64.wrapping_add a2 i4)
+  let i7 ← lift (core.num.U64.wrapping_sub i6 a3)
+  let i8 ← lift (core.num.U64.wrapping_mul i5 i7)
+  let re ← i8 % i4
+  let i9 ← lift (core.num.U64.wrapping_mul a2 a3)
+  let i10 ← lift (Std.U64.wrapping_shl i9 1#u32)
+  let im ← i10 % i4
+  let i11 ← lift (core.num.U64.wrapping_add a0 a1)
+  let i12 ← lift (core.num.U64.wrapping_add a0 na1)
+  let i13 ← lift (core.num.U64.wrapping_mul i11 i12)
+  let i14 ← lift (Std.U64.wrapping_shl re 1#u32)
+  let i15 ← lift (core.num.U64.wrapping_add i13 i14)
+  let i16 ← lift (core.num.U64.wrapping_add i15 i4)
+  let i17 ← lift (core.num.U64.wrapping_sub i16 im)
+  let r0 ← i17 % i4
+  let i18 ← lift (core.num.U64.wrapping_mul a0 a1)
+  let i19 ← lift (Std.U64.wrapping_shl i18 1#u32)
+  let i20 ← lift (core.num.U64.wrapping_add i19 re)
+  let i21 ← lift (Std.U64.wrapping_shl im 1#u32)
+  let i22 ← lift (core.num.U64.wrapping_add i20 i21)
+  let r1 ← i22 % i4
+  let i23 ← lift (core.num.U64.wrapping_mul a0 a2)
+  let i24 ← lift (core.num.U64.wrapping_mul na1 a3)
+  let i25 ← lift (core.num.U64.wrapping_add i23 i24)
+  let i26 ← lift (Std.U64.wrapping_shl i25 1#u32)
+  let r2 ← i26 % i4
+  let i27 ← lift (core.num.U64.wrapping_mul a0 a3)
+  let i28 ← lift (core.num.U64.wrapping_mul a1 a2)
+  let i29 ← lift (core.num.U64.wrapping_add i27 i28)
+  let i30 ← lift (Std.U64.wrapping_shl i29 1#u32)
+  let r3 ← i30 % i4
+  let i31 ← lift (UScalar.cast .U32 r0)
+  let i32 ← lift (UScalar.cast .U32 r1)
+  let i33 ← lift (UScalar.cast .U32 r2)
+  let i34 ← lift (UScalar.cast .U32 r3)
+  ok (Array.make 4#usize [ i31, i32, i33, i34 ])
+
+/-- [solmath_fields::qm31::{solmath_fields::qm31::Qm31}::try_inv]:
+    Source: 'src/qm31.rs', lines 130:4-165:5
+    Visibility: public -/
+def qm31.Qm31.try_inv (self : qm31.Qm31) : Result (Option qm31.Qm31) := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← lift (core.num.U64.wrapping_add a2 a3)
+  let i5 ← m31.P64
+  let i6 ← lift (core.num.U64.wrapping_add a2 i5)
+  let i7 ← lift (core.num.U64.wrapping_sub i6 a3)
+  let i8 ← lift (core.num.U64.wrapping_mul i4 i7)
+  let re1 ← i8 % i5
+  let i9 ← lift (core.num.U64.wrapping_mul a2 a3)
+  let i10 ← lift (Std.U64.wrapping_shl i9 1#u32)
+  let im1 ← i10 % i5
+  let nre1 ← lift (core.num.U64.wrapping_sub i5 re1)
+  let i11 ← lift (core.num.U64.wrapping_add a0 a1)
+  let i12 ← lift (core.num.U64.wrapping_add a0 i5)
+  let i13 ← lift (core.num.U64.wrapping_sub i12 a1)
+  let i14 ← lift (core.num.U64.wrapping_mul i11 i13)
+  let i15 ← lift (Std.U64.wrapping_shl nre1 1#u32)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let i17 ← lift (core.num.U64.wrapping_add i16 im1)
+  let n0 ← i17 % i5
+  let i18 ← lift (core.num.U64.wrapping_mul a0 a1)
+  let i19 ← lift (Std.U64.wrapping_shl i18 1#u32)
+  let i20 ← lift (core.num.U64.wrapping_add i19 nre1)
+  let i21 ← lift (core.num.U64.wrapping_sub i5 im1)
+  let i22 ← lift (Std.U64.wrapping_shl i21 1#u32)
+  let i23 ← lift (core.num.U64.wrapping_add i20 i22)
+  let n1 ← i23 % i5
+  let i24 ← lift (core.num.U64.wrapping_mul n0 n0)
+  let i25 ← lift (core.num.U64.wrapping_mul n1 n1)
+  let i26 ← lift (core.num.U64.wrapping_add i24 i25)
+  let d ← i26 % i5
+  let i27 ← lift (UScalar.cast .U32 d)
+  let o ← m31.M31.try_inv i27
+  match o with
+  | none => ok none
+  | some v =>
+    let inv_d ← lift (UScalar.cast .U64 v)
+    let i28 ← lift (core.num.U64.wrapping_mul n0 inv_d)
+    let q0 ← i28 % i5
+    let i29 ← lift (core.num.U64.wrapping_mul n1 inv_d)
+    let mq1 ← i29 % i5
+    let q1 ← lift (core.num.U64.wrapping_sub i5 mq1)
+    let mq0 ← lift (core.num.U64.wrapping_sub i5 q0)
+    let i30 ← lift (core.num.U64.wrapping_mul a0 q0)
+    let i31 ← lift (core.num.U64.wrapping_mul a1 mq1)
+    let i32 ← lift (core.num.U64.wrapping_add i30 i31)
+    let r0 ← i32 % i5
+    let i33 ← lift (core.num.U64.wrapping_mul a0 q1)
+    let i34 ← lift (core.num.U64.wrapping_mul a1 q0)
+    let i35 ← lift (core.num.U64.wrapping_add i33 i34)
+    let r1 ← i35 % i5
+    let i36 ← lift (core.num.U64.wrapping_mul a3 q1)
+    let i37 ← lift (core.num.U64.wrapping_mul a2 mq0)
+    let i38 ← lift (core.num.U64.wrapping_add i36 i37)
+    let r2 ← i38 % i5
+    let i39 ← lift (core.num.U64.wrapping_mul a2 mq1)
+    let i40 ← lift (core.num.U64.wrapping_mul a3 mq0)
+    let i41 ← lift (core.num.U64.wrapping_add i39 i40)
+    let r3 ← i41 % i5
+    let i42 ← lift (UScalar.cast .U32 r0)
+    let i43 ← lift (UScalar.cast .U32 r1)
+    let i44 ← lift (UScalar.cast .U32 r2)
+    let i45 ← lift (UScalar.cast .U32 r3)
+    ok (some (Array.make 4#usize [ i42, i43, i44, i45 ]))
+
 /-- [solmath_fields::qm31::{solmath_fields::qm31::Qm31}::mul_m31]:
-    Source: 'src/qm31.rs', lines 95:4-103:5
+    Source: 'src/qm31.rs', lines 168:4-176:5
     Visibility: public -/
 def qm31.Qm31.mul_m31 (self : qm31.Qm31) (r : m31.M31) : Result qm31.Qm31 := do
   let i ← Array.index_usize self 0#usize
@@ -8058,7 +9657,7 @@ def qm31.Qm31.mul_m31 (self : qm31.Qm31) (r : m31.M31) : Result qm31.Qm31 := do
   ok (Array.make 4#usize [ m, m1, m2, m3 ])
 
 /-- [solmath_fields::qm31::{solmath_fields::qm31::Qm31}::from_le_bytes]:
-    Source: 'src/qm31.rs', lines 107:4-116:5
+    Source: 'src/qm31.rs', lines 180:4-189:5
     Visibility: public -/
 def qm31.Qm31.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option qm31.Qm31) := do
@@ -8097,7 +9696,7 @@ def qm31.Qm31.from_le_bytes
                      ok (some q)
 
 /-- [solmath_fields::qm31::{solmath_fields::qm31::Qm31}::to_le_bytes]:
-    Source: 'src/qm31.rs', lines 119:4-128:5
+    Source: 'src/qm31.rs', lines 192:4-201:5
     Visibility: public -/
 def qm31.Qm31.to_le_bytes
   (self : qm31.Qm31) : Result (Array Std.U8 16#usize) := do
