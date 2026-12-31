@@ -828,3 +828,11 @@ m5b-ext4-mul-karatsuba	true	kb4.mul	70.75	83.5
 m5b-ext4-mul-karatsuba	true	kb4.mul_base	9.88	9.62
 m5b-ext4-mul-karatsuba	true	kb4.inv	167.38	167.25
 m5b-ext4-mul-karatsuba	true	kb4.bytes	22.88	22.12
+new-ext4-dot-twopass	false	bb4.dot256	24889.0	21213.0
+new-ext4-dot-twopass	false	kb4.dot256	24889.0	21213.0
+new-ext4-eval-poly-outline	false	bb4.eval_poly64	4683.0	4560.0
+new-ext4-eval-poly-outline	false	kb4.eval_poly64	4683.0	4560.0
+new-ext4-dot-twopass	true	bb4.dot256	24889.0	21213.0
+new-ext4-dot-twopass	true	kb4.dot256	24889.0	21213.0
+new-ext4-eval-poly-outline	true	bb4.eval_poly64	4683.0	4560.0
+new-ext4-eval-poly-outline	true	kb4.eval_poly64	4683.0	4560.0
