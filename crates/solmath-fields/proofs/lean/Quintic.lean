@@ -916,6 +916,292 @@ theorem quintic_mul_m31_correct (x : quintic.Quintic) (y : m31.M31)
     simp only [absF5, eval5, map_mul]
     ring
 
+/-! ## Multiplication, squaring, powers, and `Prepared` -/
+
+theorem raw5_intro {a b c d e : F} {u v w x y : U64} {z : F5}
+    (hu : Fits5 u cap5 a) (hv : Fits5 v cap5 b) (hw : Fits5 w cap5 c)
+    (hx : Fits5 x cap5 d) (hy : Fits5 y cap5 e) (eq : eval5 a b c d e = z) :
+    Raw5 (five u v w x y) z :=
+  ⟨a, b, c, d, e, hu, hv, hw, hx, hy, eq⟩
+
+/-- **`Quintic::mul_raw`** computes an unreduced 5-limb product modulo `X^5 - X - 6` with each limb `≤ 64 * p`. -/
+theorem quintic_mul_raw_correct (x y : quintic.Quintic) (hx : Canon5 x) (hy : Canon5 y) :
+    ∃ z, quintic.Quintic.mul_raw x y = Result.ok z ∧ Raw5 z (absF5 x * absF5 y) := by
+  obtain ⟨x0, x1, x2, x3, x4⟩ := hx
+  obtain ⟨y0, y1, y2, y3, y4⟩ := hy
+  have c0 := fold_fit (product_fit x0 y0)
+  have c1 := fold_fit (sum_fit (product_fit x0 y1) (product_fit x1 y0) (by decide))
+  have c2 := fold_fit (sum_fit (sum_fit (product_fit x0 y2) (product_fit x1 y1) (by decide))
+    (product_fit x2 y0) (by decide))
+  have c3 := fold_fit (sum_fit (sum_fit (sum_fit (product_fit x0 y3) (product_fit x1 y2) (by decide))
+    (product_fit x2 y1) (by decide)) (product_fit x3 y0) (by decide))
+  have c4 := fold_fit (sum_fit (fold_fit (sum_fit (sum_fit (sum_fit (product_fit x0 y4)
+    (product_fit x1 y3) (by decide)) (product_fit x2 y2) (by decide))
+    (product_fit x3 y1) (by decide))) (product_fit x4 y0) (by decide))
+  have c5 := fold_fit (sum_fit (sum_fit (sum_fit (product_fit x1 y4) (product_fit x2 y3) (by decide))
+    (product_fit x3 y2) (by decide)) (product_fit x4 y1) (by decide))
+  have c6 := fold_fit (sum_fit (sum_fit (product_fit x2 y4) (product_fit x3 y3) (by decide))
+    (product_fit x4 y2) (by decide))
+  have c7 := fold_fit (sum_fit (product_fit x3 y4) (product_fit x4 y3) (by decide))
+  have c8 := fold_fit (product_fit x4 y4)
+  have r0 := widen5 (sum_fit c0 (six_fit c5) (by decide)) (by decide)
+  have r1 := widen5 (sum_fit (sum_fit c1 c5 (by decide)) (six_fit c6) (by decide)) (by decide)
+  have r2 := widen5 (sum_fit (sum_fit c2 c6 (by decide)) (six_fit c7) (by decide)) (by decide)
+  have r3 := widen5 (sum_fit (sum_fit c3 c7 (by decide)) (six_fit c8) (by decide)) (by decide)
+  have r4 := widen5 (sum_fit c4 c8 (by decide)) (by decide)
+  have h := raw5_intro r0 r1 r2 r3 r4 (eval5_mul _ _ _ _ _ _ _ _ _ _)
+  refine ⟨_, ?_, h⟩
+  simp only [quintic.Quintic.mul_raw, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+    bind_ok, bind_lift, fold_eq, wide5, five]
+
+/-- **`Quintic::mul`** computes multiplication in `F5 = F[X] / (X^5 - X - 6)`. -/
+theorem quintic_mul_correct (x y : quintic.Quintic) (hx : Canon5 x) (hy : Canon5 y) :
+    ∃ z, quintic.Quintic.mul x y = Result.ok z ∧ Canon5 z ∧ absF5 z = absF5 x * absF5 y := by
+  obtain ⟨r, er, a, b, c, d, e, h0, h1, h2, h3, h4, eq⟩ := quintic_mul_raw_correct x y hx hy
+  obtain ⟨z0, e0, c0, r0⟩ := reduce_fit h0
+  obtain ⟨z1, e1, c1, r1⟩ := reduce_fit h1
+  obtain ⟨z2, e2, c2, r2⟩ := reduce_fit h2
+  obtain ⟨z3, e3, c3, r3⟩ := reduce_fit h3
+  obtain ⟨z4, e4, c4, r4⟩ := reduce_fit h4
+  refine ⟨five z0 z1 z2 z3 z4, ?_, ⟨c0, c1, c2, c3, c4⟩, ?_⟩
+  · simp only [quintic.Quintic.mul, er, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      e0, e1, e2, e3, e4, bind_ok, five]
+  · rw [abs_five, r0, r1, r2, r3, r4, eq]
+
+/-- **`Quintic::mul_add`** computes `x * y + w` in `F5`. -/
+theorem quintic_mul_add_correct (x y w : quintic.Quintic)
+    (hx : Canon5 x) (hy : Canon5 y) (hw : Canon5 w) :
+    ∃ z, quintic.Quintic.mul_add x y w = Result.ok z ∧ Canon5 z ∧
+      absF5 z = absF5 x * absF5 y + absF5 w := by
+  obtain ⟨r, er, a, b, c, d, e, h0, h1, h2, h3, h4, eq⟩ := quintic_mul_raw_correct x y hx hy
+  obtain ⟨a0, a1, a2, a3, a4⟩ := hw
+  obtain ⟨z0, e0, c0, r0⟩ := reduce_fit (sum_fit h0 (limb_fit a0) (by decide))
+  obtain ⟨z1, e1, c1, r1⟩ := reduce_fit (sum_fit h1 (limb_fit a1) (by decide))
+  obtain ⟨z2, e2, c2, r2⟩ := reduce_fit (sum_fit h2 (limb_fit a2) (by decide))
+  obtain ⟨z3, e3, c3, r3⟩ := reduce_fit (sum_fit h3 (limb_fit a3) (by decide))
+  obtain ⟨z4, e4, c4, r4⟩ := reduce_fit (sum_fit h4 (limb_fit a4) (by decide))
+  refine ⟨five z0 z1 z2 z3 z4, ?_, ⟨c0, c1, c2, c3, c4⟩, ?_⟩
+  · simp only [quintic.Quintic.mul_add, er, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      e0, e1, e2, e3, e4, bind_ok, bind_lift, five]
+  · rw [abs_five, r0, r1, r2, r3, r4, eval5_add, eq]
+    rfl
+
+private theorem eval5_square (a b c d e : F) :
+    let s := 2 * (b * e + c * d)
+    let t := 2 * (c * e) + d * d
+    let u := 2 * (d * e)
+    let v := e * e
+    eval5 (a * a + 6 * s) (2 * (a * b) + s + 6 * t) (2 * (a * c) + b * b + t + 6 * u)
+      (2 * (a * d + b * c) + u + 6 * v) (2 * (a * e + b * d) + c * c + v) = eval5 a b c d e ^ 2 := by
+  rw [sq, ← eval5_mul]
+  congr 1 <;> ring
+
+/-- **`Quintic::square`** computes `x^2` in `F5 = F[X] / (X^5 - X - 6)`. -/
+theorem quintic_square_correct (x : quintic.Quintic) (hx : Canon5 x) :
+    ∃ z, quintic.Quintic.square x = Result.ok z ∧ Canon5 z ∧ absF5 z = absF5 x ^ 2 := by
+  obtain ⟨a, b, c, d, e⟩ := hx
+  have c0 := fold_fit (product_fit a a)
+  have c1 := fold_fit (twice_fit (product_fit a b) (by decide))
+  have c2 := fold_fit (sum_fit (twice_fit (product_fit a c) (by decide)) (product_fit b b) (by decide))
+  have c3 := fold_fit (twice_fit (sum_fit (product_fit a d) (product_fit b c) (by decide)) (by decide))
+  have c4 := fold_fit (sum_fit (fold_fit (twice_fit (sum_fit (product_fit a e) (product_fit b d)
+    (by decide)) (by decide))) (product_fit c c) (by decide))
+  have c5 := fold_fit (twice_fit (sum_fit (product_fit b e) (product_fit c d) (by decide)) (by decide))
+  have c6 := fold_fit (sum_fit (twice_fit (product_fit c e) (by decide)) (product_fit d d) (by decide))
+  have c7 := fold_fit (twice_fit (product_fit d e) (by decide))
+  have c8 := fold_fit (product_fit e e)
+  obtain ⟨u, eu, hu, ru⟩ := reduce_fit (sum_fit c0 (six_fit c5) (by decide))
+  obtain ⟨v, ev, hv, rv⟩ := reduce_fit (sum_fit (sum_fit c1 c5 (by decide)) (six_fit c6) (by decide))
+  obtain ⟨w, ew, hw, rw'⟩ := reduce_fit (sum_fit (sum_fit c2 c6 (by decide)) (six_fit c7) (by decide))
+  obtain ⟨y, ey, hy, ry⟩ := reduce_fit (sum_fit (sum_fit c3 c7 (by decide)) (six_fit c8) (by decide))
+  obtain ⟨z, ez, hz, rz⟩ := reduce_fit (sum_fit c4 c8 (by decide))
+  refine ⟨five u v w y z, ?_, ⟨hu, hv, hw, hy, hz⟩, ?_⟩
+  · simp only [wide5] at eu ev ew ey ez
+    simp only [quintic.Quintic.square, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      bind_ok, bind_lift, fold_eq, eu, ev, ew, ey, ez, five]
+  · rw [abs_five, ru, rv, rw', ry, rz]
+    exact eval5_square _ _ _ _ _
+
+/-- **`Quintic::pow5`** computes `x^5` in `F5`. -/
+theorem quintic_pow5_correct (x : quintic.Quintic) (hx : Canon5 x) :
+    ∃ z, quintic.Quintic.pow5 x = Result.ok z ∧ Canon5 z ∧ absF5 z = absF5 x ^ 5 := by
+  obtain ⟨s, es, cs, rs⟩ := quintic_square_correct x hx
+  obtain ⟨q, eq, cq, rq⟩ := quintic_square_correct s cs
+  obtain ⟨z, ez, cz, rz⟩ := quintic_mul_correct q x cq hx
+  refine ⟨z, ?_, cz, ?_⟩
+  · simp only [quintic.Quintic.pow5, es, eq, ez, bind_ok]
+  · rw [rz, rq, rs]; ring
+
+private theorem pow_loop_correct :
+    ∀ (n : ℕ) (exp : U64) (base acc : quintic.Quintic),
+      exp.val = n → Canon5 base → Canon5 acc →
+      ∃ z, quintic.Quintic.pow_loop exp base acc = Result.ok z ∧ Canon5 z ∧
+        absF5 z = absF5 acc * absF5 base ^ exp.val := by
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro exp base acc hn hbase hacc
+    by_cases h0 : exp.val = 0
+    · have hng : ¬ exp > 0#u64 := by change ¬ (0 < exp.val); omega
+      refine ⟨acc, ?_, hacc, by rw [h0, pow_zero, mul_one]⟩
+      unfold quintic.Quintic.pow_loop
+      rw [loop]
+      simp only [quintic.Quintic.pow_loop.body, hng, ↓reduceIte, bind_ok]
+    · have hgt : exp > 0#u64 := by change 0 < exp.val; omega
+      have hand : (exp &&& 1#u64).val = exp.val % 2 := by
+        rw [UScalar.val_and]
+        change exp.val &&& (2 ^ 1 - 1) = exp.val % 2 ^ 1
+        exact Nat.and_two_pow_sub_one_eq_mod exp.val 1
+      have hshr : (U64.wrapping_shr exp 1#u32).val = exp.val / 2 := by
+        change (exp.bv.ushiftRight (1 % 64)).toNat = _
+        rw [BitVec.ushiftRight_eq, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; rfl
+      have hlt : (U64.wrapping_shr exp 1#u32).val < n := by rw [hshr, hn]; omega
+      have hacc1 : ∃ acc1,
+          (if (exp &&& 1#u64) = 1#u64 then quintic.Quintic.mul acc base else Result.ok acc) = Result.ok acc1 ∧
+          Canon5 acc1 ∧ absF5 acc1 = absF5 acc * absF5 base ^ (exp.val % 2) := by
+        by_cases hbit : (exp &&& 1#u64) = 1#u64
+        · have hm : exp.val % 2 = 1 := by rw [← hand, hbit]; rfl
+          obtain ⟨acc1, ea1, ca1, ra1⟩ := quintic_mul_correct acc base hacc hbase
+          exact ⟨acc1, by simp only [hbit, ↓reduceIte, ea1], ca1, by rw [ra1, hm, pow_one]⟩
+        · have hm : exp.val % 2 = 0 := by
+            by_contra hne
+            have h1 : (exp &&& 1#u64).val = 1 := by omega
+            exact hbit (UScalar.val_eq_imp _ _ h1)
+          exact ⟨acc, by simp only [hbit, ↓reduceIte], hacc, by rw [hm, pow_zero, mul_one]⟩
+      obtain ⟨acc1, eacc1, cacc1, racc1⟩ := hacc1
+      by_cases h1 : U64.wrapping_shr exp 1#u32 > 0#u64
+      · obtain ⟨base1, eb1, cb1, rb1⟩ := quintic_square_correct base hbase
+        obtain ⟨z, ez, cz, rz⟩ := ih (U64.wrapping_shr exp 1#u32).val hlt (U64.wrapping_shr exp 1#u32) base1 acc1 rfl cb1 cacc1
+        refine ⟨z, ?_, cz, ?_⟩
+        · unfold quintic.Quintic.pow_loop at ez ⊢
+          rw [loop]
+          simpa only [quintic.Quintic.pow_loop.body, hgt, ↓reduceIte, bind_lift, eacc1,
+            bind_ok, h1, eb1] using ez
+        · rw [rz, racc1, rb1, hshr, ← pow_mul, mul_assoc, ← pow_add,
+            show exp.val % 2 + 2 * (exp.val / 2) = exp.val by omega]
+      · have he1 : (U64.wrapping_shr exp 1#u32).val = 0 := by
+          have : ¬ (0 < (U64.wrapping_shr exp 1#u32).val) := h1
+          omega
+        have hexp1 : exp.val = 1 := by rw [hshr] at he1; omega
+        obtain ⟨z, ez, cz, rz⟩ := ih 0 (by omega) (U64.wrapping_shr exp 1#u32) base acc1 he1 hbase cacc1
+        refine ⟨z, ?_, cz, ?_⟩
+        · unfold quintic.Quintic.pow_loop at ez ⊢
+          rw [loop]
+          simpa only [quintic.Quintic.pow_loop.body, hgt, ↓reduceIte, bind_lift, eacc1,
+            bind_ok, h1] using ez
+        · rw [rz, racc1, he1, pow_zero, mul_one, hexp1]
+
+/-- **`Quintic::pow`** computes `x ^ exp` in `F5 = F[X] / (X^5 - X - 6)`. -/
+theorem quintic_pow_correct (x : quintic.Quintic) (exp : U64) (hx : Canon5 x) :
+    ∃ z, quintic.Quintic.pow x exp = Result.ok z ∧ Canon5 z ∧ absF5 z = absF5 x ^ exp.val := by
+  obtain ⟨z, ez, cz, rz⟩ := pow_loop_correct exp.val exp x quintic.Quintic.ONE rfl hx quintic_one_correct.1
+  refine ⟨z, ez, cz, ?_⟩
+  rw [rz, quintic_one_correct.2, one_mul]
+
+/-! ### `Prepared` precomputed multiplier -/
+
+/-- Invariant satisfied by a `Prepared` multiplier produced by `Prepared::new`. -/
+def PreparedValid (b : quintic.Prepared) : Prop :=
+  Canon5 b.value ∧
+  CanonM31 b.m1 ∧ CanonM31 b.m2 ∧ CanonM31 b.m3 ∧ CanonM31 b.m4 ∧
+  CanonM31 b.s0 ∧ CanonM31 b.s1 ∧ CanonM31 b.s2 ∧ CanonM31 b.s3 ∧
+  absM31 b.m1 = 6 * absM31 (q5Limb b.value 1) ∧ absM31 b.m2 = 6 * absM31 (q5Limb b.value 2) ∧
+  absM31 b.m3 = 6 * absM31 (q5Limb b.value 3) ∧ absM31 b.m4 = 6 * absM31 (q5Limb b.value 4) ∧
+  absM31 b.s0 = absM31 (q5Limb b.value 0) + absM31 (q5Limb b.value 4) ∧
+  absM31 b.s1 = absM31 (q5Limb b.value 1) + absM31 b.m2 ∧
+  absM31 b.s2 = absM31 (q5Limb b.value 2) + absM31 b.m3 ∧
+  absM31 b.s3 = absM31 (q5Limb b.value 3) + absM31 b.m4
+
+private theorem six_limb {x : U32} (h : CanonM31 x) :
+    ∃ z, quintic.red1 (U64.wrapping_mul 6#u64 (UScalar.cast .U64 x)) = Result.ok z ∧
+      CanonM31 z ∧ absM31 z = 6 * absM31 x := by
+  have t := limb_fit h
+  exact reduce_fit (six_fit ⟨le_trans t.1 (by decide), t.2⟩)
+
+/-- **`Prepared::new`** precomputes canonical multiplication-matrix entries for `y` in `F5`. -/
+theorem prepared_new_correct (y : quintic.Quintic) (hy : Canon5 y) :
+    ∃ b, quintic.Prepared.new y = Result.ok b ∧ b.value = y ∧ PreparedValid b := by
+  obtain ⟨a, c, d, e, f⟩ := hy
+  obtain ⟨m1, h1, c1, r1⟩ := six_limb c
+  obtain ⟨m2, h2, c2, r2⟩ := six_limb d
+  obtain ⟨m3, h3, c3, r3⟩ := six_limb e
+  obtain ⟨m4, h4, c4, r4⟩ := six_limb f
+  obtain ⟨s0, g0, k0, t0⟩ := reduce_fit (sum_fit (limb_fit a) (limb_fit f) (by decide))
+  obtain ⟨s1, g1, k1, t1⟩ := reduce_fit (sum_fit (limb_fit c) (limb_fit c2) (by decide))
+  obtain ⟨s2, g2, k2, t2⟩ := reduce_fit (sum_fit (limb_fit d) (limb_fit c3) (by decide))
+  obtain ⟨s3, g3, k3, t3⟩ := reduce_fit (sum_fit (limb_fit e) (limb_fit c4) (by decide))
+  refine ⟨⟨y, m1, m2, m3, m4, s0, s1, s2, s3⟩, ?_, rfl, ⟨a, c, d, e, f⟩,
+    c1, c2, c3, c4, k0, k1, k2, k3, r1, r2, r3, r4, t0, t1, t2, t3⟩
+  simp only [quintic.Prepared.new, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+    bind_ok, bind_lift, h1, h2, h3, h4, g0, g1, g2, g3]
+
+private def dotRaw (x : quintic.Quintic) (a b c d e : U32) : U64 :=
+  U64.wrapping_add
+    (fold64 (U64.wrapping_add (U64.wrapping_add (wide5 (q5Limb x 0) a)
+      (wide5 (q5Limb x 1) b)) (wide5 (q5Limb x 2) c)))
+    (fold64 (U64.wrapping_add (wide5 (q5Limb x 3) d) (wide5 (q5Limb x 4) e)))
+
+private def dotValue (x : quintic.Quintic) (a b c d e : F) : F :=
+  absM31 (q5Limb x 0) * a + absM31 (q5Limb x 1) * b + absM31 (q5Limb x 2) * c +
+    (absM31 (q5Limb x 3) * d + absM31 (q5Limb x 4) * e)
+
+private theorem dot_fit {x : quintic.Quintic} (hx : Canon5 x) {a b c d e : U32}
+    (ha : CanonM31 a) (hb : CanonM31 b) (hc : CanonM31 c) (hd : CanonM31 d) (he : CanonM31 e) :
+    Fits5 (dotRaw x a b c d e) cap5
+      (dotValue x (absM31 a) (absM31 b) (absM31 c) (absM31 d) (absM31 e)) := by
+  obtain ⟨x0, x1, x2, x3, x4⟩ := hx
+  have left := fold_fit (sum_fit (sum_fit (product_fit x0 ha) (product_fit x1 hb)
+    (by decide)) (product_fit x2 hc) (by decide))
+  have right := fold_fit (sum_fit (product_fit x3 hd) (product_fit x4 he) (by decide))
+  exact widen5 (sum_fit left right (by decide)) (by decide)
+
+private theorem prepared_dot_product (x : quintic.Quintic) (a b c d e : F) :
+    eval5 (dotValue x a (6 * e) (6 * d) (6 * c) (6 * b))
+      (dotValue x b (a + e) (d + 6 * e) (c + 6 * d) (b + 6 * c))
+      (dotValue x c b (a + e) (d + 6 * e) (c + 6 * d))
+      (dotValue x d c b (a + e) (d + 6 * e))
+      (dotValue x e d c b (a + e)) =
+        absF5 x * eval5 a b c d e := by
+  rw [absF5, ← eval5_mul]
+  unfold dotValue
+  congr 1 <;> ring
+
+/-- **`Prepared::mul`** computes `x * b.value` in `F5`. -/
+theorem prepared_mul_correct (b : quintic.Prepared) (x : quintic.Quintic)
+    (h : PreparedValid b) (hx : Canon5 x) :
+    ∃ z, quintic.Prepared.mul b x = Result.ok z ∧ Canon5 z ∧ absF5 z = absF5 x * absF5 b.value := by
+  obtain ⟨⟨a0, a1, a2, a3, a4⟩, m1, m2, m3, m4, s0, s1, s2, s3, r1, r2, r3, r4, t0, t1, t2, t3⟩ := h
+  obtain ⟨z0, e0, c0, u0⟩ := reduce_fit (dot_fit hx a0 m4 m3 m2 m1)
+  obtain ⟨z1, e1, c1, u1⟩ := reduce_fit (dot_fit hx a1 s0 s3 s2 s1)
+  obtain ⟨z2, e2, c2, u2⟩ := reduce_fit (dot_fit hx a2 a1 s0 s3 s2)
+  obtain ⟨z3, e3, c3, u3⟩ := reduce_fit (dot_fit hx a3 a2 a1 s0 s3)
+  obtain ⟨z4, e4, c4, u4⟩ := reduce_fit (dot_fit hx a4 a3 a2 a1 s0)
+  refine ⟨five z0 z1 z2 z3 z4, ?_, ⟨c0, c1, c2, c3, c4⟩, ?_⟩
+  · unfold dotRaw wide5 at e0 e1 e2 e3 e4
+    simp only [quintic.Prepared.mul, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      bind_ok, bind_lift, fold_eq, e0, e1, e2, e3, e4, five]
+  · rw [abs_five, u0, u1, u2, u3, u4, t0, t1, t2, t3, r1, r2, r3, r4, prepared_dot_product]
+    rfl
+
+/-- **`Prepared::mul_add`** computes `x * b.value + w` in `F5`. -/
+theorem prepared_mul_add_correct (b : quintic.Prepared) (x w : quintic.Quintic)
+    (h : PreparedValid b) (hx : Canon5 x) (hw : Canon5 w) :
+    ∃ z, quintic.Prepared.mul_add b x w = Result.ok z ∧ Canon5 z ∧
+      absF5 z = absF5 x * absF5 b.value + absF5 w := by
+  obtain ⟨⟨a0, a1, a2, a3, a4⟩, m1, m2, m3, m4, s0, s1, s2, s3, r1, r2, r3, r4, t0, t1, t2, t3⟩ := h
+  obtain ⟨w0, w1, w2, w3, w4⟩ := hw
+  obtain ⟨z0, e0, c0, u0⟩ := reduce_fit (sum_fit (dot_fit hx a0 m4 m3 m2 m1) (limb_fit w0) (by decide))
+  obtain ⟨z1, e1, c1, u1⟩ := reduce_fit (sum_fit (dot_fit hx a1 s0 s3 s2 s1) (limb_fit w1) (by decide))
+  obtain ⟨z2, e2, c2, u2⟩ := reduce_fit (sum_fit (dot_fit hx a2 a1 s0 s3 s2) (limb_fit w2) (by decide))
+  obtain ⟨z3, e3, c3, u3⟩ := reduce_fit (sum_fit (dot_fit hx a3 a2 a1 s0 s3) (limb_fit w3) (by decide))
+  obtain ⟨z4, e4, c4, u4⟩ := reduce_fit (sum_fit (dot_fit hx a4 a3 a2 a1 s0) (limb_fit w4) (by decide))
+  refine ⟨five z0 z1 z2 z3 z4, ?_, ⟨c0, c1, c2, c3, c4⟩, ?_⟩
+  · unfold dotRaw wide5 at e0 e1 e2 e3 e4
+    simp only [quintic.Prepared.mul_add, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      bind_ok, bind_lift, fold_eq, e0, e1, e2, e3, e4, five]
+  · rw [abs_five, u0, u1, u2, u3, u4, eval5_add, t0, t1, t2, t3, r1, r2, r3, r4, prepared_dot_product]
+    rfl
+
 #print axioms quintic_irreducible
 #print axioms card_f5
 #print axioms fold_m31_correct
@@ -933,5 +1219,14 @@ theorem quintic_mul_m31_correct (x : quintic.Quintic) (y : m31.M31)
 #print axioms quintic_double_correct
 #print axioms quintic_add_m31_correct
 #print axioms quintic_mul_m31_correct
+#print axioms quintic_mul_raw_correct
+#print axioms quintic_mul_correct
+#print axioms quintic_mul_add_correct
+#print axioms quintic_square_correct
+#print axioms quintic_pow5_correct
+#print axioms quintic_pow_correct
+#print axioms prepared_new_correct
+#print axioms prepared_mul_correct
+#print axioms prepared_mul_add_correct
 
 end SolmathFields.Correct
