@@ -1,4 +1,4 @@
-import Poseidon
+import Field
 
 /-! # `poseidon2::compress` and `poseidon2::hash`
 
@@ -270,5 +270,222 @@ theorem compress_correct (domain : m31.M31) (left right : Array m31.M31 10#usize
     split_ifs <;> (try subst_vars) <;> first | rfl | (exfalso; omega) | simp
 
 #print axioms compress_correct
+
+/-! ## `hash` -/
+
+theorem rate_c : poseidon2.RATE.val = 14 := by unfold poseidon2.RATE; rfl
+
+theorem castU64 (x : Usize) : (UScalar.cast .U64 x).val = x.val := by
+  change (BitVec.setWidth 64 x.bv).toNat = x.bv.toNat
+  rw [BitVec.toNat_setWidth]
+  apply Nat.mod_eq_of_lt
+  have h := x.bv.isLt
+  cases System.Platform.numBits_eq with
+  | inl e => simp only [e] at h; omega
+  | inr e => simp only [e] at h; omega
+
+theorem slice_idx (s : Slice m31.M31) (i : Usize) (h : i.val < s.val.length) :
+    Slice.index_usize s i = .ok (s.val[i.val]) := by
+  unfold Slice.index_usize; simp [h]
+
+theorem imu (st : State) (i : Usize) (h : i.val < 24) :
+    Array.index_mut_usize st i = .ok (st.val[i.val]'(by rw [stlen]; exact h), Aeneas.Std.Array.set st i) := by
+  unfold Array.index_mut_usize
+  rw [index_ok st i h, Std.bind_tc_ok]
+
+theorem absorb_cons (ys : List F) (h : ys ≠ []) (z : ℕ → F) :
+    absorb ys z = absorb (ys.drop 14) (permutation (addChunk (ys.take 14) z)) := by
+  cases ys with
+  | nil => exact absurd rfl h
+  | cons y ys => rw [absorb]
+
+/-- One chunk: the inner loop adds `min 14 (L - at)` inputs into lanes `0..`. -/
+theorem chunk_loop (input : Slice m31.M31) (hin : ∀ j < input.val.length, (input.val.getD j 0#u32).val < p)
+    (st : State) (z : ℕ → F) (R : RepS st z) (at0 : Usize) (hat : at0.val < input.val.length) :
+    ∃ y : State × Usize, poseidon2.hash_loop0_loop0 input st at0 0#usize = .ok y ∧
+      y.2.val = at0.val + min 14 (input.val.length - at0.val) ∧
+      RepS y.1 (addChunk (((input.val.map fun x => (x.val : F)).drop at0.val).take 14) z) := by
+  let xs := input.val.map fun x => (x.val : F)
+  let L := input.val.length
+  have hL : (Slice.len input).val = L := Slice.len_val input
+  have cget : ∀ n k, k < n → at0.val + n ≤ L →
+      ((xs.drop at0.val).take n).getD k 0 = ((input.val.getD (at0.val + k) 0#u32).val : F) := by
+    intro n k hk hn
+    have h1 : at0.val + k < input.val.length := by omega
+    simp only [xs, List.getD_eq_getElem?_getD, List.getElem?_take, List.getElem?_drop, List.getElem?_map,
+      hk, ↓reduceIte, List.getElem?_eq_getElem h1, Option.map_some, Option.getD_some]
+  have clen : ∀ n, at0.val + n ≤ L → ((xs.drop at0.val).take n).length = n := by
+    intro n hn; simp only [xs, List.length_take, List.length_drop, List.length_map]; omega
+  unfold poseidon2.hash_loop0_loop0
+  refine loop_spec _ (fun n (x : State × Usize × Usize) => x.2.2.val ≤ 14 ∧ x.2.1.val = at0.val + x.2.2.val ∧ x.2.1.val ≤ L ∧
+        n = min (14 - x.2.2.val) (L - x.2.1.val) ∧ RepS x.1 (addChunk ((xs.drop at0.val).take x.2.2.val) z))
+      (fun (y : State × Usize) => y.2.val = at0.val + min 14 (L - at0.val) ∧
+        RepS y.1 (addChunk ((xs.drop at0.val).take 14) z)) ?_ ?_ (min 14 (L - at0.val)) (st, at0, 0#usize)
+      ⟨by simp, by simp, hat.le, by simp, fun k hk => ?_⟩
+  · rintro n ⟨u, a, lane⟩ ⟨h14, ha, hle, hn, hR⟩
+    dsimp only at h14 ha hle hn hR ⊢
+    have hl : lane.val < 14 := by omega
+    have hal : a.val < L := by omega
+    have hlt : lane < poseidon2.RATE := by change lane.val < poseidon2.RATE.val; rw [rate_c]; exact hl
+    have hlt2 : a < Slice.len input := by change a.val < (Slice.len input).val; rw [hL]; exact hal
+    obtain ⟨x, ex, vx⟩ := st_idx u lane (by omega)
+    obtain ⟨y, ey, vy⟩ : ∃ y, Slice.index_usize input a = .ok y ∧ input.val.getD a.val 0#u32 = y :=
+      ⟨_, slice_idx input a hal, List.getD_eq_getElem _ _ hal⟩
+    have Bx : x.val < p := by rw [vx]; exact (hR _ (by omega)).1
+    have By : y.val < p := by rw [← vy]; exact hin _ hal
+    obtain ⟨r, er, Br, Vr⟩ := add_correct x y Bx By
+    unfold poseidon2.hash_loop0_loop0.body
+    simp only [hlt, hlt2, ↓reduceIte, ex, ey, er, bind_ok, lift, st_upd u lane r (by omega)]
+    refine ⟨_, rfl, ?_, ?_, ?_, ?_, ?_⟩
+    · dsimp only; rw [next lane (by omega)]; omega
+    · dsimp only; rw [next lane (by omega), succ_val hlt2]; omega
+    · dsimp only; rw [succ_val hlt2]; omega
+    · dsimp only; rw [next lane (by omega), succ_val hlt2]; omega
+    · dsimp only
+      rw [next lane (by omega)]
+      have R' := rep_set hR lane r (by omega) Br
+      intro k hk
+      obtain ⟨B, V⟩ := R' k hk
+      refine ⟨B, V.trans ?_⟩
+      try dsimp only
+      unfold addChunk
+      rw [clen _ (by omega), clen _ (by omega)]
+      by_cases e : k = lane.val
+      · subst e
+        have hz : (con u lane.val : F) = z lane.val := by
+          rw [(hR _ hk).2]; unfold addChunk; rw [clen _ (by omega), if_neg (lt_irrefl _)]
+        rw [if_pos rfl, if_pos (Nat.lt_succ_self _), Vr, vx, cget _ _ (Nat.lt_succ_self _) (by omega),
+          ← ha, vy, hz]
+      · rw [if_neg e]
+        by_cases c : k < lane.val
+        · rw [if_pos c, if_pos (by omega), cget _ _ c (by omega), cget _ _ (by omega) (by omega)]
+        · rw [if_neg c, if_neg (by omega)]
+  · rintro ⟨u, a, lane⟩ ⟨h14, ha, hle, hn, hR⟩
+    dsimp only at h14 ha hle hn hR ⊢
+    have hlane : lane.val = min 14 (L - at0.val) := by omega
+    have done_eq : poseidon2.hash_loop0_loop0.body input u a lane = .ok (.done (u, a)) := by
+      unfold poseidon2.hash_loop0_loop0.body
+      by_cases c : lane.val < 14
+      · have hlt : lane < poseidon2.RATE := by change lane.val < poseidon2.RATE.val; rw [rate_c]; exact c
+        have hge : ¬ a < Slice.len input := by change ¬ a.val < (Slice.len input).val; rw [hL]; omega
+        simp only [hlt, hge, ↓reduceIte]
+      · have hlt : ¬ lane < poseidon2.RATE := by change ¬ lane.val < poseidon2.RATE.val; rw [rate_c]; exact c
+        simp only [hlt, ↓reduceIte]
+    have tk : (xs.drop at0.val).take lane.val = (xs.drop at0.val).take 14 := by
+      rw [List.take_eq_take_iff]; simp only [xs, List.length_drop, List.length_map]; omega
+    refine ⟨(u, a), done_eq, by show a.val = at0.val + min 14 (L - at0.val); omega, ?_⟩
+    rw [← tk]; exact hR
+  · obtain ⟨B, V⟩ := R k hk
+    refine ⟨B, V.trans ?_⟩
+    unfold addChunk
+    simp
+
+/-- **`poseidon2::hash` is `hashSpec`.** For a canonical domain and canonical inputs, of any length the
+slice type allows, the Rust returns without panicking, the digest is canonical, and it equals the
+specification applied to the inputs' field values. -/
+theorem hash_correct (domain : m31.M31) (input : Slice m31.M31) (hd : domain.val < p)
+    (hin : ∀ j < input.val.length, (input.val.getD j 0#u32).val < p) :
+    ∃ d, poseidon2.hash domain input = .ok d ∧
+      ∀ k < 10, dig d k < p ∧
+        (dig d k : F) = hashSpec domain.val (input.val.map fun x => (x.val : F)) k := by
+  let xs := input.val.map fun x => (x.val : F)
+  let L := input.val.length
+  have hL : (Slice.len input).val = L := Slice.len_val input
+  have xlen : xs.length = L := by simp [xs, L]
+  let T := hashSpec domain.val xs
+  -- set-up
+  have R0 := rep_set zero_rep poseidon2.RATE domain (by rw [rate_c]; decide) hd
+  obtain ⟨m, em, Bm, Vm⟩ := reduce_correct (UScalar.cast .U64 (Slice.len input))
+  rw [castU64, hL] at Vm
+  have e15v : (Usize.wrapping_add poseidon2.RATE 1#usize).val = 15 := by
+    rw [Usize.wrapping_add_val_eq, rate_c]
+    exact Nat.mod_eq_of_lt (lt_of_lt_of_le (by decide) sizeU)
+  have R1 := rep_set R0 (Usize.wrapping_add poseidon2.RATE 1#usize) m (by rw [e15v]; decide) Bm
+  rw [e15v, rate_c] at R1
+  set s1 := Aeneas.Std.Array.set (Aeneas.Std.Array.set (Array.repeat 24#usize m31.M31.ZERO) poseidon2.RATE domain)
+    (Usize.wrapping_add poseidon2.RATE 1#usize) m with hs1
+  let zr : ℕ → F := fun k => if k = 15 then (m.val : F) else if k = 14 then (domain.val : F) else 0
+  have Rr : RepS s1 zr := R1
+  -- the state after the optional first permutation
+  obtain ⟨s2, h2, z2, R2, A2⟩ : ∃ s2, (if input.val.length = 0 then poseidon2.permute s1 else .ok s1) = .ok s2 ∧
+      ∃ z2, RepS s2 z2 ∧ Agree (absorb xs z2) T := by
+    have Ar : Agree zr (fun k => if k = 14 then (domain.val : F) else if k = 15 then (xs.length : F) else 0) := by
+      intro k hk
+      simp only [zr]
+      rw [Vm, ← xlen]
+      split_ifs <;> (try subst_vars) <;> first | rfl | (exfalso; omega) | simp_all
+    by_cases e : input.val.length = 0
+    · obtain ⟨s2, h2, R2⟩ := permute_rep Rr
+      have xe : xs = [] := by simp only [xs]; exact List.map_eq_nil_iff.mpr (List.eq_nil_of_length_eq_zero e)
+      refine ⟨s2, by rw [if_pos e]; exact h2, _, R2, ?_⟩
+      intro k hk
+      simp only [T, hashSpec, xe, ↓reduceIte]
+      simp only [absorb]
+      exact permutation_agree (by rw [xe] at Ar; exact Ar) k hk
+    · have xe : xs ≠ [] := by simp only [xs, ne_eq, List.map_eq_nil_iff]; exact fun h => e (by rw [h]; rfl)
+      refine ⟨s1, by rw [if_neg e], zr, Rr, ?_⟩
+      intro k hk
+      simp only [T, hashSpec, xe, ↓reduceIte]
+      exact absorb_agree xs _ _ Ar k hk
+  -- the outer loop
+  obtain ⟨s3, h3, z3, R3, A3⟩ : ∃ s3, poseidon2.hash_loop0 input s2 0#usize = .ok s3 ∧
+      ∃ z3, RepS s3 z3 ∧ Agree z3 T := by
+    unfold poseidon2.hash_loop0
+    refine loop_spec _ (fun n (x : State × Usize) => x.2.val ≤ L ∧ n = (L - x.2.val + 13) / 14 ∧
+        ∃ z, RepS x.1 z ∧ Agree (absorb (xs.drop x.2.val) z) T)
+      (fun (s3 : State) => ∃ z3, RepS s3 z3 ∧ Agree z3 T) ?_ ?_ ((L + 13) / 14) (s2, 0#usize) ⟨Nat.zero_le _, by simp, z2, R2, A2⟩
+    · rintro n ⟨u, a⟩ ⟨hle, hn, z, hR, hA⟩
+      dsimp only at hle hn hR hA ⊢
+      have hal : a.val < L := by omega
+      have hlt : a < Slice.len input := by change a.val < (Slice.len input).val; rw [hL]; exact hal
+      obtain ⟨⟨u', a'⟩, ec, ea', Rc⟩ := chunk_loop input hin u z hR a hal
+      dsimp only at ea' Rc
+      change a'.val = a.val + min 14 (L - a.val) at ea'
+      obtain ⟨u'', ep, Rp⟩ := permute_rep Rc
+      refine ⟨(u'', a'), ?_, ?_, ?_, _, Rp, ?_⟩
+      · show poseidon2.hash_loop0.body input u a = _
+        unfold poseidon2.hash_loop0.body
+        simp only [hlt, ↓reduceIte, ec, bind_ok]
+        show (do let st2 ← poseidon2.permute u'; ok (ControlFlow.cont (st2, a'))) = _
+        rw [ep, Std.bind_tc_ok]
+      · dsimp only; omega
+      · dsimp only; omega
+      · dsimp only
+        have hne : xs.drop a.val ≠ [] := by
+          intro h; have := congrArg List.length h; simp only [List.length_drop, List.length_nil] at this; omega
+        rw [absorb_cons _ hne, List.drop_drop] at hA
+        have hd : xs.drop (a.val + 14) = xs.drop a'.val := by
+          by_cases c : 14 ≤ L - a.val
+          · congr 1; omega
+          · rw [List.drop_eq_nil_of_le (by omega), List.drop_eq_nil_of_le (by omega)]
+        rw [hd] at hA
+        exact hA
+    · rintro ⟨u, a⟩ ⟨hle, hn, z, hR, hA⟩
+      dsimp only at hle hn hR hA ⊢
+      have haL : a.val = L := by omega
+      have hge : ¬ a < Slice.len input := by change ¬ a.val < (Slice.len input).val; rw [hL]; omega
+      unfold poseidon2.hash_loop0.body
+      simp only [hge, ↓reduceIte]
+      refine ⟨u, rfl, z, hR, ?_⟩
+      rw [haL, List.drop_eq_nil_of_le (by omega)] at hA
+      simpa [absorb] using hA
+  obtain ⟨d, hd', Rd⟩ := digest_rep R3
+  refine ⟨d, ?_, fun k hk => ⟨(Rd k hk).1, (Rd k hk).2.trans (A3 k (by omega))⟩⟩
+  have key : Std.bind (if decide (input.val.length = 0) = true then poseidon2.permute s1 else ok s1)
+      (fun st2 => Std.bind (poseidon2.hash_loop0 input st2 0#usize) (fun st3 => poseidon2.digest st3)) = ok d := by
+    by_cases e : input.val.length = 0
+    · rw [if_pos e] at h2
+      simp only [e, decide_true, ↓reduceIte, h2, bind_ok, h3, hd']
+    · rw [if_neg e] at h2
+      simp only [e, decide_false, Bool.false_eq_true, ↓reduceIte, h2, bind_ok, h3, hd']
+  unfold poseidon2.hash
+  dsimp only
+  rw [st_upd _ poseidon2.RATE domain (by rw [rate_c]; decide), bind_ok]
+  simp only [lift, bind_ok, em]
+  rw [imu _ (Usize.wrapping_add poseidon2.RATE 1#usize) (by rw [e15v]; decide), bind_ok]
+  simp only [core.slice.Slice.is_empty, Slice.length, bind_ok]
+  exact key
+
+#print axioms hash_correct
 
 end SolmathFields.Correct
