@@ -1,7 +1,7 @@
 import Common
+import Inv
 import Mathlib.FieldTheory.KummerPolynomial
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
-import Mathlib.NumberTheory.LucasLehmer
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic.LinearCombination
@@ -21,15 +21,6 @@ namespace SolmathFields.Correct
 open Aeneas Aeneas.Std Aeneas.Std.Result Polynomial
 
 /-! ## Field tower: `F5 = F[X] / (X^5 - X - 6)` -/
-
-/-- `p = 2^31 - 1` is prime (Lucas–Lehmer test at exponent 31). -/
-theorem prime_p : Nat.Prime p := by
-  have hp : p = 2 ^ 31 - 1 := rfl
-  rw [hp]
-  apply lucas_lehmer_sufficiency 31 (by decide)
-  norm_num
-
-instance instFactPrimeP : Fact p.Prime := ⟨prime_p⟩
 
 /-- Defining polynomial of the degree-5 extension over `M31`. -/
 noncomputable def quinticPoly : F[X] := X ^ 5 - X - C 6
