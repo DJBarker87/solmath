@@ -15,6 +15,11 @@ for d in "$lib"/.lake/packages/*; do path="$path:$d/.lake/build/lib/lean"; done
 for m in SolmathFields/Types SolmathFields/FunsExternal SolmathFields/Funs Poseidon Field Common Qm31 Sponge Inv Bytes Quintic Decic BabyBear BabyBearPoseidon2 KoalaBear KoalaBearExt KoalaBearPoseidon; do
   LEAN_PATH="$path" lean -R . -o "$out/$m.olean" "$m.lean" >"$out/log" 2>&1 || { cat "$out/log"; exit 1; }
   if grep -E "declaration uses .sorry|sorryAx" "$out/log"; then exit 1; fi
-  grep "depends on axioms" "$out/log" || true
+  awk '
+    /depends on axioms|does not depend on any axioms/ { if (active) print buf; buf = $0; active = 1; next }
+    active && /^ / { buf = buf $0; next }
+    active { print buf; active = 0 }
+    END { if (active) print buf }
+  ' "$out/log"
 done
 echo "all proofs checked"
