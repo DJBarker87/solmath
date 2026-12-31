@@ -4,15 +4,6 @@
   "target": "sbpfv3-solana-solana",
   "platform_tools": "v1.57",
   "kernels": {
-    "m31.inv": {
-      "baseline_cu": {"overflow_checks_false": 93.62, "overflow_checks_true": 93.62},
-      "foldpin_cu": {"overflow_checks_false": 93.62, "overflow_checks_true": 93.62},
-      "final_cu": {"overflow_checks_false": 92.62, "overflow_checks_true": 92.62},
-      "floor_cu": 87.0,
-      "gap_cu": 5.62,
-      "profile_oc_false": {"mod": 38.0, "mul": 38.0, "mov": 8.12, "alu": 3.38, "branch": 2.12, "call": 1.0, "jump": 1.0, "exit": 1.0},
-      "gap_note": "87 CU in try_inv (38 mul + 38 mod + 6 mov + 2 alu + 1 branch + 1 jump + 1 exit) plus 5.62 CU harness call/dispatch."
-    },
     "quintic.add": {
       "baseline_cu": {"overflow_checks_false": 37.08, "overflow_checks_true": 56.12},
       "foldpin_cu": {"overflow_checks_false": 36.94, "overflow_checks_true": 55.58},

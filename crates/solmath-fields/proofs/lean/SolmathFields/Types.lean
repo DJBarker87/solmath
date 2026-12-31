@@ -52,13 +52,13 @@ structure decic.Decic where
 def m31.M31 := Std.U32
 
 /-- [solmath_fields::quintic::DenseDot]
-    Source: 'src/quintic.rs', lines 369:0-371:1
+    Source: 'src/quintic.rs', lines 611:0-613:1
     Visibility: public -/
 structure quintic.DenseDot where
   sums : Array Std.U64 5#usize
 
 /-- [solmath_fields::decic::DenseDotGF]
-    Source: 'src/decic.rs', lines 194:0-197:1
+    Source: 'src/decic.rs', lines 348:0-351:1
     Visibility: public -/
 structure decic.DenseDotGF where
   lo : quintic.DenseDot
@@ -83,7 +83,7 @@ def koala_bear.KoalaBearExt4 := Array Std.U32 4#usize
 def qm31.Qm31 := Array Std.U32 4#usize
 
 /-- [solmath_fields::quintic::Prepared]
-    Source: 'src/quintic.rs', lines 253:0-263:1
+    Source: 'src/quintic.rs', lines 431:0-441:1
     Visibility: public -/
 structure quintic.Prepared where
   value : quintic.Quintic
@@ -97,14 +97,14 @@ structure quintic.Prepared where
   s3 : Std.U32
 
 /-- [solmath_fields::quintic::ScalarDot]
-    Source: 'src/quintic.rs', lines 403:0-406:1
+    Source: 'src/quintic.rs', lines 645:0-648:1
     Visibility: public -/
 structure quintic.ScalarDot where
   sums : Array Std.U64 5#usize
   count : Std.Usize
 
 /-- [solmath_fields::quintic::QuinticCirclePoint]
-    Source: 'src/quintic.rs', lines 577:0-580:1
+    Source: 'src/quintic.rs', lines 911:0-914:1
     Visibility: public -/
 structure quintic.QuinticCirclePoint where
   x : quintic.Quintic

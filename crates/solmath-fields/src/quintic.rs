@@ -841,7 +841,7 @@ fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
 
 #[inline(always)]
 fn m31_mul_fast(a: M31, b: M31) -> M31 {
-    M31(red1((a.0 as u64).wrapping_mul(b.0 as u64)))
+    M31(red1(a.0 as u64 * b.0 as u64))
 }
 
 #[inline(always)]
@@ -849,21 +849,33 @@ fn m31_sqn(mut a: M31, n: usize) -> M31 {
     let mut i = 0;
     while i < n {
         a = m31_mul_fast(a, a);
-        i = i.wrapping_add(1);
+        i += 1;
     }
     a
 }
 
-/// Optimal addition-chain inversion in M31: x^(2^31 - 3) (38 multiplications).
+/// Optimal addition-chain inversion in M31: x^(2^31 - 3).
 #[inline(always)]
 pub(crate) fn m31_inv(x: M31) -> M31 {
-    let u2 = m31_mul_fast(m31_mul_fast(x, x), x); // x^(2^2 - 1)
-    let u3 = m31_mul_fast(m31_mul_fast(u2, u2), x); // x^(2^3 - 1)
-    let u6 = m31_mul_fast(m31_sqn(u3, 3), u3); // x^(2^6 - 1)
-    let u7 = m31_mul_fast(m31_mul_fast(u6, u6), x); // x^(2^7 - 1)
-    let u14 = m31_mul_fast(m31_sqn(u7, 7), u7); // x^(2^14 - 1)
-    let u28 = m31_mul_fast(m31_sqn(u14, 14), u14); // x^(2^28 - 1)
-    let u29 = m31_mul_fast(m31_mul_fast(u28, u28), x); // x^(2^29 - 1)
+    let x2 = m31_mul_fast(m31_mul_fast(x, x), x);
+    let x3 = m31_mul_fast(m31_mul_fast(x2, x2), x);
+    let x6 = m31_mul_fast(m31_sqn(x3, 3), x3);
+    let x12 = m31_mul_fast(m31_sqn(x6, 6), x6);
+    let x15 = m31_mul_fast(m31_sqn(x12, 3), x3);
+    let x29 = m31_mul_fast(m31_sqn(x15, 14), m31_mul_fast(m31_sqn(x12, 2), x2));
+    m31_mul_fast(m31_sqn(x29, 2), x)
+}
+
+/// 38-multiplication sequential addition chain for x^(2^31 - 3) with low register pressure.
+#[inline(always)]
+fn m31_inv_chain(x: M31) -> M31 {
+    let u2 = m31_mul_fast(m31_mul_fast(x, x), x);
+    let u3 = m31_mul_fast(m31_mul_fast(u2, u2), x);
+    let u6 = m31_mul_fast(m31_sqn(u3, 3), u3);
+    let u7 = m31_mul_fast(m31_mul_fast(u6, u6), x);
+    let u14 = m31_mul_fast(m31_sqn(u7, 7), u7);
+    let u28 = m31_mul_fast(m31_sqn(u14, 14), u14);
+    let u29 = m31_mul_fast(m31_mul_fast(u28, u28), x);
     m31_mul_fast(m31_sqn(u29, 2), x)
 }
 
@@ -891,7 +903,7 @@ pub(crate) fn inv_f(x: Quintic) -> Option<Quintic> {
             .wrapping_mul(adj.0[0] as u64)
             .wrapping_add(6u64.wrapping_mul(c5)),
     ));
-    let n_inv = m31_inv(norm);
+    let n_inv = m31_inv_chain(norm);
     Some(adj.mul_m31(n_inv))
 }
 
