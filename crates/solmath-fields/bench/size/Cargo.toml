@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "size-probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+# Each feature pulls in one field (and Poseidon2) of solmath-fields; with no
+# feature the program is the bare entrypoint, the baseline for the deltas.
+[features]
+m31 = ["solmath-fields/m31"]
+baby-bear = ["solmath-fields/baby-bear"]
+koala-bear = ["solmath-fields/koala-bear"]
+poseidon2 = ["solmath-fields/poseidon2"]
+
+[dependencies]
+solmath-fields = { path = "../..", default-features = false }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+panic = "abort"

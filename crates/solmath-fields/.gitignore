@@ -2,3 +2,5 @@
 Cargo.lock
 !/bench/runner/Cargo.lock
 /bench/*/target
+!/bench/program/Cargo.lock
+/bench/*/target-*

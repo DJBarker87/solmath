@@ -1,0 +1,142 @@
+diff --git a/crates/solmath-fields/src/poseidon2.rs b/crates/solmath-fields/src/poseidon2.rs
+index 5affba0..3f86747 100644
+--- a/crates/solmath-fields/src/poseidon2.rs
++++ b/crates/solmath-fields/src/poseidon2.rs
+@@ -126,6 +126,7 @@ fn mix_columns(s: &mut [u64; WIDTH]) {
+ 
+ /// Lanes below `2^37` in, lanes below `P` out. Adding the constant before the
+ /// reduction lets one `mod64` serve both.
++#[allow(dead_code)]
+ #[inline(always)]
+ fn full_sbox(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+     let mut i = 0usize;
+@@ -135,6 +136,7 @@ fn full_sbox(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+     }
+ }
+ 
++#[allow(dead_code)]
+ #[inline(always)]
+ fn full_round(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+     full_sbox(s, rc);
+@@ -142,6 +144,7 @@ fn full_round(s: &mut [u64; WIDTH], rc: &[u32; WIDTH]) {
+     mix_columns(s);
+ }
+ 
++#[allow(dead_code)]
+ #[inline(always)]
+ fn lane_sum(s: &[u64; WIDTH]) -> u64 {
+     let mut sum = 0u64;
+@@ -154,6 +157,7 @@ fn lane_sum(s: &[u64; WIDTH]) -> u64 {
+ }
+ 
+ /// Lanes below `P` in and out. The diagonal is `[-2, 2^0, 2^1, .., 2^22]`.
++#[allow(dead_code)]
+ #[inline(always)]
+ fn partial_round(s: &mut [u64; WIDTH], rc: u32) {
+     s[0] = sbox(s[0].wrapping_add(rc as u64) % P64);
+@@ -167,6 +171,7 @@ fn partial_round(s: &mut [u64; WIDTH], rc: u32) {
+     }
+ }
+ 
++#[allow(dead_code)]
+ #[inline(always)]
+ fn reduce_lanes(s: &mut [u64; WIDTH]) {
+     let mut i = 0usize;
+@@ -176,6 +181,69 @@ fn reduce_lanes(s: &mut [u64; WIDTH]) {
+     }
+ }
+ 
++/// Full round with the S-box, the 4x4 blocks and the column sums fused:
++/// each lane is loaded and stored once, and the column sums are
++/// accumulated while the blocks are written. Lanes below `2^37` in; lanes
++/// below `P` out when `reduce`, else below `(1 + WIDTH / 4) 7 P`.
++#[inline(always)]
++fn full_round_fused(s: &mut [u64; WIDTH], rc: &[u32; WIDTH], reduce: bool) {
++    let mut col = [0u64; 4];
++    let mut k = 0usize;
++    while k < WIDTH {
++        let a = sbox(s[k].wrapping_add(rc[k] as u64) % P64);
++        let b = sbox(s[k + 1].wrapping_add(rc[k + 1] as u64) % P64);
++        let c = sbox(s[k + 2].wrapping_add(rc[k + 2] as u64) % P64);
++        let d = sbox(s[k + 3].wrapping_add(rc[k + 3] as u64) % P64);
++        let t = a.wrapping_add(b).wrapping_add(c).wrapping_add(d);
++        let y0 = t.wrapping_add(a).wrapping_add(b << 1u32);
++        let y1 = t.wrapping_add(b).wrapping_add(c << 1u32);
++        let y2 = t.wrapping_add(c).wrapping_add(d << 1u32);
++        let y3 = t.wrapping_add(d).wrapping_add(a << 1u32);
++        s[k] = y0;
++        s[k + 1] = y1;
++        s[k + 2] = y2;
++        s[k + 3] = y3;
++        col[0] = col[0].wrapping_add(y0);
++        col[1] = col[1].wrapping_add(y1);
++        col[2] = col[2].wrapping_add(y2);
++        col[3] = col[3].wrapping_add(y3);
++        k += 4;
++    }
++    let mut i = 0usize;
++    while i < WIDTH {
++        let v = s[i].wrapping_add(col[i & 3]);
++        s[i] = if reduce { v % P64 } else { v };
++        i += 1;
++    }
++}
++
++/// All partial rounds. The sum of lanes `1..WIDTH` for the next round is
++/// accumulated while the lanes are written. Lanes below `P` in and out.
++#[inline(always)]
++fn partial_rounds_fused(s: &mut [u64; WIDTH]) {
++    let mut rest = 0u64;
++    let mut i = 1usize;
++    while i < WIDTH {
++        rest = rest.wrapping_add(s[i]);
++        i += 1;
++    }
++    let mut r = 0usize;
++    while r < INTERNAL.len() {
++        let x0 = sbox(s[0].wrapping_add(INTERNAL[r] as u64) % P64);
++        let sum = rest.wrapping_add(x0);
++        s[0] = sum.wrapping_add((P64.wrapping_sub(x0)) << 1u32) % P64;
++        rest = 0;
++        let mut i = 1usize;
++        while i < WIDTH {
++            let v = sum.wrapping_add(s[i] << ((i - 1) as u32)) % P64;
++            s[i] = v;
++            rest = rest.wrapping_add(v);
++            i += 1;
++        }
++        r += 1;
++    }
++}
++
+ /// The permutation on raw lanes. Lanes below `P` in and out.
+ #[inline(always)]
+ fn permute_lanes(s: &mut [u64; WIDTH]) {
+@@ -183,21 +251,19 @@ fn permute_lanes(s: &mut [u64; WIDTH]) {
+     mix_columns(s);
+     let mut r = 0usize;
+     while r < 4 {
+-        full_round(s, &INITIAL[r]);
+-        r = r.wrapping_add(1);
++        full_round_fused(s, &INITIAL[r], r == 3);
++        r += 1;
+     }
+-    reduce_lanes(s);
+     let mut r = 0usize;
+-    while r < 22 {
++    while r < INTERNAL.len() {
+         partial_round(s, INTERNAL[r]);
+-        r = r.wrapping_add(1);
++        r += 1;
+     }
+     let mut r = 0usize;
+     while r < 4 {
+-        full_round(s, &FINAL[r]);
+-        r = r.wrapping_add(1);
++        full_round_fused(s, &FINAL[r], r == 3);
++        r += 1;
+     }
+-    reduce_lanes(s);
+ }
+ 
+ /// The width-24 permutation.
