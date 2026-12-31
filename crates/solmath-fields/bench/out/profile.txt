@@ -1,0 +1,92 @@
+op 1: 5.34 instructions per operation
+  by class: alu 3.31, branch 1.00, mov 0.88, mod 0.12, jump 0.03
+        5.34  Mx87DpyIxu_13bench_program8ours_m31: alu 3.31, branch 1.00, mov 0.88, mod 0.12, jump 0.03
+op 4: 2.88 instructions per operation
+  by class: mod 1.00, mul 1.00, alu 0.62, mov 0.12, branch 0.12
+        2.88  Mx87DpyIxu_13bench_program8ours_m31: mul 1.00, mod 1.00, alu 0.62, mov 0.12, branch 0.12
+op 2: 6.11 instructions per operation
+  by class: alu 3.64, mov 1.25, branch 1.00, mod 0.12, jump 0.10
+        6.11  Mx87DpyIxu_13bench_program8ours_m31: alu 3.64, mov 1.25, branch 1.00, mod 0.12, jump 0.10
+op 33: 2.88 instructions per operation
+  by class: mod 1.00, mul 1.00, alu 0.62, mov 0.12, branch 0.12
+        2.88  Mx87DpyIxu_13bench_program7ours_bb: mod 1.00, mul 1.00, alu 0.62, mov 0.12, branch 0.12
+op 30: 5.35 instructions per operation
+  by class: alu 3.33, branch 1.00, mov 0.88, mod 0.12, jump 0.03
+        5.35  Mx87DpyIxu_13bench_program7ours_bb: alu 3.33, branch 1.00, mov 0.88, mod 0.12, jump 0.03
+op 12: 80.00 instructions per operation
+  by class: alu 21.38, mov 17.62, mul 16.00, load 10.88, mod 6.00, store 5.00, lddw 3.00, branch 0.12
+       80.00  Mx87DpyIxu_13bench_program12ours_m31_ext: alu 21.38, mov 17.62, mul 16.00, load 10.88, mod 6.00, store 5.00, lddw 3.00, branch 0.12
+op 42: 68.38 instructions per operation
+  by class: mul 19.00, mov 16.25, alu 14.38, load 8.00, mod 7.00, store 3.62, branch 0.12
+       68.38  Mx87DpyIxu_13bench_program8ours_bb4: mul 19.00, mov 16.25, alu 14.38, load 8.00, mod 7.00, store 3.62, branch 0.12
+op 43: 38.62 instructions per operation
+  by class: mul 12.00, alu 11.38, mov 8.50, mod 6.00, load 0.38, store 0.25, branch 0.12
+       38.62  Mx87DpyIxu_13bench_program8ours_bb4: mul 12.00, alu 11.38, mov 8.50, mod 6.00, load 0.38, store 0.25, branch 0.12
+op 46: 137.62 instructions per operation
+  by class: store 46.62, load 40.00, alu 31.88, mov 14.62, branch 4.12, jump 0.38
+      137.62  Mx87DpyIxu_13bench_program8ours_bb4: store 46.62, load 40.00, alu 31.88, mov 14.62, branch 4.12, jump 0.38
+op 18: 163.00 instructions per operation
+  by class: alu 56.88, mov 36.25, mul 29.00, load 25.25, store 10.50, mod 5.00, branch 0.12
+      163.00  Mx87DpyIxu_13bench_program12ours_m31_ext: alu 56.88, mov 36.25, mul 29.00, load 25.25, store 10.50, mod 5.00, branch 0.12
+op 25: 712.74 instructions per operation
+  by class: alu 214.60, load 197.25, store 108.25, mul 87.00, mov 82.88, mod 10.00, lddw 6.88, branch 5.75, jump 0.14
+      712.74  Mx87DpyIxu_13bench_program12ours_m31_ext: alu 214.60, load 197.25, store 108.25, mul 87.00, mov 82.88, mod 10.00, lddw 6.88, branch 5.75, jump 0.14
+op 36: 95.62 instructions per operation
+  by class: mod 39.00, mul 39.00, mov 9.12, alu 3.38, branch 2.12, call 1.00, jump 1.00, exit 1.00
+       90.00  kM_14solmath_fields9baby_bearNtB2_8BabyBear7try_inv: mod 39.00, mul 39.00, mov 7.00, alu 2.00, branch 1.00, exit 1.00, jump 1.00
+        5.62  Mx87DpyIxu_13bench_program7ours_bb: mov 2.12, alu 1.38, branch 1.12, call 1.00
+op 45: 238.62 instructions per operation
+  by class: mod 65.00, mul 63.00, mov 34.62, alu 26.88, load 15.25, branch 15.12, store 12.12, call 2.00, exit 2.00, lddw 1.50, jump 1.12
+      132.50  kM_14solmath_fields9baby_bearNtB4_12BabyBearExt47try_inv: mod 26.00, mov 25.50, mul 24.00, alu 22.50, branch 13.00, load 10.00, store 8.00, lddw 1.50, call 1.00, exit 1.00
+       90.00  kM_14solmath_fields9baby_bearNtB2_8BabyBear7try_inv: mul 39.00, mod 39.00, mov 7.00, alu 2.00, branch 1.00, exit 1.00, jump 1.00
+       16.12  Mx87DpyIxu_13bench_program8ours_bb4: load 5.25, store 4.12, alu 2.38, mov 2.12, branch 1.12, call 1.00, jump 0.12
+op 70: 11743.00 instructions per operation
+  by class: alu 3814.00, load 2564.00, store 2064.00, mod 1432.00, mov 956.00, mul 642.00, branch 223.00, lddw 46.00, call 1.00, exit 1.00
+    11735.00  kM_14solmath_fields9poseidon27permute: alu 3810.00, load 2564.00, store 2064.00, mod 1432.00, mov 954.00, mul 642.00, branch 222.00, lddw 46.00, exit 1.00
+        8.00  Mx87DpyIxu_13bench_program9ours_hash: alu 4.00, mov 2.00, call 1.00, branch 1.00
+op 71: 6680.00 instructions per operation
+  by class: alu 1920.00, load 1161.00, mod 945.00, store 912.00, mov 842.00, mul 733.00, branch 150.00, lddw 15.00, call 1.00, exit 1.00
+     6672.00  kM_14solmath_fields9baby_bear9poseidon23w167permute: alu 1916.00, load 1161.00, mod 945.00, store 912.00, mov 840.00, mul 733.00, branch 149.00, lddw 15.00, exit 1.00
+        8.00  Mx87DpyIxu_13bench_program9ours_hash: alu 4.00, mov 2.00, call 1.00, branch 1.00
+op 72: 12179.00 instructions per operation
+  by class: alu 3278.00, load 2451.00, store 2021.00, mod 1617.00, mul 1293.00, mov 1272.00, branch 222.00, lddw 23.00, call 1.00, exit 1.00
+    12171.00  kM_14solmath_fields9baby_bear9poseidon23w247permute: alu 3274.00, load 2451.00, store 2021.00, mod 1617.00, mul 1293.00, mov 1270.00, branch 221.00, lddw 23.00, exit 1.00
+        8.00  Mx87DpyIxu_13bench_program9ours_hash: alu 4.00, mov 2.00, branch 1.00, call 1.00
+op 73: 6859.00 instructions per operation
+  by class: alu 2172.00, load 1379.00, store 1044.00, mod 796.00, mov 731.00, mul 556.00, branch 157.00, lddw 22.00, call 1.00, exit 1.00
+     6851.00  kM_14solmath_fields10koala_bear9poseidon23w167permute: alu 2168.00, load 1379.00, store 1044.00, mod 796.00, mov 729.00, mul 556.00, branch 156.00, lddw 22.00, exit 1.00
+        8.00  Mx87DpyIxu_13bench_program9ours_hash: alu 4.00, mov 2.00, branch 1.00, call 1.00
+op 74: 11441.00 instructions per operation
+  by class: alu 3382.00, load 2595.00, store 2090.00, mod 1245.00, mov 965.00, mul 913.00, branch 224.00, lddw 25.00, call 1.00, exit 1.00
+    11433.00  kM_14solmath_fields10koala_bear9poseidon23w247permute: alu 3378.00, load 2595.00, store 2090.00, mod 1245.00, mov 963.00, mul 913.00, branch 223.00, lddw 25.00, exit 1.00
+        8.00  Mx87DpyIxu_13bench_program9ours_hash: alu 4.00, mov 2.00, call 1.00, branch 1.00
+op 210: 29829.00 instructions per operation
+  by class: alu 17397.00, mov 5006.00, branch 2627.00, load 2456.00, store 1149.00, mul 858.00, lddw 267.00, jump 49.00, call 10.00, exit 10.00
+    22558.00  Mx87DpyIxu_13bench_program14aspis_pool_w2414permute24_pool: alu 13352.00, mov 3528.00, branch 2104.00, load 1925.00, store 699.00, mul 642.00, lddw 267.00, jump 31.00, call 9.00, exit 1.00
+     7263.00  Mx87DpyIxu_13bench_program14aspis_pool_w2423external_linear_24_pool: alu 4041.00, mov 1476.00, load 531.00, branch 522.00, store 450.00, mul 216.00, jump 18.00, exit 9.00
+        8.00  Mx87DpyIxu_13bench_program4pool: alu 4.00, mov 2.00, call 1.00, branch 1.00
+op 145: 35320.00 instructions per operation
+  by class: alu 21073.00, mov 5968.00, branch 3232.00, load 2913.00, store 1211.00, mul 644.00, jump 251.00, lddw 22.00, call 3.00, exit 3.00
+    20801.00  D8Zd81h0_12p3_poseidon28external31external_terminal_permute_stateNtNtCsbSTPFpUMFpJ_14p3_mersenne_3111mersenne_3110Mersenne31B1c_NtB2_7MDSMat4Kj18_ECs6Mx87DpyIxu_13bench_program: alu 12752.00, mov 3460.00, branch 1962.00, load 1216.00, store 620.00, mul 578.00, jump 211.00, exit 2.00
+    14509.00  _Cs763D8Zd81h0_12p3_poseidon2INtB5_9Poseidon2NtNtCsbSTPFpUMFpJ_14p3_mersenne_3111mersenne_3110Mersenne31INtNtNtBR_10no_packing9poseidon232Poseidon2ExternalLayerMersenne31Kj18_ENtB1N_32Poseidon2InternalLayerMersenne31KB2P_Ky5_EINtNtCs171Afi6SXhd_12p3_symmetric11permutation11PermutationABN_B2P_E11permute_mutCs6Mx87DpyIxu_13bench_program: alu 8316.00, mov 2505.00, load 1697.00, branch 1269.00, store 591.00, mul 66.00, jump 40.00, lddw 22.00, call 2.00, exit 1.00
+       10.00  Mx87DpyIxu_13bench_program7p3_hash: alu 5.00, mov 3.00, call 1.00, branch 1.00
+op 146: 19289.00 instructions per operation
+  by class: alu 8952.00, mov 3326.00, mul 1783.00, branch 1761.00, load 1606.00, store 1174.00, lddw 590.00, mod 49.00, jump 42.00, call 3.00, exit 3.00
+    12778.00  D8Zd81h0_12p3_poseidon28external31external_terminal_permute_stateINtNtCskfzomovns2z_11p3_monty_318monty_3112MontyField31NtNtCsec3SCDdbI0p_12p3_baby_bear9baby_bear18BabyBearParametersEB1c_NtB2_7MDSMat4Kj10_ECs6Mx87DpyIxu_13bench_program: alu 5908.00, mov 2197.00, mul 1536.00, branch 1162.00, load 862.00, store 532.00, lddw 512.00, jump 35.00, mod 32.00, exit 2.00
+     6501.00  _Cs763D8Zd81h0_12p3_poseidon2INtB5_9Poseidon2INtNtCskfzomovns2z_11p3_monty_318monty_3112MontyField31NtNtCsec3SCDdbI0p_12p3_baby_bear9baby_bear18BabyBearParametersEINtNtNtBS_10no_packing9poseidon229Poseidon2ExternalLayerMonty31B1G_Kj10_EINtB2K_29Poseidon2InternalLayerMonty31B1G_KB3N_NtNtB1K_9poseidon231BabyBearInternalLayerParametersEKB3N_Ky7_EINtNtCs171Afi6SXhd_12p3_symmetric11permutation11PermutationABN_B3N_E11permute_mutCs6Mx87DpyIxu_13bench_program: alu 3039.00, mov 1126.00, load 744.00, store 642.00, branch 598.00, mul 247.00, lddw 78.00, mod 17.00, jump 7.00, call 2.00, exit 1.00
+       10.00  Mx87DpyIxu_13bench_program7p3_hash: alu 5.00, mov 3.00, branch 1.00, call 1.00
+op 106: 11.03 instructions per operation
+  by class: alu 4.01, load 2.01, mod 2.00, mov 1.01, branch 1.00, mul 1.00, store 0.00, jump 0.00
+       11.03  Mx87DpyIxu_13bench_program7ours_ip: alu 4.01, load 2.01, mod 2.00, mov 1.01, branch 1.00, mul 1.00, store 0.00, jump 0.00
+op 181: 24.14 instructions per operation
+  by class: alu 11.52, mov 4.10, branch 3.00, mul 3.00, load 2.01, jump 0.51, store 0.01
+       24.14  Mx87DpyIxu_13bench_program5p3_ip: alu 11.52, mov 4.10, branch 3.00, mul 3.00, load 2.01, jump 0.51, store 0.01
+op 198: 14.02 instructions per operation
+  by class: alu 6.50, load 2.01, branch 2.00, mov 1.01, mod 1.00, mul 1.00, jump 0.49, store 0.00
+       14.02  Mx87DpyIxu_13bench_program9starkraft: alu 6.50, load 2.01, branch 2.00, mov 1.01, mul 1.00, mod 1.00, jump 0.49, store 0.00
+op 194: 71.75 instructions per operation
+  by class: mul 19.00, mov 15.75, alu 14.38, load 10.25, mod 7.00, store 5.25, branch 0.12
+       71.75  Mx87DpyIxu_13bench_program9starkraft: mul 19.00, mov 15.75, alu 14.38, load 10.25, mod 7.00, store 5.25, branch 0.12
+op 190: 462.75 instructions per operation
+  by class: alu 184.38, mov 93.12, branch 62.12, mod 61.00, mul 61.00, jump 1.12
+      462.75  Mx87DpyIxu_13bench_program9starkraft: alu 184.38, mov 93.12, branch 62.12, mul 61.00, mod 61.00, jump 1.12

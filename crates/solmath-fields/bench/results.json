@@ -1,0 +1,6440 @@
+{
+ "meta": {
+  "measured": "all figures are measured compute units from Mollusk; none are estimated",
+  "method": "CU(high step count) - CU(low step count), divided by (steps difference x operations per step); setup cancels",
+  "source_revision": "27cb844439d231e14b6b415674d560c80368e6a4",
+  "translation_base": "3034810c7492b24204860453ce6bc039d0973e0b",
+  "src_dirty": false,
+  "target": "sbpfv3-solana-solana (sBPF v3)",
+  "platform_tools": "ae660768afd467d131776918a1627e18920b230c (Anza platform-tools v1.57; anza-xyz/rust commit)",
+  "rustc": "rustc 1.95.0-dev (ae660768a 2026-08-17)",
+  "profile": "opt-level 3, lto fat, codegen-units 1, panic abort",
+  "mollusk": "mollusk-svm 0.17.1, loader v3, compute_unit_limit 40,000,000 (per-op figures are differences)",
+  "competitors": {
+   "Plonky3": "p3-* 0.6.1 from crates.io (p3-baby-bear, p3-koala-bear, p3-mersenne-31, p3-field, p3-poseidon2, p3-symmetric)",
+   "Starkraft": "stark-field, github.com/blueshift-gg/starkraft rev 447769e3bcf8faa72374bd6f17f6032a1df48454 (MIT), used as a dependency, nothing copied",
+   "risc0-core": "3.0.2 from crates.io",
+   "Aspis Pool": "permute24_pool and merkle_node_compress_24_pool, vendored verbatim in bench/program/src/aspis_pool_w24.rs from public Aspis main 0313798f83b01c4b0bf468e8a402b617ec88c245"
+  }
+ },
+ "cu": [
+  {
+   "key": "m31.add",
+   "library": "solmath-fields",
+   "operation": "M31 add",
+   "opcode": 1,
+   "cu_overflow_checks_off": 5.34,
+   "cu_overflow_checks_on": 5.34,
+   "raw_off": [
+    20,
+    120,
+    8,
+    892,
+    5161
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    892,
+    5161
+   ]
+  },
+  {
+   "key": "m31.sub",
+   "library": "solmath-fields",
+   "operation": "M31 sub",
+   "opcode": 2,
+   "cu_overflow_checks_off": 6.11,
+   "cu_overflow_checks_on": 6.11,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1017,
+    5901
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1017,
+    5901
+   ]
+  },
+  {
+   "key": "m31.neg",
+   "library": "solmath-fields",
+   "operation": "M31 neg incl. black_box",
+   "opcode": 3,
+   "cu_overflow_checks_off": 7.62,
+   "cu_overflow_checks_on": 7.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1257,
+    7357
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1257,
+    7357
+   ]
+  },
+  {
+   "key": "m31.mul",
+   "library": "solmath-fields",
+   "operation": "M31 mul",
+   "opcode": 4,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    497,
+    2797
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    497,
+    2797
+   ]
+  },
+  {
+   "key": "m31.square",
+   "library": "solmath-fields",
+   "operation": "M31 square",
+   "opcode": 5,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    494,
+    2794
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    494,
+    2794
+   ]
+  },
+  {
+   "key": "m31.reduce",
+   "library": "solmath-fields",
+   "operation": "M31 reduce(u64) incl. one xor",
+   "opcode": 6,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    494,
+    2794
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    494,
+    2794
+   ]
+  },
+  {
+   "key": "m31.inv",
+   "library": "solmath-fields",
+   "operation": "M31 inverse",
+   "opcode": 7,
+   "cu_overflow_checks_off": 93.62,
+   "cu_overflow_checks_on": 93.62,
+   "raw_off": [
+    1,
+    3,
+    8,
+    784,
+    2282
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    784,
+    2282
+   ]
+  },
+  {
+   "key": "m31.bytes",
+   "library": "solmath-fields",
+   "operation": "M31 to/from_le_bytes round trip",
+   "opcode": 8,
+   "cu_overflow_checks_off": 5.62,
+   "cu_overflow_checks_on": 5.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    936,
+    5436
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    936,
+    5436
+   ]
+  },
+  {
+   "key": "m31.u32",
+   "library": "solmath-fields",
+   "operation": "M31 get/new round trip",
+   "opcode": 9,
+   "cu_overflow_checks_off": 5.62,
+   "cu_overflow_checks_on": 5.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    936,
+    5436
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    936,
+    5436
+   ]
+  },
+  {
+   "key": "m31.add",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 add",
+   "opcode": 110,
+   "cu_overflow_checks_off": 7.86,
+   "cu_overflow_checks_on": 7.86,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1341,
+    7632
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1343,
+    7634
+   ]
+  },
+  {
+   "key": "m31.sub",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 sub",
+   "opcode": 111,
+   "cu_overflow_checks_off": 7.76,
+   "cu_overflow_checks_on": 10.79,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1327,
+    7535
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1811,
+    10441
+   ]
+  },
+  {
+   "key": "m31.neg",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 neg incl. black_box",
+   "opcode": 112,
+   "cu_overflow_checks_off": 5.62,
+   "cu_overflow_checks_on": 8.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    981,
+    5481
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1462,
+    8362
+   ]
+  },
+  {
+   "key": "m31.mul",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 mul",
+   "opcode": 113,
+   "cu_overflow_checks_off": 12.75,
+   "cu_overflow_checks_on": 12.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2124,
+    12321
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2126,
+    12323
+   ]
+  },
+  {
+   "key": "m31.square",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 square",
+   "opcode": 114,
+   "cu_overflow_checks_off": 13.07,
+   "cu_overflow_checks_on": 13.07,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2173,
+    12626
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2174,
+    12627
+   ]
+  },
+  {
+   "key": "m31.inv",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 inverse",
+   "opcode": 115,
+   "cu_overflow_checks_off": 1026.75,
+   "cu_overflow_checks_on": 1452.38,
+   "raw_off": [
+    1,
+    3,
+    8,
+    8297,
+    24725
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    11703,
+    34941
+   ]
+  },
+  {
+   "key": "m31.u32",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 as_canonical_u32/from_u32 round trip",
+   "opcode": 116,
+   "cu_overflow_checks_off": 18.62,
+   "cu_overflow_checks_on": 18.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    3061,
+    17961
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    3063,
+    17963
+   ]
+  },
+  {
+   "key": "qm31.add",
+   "library": "solmath-fields",
+   "operation": "QM31 add",
+   "opcode": 10,
+   "cu_overflow_checks_off": 20.93,
+   "cu_overflow_checks_on": 20.56,
+   "raw_off": [
+    20,
+    120,
+    8,
+    3462,
+    20209
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    3399,
+    19846
+   ]
+  },
+  {
+   "key": "qm31.sub",
+   "library": "solmath-fields",
+   "operation": "QM31 sub",
+   "opcode": 11,
+   "cu_overflow_checks_off": 22.68,
+   "cu_overflow_checks_on": 24.18,
+   "raw_off": [
+    20,
+    120,
+    8,
+    3698,
+    21841
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    3937,
+    23280
+   ]
+  },
+  {
+   "key": "qm31.neg",
+   "library": "solmath-fields",
+   "operation": "QM31 neg incl. black_box",
+   "opcode": 15,
+   "cu_overflow_checks_off": 22.62,
+   "cu_overflow_checks_on": 22.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    3693,
+    21793
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    3690,
+    21790
+   ]
+  },
+  {
+   "key": "qm31.mul",
+   "library": "solmath-fields",
+   "operation": "QM31 mul",
+   "opcode": 12,
+   "cu_overflow_checks_off": 80.0,
+   "cu_overflow_checks_on": 80.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    12893,
+    76893
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    12894,
+    76894
+   ]
+  },
+  {
+   "key": "qm31.mul_base",
+   "library": "solmath-fields",
+   "operation": "QM31 mul by M31",
+   "opcode": 13,
+   "cu_overflow_checks_off": 9.62,
+   "cu_overflow_checks_on": 9.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1628,
+    9328
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1625,
+    9325
+   ]
+  },
+  {
+   "key": "qm31.bytes",
+   "library": "solmath-fields",
+   "operation": "QM31 to/from_le_bytes round trip",
+   "opcode": 14,
+   "cu_overflow_checks_off": 136.38,
+   "cu_overflow_checks_on": 137.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    21894,
+    130994
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    21991,
+    131591
+   ]
+  },
+  {
+   "key": "qm31.add",
+   "library": "Plonky3 0.6.1",
+   "operation": "QM31 add",
+   "opcode": 117,
+   "cu_overflow_checks_off": 33.78,
+   "cu_overflow_checks_on": 37.16,
+   "raw_off": [
+    20,
+    120,
+    8,
+    5551,
+    32575
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    6094,
+    35818
+   ]
+  },
+  {
+   "key": "qm31.mul",
+   "library": "Plonky3 0.6.1",
+   "operation": "QM31 mul",
+   "opcode": 118,
+   "cu_overflow_checks_off": 314.49,
+   "cu_overflow_checks_on": 374.12,
+   "raw_off": [
+    20,
+    120,
+    8,
+    50469,
+    302061
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    60022,
+    359315
+   ]
+  },
+  {
+   "key": "qm31.square",
+   "library": "Plonky3 0.6.1",
+   "operation": "QM31 square",
+   "opcode": 119,
+   "cu_overflow_checks_off": 255.07,
+   "cu_overflow_checks_on": 301.7,
+   "raw_off": [
+    20,
+    120,
+    8,
+    40908,
+    244968
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    48371,
+    289731
+   ]
+  },
+  {
+   "key": "quintic.add",
+   "library": "solmath-fields",
+   "operation": "Quintic add",
+   "opcode": 16,
+   "cu_overflow_checks_off": 37.08,
+   "cu_overflow_checks_on": 56.12,
+   "raw_off": [
+    20,
+    120,
+    8,
+    6023,
+    35687
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    9039,
+    53936
+   ]
+  },
+  {
+   "key": "quintic.sub",
+   "library": "solmath-fields",
+   "operation": "Quintic sub",
+   "opcode": 17,
+   "cu_overflow_checks_off": 33.16,
+   "cu_overflow_checks_on": 65.64,
+   "raw_off": [
+    20,
+    120,
+    8,
+    5376,
+    31904
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    10477,
+    62987
+   ]
+  },
+  {
+   "key": "quintic.mul",
+   "library": "solmath-fields",
+   "operation": "Quintic mul",
+   "opcode": 18,
+   "cu_overflow_checks_off": 163.0,
+   "cu_overflow_checks_on": 181.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    26174,
+    156574
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    29144,
+    174444
+   ]
+  },
+  {
+   "key": "quintic.square",
+   "library": "solmath-fields",
+   "operation": "Quintic square",
+   "opcode": 19,
+   "cu_overflow_checks_off": 110.75,
+   "cu_overflow_checks_on": 112.25,
+   "raw_off": [
+    20,
+    120,
+    8,
+    17799,
+    106399
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    18043,
+    107843
+   ]
+  },
+  {
+   "key": "quintic.mul_base",
+   "library": "solmath-fields",
+   "operation": "Quintic mul by M31",
+   "opcode": 22,
+   "cu_overflow_checks_off": 11.88,
+   "cu_overflow_checks_on": 12.12,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1981,
+    11481
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2023,
+    11723
+   ]
+  },
+  {
+   "key": "quintic.inv",
+   "library": "solmath-fields",
+   "operation": "Quintic inverse",
+   "opcode": 20,
+   "cu_overflow_checks_off": 769.12,
+   "cu_overflow_checks_on": 782.25,
+   "raw_off": [
+    1,
+    3,
+    8,
+    6233,
+    18539
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    6340,
+    18856
+   ]
+  },
+  {
+   "key": "quintic.bytes",
+   "library": "solmath-fields",
+   "operation": "Quintic to/from_le_bytes round trip",
+   "opcode": 21,
+   "cu_overflow_checks_off": 30.0,
+   "cu_overflow_checks_on": 29.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    4883,
+    28883
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    4862,
+    28762
+   ]
+  },
+  {
+   "key": "decic.add",
+   "library": "solmath-fields",
+   "operation": "Decic add",
+   "opcode": 23,
+   "cu_overflow_checks_off": 84.43,
+   "cu_overflow_checks_on": 124.8,
+   "raw_off": [
+    20,
+    120,
+    8,
+    13630,
+    81173
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    20086,
+    119928
+   ]
+  },
+  {
+   "key": "decic.sub",
+   "library": "solmath-fields",
+   "operation": "Decic sub",
+   "opcode": 24,
+   "cu_overflow_checks_off": 67.59,
+   "cu_overflow_checks_on": 144.63,
+   "raw_off": [
+    20,
+    120,
+    8,
+    10927,
+    64997
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    23191,
+    138899
+   ]
+  },
+  {
+   "key": "decic.mul",
+   "library": "solmath-fields",
+   "operation": "Decic mul",
+   "opcode": 25,
+   "cu_overflow_checks_off": 712.74,
+   "cu_overflow_checks_on": 753.42,
+   "raw_off": [
+    20,
+    120,
+    8,
+    114159,
+    684348
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    120680,
+    723418
+   ]
+  },
+  {
+   "key": "decic.square",
+   "library": "solmath-fields",
+   "operation": "Decic square",
+   "opcode": 26,
+   "cu_overflow_checks_off": 425.56,
+   "cu_overflow_checks_on": 504.65,
+   "raw_off": [
+    20,
+    120,
+    8,
+    68173,
+    408619
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    80742,
+    484465
+   ]
+  },
+  {
+   "key": "decic.inv",
+   "library": "solmath-fields",
+   "operation": "Decic inverse",
+   "opcode": 27,
+   "cu_overflow_checks_off": 1514.62,
+   "cu_overflow_checks_on": 1737.12,
+   "raw_off": [
+    1,
+    3,
+    8,
+    12210,
+    36444
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    13990,
+    41784
+   ]
+  },
+  {
+   "key": "decic.bytes",
+   "library": "solmath-fields",
+   "operation": "Decic to/from_le_bytes round trip",
+   "opcode": 28,
+   "cu_overflow_checks_off": 64.38,
+   "cu_overflow_checks_on": 64.5,
+   "raw_off": [
+    20,
+    120,
+    8,
+    10397,
+    61897
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    10414,
+    62014
+   ]
+  },
+  {
+   "key": "bb.add",
+   "library": "solmath-fields",
+   "operation": "BabyBear add",
+   "opcode": 30,
+   "cu_overflow_checks_off": 5.35,
+   "cu_overflow_checks_on": 5.35,
+   "raw_off": [
+    20,
+    120,
+    8,
+    905,
+    5186
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    905,
+    5186
+   ]
+  },
+  {
+   "key": "bb.sub",
+   "library": "solmath-fields",
+   "operation": "BabyBear sub",
+   "opcode": 31,
+   "cu_overflow_checks_off": 6.31,
+   "cu_overflow_checks_on": 6.31,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1057,
+    6103
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1057,
+    6103
+   ]
+  },
+  {
+   "key": "bb.neg",
+   "library": "solmath-fields",
+   "operation": "BabyBear neg incl. black_box",
+   "opcode": 32,
+   "cu_overflow_checks_off": 7.62,
+   "cu_overflow_checks_on": 7.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1267,
+    7367
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1267,
+    7367
+   ]
+  },
+  {
+   "key": "bb.mul",
+   "library": "solmath-fields",
+   "operation": "BabyBear mul",
+   "opcode": 33,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    508,
+    2808
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    508,
+    2808
+   ]
+  },
+  {
+   "key": "bb.square",
+   "library": "solmath-fields",
+   "operation": "BabyBear square",
+   "opcode": 34,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    508,
+    2808
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    508,
+    2808
+   ]
+  },
+  {
+   "key": "bb.reduce",
+   "library": "solmath-fields",
+   "operation": "BabyBear reduce(u64) incl. one xor",
+   "opcode": 35,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    505,
+    2805
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    505,
+    2805
+   ]
+  },
+  {
+   "key": "bb.inv",
+   "library": "solmath-fields",
+   "operation": "BabyBear inverse",
+   "opcode": 36,
+   "cu_overflow_checks_off": 95.62,
+   "cu_overflow_checks_on": 95.62,
+   "raw_off": [
+    1,
+    3,
+    8,
+    809,
+    2339
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    809,
+    2339
+   ]
+  },
+  {
+   "key": "bb.bytes",
+   "library": "solmath-fields",
+   "operation": "BabyBear to/from_le_bytes round trip",
+   "opcode": 37,
+   "cu_overflow_checks_off": 5.62,
+   "cu_overflow_checks_on": 5.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    945,
+    5445
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    945,
+    5445
+   ]
+  },
+  {
+   "key": "bb.u32",
+   "library": "solmath-fields",
+   "operation": "BabyBear get/new round trip",
+   "opcode": 38,
+   "cu_overflow_checks_off": 5.62,
+   "cu_overflow_checks_on": 5.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    946,
+    5446
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    946,
+    5446
+   ]
+  },
+  {
+   "key": "bb.monty",
+   "library": "solmath-fields",
+   "operation": "BabyBear to/from_monty round trip",
+   "opcode": 39,
+   "cu_overflow_checks_off": 11.75,
+   "cu_overflow_checks_on": 11.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1926,
+    11326
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1926,
+    11326
+   ]
+  },
+  {
+   "key": "bb.add",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear add",
+   "opcode": 120,
+   "cu_overflow_checks_off": 6.36,
+   "cu_overflow_checks_on": 9.36,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1093,
+    6179
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1572,
+    9058
+   ]
+  },
+  {
+   "key": "bb.sub",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear sub",
+   "opcode": 121,
+   "cu_overflow_checks_off": 8.02,
+   "cu_overflow_checks_on": 8.02,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1357,
+    7770
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1358,
+    7771
+   ]
+  },
+  {
+   "key": "bb.neg",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear neg incl. black_box",
+   "opcode": 122,
+   "cu_overflow_checks_off": 8.75,
+   "cu_overflow_checks_on": 8.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1475,
+    8475
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1476,
+    8476
+   ]
+  },
+  {
+   "key": "bb.mul",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear mul",
+   "opcode": 123,
+   "cu_overflow_checks_off": 13.91,
+   "cu_overflow_checks_on": 13.91,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2308,
+    13437
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2308,
+    13437
+   ]
+  },
+  {
+   "key": "bb.square",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear square",
+   "opcode": 124,
+   "cu_overflow_checks_off": 13.75,
+   "cu_overflow_checks_on": 13.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2282,
+    13282
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2282,
+    13282
+   ]
+  },
+  {
+   "key": "bb.inv",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear inverse",
+   "opcode": 125,
+   "cu_overflow_checks_off": 970.5,
+   "cu_overflow_checks_on": 1321.62,
+   "raw_off": [
+    1,
+    3,
+    8,
+    7839,
+    23367
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    10649,
+    31795
+   ]
+  },
+  {
+   "key": "bb.u32",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear as_canonical_u32/from_u32 round trip",
+   "opcode": 126,
+   "cu_overflow_checks_off": 16.62,
+   "cu_overflow_checks_on": 16.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2736,
+    16036
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2737,
+    16037
+   ]
+  },
+  {
+   "key": "bb4.add",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 add",
+   "opcode": 40,
+   "cu_overflow_checks_off": 20.9,
+   "cu_overflow_checks_on": 20.9,
+   "raw_off": [
+    20,
+    120,
+    8,
+    3433,
+    20155
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    3433,
+    20155
+   ]
+  },
+  {
+   "key": "bb4.sub",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 sub",
+   "opcode": 41,
+   "cu_overflow_checks_off": 22.4,
+   "cu_overflow_checks_on": 22.4,
+   "raw_off": [
+    20,
+    120,
+    8,
+    3669,
+    21587
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    3669,
+    21587
+   ]
+  },
+  {
+   "key": "bb4.mul",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 mul",
+   "opcode": 42,
+   "cu_overflow_checks_off": 68.38,
+   "cu_overflow_checks_on": 68.38,
+   "raw_off": [
+    20,
+    120,
+    8,
+    11013,
+    65713
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    11013,
+    65713
+   ]
+  },
+  {
+   "key": "bb4.square",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 square",
+   "opcode": 43,
+   "cu_overflow_checks_off": 38.62,
+   "cu_overflow_checks_on": 38.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    6234,
+    37134
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    6234,
+    37134
+   ]
+  },
+  {
+   "key": "bb4.mul_base",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 mul by base",
+   "opcode": 44,
+   "cu_overflow_checks_off": 9.62,
+   "cu_overflow_checks_on": 9.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1595,
+    9295
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1595,
+    9295
+   ]
+  },
+  {
+   "key": "bb4.inv",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 inverse",
+   "opcode": 45,
+   "cu_overflow_checks_off": 238.62,
+   "cu_overflow_checks_on": 238.62,
+   "raw_off": [
+    1,
+    3,
+    8,
+    1964,
+    5782
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    1964,
+    5782
+   ]
+  },
+  {
+   "key": "bb4.bytes",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 to/from_le_bytes round trip",
+   "opcode": 46,
+   "cu_overflow_checks_off": 137.62,
+   "cu_overflow_checks_on": 137.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    22074,
+    132174
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    22074,
+    132174
+   ]
+  },
+  {
+   "key": "bb4.add",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear Ext4 add",
+   "opcode": 127,
+   "cu_overflow_checks_off": 28.04,
+   "cu_overflow_checks_on": 46.55,
+   "raw_off": [
+    20,
+    120,
+    8,
+    4598,
+    27028
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    7541,
+    44785
+   ]
+  },
+  {
+   "key": "bb4.mul",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear Ext4 mul",
+   "opcode": 128,
+   "cu_overflow_checks_off": 182.11,
+   "cu_overflow_checks_on": 244.21,
+   "raw_off": [
+    20,
+    120,
+    8,
+    29278,
+    174969
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    39204,
+    234572
+   ]
+  },
+  {
+   "key": "bb4.square",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear Ext4 square",
+   "opcode": 129,
+   "cu_overflow_checks_off": 144.31,
+   "cu_overflow_checks_on": 172.89,
+   "raw_off": [
+    20,
+    120,
+    8,
+    23199,
+    138643
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    27775,
+    166090
+   ]
+  },
+  {
+   "key": "bb4.inv",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear Ext4 inverse",
+   "opcode": 130,
+   "cu_overflow_checks_off": 1358.25,
+   "cu_overflow_checks_on": 1847.75,
+   "raw_off": [
+    1,
+    3,
+    8,
+    10973,
+    32705
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    14889,
+    44453
+   ]
+  },
+  {
+   "key": "bb4.sub",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear Ext4 sub",
+   "opcode": 131,
+   "cu_overflow_checks_off": 44.69,
+   "cu_overflow_checks_on": 44.81,
+   "raw_off": [
+    20,
+    120,
+    8,
+    7273,
+    43026
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    7294,
+    43141
+   ]
+  },
+  {
+   "key": "kb.add",
+   "library": "solmath-fields",
+   "operation": "KoalaBear add",
+   "opcode": 50,
+   "cu_overflow_checks_off": 5.34,
+   "cu_overflow_checks_on": 5.34,
+   "raw_off": [
+    20,
+    120,
+    8,
+    912,
+    5183
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    912,
+    5183
+   ]
+  },
+  {
+   "key": "kb.sub",
+   "library": "solmath-fields",
+   "operation": "KoalaBear sub",
+   "opcode": 51,
+   "cu_overflow_checks_off": 6.3,
+   "cu_overflow_checks_on": 6.3,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1074,
+    6112
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1074,
+    6112
+   ]
+  },
+  {
+   "key": "kb.neg",
+   "library": "solmath-fields",
+   "operation": "KoalaBear neg incl. black_box",
+   "opcode": 52,
+   "cu_overflow_checks_off": 7.62,
+   "cu_overflow_checks_on": 7.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1277,
+    7377
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1277,
+    7377
+   ]
+  },
+  {
+   "key": "kb.mul",
+   "library": "solmath-fields",
+   "operation": "KoalaBear mul",
+   "opcode": 53,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    518,
+    2818
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    518,
+    2818
+   ]
+  },
+  {
+   "key": "kb.square",
+   "library": "solmath-fields",
+   "operation": "KoalaBear square",
+   "opcode": 54,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    518,
+    2818
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    518,
+    2818
+   ]
+  },
+  {
+   "key": "kb.reduce",
+   "library": "solmath-fields",
+   "operation": "KoalaBear reduce(u64) incl. one xor",
+   "opcode": 55,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    515,
+    2815
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    515,
+    2815
+   ]
+  },
+  {
+   "key": "kb.inv",
+   "library": "solmath-fields",
+   "operation": "KoalaBear inverse",
+   "opcode": 56,
+   "cu_overflow_checks_off": 96.62,
+   "cu_overflow_checks_on": 96.62,
+   "raw_off": [
+    1,
+    3,
+    8,
+    827,
+    2373
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    827,
+    2373
+   ]
+  },
+  {
+   "key": "kb.bytes",
+   "library": "solmath-fields",
+   "operation": "KoalaBear to/from_le_bytes round trip",
+   "opcode": 57,
+   "cu_overflow_checks_off": 5.62,
+   "cu_overflow_checks_on": 5.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    955,
+    5455
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    955,
+    5455
+   ]
+  },
+  {
+   "key": "kb.u32",
+   "library": "solmath-fields",
+   "operation": "KoalaBear get/new round trip",
+   "opcode": 58,
+   "cu_overflow_checks_off": 5.62,
+   "cu_overflow_checks_on": 5.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    956,
+    5456
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    956,
+    5456
+   ]
+  },
+  {
+   "key": "kb.monty",
+   "library": "solmath-fields",
+   "operation": "KoalaBear to/from_monty round trip",
+   "opcode": 59,
+   "cu_overflow_checks_off": 11.75,
+   "cu_overflow_checks_on": 11.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1936,
+    11336
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1936,
+    11336
+   ]
+  },
+  {
+   "key": "kb.add",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear add",
+   "opcode": 132,
+   "cu_overflow_checks_off": 6.2,
+   "cu_overflow_checks_on": 9.2,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1059,
+    6015
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1538,
+    8894
+   ]
+  },
+  {
+   "key": "kb.sub",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear sub",
+   "opcode": 133,
+   "cu_overflow_checks_off": 8.18,
+   "cu_overflow_checks_on": 8.18,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1393,
+    7940
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1394,
+    7941
+   ]
+  },
+  {
+   "key": "kb.neg",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear neg incl. black_box",
+   "opcode": 134,
+   "cu_overflow_checks_off": 8.75,
+   "cu_overflow_checks_on": 8.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1479,
+    8479
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1480,
+    8480
+   ]
+  },
+  {
+   "key": "kb.mul",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear mul",
+   "opcode": 135,
+   "cu_overflow_checks_off": 13.9,
+   "cu_overflow_checks_on": 13.9,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2301,
+    13424
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2301,
+    13424
+   ]
+  },
+  {
+   "key": "kb.square",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear square",
+   "opcode": 136,
+   "cu_overflow_checks_off": 13.75,
+   "cu_overflow_checks_on": 13.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2284,
+    13284
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2284,
+    13284
+   ]
+  },
+  {
+   "key": "kb.inv",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear inverse",
+   "opcode": 137,
+   "cu_overflow_checks_off": 1038.5,
+   "cu_overflow_checks_on": 1468.12,
+   "raw_off": [
+    1,
+    3,
+    8,
+    8387,
+    25003
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    11825,
+    35315
+   ]
+  },
+  {
+   "key": "kb.u32",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear as_canonical_u32/from_u32 round trip",
+   "opcode": 138,
+   "cu_overflow_checks_off": 16.62,
+   "cu_overflow_checks_on": 16.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2740,
+    16040
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2741,
+    16041
+   ]
+  },
+  {
+   "key": "kb4.add",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 add",
+   "opcode": 60,
+   "cu_overflow_checks_off": 20.92,
+   "cu_overflow_checks_on": 20.92,
+   "raw_off": [
+    20,
+    120,
+    8,
+    3436,
+    20173
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    3436,
+    20173
+   ]
+  },
+  {
+   "key": "kb4.sub",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 sub",
+   "opcode": 61,
+   "cu_overflow_checks_off": 22.45,
+   "cu_overflow_checks_on": 22.45,
+   "raw_off": [
+    20,
+    120,
+    8,
+    3704,
+    21667
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    3704,
+    21667
+   ]
+  },
+  {
+   "key": "kb4.mul",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 mul",
+   "opcode": 62,
+   "cu_overflow_checks_off": 68.38,
+   "cu_overflow_checks_on": 68.38,
+   "raw_off": [
+    20,
+    120,
+    8,
+    11023,
+    65723
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    11023,
+    65723
+   ]
+  },
+  {
+   "key": "kb4.square",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 square",
+   "opcode": 63,
+   "cu_overflow_checks_off": 38.62,
+   "cu_overflow_checks_on": 38.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    6244,
+    37144
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    6244,
+    37144
+   ]
+  },
+  {
+   "key": "kb4.mul_base",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 mul by base",
+   "opcode": 64,
+   "cu_overflow_checks_off": 9.62,
+   "cu_overflow_checks_on": 9.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1605,
+    9305
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1605,
+    9305
+   ]
+  },
+  {
+   "key": "kb4.inv",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 inverse",
+   "opcode": 65,
+   "cu_overflow_checks_off": 238.12,
+   "cu_overflow_checks_on": 238.12,
+   "raw_off": [
+    1,
+    3,
+    8,
+    1970,
+    5780
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    1970,
+    5780
+   ]
+  },
+  {
+   "key": "kb4.bytes",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 to/from_le_bytes round trip",
+   "opcode": 66,
+   "cu_overflow_checks_off": 137.62,
+   "cu_overflow_checks_on": 137.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    22084,
+    132184
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    22084,
+    132184
+   ]
+  },
+  {
+   "key": "kb4.add",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear Ext4 add",
+   "opcode": 139,
+   "cu_overflow_checks_off": 28.03,
+   "cu_overflow_checks_on": 46.56,
+   "raw_off": [
+    20,
+    120,
+    8,
+    4606,
+    27033
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    7568,
+    44816
+   ]
+  },
+  {
+   "key": "kb4.mul",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear Ext4 mul",
+   "opcode": 140,
+   "cu_overflow_checks_off": 181.92,
+   "cu_overflow_checks_on": 244.08,
+   "raw_off": [
+    20,
+    120,
+    8,
+    29265,
+    174802
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    39196,
+    234462
+   ]
+  },
+  {
+   "key": "kb4.square",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear Ext4 square",
+   "opcode": 141,
+   "cu_overflow_checks_off": 144.23,
+   "cu_overflow_checks_on": 172.81,
+   "raw_off": [
+    20,
+    120,
+    8,
+    23187,
+    138568
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    27758,
+    166006
+   ]
+  },
+  {
+   "key": "kb4.inv",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear Ext4 inverse",
+   "opcode": 142,
+   "cu_overflow_checks_off": 1358.75,
+   "cu_overflow_checks_on": 1852.75,
+   "raw_off": [
+    1,
+    3,
+    8,
+    10981,
+    32721
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    14933,
+    44577
+   ]
+  },
+  {
+   "key": "kb4.sub",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear Ext4 sub",
+   "opcode": 143,
+   "cu_overflow_checks_off": 44.69,
+   "cu_overflow_checks_on": 44.81,
+   "raw_off": [
+    20,
+    120,
+    8,
+    7280,
+    43030
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    7300,
+    43152
+   ]
+  },
+  {
+   "key": "bb.add",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear add",
+   "opcode": 185,
+   "cu_overflow_checks_off": 5.88,
+   "cu_overflow_checks_on": 6.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1027,
+    5730
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1189,
+    6692
+   ]
+  },
+  {
+   "key": "bb.sub",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear sub",
+   "opcode": 186,
+   "cu_overflow_checks_off": 6.0,
+   "cu_overflow_checks_on": 7.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1048,
+    5852
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1210,
+    6814
+   ]
+  },
+  {
+   "key": "bb.neg",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear neg incl. black_box",
+   "opcode": 187,
+   "cu_overflow_checks_off": 8.75,
+   "cu_overflow_checks_on": 8.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1487,
+    8487
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1489,
+    8489
+   ]
+  },
+  {
+   "key": "bb.mul",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear mul",
+   "opcode": 188,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 3.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    546,
+    2846
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    568,
+    2968
+   ]
+  },
+  {
+   "key": "bb.square",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear square",
+   "opcode": 189,
+   "cu_overflow_checks_off": 2.88,
+   "cu_overflow_checks_on": 2.88,
+   "raw_off": [
+    20,
+    120,
+    8,
+    546,
+    2846
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    548,
+    2848
+   ]
+  },
+  {
+   "key": "bb.inv",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear inverse",
+   "opcode": 190,
+   "cu_overflow_checks_off": 462.75,
+   "cu_overflow_checks_on": 462.62,
+   "raw_off": [
+    1,
+    3,
+    8,
+    3789,
+    11193
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    3790,
+    11192
+   ]
+  },
+  {
+   "key": "bb.u32",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear as_u32/new_canonical round trip",
+   "opcode": 191,
+   "cu_overflow_checks_off": 5.62,
+   "cu_overflow_checks_on": 5.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    987,
+    5487
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    989,
+    5489
+   ]
+  },
+  {
+   "key": "bb.monty",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear to/from_monty round trip",
+   "opcode": 199,
+   "cu_overflow_checks_off": 12.0,
+   "cu_overflow_checks_on": 12.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2011,
+    11611
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2013,
+    11613
+   ]
+  },
+  {
+   "key": "bb4.add",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear Ext4 add",
+   "opcode": 192,
+   "cu_overflow_checks_off": 28.2,
+   "cu_overflow_checks_on": 42.61,
+   "raw_off": [
+    20,
+    120,
+    8,
+    4632,
+    27191
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    6926,
+    41016
+   ]
+  },
+  {
+   "key": "bb4.sub",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear Ext4 sub",
+   "opcode": 193,
+   "cu_overflow_checks_off": 26.89,
+   "cu_overflow_checks_on": 28.29,
+   "raw_off": [
+    20,
+    120,
+    8,
+    4398,
+    25914
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    4619,
+    27254
+   ]
+  },
+  {
+   "key": "bb4.mul",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear Ext4 mul",
+   "opcode": 194,
+   "cu_overflow_checks_off": 71.75,
+   "cu_overflow_checks_on": 71.5,
+   "raw_off": [
+    20,
+    120,
+    8,
+    11596,
+    68996
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    11557,
+    68757
+   ]
+  },
+  {
+   "key": "bb4.square",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear Ext4 square",
+   "opcode": 195,
+   "cu_overflow_checks_off": 46.91,
+   "cu_overflow_checks_on": 47.41,
+   "raw_off": [
+    20,
+    120,
+    8,
+    7627,
+    45157
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    7709,
+    45639
+   ]
+  },
+  {
+   "key": "bb4.inv",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear Ext4 inverse",
+   "opcode": 196,
+   "cu_overflow_checks_off": 649.12,
+   "cu_overflow_checks_on": 788.38,
+   "raw_off": [
+    1,
+    3,
+    8,
+    5286,
+    15672
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    6403,
+    19017
+   ]
+  },
+  {
+   "key": "bb4.bytes",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear Ext4 to/from_monty_bytes round trip",
+   "opcode": 197,
+   "cu_overflow_checks_off": 121.62,
+   "cu_overflow_checks_on": 121.5,
+   "raw_off": [
+    20,
+    120,
+    8,
+    19557,
+    116857
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    19538,
+    116738
+   ]
+  },
+  {
+   "key": "bb.add",
+   "library": "risc0-core 3.0.2",
+   "operation": "BabyBear add",
+   "opcode": 200,
+   "cu_overflow_checks_off": 6.36,
+   "cu_overflow_checks_on": 6.36,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1214,
+    6300
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1210,
+    6296
+   ]
+  },
+  {
+   "key": "bb.mul",
+   "library": "risc0-core 3.0.2",
+   "operation": "BabyBear mul",
+   "opcode": 201,
+   "cu_overflow_checks_off": 11.3,
+   "cu_overflow_checks_on": 16.43,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2014,
+    11057
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2830,
+    15973
+   ]
+  },
+  {
+   "key": "bb.inv",
+   "library": "risc0-core 3.0.2",
+   "operation": "BabyBear inverse",
+   "opcode": 202,
+   "cu_overflow_checks_off": 933.12,
+   "cu_overflow_checks_on": 1238.12,
+   "raw_off": [
+    1,
+    3,
+    8,
+    7663,
+    22593
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    10098,
+    29908
+   ]
+  },
+  {
+   "key": "bb4.add",
+   "library": "risc0-core 3.0.2",
+   "operation": "BabyBear Ext4 add",
+   "opcode": 203,
+   "cu_overflow_checks_off": 23.68,
+   "cu_overflow_checks_on": 27.8,
+   "raw_off": [
+    20,
+    120,
+    8,
+    3991,
+    22932
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    4652,
+    26893
+   ]
+  },
+  {
+   "key": "bb4.mul",
+   "library": "risc0-core 3.0.2",
+   "operation": "BabyBear Ext4 mul",
+   "opcode": 204,
+   "cu_overflow_checks_off": 332.25,
+   "cu_overflow_checks_on": 403.22,
+   "raw_off": [
+    20,
+    120,
+    8,
+    53376,
+    319175
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    64727,
+    387305
+   ]
+  },
+  {
+   "key": "bb4.inv",
+   "library": "risc0-core 3.0.2",
+   "operation": "BabyBear Ext4 inverse",
+   "opcode": 205,
+   "cu_overflow_checks_off": 1325.88,
+   "cu_overflow_checks_on": 1711.88,
+   "raw_off": [
+    1,
+    3,
+    8,
+    10807,
+    32021
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    13890,
+    41280
+   ]
+  },
+  {
+   "key": "bb.mul_monty_inline",
+   "library": "reference kernel",
+   "operation": "BabyBear inline Montgomery mul",
+   "opcode": 215,
+   "cu_overflow_checks_off": 11.02,
+   "cu_overflow_checks_on": 11.02,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1873,
+    10690
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1873,
+    10690
+   ]
+  },
+  {
+   "key": "kb.mul_monty_inline",
+   "library": "reference kernel",
+   "operation": "KoalaBear inline Montgomery mul",
+   "opcode": 216,
+   "cu_overflow_checks_off": 11.0,
+   "cu_overflow_checks_on": 11.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1864,
+    10665
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1864,
+    10665
+   ]
+  },
+  {
+   "key": "baseline.black_box",
+   "library": "reference kernel",
+   "operation": "black_box of a 4-byte value (neg baseline)",
+   "opcode": 217,
+   "cu_overflow_checks_off": 4.62,
+   "cu_overflow_checks_on": 4.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    835,
+    4535
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    835,
+    4535
+   ]
+  },
+  {
+   "key": "baseline.black_box16",
+   "library": "reference kernel",
+   "operation": "black_box of a 16-byte value (QM31 neg baseline)",
+   "opcode": 218,
+   "cu_overflow_checks_off": 7.12,
+   "cu_overflow_checks_on": 7.12,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1240,
+    6940
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1240,
+    6940
+   ]
+  },
+  {
+   "key": "p2.m31w24.perm",
+   "library": "solmath-fields",
+   "operation": "M31 width 24 Poseidon2 permutation",
+   "opcode": 70,
+   "cu_overflow_checks_off": 11743.0,
+   "cu_overflow_checks_on": 11743.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    11991,
+    105935
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    11991,
+    105935
+   ]
+  },
+  {
+   "key": "p2.m31w24.perm",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 width 24 Poseidon2 permutation",
+   "opcode": 145,
+   "cu_overflow_checks_off": 35281.0,
+   "cu_overflow_checks_on": 37811.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    35609,
+    317857
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    38139,
+    340627
+   ]
+  },
+  {
+   "key": "p2.m31w24.hash8",
+   "library": "solmath-fields",
+   "operation": "M31 width 24 hash of 8 elements",
+   "opcode": 75,
+   "cu_overflow_checks_off": 11909.0,
+   "cu_overflow_checks_on": 11909.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    12201,
+    107473
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    12253,
+    107525
+   ]
+  },
+  {
+   "key": "p2.m31w24.hash8",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 width 24 hash of 8 elements",
+   "opcode": 150,
+   "cu_overflow_checks_off": 35333.25,
+   "cu_overflow_checks_on": 37863.25,
+   "raw_off": [
+    1,
+    9,
+    1,
+    35734,
+    318400
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    38327,
+    341233
+   ]
+  },
+  {
+   "key": "p2.m31w24.hash16",
+   "library": "solmath-fields",
+   "operation": "M31 width 24 hash of 16 elements",
+   "opcode": 80,
+   "cu_overflow_checks_off": 23774.0,
+   "cu_overflow_checks_on": 23774.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    24226,
+    214418
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    24326,
+    214518
+   ]
+  },
+  {
+   "key": "p2.m31w24.hash16",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 width 24 hash of 16 elements",
+   "opcode": 155,
+   "cu_overflow_checks_off": 70674.38,
+   "cu_overflow_checks_on": 75734.38,
+   "raw_off": [
+    1,
+    9,
+    1,
+    71222,
+    636617
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    76409,
+    682284
+   ]
+  },
+  {
+   "key": "p2.m31w24.hash64",
+   "library": "solmath-fields",
+   "operation": "M31 width 24 hash of 64 elements",
+   "opcode": 85,
+   "cu_overflow_checks_off": 59753.0,
+   "cu_overflow_checks_on": 59753.0,
+   "raw_off": [
+    1,
+    5,
+    1,
+    61165,
+    300177
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    61553,
+    300565
+   ]
+  },
+  {
+   "key": "p2.m31w24.hash64",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 width 24 hash of 64 elements",
+   "opcode": 160,
+   "cu_overflow_checks_off": 176690.25,
+   "cu_overflow_checks_on": 189340.25,
+   "raw_off": [
+    1,
+    5,
+    1,
+    178294,
+    885055
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    191455,
+    948816
+   ]
+  },
+  {
+   "key": "p2.m31w24.compress",
+   "library": "solmath-fields",
+   "operation": "M31 width 24 2-to-1 compress",
+   "opcode": 90,
+   "cu_overflow_checks_off": 11782.0,
+   "cu_overflow_checks_on": 11782.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    11990,
+    106246
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    11992,
+    106248
+   ]
+  },
+  {
+   "key": "p2.m31w24.compress",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 width 24 2-to-1 compress",
+   "opcode": 165,
+   "cu_overflow_checks_off": 35379.12,
+   "cu_overflow_checks_on": 37909.12,
+   "raw_off": [
+    1,
+    9,
+    1,
+    35717,
+    318750
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    38247,
+    341520
+   ]
+  },
+  {
+   "key": "p2.m31w24.merkle20",
+   "library": "solmath-fields",
+   "operation": "M31 width 24 depth-20 Merkle path",
+   "opcode": 95,
+   "cu_overflow_checks_off": 235952.0,
+   "cu_overflow_checks_on": 235994.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    477933,
+    949837
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    488032,
+    960020
+   ]
+  },
+  {
+   "key": "p2.m31w24.merkle20",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 width 24 depth-20 Merkle path",
+   "opcode": 170,
+   "cu_overflow_checks_off": 706311.0,
+   "cu_overflow_checks_on": 756951.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    1418854,
+    2831476
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    1530151,
+    3044053
+   ]
+  },
+  {
+   "key": "p2.m31w24.pair32",
+   "library": "solmath-fields",
+   "operation": "M31 width 24 hash of two 32-byte values",
+   "opcode": 100,
+   "cu_overflow_checks_off": 24006.0,
+   "cu_overflow_checks_on": 24006.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    24671,
+    216719
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    24672,
+    216720
+   ]
+  },
+  {
+   "key": "p2.m31w24.pair32",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 width 24 hash of two 32-byte values",
+   "opcode": 175,
+   "cu_overflow_checks_off": 71153.0,
+   "cu_overflow_checks_on": 76213.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    71964,
+    641188
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    77024,
+    686728
+   ]
+  },
+  {
+   "key": "p2.bbw16.perm",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 16 Poseidon2 permutation",
+   "opcode": 71,
+   "cu_overflow_checks_off": 6680.0,
+   "cu_overflow_checks_on": 6680.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    6873,
+    60313
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    6873,
+    60313
+   ]
+  },
+  {
+   "key": "p2.bbw16.perm",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 16 Poseidon2 permutation",
+   "opcode": 146,
+   "cu_overflow_checks_off": 19292.38,
+   "cu_overflow_checks_on": 20959.62,
+   "raw_off": [
+    1,
+    9,
+    1,
+    19734,
+    174073
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    21401,
+    189078
+   ]
+  },
+  {
+   "key": "p2.bbw16.hash8",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 16 hash of 8 elements",
+   "opcode": 76,
+   "cu_overflow_checks_off": 6833.0,
+   "cu_overflow_checks_on": 6833.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    7126,
+    61790
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    7178,
+    61842
+   ]
+  },
+  {
+   "key": "p2.bbw16.hash8",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 16 hash of 8 elements",
+   "opcode": 151,
+   "cu_overflow_checks_off": 19353.88,
+   "cu_overflow_checks_on": 21020.75,
+   "raw_off": [
+    1,
+    9,
+    1,
+    19931,
+    174762
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    21624,
+    189790
+   ]
+  },
+  {
+   "key": "p2.bbw16.hash16",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 16 hash of 16 elements",
+   "opcode": 81,
+   "cu_overflow_checks_off": 13635.0,
+   "cu_overflow_checks_on": 13635.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    14088,
+    123168
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    14188,
+    123268
+   ]
+  },
+  {
+   "key": "p2.bbw16.hash16",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 16 hash of 16 elements",
+   "opcode": 156,
+   "cu_overflow_checks_off": 38688.88,
+   "cu_overflow_checks_on": 42023.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    39419,
+    348930
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    42802,
+    378986
+   ]
+  },
+  {
+   "key": "p2.bbw16.hash64",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 16 hash of 64 elements",
+   "opcode": 86,
+   "cu_overflow_checks_off": 54447.0,
+   "cu_overflow_checks_on": 54447.0,
+   "raw_off": [
+    1,
+    5,
+    1,
+    55860,
+    273648
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    56248,
+    274036
+   ]
+  },
+  {
+   "key": "p2.bbw16.hash64",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 16 hash of 64 elements",
+   "opcode": 161,
+   "cu_overflow_checks_off": 154638.0,
+   "cu_overflow_checks_on": 167968.5,
+   "raw_off": [
+    1,
+    5,
+    1,
+    156356,
+    774908
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    169867,
+    841741
+   ]
+  },
+  {
+   "key": "p2.bbw16.compress",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 16 2-to-1 compress",
+   "opcode": 91,
+   "cu_overflow_checks_off": 6710.0,
+   "cu_overflow_checks_on": 6710.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    6889,
+    60569
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    6891,
+    60571
+   ]
+  },
+  {
+   "key": "p2.bbw16.compress",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 16 2-to-1 compress",
+   "opcode": 166,
+   "cu_overflow_checks_off": 19345.88,
+   "cu_overflow_checks_on": 21010.62,
+   "raw_off": [
+    1,
+    9,
+    1,
+    19759,
+    174526
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    21437,
+    189522
+   ]
+  },
+  {
+   "key": "p2.bbw16.merkle20",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 16 depth-20 Merkle path",
+   "opcode": 96,
+   "cu_overflow_checks_off": 134366.0,
+   "cu_overflow_checks_on": 134407.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    273484,
+    542216
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    281954,
+    550768
+   ]
+  },
+  {
+   "key": "p2.bbw16.merkle20",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 16 depth-20 Merkle path",
+   "opcode": 171,
+   "cu_overflow_checks_off": 386698.0,
+   "cu_overflow_checks_on": 420001.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    778526,
+    1551922
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    853677,
+    1693679
+   ]
+  },
+  {
+   "key": "p2.bbw16.pair32",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 16 hash of two 32-byte values",
+   "opcode": 101,
+   "cu_overflow_checks_off": 20541.0,
+   "cu_overflow_checks_on": 20541.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    21207,
+    185535
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    21209,
+    185537
+   ]
+  },
+  {
+   "key": "p2.bbw16.pair32",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 16 hash of two 32-byte values",
+   "opcode": 176,
+   "cu_overflow_checks_off": 58277.0,
+   "cu_overflow_checks_on": 63273.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    59207,
+    525423
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    64203,
+    570387
+   ]
+  },
+  {
+   "key": "p2.bbw24.perm",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 24 Poseidon2 permutation",
+   "opcode": 72,
+   "cu_overflow_checks_off": 12179.0,
+   "cu_overflow_checks_on": 12179.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    12427,
+    109859
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    12428,
+    109860
+   ]
+  },
+  {
+   "key": "p2.bbw24.perm",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 24 Poseidon2 permutation",
+   "opcode": 147,
+   "cu_overflow_checks_off": 37605.0,
+   "cu_overflow_checks_on": 41874.38,
+   "raw_off": [
+    1,
+    9,
+    1,
+    38417,
+    339257
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    42679,
+    377674
+   ]
+  },
+  {
+   "key": "p2.bbw24.hash8",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 24 hash of 8 elements",
+   "opcode": 77,
+   "cu_overflow_checks_off": 12345.0,
+   "cu_overflow_checks_on": 12345.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    12637,
+    111397
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    12689,
+    111449
+   ]
+  },
+  {
+   "key": "p2.bbw24.hash8",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 24 hash of 8 elements",
+   "opcode": 152,
+   "cu_overflow_checks_off": 37697.88,
+   "cu_overflow_checks_on": 41969.25,
+   "raw_off": [
+    1,
+    9,
+    1,
+    38203,
+    339786
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    42488,
+    378242
+   ]
+  },
+  {
+   "key": "p2.bbw24.hash16",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 24 hash of 16 elements",
+   "opcode": 82,
+   "cu_overflow_checks_off": 12472.0,
+   "cu_overflow_checks_on": 12472.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    12924,
+    112700
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    13024,
+    112800
+   ]
+  },
+  {
+   "key": "p2.bbw24.hash16",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 24 hash of 16 elements",
+   "opcode": 157,
+   "cu_overflow_checks_off": 37746.75,
+   "cu_overflow_checks_on": 42016.25,
+   "raw_off": [
+    1,
+    9,
+    1,
+    38535,
+    340509
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    42839,
+    378969
+   ]
+  },
+  {
+   "key": "p2.bbw24.hash64",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 24 hash of 64 elements",
+   "opcode": 87,
+   "cu_overflow_checks_off": 49759.0,
+   "cu_overflow_checks_on": 49759.0,
+   "raw_off": [
+    1,
+    5,
+    1,
+    51171,
+    250207
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    51559,
+    250595
+   ]
+  },
+  {
+   "key": "p2.bbw24.hash64",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 24 hash of 64 elements",
+   "opcode": 162,
+   "cu_overflow_checks_off": 150871.5,
+   "cu_overflow_checks_on": 167955.25,
+   "raw_off": [
+    1,
+    5,
+    1,
+    152671,
+    756157
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    169921,
+    841742
+   ]
+  },
+  {
+   "key": "p2.bbw24.compress",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 24 2-to-1 compress",
+   "opcode": 92,
+   "cu_overflow_checks_off": 12214.0,
+   "cu_overflow_checks_on": 12214.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    12394,
+    110106
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    12396,
+    110108
+   ]
+  },
+  {
+   "key": "p2.bbw24.compress",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 24 2-to-1 compress",
+   "opcode": 167,
+   "cu_overflow_checks_off": 37693.62,
+   "cu_overflow_checks_on": 41960.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    38140,
+    339689
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    42401,
+    378081
+   ]
+  },
+  {
+   "key": "p2.bbw24.merkle20",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 24 depth-20 Merkle path",
+   "opcode": 97,
+   "cu_overflow_checks_off": 244463.0,
+   "cu_overflow_checks_on": 244495.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    493683,
+    982609
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    502144,
+    991134
+   ]
+  },
+  {
+   "key": "p2.bbw24.merkle20",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 24 depth-20 Merkle path",
+   "opcode": 172,
+   "cu_overflow_checks_off": 754343.0,
+   "cu_overflow_checks_on": 839736.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    1513862,
+    3022548
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    1693215,
+    3372687
+   ]
+  },
+  {
+   "key": "p2.bbw24.pair32",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 24 hash of two 32-byte values",
+   "opcode": 102,
+   "cu_overflow_checks_off": 24878.0,
+   "cu_overflow_checks_on": 24878.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    25543,
+    224567
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    25545,
+    224569
+   ]
+  },
+  {
+   "key": "p2.bbw24.pair32",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear width 24 hash of two 32-byte values",
+   "opcode": 177,
+   "cu_overflow_checks_off": 75619.0,
+   "cu_overflow_checks_on": 84165.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    76556,
+    681508
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    85102,
+    758422
+   ]
+  },
+  {
+   "key": "p2.kbw16.perm",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 16 Poseidon2 permutation",
+   "opcode": 73,
+   "cu_overflow_checks_off": 6859.0,
+   "cu_overflow_checks_on": 6859.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    7052,
+    61924
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    7053,
+    61925
+   ]
+  },
+  {
+   "key": "p2.kbw16.perm",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 16 Poseidon2 permutation",
+   "opcode": 148,
+   "cu_overflow_checks_off": 18950.5,
+   "cu_overflow_checks_on": 21673.38,
+   "raw_off": [
+    1,
+    9,
+    1,
+    19468,
+    171072
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    22189,
+    195576
+   ]
+  },
+  {
+   "key": "p2.kbw16.hash8",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 16 hash of 8 elements",
+   "opcode": 78,
+   "cu_overflow_checks_off": 7012.0,
+   "cu_overflow_checks_on": 7012.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    7305,
+    63401
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    7357,
+    63453
+   ]
+  },
+  {
+   "key": "p2.kbw16.hash8",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 16 hash of 8 elements",
+   "opcode": 153,
+   "cu_overflow_checks_off": 19047.38,
+   "cu_overflow_checks_on": 21764.12,
+   "raw_off": [
+    1,
+    9,
+    1,
+    19647,
+    172026
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    22381,
+    196494
+   ]
+  },
+  {
+   "key": "p2.kbw16.hash16",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 16 hash of 16 elements",
+   "opcode": 83,
+   "cu_overflow_checks_off": 13993.0,
+   "cu_overflow_checks_on": 13993.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    14446,
+    126390
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    14546,
+    126490
+   ]
+  },
+  {
+   "key": "p2.kbw16.hash16",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 16 hash of 16 elements",
+   "opcode": 158,
+   "cu_overflow_checks_off": 38045.88,
+   "cu_overflow_checks_on": 43487.75,
+   "raw_off": [
+    1,
+    9,
+    1,
+    38800,
+    343167
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    44295,
+    392197
+   ]
+  },
+  {
+   "key": "p2.kbw16.hash64",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 16 hash of 64 elements",
+   "opcode": 88,
+   "cu_overflow_checks_off": 55879.0,
+   "cu_overflow_checks_on": 55879.0,
+   "raw_off": [
+    1,
+    5,
+    1,
+    57292,
+    280808
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    57680,
+    281196
+   ]
+  },
+  {
+   "key": "p2.kbw16.hash64",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 16 hash of 64 elements",
+   "opcode": 163,
+   "cu_overflow_checks_off": 152081.5,
+   "cu_overflow_checks_on": 173836.25,
+   "raw_off": [
+    1,
+    5,
+    1,
+    153792,
+    762118
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    175746,
+    871091
+   ]
+  },
+  {
+   "key": "p2.kbw16.compress",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 16 2-to-1 compress",
+   "opcode": 93,
+   "cu_overflow_checks_off": 6889.0,
+   "cu_overflow_checks_on": 6889.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    7068,
+    62180
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    7069,
+    62181
+   ]
+  },
+  {
+   "key": "p2.kbw16.compress",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 16 2-to-1 compress",
+   "opcode": 168,
+   "cu_overflow_checks_off": 19008.25,
+   "cu_overflow_checks_on": 21731.75,
+   "raw_off": [
+    1,
+    9,
+    1,
+    19475,
+    171541
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    22189,
+    196043
+   ]
+  },
+  {
+   "key": "p2.kbw16.merkle20",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 16 depth-20 Merkle path",
+   "opcode": 98,
+   "cu_overflow_checks_off": 137973.0,
+   "cu_overflow_checks_on": 137988.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    280669,
+    556615
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    289121,
+    565097
+   ]
+  },
+  {
+   "key": "p2.kbw16.merkle20",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 16 depth-20 Merkle path",
+   "opcode": 173,
+   "cu_overflow_checks_off": 380060.0,
+   "cu_overflow_checks_on": 434475.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    765255,
+    1525375
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    882630,
+    1751580
+   ]
+  },
+  {
+   "key": "p2.kbw16.pair32",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 16 hash of two 32-byte values",
+   "opcode": 103,
+   "cu_overflow_checks_off": 21078.0,
+   "cu_overflow_checks_on": 21078.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    21744,
+    190368
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    21745,
+    190369
+   ]
+  },
+  {
+   "key": "p2.kbw16.pair32",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 16 hash of two 32-byte values",
+   "opcode": 178,
+   "cu_overflow_checks_off": 57388.0,
+   "cu_overflow_checks_on": 65543.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    58325,
+    517429
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    66480,
+    590824
+   ]
+  },
+  {
+   "key": "p2.kbw24.perm",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 24 Poseidon2 permutation",
+   "opcode": 74,
+   "cu_overflow_checks_off": 11441.0,
+   "cu_overflow_checks_on": 11441.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    11690,
+    103218
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    11691,
+    103219
+   ]
+  },
+  {
+   "key": "p2.kbw24.perm",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 24 Poseidon2 permutation",
+   "opcode": 149,
+   "cu_overflow_checks_off": 31747.25,
+   "cu_overflow_checks_on": 35772.25,
+   "raw_off": [
+    1,
+    9,
+    1,
+    32714,
+    286692
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    36753,
+    322931
+   ]
+  },
+  {
+   "key": "p2.kbw24.hash8",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 24 hash of 8 elements",
+   "opcode": 79,
+   "cu_overflow_checks_off": 11607.0,
+   "cu_overflow_checks_on": 11607.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    11900,
+    104756
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    11952,
+    104808
+   ]
+  },
+  {
+   "key": "p2.kbw24.hash8",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 24 hash of 8 elements",
+   "opcode": 154,
+   "cu_overflow_checks_off": 31832.0,
+   "cu_overflow_checks_on": 35866.5,
+   "raw_off": [
+    1,
+    9,
+    1,
+    32511,
+    287167
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    36570,
+    323502
+   ]
+  },
+  {
+   "key": "p2.kbw24.hash16",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 24 hash of 16 elements",
+   "opcode": 84,
+   "cu_overflow_checks_off": 11734.0,
+   "cu_overflow_checks_on": 11734.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    12187,
+    106059
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    12287,
+    106159
+   ]
+  },
+  {
+   "key": "p2.kbw24.hash16",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 24 hash of 16 elements",
+   "opcode": 159,
+   "cu_overflow_checks_off": 31901.62,
+   "cu_overflow_checks_on": 35930.88,
+   "raw_off": [
+    1,
+    9,
+    1,
+    32631,
+    287844
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    36717,
+    324164
+   ]
+  },
+  {
+   "key": "p2.kbw24.hash64",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 24 hash of 64 elements",
+   "opcode": 89,
+   "cu_overflow_checks_off": 46807.0,
+   "cu_overflow_checks_on": 46807.0,
+   "raw_off": [
+    1,
+    5,
+    1,
+    48220,
+    235448
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    48608,
+    235836
+   ]
+  },
+  {
+   "key": "p2.kbw24.hash64",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 24 hash of 64 elements",
+   "opcode": 164,
+   "cu_overflow_checks_off": 127458.25,
+   "cu_overflow_checks_on": 143584.5,
+   "raw_off": [
+    1,
+    5,
+    1,
+    129060,
+    638893
+   ],
+   "raw_on": [
+    1,
+    5,
+    1,
+    145380,
+    719718
+   ]
+  },
+  {
+   "key": "p2.kbw24.compress",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 24 2-to-1 compress",
+   "opcode": 94,
+   "cu_overflow_checks_off": 11476.0,
+   "cu_overflow_checks_on": 11476.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    11657,
+    103465
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    11659,
+    103467
+   ]
+  },
+  {
+   "key": "p2.kbw24.compress",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 24 2-to-1 compress",
+   "opcode": 169,
+   "cu_overflow_checks_off": 31843.88,
+   "cu_overflow_checks_on": 35876.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    32354,
+    287105
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    36376,
+    323384
+   ]
+  },
+  {
+   "key": "p2.kbw24.merkle20",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 24 depth-20 Merkle path",
+   "opcode": 99,
+   "cu_overflow_checks_off": 229706.0,
+   "cu_overflow_checks_on": 229725.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    464151,
+    923563
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    472607,
+    932057
+   ]
+  },
+  {
+   "key": "p2.kbw24.merkle20",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 24 depth-20 Merkle path",
+   "opcode": 174,
+   "cu_overflow_checks_off": 637492.0,
+   "cu_overflow_checks_on": 718157.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    1280130,
+    2555114
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    1450027,
+    2886341
+   ]
+  },
+  {
+   "key": "p2.kbw24.pair32",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 24 hash of two 32-byte values",
+   "opcode": 104,
+   "cu_overflow_checks_off": 23402.0,
+   "cu_overflow_checks_on": 23402.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    24068,
+    211284
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    24070,
+    211286
+   ]
+  },
+  {
+   "key": "p2.kbw24.pair32",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear width 24 hash of two 32-byte values",
+   "opcode": 179,
+   "cu_overflow_checks_off": 63997.0,
+   "cu_overflow_checks_on": 72062.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    64937,
+    576913
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    73002,
+    649498
+   ]
+  },
+  {
+   "key": "p2.m31w24.perm",
+   "library": "Aspis Pool (vendored)",
+   "operation": "M31 width 24 Poseidon2 permutation",
+   "opcode": 210,
+   "cu_overflow_checks_off": 29826.0,
+   "cu_overflow_checks_on": 33184.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    30080,
+    268688
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    33437,
+    298909
+   ]
+  },
+  {
+   "key": "p2.m31w24.compress",
+   "library": "Aspis Pool (vendored)",
+   "operation": "M31 width 24 2-to-1 compress",
+   "opcode": 212,
+   "cu_overflow_checks_off": 29876.12,
+   "cu_overflow_checks_on": 33234.12,
+   "raw_off": [
+    1,
+    9,
+    1,
+    30069,
+    269078
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    33428,
+    299301
+   ]
+  },
+  {
+   "key": "p2.m31w24.merkle20",
+   "library": "Aspis Pool (vendored)",
+   "operation": "M31 width 24 depth-20 Merkle path",
+   "opcode": 211,
+   "cu_overflow_checks_off": 597611.0,
+   "cu_overflow_checks_on": 664771.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    1200270,
+    2395492
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    1334568,
+    2664110
+   ]
+  },
+  {
+   "key": "ip.m31",
+   "library": "solmath-fields",
+   "operation": "M31 1,000-term inner product",
+   "opcode": 105,
+   "cu_overflow_checks_off": 11030.0,
+   "cu_overflow_checks_on": 11030.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    49149,
+    137389
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    49149,
+    137389
+   ]
+  },
+  {
+   "key": "ip.bb",
+   "library": "solmath-fields",
+   "operation": "BabyBear 1,000-term inner product",
+   "opcode": 106,
+   "cu_overflow_checks_off": 11030.0,
+   "cu_overflow_checks_on": 11030.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    49150,
+    137390
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    49150,
+    137390
+   ]
+  },
+  {
+   "key": "ip.kb",
+   "library": "solmath-fields",
+   "operation": "KoalaBear 1,000-term inner product",
+   "opcode": 107,
+   "cu_overflow_checks_off": 11030.0,
+   "cu_overflow_checks_on": 11030.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    49149,
+    137389
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    49149,
+    137389
+   ]
+  },
+  {
+   "key": "ip.m31",
+   "library": "Plonky3 0.6.1",
+   "operation": "M31 1,000-term inner product",
+   "opcode": 180,
+   "cu_overflow_checks_off": 26249.75,
+   "cu_overflow_checks_on": 26249.75,
+   "raw_off": [
+    1,
+    9,
+    1,
+    64385,
+    274383
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    64385,
+    274383
+   ]
+  },
+  {
+   "key": "ip.bb",
+   "library": "Plonky3 0.6.1",
+   "operation": "BabyBear 1,000-term inner product",
+   "opcode": 181,
+   "cu_overflow_checks_off": 24139.0,
+   "cu_overflow_checks_on": 27144.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    66277,
+    259389
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    69284,
+    286436
+   ]
+  },
+  {
+   "key": "ip.kb",
+   "library": "Plonky3 0.6.1",
+   "operation": "KoalaBear 1,000-term inner product",
+   "opcode": 182,
+   "cu_overflow_checks_off": 24173.0,
+   "cu_overflow_checks_on": 27178.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    66309,
+    259693
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    69316,
+    286740
+   ]
+  },
+  {
+   "key": "ip.bb",
+   "library": "Starkraft stark-field",
+   "operation": "BabyBear 1,000-term inner product",
+   "opcode": 198,
+   "cu_overflow_checks_off": 14019.25,
+   "cu_overflow_checks_on": 14019.25,
+   "raw_off": [
+    1,
+    9,
+    1,
+    52159,
+    164313
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    52160,
+    164314
+   ]
+  }
+ ],
+ "elf_size": [
+  {
+   "features": "none",
+   "elf_bytes": 800,
+   "text_bytes": 16,
+   "rodata_bytes": 8
+  },
+  {
+   "features": "m31",
+   "elf_bytes": 2536,
+   "text_bytes": 1752,
+   "rodata_bytes": 8
+  },
+  {
+   "features": "m31 poseidon2",
+   "elf_bytes": 16224,
+   "text_bytes": 14208,
+   "rodata_bytes": 864
+  },
+  {
+   "features": "baby-bear",
+   "elf_bytes": 3480,
+   "text_bytes": 2600,
+   "rodata_bytes": 8
+  },
+  {
+   "features": "baby-bear poseidon2",
+   "elf_bytes": 26360,
+   "text_bytes": 23368,
+   "rodata_bytes": 1432
+  },
+  {
+   "features": "koala-bear",
+   "elf_bytes": 3488,
+   "text_bytes": 2608,
+   "rodata_bytes": 8
+  },
+  {
+   "features": "koala-bear poseidon2",
+   "elf_bytes": 25936,
+   "text_bytes": 22904,
+   "rodata_bytes": 1464
+  }
+ ],
+ "stack_frames": [
+  {
+   "function": "(own frame) poseidon2::permute",
+   "frame_bytes": 392,
+   "llvm_stack_sizes": 1
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::permute",
+   "frame_bytes": 384,
+   "llvm_stack_sizes": 384
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::permute",
+   "frame_bytes": 376,
+   "llvm_stack_sizes": 384
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::permute",
+   "frame_bytes": 264,
+   "llvm_stack_sizes": 320
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::permute",
+   "frame_bytes": 264,
+   "llvm_stack_sizes": 320
+  },
+  {
+   "function": "(own frame) decic::5D::try_inv",
+   "frame_bytes": 248,
+   "llvm_stack_sizes": 256
+  },
+  {
+   "function": "p2_babybear_w24_permute",
+   "frame_bytes": 216,
+   "llvm_stack_sizes": 256
+  },
+  {
+   "function": "p2_koalabear_w24_permute",
+   "frame_bytes": 216,
+   "llvm_stack_sizes": 256
+  },
+  {
+   "function": "p2_m31_w24_permute",
+   "frame_bytes": 216,
+   "llvm_stack_sizes": 256
+  },
+  {
+   "function": "p2_m31_w24_compress",
+   "frame_bytes": 184,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "p2_babybear_w24_compress",
+   "frame_bytes": 152,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "p2_koalabear_w24_compress",
+   "frame_bytes": 152,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "(own frame) quintic::inv_f",
+   "frame_bytes": 144,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "quintic_pow",
+   "frame_bytes": 144,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "p2_babybear_w16_compress",
+   "frame_bytes": 120,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "p2_babybear_w16_permute",
+   "frame_bytes": 120,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "p2_koalabear_w16_compress",
+   "frame_bytes": 120,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "p2_koalabear_w16_permute",
+   "frame_bytes": 120,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "decic_try_inv",
+   "frame_bytes": 96,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "decic_mul",
+   "frame_bytes": 88,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "p2_babybear_w24_hash64",
+   "frame_bytes": 72,
+   "llvm_stack_sizes": 384
+  },
+  {
+   "function": "p2_koalabear_w24_hash64",
+   "frame_bytes": 72,
+   "llvm_stack_sizes": 384
+  },
+  {
+   "function": "p2_babybear_w16_hash64",
+   "frame_bytes": 64,
+   "llvm_stack_sizes": 320
+  },
+  {
+   "function": "p2_koalabear_w16_hash64",
+   "frame_bytes": 64,
+   "llvm_stack_sizes": 320
+  },
+  {
+   "function": "p2_m31_w24_hash64",
+   "frame_bytes": 64,
+   "llvm_stack_sizes": 384
+  },
+  {
+   "function": "decic_square",
+   "frame_bytes": 56,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "quintic_try_inv",
+   "frame_bytes": 44,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "quintic_mul",
+   "frame_bytes": 32,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "babybearext4_try_inv",
+   "frame_bytes": 24,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "koalabearext4_try_inv",
+   "frame_bytes": 24,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "qm31_mul",
+   "frame_bytes": 24,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "babybearext4_mul",
+   "frame_bytes": 8,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "koalabearext4_mul",
+   "frame_bytes": 8,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "(own frame) baby_bear::8B::try_inv",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::9K::try_inv",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_add",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_from_monty",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_mul",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_neg",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_new",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_square",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_sub",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_to_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_to_monty",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_try_inv",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybearext4_add",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybearext4_from_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybearext4_mul_base",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybearext4_neg",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybearext4_square",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybearext4_sub",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybearext4_to_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "decic_add",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "decic_from_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "decic_sub",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "decic_to_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_add",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_from_monty",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_mul",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_neg",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_new",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_square",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_sub",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_to_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_to_monty",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabear_try_inv",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabearext4_add",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabearext4_from_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabearext4_mul_base",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabearext4_neg",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabearext4_square",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabearext4_sub",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "koalabearext4_to_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_add",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_mul",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_neg",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_new",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_square",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_sub",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_to_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_try_inv",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "qm31_add",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "qm31_from_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "qm31_mul_m31",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "qm31_neg",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "qm31_sub",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "qm31_to_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "quintic_add",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "quintic_from_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "quintic_mul_m31",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "quintic_square",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "quintic_sub",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "quintic_to_le_bytes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  }
+ ],
+ "experiments": [
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "bb.add",
+   "baseline": 5.35,
+   "patched": 3.12
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "bb.sub",
+   "baseline": 6.31,
+   "patched": 3.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "bb4.add",
+   "baseline": 20.9,
+   "patched": 16.12
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "bb4.sub",
+   "baseline": 22.4,
+   "patched": 14.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "bb4.mul",
+   "baseline": 68.38,
+   "patched": 68.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "bb4.square",
+   "baseline": 38.62,
+   "patched": 38.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "bb4.inv",
+   "baseline": 238.62,
+   "patched": 237.38
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "bb4.bytes",
+   "baseline": 137.62,
+   "patched": 136.25
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "kb.add",
+   "baseline": 5.34,
+   "patched": 3.12
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "kb.sub",
+   "baseline": 6.3,
+   "patched": 3.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "kb4.add",
+   "baseline": 20.92,
+   "patched": 16.12
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "kb4.sub",
+   "baseline": 22.45,
+   "patched": 14.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "kb4.mul",
+   "baseline": 68.38,
+   "patched": 68.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "kb4.square",
+   "baseline": 38.62,
+   "patched": 38.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "kb4.inv",
+   "baseline": 238.12,
+   "patched": 238.38
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "kb4.bytes",
+   "baseline": 137.62,
+   "patched": 136.25
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash8",
+   "baseline": 6833.0,
+   "patched": 6841.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash16",
+   "baseline": 13635.0,
+   "patched": 13651.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash64",
+   "baseline": 54447.0,
+   "patched": 54511.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.bbw16.pair32",
+   "baseline": 20541.0,
+   "patched": 20563.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 12345.0,
+   "patched": 12353.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 12472.0,
+   "patched": 12488.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 49759.0,
+   "patched": 49823.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 24878.0,
+   "patched": 24900.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash8",
+   "baseline": 7012.0,
+   "patched": 7020.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash16",
+   "baseline": 13993.0,
+   "patched": 14009.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash64",
+   "baseline": 55879.0,
+   "patched": 55943.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.kbw16.pair32",
+   "baseline": 21078.0,
+   "patched": 21100.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 11607.0,
+   "patched": 11615.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 11734.0,
+   "patched": 11750.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 46807.0,
+   "patched": 46871.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 23402.0,
+   "patched": 23424.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "ip.bb",
+   "baseline": 11030.0,
+   "patched": 11028.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": false,
+   "key": "ip.kb",
+   "baseline": 11030.0,
+   "patched": 11028.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "bb.add",
+   "baseline": 5.35,
+   "patched": 3.12
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "bb.sub",
+   "baseline": 6.31,
+   "patched": 3.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "bb4.add",
+   "baseline": 20.9,
+   "patched": 16.12
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "bb4.sub",
+   "baseline": 22.4,
+   "patched": 14.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "bb4.mul",
+   "baseline": 68.38,
+   "patched": 68.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "bb4.square",
+   "baseline": 38.62,
+   "patched": 38.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "bb4.inv",
+   "baseline": 238.62,
+   "patched": 237.38
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "bb4.bytes",
+   "baseline": 137.62,
+   "patched": 136.25
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "kb.add",
+   "baseline": 5.34,
+   "patched": 3.12
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "kb.sub",
+   "baseline": 6.3,
+   "patched": 3.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "kb4.add",
+   "baseline": 20.92,
+   "patched": 16.12
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "kb4.sub",
+   "baseline": 22.45,
+   "patched": 14.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "kb4.mul",
+   "baseline": 68.38,
+   "patched": 68.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "kb4.square",
+   "baseline": 38.62,
+   "patched": 38.88
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "kb4.inv",
+   "baseline": 238.12,
+   "patched": 238.38
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "kb4.bytes",
+   "baseline": 137.62,
+   "patched": 136.25
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash8",
+   "baseline": 6833.0,
+   "patched": 6841.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash16",
+   "baseline": 13635.0,
+   "patched": 13651.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash64",
+   "baseline": 54447.0,
+   "patched": 54511.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.bbw16.pair32",
+   "baseline": 20541.0,
+   "patched": 20563.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 12345.0,
+   "patched": 12353.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 12472.0,
+   "patched": 12488.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 49759.0,
+   "patched": 49823.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 24878.0,
+   "patched": 24900.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash8",
+   "baseline": 7012.0,
+   "patched": 7020.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash16",
+   "baseline": 13993.0,
+   "patched": 14009.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash64",
+   "baseline": 55879.0,
+   "patched": 55943.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.kbw16.pair32",
+   "baseline": 21078.0,
+   "patched": 21100.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 11607.0,
+   "patched": 11615.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 11734.0,
+   "patched": 11750.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 46807.0,
+   "patched": 46871.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 23402.0,
+   "patched": 23424.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "ip.bb",
+   "baseline": 11030.0,
+   "patched": 11028.0
+  },
+  {
+   "patch": "01-bb-kb-add-sub-keep-mod64",
+   "overflow_checks": true,
+   "key": "ip.kb",
+   "baseline": 11030.0,
+   "patched": 11028.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "m31.add",
+   "baseline": 5.34,
+   "patched": 3.12
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "m31.sub",
+   "baseline": 6.11,
+   "patched": 3.88
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "qm31.add",
+   "baseline": 20.93,
+   "patched": 16.12
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "qm31.sub",
+   "baseline": 22.68,
+   "patched": 14.88
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "qm31.mul",
+   "baseline": 80.0,
+   "patched": 80.5
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "qm31.bytes",
+   "baseline": 136.38,
+   "patched": 138.12
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "quintic.add",
+   "baseline": 37.08,
+   "patched": 36.27
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "quintic.sub",
+   "baseline": 33.16,
+   "patched": 32.47
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "quintic.mul",
+   "baseline": 163.0,
+   "patched": 163.88
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "quintic.square",
+   "baseline": 110.75,
+   "patched": 107.5
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "quintic.inv",
+   "baseline": 769.12,
+   "patched": 770.75
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "quintic.bytes",
+   "baseline": 30.0,
+   "patched": 30.75
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "decic.add",
+   "baseline": 84.43,
+   "patched": 84.92
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "decic.sub",
+   "baseline": 67.59,
+   "patched": 68.02
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 712.74,
+   "patched": 714.8
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 425.56,
+   "patched": 426.01
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1514.62,
+   "patched": 1517.12
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "decic.bytes",
+   "baseline": 64.38,
+   "patched": 64.25
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.hash8",
+   "baseline": 11909.0,
+   "patched": 11917.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.hash16",
+   "baseline": 23774.0,
+   "patched": 23790.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.hash64",
+   "baseline": 59753.0,
+   "patched": 59817.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.pair32",
+   "baseline": 24006.0,
+   "patched": 24028.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": false,
+   "key": "ip.m31",
+   "baseline": 11030.0,
+   "patched": 11028.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "m31.add",
+   "baseline": 5.34,
+   "patched": 3.12
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "m31.sub",
+   "baseline": 6.11,
+   "patched": 3.88
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "qm31.add",
+   "baseline": 20.56,
+   "patched": 16.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "qm31.sub",
+   "baseline": 24.18,
+   "patched": 15.5
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "qm31.neg",
+   "baseline": 22.62,
+   "patched": 23.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "qm31.bytes",
+   "baseline": 137.0,
+   "patched": 138.75
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "quintic.add",
+   "baseline": 56.12,
+   "patched": 55.46
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "quintic.sub",
+   "baseline": 65.64,
+   "patched": 66.89
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "quintic.mul",
+   "baseline": 181.62,
+   "patched": 179.5
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "quintic.square",
+   "baseline": 112.25,
+   "patched": 112.88
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "quintic.mul_base",
+   "baseline": 12.12,
+   "patched": 11.88
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "quintic.bytes",
+   "baseline": 29.88,
+   "patched": 30.62
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "decic.add",
+   "baseline": 124.8,
+   "patched": 124.58
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "decic.sub",
+   "baseline": 144.63,
+   "patched": 147.18
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 753.42,
+   "patched": 757.06
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 504.65,
+   "patched": 503.29
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1737.12,
+   "patched": 1736.62
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "decic.bytes",
+   "baseline": 64.5,
+   "patched": 64.38
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.hash8",
+   "baseline": 11909.0,
+   "patched": 11917.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.hash16",
+   "baseline": 23774.0,
+   "patched": 23790.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.hash64",
+   "baseline": 59753.0,
+   "patched": 59817.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.pair32",
+   "baseline": 24006.0,
+   "patched": 24028.0
+  },
+  {
+   "patch": "01F-m31-add-sub-keep-mod64.FROZEN",
+   "overflow_checks": true,
+   "key": "ip.m31",
+   "baseline": 11030.0,
+   "patched": 11028.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw16.perm",
+   "baseline": 6680.0,
+   "patched": 5456.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash8",
+   "baseline": 6833.0,
+   "patched": 5609.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash16",
+   "baseline": 13635.0,
+   "patched": 11187.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash64",
+   "baseline": 54447.0,
+   "patched": 44655.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw16.compress",
+   "baseline": 6710.0,
+   "patched": 5486.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 134366.0,
+   "patched": 109886.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw16.pair32",
+   "baseline": 20541.0,
+   "patched": 16869.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 12179.0,
+   "patched": 10783.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 12345.0,
+   "patched": 10949.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 12472.0,
+   "patched": 11076.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 49759.0,
+   "patched": 44175.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 12214.0,
+   "patched": 10818.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 244463.0,
+   "patched": 216543.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 24878.0,
+   "patched": 22086.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw16.perm",
+   "baseline": 6859.0,
+   "patched": 5496.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash8",
+   "baseline": 7012.0,
+   "patched": 5649.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash16",
+   "baseline": 13993.0,
+   "patched": 11267.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash64",
+   "baseline": 55879.0,
+   "patched": 44975.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw16.compress",
+   "baseline": 6889.0,
+   "patched": 5526.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 137973.0,
+   "patched": 110713.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw16.pair32",
+   "baseline": 21078.0,
+   "patched": 16989.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 11441.0,
+   "patched": 10402.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 11607.0,
+   "patched": 10568.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 11734.0,
+   "patched": 10695.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 46807.0,
+   "patched": 42651.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 11476.0,
+   "patched": 10437.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 229706.0,
+   "patched": 208926.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 23402.0,
+   "patched": 21324.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw16.perm",
+   "baseline": 6680.0,
+   "patched": 5456.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash8",
+   "baseline": 6833.0,
+   "patched": 5609.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash16",
+   "baseline": 13635.0,
+   "patched": 11187.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash64",
+   "baseline": 54447.0,
+   "patched": 44655.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw16.compress",
+   "baseline": 6710.0,
+   "patched": 5486.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 134407.0,
+   "patched": 109927.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw16.pair32",
+   "baseline": 20541.0,
+   "patched": 16869.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 12179.0,
+   "patched": 10783.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 12345.0,
+   "patched": 10949.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 12472.0,
+   "patched": 11076.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 49759.0,
+   "patched": 44175.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 12214.0,
+   "patched": 10818.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 244495.0,
+   "patched": 216575.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 24878.0,
+   "patched": 22086.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw16.perm",
+   "baseline": 6859.0,
+   "patched": 5496.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash8",
+   "baseline": 7012.0,
+   "patched": 5649.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash16",
+   "baseline": 13993.0,
+   "patched": 11267.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash64",
+   "baseline": 55879.0,
+   "patched": 44975.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw16.compress",
+   "baseline": 6889.0,
+   "patched": 5526.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 137988.0,
+   "patched": 110728.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw16.pair32",
+   "baseline": 21078.0,
+   "patched": 16989.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 11441.0,
+   "patched": 10402.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 11607.0,
+   "patched": 10568.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 11734.0,
+   "patched": 10695.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 46807.0,
+   "patched": 42651.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 11476.0,
+   "patched": 10437.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 229725.0,
+   "patched": 208945.0
+  },
+  {
+   "patch": "02-bb-kb-poseidon2-fused-rounds",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 23402.0,
+   "patched": 21324.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 11743.0,
+   "patched": 10438.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.hash8",
+   "baseline": 11909.0,
+   "patched": 10604.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.hash16",
+   "baseline": 23774.0,
+   "patched": 21164.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.hash64",
+   "baseline": 59753.0,
+   "patched": 53228.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.compress",
+   "baseline": 11782.0,
+   "patched": 10477.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.merkle20",
+   "baseline": 235952.0,
+   "patched": 209852.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": false,
+   "key": "p2.m31w24.pair32",
+   "baseline": 24006.0,
+   "patched": 21396.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 11743.0,
+   "patched": 10438.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.hash8",
+   "baseline": 11909.0,
+   "patched": 10604.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.hash16",
+   "baseline": 23774.0,
+   "patched": 21164.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.hash64",
+   "baseline": 59753.0,
+   "patched": 53228.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.compress",
+   "baseline": 11782.0,
+   "patched": 10477.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.merkle20",
+   "baseline": 235994.0,
+   "patched": 209894.0
+  },
+  {
+   "patch": "02F-m31-poseidon2-fused-full-rounds.FROZEN",
+   "overflow_checks": true,
+   "key": "p2.m31w24.pair32",
+   "baseline": 24006.0,
+   "patched": 21396.0
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "qm31.add",
+   "baseline": 20.93,
+   "patched": 20.55
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "qm31.mul",
+   "baseline": 80.0,
+   "patched": 78.62
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "qm31.bytes",
+   "baseline": 136.38,
+   "patched": 137.38
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "quintic.add",
+   "baseline": 37.08,
+   "patched": 18.75
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "quintic.sub",
+   "baseline": 33.16,
+   "patched": 23.62
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "quintic.mul",
+   "baseline": 163.0,
+   "patched": 167.0
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "quintic.square",
+   "baseline": 110.75,
+   "patched": 109.88
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "quintic.inv",
+   "baseline": 769.12,
+   "patched": 771.88
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "quintic.bytes",
+   "baseline": 30.0,
+   "patched": 30.62
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "decic.add",
+   "baseline": 84.43,
+   "patched": 40.0
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "decic.sub",
+   "baseline": 67.59,
+   "patched": 65.75
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 712.74,
+   "patched": 672.75
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 425.56,
+   "patched": 450.38
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1514.62,
+   "patched": 1521.25
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "qm31.add",
+   "baseline": 20.56,
+   "patched": 20.94
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "qm31.sub",
+   "baseline": 24.18,
+   "patched": 22.8
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "qm31.mul",
+   "baseline": 80.0,
+   "patched": 79.0
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "qm31.bytes",
+   "baseline": 137.0,
+   "patched": 137.12
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "quintic.add",
+   "baseline": 56.12,
+   "patched": 18.75
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "quintic.sub",
+   "baseline": 65.64,
+   "patched": 23.62
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "quintic.mul",
+   "baseline": 181.62,
+   "patched": 180.75
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "quintic.square",
+   "baseline": 112.25,
+   "patched": 112.62
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "quintic.mul_base",
+   "baseline": 12.12,
+   "patched": 11.88
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "quintic.inv",
+   "baseline": 782.25,
+   "patched": 782.38
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "quintic.bytes",
+   "baseline": 29.88,
+   "patched": 30.25
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "decic.add",
+   "baseline": 124.8,
+   "patched": 40.0
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "decic.sub",
+   "baseline": 144.63,
+   "patched": 67.88
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 753.42,
+   "patched": 680.62
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 504.65,
+   "patched": 445.88
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1737.12,
+   "patched": 1730.12
+  },
+  {
+   "patch": "04Q-quintic-add-sub-mod64.ASPIS-IDENTICAL",
+   "overflow_checks": true,
+   "key": "decic.bytes",
+   "baseline": 64.5,
+   "patched": 65.38
+  }
+ ]
+}
