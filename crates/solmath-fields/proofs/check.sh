@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Check the proofs.
+#   proofs/check.sh AENEAS_LEAN_DIR
+# AENEAS_LEAN_DIR is `backends/lean` of Aeneas at 0d21a9ec, built with
+# `lake exe cache get && lake build Aeneas` (Lean 4.36.0-rc2).
+set -euo pipefail
+lib=$(cd "$1" && pwd)
+cd "$(dirname "$0")/lean"
+out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
+mkdir "$out/SolmathFields"
+path="$out:$lib/.lake/build/lib/lean"
+for d in "$lib"/.lake/packages/*; do path="$path:$d/.lake/build/lib/lean"; done
+for m in SolmathFields/Types SolmathFields/Funs Poseidon Field; do
+  LEAN_PATH="$path" lean -R . -o "$out/$m.olean" "$m.lean" >"$out/log" 2>&1 || { cat "$out/log"; exit 1; }
+  if grep -E "declaration uses .sorry|sorryAx" "$out/log"; then exit 1; fi
+  grep "depends on axioms" "$out/log" || true
+done
+echo "all proofs checked"

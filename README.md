@@ -29,6 +29,12 @@ pricing engines:
 
 `no_std` · zero dependencies · pure integer runtime · `SCALE = 1e12`
 
+## Companion crate
+
+[`solmath-fields`](crates/solmath-fields) provides Mersenne-31 field arithmetic
+and Poseidon2 for on-chain proof verifiers and Merkle trees, with machine-checked
+Lean proofs. It is a separate crate, so `solmath` users link none of it.
+
 ## Quick start
 
 ```toml

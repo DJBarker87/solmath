@@ -1,0 +1,20 @@
+[package]
+name = "solmath-fields"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.79"
+license = "MIT OR Apache-2.0"
+description = "Mersenne-31 fields and Poseidon2 for Solana programs, reduced in one compute unit. Part of SolMath."
+repository = "https://github.com/DJBarker87/solmath"
+documentation = "https://docs.rs/solmath-fields"
+readme = "README.md"
+keywords = ["solana", "mersenne31", "poseidon2", "stark", "no-std"]
+categories = ["cryptography", "no-std::no-alloc", "mathematics"]
+include = ["src/**", "tests/**", "README.md", "LICENSE-*"]
+
+[dependencies]
+
+[dev-dependencies]
+p3-field = "=0.6.1"
+p3-mersenne-31 = "=0.6.1"
+p3-symmetric = "=0.6.1"

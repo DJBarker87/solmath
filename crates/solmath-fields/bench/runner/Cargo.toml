@@ -1,0 +1,10 @@
+[workspace]
+[package]
+name = "runner"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[dependencies]
+mollusk-svm = "=0.17.1"
+solana-instruction = "3"
+solana-pubkey = "4"
