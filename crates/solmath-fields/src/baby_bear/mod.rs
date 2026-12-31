@@ -179,8 +179,10 @@ impl BabyBearExt4 {
         ])
     }
 
-    /// Multiplication in `BabyBear[X] / (X^4 - 11)`. Pre-scaling `a1, a2, a3`
-    /// by `11 mod P` keeps every four-term sum below `4 (P - 1)^2 < 2^64`.
+    /// Multiplication in `BabyBear[X] / (X^4 - 11)`. The products that wrap
+    /// past `X^3` are summed (at most `3 (P - 1)^2`) and reduced before the
+    /// multiplication by `W = 11`, so every intermediate stays below
+    /// `4 (P - 1)^2 < 2^64`.
     #[inline(always)]
     pub const fn mul(self, r: Self) -> Self {
         let a0 = self.0[0] as u64;
@@ -191,26 +193,24 @@ impl BabyBearExt4 {
         let b1 = r.0[1] as u64;
         let b2 = r.0[2] as u64;
         let b3 = r.0[3] as u64;
-        let wa1 = W64.wrapping_mul(a1) % P64;
-        let wa2 = W64.wrapping_mul(a2) % P64;
-        let wa3 = W64.wrapping_mul(a3) % P64;
-        let c0 = a0
-            .wrapping_mul(b0)
-            .wrapping_add(wa1.wrapping_mul(b3))
-            .wrapping_add(wa2.wrapping_mul(b2))
-            .wrapping_add(wa3.wrapping_mul(b1))
+        let t0 = a1
+            .wrapping_mul(b3)
+            .wrapping_add(a2.wrapping_mul(b2))
+            .wrapping_add(a3.wrapping_mul(b1))
             % P64;
+        let c0 = a0.wrapping_mul(b0).wrapping_add(W64.wrapping_mul(t0)) % P64;
+        let t1 = a2.wrapping_mul(b3).wrapping_add(a3.wrapping_mul(b2)) % P64;
         let c1 = a0
             .wrapping_mul(b1)
             .wrapping_add(a1.wrapping_mul(b0))
-            .wrapping_add(wa2.wrapping_mul(b3))
-            .wrapping_add(wa3.wrapping_mul(b2))
+            .wrapping_add(W64.wrapping_mul(t1))
             % P64;
+        let t2 = a3.wrapping_mul(b3) % P64;
         let c2 = a0
             .wrapping_mul(b2)
             .wrapping_add(a1.wrapping_mul(b1))
             .wrapping_add(a2.wrapping_mul(b0))
-            .wrapping_add(wa3.wrapping_mul(b3))
+            .wrapping_add(W64.wrapping_mul(t2))
             % P64;
         let c3 = a0
             .wrapping_mul(b3)
@@ -221,9 +221,33 @@ impl BabyBearExt4 {
         Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32])
     }
 
+    /// Squaring with twelve products and six reductions. With `wa2 = W a2`
+    /// and `wa3 = W a3` reduced, every output is a sum bounded by
+    /// `4 (P - 1)^2 < 2^64`.
     #[inline(always)]
     pub const fn square(self) -> Self {
-        self.mul(self)
+        let a0 = self.0[0] as u64;
+        let a1 = self.0[1] as u64;
+        let a2 = self.0[2] as u64;
+        let a3 = self.0[3] as u64;
+        let wa2 = W64.wrapping_mul(a2) % P64;
+        let wa3 = W64.wrapping_mul(a3) % P64;
+        let c0 = a0
+            .wrapping_mul(a0)
+            .wrapping_add(a1.wrapping_add(a1).wrapping_mul(wa3))
+            .wrapping_add(a2.wrapping_mul(wa2))
+            % P64;
+        let c1 = a0.wrapping_mul(a1).wrapping_add(wa2.wrapping_mul(a3));
+        let c1 = c1.wrapping_add(c1) % P64;
+        let c2 = a0
+            .wrapping_add(a0)
+            .wrapping_mul(a2)
+            .wrapping_add(a1.wrapping_mul(a1))
+            .wrapping_add(wa3.wrapping_mul(a3))
+            % P64;
+        let c3 = a0.wrapping_mul(a3).wrapping_add(a1.wrapping_mul(a2));
+        let c3 = c3.wrapping_add(c3) % P64;
+        Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32])
     }
 
     #[inline(always)]

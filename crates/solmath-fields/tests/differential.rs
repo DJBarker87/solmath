@@ -154,6 +154,9 @@ fn qm31_matches_schoolbook() {
         assert_eq!(q(a).mul(q(b)), q(naive_qm31(a, b)));
         let c = q(a).add(q(b));
         assert_eq!(c.sub(q(b)), q(a));
+        let neg = a.map(|v| if v == 0 { 0 } else { P - v });
+        assert_eq!(q(a).neg(), q(neg));
+        assert_eq!(q(a).neg().add(q(a)), Qm31::ZERO);
     }
     let top = [P - 1; 4];
     assert_eq!(q(top).mul(q(top)), q(naive_qm31(top, top)));

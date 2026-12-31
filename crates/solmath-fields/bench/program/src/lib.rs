@@ -52,6 +52,40 @@ macro_rules! chain {
     }};
 }
 
+/// Like `chain!`, but both operands change at every step: `(x, y) <- (y, f(x, y))`,
+/// so no work on either operand can be hoisted out of the loop.
+macro_rules! fib {
+    ($n:expr, $x:ident, $y:ident, $e:expr) => {{
+        for _ in 0..$n {
+            let t = $e;
+            $x = $y;
+            $y = t;
+            let t = $e;
+            $x = $y;
+            $y = t;
+            let t = $e;
+            $x = $y;
+            $y = t;
+            let t = $e;
+            $x = $y;
+            $y = t;
+            let t = $e;
+            $x = $y;
+            $y = t;
+            let t = $e;
+            $x = $y;
+            $y = t;
+            let t = $e;
+            $x = $y;
+            $y = t;
+            let t = $e;
+            $x = $y;
+            $y = t;
+        }
+        let _ = black_box(($x, $y));
+    }};
+}
+
 /// Unsigned-addition Montgomery reduction (`MU_NEG = -P^-1 mod 2^32`).
 #[inline(always)]
 const fn monty_mul_add<const P: u32, const MU_NEG: u32>(a: u32, b: u32) -> u32 {
@@ -116,8 +150,8 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         11 => {
             let v = |i| BabyBear::reduce(w(i) as u64);
             let mut x = BabyBearExt4::new(v(0), v(1), v(2), v(3));
-            let y = BabyBearExt4::new(v(4), v(5), v(6), v(7));
-            chain!(n, x, x.mul(y));
+            let mut y = BabyBearExt4::new(v(4), v(5), v(6), v(7));
+            fib!(n, x, y, x.mul(y));
         }
         12 => {
             let mut s: [BabyBear; 16] = core::array::from_fn(|i| BabyBear::reduce(w(i) as u64));
@@ -149,8 +183,8 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         16 => {
             let v = |i| KoalaBear::reduce(w(i) as u64);
             let mut x = KoalaBearExt4::new(v(0), v(1), v(2), v(3));
-            let y = KoalaBearExt4::new(v(4), v(5), v(6), v(7));
-            chain!(n, x, x.mul(y));
+            let mut y = KoalaBearExt4::new(v(4), v(5), v(6), v(7));
+            fib!(n, x, y, x.mul(y));
         }
         17 => {
             let mut s: [KoalaBear; 16] = core::array::from_fn(|i| KoalaBear::reduce(w(i) as u64));
@@ -205,8 +239,8 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
             use p3_field::{BasedVectorSpace, PrimeCharacteristicRing};
             type E = BinomialExtensionField<P3BB, 4>;
             let mut x = E::from_basis_coefficients_fn(|i| P3BB::from_u32(w(i)));
-            let y = E::from_basis_coefficients_fn(|i| P3BB::from_u32(w(i + 4)));
-            chain!(n, x, x * y);
+            let mut y = E::from_basis_coefficients_fn(|i| P3BB::from_u32(w(i + 4)));
+            fib!(n, x, y, x * y);
         }
         32 => {
             use p3_baby_bear::{default_babybear_poseidon2_16, BabyBear as P3BB};
@@ -243,8 +277,8 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
             use p3_koala_bear::KoalaBear as P3KB;
             type E = BinomialExtensionField<P3KB, 4>;
             let mut x = E::from_basis_coefficients_fn(|i| P3KB::from_u32(w(i)));
-            let y = E::from_basis_coefficients_fn(|i| P3KB::from_u32(w(i + 4)));
-            chain!(n, x, x * y);
+            let mut y = E::from_basis_coefficients_fn(|i| P3KB::from_u32(w(i + 4)));
+            fib!(n, x, y, x * y);
         }
         37 => {
             use p3_field::PrimeCharacteristicRing;
@@ -280,8 +314,146 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
             use risc0_core::field::baby_bear::{BabyBearElem, BabyBearExtElem};
             let v = |i| BabyBearElem::new(w(i));
             let mut x = BabyBearExtElem::new(v(0), v(1), v(2), v(3));
-            let y = BabyBearExtElem::new(v(4), v(5), v(6), v(7));
+            let mut y = BabyBearExtElem::new(v(4), v(5), v(6), v(7));
+            fib!(n, x, y, x * y);
+        }
+
+        // Further solmath-fields operations
+        50 => {
+            let mut x = BabyBear::reduce(w(0) as u64);
+            let y = BabyBear::reduce(w(1) as u64);
+            chain!(n, x, x.add(y));
+        }
+        51 => {
+            let v = |i| BabyBear::reduce(w(i) as u64);
+            let mut x = BabyBearExt4::new(v(0), v(1), v(2), v(3));
+            chain!(n, x, x.square());
+        }
+        52 => {
+            let mut x = BabyBear::reduce(w(0) as u64);
+            chain!(n, x, x.try_inv().unwrap_or(x));
+        }
+        53 => {
+            let v = |i| BabyBear::reduce(w(i) as u64);
+            let mut x = BabyBearExt4::new(v(0), v(1), v(2), v(3));
+            chain!(n, x, x.try_inv().unwrap_or(x));
+        }
+        70 => {
+            let mut x = KoalaBear::reduce(w(0) as u64);
+            let y = KoalaBear::reduce(w(1) as u64);
+            chain!(n, x, x.add(y));
+        }
+        71 => {
+            let v = |i| KoalaBear::reduce(w(i) as u64);
+            let mut x = KoalaBearExt4::new(v(0), v(1), v(2), v(3));
+            chain!(n, x, x.square());
+        }
+        72 => {
+            let mut x = KoalaBear::reduce(w(0) as u64);
+            chain!(n, x, x.try_inv().unwrap_or(x));
+        }
+        73 => {
+            let v = |i| KoalaBear::reduce(w(i) as u64);
+            let mut x = KoalaBearExt4::new(v(0), v(1), v(2), v(3));
+            chain!(n, x, x.try_inv().unwrap_or(x));
+        }
+
+        // Starkraft stark-field (blueshift-gg/starkraft, BabyBear only)
+        54 => {
+            use stark_field::Fp;
+            let mut x = Fp::from_u32(w(0));
+            let y = Fp::from_u32(w(1));
             chain!(n, x, x * y);
+        }
+        55 => {
+            use stark_field::{Ext, Fp};
+            let v = |i| Fp::from_u32(w(i));
+            let mut x = Ext([v(0), v(1), v(2), v(3)]);
+            let mut y = Ext([v(4), v(5), v(6), v(7)]);
+            fib!(n, x, y, x * y);
+        }
+        56 => {
+            use stark_field::Fp;
+            let mut x = Fp::from_u32(w(0));
+            let y = Fp::from_u32(w(1));
+            chain!(n, x, x + y);
+        }
+        57 => {
+            use stark_field::{Ext, Fp};
+            let v = |i| Fp::from_u32(w(i));
+            let mut x = Ext([v(0), v(1), v(2), v(3)]);
+            chain!(n, x, x.square());
+        }
+        58 => {
+            use stark_field::Fp;
+            let mut x = Fp::from_u32(w(0));
+            chain!(n, x, x.inverse());
+        }
+        59 => {
+            use stark_field::{Ext, Fp};
+            let v = |i| Fp::from_u32(w(i));
+            let mut x = Ext([v(0), v(1), v(2), v(3)]);
+            chain!(n, x, x.inverse());
+        }
+
+        // Further Plonky3 operations
+        60 => {
+            use p3_baby_bear::BabyBear as P3BB;
+            use p3_field::PrimeCharacteristicRing;
+            let mut x = P3BB::from_u32(w(0));
+            let y = P3BB::from_u32(w(1));
+            chain!(n, x, x + y);
+        }
+        61 => {
+            use p3_baby_bear::BabyBear as P3BB;
+            use p3_field::extension::BinomialExtensionField;
+            use p3_field::{BasedVectorSpace, PrimeCharacteristicRing};
+            type E = BinomialExtensionField<P3BB, 4>;
+            let mut x = E::from_basis_coefficients_fn(|i| P3BB::from_u32(w(i)));
+            chain!(n, x, x.square());
+        }
+        62 => {
+            use p3_baby_bear::BabyBear as P3BB;
+            use p3_field::{Field, PrimeCharacteristicRing};
+            let mut x = P3BB::from_u32(w(0));
+            chain!(n, x, x.try_inverse().unwrap_or(x));
+        }
+        63 => {
+            use p3_baby_bear::BabyBear as P3BB;
+            use p3_field::extension::BinomialExtensionField;
+            use p3_field::{BasedVectorSpace, Field, PrimeCharacteristicRing};
+            type E = BinomialExtensionField<P3BB, 4>;
+            let mut x = E::from_basis_coefficients_fn(|i| P3BB::from_u32(w(i)));
+            chain!(n, x, x.try_inverse().unwrap_or(x));
+        }
+        80 => {
+            use p3_field::PrimeCharacteristicRing;
+            use p3_koala_bear::KoalaBear as P3KB;
+            let mut x = P3KB::from_u32(w(0));
+            let y = P3KB::from_u32(w(1));
+            chain!(n, x, x + y);
+        }
+        81 => {
+            use p3_field::extension::BinomialExtensionField;
+            use p3_field::{BasedVectorSpace, PrimeCharacteristicRing};
+            use p3_koala_bear::KoalaBear as P3KB;
+            type E = BinomialExtensionField<P3KB, 4>;
+            let mut x = E::from_basis_coefficients_fn(|i| P3KB::from_u32(w(i)));
+            chain!(n, x, x.square());
+        }
+        82 => {
+            use p3_field::{Field, PrimeCharacteristicRing};
+            use p3_koala_bear::KoalaBear as P3KB;
+            let mut x = P3KB::from_u32(w(0));
+            chain!(n, x, x.try_inverse().unwrap_or(x));
+        }
+        83 => {
+            use p3_field::extension::BinomialExtensionField;
+            use p3_field::{BasedVectorSpace, Field, PrimeCharacteristicRing};
+            use p3_koala_bear::KoalaBear as P3KB;
+            type E = BinomialExtensionField<P3KB, 4>;
+            let mut x = E::from_basis_coefficients_fn(|i| P3KB::from_u32(w(i)));
+            chain!(n, x, x.try_inverse().unwrap_or(x));
         }
 
         _ => return 1,

@@ -57,6 +57,17 @@ impl Qm31 {
         ])
     }
 
+    #[inline(always)]
+    pub const fn neg(self) -> Self {
+        let a = self.0;
+        Self([
+            M31(a[0]).neg().0,
+            M31(a[1]).neg().0,
+            M31(a[2]).neg().0,
+            M31(a[3]).neg().0,
+        ])
+    }
+
     /// Sixteen products and six reductions. Canonical inputs keep every
     /// intermediate below `2^64`.
     #[inline(always)]
