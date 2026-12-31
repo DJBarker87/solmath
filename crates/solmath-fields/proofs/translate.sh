@@ -12,6 +12,7 @@ work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 export RUSTUP_TOOLCHAIN=nightly-2026-09-17 CARGO_TARGET_DIR="$work/target" CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=false
 "$tools/charon" cargo --preset aeneas --mir built --sysroot default \
   --start-from crate::poseidon2 --start-from crate::m31 --start-from crate::qm31 \
+  --start-from crate::baby_bear --start-from crate::koala_bear \
   --dest-file "$work/out.llbc" -- --release --lib
 "$tools/aeneas" -sequential -no-progress-bar -abort-on-error -max-recdepth 4096 -backend lean \
   -namespace SolmathFields -dest "$out" -subdir SolmathFields -split-files "$work/out.llbc"

@@ -20,6 +20,30 @@ set_option maxRecDepth 4096
 
 namespace SolmathFields
 
+/-- [solmath_fields::baby_bear::BabyBear]
+    Source: 'src/baby_bear/mod.rs', lines 18:0-18:36
+    Visibility: public -/
+@[reducible]
+def baby_bear.BabyBear := Std.U32
+
+/-- [solmath_fields::baby_bear::BabyBearExt4]
+    Source: 'src/baby_bear/mod.rs', lines 117:0-117:45
+    Visibility: public -/
+@[reducible]
+def baby_bear.BabyBearExt4 := Array Std.U32 4#usize
+
+/-- [solmath_fields::koala_bear::KoalaBear]
+    Source: 'src/koala_bear/mod.rs', lines 18:0-18:37
+    Visibility: public -/
+@[reducible]
+def koala_bear.KoalaBear := Std.U32
+
+/-- [solmath_fields::koala_bear::KoalaBearExt4]
+    Source: 'src/koala_bear/mod.rs', lines 116:0-116:46
+    Visibility: public -/
+@[reducible]
+def koala_bear.KoalaBearExt4 := Array Std.U32 4#usize
+
 /-- [solmath_fields::m31::M31]
     Source: 'src/m31.rs', lines 8:0-8:31
     Visibility: public -/
