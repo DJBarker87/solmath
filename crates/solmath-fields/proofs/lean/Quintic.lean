@@ -1,0 +1,937 @@
+import Common
+import Mathlib.FieldTheory.KummerPolynomial
+import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import Mathlib.NumberTheory.LucasLehmer
+import Mathlib.RingTheory.AdjoinRoot
+import Mathlib.Algebra.CharP.Algebra
+import Mathlib.Tactic.LinearCombination
+
+/-! # Correctness of `solmath_fields::quintic` over `F5 = M31[X] / (X^5 - X - 6)`
+
+Proves that `X^5 - X - 6` is irreducible over `F = ZMod (2^31 - 1)` (so `F5` is a field
+of cardinality `p^5`) and that the translated Rust operations in `src/quintic.rs` compute
+the corresponding field operations on canonical representatives.
+-/
+
+set_option autoImplicit false
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1000000
+
+namespace SolmathFields.Correct
+open Aeneas Aeneas.Std Aeneas.Std.Result Polynomial
+
+/-! ## Field tower: `F5 = F[X] / (X^5 - X - 6)` -/
+
+/-- `p = 2^31 - 1` is prime (Lucas–Lehmer test at exponent 31). -/
+theorem prime_p : Nat.Prime p := by
+  have hp : p = 2 ^ 31 - 1 := rfl
+  rw [hp]
+  apply lucas_lehmer_sufficiency 31 (by decide)
+  norm_num
+
+instance instFactPrimeP : Fact p.Prime := ⟨prime_p⟩
+
+/-- Defining polynomial of the degree-5 extension over `M31`. -/
+noncomputable def quinticPoly : F[X] := X ^ 5 - X - C 6
+
+/-- The degree-5 extension `F5 = F[X] / (X^5 - X - 6)`. -/
+abbrev F5 := AdjoinRoot quinticPoly
+
+theorem quotient_card {K : Type} [Field K] {f : K[X]} (hf : f ≠ 0) :
+    Nat.card (AdjoinRoot f) = Nat.card K ^ f.natDegree := by
+  let _ := Module.Finite.of_basis (AdjoinRoot.powerBasis hf).basis
+  rw [Module.natCard_eq_pow_finrank (K := K), (AdjoinRoot.powerBasis hf).finrank,
+    AdjoinRoot.powerBasis_dim]
+
+theorem degree_f5 : quinticPoly.natDegree = 5 := by
+  rw [quinticPoly, natDegree_sub_C, natDegree_sub_eq_left_of_natDegree_lt, natDegree_X_pow]
+  rw [natDegree_X, natDegree_X_pow]
+  decide
+
+theorem card_f5 : Nat.card F5 = p ^ 5 := by
+  have hn : quinticPoly ≠ 0 := fun h => by simpa [h] using degree_f5
+  have cardM (n : ℕ) [NeZero n] : Nat.card (ZMod n) = n :=
+    Nat.card_eq_fintype_card.trans (ZMod.card n)
+  exact (quotient_card hn).trans (congrArg₂ (fun a b : ℕ => a ^ b) (cardM p) degree_f5)
+
+/-! ### Irreducibility certificate for `X^5 - X - 6` -/
+
+private structure Vec5 where
+  a : ℕ
+  b : ℕ
+  c : ℕ
+  d : ℕ
+  e : ℕ
+  deriving DecidableEq
+
+private def vec5Mul (u v : Vec5) : Vec5 :=
+  let s := u.b * v.e + u.c * v.d + u.d * v.c + u.e * v.b
+  let t := u.c * v.e + u.d * v.d + u.e * v.c
+  let r := u.d * v.e + u.e * v.d
+  let q := u.e * v.e
+  ⟨(u.a * v.a + 6 * s) % p,
+   (u.a * v.b + u.b * v.a + s + 6 * t) % p,
+   (u.a * v.c + u.b * v.b + u.c * v.a + t + 6 * r) % p,
+   (u.a * v.d + u.b * v.c + u.c * v.b + u.d * v.a + r + 6 * q) % p,
+   (u.a * v.e + u.b * v.d + u.c * v.c + u.d * v.b + u.e * v.a + q) % p⟩
+
+private def vec5Val {K : Type} [Field K] (x : K) (v : Vec5) : K :=
+  v.a + v.b * x + v.c * x ^ 2 + v.d * x ^ 3 + v.e * x ^ 4
+
+private def vec5Inc (v : Vec5) : Vec5 := { v with a := v.a + 1 }
+
+private theorem vec5_increase {K : Type} [Field K] (x : K) (v : Vec5) :
+    vec5Val x (vec5Inc v) = vec5Val x v + 1 := by
+  simp only [vec5Val, vec5Inc, Nat.cast_add, Nat.cast_one]
+  ring
+
+private def vec5Indet : Vec5 := ⟨0, 1, 0, 0, 0⟩
+
+private theorem vec5_start {K : Type} [Field K] (x : K) :
+    x ^ (2 ^ (0 : ℕ) : ℕ) = vec5Val x vec5Indet := by
+  simp [vec5Val, vec5Indet]
+
+private theorem vec5_product {K : Type} [Field K] [CharP K p] (x : K) (hx : x ^ 5 = x + 6)
+    (u v : Vec5) : vec5Val x (vec5Mul u v) = vec5Val x u * vec5Val x v := by
+  simp only [vec5Mul, vec5Val, ← CharP.cast_eq_mod K p, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+  symm
+  calc
+    _ = (u.a : K) * v.a + ((u.a : K) * v.b + (u.b : K) * v.a) * x +
+        ((u.a : K) * v.c + (u.b : K) * v.b + (u.c : K) * v.a) * x ^ 2 +
+        ((u.a : K) * v.d + (u.b : K) * v.c + (u.c : K) * v.b + (u.d : K) * v.a) * x ^ 3 +
+        ((u.a : K) * v.e + (u.b : K) * v.d + (u.c : K) * v.c + (u.d : K) * v.b + (u.e : K) * v.a) * x ^ 4 +
+        x ^ 5 * (((u.b : K) * v.e + (u.c : K) * v.d + (u.d : K) * v.c + (u.e : K) * v.b) +
+          ((u.c : K) * v.e + (u.d : K) * v.d + (u.e : K) * v.c) * x +
+          ((u.d : K) * v.e + (u.e : K) * v.d) * x ^ 2 + (u.e : K) * v.e * x ^ 3) := by ring
+    _ = _ := by rw [hx]; ring
+
+private theorem vec5_square {K : Type} [Field K] [CharP K p] (x : K) (hx : x ^ 5 = x + 6)
+    {n : ℕ} {u : Vec5} (v : Vec5) (prev : x ^ (2 ^ n : ℕ) = vec5Val x u)
+    (cell : vec5Mul u u = v) : x ^ (2 ^ (n + 1) : ℕ) = vec5Val x v := by
+  rw [pow_succ, pow_mul, prev, sq, ← cell, vec5_product x hx]
+
+private theorem vec5_separate {K : Type} [Field K] [CharP K p] (x : K) (hx : x ^ 5 = x + 6)
+    {u v : Vec5} (a c : Vec5)
+    (left : x ^ (2 ^ 62 : ℕ) = vec5Val x u) (right : x ^ (2 ^ 32 : ℕ) = vec5Val x v)
+    (lo : vec5Mul a v = c) (hi : vec5Mul a u = vec5Inc c) :
+    x ^ (2 ^ 62 : ℕ) ≠ x ^ (2 ^ 32 : ℕ) := by
+  intro eq
+  have e : vec5Val x (vec5Inc c) = vec5Val x c := by
+    rw [← hi, vec5_product x hx, ← left, eq, right, ← lo, vec5_product x hx]
+  rw [vec5_increase] at e
+  exact one_ne_zero (add_left_cancel (e.trans (add_zero _).symm))
+
+private theorem rootPowers {K : Type} [Field K] [CharP K p] (x : K) (hx : x ^ 5 = x + 6) :
+    x ^ (2 ^ 31 : ℕ) = vec5Val x ⟨1479562402, 1051477782, 821439466, 1434984012, 274035591⟩ ∧
+    x ^ (2 ^ 32 : ℕ) = vec5Val x ⟨1234839538, 1992581654, 1753685157, 802879846, 352792069⟩ ∧
+    x ^ (2 ^ 62 : ℕ) = vec5Val x ⟨6904711, 143867748, 1735085756, 2059304456, 1083810662⟩ := by
+  have h0 := vec5_start x
+  have h1 := vec5_square x hx ⟨0, 0, 1, 0, 0⟩ h0 (by decide)
+  have h2 := vec5_square x hx ⟨0, 0, 0, 0, 1⟩ h1 (by decide)
+  have h3 := vec5_square x hx ⟨0, 0, 0, 6, 1⟩ h2 (by decide)
+  have h4 := vec5_square x hx ⟨0, 216, 108, 18, 1⟩ h3 (by decide)
+  have h5 := vec5_square x hx ⟨25920, 7560, 47412, 46698, 19441⟩ h4 (by decide)
+  have h6 := vec5_square x hx ⟨1086793421, 1341721589, 253568908, 778669341, 44778131⟩ h5 (by decide)
+  have h7 := vec5_square x hx ⟨1847675577, 414018861, 1147570392, 479845564, 1597538627⟩ h6 (by decide)
+  have h8 := vec5_square x hx ⟨181813996, 1297326116, 2062239826, 148696452, 334701830⟩ h7 (by decide)
+  have h9 := vec5_square x hx ⟨1139625706, 1440392939, 1698283243, 868193774, 1426094058⟩ h8 (by decide)
+  have h10 := vec5_square x hx ⟨1543042259, 1660526762, 614873208, 1021809958, 1410174392⟩ h9 (by decide)
+  have h11 := vec5_square x hx ⟨1687621767, 1551519130, 1225770975, 532419091, 1993304367⟩ h10 (by decide)
+  have h12 := vec5_square x hx ⟨1885092831, 865871436, 886704937, 46978856, 211109537⟩ h11 (by decide)
+  have h13 := vec5_square x hx ⟨469008949, 69609913, 1042223014, 1179870664, 1026987590⟩ h12 (by decide)
+  have h14 := vec5_square x hx ⟨1790715818, 311963307, 618678984, 968147559, 2093727182⟩ h13 (by decide)
+  have h15 := vec5_square x hx ⟨1651972671, 1038807354, 1848030804, 838667043, 1327217820⟩ h14 (by decide)
+  have h16 := vec5_square x hx ⟨1935617890, 666941093, 1149745863, 397322665, 587577914⟩ h15 (by decide)
+  have h17 := vec5_square x hx ⟨589967619, 802098985, 672561328, 484880770, 2109015189⟩ h16 (by decide)
+  have h18 := vec5_square x hx ⟨381179345, 139242601, 1349059541, 367191906, 1785272857⟩ h17 (by decide)
+  have h19 := vec5_square x hx ⟨506189394, 538453912, 2146536816, 1625069349, 1336521345⟩ h18 (by decide)
+  have h20 := vec5_square x hx ⟨1194649621, 1862780511, 1052156133, 1666347275, 1356032791⟩ h19 (by decide)
+  have h21 := vec5_square x hx ⟨1197726661, 989818077, 82489614, 813953998, 842625272⟩ h20 (by decide)
+  have h22 := vec5_square x hx ⟨2035326751, 1403993776, 1981544284, 1869894856, 443014056⟩ h21 (by decide)
+  have h23 := vec5_square x hx ⟨2118444851, 365675962, 86273937, 1871419373, 1942135978⟩ h22 (by decide)
+  have h24 := vec5_square x hx ⟨1229275350, 259506500, 397120612, 1086012424, 1607586949⟩ h23 (by decide)
+  have h25 := vec5_square x hx ⟨938356536, 1977896595, 1040866540, 1491733173, 919960810⟩ h24 (by decide)
+  have h26 := vec5_square x hx ⟨490434662, 358749407, 1238119699, 1281046750, 2144947775⟩ h25 (by decide)
+  have h27 := vec5_square x hx ⟨1665867237, 614677251, 1053512261, 366972185, 1352372726⟩ h26 (by decide)
+  have h28 := vec5_square x hx ⟨1220691918, 1179304016, 2073633855, 1871361550, 835111557⟩ h27 (by decide)
+  have h29 := vec5_square x hx ⟨1358145315, 1398533080, 412984112, 405388748, 1105566469⟩ h28 (by decide)
+  have h30 := vec5_square x hx ⟨1184821840, 139113174, 1893621854, 980561702, 161895819⟩ h29 (by decide)
+  have h31 := vec5_square x hx ⟨1479562402, 1051477782, 821439466, 1434984012, 274035591⟩ h30 (by decide)
+  have h32 := vec5_square x hx ⟨1234839538, 1992581654, 1753685157, 802879846, 352792069⟩ h31 (by decide)
+  have h33 := vec5_square x hx ⟨637217790, 1930058562, 13137481, 318982408, 1744154310⟩ h32 (by decide)
+  have h34 := vec5_square x hx ⟨1847519935, 1014543147, 390587670, 1200843512, 1611876522⟩ h33 (by decide)
+  have h35 := vec5_square x hx ⟨236724339, 619022238, 385561899, 771768657, 1600917959⟩ h34 (by decide)
+  have h36 := vec5_square x hx ⟨2094329188, 1419484168, 905507436, 309009170, 1988256841⟩ h35 (by decide)
+  have h37 := vec5_square x hx ⟨266510618, 58629382, 1971052034, 1680917744, 1009376983⟩ h36 (by decide)
+  have h38 := vec5_square x hx ⟨1472438120, 1651317454, 1791186081, 738126039, 2051928174⟩ h37 (by decide)
+  have h39 := vec5_square x hx ⟨1514197614, 1121980429, 1991080110, 1831280745, 649424379⟩ h38 (by decide)
+  have h40 := vec5_square x hx ⟨573693500, 1662104359, 1190702646, 2022722971, 1379948007⟩ h39 (by decide)
+  have h41 := vec5_square x hx ⟨1907753196, 601989922, 421142171, 1206150148, 1894727116⟩ h40 (by decide)
+  have h42 := vec5_square x hx ⟨798752265, 1984604759, 1600118570, 532661542, 1387772456⟩ h41 (by decide)
+  have h43 := vec5_square x hx ⟨1324170729, 74533728, 955408594, 575152812, 468284625⟩ h42 (by decide)
+  have h44 := vec5_square x hx ⟨1295461084, 1892314383, 607814297, 1286931740, 1937669348⟩ h43 (by decide)
+  have h45 := vec5_square x hx ⟨696321494, 1422194704, 1963838849, 966144014, 174669974⟩ h44 (by decide)
+  have h46 := vec5_square x hx ⟨608929334, 2007844105, 980467693, 1055223704, 223278578⟩ h45 (by decide)
+  have h47 := vec5_square x hx ⟨2004339800, 1776759678, 1815850177, 1665051897, 210586418⟩ h46 (by decide)
+  have h48 := vec5_square x hx ⟨570581093, 1916078411, 293703100, 1584717182, 1821284002⟩ h47 (by decide)
+  have h49 := vec5_square x hx ⟨1799417200, 723713102, 1588934521, 359722910, 2101101327⟩ h48 (by decide)
+  have h50 := vec5_square x hx ⟨371539486, 62294768, 1860889769, 846847542, 2106849632⟩ h49 (by decide)
+  have h51 := vec5_square x hx ⟨821474070, 2087258735, 808408750, 1520086321, 1320058646⟩ h50 (by decide)
+  have h52 := vec5_square x hx ⟨348508942, 1832425131, 28827569, 1091936934, 82480646⟩ h51 (by decide)
+  have h53 := vec5_square x hx ⟨802900304, 21135233, 539979397, 1725690121, 239788291⟩ h52 (by decide)
+  have h54 := vec5_square x hx ⟨21243391, 368362142, 1122918390, 1502617885, 1076601672⟩ h53 (by decide)
+  have h55 := vec5_square x hx ⟨632661391, 1705851469, 1708955509, 1698888524, 849495717⟩ h54 (by decide)
+  have h56 := vec5_square x hx ⟨1471061027, 888956169, 159726875, 962643274, 1231133856⟩ h55 (by decide)
+  have h57 := vec5_square x hx ⟨20866781, 1929480937, 830419632, 182480862, 298193257⟩ h56 (by decide)
+  have h58 := vec5_square x hx ⟨2092121249, 1573235675, 578472011, 1153171214, 526169250⟩ h57 (by decide)
+  have h59 := vec5_square x hx ⟨176867370, 1248797266, 787419509, 317541636, 480345568⟩ h58 (by decide)
+  have h60 := vec5_square x hx ⟨70551965, 593827865, 561230049, 498851570, 448826780⟩ h59 (by decide)
+  have h61 := vec5_square x hx ⟨1488400440, 2041756819, 577967769, 2024208286, 1573654735⟩ h60 (by decide)
+  have h62 := vec5_square x hx ⟨6904711, 143867748, 1735085756, 2059304456, 1083810662⟩ h61 (by decide)
+  exact ⟨h31, h32, h62⟩
+
+private theorem exponent_identity : (2 : ℕ) ^ 62 + 1 = 2 ^ 32 + p ^ 2 := by
+  have h : (2 : ℕ) ^ 31 = p + 1 := rfl
+  rw [show 62 = 31 * 2 by decide, show 32 = 31 + 1 by decide, pow_mul, pow_succ 2 31, h]
+  ring
+
+private theorem no_small_root {K : Type} [Field K] [CharP K p]
+    (x : K) (hx : x ^ 5 = x + 6) (size : Nat.card K = p ∨ Nat.card K = p ^ 2) : False := by
+  have hn : Nat.card K ≠ 0 := by
+    rcases size with h | h
+    · exact h ▸ prime_p.ne_zero
+    · rw [h]; exact pow_ne_zero _ prime_p.ne_zero
+  let _ : Finite K := Nat.finite_of_card_ne_zero hn
+  let _ := Fintype.ofFinite K
+  rw [Nat.card_eq_fintype_card] at size
+  have he : x ^ (p ^ 2 : ℕ) = x := by
+    rcases size with h | h
+    · rw [← h]; exact FiniteField.pow_card_pow 2 x
+    · rw [← h]; exact FiniteField.pow_card x
+  obtain ⟨_, h32, h62⟩ := rootPowers x hx
+  have hne := vec5_separate x hx
+    ⟨912288033, 1247353118, 84641672, 69890101, 236138597⟩
+    ⟨116483170, 1555761786, 1491185694, 2129981534, 59203408⟩
+    h62 h32 (by decide) (by decide)
+  apply hne
+  by_cases hz : x = 0
+  · rw [hz, zero_pow (by positivity), zero_pow (by positivity)]
+  apply mul_right_cancel₀ hz
+  rw [← pow_succ, exponent_identity, pow_add, he]
+
+/-- `X^5 - X - 6` is irreducible over `M31`. -/
+theorem quintic_irreducible : Irreducible quinticPoly := by
+  have hn : quinticPoly ≠ 0 := fun h => by simpa [h] using degree_f5
+  have hu : ¬ IsUnit quinticPoly := fun h => by
+    have e := natDegree_eq_zero_of_isUnit h
+    rw [degree_f5] at e
+    contradiction
+  apply (Polynomial.irreducible_iff_lt_natDegree_lt hn hu).mpr
+  intro q mq size dvd
+  rw [Finset.mem_Ioc, degree_f5] at size
+  have nu : ¬ IsUnit q := fun h => size.1.ne' (natDegree_eq_zero_of_isUnit h)
+  obtain ⟨r, hr, dr⟩ := WfDvdMonoid.exists_irreducible_factor nu mq.ne_zero
+  have lr := natDegree_le_of_dvd dr mq.ne_zero
+  have pr := hr.natDegree_pos
+  have small : r.natDegree = 1 ∨ r.natDegree = 2 := by omega
+  let _ : Fact (Irreducible r) := ⟨hr⟩
+  let _ : CharP (AdjoinRoot r) p :=
+    charP_of_injective_algebraMap (algebraMap F (AdjoinRoot r)).injective p
+  have root : aeval (AdjoinRoot.root r) quinticPoly = 0 := by
+    rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_eq_zero]
+    exact dr.trans dvd
+  simp only [quinticPoly, map_sub, map_pow, aeval_X, map_ofNat] at root
+  apply no_small_root (AdjoinRoot.root r) (by
+    rw [add_comm]
+    exact sub_eq_iff_eq_add.mp (sub_eq_zero.mp root))
+  rw [quotient_card hr.ne_zero, Nat.card_eq_fintype_card, ZMod.card]
+  rcases small with h | h
+  · exact Or.inl (by rw [h, pow_one])
+  · exact Or.inr (by rw [h])
+
+instance instFactIrredQuintic : Fact (Irreducible quinticPoly) := ⟨quintic_irreducible⟩
+
+instance instCharPF5 : CharP F5 p :=
+  charP_of_injective_algebraMap (algebraMap F F5).injective p
+
+/-- `xF5`, the class of `X` in `F5 = F[X] / (X^5 - X - 6)`. -/
+noncomputable def xF5 : F5 := AdjoinRoot.root quinticPoly
+
+theorem root5 : xF5 ^ 5 = xF5 + 6 := by
+  have h : aeval xF5 quinticPoly = 0 := by
+    unfold xF5; rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_eq_zero]
+  have e : ∀ t : F5, aeval t quinticPoly = t ^ 5 - t - 6 := by
+    intro t; simp only [quinticPoly, map_sub, map_pow, aeval_X, map_ofNat]
+  rw [e] at h
+  exact sub_eq_iff_eq_add'.mp (sub_eq_zero.mp h)
+
+/-! ## Representation of `Quintic` and basis -/
+
+/-- Build a 5-element array literal. -/
+def five {α : Type} (a b c d e : α) : Array α 5#usize :=
+  Array.make 5#usize [a, b, c, d, e]
+
+/-- Limb `i` of a 5-element array. -/
+def q5Limb {α : Type} [Inhabited α] (x : Array α 5#usize) (i : ℕ) : α :=
+  x.val[i]?.getD default
+
+theorem expand_five {α : Type} [Inhabited α] (x : Array α 5#usize) :
+    five (q5Limb x 0) (q5Limb x 1) (q5Limb x 2) (q5Limb x 3) (q5Limb x 4) = x := by
+  apply Aeneas.Std.Array.ext
+  have h : x.val.length = 5 := x.property
+  simp only [five, Array.make_val, q5Limb]
+  generalize x.val = l at h ⊢
+  match l with
+  | [a, b, c, d, e] => rfl
+  | [] | [_] | [_, _] | [_, _, _] | [_, _, _, _] | _ :: _ :: _ :: _ :: _ :: _ :: _ =>
+    simp at h
+
+theorem q5_idx0 {α : Type} [Inhabited α] (x : Array α 5#usize) :
+    Array.index_usize x 0#usize = Result.ok (q5Limb x 0) := by
+  rw [← expand_five x]; rfl
+
+theorem q5_idx1 {α : Type} [Inhabited α] (x : Array α 5#usize) :
+    Array.index_usize x 1#usize = Result.ok (q5Limb x 1) := by
+  rw [← expand_five x]; rfl
+
+theorem q5_idx2 {α : Type} [Inhabited α] (x : Array α 5#usize) :
+    Array.index_usize x 2#usize = Result.ok (q5Limb x 2) := by
+  rw [← expand_five x]; rfl
+
+theorem q5_idx3 {α : Type} [Inhabited α] (x : Array α 5#usize) :
+    Array.index_usize x 3#usize = Result.ok (q5Limb x 3) := by
+  rw [← expand_five x]; rfl
+
+theorem q5_idx4 {α : Type} [Inhabited α] (x : Array α 5#usize) :
+    Array.index_usize x 4#usize = Result.ok (q5Limb x 4) := by
+  rw [← expand_five x]; rfl
+
+theorem q5_read_at {α : Type} [Inhabited α] (x : Array α 5#usize) (i : Usize) (h : i.val < 5) :
+    Array.index_usize x i = Result.ok (q5Limb x i.val) := by
+  have hi : i.val < x.val.length := by rw [x.property]; exact h
+  simp [Array.index_usize, q5Limb, List.getElem?_eq_getElem hi]
+
+theorem q5_write_at {α : Type} (x : Array α 5#usize) (i : Usize) (a : α) (h : i.val < 5) :
+    Array.update x i a = Result.ok (Aeneas.Std.Array.set x i a) := by
+  have hi : i.val < x.val.length := by rw [x.property]; exact h
+  simp [Array.update, Aeneas.Std.Array.set, List.getElem?_eq_getElem hi]
+
+theorem q5_write_all (a b c d e : U32) :
+    Aeneas.Std.Array.set (Aeneas.Std.Array.set (Aeneas.Std.Array.set
+      (Aeneas.Std.Array.set (Aeneas.Std.Array.set (Array.repeat 5#usize 0#u32)
+        0#usize a) 1#usize b) 2#usize c) 3#usize d) 4#usize e =
+      five a b c d e := by
+  apply Aeneas.Std.Array.ext
+  simp only [Aeneas.Std.Array.set_val_eq, Array.repeat_val, UScalar.ofNatCore_val_eq,
+    five, Array.make_val]
+  rfl
+
+/-- Canonical limb predicate for `M31` / `U32`. -/
+def CanonM31 (x : U32) : Prop := x.val < p
+
+/-- Value of a `U32` limb in `F = ZMod p`. -/
+def absM31 (x : U32) : F := x.val
+
+/-- All five limbs of a `Quintic` are canonical (`< p`). -/
+def Canon5 (x : quintic.Quintic) : Prop :=
+  CanonM31 (q5Limb x 0) ∧ CanonM31 (q5Limb x 1) ∧ CanonM31 (q5Limb x 2) ∧
+  CanonM31 (q5Limb x 3) ∧ CanonM31 (q5Limb x 4)
+
+theorem canon5_forall (x : quintic.Quintic) :
+    Canon5 x ↔ ∀ i < 5, (q5Limb x i).val < p := by
+  constructor
+  · rintro ⟨h0, h1, h2, h3, h4⟩ i hi
+    interval_cases i <;> assumption
+  · intro h
+    exact ⟨h 0 (by decide), h 1 (by decide), h 2 (by decide), h 3 (by decide), h 4 (by decide)⟩
+
+/-- Polynomial evaluation on the power basis `1, X, X^2, X^3, X^4`. -/
+noncomputable def eval5 (a b c d e : F) : F5 :=
+  let j := algebraMap F F5
+  j a + j b * xF5 + j c * xF5 ^ 2 + j d * xF5 ^ 3 + j e * xF5 ^ 4
+
+/-- Value of a `Quintic` in `F5 = F[X] / (X^5 - X - 6)`. -/
+noncomputable def absF5 (x : quintic.Quintic) : F5 :=
+  eval5 (absM31 (q5Limb x 0)) (absM31 (q5Limb x 1)) (absM31 (q5Limb x 2))
+    (absM31 (q5Limb x 3)) (absM31 (q5Limb x 4))
+
+theorem abs_five (a b c d e : U32) :
+    absF5 (five a b c d e) = eval5 (absM31 a) (absM31 b) (absM31 c) (absM31 d) (absM31 e) := rfl
+
+theorem eval5_add (a b c d e f g h i j : F) :
+    eval5 (a + f) (b + g) (c + h) (d + i) (e + j) = eval5 a b c d e + eval5 f g h i j := by
+  simp only [eval5, map_add]; ring
+
+theorem eval5_sub (a b c d e f g h i j : F) :
+    eval5 (a - f) (b - g) (c - h) (d - i) (e - j) = eval5 a b c d e - eval5 f g h i j := by
+  simp only [eval5, map_sub]; ring
+
+theorem eval5_neg (a b c d e : F) :
+    eval5 (-a) (-b) (-c) (-d) (-e) = -eval5 a b c d e := by
+  simp only [eval5, map_neg]; ring
+
+theorem eval5_mul (a b c d e f g h i j : F) :
+    let s := b * j + c * i + d * h + e * g
+    let t := c * j + d * i + e * h
+    let u := d * j + e * i
+    let v := e * j
+    eval5 (a * f + 6 * s) (a * g + b * f + s + 6 * t) (a * h + b * g + c * f + t + 6 * u)
+      (a * i + b * h + c * g + d * f + u + 6 * v) (a * j + b * i + c * h + d * g + e * f + v) =
+      eval5 a b c d e * eval5 f g h i j := by
+  simp only [eval5, map_add, map_mul, map_ofNat]
+  generalize hx : xF5 = x
+  have eq := root5
+  rw [hx] at eq
+  let l := algebraMap F F5
+  linear_combination -(l b * l j + l c * l i + l d * l h + l e * l g +
+    (l c * l j + l d * l i + l e * l h) * x +
+    (l d * l j + l e * l i) * x ^ 2 + l e * l j * x ^ 3) * eq
+
+/-- Coordinate equivalence `F5 ≃ (Fin 5 → F)` via the power basis. -/
+noncomputable def quinticBasis : F5 ≃ (Fin 5 → F) :=
+  let b := AdjoinRoot.powerBasis quintic_irreducible.ne_zero
+  let hd : b.dim = 5 := (AdjoinRoot.powerBasis_dim quintic_irreducible.ne_zero).trans degree_f5
+  b.basis.equivFun.toEquiv.trans (Equiv.arrowCongr (finCongr hd) (Equiv.refl F))
+
+theorem basis5 (x : Fin 5 → F) :
+    quinticBasis.symm x = eval5 (x 0) (x 1) (x 2) (x 3) (x 4) := by
+  let b := AdjoinRoot.powerBasis quintic_irreducible.ne_zero
+  have hd : b.dim = 5 := (AdjoinRoot.powerBasis_dim quintic_irreducible.ne_zero).trans degree_f5
+  change b.basis.equivFun.symm (fun i => x (finCongr hd i)) = _
+  rw [Module.Basis.equivFun_symm_apply, ← (finCongr hd).symm.sum_comp]
+  simp only [Equiv.apply_symm_apply]
+  have hterm : ∀ i : Fin 5,
+      x i • b.basis ((finCongr hd).symm i) = algebraMap F F5 (x i) * xF5 ^ i.val := by
+    intro i
+    rw [PowerBasis.basis_eq_pow, Algebra.smul_def]
+    rfl
+  simp_rw [hterm]
+  simp only [Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, pow_zero, mul_one,
+    Nat.reduceAdd, pow_one, Finset.univ_eq_empty, Finset.sum_empty, add_zero]
+  unfold eval5
+  simp only [← add_assoc]
+  rfl
+
+theorem quintic_coords (x : quintic.Quintic) :
+    quinticBasis (absF5 x) = fun i => absM31 (q5Limb x i.val) := by
+  apply quinticBasis.symm.injective
+  rw [Equiv.symm_apply_apply, basis5]
+  rfl
+
+theorem constant_coord (a b c d e : F) :
+    quinticBasis (eval5 a b c d e) 0 = a := by
+  let v : Fin 5 → F := ![a, b, c, d, e]
+  have h : quinticBasis.symm v = eval5 a b c d e := basis5 v
+  rw [← h, Equiv.apply_symm_apply]
+  rfl
+
+theorem base_coord (a : F) : quinticBasis (algebraMap F F5 a) 0 = a := by
+  have h := constant_coord a 0 0 0 0
+  simpa only [eval5, map_zero, zero_mul, add_zero] using h
+
+/-! ## Machine arithmetic and reduction helpers -/
+
+theorem bind_lift {α β : Type} (x : α) (f : α → Result β) :
+    Aeneas.Std.bind (Aeneas.Std.lift x) f = f x := by
+  simp only [Aeneas.Std.lift, Aeneas.Std.bind_ok]
+
+theorem quintic_p32_val : quintic.P_U32.val = p := by
+  unfold quintic.P_U32; rfl
+
+theorem quintic_p64_val : quintic.P_U64.val = p := by
+  unfold quintic.P_U64; rfl
+
+theorem quintic_p64_eq : quintic.P_U64 = pU := by
+  unfold quintic.P_U64; rfl
+
+theorem u32_add_no_wrap (x y : U32) (h : x.val + y.val < 4294967296) :
+    (U32.wrapping_add x y).val = x.val + y.val := by
+  rw [U32.wrapping_add_val_eq, UScalar.size_def]
+  exact Nat.mod_eq_of_lt h
+
+theorem u32_sub_no_wrap (x y : U32) (h : y.val ≤ x.val) :
+    (U32.wrapping_sub x y).val = x.val - y.val := by
+  rw [U32.wrapping_sub_val_eq, UScalar.size_def]
+  change (x.val + (4294967296 - y.val)) % 4294967296 = x.val - y.val
+  have hx := u32_lt x; have hy := u32_lt y
+  rw [show x.val + (4294967296 - y.val) = (x.val - y.val) + 4294967296 by omega,
+    Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+
+theorem next_val (i n : Usize) (h : i < n) :
+    (Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+  rw [Usize.wrapping_add_val_eq, UScalar.size_def, UScalar.ofNatCore_val_eq]
+  exact Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (Nat.succ_le_of_lt h) n.hBounds)
+
+/-- Pure single Mersenne fold `(x & P) + (x >> 31)`. -/
+def mersenneFold (n : ℕ) : ℕ := n % 2147483648 + n / 2147483648
+
+theorem mersenneFold_residue (n : ℕ) : (mersenneFold n : F) = (n : F) := by
+  have he := Nat.mod_add_div n 2147483648
+  have hc := congrArg (fun k : ℕ => (k : F)) he
+  have hb : ((2147483648 : ℕ) : F) = 1 := by
+    change ((p + 1 : ℕ) : ZMod p) = 1
+    rw [Nat.cast_add, ZMod.natCast_self, Nat.cast_one, zero_add]
+  simpa only [mersenneFold, Nat.cast_add, Nat.cast_mul, hb, one_mul] using hc
+
+theorem mersenneFold_u64_bound (n : ℕ) (hn : n < 18446744073709551616) :
+    mersenneFold n ≤ 10737418238 := by
+  have hr := Nat.mod_lt n (by decide : 0 < 2147483648)
+  unfold mersenneFold; omega
+
+def fold64 (x : U64) : U64 :=
+  U64.wrapping_add (x &&& quintic.P_U64) (U64.wrapping_shr x 31#u32)
+
+theorem fold_eq (x : U64) : quintic.fold_m31 x = Result.ok (fold64 x) := by
+  simp only [quintic.fold_m31, bind_lift, fold64]
+
+theorem fold_val (x : U64) : (fold64 x).val = mersenneFold x.val := by
+  have hx := u64v x
+  have hand : (x &&& quintic.P_U64).val = x.val % 2147483648 := by
+    rw [UScalar.val_and, quintic_p64_val]
+    change x.val &&& (2 ^ 31 - 1) = x.val % 2 ^ 31
+    exact Nat.and_two_pow_sub_one_eq_mod x.val 31
+  have hshr : (U64.wrapping_shr x 31#u32).val = x.val / 2147483648 := by
+    change (x.bv.ushiftRight (31 % 64)).toNat = _
+    rw [BitVec.ushiftRight_eq, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; rfl
+  have hb := mersenneFold_u64_bound x.val hx
+  unfold fold64
+  rw [add64s (by rw [hand, hshr]; unfold mersenneFold at hb; omega), hand, hshr]
+  rfl
+
+/-- **`fold_m31`** preserves residue modulo `p` and maps any `u64` into `[0, 10737418238]`. -/
+theorem fold_m31_correct (x : U64) :
+    ∃ y : U64, quintic.fold_m31 x = Result.ok y ∧ y.val ≤ 10737418238 ∧ (y.val : F) = x.val := by
+  refine ⟨fold64 x, fold_eq x, ?_, ?_⟩
+  · rw [fold_val]; exact mersenneFold_u64_bound x.val (u64v x)
+  · rw [fold_val]; exact mersenneFold_residue x.val
+
+/-- **`red1`** reduces any `u64` to its canonical residue modulo `p`. -/
+theorem red1_correct (x : U64) :
+    ∃ z : U32, quintic.red1 x = Result.ok z ∧ CanonM31 z ∧ absM31 z = (x.val : F) := by
+  unfold quintic.red1
+  rw [quintic_p64_eq]
+  obtain ⟨r, hr, hv⟩ := modp x
+  have hb : r.val < p := by rw [hv]; exact Nat.mod_lt _ (by decide)
+  rw [hr, bind_ok]
+  refine ⟨UScalar.cast .U32 r, rfl, ?_, ?_⟩
+  · unfold CanonM31; rw [cast32 (lt_trans hb (by decide))]; exact hb
+  · unfold absM31; rw [cast32 (lt_trans hb (by decide)), hv, cast_mod]
+
+/-- **`red_u64`** reduces any `u64` to its canonical residue modulo `p`. -/
+theorem red_u64_correct (x : U64) :
+    ∃ z : U32, quintic.red_u64 x = Result.ok z ∧ CanonM31 z ∧ absM31 z = (x.val : F) := by
+  unfold quintic.red_u64
+  rw [quintic_p64_eq]
+  obtain ⟨r, hr, hv⟩ := modp x
+  have hb : r.val < p := by rw [hv]; exact Nat.mod_lt _ (by decide)
+  rw [hr, bind_ok]
+  refine ⟨UScalar.cast .U32 r, rfl, ?_, ?_⟩
+  · unfold CanonM31; rw [cast32 (lt_trans hb (by decide))]; exact hb
+  · unfold absM31; rw [cast32 (lt_trans hb (by decide)), hv, cast_mod]
+
+/-! ### Bounded-residue accumulator predicate (`Fits5`) -/
+
+def Fits5 (v : U64) (n : ℕ) (a : F) : Prop := v.val ≤ n ∧ (v.val : F) = a
+
+abbrev cap5 : ℕ := 137438953408
+
+abbrev wide5 (a b : U32) : U64 :=
+  U64.wrapping_mul (UScalar.cast .U64 a) (UScalar.cast .U64 b)
+
+theorem canonical_limb_product_bound (a b : ℕ) (ha : a < p) (hb : b < p) :
+    a * b ≤ 4611686009837453316 :=
+  Nat.mul_le_mul (show a ≤ 2147483646 by unfold p at ha; omega)
+    (show b ≤ 2147483646 by unfold p at hb; omega)
+
+theorem u32_wide_product_no_wrap (x y : U32) : (wide5 x y).val = x.val * y.val := by
+  have hx := u32_lt x; have hy := u32_lt y
+  have hmul : x.val * y.val < 2 ^ 64 :=
+    lt_of_le_of_lt (Nat.mul_le_mul (show x.val ≤ 2 ^ 32 - 1 by omega) (show y.val ≤ 2 ^ 32 - 1 by omega)) (by decide)
+  rw [wide5, mul64s (by rw [cast64, cast64]; exact hmul), cast64, cast64]
+
+theorem product_fit {a b : U32} (ha : CanonM31 a) (hb : CanonM31 b) :
+    Fits5 (wide5 a b) 4611686009837453316 (absM31 a * absM31 b) := by
+  rw [Fits5, u32_wide_product_no_wrap, Nat.cast_mul]
+  exact ⟨canonical_limb_product_bound _ _ ha hb, rfl⟩
+
+theorem sum_fit {x y : U64} {n m : ℕ} {a b : F} (hx : Fits5 x n a) (hy : Fits5 y m b)
+    (h : n + m < 18446744073709551616) :
+    Fits5 (U64.wrapping_add x y) (n + m) (a + b) := by
+  have hb := Nat.add_le_add hx.1 hy.1
+  rw [Fits5, add64s (lt_of_le_of_lt hb h), Nat.cast_add, hx.2, hy.2]
+  exact ⟨hb, rfl⟩
+
+theorem fold_fit {x : U64} {n : ℕ} {a : F} (hx : Fits5 x n a) :
+    Fits5 (fold64 x) 10737418238 a := by
+  rw [Fits5, fold_val, mersenneFold_residue, hx.2]
+  exact ⟨mersenneFold_u64_bound _ (u64v x), rfl⟩
+
+theorem six_fit {x : U64} {a : F} (hx : Fits5 x 10737418238 a) :
+    Fits5 (U64.wrapping_mul 6#u64 x) 64424509428 (6 * a) := by
+  have h := hx.1
+  have e : (6#u64).val = 6 := rfl
+  rw [Fits5, mul64s (by rw [e]; omega), e, Nat.cast_mul, hx.2, Nat.cast_ofNat]
+  exact ⟨by omega, rfl⟩
+
+theorem twice_fit {x : U64} {a : F} {n : ℕ} (hx : Fits5 x n a)
+    (bound : 2 * n < 18446744073709551616) :
+    Fits5 (U64.wrapping_mul 2#u64 x) (2 * n) (2 * a) := by
+  have h := hx.1
+  have e : (2#u64).val = 2 := rfl
+  rw [Fits5, mul64s (by rw [e]; omega), e, Nat.cast_mul, hx.2, Nat.cast_ofNat]
+  exact ⟨by omega, rfl⟩
+
+theorem limb_fit {x : U32} (h : CanonM31 x) :
+    Fits5 (UScalar.cast .U64 x) 2147483647 (absM31 x) := by
+  rw [Fits5, cast64]
+  exact ⟨Nat.le_of_lt h, rfl⟩
+
+theorem widen5 {x : U64} {a : F} {n : ℕ} (hx : Fits5 x n a) (h : n ≤ cap5) :
+    Fits5 x cap5 a := ⟨le_trans hx.1 h, hx.2⟩
+
+theorem reduce_fit {x : U64} {a : F} {n : ℕ} (hx : Fits5 x n a) :
+    ∃ z, quintic.red1 x = Result.ok z ∧ CanonM31 z ∧ absM31 z = a := by
+  obtain ⟨z, e, c, r⟩ := red1_correct x
+  exact ⟨z, e, c, r.trans hx.2⟩
+
+/-- Raw 5-limb delayed-reduction product bound. -/
+def Raw5 (x : Array U64 5#usize) (a : F5) : Prop :=
+  ∃ b c d e f : F, Fits5 (q5Limb x 0) cap5 b ∧ Fits5 (q5Limb x 1) cap5 c ∧
+    Fits5 (q5Limb x 2) cap5 d ∧ Fits5 (q5Limb x 3) cap5 e ∧ Fits5 (q5Limb x 4) cap5 f ∧
+    eval5 b c d e f = a
+
+/-! ## Constants and constructors -/
+
+theorem quintic_zero_correct : Canon5 quintic.Quintic.ZERO ∧ absF5 quintic.Quintic.ZERO = 0 := by
+  rw [quintic.Quintic.ZERO]
+  refine ⟨by unfold Canon5 CanonM31 q5Limb; decide, ?_⟩
+  change eval5 (absM31 0#u32) (absM31 0#u32) (absM31 0#u32) (absM31 0#u32) (absM31 0#u32) = 0
+  simp [eval5, absM31]
+
+theorem quintic_one_correct : Canon5 quintic.Quintic.ONE ∧ absF5 quintic.Quintic.ONE = 1 := by
+  rw [quintic.Quintic.ONE]
+  refine ⟨by unfold Canon5 CanonM31 q5Limb; decide, ?_⟩
+  change eval5 (absM31 1#u32) (absM31 0#u32) (absM31 0#u32) (absM31 0#u32) (absM31 0#u32) = 1
+  simp [eval5, absM31]
+
+theorem quintic_x_correct : Canon5 quintic.Quintic.X ∧ absF5 quintic.Quintic.X = xF5 := by
+  rw [quintic.Quintic.X]
+  refine ⟨by unfold Canon5 CanonM31 q5Limb; decide, ?_⟩
+  change eval5 (absM31 0#u32) (absM31 1#u32) (absM31 0#u32) (absM31 0#u32) (absM31 0#u32) = xF5
+  simp [eval5, absM31]
+
+theorem quintic_from_m31_correct (v : m31.M31) :
+    ∃ r, quintic.Quintic.from_m31 v = Result.ok r ∧
+      absF5 r = algebraMap F F5 (absM31 v) ∧ (CanonM31 v → Canon5 r) := by
+  refine ⟨five v 0#u32 0#u32 0#u32 0#u32, rfl, ?_, ?_⟩
+  · rw [abs_five]
+    simp [eval5, absM31]
+  · intro hv
+    have hz : CanonM31 0#u32 := by unfold CanonM31; decide
+    exact ⟨hv, hz, hz, hz, hz⟩
+
+theorem quintic_to_limbs_correct (x : quintic.Quintic) :
+    quintic.Quintic.to_limbs x = Result.ok x := rfl
+
+instance instDecidableCanon5 (limbs : Array U32 5#usize) : Decidable (Canon5 limbs) := by
+  unfold Canon5 CanonM31; infer_instance
+
+theorem quintic_from_limbs_correct (limbs : Array U32 5#usize) :
+    quintic.Quintic.from_limbs limbs =
+      Result.ok (if Canon5 limbs then some limbs else none) := by
+  unfold quintic.Quintic.from_limbs
+  simp only [q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4, bind_ok]
+  have hlt (u : U32) : (u < quintic.P_U32) ↔ CanonM31 u := by
+    change u.val < quintic.P_U32.val ↔ u.val < p
+    rw [quintic_p32_val]
+  unfold Canon5
+  by_cases h0 : q5Limb limbs 0 < quintic.P_U32
+  · simp only [h0, ↓reduceIte]
+    by_cases h1 : q5Limb limbs 1 < quintic.P_U32
+    · simp only [h1, ↓reduceIte]
+      by_cases h2 : q5Limb limbs 2 < quintic.P_U32
+      · simp only [h2, ↓reduceIte]
+        by_cases h3 : q5Limb limbs 3 < quintic.P_U32
+        · simp only [h3, ↓reduceIte]
+          by_cases h4 : q5Limb limbs 4 < quintic.P_U32
+          · simp only [h4, ↓reduceIte, (hlt _).mp h0, (hlt _).mp h1, (hlt _).mp h2,
+              (hlt _).mp h3, (hlt _).mp h4, and_self]
+          · have nh4 : ¬ CanonM31 (q5Limb limbs 4) := fun h => h4 ((hlt _).mpr h)
+            simp only [h4, ↓reduceIte, nh4, and_false]
+        · have nh3 : ¬ CanonM31 (q5Limb limbs 3) := fun h => h3 ((hlt _).mpr h)
+          simp only [h3, ↓reduceIte, nh3, false_and, and_false]
+      · have nh2 : ¬ CanonM31 (q5Limb limbs 2) := fun h => h2 ((hlt _).mpr h)
+        simp only [h2, ↓reduceIte, nh2, false_and, and_false]
+    · have nh1 : ¬ CanonM31 (q5Limb limbs 1) := fun h => h1 ((hlt _).mpr h)
+      simp only [h1, ↓reduceIte, nh1, false_and, and_false]
+  · have nh0 : ¬ CanonM31 (q5Limb limbs 0) := fun h => h0 ((hlt _).mpr h)
+    simp only [h0, ↓reduceIte, nh0, false_and]
+
+/-! ## Coordinatewise linear operations: `add`, `sub`, `neg`, `double`, `add_m31`, `mul_m31` -/
+
+private def plusM31 (a b : U32) : U32 :=
+  let s := U32.wrapping_add a b
+  if s ≥ quintic.P_U32 then U32.wrapping_sub s quintic.P_U32 else s
+
+private def minusM31 (a b : U32) : U32 :=
+  if a ≥ b then U32.wrapping_sub a b else U32.wrapping_add a (U32.wrapping_sub quintic.P_U32 b)
+
+private def negM31 (a : U32) : U32 :=
+  if a = 0#u32 then 0#u32 else U32.wrapping_sub quintic.P_U32 a
+
+private theorem plusM31_ok (a b : U32) (ha : CanonM31 a) (hb : CanonM31 b) :
+    CanonM31 (plusM31 a b) ∧ absM31 (plusM31 a b) = absM31 a + absM31 b := by
+  unfold CanonM31 at *
+  unfold plusM31 absM31
+  have hadd : (U32.wrapping_add a b).val = a.val + b.val :=
+    u32_add_no_wrap a b (by unfold p at *; omega)
+  dsimp only
+  split_ifs with h
+  · have hge : p ≤ (U32.wrapping_add a b).val := by
+      change quintic.P_U32.val ≤ _ at h; rwa [quintic_p32_val] at h
+    have hsub := u32_sub_no_wrap (U32.wrapping_add a b) quintic.P_U32 h
+    rw [quintic_p32_val, hadd] at hsub
+    refine ⟨by rw [hsub]; unfold p at *; omega, ?_⟩
+    rw [hsub, Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, sub_zero]
+  · have hlt : (U32.wrapping_add a b).val < p := by
+      rw [← quintic_p32_val]; exact lt_of_not_ge h
+    exact ⟨hlt, by rw [hadd, Nat.cast_add]⟩
+
+private theorem minusM31_ok (a b : U32) (ha : CanonM31 a) (hb : CanonM31 b) :
+    CanonM31 (minusM31 a b) ∧ absM31 (minusM31 a b) = absM31 a - absM31 b := by
+  unfold CanonM31 at *
+  unfold minusM31 absM31
+  split_ifs with h
+  · rw [u32_sub_no_wrap _ _ h, Nat.cast_sub (show b.val ≤ a.val from h)]
+    exact ⟨by omega, rfl⟩
+  · have hl : a.val < b.val := lt_of_not_ge h
+    have he := u32_sub_no_wrap quintic.P_U32 b (by rw [quintic_p32_val]; omega)
+    rw [quintic_p32_val] at he
+    rw [u32_add_no_wrap _ _ (by rw [he]; unfold p at *; omega), he,
+      Nat.cast_add, Nat.cast_sub hb.le, ZMod.natCast_self, zero_sub, sub_eq_add_neg]
+    exact ⟨by omega, rfl⟩
+
+private theorem negM31_ok (a : U32) (ha : CanonM31 a) :
+    CanonM31 (negM31 a) ∧ absM31 (negM31 a) = -absM31 a := by
+  unfold CanonM31 at *
+  unfold negM31 absM31
+  split_ifs with h
+  · subst h; exact ⟨by decide, by simp⟩
+  · have hpos : 0 < a.val := by
+      by_contra h0
+      exact h (UScalar.val_eq_imp _ _ (by change a.val = 0; omega))
+    have he := u32_sub_no_wrap quintic.P_U32 a (by rw [quintic_p32_val]; omega)
+    rw [quintic_p32_val] at he
+    rw [he, Nat.cast_sub ha.le, ZMod.natCast_self, zero_sub]
+    exact ⟨by omega, rfl⟩
+
+private theorem add_step (x y z : quintic.Quintic) (i j : Usize) (h : i.val < 5)
+    (e : j.val = i.val + 1) :
+    quintic.Quintic.add_loop x y z i = quintic.Quintic.add_loop x y
+      (Aeneas.Std.Array.set z i (plusM31 (q5Limb x i.val) (q5Limb y i.val))) j := by
+  have lt : i < 5#usize := h
+  have eq : Usize.wrapping_add i 1#usize = j :=
+    UScalar.val_eq_imp _ _ ((next_val i 5#usize lt).trans e.symm)
+  unfold quintic.Quintic.add_loop
+  rw [loop]
+  simp only [quintic.Quintic.add_loop.body, lt, ↓reduceIte, q5_read_at _ _ h, bind_ok,
+    bind_lift, eq, plusM31]
+  split <;> simp only [bind_ok, q5_write_at _ _ _ h]
+
+private theorem add_done (x y z : quintic.Quintic) :
+    quintic.Quintic.add_loop x y z 5#usize = Result.ok z := by
+  unfold quintic.Quintic.add_loop
+  rw [loop]
+  have h : ¬ (5#usize < 5#usize) := lt_irrefl _
+  simp only [quintic.Quintic.add_loop.body, h, ↓reduceIte, bind_ok]
+
+private theorem add_five (x y : quintic.Quintic) :
+    quintic.Quintic.add x y = Result.ok (five
+      (plusM31 (q5Limb x 0) (q5Limb y 0))
+      (plusM31 (q5Limb x 1) (q5Limb y 1))
+      (plusM31 (q5Limb x 2) (q5Limb y 2))
+      (plusM31 (q5Limb x 3) (q5Limb y 3))
+      (plusM31 (q5Limb x 4) (q5Limb y 4))) := by
+  unfold quintic.Quintic.add
+  dsimp only
+  simp only [add_step _ _ _ 0#usize 1#usize (by simp) (by simp),
+      add_step _ _ _ 1#usize 2#usize (by simp) (by simp),
+      add_step _ _ _ 2#usize 3#usize (by simp) (by simp),
+      add_step _ _ _ 3#usize 4#usize (by simp) (by simp),
+      add_step _ _ _ 4#usize 5#usize (by simp) (by simp)]
+  rw [add_done, bind_ok, q5_write_all]
+  simp only [UScalar.ofNatCore_val_eq]
+
+/-- **`Quintic::add`** computes addition in `F5 = F[X] / (X^5 - X - 6)`. -/
+theorem quintic_add_correct (x y : quintic.Quintic) (hx : Canon5 x) (hy : Canon5 y) :
+    ∃ z, quintic.Quintic.add x y = Result.ok z ∧ Canon5 z ∧ absF5 z = absF5 x + absF5 y := by
+  obtain ⟨x0, x1, x2, x3, x4⟩ := hx
+  obtain ⟨y0, y1, y2, y3, y4⟩ := hy
+  obtain ⟨c0, e0⟩ := plusM31_ok _ _ x0 y0
+  obtain ⟨c1, e1⟩ := plusM31_ok _ _ x1 y1
+  obtain ⟨c2, e2⟩ := plusM31_ok _ _ x2 y2
+  obtain ⟨c3, e3⟩ := plusM31_ok _ _ x3 y3
+  obtain ⟨c4, e4⟩ := plusM31_ok _ _ x4 y4
+  refine ⟨_, add_five x y, ⟨c0, c1, c2, c3, c4⟩, ?_⟩
+  rw [abs_five, e0, e1, e2, e3, e4, eval5_add]
+  rfl
+
+private theorem sub_step (x y z : quintic.Quintic) (i j : Usize) (h : i.val < 5)
+    (e : j.val = i.val + 1) :
+    quintic.Quintic.sub_loop x y z i = quintic.Quintic.sub_loop x y
+      (Aeneas.Std.Array.set z i (minusM31 (q5Limb x i.val) (q5Limb y i.val))) j := by
+  have lt : i < 5#usize := h
+  have eq : Usize.wrapping_add i 1#usize = j :=
+    UScalar.val_eq_imp _ _ ((next_val i 5#usize lt).trans e.symm)
+  unfold quintic.Quintic.sub_loop
+  rw [loop]
+  simp only [quintic.Quintic.sub_loop.body, lt, ↓reduceIte, q5_read_at _ _ h, bind_ok,
+    bind_lift, eq, minusM31]
+  split <;> simp only [bind_ok, q5_write_at _ _ _ h]
+
+private theorem sub_done (x y z : quintic.Quintic) :
+    quintic.Quintic.sub_loop x y z 5#usize = Result.ok z := by
+  unfold quintic.Quintic.sub_loop
+  rw [loop]
+  have h : ¬ (5#usize < 5#usize) := lt_irrefl _
+  simp only [quintic.Quintic.sub_loop.body, h, ↓reduceIte, bind_ok]
+
+private theorem sub_five (x y : quintic.Quintic) :
+    quintic.Quintic.sub x y = Result.ok (five
+      (minusM31 (q5Limb x 0) (q5Limb y 0))
+      (minusM31 (q5Limb x 1) (q5Limb y 1))
+      (minusM31 (q5Limb x 2) (q5Limb y 2))
+      (minusM31 (q5Limb x 3) (q5Limb y 3))
+      (minusM31 (q5Limb x 4) (q5Limb y 4))) := by
+  unfold quintic.Quintic.sub
+  dsimp only
+  simp only [sub_step _ _ _ 0#usize 1#usize (by simp) (by simp),
+      sub_step _ _ _ 1#usize 2#usize (by simp) (by simp),
+      sub_step _ _ _ 2#usize 3#usize (by simp) (by simp),
+      sub_step _ _ _ 3#usize 4#usize (by simp) (by simp),
+      sub_step _ _ _ 4#usize 5#usize (by simp) (by simp)]
+  rw [sub_done, bind_ok, q5_write_all]
+  simp only [UScalar.ofNatCore_val_eq]
+
+/-- **`Quintic::sub`** computes subtraction in `F5 = F[X] / (X^5 - X - 6)`. -/
+theorem quintic_sub_correct (x y : quintic.Quintic) (hx : Canon5 x) (hy : Canon5 y) :
+    ∃ z, quintic.Quintic.sub x y = Result.ok z ∧ Canon5 z ∧ absF5 z = absF5 x - absF5 y := by
+  obtain ⟨x0, x1, x2, x3, x4⟩ := hx
+  obtain ⟨y0, y1, y2, y3, y4⟩ := hy
+  obtain ⟨c0, e0⟩ := minusM31_ok _ _ x0 y0
+  obtain ⟨c1, e1⟩ := minusM31_ok _ _ x1 y1
+  obtain ⟨c2, e2⟩ := minusM31_ok _ _ x2 y2
+  obtain ⟨c3, e3⟩ := minusM31_ok _ _ x3 y3
+  obtain ⟨c4, e4⟩ := minusM31_ok _ _ x4 y4
+  refine ⟨_, sub_five x y, ⟨c0, c1, c2, c3, c4⟩, ?_⟩
+  rw [abs_five, e0, e1, e2, e3, e4, eval5_sub]
+  rfl
+
+private theorem neg_step (x z : quintic.Quintic) (i j : Usize) (h : i.val < 5)
+    (e : j.val = i.val + 1) :
+    quintic.Quintic.neg_loop x z i = quintic.Quintic.neg_loop x
+      (Aeneas.Std.Array.set z i (negM31 (q5Limb x i.val))) j := by
+  have lt : i < 5#usize := h
+  have eq : Usize.wrapping_add i 1#usize = j :=
+    UScalar.val_eq_imp _ _ ((next_val i 5#usize lt).trans e.symm)
+  unfold quintic.Quintic.neg_loop
+  rw [loop]
+  simp only [quintic.Quintic.neg_loop.body, lt, ↓reduceIte, q5_read_at _ _ h, bind_ok,
+    bind_lift, eq, negM31]
+  split <;> simp only [bind_ok, q5_write_at _ _ _ h]
+
+private theorem neg_done (x z : quintic.Quintic) :
+    quintic.Quintic.neg_loop x z 5#usize = Result.ok z := by
+  unfold quintic.Quintic.neg_loop
+  rw [loop]
+  have h : ¬ (5#usize < 5#usize) := lt_irrefl _
+  simp only [quintic.Quintic.neg_loop.body, h, ↓reduceIte, bind_ok]
+
+private theorem neg_five (x : quintic.Quintic) :
+    quintic.Quintic.neg x = Result.ok (five
+      (negM31 (q5Limb x 0))
+      (negM31 (q5Limb x 1))
+      (negM31 (q5Limb x 2))
+      (negM31 (q5Limb x 3))
+      (negM31 (q5Limb x 4))) := by
+  unfold quintic.Quintic.neg
+  dsimp only
+  simp only [neg_step _ _ 0#usize 1#usize (by simp) (by simp),
+      neg_step _ _ 1#usize 2#usize (by simp) (by simp),
+      neg_step _ _ 2#usize 3#usize (by simp) (by simp),
+      neg_step _ _ 3#usize 4#usize (by simp) (by simp),
+      neg_step _ _ 4#usize 5#usize (by simp) (by simp)]
+  rw [neg_done, bind_ok, q5_write_all]
+  simp only [UScalar.ofNatCore_val_eq]
+
+/-- **`Quintic::neg`** computes negation in `F5 = F[X] / (X^5 - X - 6)`. -/
+theorem quintic_neg_correct (x : quintic.Quintic) (hx : Canon5 x) :
+    ∃ z, quintic.Quintic.neg x = Result.ok z ∧ Canon5 z ∧ absF5 z = -absF5 x := by
+  obtain ⟨x0, x1, x2, x3, x4⟩ := hx
+  obtain ⟨c0, e0⟩ := negM31_ok _ x0
+  obtain ⟨c1, e1⟩ := negM31_ok _ x1
+  obtain ⟨c2, e2⟩ := negM31_ok _ x2
+  obtain ⟨c3, e3⟩ := negM31_ok _ x3
+  obtain ⟨c4, e4⟩ := negM31_ok _ x4
+  refine ⟨_, neg_five x, ⟨c0, c1, c2, c3, c4⟩, ?_⟩
+  rw [abs_five, e0, e1, e2, e3, e4, eval5_neg]
+  rfl
+
+/-- **`Quintic::double`** computes `2 * x` in `F5`. -/
+theorem quintic_double_correct (x : quintic.Quintic) (hx : Canon5 x) :
+    ∃ z, quintic.Quintic.double x = Result.ok z ∧ Canon5 z ∧ absF5 z = absF5 x + absF5 x :=
+  quintic_add_correct x x hx hx
+
+/-- **`Quintic::add_m31`** adds a base-field scalar to the constant term in `F5`. -/
+theorem quintic_add_m31_correct (x : quintic.Quintic) (c : U32) (hx : Canon5 x) (hc : CanonM31 c) :
+    ∃ z, quintic.Quintic.add_m31 x c = Result.ok z ∧ Canon5 z ∧
+      absF5 z = absF5 x + algebraMap F F5 (absM31 c) := by
+  obtain ⟨x0, x1, x2, x3, x4⟩ := hx
+  obtain ⟨c0, e0⟩ := plusM31_ok (q5Limb x 0) c x0 hc
+  refine ⟨five (plusM31 (q5Limb x 0) c) (q5Limb x 1) (q5Limb x 2) (q5Limb x 3) (q5Limb x 4),
+    ?_, ⟨c0, x1, x2, x3, x4⟩, ?_⟩
+  · unfold quintic.Quintic.add_m31 plusM31
+    simp only [q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4, bind_ok, bind_lift, five]
+    split <;> simp only [bind_ok]
+  · rw [abs_five, e0]
+    simp only [absF5, eval5, map_add]
+    ring
+
+/-- **`Quintic::mul_m31`** scales an element of `F5` by an element of `M31`. -/
+theorem quintic_mul_m31_correct (x : quintic.Quintic) (y : m31.M31)
+    (hx : Canon5 x) (hy : CanonM31 y) :
+    ∃ z, quintic.Quintic.mul_m31 x y = Result.ok z ∧ Canon5 z ∧
+      absF5 z = absF5 x * algebraMap F F5 (absM31 y) := by
+  obtain ⟨x0, x1, x2, x3, x4⟩ := hx
+  obtain ⟨z0, e0, c0, r0⟩ := reduce_fit (product_fit x0 hy)
+  obtain ⟨z1, e1, c1, r1⟩ := reduce_fit (product_fit x1 hy)
+  obtain ⟨z2, e2, c2, r2⟩ := reduce_fit (product_fit x2 hy)
+  obtain ⟨z3, e3, c3, r3⟩ := reduce_fit (product_fit x3 hy)
+  obtain ⟨z4, e4, c4, r4⟩ := reduce_fit (product_fit x4 hy)
+  refine ⟨five z0 z1 z2 z3 z4, ?_, ⟨c0, c1, c2, c3, c4⟩, ?_⟩
+  · simp only [wide5] at e0 e1 e2 e3 e4
+    simp only [quintic.Quintic.mul_m31, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      bind_ok, bind_lift, e0, e1, e2, e3, e4, five]
+  · rw [abs_five, r0, r1, r2, r3, r4]
+    simp only [absF5, eval5, map_mul]
+    ring
+
+#print axioms quintic_irreducible
+#print axioms card_f5
+#print axioms fold_m31_correct
+#print axioms red1_correct
+#print axioms red_u64_correct
+#print axioms quintic_zero_correct
+#print axioms quintic_one_correct
+#print axioms quintic_x_correct
+#print axioms quintic_from_m31_correct
+#print axioms quintic_from_limbs_correct
+#print axioms quintic_to_limbs_correct
+#print axioms quintic_add_correct
+#print axioms quintic_sub_correct
+#print axioms quintic_neg_correct
+#print axioms quintic_double_correct
+#print axioms quintic_add_m31_correct
+#print axioms quintic_mul_m31_correct
+
+end SolmathFields.Correct
