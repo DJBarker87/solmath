@@ -1,9 +1,20 @@
-//! Every kernel against an independent implementation: Plonky3 for the base
-//! field and Poseidon2, naive polynomial arithmetic for the extensions.
-use p3_field::{PrimeCharacteristicRing, PrimeField32};
+//! Every kernel against an independent implementation: Plonky3 0.6.1 for M31,
+//! BabyBear, KoalaBear, their quartic binomial extensions, and Poseidon2;
+//! naive polynomial arithmetic for the M31 extensions.
+use p3_baby_bear::{
+    default_babybear_poseidon2_16, default_babybear_poseidon2_24, BabyBear as P3BabyBear,
+};
+use p3_field::extension::BinomialExtensionField;
+use p3_field::{BasedVectorSpace, Field, PrimeCharacteristicRing, PrimeField32};
+use p3_koala_bear::{
+    default_koalabear_poseidon2_16, default_koalabear_poseidon2_24, KoalaBear as P3KoalaBear,
+};
 use p3_mersenne_31::{default_mersenne31_poseidon2_24, Mersenne31};
 use p3_symmetric::Permutation;
-use solmath_fields::{poseidon2, quintic, Decic, Qm31, Quintic, M31, P};
+use solmath_fields::{
+    baby_bear, koala_bear, poseidon2, quintic, BabyBear, BabyBearExt4, Decic, KoalaBear,
+    KoalaBearExt4, Qm31, Quintic, M31, P,
+};
 
 const N: usize = 100_000;
 
@@ -17,6 +28,24 @@ fn q(a: [u32; 4]) -> Qm31 {
     Qm31::new(a, b, c, d)
 }
 
+fn bb(x: u32) -> BabyBear {
+    BabyBear::new(x).unwrap()
+}
+
+fn bb4(a: [u32; 4]) -> BabyBearExt4 {
+    let [a, b, c, d] = a.map(bb);
+    BabyBearExt4::new(a, b, c, d)
+}
+
+fn kb(x: u32) -> KoalaBear {
+    KoalaBear::new(x).unwrap()
+}
+
+fn kb4(a: [u32; 4]) -> KoalaBearExt4 {
+    let [a, b, c, d] = a.map(kb);
+    KoalaBearExt4::new(a, b, c, d)
+}
+
 struct Rng(u64);
 impl Rng {
     fn next(&mut self) -> u64 {
@@ -26,18 +55,24 @@ impl Rng {
         z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
         z ^ (z >> 31)
     }
-    /// Canonical, with the boundary values heavily over-represented.
-    fn limb(&mut self) -> u32 {
+    /// Canonical modulo `p`, with the boundary values heavily over-represented.
+    fn limb_mod(&mut self, p: u32) -> u32 {
         match self.next() % 8 {
             0 => 0,
             1 => 1,
-            2 => P - 1,
-            3 => P - 2,
-            _ => (self.next() % P as u64) as u32,
+            2 => p - 1,
+            3 => p - 2,
+            _ => (self.next() % p as u64) as u32,
         }
     }
+    fn limbs_mod<const K: usize>(&mut self, p: u32) -> [u32; K] {
+        core::array::from_fn(|_| self.limb_mod(p))
+    }
+    fn limb(&mut self) -> u32 {
+        self.limb_mod(P)
+    }
     fn limbs<const K: usize>(&mut self) -> [u32; K] {
-        core::array::from_fn(|_| self.limb())
+        self.limbs_mod(P)
     }
 }
 
@@ -177,6 +212,221 @@ fn poseidon2_matches_plonky3() {
 }
 
 #[test]
+fn baby_bear_matches_plonky3() {
+    let mut r = Rng(11);
+    let p = baby_bear::P;
+    for _ in 0..N {
+        let (a, b) = (r.limb_mod(p), r.limb_mod(p));
+        let (x, y) = (P3BabyBear::from_u32(a), P3BabyBear::from_u32(b));
+        assert_eq!(bb(a).add(bb(b)).get(), (x + y).as_canonical_u32());
+        assert_eq!(bb(a).sub(bb(b)).get(), (x - y).as_canonical_u32());
+        assert_eq!(bb(a).mul(bb(b)).get(), (x * y).as_canonical_u32());
+        assert_eq!(bb(a).square().get(), (x * x).as_canonical_u32());
+        assert_eq!(bb(a).neg().get(), (-x).as_canonical_u32());
+        assert_eq!(BabyBear::from_le_bytes(bb(a).to_le_bytes()), Some(bb(a)));
+        match bb(a).try_inv() {
+            Some(inv) => {
+                assert_eq!(inv.mul(bb(a)), BabyBear::ONE);
+                assert_eq!(inv.get(), x.try_inverse().unwrap().as_canonical_u32());
+            }
+            None => assert_eq!(a, 0),
+        }
+    }
+    assert_eq!(BabyBear::reduce(u64::MAX).get() as u64, u64::MAX % p as u64);
+}
+
+#[test]
+fn baby_bear_ext4_matches_plonky3() {
+    type P3Ext = BinomialExtensionField<P3BabyBear, 4>;
+    let mut r = Rng(12);
+    let p = baby_bear::P;
+    let to_p3 = |a: [u32; 4]| P3Ext::from_basis_coefficients_fn(|i| P3BabyBear::from_u32(a[i]));
+    let from_p3 = |e: P3Ext| -> [u32; 4] {
+        let c: &[P3BabyBear] = e.as_basis_coefficients_slice();
+        [
+            c[0].as_canonical_u32(),
+            c[1].as_canonical_u32(),
+            c[2].as_canonical_u32(),
+            c[3].as_canonical_u32(),
+        ]
+    };
+    for k in 0..N {
+        let (a, b): ([u32; 4], [u32; 4]) = match k {
+            0 => ([0; 4], [0; 4]),
+            1 => ([p - 1; 4], [p - 1; 4]),
+            _ => (r.limbs_mod(p), r.limbs_mod(p)),
+        };
+        let s = r.limb_mod(p);
+        let (x, y) = (to_p3(a), to_p3(b));
+        assert_eq!(bb4(a).add(bb4(b)).coords().map(|v| v.get()), from_p3(x + y));
+        assert_eq!(bb4(a).sub(bb4(b)).coords().map(|v| v.get()), from_p3(x - y));
+        assert_eq!(bb4(a).neg().coords().map(|v| v.get()), from_p3(-x));
+        assert_eq!(bb4(a).mul(bb4(b)).coords().map(|v| v.get()), from_p3(x * y));
+        assert_eq!(bb4(a).square().coords().map(|v| v.get()), from_p3(x * x));
+        assert_eq!(
+            bb4(a).mul_base(bb(s)).coords().map(|v| v.get()),
+            from_p3(x * P3BabyBear::from_u32(s))
+        );
+        assert_eq!(
+            BabyBearExt4::from_le_bytes(&bb4(a).to_le_bytes()),
+            Some(bb4(a))
+        );
+        if k < 5_000 {
+            match bb4(a).try_inv() {
+                Some(inv) => {
+                    assert_eq!(inv.mul(bb4(a)), BabyBearExt4::ONE);
+                    assert_eq!(
+                        inv.coords().map(|v| v.get()),
+                        from_p3(x.try_inverse().unwrap())
+                    );
+                }
+                None => assert_eq!(a, [0; 4]),
+            }
+        }
+    }
+}
+
+#[test]
+fn baby_bear_poseidon2_matches_plonky3() {
+    let p = baby_bear::P;
+    let ref16 = default_babybear_poseidon2_16();
+    let mut r = Rng(13);
+    for k in 0..20_000 {
+        let a: [u32; 16] = match k {
+            0 => [0; 16],
+            1 => [p - 1; 16],
+            _ => r.limbs_mod(p),
+        };
+        let mut got = a.map(bb);
+        baby_bear::poseidon2::permute_16(&mut got);
+        let want = ref16.permute(a.map(P3BabyBear::from_u32));
+        assert_eq!(got.map(|x| x.get()), want.map(|x| x.as_canonical_u32()));
+    }
+
+    let ref24 = default_babybear_poseidon2_24();
+    for k in 0..20_000 {
+        let a: [u32; 24] = match k {
+            0 => [0; 24],
+            1 => [p - 1; 24],
+            _ => r.limbs_mod(p),
+        };
+        let mut got = a.map(bb);
+        baby_bear::poseidon2::permute_24(&mut got);
+        let want = ref24.permute(a.map(P3BabyBear::from_u32));
+        assert_eq!(got.map(|x| x.get()), want.map(|x| x.as_canonical_u32()));
+    }
+}
+
+#[test]
+fn koala_bear_matches_plonky3() {
+    let mut r = Rng(21);
+    let p = koala_bear::P;
+    for _ in 0..N {
+        let (a, b) = (r.limb_mod(p), r.limb_mod(p));
+        let (x, y) = (P3KoalaBear::from_u32(a), P3KoalaBear::from_u32(b));
+        assert_eq!(kb(a).add(kb(b)).get(), (x + y).as_canonical_u32());
+        assert_eq!(kb(a).sub(kb(b)).get(), (x - y).as_canonical_u32());
+        assert_eq!(kb(a).mul(kb(b)).get(), (x * y).as_canonical_u32());
+        assert_eq!(kb(a).square().get(), (x * x).as_canonical_u32());
+        assert_eq!(kb(a).neg().get(), (-x).as_canonical_u32());
+        assert_eq!(KoalaBear::from_le_bytes(kb(a).to_le_bytes()), Some(kb(a)));
+        match kb(a).try_inv() {
+            Some(inv) => {
+                assert_eq!(inv.mul(kb(a)), KoalaBear::ONE);
+                assert_eq!(inv.get(), x.try_inverse().unwrap().as_canonical_u32());
+            }
+            None => assert_eq!(a, 0),
+        }
+    }
+    assert_eq!(
+        KoalaBear::reduce(u64::MAX).get() as u64,
+        u64::MAX % p as u64
+    );
+}
+
+#[test]
+fn koala_bear_ext4_matches_plonky3() {
+    type P3Ext = BinomialExtensionField<P3KoalaBear, 4>;
+    let mut r = Rng(22);
+    let p = koala_bear::P;
+    let to_p3 = |a: [u32; 4]| P3Ext::from_basis_coefficients_fn(|i| P3KoalaBear::from_u32(a[i]));
+    let from_p3 = |e: P3Ext| -> [u32; 4] {
+        let c: &[P3KoalaBear] = e.as_basis_coefficients_slice();
+        [
+            c[0].as_canonical_u32(),
+            c[1].as_canonical_u32(),
+            c[2].as_canonical_u32(),
+            c[3].as_canonical_u32(),
+        ]
+    };
+    for k in 0..N {
+        let (a, b): ([u32; 4], [u32; 4]) = match k {
+            0 => ([0; 4], [0; 4]),
+            1 => ([p - 1; 4], [p - 1; 4]),
+            _ => (r.limbs_mod(p), r.limbs_mod(p)),
+        };
+        let s = r.limb_mod(p);
+        let (x, y) = (to_p3(a), to_p3(b));
+        assert_eq!(kb4(a).add(kb4(b)).coords().map(|v| v.get()), from_p3(x + y));
+        assert_eq!(kb4(a).sub(kb4(b)).coords().map(|v| v.get()), from_p3(x - y));
+        assert_eq!(kb4(a).neg().coords().map(|v| v.get()), from_p3(-x));
+        assert_eq!(kb4(a).mul(kb4(b)).coords().map(|v| v.get()), from_p3(x * y));
+        assert_eq!(kb4(a).square().coords().map(|v| v.get()), from_p3(x * x));
+        assert_eq!(
+            kb4(a).mul_base(kb(s)).coords().map(|v| v.get()),
+            from_p3(x * P3KoalaBear::from_u32(s))
+        );
+        assert_eq!(
+            KoalaBearExt4::from_le_bytes(&kb4(a).to_le_bytes()),
+            Some(kb4(a))
+        );
+        if k < 5_000 {
+            match kb4(a).try_inv() {
+                Some(inv) => {
+                    assert_eq!(inv.mul(kb4(a)), KoalaBearExt4::ONE);
+                    assert_eq!(
+                        inv.coords().map(|v| v.get()),
+                        from_p3(x.try_inverse().unwrap())
+                    );
+                }
+                None => assert_eq!(a, [0; 4]),
+            }
+        }
+    }
+}
+
+#[test]
+fn koala_bear_poseidon2_matches_plonky3() {
+    let p = koala_bear::P;
+    let ref16 = default_koalabear_poseidon2_16();
+    let mut r = Rng(23);
+    for k in 0..20_000 {
+        let a: [u32; 16] = match k {
+            0 => [0; 16],
+            1 => [p - 1; 16],
+            _ => r.limbs_mod(p),
+        };
+        let mut got = a.map(kb);
+        koala_bear::poseidon2::permute_16(&mut got);
+        let want = ref16.permute(a.map(P3KoalaBear::from_u32));
+        assert_eq!(got.map(|x| x.get()), want.map(|x| x.as_canonical_u32()));
+    }
+
+    let ref24 = default_koalabear_poseidon2_24();
+    for k in 0..20_000 {
+        let a: [u32; 24] = match k {
+            0 => [0; 24],
+            1 => [p - 1; 24],
+            _ => r.limbs_mod(p),
+        };
+        let mut got = a.map(kb);
+        koala_bear::poseidon2::permute_24(&mut got);
+        let want = ref24.permute(a.map(P3KoalaBear::from_u32));
+        assert_eq!(got.map(|x| x.get()), want.map(|x| x.as_canonical_u32()));
+    }
+}
+
+#[test]
 fn decoders_reject_non_canonical_limbs() {
     assert_eq!(M31::from_le_bytes(P.to_le_bytes()), None);
     assert_eq!(M31::from_le_bytes((P - 1).to_le_bytes()), M31::new(P - 1));
@@ -190,4 +440,53 @@ fn decoders_reject_non_canonical_limbs() {
         b[4 * i..4 * i + 4].copy_from_slice(&u32::MAX.to_le_bytes());
         assert_eq!(Quintic::from_le_bytes(&b), None);
     }
+
+    let bp = baby_bear::P;
+    assert_eq!(BabyBear::from_le_bytes(bp.to_le_bytes()), None);
+    assert_eq!(
+        BabyBear::from_le_bytes((bp - 1).to_le_bytes()),
+        BabyBear::new(bp - 1)
+    );
+    for i in 0..4 {
+        let mut b = [0u8; 16];
+        b[4 * i..4 * i + 4].copy_from_slice(&bp.to_le_bytes());
+        assert_eq!(BabyBearExt4::from_le_bytes(&b), None);
+    }
+
+    let kp = koala_bear::P;
+    assert_eq!(KoalaBear::from_le_bytes(kp.to_le_bytes()), None);
+    assert_eq!(
+        KoalaBear::from_le_bytes((kp - 1).to_le_bytes()),
+        KoalaBear::new(kp - 1)
+    );
+    for i in 0..4 {
+        let mut b = [0u8; 16];
+        b[4 * i..4 * i + 4].copy_from_slice(&kp.to_le_bytes());
+        assert_eq!(KoalaBearExt4::from_le_bytes(&b), None);
+    }
+}
+
+#[test]
+fn sponge_and_compress_smoke() {
+    let d1 = BabyBear::reduce(1);
+    let d2 = BabyBear::reduce(2);
+    let h0 = baby_bear::poseidon2::w16::hash(d1, &[]);
+    let h1 = baby_bear::poseidon2::w16::hash(d1, &[d1, d2]);
+    assert_ne!(h0, h1);
+    let c16 = baby_bear::poseidon2::w16::compress(&h0, &h1);
+    assert_ne!(c16, h0);
+    let h24 = baby_bear::poseidon2::w24::hash(d1, &[d1; 20]);
+    let c24 = baby_bear::poseidon2::w24::compress(d2, &h24, &h0);
+    assert_ne!(c24, h24);
+
+    let kd1 = KoalaBear::reduce(1);
+    let kd2 = KoalaBear::reduce(2);
+    let kh0 = koala_bear::poseidon2::w16::hash(kd1, &[]);
+    let kh1 = koala_bear::poseidon2::w16::hash(kd1, &[kd1, kd2]);
+    assert_ne!(kh0, kh1);
+    let kc16 = koala_bear::poseidon2::w16::compress(&kh0, &kh1);
+    assert_ne!(kc16, kh0);
+    let kh24 = koala_bear::poseidon2::w24::hash(kd1, &[kd1; 20]);
+    let kc24 = koala_bear::poseidon2::w24::compress(kd2, &kh24, &kh0);
+    assert_ne!(kc24, kh24);
 }

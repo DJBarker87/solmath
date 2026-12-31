@@ -2,21 +2,39 @@
 #![doc = include_str!("../README.md")]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "m31")]
 mod m31;
+#[cfg(all(feature = "m31", feature = "poseidon2"))]
 pub mod poseidon2;
+#[cfg(feature = "m31")]
 mod qm31;
 
 // These two files are byte-identical to the ones in the Aspis verifier, whose
 // Lean proofs refer to them. The only `unwrap`s convert fixed-size slices of a
 // `[u8; 32]` and cannot fail.
+#[cfg(feature = "m31")]
 #[allow(clippy::all, clippy::unwrap_used, rustdoc::broken_intra_doc_links)]
 #[rustfmt::skip]
 pub mod decic;
+#[cfg(feature = "m31")]
 #[allow(clippy::all, clippy::unwrap_used, rustdoc::broken_intra_doc_links)]
 #[rustfmt::skip]
 pub mod quintic;
 
+#[cfg(feature = "baby-bear")]
+pub mod baby_bear;
+#[cfg(feature = "koala-bear")]
+pub mod koala_bear;
+
+#[cfg(feature = "baby-bear")]
+pub use baby_bear::{BabyBear, BabyBearExt4};
+#[cfg(feature = "m31")]
 pub use decic::Decic;
+#[cfg(feature = "koala-bear")]
+pub use koala_bear::{KoalaBear, KoalaBearExt4};
+#[cfg(feature = "m31")]
 pub use m31::{M31, P};
+#[cfg(feature = "m31")]
 pub use qm31::Qm31;
+#[cfg(feature = "m31")]
 pub use quintic::Quintic;
