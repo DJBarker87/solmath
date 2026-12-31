@@ -135,6 +135,24 @@ theorem qm31_sub_correct (a b : qm31.Qm31) (ha : Canon a) (hb : Canon b) :
     simp only [ea0, ea1, ea2, ea3, eb0, eb1, eb2, eb3, h0, h1, h2, h3, bind_ok]
   · unfold absQ; rw [embed_congr V, embed_sub]
 
+/-- **`Qm31::neg`** is negation in `Q`. -/
+theorem qm31_neg_correct (a : qm31.Qm31) (ha : Canon a) :
+    ∃ r, qm31.Qm31.neg a = .ok r ∧ Canon r ∧
+      (∀ k < 4, (limb r k : F) = - limb a k) ∧ absQ r = - absQ a := by
+  obtain ⟨a0, a1, a2, a3, ea0, ea1, ea2, ea3, va0, va1, va2, va3, A0, A1, A2, A3⟩ := limb4 a ha
+  obtain ⟨r0, h0, c0, w0⟩ := neg_correct a0 A0
+  obtain ⟨r1, h1, c1, w1⟩ := neg_correct a1 A1
+  obtain ⟨r2, h2, c2, w2⟩ := neg_correct a2 A2
+  obtain ⟨r3, h3, c3, w3⟩ := neg_correct a3 A3
+  obtain ⟨C, V⟩ := make_spec r0 r1 r2 r3 (fun k => - (limb a k : F)) c0 c1 c2 c3
+    (by rw [w0, va0]) (by rw [w1, va1]) (by rw [w2, va2]) (by rw [w3, va3])
+  refine ⟨_, ?_, C, V, ?_⟩
+  · unfold qm31.Qm31.neg
+    simp only [ea0, ea1, ea2, ea3, h0, h1, h2, h3, bind_ok]
+  · unfold absQ; rw [embed_congr V, embed_neg]
+
+#print axioms qm31_neg_correct
+
 /-- **`Qm31::mul_m31`** multiplies by an element of the base field. -/
 theorem qm31_mul_m31_correct (a : qm31.Qm31) (s : m31.M31) (ha : Canon a) (hs : s.val < p) :
     ∃ r, qm31.Qm31.mul_m31 a s = .ok r ∧ Canon r ∧
