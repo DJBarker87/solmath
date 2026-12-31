@@ -1,128 +1,115 @@
 # solmath-fields
 
-Mersenne-31, BabyBear and KoalaBear field arithmetic and Poseidon2 for Solana programs. Companion crate to [SolMath](https://github.com/DJBarker87/solmath). `no_std`, no runtime dependencies, `#![forbid(unsafe_code)]`, no allocation.
-
-On sBPF every ordinary instruction costs 1 compute unit, including `mod64`. Reducing a product with `x % P` costs 1 CU; shift-and-fold reduction costs about 10 CU. `BabyBear`, `KoalaBear` and `M31` arithmetic uses `wrapping_*` operations so `overflow-checks = false` and `overflow-checks = true` give the same CU counts on those types.
+`solmath-fields` implements Mersenne-31 (with quartic, quintic and decic extensions and width-24 Poseidon2) alongside BabyBear and KoalaBear (each with a degree-4 extension and Poseidon2 at widths 16 and 24) for Solana programs. On Solana's sBPF runtime, Poseidon2 and field arithmetic run about three times faster than [Plonky3](https://github.com/Plonky3/Plonky3) 0.6.1 (11,743 compute units against 35,281 for width-24 Mersenne-31 Poseidon2), match Blueshift's [Starkraft](https://github.com/blueshift-gg/starkraft) on BabyBear multiplication, and beat Starkraft on addition, subtraction, inversion, quartic extensions and inner products. Lean 4 theorems on the Rust code translated by [Charon and Aeneas](https://github.com/AeneasVerif/aeneas) verify all 155 public functions against panics, overflow and their exact field or sponge definitions, in a `no_std`, zero-dependency crate with `#![forbid(unsafe_code)]`, no heap allocation and a 392-byte maximum stack frame.
 
 ## Compute units
 
-Measured on sBPF v3 with Mollusk 0.17.1, platform-tools v1.57, `opt-level = 3`, fat LTO. Reproduce with `bench/run.sh`; full machine-readable results are in `bench/results.json` and `bench/RESULTS.md`. Baselines compiled into the same program: Plonky3 0.6.1, Blueshift Starkraft `stark-field` at revision `447769e3bcf8faa72374bd6f17f6032a1df48454`, and `risc0-core` 3.0.2. Where `overflow-checks = false` and `overflow-checks = true` differ by more than 0.5%, cells show `off / on`; otherwise one number is shown.
+Figures are measured compute units on sBPF v3 in Mollusk 0.17.1 (platform-tools v1.57, `opt-level = 3`, fat LTO), averaged over dependent chains where both operands vary, with loads, stores and loop overhead included. Plonky3 0.6.1 and Starkraft `stark-field` (`447769e3`, BabyBear and Ext4) are compiled into the same binary. Cells show `off / on` where `overflow-checks = false` and `true` differ by more than 0.5%; full tables and traces are in [`bench/RESULTS.md`](bench/RESULTS.md) and [`bench/results.json`](bench/results.json).
 
-| Operation | solmath-fields | Plonky3 0.6.1 | Starkraft | risc0-core 3.0.2 |
-|:--|--:|--:|--:|--:|
-| BabyBear add | 3.12 | 6.36 / 9.36 | 5.88 / 6.88 | 6.36 |
-| BabyBear sub | 3.88 | 8.02 | 6 / 7 | |
-| BabyBear mul | 2.88 | 13.9 | 2.88 / 3 | 11.3 / 16.4 |
-| BabyBear inverse | 95.6 | 970 / 1,322 | 463 | 933 / 1,238 |
-| BabyBear 1,000-term inner product | 6,699 (`dot_product`) / 11,028 (loop) | 24,139 / 27,144 | 14,019 | |
-| BabyBear Ext4 add | 16.1 | 28.0 / 46.5 | 28.2 / 42.6 | 23.7 / 27.8 |
-| BabyBear Ext4 sub | 14.9 | 44.7 | 26.9 / 28.3 | |
-| BabyBear Ext4 mul | 68.0 | 182 / 244 | 71.8 | 332 / 403 |
-| BabyBear Ext4 square | 38.9 | 144 / 173 | 46.9 / 47.4 | |
-| BabyBear Ext4 inverse | 237 | 1,358 / 1,848 | 649 / 788 | 1,326 / 1,712 |
-| BabyBear Poseidon2, width 16 | 6,680 | 19,292 / 20,960 | | |
-| BabyBear Poseidon2, width 24 | 12,179 | 37,605 / 41,874 | | |
-| KoalaBear add | 3.12 | 6.2 / 9.2 | | |
-| KoalaBear sub | 3.88 | 8.18 | | |
-| KoalaBear mul | 2.88 | 13.9 | | |
-| KoalaBear inverse | 96.6 | 1,038 / 1,468 | | |
-| KoalaBear 1,000-term inner product | 6,699 (`dot_product`) / 11,028 (loop) | 24,173 / 27,178 | | |
-| KoalaBear Ext4 add | 16.1 | 28.0 / 46.6 | | |
-| KoalaBear Ext4 sub | 14.9 | 44.7 | | |
-| KoalaBear Ext4 mul | 68.0 | 182 / 244 | | |
-| KoalaBear Ext4 square | 38.9 | 144 / 173 | | |
-| KoalaBear Ext4 inverse | 238 | 1,359 / 1,853 | | |
-| KoalaBear Poseidon2, width 16 | 6,859 | 18,950 / 21,673 | | |
-| KoalaBear Poseidon2, width 24 | 11,441 | 31,747 / 35,772 | | |
-| M31 add | 5.34 | 7.86 | | |
-| M31 sub | 6.11 | 7.76 / 10.8 | | |
-| M31 mul | 2.88 | 12.8 | | |
-| M31 inverse | 93.6 | 1,027 / 1,452 | | |
-| M31 1,000-term inner product | 11,030 | 26,250 | | |
-| M31 Poseidon2, width 24 | 11,743 | 35,281 / 37,811 | | |
-| QM31 add | 20.9 / 20.6 | 33.8 / 37.2 | | |
-| QM31 sub | 22.7 / 24.2 | | | |
-| QM31 mul | 80.0 | 314 / 374 | | |
-| Quintic add | 37.1 / 56.1 | | | |
-| Quintic sub | 33.2 / 65.6 | | | |
-| Quintic mul | 163 / 182 | | | |
-| Quintic square | 111 / 112 | | | |
-| Quintic inverse | 769 / 782 | | | |
-| Decic add | 84.4 / 125 | | | |
-| Decic sub | 67.6 / 145 | | | |
-| Decic mul | 713 / 753 | | | |
-| Decic square | 426 / 505 | | | |
-| Decic inverse | 1,515 / 1,737 | | | |
+| Operation | solmath-fields | Plonky3 0.6.1 | Starkraft (`447769e3`) |
+|:--|--:|--:|--:|
+| BabyBear add | 3.12 | 6.36 / 9.36 | 5.88 / 6.88 |
+| BabyBear sub | 3.88 | 8.02 | 6 / 7 |
+| BabyBear mul | 2.88 | 13.9 | 2.88 / 3 |
+| BabyBear inverse | 95.6 | 970 / 1,322 | 463 |
+| BabyBear 1,000-term `dot_product` | 6,699 | | |
+| BabyBear 1,000-term inner product (`zip` loop) | 11,028 | 24,139 / 27,144 | 14,019 |
+| BabyBear Ext4 add | 16.1 | 28.0 / 46.5 | 28.2 / 42.6 |
+| BabyBear Ext4 sub | 14.9 | 44.7 | 26.9 / 28.3 |
+| BabyBear Ext4 mul | 68.0 | 182 / 244 | 71.8 |
+| BabyBear Ext4 square | 38.9 | 144 / 173 | 46.9 / 47.4 |
+| BabyBear Ext4 inverse | 237 | 1,358 / 1,848 | 649 / 788 |
+| BabyBear Poseidon2, width 16 | 6,680 | 19,292 / 20,960 | |
+| BabyBear Poseidon2, width 24 | 12,179 | 37,605 / 41,874 | |
+| BabyBear width-16 depth-20 Merkle path | 134,366 | 386,698 / 420,001 | |
+| KoalaBear add | 3.12 | 6.2 / 9.2 | |
+| KoalaBear sub | 3.88 | 8.18 | |
+| KoalaBear mul | 2.88 | 13.9 | |
+| KoalaBear inverse | 96.6 | 1,038 / 1,468 | |
+| KoalaBear 1,000-term `dot_product` | 6,699 | | |
+| KoalaBear 1,000-term inner product (`zip` loop) | 11,028 | 24,173 / 27,178 | |
+| KoalaBear Ext4 add | 16.1 | 28.0 / 46.6 | |
+| KoalaBear Ext4 sub | 14.9 | 44.7 | |
+| KoalaBear Ext4 mul | 68.0 | 182 / 244 | |
+| KoalaBear Ext4 square | 38.9 | 144 / 173 | |
+| KoalaBear Ext4 inverse | 238 | 1,359 / 1,853 | |
+| KoalaBear Poseidon2, width 16 | 6,859 | 18,950 / 21,673 | |
+| KoalaBear Poseidon2, width 24 | 11,441 | 31,747 / 35,772 | |
+| M31 add | 5.34 | 7.86 | |
+| M31 sub | 6.11 | 7.76 / 10.8 | |
+| M31 mul | 2.88 | 12.8 | |
+| M31 inverse | 93.6 | 1,027 / 1,452 | |
+| M31 1,000-term inner product | 11,030 | 26,250 | |
+| M31 Poseidon2, width 24 | 11,743 | 35,281 / 37,811 | |
+| M31 width-24 depth-20 Merkle path | 235,952 | 706,311 / 756,951 | |
+| QM31 add | 20.9 / 20.6 | 33.8 / 37.2 | |
+| QM31 sub | 22.7 / 24.2 | | |
+| QM31 mul | 80.0 | 314 / 374 | |
+| Quintic add | 37.1 / 56.1 | | |
+| Quintic sub | 33.2 / 65.6 | | |
+| Quintic mul | 163 / 182 | | |
+| Quintic square | 111 / 112 | | |
+| Quintic inverse | 769 / 782 | | |
+| Decic add | 84.4 / 125 | | |
+| Decic sub | 67.6 / 145 | | |
+| Decic mul | 713 / 753 | | |
+| Decic square | 426 / 505 | | |
+| Decic inverse | 1,515 / 1,737 | | |
 
-Field figures are averages over a dependent chain in which both operands change, including loads, stores and loop overhead. Starkraft implements BabyBear and its quartic extension only.
-
-## Use
+## Quick start
 
 ```rust
 use solmath_fields::{poseidon2, M31};
-
 let domain = M31::reduce(1);
 let left = poseidon2::hash(domain, &[M31::reduce(10), M31::reduce(20)]);
 let right = poseidon2::hash(domain, &[M31::reduce(30)]);
 let parent = poseidon2::compress(M31::reduce(2), &left, &right);
 ```
 
-Give each use of `hash` and `compress` its own domain value.
+Features `m31`, `baby-bear`, `koala-bear` and `poseidon2` are all on by default; disable defaults to select individual fields. Pass a distinct `domain` element to `hash` and `compress` for each hash role.
 
-## Contents
+## Why it is fast
 
-- `M31`: prime field `p = 2^31 - 1`. Values are canonical; `new` and `from_le_bytes` reject values `>= p`.
-- `Qm31`: degree-4 tower over `M31` with `i^2 = -1`, `u^2 = 2 + i`.
-- `Quintic`: `M31[X] / (X^5 - X - 6)` (~155 bits), with prepared multipliers, dot-product accumulators, inversion, byte codecs and deterministic 32-byte samplers. Limbs are public and must be `< 2^31 - 1`; use `from_limbs` or `from_le_bytes` on untrusted data.
-- `Decic`: `Quintic[Y] / (Y^2 + 1)` (~310 bits), with `DenseDotGF`, inversion, byte codecs and 64-byte samplers.
-- `poseidon2`: width-24 M31 Poseidon2 matching Plonky3 0.6.1 `default_mersenne31_poseidon2_24`.
-- `BabyBear`: `p = 2^31 - 2^27 + 1` in canonical form, `BabyBearExt4 = F[X] / (X^4 - 11)`, `dot_product`, Montgomery conversion (`to_monty`, `from_monty` for `R = 2^32`), and `baby_bear::poseidon2::{w16, w24}` matching Plonky3 0.6.1.
-- `KoalaBear`: `p = 2^31 - 2^24 + 1` in canonical form, `KoalaBearExt4 = F[X] / (X^4 - 3)`, `dot_product`, Montgomery conversion (`to_monty`, `from_monty` for `R = 2^32`), and `koala_bear::poseidon2::{w16, w24}` matching Plonky3 0.6.1.
+On x86 and ARM, 64-bit remainder takes tens of cycles, so field libraries use Montgomery form or shift-and-fold reduction. On Solana's sBPF, unsigned 64-bit remainder (`mod64`) is a single 1-CU instruction. `solmath-fields` keeps base-field elements in `[0, p)` and reduces `u64` products with `x % p`, taking 2.88 CU per multiplication on `M31`, `BabyBear` and `KoalaBear` against 12.8 to 13.9 CU in Plonky3.
+
+In chained `BabyBear` and `KoalaBear` additions, LLVM sees `a + b < 2p` and replaces `x % p` with a comparison, branch and subtraction; adding `p` first raises the bound to `3p`, keeps the 1-CU `mod64`, and cuts addition to 3.12 CU and subtraction to 3.88 CU. `BabyBear::dot_product` and `KoalaBear::dot_product` sum three products per `mod64` because `3(p - 1)^2 + p < 2^64`, cutting a 1,000-term inner product from 11,028 to 6,699 CU, and wrapping arithmetic gives `M31`, `BabyBear` and `KoalaBear` the same cost with `overflow-checks` on or off.
 
 ## What is proved
 
-`proofs/lean` holds a Lean 4 translation of every module in `src/` generated by Charon and Aeneas (`proofs/translate.sh`) and proofs about the translated Rust functions. Every public function (`155/155` `pub fn` and `pub const fn` items) is mapped in `proofs/coverage.tsv` and checked by `proofs/coverage.sh` (invoked from `proofs/check.sh`). Each theorem establishes that the translated Rust function returns without panicking or overflowing on its stated inputs and produces the specified mathematical value. All `#print axioms` output is recorded in `proofs/AXIOMS.txt`; every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Charon and Aeneas translate every module in `src/` into Lean 4 definitions under `proofs/lean/SolmathFields/`. Across all 155 public functions (`pub fn` and `pub const fn`), theorems in `proofs/lean/` prove that the translated Rust never panics or overflows on canonical inputs and equals the field operation (with `X^5 - X - 6` and `Y^2 + 1` proved irreducible), Poseidon2 permutation or sponge output, byte or Montgomery round trip, slice inner product, or modular sample. [`proofs/coverage.tsv`](proofs/coverage.tsv) maps every public function to its theorem, and `proofs/coverage.sh` fails if any function lacks a theorem or if any proof uses `sorry`, `axiom`, `native_decide` or `admit`.
 
-| Module | Functions | Theorems | File |
-|:--|:--|:--|:--|
-| `m31` | `M31::{reduce, add, sub, neg, mul}` | `reduce_correct`, `add_correct`, `sub_correct`, `neg_correct`, `mul_correct` | `Field.lean` |
-| `m31` | `M31::{new, get, square, from_le_bytes, to_le_bytes, ZERO, ONE}` | `m31_new_correct`, `m31_get_correct`, `m31_square_correct`, `m31_from_le_bytes_correct`, `m31_to_le_bytes_correct`, `m31_bytes_roundtrip`, `m31_zero_val`, `m31_one_val` | `Bytes.lean` |
-| `m31` | `M31::try_inv` | `try_inv_correct` (uses primality `prime_p` and `m31_inv_pow`) | `Inv.lean` |
-| `qm31` | `Qm31::{new, coords, from_m31, add, sub, neg, mul, mul_m31, ZERO, ONE}` | `qm31_new_correct`, `qm31_coords_correct`, `qm31_from_m31_correct`, `qm31_add_correct`, `qm31_sub_correct`, `qm31_neg_correct`, `qm31_mul_field`, `qm31_mul_m31_correct`, `qm31_zero_correct`, `qm31_one_correct` (`qm31_mul_correct` in `Field.lean`) | `Qm31.lean` |
-| `qm31` | `Qm31::{from_le_bytes, to_le_bytes}` | `qm31_from_le_bytes_correct`, `qm31_to_le_bytes_correct`, `qm31_bytes_roundtrip` | `Bytes.lean` |
-| `poseidon2` | `permute` (M31, width 24) | `permute_correct` | `Poseidon.lean` |
-| `poseidon2` | `compress`, `hash` (M31, width 24) | `compress_correct`, `hash_correct` | `Sponge.lean` |
-| `quintic` | Field tower `F5 = M31[X] / (X^5 - X - 6)` | `quintic_irreducible`, `card_f5` | `Quintic.lean` |
-| `quintic` | `fold_m31`, `red1`, `red_u64` | `fold_m31_correct`, `red1_correct`, `red_u64_correct` | `Quintic.lean` |
-| `quintic` | `Quintic::{ZERO, ONE, X, from_m31, from_limbs, to_limbs}` | `quintic_zero_correct`, `quintic_one_correct`, `quintic_x_correct`, `quintic_from_m31_correct`, `quintic_from_limbs_correct`, `quintic_to_limbs_correct` | `Quintic.lean` |
-| `quintic` | `Quintic::{add, sub, neg, double, add_m31, mul_m31, mul_raw, mul, mul_add, square, pow5, pow}` | `quintic_add_correct`, `quintic_sub_correct`, `quintic_neg_correct`, `quintic_double_correct`, `quintic_add_m31_correct`, `quintic_mul_m31_correct`, `quintic_mul_raw_correct`, `quintic_mul_correct`, `quintic_mul_add_correct`, `quintic_square_correct`, `quintic_pow5_correct`, `quintic_pow_correct` | `Quintic.lean` |
-| `quintic` | `Prepared::{new, mul, mul_add}`, `pack_base4`, `DenseDot::{new, push, finish}`, `ScalarDot::{new, push, finish}`, `m31_dot`, `sum_products{2,3,4}`, `sum_products3_prepared` | `prepared_new_correct`, `prepared_mul_correct`, `prepared_mul_add_correct`, `pack_base4_correct`, `dense_dot_{new,push,finish}_correct`, `scalar_dot_{new,push,finish}_correct`, `m31_dot_correct`, `sum_products{2,3,4}_correct`, `sum_products3_prepared_correct` | `Quintic.lean` |
-| `quintic` | `m31_inv`, `frob_apply`, `inv_f`, `Quintic::try_inv`, `double_x_f`, `circle_point_from_param_f` | `m31_inv_correct`, `frob1_correct`, `frob2_correct`, `inv_f_correct`, `quintic_try_inv_correct`, `double_x_f_correct`, `circle_point_from_param_f_correct` | `Quintic.lean` |
-| `quintic` | `Quintic::{from_le_bytes, to_le_bytes, write_le_bytes}`, `ordinary_sample_f`, `gamma_sample_f` | `quintic_from_le_bytes_correct`, `quintic_to_le_bytes_correct`, `quintic_write_le_bytes_correct`, `quintic_bytes_roundtrip`, `ordinary_sample_f_correct`, `gamma_sample_f_correct` | `Quintic.lean` |
-| `decic` | Field tower `G10 = F5[Y] / (Y^2 + 1)` | `decic_irreducible`, `card_g10` | `Decic.lean` |
-| `decic` | `Decic::{ZERO, ONE, Y, new, from_f, from_m31, add, add_f, sub, sub_f, neg, double, mul_m31, mul_f, mul_f_add, mul, mul_add, square, try_inv}` | `decic_{zero,one,y,new,from_f,from_m31,add,add_f,sub,sub_f,neg,double,mul_m31,mul_f,mul_f_add,mul,mul_add,square,try_inv}_correct` | `Decic.lean` |
-| `decic` | `DenseDotGF::{new, push, finish}`, `Decic::{from_le_bytes, to_le_bytes}`, `ordinary_sample_g`, `gamma_sample_g` | `dense_dot_gf_{new,push,finish}_correct`, `decic_from_le_bytes_correct`, `decic_to_le_bytes_correct`, `decic_bytes_roundtrip`, `ordinary_sample_g_correct`, `gamma_sample_g_correct` | `Decic.lean` |
-| `baby_bear` | `BabyBear::{new, get, reduce, add, sub, neg, mul, square, dot_product, try_inv, to_monty, from_monty, from_le_bytes, to_le_bytes}` | `new_eq`, `get_eq`, `reduce_correct`, `add_correct`, `sub_correct`, `neg_correct`, `mul_correct`, `square_correct`, `dot_product_correct`, `try_inv_correct`, `to_monty_correct`, `from_monty_correct`, `monty_roundtrip`, `from_le_bytes_eq`, `to_le_bytes_eq`, `bytes_roundtrip` | `BabyBear.lean` |
-| `baby_bear` | `BabyBearExt4::{new, coords, from_base, add, sub, neg, mul, square, mul_base, try_inv, from_le_bytes, to_le_bytes}` | `ext_new_eq`, `ext_coords_eq`, `ext_from_base_eq`, `ext_add_correct`, `ext_sub_correct`, `ext_neg_correct`, `ext_mul_correct`, `ext_square_correct`, `ext_mul_base_correct`, `ext_try_inv_correct`, `ext_from_le_bytes_eq`, `ext_to_le_bytes_eq`, `ext_bytes_roundtrip` | `BabyBear.lean` |
-| `baby_bear::poseidon2` | `w16::{permute, compress, hash}`, `w24::{permute, compress, hash}` | `W16.{permute,compress,hash}_correct`, `W24.{permute,compress,hash}_correct` | `BabyBearPoseidon2.lean` |
-| `koala_bear` | `KoalaBear::{new, get, reduce, add, sub, neg, mul, square, dot_product, try_inv, to_monty, from_monty, from_le_bytes, to_le_bytes}` | `new_correct`, `get_correct`, `reduce_correct`, `add_correct`, `sub_correct`, `neg_correct`, `mul_correct`, `square_correct`, `dot_product_correct`, `try_inv_correct`, `to_monty_correct`, `from_monty_correct`, `monty_roundtrip`, `from_le_bytes_correct`, `to_le_bytes_correct`, `bytes_roundtrip` | `KoalaBear.lean` |
-| `koala_bear` | `KoalaBearExt4::{new, coords, from_base, add, sub, neg, mul, square, mul_base, try_inv, from_le_bytes, to_le_bytes}` | `new_correct`, `coords_correct`, `from_base_correct`, `add_correct`, `sub_correct`, `neg_correct`, `mul_correct`, `square_correct`, `mul_base_correct`, `try_inv_correct`, `from_le_bytes_correct`, `bytes_roundtrip` | `KoalaBearExt.lean` |
-| `koala_bear::poseidon2` | `w16::{permute, compress, hash}`, `w24::{permute, compress, hash}` | `W16.{permute,compress,hash}_correct`, `W24.{permute,compress,hash}_correct` | `KoalaBearPoseidon.lean` |
+| Module | Public functions | Proved operations | Lean files |
+|:--|--:|:--|:--|
+| `m31` | 11 | `M31` (`p = 2^31 - 1`) constructors, reduction, arithmetic, inversion and byte codecs | `Field.lean`, `Bytes.lean`, `Inv.lean` |
+| `qm31` | 10 | Quartic tower `M31[i][u]` (`i^2 = -1`, `u^2 = 2 + i`) arithmetic, `M31` scaling and byte codecs | `Qm31.lean`, `Bytes.lean` |
+| `poseidon2` | 3 | Width-24 `M31` Poseidon2 `permute`, `compress` and sponge `hash` | `Poseidon.lean`, `Sponge.lean` |
+| `quintic` | 44 | `M31[X] / (X^5 - X - 6)` irreducibility, arithmetic, `Prepared` multipliers, dot accumulators, Frobenius inversion, circle map, byte codecs and 32-byte samplers | `Quintic.lean` |
+| `decic` | 23 | `Quintic[Y] / (Y^2 + 1)` irreducibility, arithmetic, inversion, `DenseDotGF`, byte codecs and 64-byte samplers | `Decic.lean` |
+| `baby_bear` | 26 | `BabyBear` (`p = 2^31 - 2^27 + 1`) and `BabyBearExt4` (`X^4 - 11`) arithmetic, inversion, `dot_product`, Montgomery conversion and byte codecs | `BabyBear.lean` |
+| `baby_bear::poseidon2` | 6 | Width-16 and width-24 `BabyBear` Poseidon2 `permute`, `compress` and `hash` | `BabyBearPoseidon2.lean` |
+| `koala_bear` | 26 | `KoalaBear` (`p = 2^31 - 2^24 + 1`) and `KoalaBearExt4` (`X^4 - 3`) arithmetic, inversion, `dot_product`, Montgomery conversion and byte codecs | `KoalaBear.lean`, `KoalaBearExt.lean` |
+| `koala_bear::poseidon2` | 6 | Width-16 and width-24 `KoalaBear` Poseidon2 `permute`, `compress` and `hash` | `KoalaBearPoseidon.lean` |
 
-`BabyBear::dot_product` and `KoalaBear::dot_product` accept slices of any length without panicking or overflowing and compute the field inner product over the first `min(a.len(), b.len())` elements, ignoring any trailing elements of the longer slice. `ordinary_sample_f` reduces a 32-byte little-endian integer modulo `p^5`; `gamma_sample_f` reduces modulo `p^5 - 1` and adds `1` (hence nonzero); `ordinary_sample_g` and `gamma_sample_g` apply those to `(block0, block1)` for `(lo, hi)`. No distributional claim is proved in Lean.
+Reproduce the benchmarks (platform-tools v1.57 at `PLATFORM_TOOLS_DIR`), replay every Lean proof (`backends/lean` of Aeneas `nightly-2026.11.10-0d21a9e` under Lean `4.36.0-rc2` at `AENEAS_LEAN_DIR`), and check the 155-function coverage manifest with these scripts.
 
-## Trusted
+```sh
+bench/run.sh PLATFORM_TOOLS_DIR
+proofs/check.sh AENEAS_LEAN_DIR
+proofs/coverage.sh
+```
 
-- The Charon/Aeneas Rust-to-Lean translation (`aeneas` commit `0d21a9e`), the Lean `4.36.0-rc2` kernel, and the Rust compiler.
-- The two hand-written definitions in `proofs/lean/SolmathFields/FunsExternal.lean` implementing `?` on `Option` (`core::ops::try_trait::Try::branch` and `core::ops::try_trait::FromResidual::from_residual`, used by `quintic.rs` and `decic.rs`); these are definitions, not axioms.
-- The Poseidon2 round constants and internal diagonals are the tables in the crate source, tested against Plonky3 0.6.1 by `tests/differential.rs`. KoalaBear's Poseidon2 constants and round counts are Plonky3's, not SP1's (sp1-primitives 6.10.0 uses width 16 with 30 rounds and different constants).
+## Aspis privacy pool result
 
-## Testing
+`solmath-fields` was extracted from [Aspis](https://github.com/DJBarker87/aspisZK), a Circle STARK privacy pool on Solana whose verifier uses `quintic` and `decic` unchanged. The Aspis pool previously ran width-24 Mersenne-31 Poseidon2 with shift-and-fold reduction at 29,826 CU per permutation and 597,611 CU per depth-20 Merkle path, against 11,743 and 235,952 CU here. With `solmath_fields::poseidon2` in place of the shift-and-fold permutation, an Aspis deposit drops from 750,392 to 322,281 CU and a checkpoint drops from 266,944 to 142,076 CU on the Aspis test harness; the change ships in the next Aspis release.
 
-`cargo test --release` compares M31, BabyBear, KoalaBear, their quartic extensions (including inverses, `dot_product`, and Montgomery conversion) and every Poseidon2 instance against Plonky3 0.6.1, and QM31, Quintic and Decic against schoolbook polynomial arithmetic (100,000 random cases per field test, 20,000 random states per Poseidon2 instance).
+## Compatibility
 
-The crate has not had an external audit.
+Field moduli, quartic extensions (`X^4 - 11` for `BabyBearExt4`, `X^4 - 3` for `KoalaBearExt4`), `R = 2^32` Montgomery conversions (`to_monty`, `from_monty`) and the round counts, internal diagonals and round constants of all five Poseidon2 permutations follow Plonky3 0.6.1. `cargo test --release` checks 100,000 random inputs per field and 20,000 random states per Poseidon2 width against Plonky3 0.6.1, plus schoolbook polynomial checks for `Qm31`, `Quintic` and `Decic`. KoalaBear's Poseidon2 parameters are Plonky3's, not SP1's.
 
-## Origin
+## Proof foundations
 
-Extracted from [Aspis](https://github.com/DJBarker87/aspisZK), whose on-chain verifier uses `quintic.rs` and `decic.rs` unchanged. Licensed under MIT or Apache-2.0.
+Every theorem in [`proofs/AXIOMS.txt`](proofs/AXIOMS.txt) depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). The verification trusts the Charon and Aeneas Rust-to-Lean translation, the Lean `4.36.0-rc2` kernel and Rust compiler, and two small hand-written definitions in `proofs/lean/SolmathFields/FunsExternal.lean` that model Rust's `?` operator on `Option` (`Try::branch` and `FromResidual::from_residual`).
+
+## Licence
+
+`solmath-fields` is a companion crate in the [SolMath](https://github.com/DJBarker87/solmath) repository, licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE). [Plonky3](https://github.com/Plonky3/Plonky3) defines the field parameters and Poseidon2 round constants matched here, and [Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate the Rust source into Lean 4.

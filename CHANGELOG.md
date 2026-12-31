@@ -2,11 +2,28 @@
 
 ## solmath-fields 0.1.0 - 2026-12-31
 
-- Added `crates/solmath-fields`: `no_std`, zero-dependency, `#![forbid(unsafe_code)]`, allocation-free prime-field, extension-field and Poseidon2 crate for Solana sBPF (`M31`, `Qm31`, `Quintic`, `Decic`, `BabyBear`, `BabyBearExt4`, `KoalaBear`, `KoalaBearExt4`, M31 width-24 Poseidon2, and BabyBear/KoalaBear width-16 and width-24 Poseidon2).
-- Tuned `BabyBear::{add, sub}` and `KoalaBear::{add, sub}` with `P`-offset `mod64` reduction (3.12 CU add, 3.88 CU sub on sBPF v3) and added 3-term batched `BabyBear::dot_product` and `KoalaBear::dot_product` (6,699 CU per 1,000 terms in both overflow-check settings).
-- Added sBPF v3 CU, code-size and stack-frame benchmark harness (`bench/run.sh`, `bench/results.json`, `bench/RESULTS.md`) comparing against Plonky3 0.6.1, Starkraft `stark-field` (`447769e3`), and `risc0-core` 3.0.2 with both `overflow-checks = false` and `overflow-checks = true`.
-- Added Charon/Aeneas Lean 4 proofs (`proofs/lean/`, `proofs/check.sh`) covering all 155/155 public functions of the crate, verified by `proofs/coverage.tsv` and `proofs/coverage.sh` with `#print axioms` recorded in `proofs/AXIOMS.txt` (only `propext`, `Classical.choice`, `Quot.sound`; zero `sorry`, axioms, or `native_decide`).
-- Kept `src/m31.rs`, `src/qm31.rs`, `src/poseidon2.rs`, `src/quintic.rs` and `src/decic.rs` byte-identical to `TRANSLATION BASE` (`3034810`).
+- Added `crates/solmath-fields`, a `no_std`, zero-dependency,
+  `#![forbid(unsafe_code)]`, allocation-free prime-field, extension-field, and
+  Poseidon2 crate for Solana sBPF (`M31` with `Qm31`, `Quintic`, `Decic`, and
+  width-24 Poseidon2; `BabyBear` with `BabyBearExt4` and width-16/24 Poseidon2;
+  `KoalaBear` with `KoalaBearExt4` and width-16/24 Poseidon2), matching Plonky3
+  0.6.1 parameters and differential tests (100,000 random inputs per field,
+  20,000 random states per Poseidon2 width).
+- Tuned arithmetic around sBPF's 1-CU `mod64` instruction: 2.88 CU base-field
+  multiplication across `M31`, `BabyBear`, and `KoalaBear`, 3.12 CU addition and
+  3.88 CU subtraction on `BabyBear` and `KoalaBear`, 6,699 CU per 1,000-term
+  batched `dot_product`, 6,680 to 12,179 CU Poseidon2 permutations across all
+  five instances, and a 392-byte maximum stack frame.
+- Added Charon and Aeneas Lean 4 proofs (`proofs/lean/`, `proofs/translate.sh`,
+  `proofs/check.sh`) covering all 155 public functions, enforced by
+  `proofs/coverage.tsv` and `proofs/coverage.sh` with `#print axioms` output
+  recorded in `proofs/AXIOMS.txt` (`propext`, `Classical.choice`, and
+  `Quot.sound` only; no `sorry`, custom axioms, or `native_decide`).
+- Added an sBPF v3 Mollusk 0.17.1 benchmark harness (`bench/run.sh`,
+  `bench/RESULTS.md`, `bench/results.json`) measuring compute units, ELF sizes,
+  instruction profiles, and stack frames against Plonky3 0.6.1, Starkraft
+  `stark-field` (`447769e3`), and `risc0-core` 3.0.2 under both
+  `overflow-checks` settings.
 
 ## 0.2.0 - 2026-07-14
 
