@@ -27,7 +27,7 @@ namespace SolmathFields
 def baby_bear.BabyBear := Std.U32
 
 /-- [solmath_fields::baby_bear::BabyBearExt4]
-    Source: 'src/baby_bear/mod.rs', lines 172:0-172:45
+    Source: 'src/baby_bear/mod.rs', lines 241:0-241:45
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBearExt4 := Array Std.U32 4#usize
@@ -71,7 +71,7 @@ structure decic.DenseDotGF where
 def koala_bear.KoalaBear := Std.U32
 
 /-- [solmath_fields::koala_bear::KoalaBearExt4]
-    Source: 'src/koala_bear/mod.rs', lines 171:0-171:46
+    Source: 'src/koala_bear/mod.rs', lines 240:0-240:46
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBearExt4 := Array Std.U32 4#usize
