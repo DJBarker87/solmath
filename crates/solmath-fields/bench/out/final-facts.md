@@ -195,3 +195,63 @@ CU per operation; `a / b` is `overflow-checks = false / true`, a single figure m
 ### Binding mutability only (no caller-visible signature change)
 
 - `BabyBear::dot_product`, `KoalaBear::dot_product`, `quintic::m31_dot` (parameter binding `mut` moved inside/outside parameter list; call signature unchanged).
+
+## RECONCILIATION NOTE (lead, merged tree): counts and API list after the verifier-export merge
+
+The Plonky3 0.8.0 tables above are current. These lines from the export record supersede any earlier count in this file: public functions 176; coverage 176/176 with 189 theorem references; 986 Lean declarations in 14 files; 201 `#print axioms` lines, all standard; tests 16 differential + 3 optimisation + 29 doctests.
+
+- **Public functions**: 176 `pub fn` / `pub const fn` items (up from 167 at `203f1cf` and 155 at `ff2d420`: 20 added since `ff2d420`, 2 previously private `quintic` helpers made public, 6 previously internalised `quintic` helpers restored to `pub`, and 1 dead helper `quintic::m31_inv` removed; 4 `quintic` constants were also made public: `P_U64`, `P_U32`, `FROB1`, `FROB2`).
+- **Proof coverage (`proofs/coverage.sh`)**: `176/176` public functions covered, `189` theorem references verified, `14` Lean proof files free of `sorry`, `axiom`, `native_decide`, and `admit`.
+- **Lean theorem and lemma declarations**: `986` total across the 14 proof files (`983` audited against `ff2d420` in `proofs/STATEMENTS-DIFF.md`, plus `3` added in `b30728d`: `m31_double_correct`, `fold_m31_canonical`, and `frob_apply_correct`). Every theorem listed in `proofs/coverage.tsv` at `ff2d420` for functions that remain in the crate (including M31 width-24 `SolmathFields.Correct.permute_correct`, `SolmathFields.Correct.compress_correct`, and `SolmathFields.Correct.hash_correct`) is byte-identical in statement; `m31_inv_correct` and `m31_inv_pow` were removed with the deleted dead helper `quintic::m31_inv` (see `proofs/STATEMENTS-DIFF.md`).
+- **Axioms (`proofs/AXIOMS.txt`)**: `201` `#print axioms` lines; every line is within `[propext, Classical.choice, Quot.sound]`.
+
+## New public functions (28 added or made public since `ff2d420`)
+
+### Added in earlier `solmath-fields-final` work (19 functions)
+
+| function | description |
+|:--|:--|
+| `M31::dot_product(a: &[Self], b: &[Self]) -> Self` | Inner product over the common slice length, reducing once per four products (8-wide loop). |
+| `M31::sum(xs: &[Self]) -> Self` | Slice sum with one modular reduction per 1,048,576 terms (16-wide loop). |
+| `M31::eval_poly(coeffs: &[Self], x: Self) -> Self` | Degree-4 blocked Horner polynomial evaluation over `M31` (`ZERO` on empty slice). |
+| `M31::batch_inv(xs: &[Self], out: &mut [Self]) -> bool` | Out-of-place Montgomery batch inversion using `out` as scratch (no heap; `false` on length mismatch or zero). |
+| `M31::batch_inv_in_place(xs: &mut [Self], scratch: &mut [Self]) -> bool` | In-place Montgomery batch inversion using caller scratch (no heap; `false` on short scratch or zero). |
+| `Qm31::square(self) -> Self` | Dedicated `Qm31` squaring in eight multiplications and six reductions. |
+| `Qm31::try_inv(self) -> Option<Self>` | Multiplicative inverse in `Qm31` via `M31[i]` norm and one `M31::try_inv` (`None` on zero). |
+| `BabyBear::batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool` | In-place Montgomery batch inversion over `BabyBear` using caller scratch. |
+| `BabyBear::eval_poly(coeffs: &[Self], x: Self) -> Self` | 4-step Horner polynomial evaluation over `BabyBear`. |
+| `BabyBearExt4::dot_base(a: &[Self], b: &[BabyBear]) -> Self` | Inner product of a `BabyBearExt4` slice with a `BabyBear` slice, reducing per four products. |
+| `BabyBearExt4::dot_product(a: &[Self], b: &[Self]) -> Self` | Inner product of two `BabyBearExt4` slices with deferred degree-7 reduction mod `X^4 - 11`. |
+| `BabyBearExt4::batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool` | In-place batch inversion over `BabyBearExt4` using one base-field `BabyBear::try_inv`. |
+| `BabyBearExt4::eval_poly(coeffs: &[Self], x: Self) -> Self` | Horner polynomial evaluation over `BabyBearExt4` with pre-scaled `W * x` coordinates. |
+| `KoalaBear::batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool` | In-place Montgomery batch inversion over `KoalaBear` using caller scratch. |
+| `KoalaBear::eval_poly(coeffs: &[Self], x: Self) -> Self` | 4-step Horner polynomial evaluation over `KoalaBear`. |
+| `KoalaBearExt4::dot_base(a: &[Self], b: &[KoalaBear]) -> Self` | Inner product of a `KoalaBearExt4` slice with a `KoalaBear` slice, reducing per four products. |
+| `KoalaBearExt4::dot_product(a: &[Self], b: &[Self]) -> Self` | Inner product of two `KoalaBearExt4` slices with deferred degree-7 reduction mod `X^4 - 3`. |
+| `KoalaBearExt4::batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool` | In-place batch inversion over `KoalaBearExt4` using one base-field `KoalaBear::try_inv`. |
+| `KoalaBearExt4::eval_poly(coeffs: &[Self], x: Self) -> Self` | Horner polynomial evaluation over `KoalaBearExt4` with pre-scaled `W * x` coordinates. |
+
+### Verifier API expansion in `b30728d` (9 functions and 4 constants)
+
+See `bench/out/verifier-api.md` for the full 117-item mapping against the Aspis V2 verifier.
+
+| item | description |
+|:--|:--|
+| `M31::double(self) -> Self` | Thin composition `self.add(self)` returning canonical `2 * self mod p`. |
+| `quintic::P_U64` | Modulus `2^31 - 1` as `u64` for delayed-reduction arithmetic. |
+| `quintic::P_U32` | Modulus `2^31 - 1` as `u32` for canonical limb checks and masking. |
+| `quintic::FROB1` | Linear Frobenius map `x -> x^p` on the power basis of `F_{p^5}` (`[[u64; 5]; 4]`). |
+| `quintic::FROB2` | Squared Frobenius map `x -> x^{p^2}` on the power basis of `F_{p^5}` (`[[u64; 5]; 4]`). |
+| `quintic::fold_m31(x: u64) -> u64` | Two-step Mersenne fold of any `u64` to a canonical value `< p` returned as `u64`. |
+| `quintic::red1(x: u64) -> u32` | Single-step Mersenne reduction for `x < 2^31 * p`; returns canonical `u32 < p`. |
+| `quintic::red_u64(x: u64) -> u32` | Full Mersenne reduction of any `u64` to canonical `u32 < p`. |
+| `quintic::Quintic::mul_raw(self, rhs: Self) -> [u64; 5]` | Unreduced product of two canonical `Quintic` values (`limbs < 2^64`, reduced by `red_u64`). |
+| `quintic::Quintic::mul_lazy(self, rhs: Self) -> [u64; 5]` | Unreduced product folded once per limb (`limbs <= 28 * p`) for deferred accumulation. |
+| `quintic::Quintic::mul_double(self, rhs: Self) -> [u64; 5]` | Unreduced `2 * self * rhs` with limbs `< 2^64`, reduced by `red_u64`. |
+| `quintic::frob_apply(x: Quintic, m: &[[u64; 5]; 4]) -> Quintic` | Applies a Frobenius matrix with entries `< p` to canonical `x`, returning canonical `Quintic`. |
+| `quintic::inv_f(x: Quintic) -> Quintic` | Multiplicative inverse in `F_{p^5}` via Frobenius norm (`Quintic::ZERO` on zero). |
+
+- `quintic::m31_inv` (removed; unused after `M31::try_inv` and `quintic::inv_f` switched to dedicated chains). The six `quintic` helpers internalised in `e11a767` (`Quintic::mul_raw`, `fold_m31`, `frob_apply`, `inv_f`, `red1`, `red_u64`) were restored to `pub` in `b30728d` with preconditions, bounds, doctests, and explicit Lean theorems.
+
+### No longer `const fn` (2 items)
+
