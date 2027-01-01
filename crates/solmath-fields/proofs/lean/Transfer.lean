@@ -10,14 +10,19 @@ open Lean Elab Term Tactic Meta
 namespace CheckedTransfer
 
 private def checkedName (n : Name) : Name :=
-  n.replacePrefix `SolmathFields `SolmathFieldsChecked
+  if (`SolmathFields).isPrefixOf n then
+    n.replacePrefix `SolmathFields `SolmathFieldsChecked
+  else if (`SolmathHash).isPrefixOf n then
+    n.replacePrefix `SolmathHash `SolmathHashChecked
+  else
+    n
 
 elab "checked_statement% " old:ident : term => do
   let ci ← getConstInfo old.getId
   let env ← getEnv
   let result := ci.type.replace fun e => do
     let .const n us := e | none
-    guard (!n.isInternal && (`SolmathFields).isPrefixOf n && env.contains (checkedName n))
+    guard (!n.isInternal && ((`SolmathFields).isPrefixOf n || (`SolmathHash).isPrefixOf n) && env.contains (checkedName n))
     return .const (checkedName n) us
   return result
 
@@ -28,6 +33,8 @@ elab "transfer_from " old:ident : tactic => do
   for n in ty.getUsedConstants do
     if !n.isInternal && (`SolmathFieldsChecked).isPrefixOf n then
       rules := rules.push (mkIdent (n.replacePrefix `SolmathFieldsChecked `Refinement))
+    else if !n.isInternal && (`SolmathHashChecked).isPrefixOf n then
+      rules := rules.push (mkIdent (n.replacePrefix `SolmathHashChecked `RefinementHash))
   if !rules.isEmpty then
     evalTactic (← `(tactic| simp only [$[$rules:ident],*]))
   evalTactic (← `(tactic| exact $old:ident))

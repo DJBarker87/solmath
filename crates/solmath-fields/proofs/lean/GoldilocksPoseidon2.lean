@@ -1,4 +1,6 @@
 import Goldilocks
+import Poseidon
+import DepBridge
 
 /-! # Poseidon2 over Goldilocks at widths 8, 12, and 16 (`x^7`)
 
@@ -13,9 +15,10 @@ set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 1500000
 
-namespace SolmathFields.Correct.GoldilocksPoseidon2
+namespace SolmathHash.Correct.GoldilocksPoseidon2
 open Aeneas Aeneas.Std Aeneas.Std.Result ControlFlow
-open SolmathFields.Correct SolmathFields.Correct.Goldilocks
+open SolmathFields SolmathFields.Correct SolmathFields.Correct.Goldilocks SolmathHash SolmathHash.DepBridge
+open SolmathHash.Correct (blockN)
 
 /-! ## Width-generic lane, array, and loop primitives -/
 
@@ -90,11 +93,11 @@ private theorem castUsize64GL (x : Usize) : (UScalar.cast .U64 x).val = x.val :=
   | inl e => simp only [e] at h; omega
   | inr e => simp only [e] at h; omega
 
-private theorem slice_idx_gl (s : Slice goldilocks.Goldilocks) (i : Usize) (h : i.val < s.val.length) :
+private theorem slice_idx_gl (s : Slice solmath_fields.goldilocks.Goldilocks) (i : Usize) (h : i.val < s.val.length) :
     Slice.index_usize s i = .ok (s.val[i.val]) := by
   unfold Slice.index_usize; simp [h]
 
-private theorem imuGL {W : Usize} (st : Array goldilocks.Goldilocks W) (i : Usize) (h : i.val < W.val) :
+private theorem imuGL {W : Usize} (st : Array solmath_fields.goldilocks.Goldilocks W) (i : Usize) (h : i.val < W.val) :
     Array.index_mut_usize st i =
       .ok (st.val[i.val]'(by rw [lenGL]; exact h), Aeneas.Std.Array.set st i) := by
   unfold Array.index_mut_usize
@@ -104,11 +107,11 @@ private theorem imuGL {W : Usize} (st : Array goldilocks.Goldilocks W) (i : Usiz
 def RepGL {W : Usize} (st : Array U64 W) (z : ℕ → FGL) : Prop :=
   ∀ k < W.val, laneGL st k < pGL ∧ (laneGL st k : FGL) = z k
 
-theorem zero_repGL (W : Usize) : RepGL (Array.repeat W goldilocks.Goldilocks.ZERO) (fun _ => 0) := by
+theorem zero_repGL (W : Usize) : RepGL (Array.repeat W solmath_fields.goldilocks.Goldilocks.ZERO) (fun _ => 0) := by
   intro k hk
-  have : laneGL (Array.repeat W goldilocks.Goldilocks.ZERO) k = 0 := by
+  have : laneGL (Array.repeat W solmath_fields.goldilocks.Goldilocks.ZERO) k = 0 := by
     dsimp only [laneGL]
-    unfold goldilocks.Goldilocks.ZERO
+    unfold solmath_fields.goldilocks.Goldilocks.ZERO
     rw [Array.repeat_val, List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_replicate]; rfl
   rw [this]; exact ⟨by omgGL, by simp⟩
 
@@ -123,14 +126,14 @@ theorem repGL_set {W : Usize} {st : Array U64 W} {z : ℕ → FGL}
   · rw [ite_eq_right e, ite_eq_right e]; exact h k hk
 
 theorem digest4_rep {W : Usize} (hW : 4 ≤ W.val)
-    (digFn : Array goldilocks.Goldilocks W → Result (Array goldilocks.Goldilocks 4#usize))
+    (digFn : Array solmath_fields.goldilocks.Goldilocks W → Result (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (hdig : ∀ st, digFn st = do
       let g0 ← Array.index_usize st 0#usize
       let g1 ← Array.index_usize st 1#usize
       let g2 ← Array.index_usize st 2#usize
       let g3 ← Array.index_usize st 3#usize
       ok (Array.make 4#usize [g0, g1, g2, g3]))
-    {st : Array goldilocks.Goldilocks W} {z : ℕ → FGL} (h : RepGL st z) :
+    {st : Array solmath_fields.goldilocks.Goldilocks W} {z : ℕ → FGL} (h : RepGL st z) :
     ∃ d, digFn st = .ok d ∧ ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = z k := by
   obtain ⟨m0, e0, v0⟩ := idxGL_n st 0#usize 0 rfl (by change 0 < W.val; omega)
   obtain ⟨m1, e1, v1⟩ := idxGL_n st 1#usize 1 rfl (by change 1 < W.val; omega)
@@ -272,42 +275,42 @@ def hashSpecGL (R : ℕ) (hR : 0 < R) (perm : (ℕ → FGL) → ℕ → FGL)
 
 theorem hash_genericGL (W R : Usize) (hR0 : 0 < R.val) (hRW : R.val + 1 < W.val) (hW : W.val < 100)
     (permSpec : (ℕ → FGL) → ℕ → FGL)
-    (permFn : Array goldilocks.Goldilocks W → Result (Array goldilocks.Goldilocks W))
+    (permFn : Array solmath_fields.goldilocks.Goldilocks W → Result (Array solmath_fields.goldilocks.Goldilocks W))
     (hperm : ∀ st z, RepGL st z → ∃ out, permFn st = .ok out ∧ RepGL out (permSpec z))
-    (digFn : Array goldilocks.Goldilocks W → Result (Array goldilocks.Goldilocks 4#usize))
+    (digFn : Array solmath_fields.goldilocks.Goldilocks W → Result (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (hdig : ∀ st z, RepGL st z →
       ∃ d, digFn st = .ok d ∧ ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = z k)
-    (innerBody : Slice goldilocks.Goldilocks → Array goldilocks.Goldilocks W × Usize × Usize →
-      Result (ControlFlow (Array goldilocks.Goldilocks W × Usize × Usize)
-        (Array goldilocks.Goldilocks W × Usize)))
+    (innerBody : Slice solmath_fields.goldilocks.Goldilocks → Array solmath_fields.goldilocks.Goldilocks W × Usize × Usize →
+      Result (ControlFlow (Array solmath_fields.goldilocks.Goldilocks W × Usize × Usize)
+        (Array solmath_fields.goldilocks.Goldilocks W × Usize)))
     (hinner : ∀ input st at_ lane, innerBody input (st, at_, lane) =
       if lane < R then
         if at_ < Slice.len input then do
           let g ← Array.index_usize st lane
           let g1 ← Slice.index_usize input at_
-          let g2 ← goldilocks.Goldilocks.add g g1
+          let g2 ← solmath_fields.goldilocks.Goldilocks.add g g1
           let a ← Array.update st lane g2
           let lane1 ← lift (core.num.Usize.wrapping_add lane 1#usize)
           let at1 ← lift (core.num.Usize.wrapping_add at_ 1#usize)
           ok (cont (a, at1, lane1))
         else ok (done (st, at_))
       else ok (done (st, at_)))
-    (outerBody : Slice goldilocks.Goldilocks → Array goldilocks.Goldilocks W × Usize →
-      Result (ControlFlow (Array goldilocks.Goldilocks W × Usize) (Array goldilocks.Goldilocks W)))
+    (outerBody : Slice solmath_fields.goldilocks.Goldilocks → Array solmath_fields.goldilocks.Goldilocks W × Usize →
+      Result (ControlFlow (Array solmath_fields.goldilocks.Goldilocks W × Usize) (Array solmath_fields.goldilocks.Goldilocks W)))
     (houter : ∀ input st at_, outerBody input (st, at_) =
       if at_ < Slice.len input then do
         let (st1, at1) ← loop (innerBody input) (st, at_, 0#usize)
         let st2 ← permFn st1
         ok (cont (st2, at1))
       else ok (done st))
-    (hashFn : goldilocks.Goldilocks → Slice goldilocks.Goldilocks →
-      Result (Array goldilocks.Goldilocks 4#usize))
+    (hashFn : solmath_fields.goldilocks.Goldilocks → Slice solmath_fields.goldilocks.Goldilocks →
+      Result (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (hhash : ∀ domain input, hashFn domain input = do
-      let st := Array.repeat W goldilocks.Goldilocks.ZERO
+      let st := Array.repeat W solmath_fields.goldilocks.Goldilocks.ZERO
       let st1 ← Array.update st R domain
       let i := Slice.len input
       let i1 ← lift (UScalar.cast .U64 i)
-      let g ← goldilocks.Goldilocks.reduce i1
+      let g ← solmath_fields.goldilocks.Goldilocks.reduce i1
       let i2 ← lift (Std.Usize.wrapping_add R 1#usize)
       let (_, index_mut_back) ← Array.index_mut_usize st1 i2
       let b ← core.slice.Slice.is_empty input
@@ -316,8 +319,8 @@ theorem hash_genericGL (W R : Usize) (hR0 : 0 < R.val) (hRW : R.val + 1 < W.val)
         else ok (index_mut_back g)
       let st3 ← loop (outerBody input) (st2, 0#usize)
       digFn st3)
-    (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
-    (input : Slice goldilocks.Goldilocks)
+    (domain : solmath_fields.goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice solmath_fields.goldilocks.Goldilocks)
     (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
     let xs := input.val.map fun x => (x.val : FGL)
     ∃ d, hashFn domain input = .ok d ∧
@@ -325,7 +328,7 @@ theorem hash_genericGL (W R : Usize) (hR0 : 0 < R.val) (hRW : R.val + 1 < W.val)
   intro xs
   let L := input.val.length
   have hL : (Slice.len input).val = L := Slice.len_val input
-  have hchunk : ∀ (st : Array goldilocks.Goldilocks W) (z : ℕ → FGL) (at0 : Usize),
+  have hchunk : ∀ (st : Array solmath_fields.goldilocks.Goldilocks W) (z : ℕ → FGL) (at0 : Usize),
       RepGL st z → at0.val < L →
       ∃ y, loop (innerBody input) (st, at0, 0#usize) = .ok y ∧
         y.2.val = at0.val + min R.val (L - at0.val) ∧
@@ -362,7 +365,7 @@ theorem hash_genericGL (W R : Usize) (hR0 : 0 < R.val) (hRW : R.val + 1 < W.val)
       have hy_c : y.val < pGL := by rw [← vy]; exact hinput a.val hal
       obtain ⟨r, er, Br, Vr⟩ := Goldilocks.add_correct x y hx_c hy_c
       rw [hinner]
-      simp only [hlt, hlt2, ↓reduceIte, ex, ey, er, updU64W u lane r (by omega), lift, bind_ok]
+      simp only [hlt, hlt2, ↓reduceIte, ex, ey, goldilocks_add, er, updU64W u lane r (by omega), lift, bind_ok]
       refine ⟨_, rfl, ?_, ?_, ?_, ?_, ?_⟩
       · dsimp only; rw [nextGL hW lane (by omega)]; omega
       · dsimp only; rw [nextGL hW lane (by omega), succ_lt_valGL hlt2]; omega
@@ -400,7 +403,7 @@ theorem hash_genericGL (W R : Usize) (hR0 : 0 < R.val) (hRW : R.val + 1 < W.val)
           if a < Slice.len input then do
             let g ← Array.index_usize u lane
             let g1 ← Slice.index_usize input a
-            let g2 ← goldilocks.Goldilocks.add g g1
+            let g2 ← solmath_fields.goldilocks.Goldilocks.add g g1
             let a1 ← Array.update u lane g2
             let lane1 ← lift (core.num.Usize.wrapping_add lane 1#usize)
             let at1 ← lift (core.num.Usize.wrapping_add a 1#usize)
@@ -424,7 +427,7 @@ theorem hash_genericGL (W R : Usize) (hR0 : 0 < R.val) (hRW : R.val + 1 < W.val)
           rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)]
       rw [← htake]; exact hu
   -- Outer absorption loop
-  have houter_ok : ∀ (n : ℕ) (st : Array goldilocks.Goldilocks W) (at0 : Usize) (z : ℕ → FGL),
+  have houter_ok : ∀ (n : ℕ) (st : Array solmath_fields.goldilocks.Goldilocks W) (at0 : Usize) (z : ℕ → FGL),
       at0.val ≤ L → L - at0.val ≤ n * R.val → RepGL st z →
       ∃ out, loop (outerBody input) (st, at0) = .ok out ∧
         RepGL out (absorbGL R.val hR0 permSpec (xs.drop at0.val) z) := by
@@ -492,7 +495,7 @@ theorem hash_genericGL (W R : Usize) (hR0 : 0 < R.val) (hRW : R.val + 1 < W.val)
     Goldilocks.reduce_correct (UScalar.cast .U64 (Slice.len input))
   have hlenF : (lenGL_.val : FGL) = (xs.length : FGL) := by
     rw [hlenGLv, castUsize64GL, hL]; simp [xs, L]
-  let st0 := Array.repeat W goldilocks.Goldilocks.ZERO
+  let st0 := Array.repeat W solmath_fields.goldilocks.Goldilocks.ZERO
   let st1 := Aeneas.Std.Array.set st0 R domain
   let st_init := Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add R 1#usize) lenGL_
   have R1 : RepGL st1 (fun k => if k = R.val then (domain.val : FGL) else 0) :=
@@ -514,10 +517,10 @@ theorem hash_genericGL (W R : Usize) (hR0 : 0 < R.val) (hRW : R.val + 1 < W.val)
     unfold core.slice.Slice.is_empty
     change ok (decide ((Slice.len input).val = 0)) = ok (decide (L = 0))
     rw [hL]
-  have hupd0 := updU64W (Array.repeat W goldilocks.Goldilocks.ZERO) R domain hR_lt
-  have himu1 := imuGL (Aeneas.Std.Array.set (Array.repeat W goldilocks.Goldilocks.ZERO) R domain)
+  have hupd0 := updU64W (Array.repeat W solmath_fields.goldilocks.Goldilocks.ZERO) R domain hR_lt
+  have himu1 := imuGL (Aeneas.Std.Array.set (Array.repeat W solmath_fields.goldilocks.Goldilocks.ZERO) R domain)
     (Std.Usize.wrapping_add R 1#usize) hR1_lt
-  simp only [hupd0, lift, hlenGL, himu1, hisEmpty, bind_ok]
+  simp only [hupd0, lift, goldilocks_reduce, hlenGL, himu1, hisEmpty, bind_ok]
   let z0 : ℕ → FGL := fun k =>
     if k = R.val then (domain.val : FGL) else if k = R.val + 1 then (xs.length : FGL) else 0
   have hst2 : ∃ st2, (if decide (L = 0) = true then permFn st_init else ok st_init) = .ok st2 ∧
@@ -580,17 +583,17 @@ private theorem pm1_shr_ok (s : U32) (hs : s.val < 64) :
   obtain ⟨c, hc, hcv⟩ := u64_shr_ok d s hs
   exact ⟨c, by simp only [hd, Std.bind_tc_ok, hc], by rw [hcv, hdv]⟩
 
-private theorem pm1_shr2_ok : ∃ c : U64, goldilocks.poseidon2.PM1_SHR2 = .ok c ∧ c.val = (pGL - 1) / 4 := by
-  unfold goldilocks.poseidon2.PM1_SHR2; exact pm1_shr_ok 2#u32 (by decide)
+private theorem pm1_shr2_ok : ∃ c : U64, poseidon2.goldilocks.PM1_SHR2 = .ok c ∧ c.val = (pGL - 1) / 4 := by
+  unfold poseidon2.goldilocks.PM1_SHR2; rw [goldilocks_P]; exact pm1_shr_ok 2#u32 (by decide)
 
-private theorem pm1_shr3_ok : ∃ c : U64, goldilocks.poseidon2.PM1_SHR3 = .ok c ∧ c.val = (pGL - 1) / 8 := by
-  unfold goldilocks.poseidon2.PM1_SHR3; exact pm1_shr_ok 3#u32 (by decide)
+private theorem pm1_shr3_ok : ∃ c : U64, poseidon2.goldilocks.PM1_SHR3 = .ok c ∧ c.val = (pGL - 1) / 8 := by
+  unfold poseidon2.goldilocks.PM1_SHR3; rw [goldilocks_P]; exact pm1_shr_ok 3#u32 (by decide)
 
-private theorem pm1_shr4_ok : ∃ c : U64, goldilocks.poseidon2.PM1_SHR4 = .ok c ∧ c.val = (pGL - 1) / 16 := by
-  unfold goldilocks.poseidon2.PM1_SHR4; exact pm1_shr_ok 4#u32 (by decide)
+private theorem pm1_shr4_ok : ∃ c : U64, poseidon2.goldilocks.PM1_SHR4 = .ok c ∧ c.val = (pGL - 1) / 16 := by
+  unfold poseidon2.goldilocks.PM1_SHR4; rw [goldilocks_P]; exact pm1_shr_ok 4#u32 (by decide)
 
-private theorem pm1_shr5_ok : ∃ c : U64, goldilocks.poseidon2.PM1_SHR5 = .ok c ∧ c.val = (pGL - 1) / 32 := by
-  unfold goldilocks.poseidon2.PM1_SHR5; exact pm1_shr_ok 5#u32 (by decide)
+private theorem pm1_shr5_ok : ∃ c : U64, poseidon2.goldilocks.PM1_SHR5 = .ok c ∧ c.val = (pGL - 1) / 32 := by
+  unfold poseidon2.goldilocks.PM1_SHR5; rw [goldilocks_P]; exact pm1_shr_ok 5#u32 (by decide)
 
 private theorem wshr_u64_val (x : U64) (s : U32) (hs : s.val < 64) :
     (Std.U64.wrapping_shr x s).val = x.val / 2 ^ s.val := by
@@ -614,28 +617,28 @@ private theorem wsub_zero_val (x : U64) :
 
 /-- S-box `x^7` over `FGL`. -/
 theorem sbox_correct (x : U64) :
-    ∃ r, goldilocks.poseidon2.sbox x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (x.val : FGL) ^ 7 := by
+    ∃ r, poseidon2.goldilocks.sbox x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (x.val : FGL) ^ 7 := by
   obtain ⟨x2, hx2, vx2⟩ := square_lazy_correct x
   obtain ⟨x3, hx3, vx3⟩ := mul_lazy_correct x2 x
   obtain ⟨x6, hx6, vx6⟩ := square_lazy_correct x3
   obtain ⟨x7, hx7, cx7, vx7⟩ := mul_raw_correct x6 x
   refine ⟨x7, ?_, cx7, ?_⟩
-  · unfold goldilocks.poseidon2.sbox; simp only [hx2, hx3, hx6, hx7, bind_ok]
+  · unfold poseidon2.goldilocks.sbox; simp only [p2_gl_square_lazy, p2_gl_mul_lazy, p2_gl_mul_raw, hx2, hx3, hx6, hx7, bind_ok]
   · rw [vx7, vx6, vx3, vx2]; ring
 
 /-- `div2(x)` computes `x / 2` in `FGL` for canonical `x < pGL`. -/
 theorem div2_correct (x : U64) (hx : x.val < pGL) :
-    ∃ r, goldilocks.poseidon2.div2 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (2 : FGL)⁻¹ * (x.val : FGL) := by
-  unfold goldilocks.poseidon2.div2
+    ∃ r, poseidon2.goldilocks.div2 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (2 : FGL)⁻¹ * (x.val : FGL) := by
+  unfold poseidon2.goldilocks.div2
   simp only [lift, bind_ok]
   set r := x &&& 1#u64
   set hi := Std.U64.wrapping_shr x 1#u32
-  set prod := core.num.U64.wrapping_mul r goldilocks.poseidon2.HALF_P_PLUS_1
+  set prod := core.num.U64.wrapping_mul r poseidon2.goldilocks.HALF_P_PLUS_1
   set res := core.num.U64.wrapping_add hi prod
   have hr : r.val = x.val % 2 := and_pow2_sub_one x 1 (by decide) 1#u64 rfl
   have hhi : hi.val = x.val / 2 := by simpa using wshr_u64_val x 1#u32 (by decide)
-  have hhalf : goldilocks.poseidon2.HALF_P_PLUS_1.val = (pGL + 1) / 2 := by
-    unfold goldilocks.poseidon2.HALF_P_PLUS_1; rfl
+  have hhalf : poseidon2.goldilocks.HALF_P_PLUS_1.val = (pGL + 1) / 2 := by
+    unfold poseidon2.goldilocks.HALF_P_PLUS_1; rfl
   have hprod : prod.val = r.val * ((pGL + 1) / 2) := by
     rw [core.num.U64.wrapping_mul_val_eq, size64, hhalf, Nat.mod_eq_of_lt (by omgGL)]
   have hres : res.val = hi.val + prod.val := by
@@ -726,51 +729,52 @@ private theorem div_pow2_core (x mask q : U64) (s : U32)
   rw [← mul_assoc, mul_inv_cancel₀ hMne, one_mul, hMz]
 
 theorem div4_correct (x : U64) (hx : x.val < pGL) :
-    ∃ r, goldilocks.poseidon2.div4 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (4 : FGL)⁻¹ * (x.val : FGL) := by
+    ∃ r, poseidon2.goldilocks.div4 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (4 : FGL)⁻¹ * (x.val : FGL) := by
   obtain ⟨c, hc, hcv⟩ := pm1_shr2_ok
   have h := div_pow2_core x 3#u64 c 2#u32 hx (by decide) (by decide) rfl hcv
   have hcast : ((2 ^ (2#u32).val : ℕ) : FGL) = 4 := by rfl
   rw [hcast] at h
-  unfold goldilocks.poseidon2.div4
+  unfold poseidon2.goldilocks.div4
   simp only [lift, hc, bind_ok]
   exact ⟨_, rfl, h.1, h.2⟩
 
 theorem div8_correct (x : U64) (hx : x.val < pGL) :
-    ∃ r, goldilocks.poseidon2.div8 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (8 : FGL)⁻¹ * (x.val : FGL) := by
+    ∃ r, poseidon2.goldilocks.div8 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (8 : FGL)⁻¹ * (x.val : FGL) := by
   obtain ⟨c, hc, hcv⟩ := pm1_shr3_ok
   have h := div_pow2_core x 7#u64 c 3#u32 hx (by decide) (by decide) rfl hcv
   have hcast : ((2 ^ (3#u32).val : ℕ) : FGL) = 8 := by rfl
   rw [hcast] at h
-  unfold goldilocks.poseidon2.div8
+  unfold poseidon2.goldilocks.div8
   simp only [lift, hc, bind_ok]
   exact ⟨_, rfl, h.1, h.2⟩
 
 theorem div16_correct (x : U64) (hx : x.val < pGL) :
-    ∃ r, goldilocks.poseidon2.div16 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (16 : FGL)⁻¹ * (x.val : FGL) := by
+    ∃ r, poseidon2.goldilocks.div16 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (16 : FGL)⁻¹ * (x.val : FGL) := by
   obtain ⟨c, hc, hcv⟩ := pm1_shr4_ok
   have h := div_pow2_core x 15#u64 c 4#u32 hx (by decide) (by decide) rfl hcv
   have hcast : ((2 ^ (4#u32).val : ℕ) : FGL) = 16 := by rfl
   rw [hcast] at h
-  unfold goldilocks.poseidon2.div16
+  unfold poseidon2.goldilocks.div16
   simp only [lift, hc, bind_ok]
   exact ⟨_, rfl, h.1, h.2⟩
 
 theorem div32_correct (x : U64) (hx : x.val < pGL) :
-    ∃ r, goldilocks.poseidon2.div32 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (32 : FGL)⁻¹ * (x.val : FGL) := by
+    ∃ r, poseidon2.goldilocks.div32 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (32 : FGL)⁻¹ * (x.val : FGL) := by
   obtain ⟨c, hc, hcv⟩ := pm1_shr5_ok
   have h := div_pow2_core x 31#u64 c 5#u32 hx (by decide) (by decide) rfl hcv
   have hcast : ((2 ^ (5#u32).val : ℕ) : FGL) = 32 := by rfl
   rw [hcast] at h
-  unfold goldilocks.poseidon2.div32
+  unfold poseidon2.goldilocks.div32
   simp only [lift, hc, bind_ok]
   exact ⟨_, rfl, h.1, h.2⟩
 
 theorem div2_32_correct (x : U64) (hx : x.val < pGL) :
-    ∃ r, goldilocks.poseidon2.div2_32 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = ((2 ^ 32 : ℕ) : FGL)⁻¹ * (x.val : FGL) := by
+    ∃ r, poseidon2.goldilocks.div2_32 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = ((2 ^ 32 : ℕ) : FGL)⁻¹ * (x.val : FGL) := by
   have heps : goldilocks.EPS.val = 2 ^ 32 - 1 := by rw [eps_val]; rfl
   have hq : goldilocks.EPS.val = (pGL - 1) / 2 ^ 32 := by rw [eps_val]; rfl
   have h := div_pow2_core x goldilocks.EPS goldilocks.EPS 32#u32 hx (by decide) (by decide) heps hq
-  unfold goldilocks.poseidon2.div2_32
+  unfold poseidon2.goldilocks.div2_32
+  rw [p2_gl_EPS]
   simp only [lift, bind_ok]
   exact ⟨_, rfl, h.1, h.2⟩
 
@@ -780,9 +784,10 @@ The value `pGL` represents zero in a negated column. Subtracting the column
 from a canonical lane always gives a canonical result. -/
 
 private theorem neg_weak_correct (a : U64) (ha : a.val < pGL) :
-    ∃ r : U64, goldilocks.poseidon2.neg_weak a = .ok r ∧ r.val ≤ pGL ∧
+    ∃ r : U64, poseidon2.goldilocks.neg_weak a = .ok r ∧ r.val ≤ pGL ∧
       (r.val : FGL) = -(a.val : FGL) := by
-  unfold goldilocks.poseidon2.neg_weak
+  unfold poseidon2.goldilocks.neg_weak
+  rw [goldilocks_P]
   have hd : (core.num.U64.wrapping_sub goldilocks.P a).val = pGL - a.val := by
     rw [wsub, p_val]
     have h1 : pGL + (2 ^ 64 - a.val) = (pGL - a.val) + 2 ^ 64 := by omgGL
@@ -797,7 +802,7 @@ private theorem neg_weak_correct (a : U64) (ha : a.val < pGL) :
 
 /-- `block4` computes the 4×4 circulant MDS matrix `[2 3 1 1; 1 2 3 1; 1 1 2 3; 3 1 1 2]`. -/
 theorem block4_correct (a b c d : U64) (ha : a.val < pGL) (hb : b.val < pGL) (hc : c.val < pGL) (hd : d.val < pGL) :
-    ∃ out : Array U64 4#usize, goldilocks.poseidon2.block4 a b c d = .ok out ∧
+    ∃ out : Array U64 4#usize, poseidon2.goldilocks.block4 a b c d = .ok out ∧
       (∀ k < 4, laneGL out k < pGL) ∧
       (laneGL out 0 : FGL) = 2 * (a.val : FGL) + 3 * (b.val : FGL) + (c.val : FGL) + (d.val : FGL) ∧
       (laneGL out 1 : FGL) = (a.val : FGL) + 2 * (b.val : FGL) + 3 * (c.val : FGL) + (d.val : FGL) ∧
@@ -821,8 +826,8 @@ theorem block4_correct (a b c d : U64) (ha : a.val < pGL) (hb : b.val < pGL) (hc
   obtain ⟨o2, ho2, co2, vo2⟩ := sub_raw_right v n23 cv cn23
   obtain ⟨o3, ho3, co3, vo3⟩ := sub_raw_right v aa cv caa
   refine ⟨Array.make 4#usize [o0, o1, o2, o3], ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · unfold goldilocks.poseidon2.block4
-    simp only [hnb, hnd, h01, h23, hn23, h0123, hu, hv, hnc, hna, hcc, haa,
+  · unfold poseidon2.goldilocks.block4
+    simp only [p2_gl_sub_raw, hnb, hnd, h01, h23, hn23, h0123, hu, hv, hnc, hna, hcc, haa,
       hn01, ho0, ho1, ho2, ho3, bind_ok]
   · intro k hk; interval_cases k
     · exact co0
@@ -862,7 +867,7 @@ private theorem full_round_loop_generic {W : Usize} (hW : W.val < 100)
         let i1 ← Array.index_usize s i
         let i2 ← Array.index_usize rc i
         let i3 ← goldilocks.add_raw i1 i2
-        let i4 ← goldilocks.poseidon2.sbox i3
+        let i4 ← poseidon2.goldilocks.sbox i3
         let a ← Array.update s i i4
         let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
         ok (cont (a, i5))
@@ -979,10 +984,50 @@ private theorem copy_loop_generic {W : Usize} (hW : W.val < 100)
     rw [hbody, ite_eq_right hnl]
     exact ⟨u, rfl, fun k hk => by rw [hd k (by omega)]; exact hsrc k hk⟩
 
+
+private theorem copy_reduce_loop_generic {W : Usize} (hW : W.val < 100)
+    (body : Array U64 W → Array solmath_fields.goldilocks.Goldilocks W → Usize →
+      Result (ControlFlow (Array solmath_fields.goldilocks.Goldilocks W × Usize)
+        (Array solmath_fields.goldilocks.Goldilocks W)))
+    (hbody : ∀ src dst i, body src dst i =
+      if i < W then do
+        let i1 ← Array.index_usize src i
+        let g ← solmath_fields.goldilocks.Goldilocks.reduce i1
+        let a ← Array.update dst i g
+        let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+        ok (cont (a, i2))
+      else ok (done dst))
+    (src : Array U64 W) (dst : Array solmath_fields.goldilocks.Goldilocks W) (z : ℕ → FGL) (hsrc : RepGL src z) :
+    ∃ out, loop (fun (u, i) => body src u i) (dst, 0#usize) = .ok out ∧ RepGL out z := by
+  refine loop_spec (fun (u, i) => body src u i)
+    (fun n x => x.2.val + n = W.val ∧ ∀ k < x.2.val, laneGL x.1 k < pGL ∧ (laneGL x.1 k : FGL) = z k)
+    (fun t => RepGL t z) ?_ ?_ W.val (dst, 0#usize)
+    ⟨Nat.zero_add _, fun _ h => absurd h (Nat.not_lt_zero _)⟩
+  · rintro n ⟨u, i⟩ ⟨hn, hd⟩
+    dsimp only at hn hd ⊢
+    have hi : i.val < W.val := by omega
+    have hlt : i < W := hi
+    obtain ⟨v, ev, hv⟩ := idxGL src i hi
+    obtain ⟨g, eg, cg, vg⟩ := Goldilocks.reduce_correct v
+    obtain ⟨u', eu, hu'⟩ := updGL u i g hi
+    rw [hbody]
+    simp only [hlt, ↓reduceIte, ev, goldilocks_reduce, eg, eu, lift, bind_ok]
+    have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := nextGL hW i hi
+    refine ⟨_, rfl, by dsimp only; omega, ?_⟩
+    intro k hk; dsimp only at hk ⊢; rw [hu']
+    by_cases hki : k = i.val
+    · subst hki; rw [ite_eq_left rfl]; exact ⟨cg, by rw [vg, hv, (hsrc i.val hi).2]⟩
+    · rw [ite_eq_right hki]; exact hd k (by omega)
+  · rintro ⟨u, i⟩ ⟨hn, hd⟩
+    dsimp only at hn hd ⊢
+    have hnl : ¬ i < W := by change ¬ i.val < W.val; omega
+    rw [hbody, ite_eq_right hnl]
+    exact ⟨u, rfl, fun k hk => hd k (by omega)⟩
+
 private theorem compress_load_generic {W : Usize} (hW : 8 ≤ W.val) (hW100 : W.val < 100)
-    (body : Array goldilocks.Goldilocks 4#usize → Array goldilocks.Goldilocks 4#usize →
-      Array goldilocks.Goldilocks W → Usize →
-      Result (ControlFlow (Array goldilocks.Goldilocks W × Usize) (Array goldilocks.Goldilocks W)))
+    (body : Array solmath_fields.goldilocks.Goldilocks 4#usize → Array solmath_fields.goldilocks.Goldilocks 4#usize →
+      Array solmath_fields.goldilocks.Goldilocks W → Usize →
+      Result (ControlFlow (Array solmath_fields.goldilocks.Goldilocks W × Usize) (Array solmath_fields.goldilocks.Goldilocks W)))
     (hbody : ∀ left right st i, body left right st i =
       if i < 4#usize then do
         let g ← Array.index_usize left i
@@ -993,9 +1038,9 @@ private theorem compress_load_generic {W : Usize} (hW : 8 ≤ W.val) (hW100 : W.
         let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
         ok (cont (a, i2))
       else ok (done st))
-    (left right : Array goldilocks.Goldilocks 4#usize)
+    (left right : Array solmath_fields.goldilocks.Goldilocks 4#usize)
     (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
-    ∃ st1, loop (fun (st, i) => body left right st i) (Array.repeat W goldilocks.Goldilocks.ZERO, 0#usize) = .ok st1 ∧
+    ∃ st1, loop (fun (st, i) => body left right st i) (Array.repeat W solmath_fields.goldilocks.Goldilocks.ZERO, 0#usize) = .ok st1 ∧
       RepGL st1 (fun k => if k < 4 then (laneGL left k : FGL) else if k < 8 then (laneGL right (k - 4) : FGL) else 0) := by
   refine loop_spec (fun (st, i) => body left right st i)
     (fun n x => x.2.val + n = 4 ∧
@@ -1003,7 +1048,7 @@ private theorem compress_load_generic {W : Usize} (hW : 8 ≤ W.val) (hW100 : W.
         else if 4 ≤ k ∧ k < 4 + x.2.val then (laneGL right (k - 4) : FGL) else 0))
     (fun st => RepGL st (fun k => if k < 4 then (laneGL left k : FGL)
       else if k < 8 then (laneGL right (k - 4) : FGL) else 0))
-    ?_ ?_ 4 (Array.repeat W goldilocks.Goldilocks.ZERO, 0#usize)
+    ?_ ?_ 4 (Array.repeat W solmath_fields.goldilocks.Goldilocks.ZERO, 0#usize)
     ⟨rfl, by
       intro k hk
       obtain ⟨B, V⟩ := zero_repGL W k hk
@@ -1076,27 +1121,27 @@ noncomputable def diag8 : ℕ → FGL
   | 7 => -4
   | _ => 0
 
-def initC8 (r k : ℕ) : FGL := (laneGL (goldilocks.poseidon2.w8.INITIAL.val.getD r (Array.repeat 8#usize 0#u64)) k : FGL)
-def finC8 (r k : ℕ) : FGL := (laneGL (goldilocks.poseidon2.w8.FINAL.val.getD r (Array.repeat 8#usize 0#u64)) k : FGL)
-def intC8 (r : ℕ) : FGL := (laneGL goldilocks.poseidon2.w8.INTERNAL r : FGL)
+def initC8 (r k : ℕ) : FGL := (laneGL (poseidon2.goldilocks.w8.INITIAL.val.getD r (Array.repeat 8#usize 0#u64)) k : FGL)
+def finC8 (r k : ℕ) : FGL := (laneGL (poseidon2.goldilocks.w8.FINAL.val.getD r (Array.repeat 8#usize 0#u64)) k : FGL)
+def intC8 (r : ℕ) : FGL := (laneGL poseidon2.goldilocks.w8.INTERNAL r : FGL)
 
 /-- Mathematical width-8 Goldilocks Poseidon2 permutation. -/
 noncomputable def perm8Spec : (ℕ → FGL) → ℕ → FGL :=
   permutationGL 2 initC8 finC8 intC8 diag8
 
 private theorem w8_initial_lt : ∀ r < 4, ∀ k < 8,
-    laneGL (goldilocks.poseidon2.w8.INITIAL.val.getD r (Array.repeat 8#usize 0#u64)) k < pGL :=
-  array2_all_lt_pGL goldilocks.poseidon2.w8.INITIAL (by unfold goldilocks.poseidon2.w8.INITIAL; decide)
+    laneGL (poseidon2.goldilocks.w8.INITIAL.val.getD r (Array.repeat 8#usize 0#u64)) k < pGL :=
+  array2_all_lt_pGL poseidon2.goldilocks.w8.INITIAL (by unfold poseidon2.goldilocks.w8.INITIAL; decide)
 
 private theorem w8_final_lt : ∀ r < 4, ∀ k < 8,
-    laneGL (goldilocks.poseidon2.w8.FINAL.val.getD r (Array.repeat 8#usize 0#u64)) k < pGL :=
-  array2_all_lt_pGL goldilocks.poseidon2.w8.FINAL (by unfold goldilocks.poseidon2.w8.FINAL; decide)
+    laneGL (poseidon2.goldilocks.w8.FINAL.val.getD r (Array.repeat 8#usize 0#u64)) k < pGL :=
+  array2_all_lt_pGL poseidon2.goldilocks.w8.FINAL (by unfold poseidon2.goldilocks.w8.FINAL; decide)
 
-private theorem w8_internal_lt : ∀ r < 22, laneGL goldilocks.poseidon2.w8.INTERNAL r < pGL :=
-  array_all_lt_pGL goldilocks.poseidon2.w8.INTERNAL (by unfold goldilocks.poseidon2.w8.INTERNAL; decide)
+private theorem w8_internal_lt : ∀ r < 22, laneGL poseidon2.goldilocks.w8.INTERNAL r < pGL :=
+  array_all_lt_pGL poseidon2.goldilocks.w8.INTERNAL (by unfold poseidon2.goldilocks.w8.INTERNAL; decide)
 
 private theorem w8_ext_linear_correct (s : Array U64 8#usize) (z : ℕ → FGL) (hs : RepGL s z) :
-    ∃ out, goldilocks.poseidon2.w8.ext_linear s = .ok out ∧ RepGL out (externalLayerGL 2 z) := by
+    ∃ out, poseidon2.goldilocks.w8.ext_linear s = .ok out ∧ RepGL out (externalLayerGL 2 z) := by
   obtain ⟨x0, e0, v0⟩ := idxGL_n s 0#usize 0 rfl (by decide)
   obtain ⟨x1, e1, v1⟩ := idxGL_n s 1#usize 1 rfl (by decide)
   obtain ⟨x2, e2, v2⟩ := idxGL_n s 2#usize 2 rfl (by decide)
@@ -1144,8 +1189,8 @@ private theorem w8_ext_linear_correct (s : Array U64 8#usize) (z : ℕ → FGL) 
   obtain ⟨o7, ho7, co7, vo7⟩ := sub_raw_right b13 sum3 (by rw [db13]; exact cb1 3 (by decide)) csum3
   obtain ⟨s8, hs8, ls8⟩ := updGL_n s7 7#usize 7 o7 rfl (by decide)
   refine ⟨s8, ?_, ?_⟩
-  · unfold goldilocks.poseidon2.w8.ext_linear
-    simp only [e0, e1, e2, e3, e4, e5, e6, e7, hb0, hb1,
+  · unfold poseidon2.goldilocks.w8.ext_linear
+    simp only [p2_gl_sub_raw, e0, e1, e2, e3, e4, e5, e6, e7, hb0, hb1,
       eb00, eb10, hn0, hsum0, ho0, hs1, ho4, hs2,
       eb01, eb11, hn1, hsum1, ho1, hs3, ho5, hs4,
       eb02, eb12, hn2, hsum2, ho2, hs5, ho6, hs6,
@@ -1201,20 +1246,20 @@ private theorem w8_ext_linear_correct (s : Array U64 8#usize) (z : ℕ → FGL) 
 
 private theorem w8_full_round_correct (s rc : Array U64 8#usize) (z : ℕ → FGL)
     (hs : RepGL s z) (hrc : ∀ k < 8, laneGL rc k < pGL) :
-    ∃ out, goldilocks.poseidon2.w8.full_round s rc = .ok out ∧
+    ∃ out, poseidon2.goldilocks.w8.full_round s rc = .ok out ∧
       RepGL out (fullRoundGL 2 (fun k => (laneGL rc k : FGL)) z) := by
   obtain ⟨s1, hs1, hrep1⟩ := full_round_loop_generic (W := 8#usize) (by decide)
-    goldilocks.poseidon2.w8.full_round_loop.body
-    (fun rc s i => by unfold goldilocks.poseidon2.w8.full_round_loop.body goldilocks.poseidon2.w8.WIDTH; rfl)
+    poseidon2.goldilocks.w8.full_round_loop.body
+    (fun rc s i => by unfold poseidon2.goldilocks.w8.full_round_loop.body poseidon2.goldilocks.w8.WIDTH; rw [p2_gl_add_raw])
     s rc z hs hrc
   obtain ⟨s2, hs2, hrep2⟩ := w8_ext_linear_correct s1 _ hrep1
-  exact ⟨s2, by unfold goldilocks.poseidon2.w8.full_round goldilocks.poseidon2.w8.full_round_loop; simp only [hs1, hs2, bind_ok], hrep2⟩
+  exact ⟨s2, by unfold poseidon2.goldilocks.w8.full_round poseidon2.goldilocks.w8.full_round_loop; simp only [hs1, hs2, bind_ok], hrep2⟩
 
 private theorem w8_partial_step_correct (s : Array U64 8#usize) (rest rc : U64) (z : ℕ → FGL)
     (hs : RepGL s z) (hrc : rc.val < pGL)
     (hrest_c : rest.val < pGL) (hrest_v : (rest.val : FGL) = -(∑ j ∈ Finset.Ico 1 8, z j)) :
     ∃ (rest' : U64) (s' : Array U64 8#usize),
-      goldilocks.poseidon2.w8.partial_step s rest rc = .ok (rest', s') ∧
+      poseidon2.goldilocks.w8.partial_step s rest rc = .ok (rest', s') ∧
       RepGL s' (partialRoundGL 8 diag8 (rc.val : FGL) z) ∧
       rest'.val < pGL ∧ (rest'.val : FGL) = -(∑ j ∈ Finset.Ico 1 8, partialRoundGL 8 diag8 (rc.val : FGL) z j) := by
   obtain ⟨s0, e0, d0⟩ := idxGL_n s 0#usize 0 rfl (by decide)
@@ -1320,8 +1365,8 @@ private theorem w8_partial_step_correct (s : Array U64 8#usize) (rest rc : U64) 
       unfold partialRoundGL internalLayerGL diag8
       rw [← hsum_eq, vv7, vt7c, vt7b, vt7a, d7]; simp only [ls7, ls6, ls5, ls4, ls3, ls2, ls1, show (7 : ℕ) ≠ 6 by decide, show (7 : ℕ) ≠ 5 by decide, show (7 : ℕ) ≠ 4 by decide, show (7 : ℕ) ≠ 3 by decide, show (7 : ℕ) ≠ 2 by decide, show (7 : ℕ) ≠ 1 by decide, show (7 : ℕ) ≠ 0 by decide, ↓reduceIte, (hs 7 (by decide)).2]; try ring
   refine ⟨nr7, s8, ?_, hrep, cnr7, ?_⟩
-  · unfold goldilocks.poseidon2.w8.partial_step
-    simp only [e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
+  · unfold poseidon2.goldilocks.w8.partial_step
+    simp only [p2_gl_add_raw, p2_gl_sub_raw, e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
       e1, hv1, hs2, hnr1,
       e2, ht2a, hv2, hs3, hnr2,
       e3, ht3, hv3, hs4, hnr3,
@@ -1352,22 +1397,22 @@ private theorem w8_partial_step_correct (s : Array U64 8#usize) (rest rc : U64) 
     rw [e1', e2', e3', e4', e5', e6', e7']; ring
 
 /-- **`goldilocks::poseidon2::w8::permute`** computes the width-8 Goldilocks Poseidon2 permutation. -/
-theorem w8_permute_correct (state : Array goldilocks.Goldilocks 8#usize) (z : ℕ → FGL)
+theorem w8_permute_correct (state : Array solmath_fields.goldilocks.Goldilocks 8#usize) (z : ℕ → FGL)
     (h : RepGL state z) :
-    ∃ out, goldilocks.poseidon2.w8.permute state = .ok out ∧ RepGL out (perm8Spec z) := by
+    ∃ out, poseidon2.goldilocks.w8.permute state = .ok out ∧ RepGL out (perm8Spec z) := by
   obtain ⟨s1, hs1, hrep1⟩ := copy_loop_generic (W := 8#usize) (by decide)
-    goldilocks.poseidon2.w8.permute_loop0.body
-    (fun st s i => by unfold goldilocks.poseidon2.w8.permute_loop0.body goldilocks.poseidon2.w8.WIDTH; rfl)
+    poseidon2.goldilocks.w8.permute_loop0.body
+    (fun st s i => by unfold poseidon2.goldilocks.w8.permute_loop0.body poseidon2.goldilocks.w8.WIDTH; simp only [solmath_fields.goldilocks.Goldilocks.get, bind_ok])
     state (Array.repeat 8#usize 0#u64) z h
   obtain ⟨s2, hs2, hrep2⟩ := w8_ext_linear_correct s1 z hrep1
   have hinit_idx : ∀ (i : Usize) (n : ℕ), i.val = n → n < 4 →
-      Array.index_usize goldilocks.poseidon2.w8.INITIAL i =
-        .ok (goldilocks.poseidon2.w8.INITIAL.val.getD n (Array.repeat 8#usize 0#u64)) := by
+      Array.index_usize poseidon2.goldilocks.w8.INITIAL i =
+        .ok (poseidon2.goldilocks.w8.INITIAL.val.getD n (Array.repeat 8#usize 0#u64)) := by
     intro i n e hn; rw [← e, index_ok _ i (by change i.val < 4; omega)]
     rw [List.getD_eq_getElem _ _ (by rw [lenGL]; change i.val < 4; omega)]
   have hfin_idx : ∀ (i : Usize) (n : ℕ), i.val = n → n < 4 →
-      Array.index_usize goldilocks.poseidon2.w8.FINAL i =
-        .ok (goldilocks.poseidon2.w8.FINAL.val.getD n (Array.repeat 8#usize 0#u64)) := by
+      Array.index_usize poseidon2.goldilocks.w8.FINAL i =
+        .ok (poseidon2.goldilocks.w8.FINAL.val.getD n (Array.repeat 8#usize 0#u64)) := by
     intro i n e hn; rw [← e, index_ok _ i (by change i.val < 4; omega)]
     rw [List.getD_eq_getElem _ _ (by rw [lenGL]; change i.val < 4; omega)]
   obtain ⟨s3, hs3, hrep3⟩ := w8_full_round_correct s2 _ _ hrep2 (w8_initial_lt 0 (by decide))
@@ -1377,13 +1422,13 @@ theorem w8_permute_correct (state : Array goldilocks.Goldilocks 8#usize) (z : �
   let z_mid := roundsGL (fun r => fullRoundGL 2 (initC8 r)) 4 (externalLayerGL 2 z)
   have hrep6' : RepGL s6 z_mid := hrep6
   obtain ⟨rest0, hrest0, crest0, vrest0⟩ := sum_rest_generic (W := 8#usize) (by decide) (by decide)
-    goldilocks.poseidon2.w8.neg_sum_rest_loop.body
-    (fun s nr i => by unfold goldilocks.poseidon2.w8.neg_sum_rest_loop.body goldilocks.poseidon2.w8.WIDTH; rfl)
+    poseidon2.goldilocks.w8.neg_sum_rest_loop.body
+    (fun s nr i => by unfold poseidon2.goldilocks.w8.neg_sum_rest_loop.body poseidon2.goldilocks.w8.WIDTH; rw [p2_gl_sub_raw])
     s6 z_mid hrep6'
-  have hrest0' : goldilocks.poseidon2.w8.neg_sum_rest s6 = .ok rest0 := by
-    unfold goldilocks.poseidon2.w8.neg_sum_rest goldilocks.poseidon2.w8.neg_sum_rest_loop; exact hrest0
+  have hrest0' : poseidon2.goldilocks.w8.neg_sum_rest s6 = .ok rest0 := by
+    unfold poseidon2.goldilocks.w8.neg_sum_rest poseidon2.goldilocks.w8.neg_sum_rest_loop; exact hrest0
   obtain ⟨s7, hs7, hrep7⟩ :=
-    loop_spec (fun (s, rest, r) => goldilocks.poseidon2.w8.permute_loop1.body s rest r)
+    loop_spec (fun (s, rest, r) => poseidon2.goldilocks.w8.permute_loop1.body s rest r)
       (fun n x => x.2.2.val + n = 22 ∧
         RepGL x.1 (roundsGL (fun r => partialRoundGL 8 diag8 (intC8 r)) x.2.2.val z_mid) ∧
         x.2.1.val < pGL ∧
@@ -1394,11 +1439,11 @@ theorem w8_permute_correct (state : Array goldilocks.Goldilocks 8#usize) (z : �
         dsimp only at hn hrep hrc hrv ⊢
         have hr : r.val < 22 := by omega
         have hlt : r < 22#usize := hr
-        obtain ⟨rc, erc, vrc⟩ := idxGL goldilocks.poseidon2.w8.INTERNAL r hr
+        obtain ⟨rc, erc, vrc⟩ := idxGL poseidon2.goldilocks.w8.INTERNAL r hr
         have hrc_lt : rc.val < pGL := by rw [vrc]; exact w8_internal_lt r.val hr
         obtain ⟨rest1, u1, hstep, hrep1, crest1, vrest1⟩ := w8_partial_step_correct u rest rc _ hrep hrc_lt hrc hrv
         have hrs : (core.num.Usize.wrapping_add r 1#usize).val = r.val + 1 := nextGL (W := 22#usize) (by decide) r hr
-        unfold goldilocks.poseidon2.w8.permute_loop1.body
+        unfold poseidon2.goldilocks.w8.permute_loop1.body
         simp only [hlt, ↓reduceIte, erc, hstep, Std.bind_tc_ok, lift, bind_ok]
         refine ⟨_, rfl, by dsimp only; omega, ?_, crest1, ?_⟩
         · dsimp only; rw [hrs]; change RepGL u1 (partialRoundGL 8 diag8 (intC8 r.val) _)
@@ -1410,7 +1455,7 @@ theorem w8_permute_correct (state : Array goldilocks.Goldilocks 8#usize) (z : �
         dsimp only at hn hrep ⊢
         have hr22 : r.val = 22 := by omega
         have hnl : ¬ r < 22#usize := by change ¬ r.val < 22; omega
-        unfold goldilocks.poseidon2.w8.permute_loop1.body
+        unfold poseidon2.goldilocks.w8.permute_loop1.body
         simp only [hnl, ↓reduceIte]
         exact ⟨u, rfl, by rwa [← hr22]⟩)
       22 (s6, rest0, 0#usize) ⟨rfl, hrep6', crest0, vrest0⟩
@@ -1418,13 +1463,13 @@ theorem w8_permute_correct (state : Array goldilocks.Goldilocks 8#usize) (z : �
   obtain ⟨s9, hs9, hrep9⟩ := w8_full_round_correct s8 _ _ hrep8 (w8_final_lt 1 (by decide))
   obtain ⟨s10, hs10, hrep10⟩ := w8_full_round_correct s9 _ _ hrep9 (w8_final_lt 2 (by decide))
   obtain ⟨s11, hs11, hrep11⟩ := w8_full_round_correct s10 _ _ hrep10 (w8_final_lt 3 (by decide))
-  obtain ⟨out, hout, hrep_out⟩ := copy_loop_generic (W := 8#usize) (by decide)
-    goldilocks.poseidon2.w8.permute_loop2.body
-    (fun s st i => by unfold goldilocks.poseidon2.w8.permute_loop2.body goldilocks.poseidon2.w8.WIDTH; rfl)
+  obtain ⟨out, hout, hrep_out⟩ := copy_reduce_loop_generic (W := 8#usize) (by decide)
+    poseidon2.goldilocks.w8.permute_loop2.body
+    (fun s st i => by unfold poseidon2.goldilocks.w8.permute_loop2.body poseidon2.goldilocks.w8.WIDTH; rfl)
     s11 state (perm8Spec z) hrep11
   refine ⟨out, ?_, hrep_out⟩
-  unfold goldilocks.poseidon2.w8.permute goldilocks.poseidon2.w8.permute_loop0
-    goldilocks.poseidon2.w8.permute_loop1 goldilocks.poseidon2.w8.permute_loop2
+  unfold poseidon2.goldilocks.w8.permute poseidon2.goldilocks.w8.permute_loop0
+    poseidon2.goldilocks.w8.permute_loop1 poseidon2.goldilocks.w8.permute_loop2
   simp only [hs1, hs2, hinit_idx 0#usize 0 rfl (by decide), hs3,
     hinit_idx 1#usize 1 rfl (by decide), hs4, hinit_idx 2#usize 2 rfl (by decide), hs5,
     hinit_idx 3#usize 3 rfl (by decide), hs6, hrest0', hs7,
@@ -1432,38 +1477,38 @@ theorem w8_permute_correct (state : Array goldilocks.Goldilocks 8#usize) (z : �
     hfin_idx 2#usize 2 rfl (by decide), hs10, hfin_idx 3#usize 3 rfl (by decide), hs11, hout, bind_ok]
 
 /-- **`goldilocks::poseidon2::w8::compress`** computes the unkeyed 2-to-1 compression `perm8(left || right)[0..4]`. -/
-theorem w8_compress_correct (left right : Array goldilocks.Goldilocks 4#usize)
+theorem w8_compress_correct (left right : Array solmath_fields.goldilocks.Goldilocks 4#usize)
     (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
-    ∃ d, goldilocks.poseidon2.w8.compress left right = .ok d ∧
+    ∃ d, poseidon2.goldilocks.w8.compress left right = .ok d ∧
       ∀ k < 4, laneGL d k < pGL ∧
         (laneGL d k : FGL) = perm8Spec (fun j => if j < 4 then (laneGL left j : FGL) else if j < 8 then (laneGL right (j - 4) : FGL) else 0) k := by
   obtain ⟨st1, hst1, hrep1⟩ := compress_load_generic (W := 8#usize) (by decide) (by decide)
-    goldilocks.poseidon2.w8.compress_loop.body
-    (fun l r st i => by unfold goldilocks.poseidon2.w8.compress_loop.body goldilocks.poseidon2.w8.DIGEST; rfl)
+    poseidon2.goldilocks.w8.compress_loop.body
+    (fun l r st i => by unfold poseidon2.goldilocks.w8.compress_loop.body poseidon2.goldilocks.w8.DIGEST; rfl)
     left right hl hr
   obtain ⟨st2, hst2, hrep2⟩ := w8_permute_correct st1 _ hrep1
-  obtain ⟨d, hd, hrepd⟩ := digest4_rep (W := 8#usize) (by decide) goldilocks.poseidon2.w8.digest
+  obtain ⟨d, hd, hrepd⟩ := digest4_rep (W := 8#usize) (by decide) poseidon2.goldilocks.w8.digest
     (fun _ => rfl) hrep2
   refine ⟨d, ?_, hrepd⟩
-  unfold goldilocks.poseidon2.w8.compress goldilocks.poseidon2.w8.compress_loop
+  unfold poseidon2.goldilocks.w8.compress poseidon2.goldilocks.w8.compress_loop
   simp only [hst1, hst2, hd, bind_ok]
 
 /-- **`goldilocks::poseidon2::w8::hash`** computes the domain-separated rate-4 Goldilocks Poseidon2 sponge. -/
-theorem w8_hash_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
-    (input : Slice goldilocks.Goldilocks)
+theorem w8_hash_correct (domain : solmath_fields.goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice solmath_fields.goldilocks.Goldilocks)
     (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
     let xs := input.val.map fun x => (x.val : FGL)
-    ∃ d, goldilocks.poseidon2.w8.hash domain input = .ok d ∧
+    ∃ d, poseidon2.goldilocks.w8.hash domain input = .ok d ∧
       ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = hashSpecGL 4 (by decide) perm8Spec domain.val xs k :=
   hash_genericGL 8#usize 4#usize (by decide) (by decide) (by decide) perm8Spec
-    goldilocks.poseidon2.w8.permute w8_permute_correct
-    goldilocks.poseidon2.w8.digest (fun _ _ h => digest4_rep (by decide) _ (fun _ => rfl) h)
-    (fun input x => goldilocks.poseidon2.w8.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
-    (fun _ _ _ _ => by unfold goldilocks.poseidon2.w8.hash_loop0_loop0.body goldilocks.poseidon2.w8.RATE; rfl)
-    (fun input x => goldilocks.poseidon2.w8.hash_loop0.body input x.1 x.2)
-    (fun _ _ _ => by unfold goldilocks.poseidon2.w8.hash_loop0.body goldilocks.poseidon2.w8.hash_loop0_loop0; rfl)
-    goldilocks.poseidon2.w8.hash
-    (fun _ _ => by unfold goldilocks.poseidon2.w8.hash goldilocks.poseidon2.w8.hash_loop0 goldilocks.poseidon2.w8.RATE; rfl)
+    poseidon2.goldilocks.w8.permute w8_permute_correct
+    poseidon2.goldilocks.w8.digest (fun _ _ h => digest4_rep (by decide) _ (fun _ => rfl) h)
+    (fun input x => poseidon2.goldilocks.w8.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
+    (fun _ _ _ _ => by unfold poseidon2.goldilocks.w8.hash_loop0_loop0.body poseidon2.goldilocks.w8.RATE; rfl)
+    (fun input x => poseidon2.goldilocks.w8.hash_loop0.body input x.1 x.2)
+    (fun _ _ _ => by unfold poseidon2.goldilocks.w8.hash_loop0.body poseidon2.goldilocks.w8.hash_loop0_loop0; rfl)
+    poseidon2.goldilocks.w8.hash
+    (fun _ _ => by unfold poseidon2.goldilocks.w8.hash poseidon2.goldilocks.w8.hash_loop0 poseidon2.goldilocks.w8.RATE; rfl)
     domain hd input hinput
 
 /-! ## Width 12 (`goldilocks::poseidon2::w12`) -/
@@ -1484,27 +1529,27 @@ noncomputable def diag12 : ℕ → FGL
   | 11 => (8 : FGL)⁻¹
   | _ => 0
 
-def initC12 (r k : ℕ) : FGL := (laneGL (goldilocks.poseidon2.w12.INITIAL.val.getD r (Array.repeat 12#usize 0#u64)) k : FGL)
-def finC12 (r k : ℕ) : FGL := (laneGL (goldilocks.poseidon2.w12.FINAL.val.getD r (Array.repeat 12#usize 0#u64)) k : FGL)
-def intC12 (r : ℕ) : FGL := (laneGL goldilocks.poseidon2.w12.INTERNAL r : FGL)
+def initC12 (r k : ℕ) : FGL := (laneGL (poseidon2.goldilocks.w12.INITIAL.val.getD r (Array.repeat 12#usize 0#u64)) k : FGL)
+def finC12 (r k : ℕ) : FGL := (laneGL (poseidon2.goldilocks.w12.FINAL.val.getD r (Array.repeat 12#usize 0#u64)) k : FGL)
+def intC12 (r : ℕ) : FGL := (laneGL poseidon2.goldilocks.w12.INTERNAL r : FGL)
 
 /-- Mathematical width-12 Goldilocks Poseidon2 permutation. -/
 noncomputable def perm12Spec : (ℕ → FGL) → ℕ → FGL :=
   permutationGL 3 initC12 finC12 intC12 diag12
 
 private theorem w12_initial_lt : ∀ r < 4, ∀ k < 12,
-    laneGL (goldilocks.poseidon2.w12.INITIAL.val.getD r (Array.repeat 12#usize 0#u64)) k < pGL :=
-  array2_all_lt_pGL goldilocks.poseidon2.w12.INITIAL (by unfold goldilocks.poseidon2.w12.INITIAL; decide)
+    laneGL (poseidon2.goldilocks.w12.INITIAL.val.getD r (Array.repeat 12#usize 0#u64)) k < pGL :=
+  array2_all_lt_pGL poseidon2.goldilocks.w12.INITIAL (by unfold poseidon2.goldilocks.w12.INITIAL; decide)
 
 private theorem w12_final_lt : ∀ r < 4, ∀ k < 12,
-    laneGL (goldilocks.poseidon2.w12.FINAL.val.getD r (Array.repeat 12#usize 0#u64)) k < pGL :=
-  array2_all_lt_pGL goldilocks.poseidon2.w12.FINAL (by unfold goldilocks.poseidon2.w12.FINAL; decide)
+    laneGL (poseidon2.goldilocks.w12.FINAL.val.getD r (Array.repeat 12#usize 0#u64)) k < pGL :=
+  array2_all_lt_pGL poseidon2.goldilocks.w12.FINAL (by unfold poseidon2.goldilocks.w12.FINAL; decide)
 
-private theorem w12_internal_lt : ∀ r < 22, laneGL goldilocks.poseidon2.w12.INTERNAL r < pGL :=
-  array_all_lt_pGL goldilocks.poseidon2.w12.INTERNAL (by unfold goldilocks.poseidon2.w12.INTERNAL; decide)
+private theorem w12_internal_lt : ∀ r < 22, laneGL poseidon2.goldilocks.w12.INTERNAL r < pGL :=
+  array_all_lt_pGL poseidon2.goldilocks.w12.INTERNAL (by unfold poseidon2.goldilocks.w12.INTERNAL; decide)
 
 private theorem w12_ext_linear_correct (s : Array U64 12#usize) (z : ℕ → FGL) (hs : RepGL s z) :
-    ∃ out, goldilocks.poseidon2.w12.ext_linear s = .ok out ∧ RepGL out (externalLayerGL 3 z) := by
+    ∃ out, poseidon2.goldilocks.w12.ext_linear s = .ok out ∧ RepGL out (externalLayerGL 3 z) := by
   obtain ⟨x0, e0, v0⟩ := idxGL_n s 0#usize 0 rfl (by decide); obtain ⟨x1, e1, v1⟩ := idxGL_n s 1#usize 1 rfl (by decide)
   obtain ⟨x2, e2, v2⟩ := idxGL_n s 2#usize 2 rfl (by decide); obtain ⟨x3, e3, v3⟩ := idxGL_n s 3#usize 3 rfl (by decide)
   obtain ⟨x4, e4, v4⟩ := idxGL_n s 4#usize 4 rfl (by decide); obtain ⟨x5, e5, v5⟩ := idxGL_n s 5#usize 5 rfl (by decide)
@@ -1565,8 +1610,8 @@ private theorem w12_ext_linear_correct (s : Array U64 12#usize) (z : ℕ → FGL
   obtain ⟨o11, ho11, co11, vo11⟩ := sub_raw_right b23 sum3 (by rw [db23]; exact cb2 3 (by decide)) csum3
   obtain ⟨s12, hs12, ls12⟩ := updGL_n s11 11#usize 11 o11 rfl (by decide)
   refine ⟨s12, ?_, ?_⟩
-  · unfold goldilocks.poseidon2.w12.ext_linear
-    simp only [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, hb0, hb1, hb2,
+  · unfold poseidon2.goldilocks.w12.ext_linear
+    simp only [p2_gl_sub_raw, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, hb0, hb1, hb2,
       eb00, eb10, eb20, hn0, hp01, hsum0, ho0, hs1, ho4, hs2, ho8, hs3,
       eb01, eb11, eb21, hn1, hp11, hsum1, ho1, hs4, ho5, hs5, ho9, hs6,
       eb02, eb12, eb22, hn2, hp21, hsum2, ho2, hs7, ho6, hs8, ho10, hs9,
@@ -1617,20 +1662,20 @@ private theorem w12_ext_linear_correct (s : Array U64 12#usize) (z : ℕ → FGL
 
 private theorem w12_full_round_correct (s rc : Array U64 12#usize) (z : ℕ → FGL)
     (hs : RepGL s z) (hrc : ∀ k < 12, laneGL rc k < pGL) :
-    ∃ out, goldilocks.poseidon2.w12.full_round s rc = .ok out ∧
+    ∃ out, poseidon2.goldilocks.w12.full_round s rc = .ok out ∧
       RepGL out (fullRoundGL 3 (fun k => (laneGL rc k : FGL)) z) := by
   obtain ⟨s1, hs1, hrep1⟩ := full_round_loop_generic (W := 12#usize) (by decide)
-    goldilocks.poseidon2.w12.full_round_loop.body
-    (fun rc s i => by unfold goldilocks.poseidon2.w12.full_round_loop.body goldilocks.poseidon2.w12.WIDTH; rfl)
+    poseidon2.goldilocks.w12.full_round_loop.body
+    (fun rc s i => by unfold poseidon2.goldilocks.w12.full_round_loop.body poseidon2.goldilocks.w12.WIDTH; rw [p2_gl_add_raw])
     s rc z hs hrc
   obtain ⟨s2, hs2, hrep2⟩ := w12_ext_linear_correct s1 _ hrep1
-  exact ⟨s2, by unfold goldilocks.poseidon2.w12.full_round goldilocks.poseidon2.w12.full_round_loop; simp only [hs1, hs2, bind_ok], hrep2⟩
+  exact ⟨s2, by unfold poseidon2.goldilocks.w12.full_round poseidon2.goldilocks.w12.full_round_loop; simp only [hs1, hs2, bind_ok], hrep2⟩
 
 private theorem w12_partial_step_correct (s : Array U64 12#usize) (rest rc : U64) (z : ℕ → FGL)
     (hs : RepGL s z) (hrc : rc.val < pGL)
     (hrest_c : rest.val < pGL) (hrest_v : (rest.val : FGL) = -(∑ j ∈ Finset.Ico 1 12, z j)) :
     ∃ (rest' : U64) (s' : Array U64 12#usize),
-      goldilocks.poseidon2.w12.partial_step s rest rc = .ok (rest', s') ∧
+      poseidon2.goldilocks.w12.partial_step s rest rc = .ok (rest', s') ∧
       RepGL s' (partialRoundGL 12 diag12 (rc.val : FGL) z) ∧
       rest'.val < pGL ∧ (rest'.val : FGL) = -(∑ j ∈ Finset.Ico 1 12, partialRoundGL 12 diag12 (rc.val : FGL) z j) := by
   obtain ⟨s0, e0, d0⟩ := idxGL_n s 0#usize 0 rfl (by decide)
@@ -1761,8 +1806,8 @@ private theorem w12_partial_step_correct (s : Array U64 12#usize) (rest rc : U64
       refine ⟨cv11, ?_⟩; unfold partialRoundGL internalLayerGL diag12
       rw [← hsum_eq, vv11, vt11, vneg, d11]; simp only [ls11, ls10, ls9, ls8, ls7, ls6, ls5, ls4, ls3, ls2, ls1, Nat.reduceEqDiff, ↓reduceIte, (hs 11 (by decide)).2]; try ring
   refine ⟨nr11, s12, ?_, hrep, cnr11, ?_⟩
-  · unfold goldilocks.poseidon2.w12.partial_step
-    simp only [e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
+  · unfold poseidon2.goldilocks.w12.partial_step
+    simp only [p2_gl_add_raw, p2_gl_sub_raw, e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
       e1, hv1, hs2, hnr1,
       e2, ht2a, hv2, hs3, hnr2,
       e3, ht3, hv3, hs4, hnr3,
@@ -1805,22 +1850,22 @@ private theorem w12_partial_step_correct (s : Array U64 12#usize) (rest rc : U64
     rw [e1', e2', e3', e4', e5', e6', e7', e8', e9', e10', e11']; ring
 
 /-- **`goldilocks::poseidon2::w12::permute`** computes the width-12 Goldilocks Poseidon2 permutation. -/
-theorem w12_permute_correct (state : Array goldilocks.Goldilocks 12#usize) (z : ℕ → FGL)
+theorem w12_permute_correct (state : Array solmath_fields.goldilocks.Goldilocks 12#usize) (z : ℕ → FGL)
     (h : RepGL state z) :
-    ∃ out, goldilocks.poseidon2.w12.permute state = .ok out ∧ RepGL out (perm12Spec z) := by
+    ∃ out, poseidon2.goldilocks.w12.permute state = .ok out ∧ RepGL out (perm12Spec z) := by
   obtain ⟨s1, hs1, hrep1⟩ := copy_loop_generic (W := 12#usize) (by decide)
-    goldilocks.poseidon2.w12.permute_loop0.body
-    (fun st s i => by unfold goldilocks.poseidon2.w12.permute_loop0.body goldilocks.poseidon2.w12.WIDTH; rfl)
+    poseidon2.goldilocks.w12.permute_loop0.body
+    (fun st s i => by unfold poseidon2.goldilocks.w12.permute_loop0.body poseidon2.goldilocks.w12.WIDTH; simp only [solmath_fields.goldilocks.Goldilocks.get, bind_ok])
     state (Array.repeat 12#usize 0#u64) z h
   obtain ⟨s2, hs2, hrep2⟩ := w12_ext_linear_correct s1 z hrep1
   have hinit_idx : ∀ (i : Usize) (n : ℕ), i.val = n → n < 4 →
-      Array.index_usize goldilocks.poseidon2.w12.INITIAL i =
-        .ok (goldilocks.poseidon2.w12.INITIAL.val.getD n (Array.repeat 12#usize 0#u64)) := by
+      Array.index_usize poseidon2.goldilocks.w12.INITIAL i =
+        .ok (poseidon2.goldilocks.w12.INITIAL.val.getD n (Array.repeat 12#usize 0#u64)) := by
     intro i n e hn; rw [← e, index_ok _ i (by change i.val < 4; omega)]
     rw [List.getD_eq_getElem _ _ (by rw [lenGL]; change i.val < 4; omega)]
   have hfin_idx : ∀ (i : Usize) (n : ℕ), i.val = n → n < 4 →
-      Array.index_usize goldilocks.poseidon2.w12.FINAL i =
-        .ok (goldilocks.poseidon2.w12.FINAL.val.getD n (Array.repeat 12#usize 0#u64)) := by
+      Array.index_usize poseidon2.goldilocks.w12.FINAL i =
+        .ok (poseidon2.goldilocks.w12.FINAL.val.getD n (Array.repeat 12#usize 0#u64)) := by
     intro i n e hn; rw [← e, index_ok _ i (by change i.val < 4; omega)]
     rw [List.getD_eq_getElem _ _ (by rw [lenGL]; change i.val < 4; omega)]
   obtain ⟨s3, hs3, hrep3⟩ := w12_full_round_correct s2 _ _ hrep2 (w12_initial_lt 0 (by decide))
@@ -1830,13 +1875,13 @@ theorem w12_permute_correct (state : Array goldilocks.Goldilocks 12#usize) (z : 
   let z_mid := roundsGL (fun r => fullRoundGL 3 (initC12 r)) 4 (externalLayerGL 3 z)
   have hrep6' : RepGL s6 z_mid := hrep6
   obtain ⟨rest0, hrest0, crest0, vrest0⟩ := sum_rest_generic (W := 12#usize) (by decide) (by decide)
-    goldilocks.poseidon2.w12.neg_sum_rest_loop.body
-    (fun s nr i => by unfold goldilocks.poseidon2.w12.neg_sum_rest_loop.body goldilocks.poseidon2.w12.WIDTH; rfl)
+    poseidon2.goldilocks.w12.neg_sum_rest_loop.body
+    (fun s nr i => by unfold poseidon2.goldilocks.w12.neg_sum_rest_loop.body poseidon2.goldilocks.w12.WIDTH; rw [p2_gl_sub_raw])
     s6 z_mid hrep6'
-  have hrest0' : goldilocks.poseidon2.w12.neg_sum_rest s6 = .ok rest0 := by
-    unfold goldilocks.poseidon2.w12.neg_sum_rest goldilocks.poseidon2.w12.neg_sum_rest_loop; exact hrest0
+  have hrest0' : poseidon2.goldilocks.w12.neg_sum_rest s6 = .ok rest0 := by
+    unfold poseidon2.goldilocks.w12.neg_sum_rest poseidon2.goldilocks.w12.neg_sum_rest_loop; exact hrest0
   obtain ⟨s7, hs7, hrep7⟩ :=
-    loop_spec (fun (s, rest, r) => goldilocks.poseidon2.w12.permute_loop1.body s rest r)
+    loop_spec (fun (s, rest, r) => poseidon2.goldilocks.w12.permute_loop1.body s rest r)
       (fun n x => x.2.2.val + n = 22 ∧
         RepGL x.1 (roundsGL (fun r => partialRoundGL 12 diag12 (intC12 r)) x.2.2.val z_mid) ∧
         x.2.1.val < pGL ∧
@@ -1847,11 +1892,11 @@ theorem w12_permute_correct (state : Array goldilocks.Goldilocks 12#usize) (z : 
         dsimp only at hn hrep hrc hrv ⊢
         have hr : r.val < 22 := by omega
         have hlt : r < 22#usize := hr
-        obtain ⟨rc, erc, vrc⟩ := idxGL goldilocks.poseidon2.w12.INTERNAL r hr
+        obtain ⟨rc, erc, vrc⟩ := idxGL poseidon2.goldilocks.w12.INTERNAL r hr
         have hrc_lt : rc.val < pGL := by rw [vrc]; exact w12_internal_lt r.val hr
         obtain ⟨rest1, u1, hstep, hrep1, crest1, vrest1⟩ := w12_partial_step_correct u rest rc _ hrep hrc_lt hrc hrv
         have hrs : (core.num.Usize.wrapping_add r 1#usize).val = r.val + 1 := nextGL (W := 22#usize) (by decide) r hr
-        unfold goldilocks.poseidon2.w12.permute_loop1.body
+        unfold poseidon2.goldilocks.w12.permute_loop1.body
         simp only [hlt, ↓reduceIte, erc, hstep, Std.bind_tc_ok, lift, bind_ok]
         refine ⟨_, rfl, by dsimp only; omega, ?_, crest1, ?_⟩
         · dsimp only; rw [hrs]; change RepGL u1 (partialRoundGL 12 diag12 (intC12 r.val) _)
@@ -1863,7 +1908,7 @@ theorem w12_permute_correct (state : Array goldilocks.Goldilocks 12#usize) (z : 
         dsimp only at hn hrep ⊢
         have hr22 : r.val = 22 := by omega
         have hnl : ¬ r < 22#usize := by change ¬ r.val < 22; omega
-        unfold goldilocks.poseidon2.w12.permute_loop1.body
+        unfold poseidon2.goldilocks.w12.permute_loop1.body
         simp only [hnl, ↓reduceIte]
         exact ⟨u, rfl, by rwa [← hr22]⟩)
       22 (s6, rest0, 0#usize) ⟨rfl, hrep6', crest0, vrest0⟩
@@ -1871,13 +1916,13 @@ theorem w12_permute_correct (state : Array goldilocks.Goldilocks 12#usize) (z : 
   obtain ⟨s9, hs9, hrep9⟩ := w12_full_round_correct s8 _ _ hrep8 (w12_final_lt 1 (by decide))
   obtain ⟨s10, hs10, hrep10⟩ := w12_full_round_correct s9 _ _ hrep9 (w12_final_lt 2 (by decide))
   obtain ⟨s11, hs11, hrep11⟩ := w12_full_round_correct s10 _ _ hrep10 (w12_final_lt 3 (by decide))
-  obtain ⟨out, hout, hrep_out⟩ := copy_loop_generic (W := 12#usize) (by decide)
-    goldilocks.poseidon2.w12.permute_loop2.body
-    (fun s st i => by unfold goldilocks.poseidon2.w12.permute_loop2.body goldilocks.poseidon2.w12.WIDTH; rfl)
+  obtain ⟨out, hout, hrep_out⟩ := copy_reduce_loop_generic (W := 12#usize) (by decide)
+    poseidon2.goldilocks.w12.permute_loop2.body
+    (fun s st i => by unfold poseidon2.goldilocks.w12.permute_loop2.body poseidon2.goldilocks.w12.WIDTH; rfl)
     s11 state (perm12Spec z) hrep11
   refine ⟨out, ?_, hrep_out⟩
-  unfold goldilocks.poseidon2.w12.permute goldilocks.poseidon2.w12.permute_loop0
-    goldilocks.poseidon2.w12.permute_loop1 goldilocks.poseidon2.w12.permute_loop2
+  unfold poseidon2.goldilocks.w12.permute poseidon2.goldilocks.w12.permute_loop0
+    poseidon2.goldilocks.w12.permute_loop1 poseidon2.goldilocks.w12.permute_loop2
   simp only [hs1, hs2, hinit_idx 0#usize 0 rfl (by decide), hs3,
     hinit_idx 1#usize 1 rfl (by decide), hs4, hinit_idx 2#usize 2 rfl (by decide), hs5,
     hinit_idx 3#usize 3 rfl (by decide), hs6, hrest0', hs7,
@@ -1885,43 +1930,43 @@ theorem w12_permute_correct (state : Array goldilocks.Goldilocks 12#usize) (z : 
     hfin_idx 2#usize 2 rfl (by decide), hs10, hfin_idx 3#usize 3 rfl (by decide), hs11, hout, bind_ok]
 
 /-- **`goldilocks::poseidon2::w12::compress`** computes the domain-separated 2-to-1 compression at width 12. -/
-theorem w12_compress_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
-    (left right : Array goldilocks.Goldilocks 4#usize)
+theorem w12_compress_correct (domain : solmath_fields.goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (left right : Array solmath_fields.goldilocks.Goldilocks 4#usize)
     (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
-    ∃ d, goldilocks.poseidon2.w12.compress domain left right = .ok d ∧
+    ∃ d, poseidon2.goldilocks.w12.compress domain left right = .ok d ∧
       ∀ k < 4, laneGL d k < pGL ∧
         (laneGL d k : FGL) = perm12Spec
           (fun j => if j = 11 then (domain.val : FGL) else if j < 4 then (laneGL left j : FGL)
             else if j < 8 then (laneGL right (j - 4) : FGL) else 0) k := by
   obtain ⟨st1, hst1, hrep1⟩ := compress_load_generic (W := 12#usize) (by decide) (by decide)
-    goldilocks.poseidon2.w12.compress_loop.body
-    (fun l r st i => by unfold goldilocks.poseidon2.w12.compress_loop.body goldilocks.poseidon2.w12.DIGEST; rfl)
+    poseidon2.goldilocks.w12.compress_loop.body
+    (fun l r st i => by unfold poseidon2.goldilocks.w12.compress_loop.body poseidon2.goldilocks.w12.DIGEST; rfl)
     left right hl hr
   have hst2_eq := updU64W st1 11#usize domain (by decide)
   have hrep2 := repGL_set hrep1 11#usize domain (by decide) hd
   obtain ⟨st3, hst3, hrep3⟩ := w12_permute_correct _ _ hrep2
-  obtain ⟨d, hd', hrepd⟩ := digest4_rep (W := 12#usize) (by decide) goldilocks.poseidon2.w12.digest
+  obtain ⟨d, hd', hrepd⟩ := digest4_rep (W := 12#usize) (by decide) poseidon2.goldilocks.w12.digest
     (fun _ => rfl) hrep3
   refine ⟨d, ?_, hrepd⟩
-  unfold goldilocks.poseidon2.w12.compress goldilocks.poseidon2.w12.compress_loop
+  unfold poseidon2.goldilocks.w12.compress poseidon2.goldilocks.w12.compress_loop
   simp only [hst1, hst2_eq, hst3, hd', bind_ok]
 
 /-- **`goldilocks::poseidon2::w12::hash`** computes the domain-separated rate-8 Goldilocks Poseidon2 sponge. -/
-theorem w12_hash_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
-    (input : Slice goldilocks.Goldilocks)
+theorem w12_hash_correct (domain : solmath_fields.goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice solmath_fields.goldilocks.Goldilocks)
     (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
     let xs := input.val.map fun x => (x.val : FGL)
-    ∃ d, goldilocks.poseidon2.w12.hash domain input = .ok d ∧
+    ∃ d, poseidon2.goldilocks.w12.hash domain input = .ok d ∧
       ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = hashSpecGL 8 (by decide) perm12Spec domain.val xs k :=
   hash_genericGL 12#usize 8#usize (by decide) (by decide) (by decide) perm12Spec
-    goldilocks.poseidon2.w12.permute w12_permute_correct
-    goldilocks.poseidon2.w12.digest (fun _ _ h => digest4_rep (by decide) _ (fun _ => rfl) h)
-    (fun input x => goldilocks.poseidon2.w12.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
-    (fun _ _ _ _ => by unfold goldilocks.poseidon2.w12.hash_loop0_loop0.body goldilocks.poseidon2.w12.RATE; rfl)
-    (fun input x => goldilocks.poseidon2.w12.hash_loop0.body input x.1 x.2)
-    (fun _ _ _ => by unfold goldilocks.poseidon2.w12.hash_loop0.body goldilocks.poseidon2.w12.hash_loop0_loop0; rfl)
-    goldilocks.poseidon2.w12.hash
-    (fun _ _ => by unfold goldilocks.poseidon2.w12.hash goldilocks.poseidon2.w12.hash_loop0 goldilocks.poseidon2.w12.RATE; rfl)
+    poseidon2.goldilocks.w12.permute w12_permute_correct
+    poseidon2.goldilocks.w12.digest (fun _ _ h => digest4_rep (by decide) _ (fun _ => rfl) h)
+    (fun input x => poseidon2.goldilocks.w12.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
+    (fun _ _ _ _ => by unfold poseidon2.goldilocks.w12.hash_loop0_loop0.body poseidon2.goldilocks.w12.RATE; rfl)
+    (fun input x => poseidon2.goldilocks.w12.hash_loop0.body input x.1 x.2)
+    (fun _ _ _ => by unfold poseidon2.goldilocks.w12.hash_loop0.body poseidon2.goldilocks.w12.hash_loop0_loop0; rfl)
+    poseidon2.goldilocks.w12.hash
+    (fun _ _ => by unfold poseidon2.goldilocks.w12.hash poseidon2.goldilocks.w12.hash_loop0 poseidon2.goldilocks.w12.RATE; rfl)
     domain hd input hinput
 
 /-! ## Width 16 (`goldilocks::poseidon2::w16`) -/
@@ -1946,27 +1991,27 @@ noncomputable def diag16 : ℕ → FGL
   | 15 => ((2 ^ 32 : ℕ) : FGL)⁻¹
   | _ => 0
 
-def initC16 (r k : ℕ) : FGL := (laneGL (goldilocks.poseidon2.w16.INITIAL.val.getD r (Array.repeat 16#usize 0#u64)) k : FGL)
-def finC16 (r k : ℕ) : FGL := (laneGL (goldilocks.poseidon2.w16.FINAL.val.getD r (Array.repeat 16#usize 0#u64)) k : FGL)
-def intC16 (r : ℕ) : FGL := (laneGL goldilocks.poseidon2.w16.INTERNAL r : FGL)
+def initC16 (r k : ℕ) : FGL := (laneGL (poseidon2.goldilocks.w16.INITIAL.val.getD r (Array.repeat 16#usize 0#u64)) k : FGL)
+def finC16 (r k : ℕ) : FGL := (laneGL (poseidon2.goldilocks.w16.FINAL.val.getD r (Array.repeat 16#usize 0#u64)) k : FGL)
+def intC16 (r : ℕ) : FGL := (laneGL poseidon2.goldilocks.w16.INTERNAL r : FGL)
 
 /-- Mathematical width-16 Goldilocks Poseidon2 permutation. -/
 noncomputable def perm16Spec : (ℕ → FGL) → ℕ → FGL :=
   permutationGL 4 initC16 finC16 intC16 diag16
 
 private theorem w16_initial_lt : ∀ r < 4, ∀ k < 16,
-    laneGL (goldilocks.poseidon2.w16.INITIAL.val.getD r (Array.repeat 16#usize 0#u64)) k < pGL :=
-  array2_all_lt_pGL goldilocks.poseidon2.w16.INITIAL (by unfold goldilocks.poseidon2.w16.INITIAL; decide)
+    laneGL (poseidon2.goldilocks.w16.INITIAL.val.getD r (Array.repeat 16#usize 0#u64)) k < pGL :=
+  array2_all_lt_pGL poseidon2.goldilocks.w16.INITIAL (by unfold poseidon2.goldilocks.w16.INITIAL; decide)
 
 private theorem w16_final_lt : ∀ r < 4, ∀ k < 16,
-    laneGL (goldilocks.poseidon2.w16.FINAL.val.getD r (Array.repeat 16#usize 0#u64)) k < pGL :=
-  array2_all_lt_pGL goldilocks.poseidon2.w16.FINAL (by unfold goldilocks.poseidon2.w16.FINAL; decide)
+    laneGL (poseidon2.goldilocks.w16.FINAL.val.getD r (Array.repeat 16#usize 0#u64)) k < pGL :=
+  array2_all_lt_pGL poseidon2.goldilocks.w16.FINAL (by unfold poseidon2.goldilocks.w16.FINAL; decide)
 
-private theorem w16_internal_lt : ∀ r < 22, laneGL goldilocks.poseidon2.w16.INTERNAL r < pGL :=
-  array_all_lt_pGL goldilocks.poseidon2.w16.INTERNAL (by unfold goldilocks.poseidon2.w16.INTERNAL; decide)
+private theorem w16_internal_lt : ∀ r < 22, laneGL poseidon2.goldilocks.w16.INTERNAL r < pGL :=
+  array_all_lt_pGL poseidon2.goldilocks.w16.INTERNAL (by unfold poseidon2.goldilocks.w16.INTERNAL; decide)
 
 private theorem w16_ext_linear_correct (s : Array U64 16#usize) (z : ℕ → FGL) (hs : RepGL s z) :
-    ∃ out, goldilocks.poseidon2.w16.ext_linear s = .ok out ∧ RepGL out (externalLayerGL 4 z) := by
+    ∃ out, poseidon2.goldilocks.w16.ext_linear s = .ok out ∧ RepGL out (externalLayerGL 4 z) := by
   obtain ⟨x0, e0, v0⟩ := idxGL_n s 0#usize 0 rfl (by decide); obtain ⟨x1, e1, v1⟩ := idxGL_n s 1#usize 1 rfl (by decide)
   obtain ⟨x2, e2, v2⟩ := idxGL_n s 2#usize 2 rfl (by decide); obtain ⟨x3, e3, v3⟩ := idxGL_n s 3#usize 3 rfl (by decide)
   obtain ⟨x4, e4, v4⟩ := idxGL_n s 4#usize 4 rfl (by decide); obtain ⟨x5, e5, v5⟩ := idxGL_n s 5#usize 5 rfl (by decide)
@@ -2048,8 +2093,8 @@ private theorem w16_ext_linear_correct (s : Array U64 16#usize) (z : ℕ → FGL
   obtain ⟨o15, ho15, co15, vo15⟩ := sub_raw_right b33 sum3 (by rw [db33]; exact cb3 3 (by decide)) csum3
   obtain ⟨s16, hs16, ls16⟩ := updGL_n s15 15#usize 15 o15 rfl (by decide)
   refine ⟨s16, ?_, ?_⟩
-  · unfold goldilocks.poseidon2.w16.ext_linear
-    simp only [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, hb0, hb1, hb2, hb3,
+  · unfold poseidon2.goldilocks.w16.ext_linear
+    simp only [p2_gl_sub_raw, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, hb0, hb1, hb2, hb3,
       eb00, eb10, eb20, eb30, hn0, hp01, hp02, hsum0, ho0, hs1, ho4, hs2, ho8, hs3, ho12, hs4,
       eb01, eb11, eb21, eb31, hn1, hp11, hp12, hsum1, ho1, hs5, ho5, hs6, ho9, hs7, ho13, hs8,
       eb02, eb12, eb22, eb32, hn2, hp21, hp22, hsum2, ho2, hs9, ho6, hs10, ho10, hs11, ho14, hs12,
@@ -2113,20 +2158,20 @@ private theorem w16_ext_linear_correct (s : Array U64 16#usize) (z : ℕ → FGL
 
 private theorem w16_full_round_correct (s rc : Array U64 16#usize) (z : ℕ → FGL)
     (hs : RepGL s z) (hrc : ∀ k < 16, laneGL rc k < pGL) :
-    ∃ out, goldilocks.poseidon2.w16.full_round s rc = .ok out ∧
+    ∃ out, poseidon2.goldilocks.w16.full_round s rc = .ok out ∧
       RepGL out (fullRoundGL 4 (fun k => (laneGL rc k : FGL)) z) := by
   obtain ⟨s1, hs1, hrep1⟩ := full_round_loop_generic (W := 16#usize) (by decide)
-    goldilocks.poseidon2.w16.full_round_loop.body
-    (fun rc s i => by unfold goldilocks.poseidon2.w16.full_round_loop.body goldilocks.poseidon2.w16.WIDTH; rfl)
+    poseidon2.goldilocks.w16.full_round_loop.body
+    (fun rc s i => by unfold poseidon2.goldilocks.w16.full_round_loop.body poseidon2.goldilocks.w16.WIDTH; rw [p2_gl_add_raw])
     s rc z hs hrc
   obtain ⟨s2, hs2, hrep2⟩ := w16_ext_linear_correct s1 _ hrep1
-  exact ⟨s2, by unfold goldilocks.poseidon2.w16.full_round goldilocks.poseidon2.w16.full_round_loop; simp only [hs1, hs2, bind_ok], hrep2⟩
+  exact ⟨s2, by unfold poseidon2.goldilocks.w16.full_round poseidon2.goldilocks.w16.full_round_loop; simp only [hs1, hs2, bind_ok], hrep2⟩
 
 private theorem w16_partial_step_correct (s : Array U64 16#usize) (rest rc : U64) (z : ℕ → FGL)
     (hs : RepGL s z) (hrc : rc.val < pGL)
     (hrest_c : rest.val < pGL) (hrest_v : (rest.val : FGL) = -(∑ j ∈ Finset.Ico 1 16, z j)) :
     ∃ (rest' : U64) (s' : Array U64 16#usize),
-      goldilocks.poseidon2.w16.partial_step s rest rc = .ok (rest', s') ∧
+      poseidon2.goldilocks.w16.partial_step s rest rc = .ok (rest', s') ∧
       RepGL s' (partialRoundGL 16 diag16 (rc.val : FGL) z) ∧
       rest'.val < pGL ∧ (rest'.val : FGL) = -(∑ j ∈ Finset.Ico 1 16, partialRoundGL 16 diag16 (rc.val : FGL) z j) := by
   obtain ⟨s0, e0, d0⟩ := idxGL_n s 0#usize 0 rfl (by decide)
@@ -2293,8 +2338,8 @@ private theorem w16_partial_step_correct (s : Array U64 16#usize) (rest rc : U64
       refine ⟨cv15, ?_⟩; unfold partialRoundGL internalLayerGL diag16
       rw [← hsum_eq, vv15, vt15, vneg, d15]; simp only [ls15, ls14, ls13, ls12, ls11, ls10, ls9, ls8, ls7, ls6, ls5, ls4, ls3, ls2, ls1, Nat.reduceEqDiff, ↓reduceIte, (hs 15 (by decide)).2]; try ring
   refine ⟨nr15, s16, ?_, hrep, cnr15, ?_⟩
-  · unfold goldilocks.poseidon2.w16.partial_step
-    simp only [e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
+  · unfold poseidon2.goldilocks.w16.partial_step
+    simp only [p2_gl_add_raw, p2_gl_sub_raw, e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
       e1, hv1, hs2, hnr1,
       e2, ht2a, hv2, hs3, hnr2,
       e3, ht3, hv3, hs4, hnr3,
@@ -2349,22 +2394,22 @@ private theorem w16_partial_step_correct (s : Array U64 16#usize) (rest rc : U64
     rw [e1', e2', e3', e4', e5', e6', e7', e8', e9', e10', e11', e12', e13', e14', e15']; ring
 
 /-- **`goldilocks::poseidon2::w16::permute`** computes the width-16 Goldilocks Poseidon2 permutation. -/
-theorem w16_permute_correct (state : Array goldilocks.Goldilocks 16#usize) (z : ℕ → FGL)
+theorem w16_permute_correct (state : Array solmath_fields.goldilocks.Goldilocks 16#usize) (z : ℕ → FGL)
     (h : RepGL state z) :
-    ∃ out, goldilocks.poseidon2.w16.permute state = .ok out ∧ RepGL out (perm16Spec z) := by
+    ∃ out, poseidon2.goldilocks.w16.permute state = .ok out ∧ RepGL out (perm16Spec z) := by
   obtain ⟨s1, hs1, hrep1⟩ := copy_loop_generic (W := 16#usize) (by decide)
-    goldilocks.poseidon2.w16.permute_loop0.body
-    (fun st s i => by unfold goldilocks.poseidon2.w16.permute_loop0.body goldilocks.poseidon2.w16.WIDTH; rfl)
+    poseidon2.goldilocks.w16.permute_loop0.body
+    (fun st s i => by unfold poseidon2.goldilocks.w16.permute_loop0.body poseidon2.goldilocks.w16.WIDTH; simp only [solmath_fields.goldilocks.Goldilocks.get, bind_ok])
     state (Array.repeat 16#usize 0#u64) z h
   obtain ⟨s2, hs2, hrep2⟩ := w16_ext_linear_correct s1 z hrep1
   have hinit_idx : ∀ (i : Usize) (n : ℕ), i.val = n → n < 4 →
-      Array.index_usize goldilocks.poseidon2.w16.INITIAL i =
-        .ok (goldilocks.poseidon2.w16.INITIAL.val.getD n (Array.repeat 16#usize 0#u64)) := by
+      Array.index_usize poseidon2.goldilocks.w16.INITIAL i =
+        .ok (poseidon2.goldilocks.w16.INITIAL.val.getD n (Array.repeat 16#usize 0#u64)) := by
     intro i n e hn; rw [← e, index_ok _ i (by change i.val < 4; omega)]
     rw [List.getD_eq_getElem _ _ (by rw [lenGL]; change i.val < 4; omega)]
   have hfin_idx : ∀ (i : Usize) (n : ℕ), i.val = n → n < 4 →
-      Array.index_usize goldilocks.poseidon2.w16.FINAL i =
-        .ok (goldilocks.poseidon2.w16.FINAL.val.getD n (Array.repeat 16#usize 0#u64)) := by
+      Array.index_usize poseidon2.goldilocks.w16.FINAL i =
+        .ok (poseidon2.goldilocks.w16.FINAL.val.getD n (Array.repeat 16#usize 0#u64)) := by
     intro i n e hn; rw [← e, index_ok _ i (by change i.val < 4; omega)]
     rw [List.getD_eq_getElem _ _ (by rw [lenGL]; change i.val < 4; omega)]
   obtain ⟨s3, hs3, hrep3⟩ := w16_full_round_correct s2 _ _ hrep2 (w16_initial_lt 0 (by decide))
@@ -2374,13 +2419,13 @@ theorem w16_permute_correct (state : Array goldilocks.Goldilocks 16#usize) (z : 
   let z_mid := fullRoundGL 4 (initC16 3) (fullRoundGL 4 (initC16 2) (fullRoundGL 4 (initC16 1) (fullRoundGL 4 (initC16 0) (externalLayerGL 4 z))))
   have hrep6' : RepGL s6 z_mid := hrep6
   obtain ⟨rest0, hrest0, crest0, vrest0⟩ := sum_rest_generic (W := 16#usize) (by decide) (by decide)
-    goldilocks.poseidon2.w16.neg_sum_rest_loop.body
-    (fun s nr i => by unfold goldilocks.poseidon2.w16.neg_sum_rest_loop.body goldilocks.poseidon2.w16.WIDTH; rfl)
+    poseidon2.goldilocks.w16.neg_sum_rest_loop.body
+    (fun s nr i => by unfold poseidon2.goldilocks.w16.neg_sum_rest_loop.body poseidon2.goldilocks.w16.WIDTH; rw [p2_gl_sub_raw])
     s6 z_mid hrep6'
-  have hrest0' : goldilocks.poseidon2.w16.neg_sum_rest s6 = .ok rest0 := by
-    unfold goldilocks.poseidon2.w16.neg_sum_rest goldilocks.poseidon2.w16.neg_sum_rest_loop; exact hrest0
+  have hrest0' : poseidon2.goldilocks.w16.neg_sum_rest s6 = .ok rest0 := by
+    unfold poseidon2.goldilocks.w16.neg_sum_rest poseidon2.goldilocks.w16.neg_sum_rest_loop; exact hrest0
   obtain ⟨s7, hs7, hrep7⟩ :=
-    loop_spec (fun (s, rest, r) => goldilocks.poseidon2.w16.permute_loop1.body s rest r)
+    loop_spec (fun (s, rest, r) => poseidon2.goldilocks.w16.permute_loop1.body s rest r)
       (fun n x => x.2.2.val + n = 22 ∧
         RepGL x.1 (roundsGL (fun r => partialRoundGL 16 diag16 (intC16 r)) x.2.2.val z_mid) ∧
         x.2.1.val < pGL ∧
@@ -2391,11 +2436,11 @@ theorem w16_permute_correct (state : Array goldilocks.Goldilocks 16#usize) (z : 
         dsimp only at hn hrep hrc hrv ⊢
         have hr : r.val < 22 := by omega
         have hlt : r < 22#usize := hr
-        obtain ⟨rc, erc, vrc⟩ := idxGL goldilocks.poseidon2.w16.INTERNAL r hr
+        obtain ⟨rc, erc, vrc⟩ := idxGL poseidon2.goldilocks.w16.INTERNAL r hr
         have hrc_lt : rc.val < pGL := by rw [vrc]; exact w16_internal_lt r.val hr
         obtain ⟨rest1, u1, hstep, hrep1, crest1, vrest1⟩ := w16_partial_step_correct u rest rc _ hrep hrc_lt hrc hrv
         have hrs : (core.num.Usize.wrapping_add r 1#usize).val = r.val + 1 := nextGL (W := 22#usize) (by decide) r hr
-        unfold goldilocks.poseidon2.w16.permute_loop1.body
+        unfold poseidon2.goldilocks.w16.permute_loop1.body
         simp only [hlt, ↓reduceIte, erc, hstep, Std.bind_tc_ok, lift, bind_ok]
         refine ⟨_, rfl, by dsimp only; omega, ?_, crest1, ?_⟩
         · dsimp only; rw [hrs]; change RepGL u1 (partialRoundGL 16 diag16 (intC16 r.val) _)
@@ -2407,7 +2452,7 @@ theorem w16_permute_correct (state : Array goldilocks.Goldilocks 16#usize) (z : 
         dsimp only at hn hrep ⊢
         have hr22 : r.val = 22 := by omega
         have hnl : ¬ r < 22#usize := by change ¬ r.val < 22; omega
-        unfold goldilocks.poseidon2.w16.permute_loop1.body
+        unfold poseidon2.goldilocks.w16.permute_loop1.body
         simp only [hnl, ↓reduceIte]
         exact ⟨u, rfl, by rwa [← hr22]⟩)
       22 (s6, rest0, 0#usize) ⟨rfl, hrep6', crest0, vrest0⟩
@@ -2419,13 +2464,13 @@ theorem w16_permute_correct (state : Array goldilocks.Goldilocks 16#usize) (z : 
     unfold perm16Spec permutationGL
     rw [roundsGL_4 (fun r => fullRoundGL 4 (finC16 r)), roundsGL_4 (fun r => fullRoundGL 4 (initC16 r))]
     exact hrep11
-  obtain ⟨out, hout, hrep_out⟩ := copy_loop_generic (W := 16#usize) (by decide)
-    goldilocks.poseidon2.w16.permute_loop2.body
-    (fun s st i => by unfold goldilocks.poseidon2.w16.permute_loop2.body goldilocks.poseidon2.w16.WIDTH; rfl)
+  obtain ⟨out, hout, hrep_out⟩ := copy_reduce_loop_generic (W := 16#usize) (by decide)
+    poseidon2.goldilocks.w16.permute_loop2.body
+    (fun s st i => by unfold poseidon2.goldilocks.w16.permute_loop2.body poseidon2.goldilocks.w16.WIDTH; rfl)
     s11 state (perm16Spec z) hrep11'
   refine ⟨out, ?_, hrep_out⟩
-  unfold goldilocks.poseidon2.w16.permute goldilocks.poseidon2.w16.permute_loop0
-    goldilocks.poseidon2.w16.permute_loop1 goldilocks.poseidon2.w16.permute_loop2
+  unfold poseidon2.goldilocks.w16.permute poseidon2.goldilocks.w16.permute_loop0
+    poseidon2.goldilocks.w16.permute_loop1 poseidon2.goldilocks.w16.permute_loop2
   simp only [hs1, hs2, hinit_idx 0#usize 0 rfl (by decide), hs3,
     hinit_idx 1#usize 1 rfl (by decide), hs4, hinit_idx 2#usize 2 rfl (by decide), hs5,
     hinit_idx 3#usize 3 rfl (by decide), hs6, hrest0', hs7,
@@ -2433,43 +2478,43 @@ theorem w16_permute_correct (state : Array goldilocks.Goldilocks 16#usize) (z : 
     hfin_idx 2#usize 2 rfl (by decide), hs10, hfin_idx 3#usize 3 rfl (by decide), hs11, hout, bind_ok]
 
 /-- **`goldilocks::poseidon2::w16::compress`** computes the domain-separated 2-to-1 compression at width 16. -/
-theorem w16_compress_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
-    (left right : Array goldilocks.Goldilocks 4#usize)
+theorem w16_compress_correct (domain : solmath_fields.goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (left right : Array solmath_fields.goldilocks.Goldilocks 4#usize)
     (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
-    ∃ d, goldilocks.poseidon2.w16.compress domain left right = .ok d ∧
+    ∃ d, poseidon2.goldilocks.w16.compress domain left right = .ok d ∧
       ∀ k < 4, laneGL d k < pGL ∧
         (laneGL d k : FGL) = perm16Spec
           (fun j => if j = 15 then (domain.val : FGL) else if j < 4 then (laneGL left j : FGL)
             else if j < 8 then (laneGL right (j - 4) : FGL) else 0) k := by
   obtain ⟨st1, hst1, hrep1⟩ := compress_load_generic (W := 16#usize) (by decide) (by decide)
-    goldilocks.poseidon2.w16.compress_loop.body
-    (fun l r st i => by unfold goldilocks.poseidon2.w16.compress_loop.body goldilocks.poseidon2.w16.DIGEST; rfl)
+    poseidon2.goldilocks.w16.compress_loop.body
+    (fun l r st i => by unfold poseidon2.goldilocks.w16.compress_loop.body poseidon2.goldilocks.w16.DIGEST; rfl)
     left right hl hr
   have hst2_eq := updU64W st1 15#usize domain (by decide)
   have hrep2 := repGL_set hrep1 15#usize domain (by decide) hd
   obtain ⟨st3, hst3, hrep3⟩ := w16_permute_correct _ _ hrep2
-  obtain ⟨d, hd', hrepd⟩ := digest4_rep (W := 16#usize) (by decide) goldilocks.poseidon2.w16.digest
+  obtain ⟨d, hd', hrepd⟩ := digest4_rep (W := 16#usize) (by decide) poseidon2.goldilocks.w16.digest
     (fun _ => rfl) hrep3
   refine ⟨d, ?_, hrepd⟩
-  unfold goldilocks.poseidon2.w16.compress goldilocks.poseidon2.w16.compress_loop
+  unfold poseidon2.goldilocks.w16.compress poseidon2.goldilocks.w16.compress_loop
   simp only [hst1, hst2_eq, hst3, hd', bind_ok]
 
 /-- **`goldilocks::poseidon2::w16::hash`** computes the domain-separated rate-12 Goldilocks Poseidon2 sponge. -/
-theorem w16_hash_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
-    (input : Slice goldilocks.Goldilocks)
+theorem w16_hash_correct (domain : solmath_fields.goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice solmath_fields.goldilocks.Goldilocks)
     (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
     let xs := input.val.map fun x => (x.val : FGL)
-    ∃ d, goldilocks.poseidon2.w16.hash domain input = .ok d ∧
+    ∃ d, poseidon2.goldilocks.w16.hash domain input = .ok d ∧
       ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = hashSpecGL 12 (by decide) perm16Spec domain.val xs k :=
   hash_genericGL 16#usize 12#usize (by decide) (by decide) (by decide) perm16Spec
-    goldilocks.poseidon2.w16.permute w16_permute_correct
-    goldilocks.poseidon2.w16.digest (fun _ _ h => digest4_rep (by decide) _ (fun _ => rfl) h)
-    (fun input x => goldilocks.poseidon2.w16.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
-    (fun _ _ _ _ => by unfold goldilocks.poseidon2.w16.hash_loop0_loop0.body goldilocks.poseidon2.w16.RATE; rfl)
-    (fun input x => goldilocks.poseidon2.w16.hash_loop0.body input x.1 x.2)
-    (fun _ _ _ => by unfold goldilocks.poseidon2.w16.hash_loop0.body goldilocks.poseidon2.w16.hash_loop0_loop0; rfl)
-    goldilocks.poseidon2.w16.hash
-    (fun _ _ => by unfold goldilocks.poseidon2.w16.hash goldilocks.poseidon2.w16.hash_loop0 goldilocks.poseidon2.w16.RATE; rfl)
+    poseidon2.goldilocks.w16.permute w16_permute_correct
+    poseidon2.goldilocks.w16.digest (fun _ _ h => digest4_rep (by decide) _ (fun _ => rfl) h)
+    (fun input x => poseidon2.goldilocks.w16.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
+    (fun _ _ _ _ => by unfold poseidon2.goldilocks.w16.hash_loop0_loop0.body poseidon2.goldilocks.w16.RATE; rfl)
+    (fun input x => poseidon2.goldilocks.w16.hash_loop0.body input x.1 x.2)
+    (fun _ _ _ => by unfold poseidon2.goldilocks.w16.hash_loop0.body poseidon2.goldilocks.w16.hash_loop0_loop0; rfl)
+    poseidon2.goldilocks.w16.hash
+    (fun _ _ => by unfold poseidon2.goldilocks.w16.hash poseidon2.goldilocks.w16.hash_loop0 poseidon2.goldilocks.w16.RATE; rfl)
     domain hd input hinput
 
 #print axioms w8_permute_correct
@@ -2508,7 +2553,7 @@ private theorem merkleRootSpecGL_congr
     · exact ih (idx / 2) (hnode_congr (fun _ _ => rfl) hfg) k hk
     · exact ih (idx / 2) (hnode_congr hfg (fun _ _ => rfl)) k hk
 
-private theorem merkle_slice_idxGL (s : Slice (Array goldilocks.Goldilocks 4#usize))
+private theorem merkle_slice_idxGL (s : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (i : Usize) (h : i.val < s.val.length) :
     Slice.index_usize s i = .ok (s.val.getD i.val (Array.repeat 4#usize 0#u64)) := by
   unfold Slice.index_usize; simp [h, List.getD_eq_getElem]
@@ -2527,14 +2572,14 @@ private theorem merkle_root_from_path_genericGL
     (nodeSpec : (ℕ → FGL) → (ℕ → FGL) → ℕ → FGL)
     (hnode_congr : ∀ {l1 l2 r1 r2 : ℕ → FGL},
       (∀ k < 4, l1 k = l2 k) → (∀ k < 4, r1 k = r2 k) → ∀ k < 4, nodeSpec l1 r1 k = nodeSpec l2 r2 k)
-    (nodeFn : Array goldilocks.Goldilocks 4#usize → Array goldilocks.Goldilocks 4#usize →
-      Result (Array goldilocks.Goldilocks 4#usize))
+    (nodeFn : Array solmath_fields.goldilocks.Goldilocks 4#usize → Array solmath_fields.goldilocks.Goldilocks 4#usize →
+      Result (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (hnode : ∀ left right, (∀ k < 4, laneGL left k < pGL) → (∀ k < 4, laneGL right k < pGL) →
       ∃ out, nodeFn left right = .ok out ∧ (∀ k < 4, laneGL out k < pGL) ∧
         ∀ k < 4, (laneGL out k : FGL) = nodeSpec (fun j => (laneGL left j : FGL)) (fun j => (laneGL right j : FGL)) k)
-    (loopBody : Slice (Array goldilocks.Goldilocks 4#usize) →
-      Array goldilocks.Goldilocks 4#usize → U64 → Usize →
-      Result (ControlFlow (Array goldilocks.Goldilocks 4#usize × U64 × Usize) (Array goldilocks.Goldilocks 4#usize)))
+    (loopBody : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize) →
+      Array solmath_fields.goldilocks.Goldilocks 4#usize → U64 → Usize →
+      Result (ControlFlow (Array solmath_fields.goldilocks.Goldilocks 4#usize × U64 × Usize) (Array solmath_fields.goldilocks.Goldilocks 4#usize)))
     (hbody : ∀ path cur idx i, loopBody path cur idx i =
       (do
         let i1 := Slice.len path
@@ -2548,11 +2593,11 @@ private theorem merkle_root_from_path_genericGL
           let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
           ok (cont (cur1, idx1, i3))
         else ok (done cur)))
-    (leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
-    (path : Slice (Array goldilocks.Goldilocks 4#usize))
+    (leaf_digest : Array solmath_fields.goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
     (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
-    ∃ out : Array goldilocks.Goldilocks 4#usize,
+    ∃ out : Array solmath_fields.goldilocks.Goldilocks 4#usize,
       loop (fun (cur, idx, i) => loopBody path cur idx i) (leaf_digest, index, 0#usize) = .ok out ∧
       (∀ k < 4, laneGL out k < pGL) ∧
       ∀ k < 4, (laneGL out k : FGL) =
@@ -2608,7 +2653,7 @@ private theorem merkle_root_from_path_genericGL
     have := hinv k hk; rw [hiL, List.drop_eq_nil_of_le (by omega), List.map_nil, merkleRootSpecGL] at this; exact this
 
 private theorem digest4_eq_loopGL
-    (body : Array goldilocks.Goldilocks 4#usize → Array goldilocks.Goldilocks 4#usize → Usize → Result (ControlFlow Usize Bool))
+    (body : Array solmath_fields.goldilocks.Goldilocks 4#usize → Array solmath_fields.goldilocks.Goldilocks 4#usize → Usize → Result (ControlFlow Usize Bool))
     (hbody : ∀ r c i, body r c i =
       (do
         if i < 4#usize then
@@ -2617,7 +2662,7 @@ private theorem digest4_eq_loopGL
           if g != g1 then ok (done false)
           else let i1 ← lift (core.num.Usize.wrapping_add i 1#usize); ok (cont i1)
         else ok (done true)))
-    (root computed : Array goldilocks.Goldilocks 4#usize) :
+    (root computed : Array solmath_fields.goldilocks.Goldilocks 4#usize) :
     ∃ b : Bool, loop (body root computed) 0#usize = .ok b ∧
       (b = true ↔ ∀ k < 4, laneGL computed k = laneGL root k) := by
   have aux : ∀ n (i : Usize), i.val + n = 4 →
@@ -2660,15 +2705,15 @@ private theorem digest4_eq_loopGL
 
 private theorem merkle_verify_path_genericGL
     (nodeSpec : (ℕ → FGL) → (ℕ → FGL) → ℕ → FGL)
-    (rootFn : Array goldilocks.Goldilocks 4#usize → U64 → Slice (Array goldilocks.Goldilocks 4#usize) →
-      Result (Array goldilocks.Goldilocks 4#usize))
+    (rootFn : Array solmath_fields.goldilocks.Goldilocks 4#usize → U64 → Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize) →
+      Result (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (hrootFn : ∀ leaf index path, (∀ k < 4, laneGL leaf k < pGL) →
       (∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) →
       ∃ out, rootFn leaf index path = .ok out ∧ (∀ k < 4, laneGL out k < pGL) ∧
         ∀ k < 4, (laneGL out k : FGL) =
           merkleRootSpecGL nodeSpec (fun m => (laneGL leaf m : FGL)) index.val
             (path.val.map fun s m => (laneGL s m : FGL)) k)
-    (body0 body1 : Array goldilocks.Goldilocks 4#usize → Array goldilocks.Goldilocks 4#usize → Usize →
+    (body0 body1 : Array solmath_fields.goldilocks.Goldilocks 4#usize → Array solmath_fields.goldilocks.Goldilocks 4#usize → Usize →
       Result (ControlFlow Usize Bool))
     (hb0 : ∀ r c i, body0 r c i = (do
         if i < 4#usize then
@@ -2682,8 +2727,8 @@ private theorem merkle_verify_path_genericGL
           if g != g1 then ok (done false)
           else let i1 ← lift (core.num.Usize.wrapping_add i 1#usize); ok (cont i1)
         else ok (done true)))
-    (verifyFn : Array goldilocks.Goldilocks 4#usize → Array goldilocks.Goldilocks 4#usize → U64 →
-      Slice (Array goldilocks.Goldilocks 4#usize) → Usize → Result Bool)
+    (verifyFn : Array solmath_fields.goldilocks.Goldilocks 4#usize → Array solmath_fields.goldilocks.Goldilocks 4#usize → U64 →
+      Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize) → Usize → Result Bool)
     (hver : ∀ root leaf index path depth, verifyFn root leaf index path depth = (do
       let i := Slice.len path
       if i != depth then ok false
@@ -2693,8 +2738,8 @@ private theorem merkle_verify_path_genericGL
         if i2 != 0#u64 then ok false
         else let computed ← rootFn leaf index path; loop (body0 root computed) 0#usize
       else let computed ← rootFn leaf index path; loop (body1 root computed) 0#usize))
-    (root leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
-    (path : Slice (Array goldilocks.Goldilocks 4#usize)) (depth : Usize)
+    (root leaf_digest : Array solmath_fields.goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize)) (depth : Usize)
     (hroot : ∀ k < 4, laneGL root k < pGL) (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
     (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
     ∃ b : Bool, verifyFn root leaf_digest index path depth = .ok b ∧
@@ -2768,56 +2813,56 @@ private theorem w8MerkleNodeSpec_congr {l1 l2 r1 r2 : ℕ → FGL}
   · exact hr (j - 4) (by omega)
   · rfl
 
-theorem w8_merkle_leaf_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
-    (input : Slice goldilocks.Goldilocks)
+theorem w8_merkle_leaf_correct (domain : solmath_fields.goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice solmath_fields.goldilocks.Goldilocks)
     (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
     let xs := input.val.map fun x => (x.val : FGL)
-    ∃ d, goldilocks.poseidon2.w8.merkle.leaf domain input = .ok d ∧
+    ∃ d, poseidon2.goldilocks.w8.merkle.leaf domain input = .ok d ∧
       ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = hashSpecGL 4 (by decide) perm8Spec domain.val xs k :=
   w8_hash_correct domain hd input hinput
 
-theorem w8_merkle_node_correct (left right : Array goldilocks.Goldilocks 4#usize)
+theorem w8_merkle_node_correct (left right : Array solmath_fields.goldilocks.Goldilocks 4#usize)
     (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
-    ∃ out, goldilocks.poseidon2.w8.merkle.node left right = .ok out ∧
+    ∃ out, poseidon2.goldilocks.w8.merkle.node left right = .ok out ∧
       (∀ k < 4, laneGL out k < pGL) ∧
       ∀ k < 4, (laneGL out k : FGL) = w8MerkleNodeSpec (fun j => (laneGL left j : FGL)) (fun j => (laneGL right j : FGL)) k := by
-  unfold goldilocks.poseidon2.w8.merkle.node
+  unfold poseidon2.goldilocks.w8.merkle.node
   obtain ⟨out, hok, hpost⟩ := w8_compress_correct left right hl hr
   exact ⟨out, hok, fun k hk => (hpost k hk).1, fun k hk => (hpost k hk).2⟩
 
 theorem w8_merkle_root_from_path_correct
-    (leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
-    (path : Slice (Array goldilocks.Goldilocks 4#usize))
+    (leaf_digest : Array solmath_fields.goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
     (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
-    ∃ out, goldilocks.poseidon2.w8.merkle.root_from_path leaf_digest index path = .ok out ∧
+    ∃ out, poseidon2.goldilocks.w8.merkle.root_from_path leaf_digest index path = .ok out ∧
       (∀ k < 4, laneGL out k < pGL) ∧
       ∀ k < 4, (laneGL out k : FGL) =
         merkleRootSpecGL w8MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
           (path.val.map fun s m => (laneGL s m : FGL)) k :=
   merkle_root_from_path_genericGL w8MerkleNodeSpec w8MerkleNodeSpec_congr
-    goldilocks.poseidon2.w8.merkle.node w8_merkle_node_correct
-    goldilocks.poseidon2.w8.merkle.root_from_path_loop.body
+    poseidon2.goldilocks.w8.merkle.node w8_merkle_node_correct
+    poseidon2.goldilocks.w8.merkle.root_from_path_loop.body
     (fun _ _ _ _ => rfl) leaf_digest index path hleaf hpath
 
 theorem w8_merkle_verify_path_correct
-    (root leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
-    (path : Slice (Array goldilocks.Goldilocks 4#usize)) (depth : Usize)
+    (root leaf_digest : Array solmath_fields.goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize)) (depth : Usize)
     (hroot : ∀ k < 4, laneGL root k < pGL) (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
     (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
-    ∃ b : Bool, goldilocks.poseidon2.w8.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+    ∃ b : Bool, poseidon2.goldilocks.w8.merkle.verify_path root leaf_digest index path depth = .ok b ∧
       (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
         ∀ k < 4, (laneGL root k : FGL) =
           merkleRootSpecGL w8MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
             (path.val.map fun s m => (laneGL s m : FGL)) k) :=
   merkle_verify_path_genericGL w8MerkleNodeSpec
-    goldilocks.poseidon2.w8.merkle.root_from_path w8_merkle_root_from_path_correct
-    goldilocks.poseidon2.w8.merkle.verify_path_loop0.body
-    goldilocks.poseidon2.w8.merkle.verify_path_loop1.body
-    (fun _ _ _ => by unfold goldilocks.poseidon2.w8.merkle.verify_path_loop0.body goldilocks.poseidon2.w8.DIGEST; rfl)
-    (fun _ _ _ => by unfold goldilocks.poseidon2.w8.merkle.verify_path_loop1.body goldilocks.poseidon2.w8.DIGEST; rfl)
-    goldilocks.poseidon2.w8.merkle.verify_path
-    (fun _ _ _ _ _ => by unfold goldilocks.poseidon2.w8.merkle.verify_path goldilocks.poseidon2.w8.merkle.verify_path_loop0 goldilocks.poseidon2.w8.merkle.verify_path_loop1; rfl)
+    poseidon2.goldilocks.w8.merkle.root_from_path w8_merkle_root_from_path_correct
+    poseidon2.goldilocks.w8.merkle.verify_path_loop0.body
+    poseidon2.goldilocks.w8.merkle.verify_path_loop1.body
+    (fun _ _ _ => by unfold poseidon2.goldilocks.w8.merkle.verify_path_loop0.body poseidon2.goldilocks.w8.DIGEST; simp only [solmath_fields.goldilocks.Goldilocks.get, bind_ok])
+    (fun _ _ _ => by unfold poseidon2.goldilocks.w8.merkle.verify_path_loop1.body poseidon2.goldilocks.w8.DIGEST; simp only [solmath_fields.goldilocks.Goldilocks.get, bind_ok])
+    poseidon2.goldilocks.w8.merkle.verify_path
+    (fun _ _ _ _ _ => by unfold poseidon2.goldilocks.w8.merkle.verify_path poseidon2.goldilocks.w8.merkle.verify_path_loop0 poseidon2.goldilocks.w8.merkle.verify_path_loop1; rfl)
     root leaf_digest index path depth hroot hleaf hpath
 
 /-! ### Width-12 Goldilocks Merkle proofs -/
@@ -2835,61 +2880,61 @@ private theorem w12MerkleNodeSpec_congr {l1 l2 r1 r2 : ℕ → FGL}
   · exact hr (j - 4) (by omega)
   · rfl
 
-theorem w12_merkle_leaf_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
-    (input : Slice goldilocks.Goldilocks)
+theorem w12_merkle_leaf_correct (domain : solmath_fields.goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice solmath_fields.goldilocks.Goldilocks)
     (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
     let xs := input.val.map fun x => (x.val : FGL)
-    ∃ d, goldilocks.poseidon2.w12.merkle.leaf domain input = .ok d ∧
+    ∃ d, poseidon2.goldilocks.w12.merkle.leaf domain input = .ok d ∧
       ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = hashSpecGL 8 (by decide) perm12Spec domain.val xs k :=
   w12_hash_correct domain hd input hinput
 
-theorem w12_merkle_node_correct (left right : Array goldilocks.Goldilocks 4#usize)
+theorem w12_merkle_node_correct (left right : Array solmath_fields.goldilocks.Goldilocks 4#usize)
     (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
-    ∃ out, goldilocks.poseidon2.w12.merkle.node left right = .ok out ∧
+    ∃ out, poseidon2.goldilocks.w12.merkle.node left right = .ok out ∧
       (∀ k < 4, laneGL out k < pGL) ∧
       ∀ k < 4, (laneGL out k : FGL) = w12MerkleNodeSpec (fun j => (laneGL left j : FGL)) (fun j => (laneGL right j : FGL)) k := by
-  unfold goldilocks.poseidon2.w12.merkle.node
-  have hdom : goldilocks.poseidon2.w12.merkle.NODE_DOMAIN.val < pGL := by
-    unfold goldilocks.poseidon2.w12.merkle.NODE_DOMAIN; decide
-  have hdom2 : (goldilocks.poseidon2.w12.merkle.NODE_DOMAIN.val : FGL) = 2 := by
-    unfold goldilocks.poseidon2.w12.merkle.NODE_DOMAIN; norm_num
-  obtain ⟨out, hok, hpost⟩ := w12_compress_correct goldilocks.poseidon2.w12.merkle.NODE_DOMAIN hdom left right hl hr
+  unfold poseidon2.goldilocks.w12.merkle.node poseidon2.goldilocks.w12.merkle.NODE_DOMAIN
+  rw [goldilocks_reduce]
+  obtain ⟨d2, hd2, hdom, hV2⟩ := Goldilocks.reduce_correct 2#u64
+  have hdom2 : (d2.val : FGL) = 2 := by rw [hV2]; norm_num
+  rw [hd2, bind_ok]
+  obtain ⟨out, hok, hpost⟩ := w12_compress_correct d2 hdom left right hl hr
   refine ⟨out, hok, fun k hk => (hpost k hk).1, fun k hk => (hpost k hk).2.trans ?_⟩
   unfold w12MerkleNodeSpec; simp only [hdom2]
 
 theorem w12_merkle_root_from_path_correct
-    (leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
-    (path : Slice (Array goldilocks.Goldilocks 4#usize))
+    (leaf_digest : Array solmath_fields.goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
     (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
-    ∃ out, goldilocks.poseidon2.w12.merkle.root_from_path leaf_digest index path = .ok out ∧
+    ∃ out, poseidon2.goldilocks.w12.merkle.root_from_path leaf_digest index path = .ok out ∧
       (∀ k < 4, laneGL out k < pGL) ∧
       ∀ k < 4, (laneGL out k : FGL) =
         merkleRootSpecGL w12MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
           (path.val.map fun s m => (laneGL s m : FGL)) k :=
   merkle_root_from_path_genericGL w12MerkleNodeSpec w12MerkleNodeSpec_congr
-    goldilocks.poseidon2.w12.merkle.node w12_merkle_node_correct
-    goldilocks.poseidon2.w12.merkle.root_from_path_loop.body
+    poseidon2.goldilocks.w12.merkle.node w12_merkle_node_correct
+    poseidon2.goldilocks.w12.merkle.root_from_path_loop.body
     (fun _ _ _ _ => rfl) leaf_digest index path hleaf hpath
 
 theorem w12_merkle_verify_path_correct
-    (root leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
-    (path : Slice (Array goldilocks.Goldilocks 4#usize)) (depth : Usize)
+    (root leaf_digest : Array solmath_fields.goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize)) (depth : Usize)
     (hroot : ∀ k < 4, laneGL root k < pGL) (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
     (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
-    ∃ b : Bool, goldilocks.poseidon2.w12.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+    ∃ b : Bool, poseidon2.goldilocks.w12.merkle.verify_path root leaf_digest index path depth = .ok b ∧
       (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
         ∀ k < 4, (laneGL root k : FGL) =
           merkleRootSpecGL w12MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
             (path.val.map fun s m => (laneGL s m : FGL)) k) :=
   merkle_verify_path_genericGL w12MerkleNodeSpec
-    goldilocks.poseidon2.w12.merkle.root_from_path w12_merkle_root_from_path_correct
-    goldilocks.poseidon2.w12.merkle.verify_path_loop0.body
-    goldilocks.poseidon2.w12.merkle.verify_path_loop1.body
-    (fun _ _ _ => by unfold goldilocks.poseidon2.w12.merkle.verify_path_loop0.body goldilocks.poseidon2.w12.DIGEST; rfl)
-    (fun _ _ _ => by unfold goldilocks.poseidon2.w12.merkle.verify_path_loop1.body goldilocks.poseidon2.w12.DIGEST; rfl)
-    goldilocks.poseidon2.w12.merkle.verify_path
-    (fun _ _ _ _ _ => by unfold goldilocks.poseidon2.w12.merkle.verify_path goldilocks.poseidon2.w12.merkle.verify_path_loop0 goldilocks.poseidon2.w12.merkle.verify_path_loop1; rfl)
+    poseidon2.goldilocks.w12.merkle.root_from_path w12_merkle_root_from_path_correct
+    poseidon2.goldilocks.w12.merkle.verify_path_loop0.body
+    poseidon2.goldilocks.w12.merkle.verify_path_loop1.body
+    (fun _ _ _ => by unfold poseidon2.goldilocks.w12.merkle.verify_path_loop0.body poseidon2.goldilocks.w12.DIGEST; simp only [solmath_fields.goldilocks.Goldilocks.get, bind_ok])
+    (fun _ _ _ => by unfold poseidon2.goldilocks.w12.merkle.verify_path_loop1.body poseidon2.goldilocks.w12.DIGEST; simp only [solmath_fields.goldilocks.Goldilocks.get, bind_ok])
+    poseidon2.goldilocks.w12.merkle.verify_path
+    (fun _ _ _ _ _ => by unfold poseidon2.goldilocks.w12.merkle.verify_path poseidon2.goldilocks.w12.merkle.verify_path_loop0 poseidon2.goldilocks.w12.merkle.verify_path_loop1; rfl)
     root leaf_digest index path depth hroot hleaf hpath
 
 /-! ### Width-16 Goldilocks Merkle proofs -/
@@ -2907,61 +2952,61 @@ private theorem w16MerkleNodeSpec_congr {l1 l2 r1 r2 : ℕ → FGL}
   · exact hr (j - 4) (by omega)
   · rfl
 
-theorem w16_merkle_leaf_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
-    (input : Slice goldilocks.Goldilocks)
+theorem w16_merkle_leaf_correct (domain : solmath_fields.goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice solmath_fields.goldilocks.Goldilocks)
     (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
     let xs := input.val.map fun x => (x.val : FGL)
-    ∃ d, goldilocks.poseidon2.w16.merkle.leaf domain input = .ok d ∧
+    ∃ d, poseidon2.goldilocks.w16.merkle.leaf domain input = .ok d ∧
       ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = hashSpecGL 12 (by decide) perm16Spec domain.val xs k :=
   w16_hash_correct domain hd input hinput
 
-theorem w16_merkle_node_correct (left right : Array goldilocks.Goldilocks 4#usize)
+theorem w16_merkle_node_correct (left right : Array solmath_fields.goldilocks.Goldilocks 4#usize)
     (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
-    ∃ out, goldilocks.poseidon2.w16.merkle.node left right = .ok out ∧
+    ∃ out, poseidon2.goldilocks.w16.merkle.node left right = .ok out ∧
       (∀ k < 4, laneGL out k < pGL) ∧
       ∀ k < 4, (laneGL out k : FGL) = w16MerkleNodeSpec (fun j => (laneGL left j : FGL)) (fun j => (laneGL right j : FGL)) k := by
-  unfold goldilocks.poseidon2.w16.merkle.node
-  have hdom : goldilocks.poseidon2.w16.merkle.NODE_DOMAIN.val < pGL := by
-    unfold goldilocks.poseidon2.w16.merkle.NODE_DOMAIN; decide
-  have hdom2 : (goldilocks.poseidon2.w16.merkle.NODE_DOMAIN.val : FGL) = 2 := by
-    unfold goldilocks.poseidon2.w16.merkle.NODE_DOMAIN; norm_num
-  obtain ⟨out, hok, hpost⟩ := w16_compress_correct goldilocks.poseidon2.w16.merkle.NODE_DOMAIN hdom left right hl hr
+  unfold poseidon2.goldilocks.w16.merkle.node poseidon2.goldilocks.w16.merkle.NODE_DOMAIN
+  rw [goldilocks_reduce]
+  obtain ⟨d2, hd2, hdom, hV2⟩ := Goldilocks.reduce_correct 2#u64
+  have hdom2 : (d2.val : FGL) = 2 := by rw [hV2]; norm_num
+  rw [hd2, bind_ok]
+  obtain ⟨out, hok, hpost⟩ := w16_compress_correct d2 hdom left right hl hr
   refine ⟨out, hok, fun k hk => (hpost k hk).1, fun k hk => (hpost k hk).2.trans ?_⟩
   unfold w16MerkleNodeSpec; simp only [hdom2]
 
 theorem w16_merkle_root_from_path_correct
-    (leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
-    (path : Slice (Array goldilocks.Goldilocks 4#usize))
+    (leaf_digest : Array solmath_fields.goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize))
     (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
     (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
-    ∃ out, goldilocks.poseidon2.w16.merkle.root_from_path leaf_digest index path = .ok out ∧
+    ∃ out, poseidon2.goldilocks.w16.merkle.root_from_path leaf_digest index path = .ok out ∧
       (∀ k < 4, laneGL out k < pGL) ∧
       ∀ k < 4, (laneGL out k : FGL) =
         merkleRootSpecGL w16MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
           (path.val.map fun s m => (laneGL s m : FGL)) k :=
   merkle_root_from_path_genericGL w16MerkleNodeSpec w16MerkleNodeSpec_congr
-    goldilocks.poseidon2.w16.merkle.node w16_merkle_node_correct
-    goldilocks.poseidon2.w16.merkle.root_from_path_loop.body
+    poseidon2.goldilocks.w16.merkle.node w16_merkle_node_correct
+    poseidon2.goldilocks.w16.merkle.root_from_path_loop.body
     (fun _ _ _ _ => rfl) leaf_digest index path hleaf hpath
 
 theorem w16_merkle_verify_path_correct
-    (root leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
-    (path : Slice (Array goldilocks.Goldilocks 4#usize)) (depth : Usize)
+    (root leaf_digest : Array solmath_fields.goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array solmath_fields.goldilocks.Goldilocks 4#usize)) (depth : Usize)
     (hroot : ∀ k < 4, laneGL root k < pGL) (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
     (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
-    ∃ b : Bool, goldilocks.poseidon2.w16.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+    ∃ b : Bool, poseidon2.goldilocks.w16.merkle.verify_path root leaf_digest index path depth = .ok b ∧
       (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
         ∀ k < 4, (laneGL root k : FGL) =
           merkleRootSpecGL w16MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
             (path.val.map fun s m => (laneGL s m : FGL)) k) :=
   merkle_verify_path_genericGL w16MerkleNodeSpec
-    goldilocks.poseidon2.w16.merkle.root_from_path w16_merkle_root_from_path_correct
-    goldilocks.poseidon2.w16.merkle.verify_path_loop0.body
-    goldilocks.poseidon2.w16.merkle.verify_path_loop1.body
-    (fun _ _ _ => by unfold goldilocks.poseidon2.w16.merkle.verify_path_loop0.body goldilocks.poseidon2.w16.DIGEST; rfl)
-    (fun _ _ _ => by unfold goldilocks.poseidon2.w16.merkle.verify_path_loop1.body goldilocks.poseidon2.w16.DIGEST; rfl)
-    goldilocks.poseidon2.w16.merkle.verify_path
-    (fun _ _ _ _ _ => by unfold goldilocks.poseidon2.w16.merkle.verify_path goldilocks.poseidon2.w16.merkle.verify_path_loop0 goldilocks.poseidon2.w16.merkle.verify_path_loop1; rfl)
+    poseidon2.goldilocks.w16.merkle.root_from_path w16_merkle_root_from_path_correct
+    poseidon2.goldilocks.w16.merkle.verify_path_loop0.body
+    poseidon2.goldilocks.w16.merkle.verify_path_loop1.body
+    (fun _ _ _ => by unfold poseidon2.goldilocks.w16.merkle.verify_path_loop0.body poseidon2.goldilocks.w16.DIGEST; simp only [solmath_fields.goldilocks.Goldilocks.get, bind_ok])
+    (fun _ _ _ => by unfold poseidon2.goldilocks.w16.merkle.verify_path_loop1.body poseidon2.goldilocks.w16.DIGEST; simp only [solmath_fields.goldilocks.Goldilocks.get, bind_ok])
+    poseidon2.goldilocks.w16.merkle.verify_path
+    (fun _ _ _ _ _ => by unfold poseidon2.goldilocks.w16.merkle.verify_path poseidon2.goldilocks.w16.merkle.verify_path_loop0 poseidon2.goldilocks.w16.merkle.verify_path_loop1; rfl)
     root leaf_digest index path depth hroot hleaf hpath
 
 #print axioms w8_merkle_leaf_correct
@@ -2977,4 +3022,4 @@ theorem w16_merkle_verify_path_correct
 #print axioms w16_merkle_root_from_path_correct
 #print axioms w16_merkle_verify_path_correct
 
-end SolmathFields.Correct.GoldilocksPoseidon2
+end SolmathHash.Correct.GoldilocksPoseidon2

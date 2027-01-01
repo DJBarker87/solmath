@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
-# Check that every public function in src/ has a row in proofs/coverage.tsv,
-# every named theorem exists in its Lean file, and no Lean file in proofs/lean
-# (including SolmathFields/, excluding only the unimported template) contains
-# sorry, axiom, native_decide, or admit.
+# Check that every public function in solmath-fields/src and solmath-hash/src
+# has a row in proofs/coverage.tsv, every named theorem exists in its Lean
+# file, and no Lean file in proofs/lean (including SolmathFields/ and
+# SolmathHash/, excluding only the unimported template) contains sorry, axiom,
+# native_decide, or admit.
 set -euo pipefail
 
 proofs_dir=$(cd "$(dirname "$0")" && pwd)
-crate_dir=$(cd "$proofs_dir/.." && pwd)
+fields_dir=$(cd "$proofs_dir/.." && pwd)
+hash_dir=$(cd "$fields_dir/../solmath-hash" && pwd)
 
 python3 "$proofs_dir/generate_checked.py" --check
-python3 - "$crate_dir" "$proofs_dir" <<'PY'
+python3 - "$fields_dir" "$hash_dir" "$proofs_dir" <<'PY'
 import os
 import re
 import sys
 
-crate_dir, proofs_dir = sys.argv[1], sys.argv[2]
-src_dir = os.path.join(crate_dir, "src")
+fields_dir, hash_dir, proofs_dir = sys.argv[1], sys.argv[2], sys.argv[3]
 lean_dir = os.path.join(proofs_dir, "lean")
 tsv_path = os.path.join(proofs_dir, "coverage.tsv")
 
 errors = []
 
-# (a) Extract every `pub fn` / `pub const fn` from src/, tracking nested pub mod and impl blocks.
-def extract_rust_pub_fns(root):
+def extract_rust_pub_fns(crate_name, root):
     items = []
     for dirpath, _, filenames in sorted(os.walk(root)):
         for fn in sorted(filenames):
@@ -39,10 +39,9 @@ def extract_rust_pub_fns(root):
             with open(path, encoding="utf-8") as f:
                 lines = f.readlines()
             depth = 0
-            stack = []  # (kind, name, open_depth)
+            stack = []
             in_block_comment = False
             for idx, raw in enumerate(lines, 1):
-                # Strip block and line comments for brace/item tracking.
                 line = raw
                 out = []
                 i = 0
@@ -84,16 +83,17 @@ def extract_rust_pub_fns(root):
                             impls.append(n)
                     mod_str = "::".join(mods)
                     item = ("::".join(impls) + "::" if impls else "") + m_fn.group(1)
-                    items.append((mod_str, item, f"{rel}:{idx}"))
+                    items.append((crate_name, mod_str, item, f"{crate_name}/src/{rel}:{idx}"))
                 depth += code.count("{") - code.count("}")
                 while stack and depth <= stack[-1][2]:
                     stack.pop()
     return items
 
-rust_items = extract_rust_pub_fns(src_dir)
-rust_keys = [(m, it) for m, it, _ in rust_items]
+fields_items = extract_rust_pub_fns("solmath-fields", os.path.join(fields_dir, "src"))
+hash_items = extract_rust_pub_fns("solmath-hash", os.path.join(hash_dir, "src"))
+rust_items = fields_items + hash_items
+rust_keys = [(c, m, it) for c, m, it, _ in rust_items]
 
-# Load coverage.tsv
 if not os.path.isfile(tsv_path):
     sys.exit(f"missing {tsv_path}")
 
@@ -105,30 +105,33 @@ with open(tsv_path, encoding="utf-8") as f:
         if not line:
             continue
         parts = line.split("\t")
-        if lineno == 1 and parts == ["module", "item", "theorem", "file"]:
+        if lineno == 1 and parts == ["crate", "module", "item", "theorem", "file"]:
             continue
-        if len(parts) != 4:
-            errors.append(f"coverage.tsv:{lineno}: expected 4 tab-separated columns, got {len(parts)}")
+        if len(parts) != 5:
+            errors.append(f"coverage.tsv:{lineno}: expected 5 tab-separated columns, got {len(parts)}")
             continue
-        mod, item, thm, lean_file = parts
-        key = (mod, item)
+        crate, mod, item, thm, lean_file = parts
+        key = (crate, mod, item)
         if key in seen:
-            errors.append(f"coverage.tsv:{lineno}: duplicate row for {mod}::{item}")
+            errors.append(f"coverage.tsv:{lineno}: duplicate row for {crate} {mod}::{item}")
         seen.add(key)
-        rows.append((lineno, mod, item, thm, lean_file))
+        rows.append((lineno, crate, mod, item, thm, lean_file))
 
-# (b) Every public function must have a row, and every row must match an existing public function.
 rust_key_set = set(rust_keys)
+if len(fields_items) != 421:
+    errors.append(f"expected 421 public functions in solmath-fields, got {len(fields_items)}")
+if len(hash_items) != 56:
+    errors.append(f"expected 56 public functions in solmath-hash, got {len(hash_items)}")
 if len(rust_key_set) != len(rust_keys) or len(rust_keys) != 477:
-    errors.append("expected 477 distinct public functions")
-for mod, item, loc in rust_items:
-    if (mod, item) not in seen:
-        errors.append(f"uncovered public function: {mod}::{item} ({loc})")
-for lineno, mod, item, _, _ in rows:
-    if (mod, item) not in rust_key_set:
-        errors.append(f"coverage.tsv:{lineno}: no matching pub fn for {mod}::{item}")
+    errors.append(f"expected 477 distinct public functions total, got {len(rust_key_set)}")
 
-# (c) Index theorems (with namespace qualification) per Lean file and verify every row.
+for crate, mod, item, loc in rust_items:
+    if (crate, mod, item) not in seen:
+        errors.append(f"uncovered public function: {crate} {mod}::{item} ({loc})")
+for lineno, crate, mod, item, _, _ in rows:
+    if (crate, mod, item) not in rust_key_set:
+        errors.append(f"coverage.tsv:{lineno}: no matching pub fn for {crate} {mod}::{item}")
+
 def index_lean_theorems(path):
     thms = set()
     ns_stack = []
@@ -152,7 +155,7 @@ def index_lean_theorems(path):
     return thms
 
 lean_index = {}
-for lineno, mod, item, thm_field, lean_file in rows:
+for lineno, crate, mod, item, thm_field, lean_file in rows:
     fpath = os.path.join(lean_dir, lean_file)
     if not os.path.isfile(fpath):
         errors.append(f"coverage.tsv:{lineno}: Lean file not found: {lean_file}")
@@ -163,20 +166,17 @@ for lineno, mod, item, thm_field, lean_file in rows:
         if thm not in lean_index[lean_file]:
             errors.append(f"coverage.tsv:{lineno}: theorem {thm} not found in {lean_file}")
 
-# The generator checks the mapping of each row to the exact translated name.
-# Lean checks that at least one theorem per row mentions that constant.
 checked_theorems = set()
 for group in ("M31", "Goldilocks", "BabyBear", "KoalaBear", "Poseidon", "Tower"):
     checked_theorems.update(index_lean_theorems(os.path.join(lean_dir, f"Checked{group}.lean")))
-for lineno, mod, item, thm_field, _ in rows:
+for lineno, crate, mod, item, thm_field, _ in rows:
+    off_ns = "SolmathHash" if crate == "solmath-hash" else "SolmathFields"
+    on_ns = "SolmathHashChecked" if crate == "solmath-hash" else "SolmathFieldsChecked"
     for name in thm_field.split(","):
-        checked = name.strip().replace("SolmathFields.", "SolmathFieldsChecked.", 1)
+        checked = name.strip().replace(off_ns + ".", on_ns + ".", 1)
         if checked not in checked_theorems:
             errors.append(f"coverage.tsv:{lineno}: missing checked theorem {checked}")
 
-# (d) Fail on any sorry, axiom, native_decide, or admit in proofs/lean, including
-# SolmathFields/ (skipping only the unimported Aeneas template file
-# SolmathFields/FunsExternal_Template.lean, and verifying nothing imports it).
 forbidden_re = re.compile(r"\b(sorry|axiom|native_decide|admit)\b")
 import_template_re = re.compile(r"^\s*(?:public\s+)?import\b.*\bFunsExternal_Template\b")
 checked_lean_files = 0
@@ -202,10 +202,12 @@ if errors:
         print(f"FAIL: {e}", file=sys.stderr)
     sys.exit(1)
 
+f_rows = sum(1 for r in rows if r[1] == "solmath-fields")
+h_rows = sum(1 for r in rows if r[1] == "solmath-hash")
 print(
-    f"overflow checks off: {len(rows)}/{len(rust_items)} public functions, "
-    f"overflow checks on: {len(rows)}/{len(rust_items)} public functions, "
-    f"{len(checked_theorems)} theorem references per setting, "
+    f"solmath-fields: {f_rows}/{len(fields_items)} public functions (both overflow settings); "
+    f"solmath-hash: {h_rows}/{len(hash_items)} public functions (both overflow settings); "
+    f"total: {len(rows)}/{len(rust_items)}, {len(checked_theorems)} checked theorems, "
     f"{checked_lean_files} Lean proof files free of sorry/axiom/native_decide/admit"
 )
 PY

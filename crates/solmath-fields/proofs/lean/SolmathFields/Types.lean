@@ -34,7 +34,7 @@ structure baby_bear.decic.Decic where
   hi : baby_bear.quintic.Quintic
 
 /-- [solmath_fields::baby_bear::BabyBear]
-    Source: 'src/baby_bear/mod.rs', lines 32:0-32:36
+    Source: 'src/baby_bear/mod.rs', lines 30:0-30:36
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBear := Std.U32
@@ -60,13 +60,13 @@ structure baby_bear.decic.DenseDotGF where
   hi : baby_bear.quintic.DenseDot
 
 /-- [solmath_fields::baby_bear::BabyBearExt4]
-    Source: 'src/baby_bear/mod.rs', lines 435:0-435:45
+    Source: 'src/baby_bear/mod.rs', lines 433:0-433:45
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBearExt4 := Array Std.U32 4#usize
 
 /-- [solmath_fields::baby_bear::BabyBearExt4Wide]
-    Source: 'src/baby_bear/mod.rs', lines 1076:0-1076:49
+    Source: 'src/baby_bear/mod.rs', lines 1074:0-1074:49
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide := Array Std.U64 4#usize
@@ -114,19 +114,19 @@ structure decic.DenseDotGF where
   hi : quintic.DenseDot
 
 /-- [solmath_fields::goldilocks::Goldilocks]
-    Source: 'src/goldilocks/mod.rs', lines 509:0-509:38
+    Source: 'src/goldilocks/mod.rs', lines 506:0-506:38
     Visibility: public -/
 @[reducible]
 def goldilocks.Goldilocks := Std.U64
 
 /-- [solmath_fields::goldilocks::GoldilocksExt2]
-    Source: 'src/goldilocks/mod.rs', lines 1015:0-1015:47
+    Source: 'src/goldilocks/mod.rs', lines 1012:0-1012:47
     Visibility: public -/
 @[reducible]
 def goldilocks.GoldilocksExt2 := Array Std.U64 2#usize
 
 /-- [solmath_fields::goldilocks::GoldilocksExt5]
-    Source: 'src/goldilocks/mod.rs', lines 1730:0-1730:47
+    Source: 'src/goldilocks/mod.rs', lines 1727:0-1727:47
     Visibility: public -/
 @[reducible]
 def goldilocks.GoldilocksExt5 := Array Std.U64 5#usize
@@ -145,7 +145,7 @@ structure koala_bear.decic.Decic where
   hi : koala_bear.quintic.Quintic
 
 /-- [solmath_fields::koala_bear::KoalaBear]
-    Source: 'src/koala_bear/mod.rs', lines 32:0-32:37
+    Source: 'src/koala_bear/mod.rs', lines 30:0-30:37
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBear := Std.U32
@@ -171,13 +171,13 @@ structure koala_bear.decic.DenseDotGF where
   hi : koala_bear.quintic.DenseDot
 
 /-- [solmath_fields::koala_bear::KoalaBearExt4]
-    Source: 'src/koala_bear/mod.rs', lines 434:0-434:46
+    Source: 'src/koala_bear/mod.rs', lines 432:0-432:46
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBearExt4 := Array Std.U32 4#usize
 
 /-- [solmath_fields::koala_bear::KoalaBearExt4Wide]
-    Source: 'src/koala_bear/mod.rs', lines 1075:0-1075:50
+    Source: 'src/koala_bear/mod.rs', lines 1073:0-1073:50
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide := Array Std.U64 4#usize

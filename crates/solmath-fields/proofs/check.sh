@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Check the proofs, translation freshness, and AXIOMS.txt.
+# Check the proofs, translation freshness, and AXIOMS.txt for solmath-fields
+# and solmath-hash.
 #   proofs/check.sh AENEAS_LEAN_DIR [TOOLS_DIR] [--update-axioms]
 # AENEAS_LEAN_DIR is `backends/lean` of Aeneas at 0d21a9ec, built with
 # `lake exe cache get && lake build Aeneas` (Lean 4.36.0-rc2).
@@ -20,23 +21,33 @@ tools=$(cd "$tools_arg" && pwd)
 "$proofs_dir/coverage.sh"
 out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
 "$proofs_dir/translate.sh" "$tools" "$out/gen"
-for gen_file in SolmathFields/{Types,Funs,FunsExternal_Template}.lean SolmathFieldsChecked/Funs.lean; do
+for gen_file in \
+  SolmathFields/{Types,Funs,FunsExternal_Template}.lean \
+  SolmathFieldsChecked/Funs.lean \
+  SolmathHash/{Types,Funs}.lean \
+  SolmathHashChecked/Funs.lean; do
   if ! diff -u "$proofs_dir/lean/$gen_file" "$out/gen/$gen_file"; then
     echo "FAIL: committed proofs/lean/$gen_file differs from fresh translation of src/" >&2
     exit 1
   fi
 done
+if [[ -e "$out/gen/SolmathHash/FunsExternal_Template.lean" ]]; then
+  echo "FAIL: SolmathHash emitted opaque external declarations" >&2
+  exit 1
+fi
 cd "$proofs_dir/lean"
-mkdir "$out/SolmathFields" "$out/SolmathFieldsChecked"
+mkdir "$out/SolmathFields" "$out/SolmathFieldsChecked" "$out/SolmathHash" "$out/SolmathHashChecked"
 path="$out:$lib/.lake/build/lib/lean"
 for d in "$lib"/.lake/packages/*; do path="$path:$d/.lake/build/lib/lean"; done
 modules=(
   SolmathFields/Types SolmathFields/FunsExternal SolmathFields/Funs
-  Poseidon Field Common Qm31 Sponge Inv Bytes Quintic Decic
-  BabyBear BabyBearQuintic BabyBearDecic BabyBearPoseidon2
-  KoalaBear KoalaBearExt KoalaBearQuintic KoalaBearDecic KoalaBearPoseidon
-  Goldilocks GoldilocksExt GoldilocksPoseidon2
-  SolmathFieldsChecked/Funs CheckedOps CheckedBounds Transfer
+  SolmathHash/Types SolmathHash/Funs DepBridge
+  Arith Field Common Qm31 Inv Bytes Quintic Decic
+  BabyBear BabyBearQuintic BabyBearDecic
+  KoalaBear KoalaBearExt KoalaBearQuintic KoalaBearDecic
+  Goldilocks GoldilocksExt
+  Poseidon Sponge BabyBearPoseidon2 KoalaBearPoseidon GoldilocksPoseidon2
+  SolmathFieldsChecked/Funs SolmathHashChecked/Funs CheckedOps CheckedBounds Transfer
   RefineM31 CheckedQm31 CheckedM31 RefineGoldilocks CheckedGoldilocks
   RefineBabyBear CheckedBabyBear RefineKoalaBear CheckedKoalaBear
   RefinePoseidon CheckedPoseidon RefineTower CheckedTower
@@ -69,9 +80,14 @@ import re
 import sys
 
 with open(sys.argv[1], encoding="utf-8") as src:
-    expected = {name.strip() for row in csv.DictReader(src, delimiter="\t")
-                for name in row["theorem"].split(",")}
-expected |= {name.replace("SolmathFields.", "SolmathFieldsChecked.", 1) for name in expected}
+    rows = list(csv.DictReader(src, delimiter="\t"))
+expected = {name.strip() for row in rows for name in row["theorem"].split(",")}
+expected |= {
+    name.strip()
+        .replace("SolmathFields.", "SolmathFieldsChecked.", 1)
+        .replace("SolmathHash.", "SolmathHashChecked.", 1)
+    for row in rows for name in row["theorem"].split(",")
+}
 from pathlib import Path
 for pattern in ("Refine*.lean", "Checked*.lean"):
     for module in Path(".").glob(pattern):

@@ -1,4 +1,5 @@
 import BabyBear
+import DepBridge
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -8,12 +9,14 @@ set_option maxHeartbeats 1000000
 
 The proof structure follows `Poseidon.lean` (the Mersenne-31 width-24 permutation). -/
 
-namespace SolmathFields.Correct.BabyBear.W16
+namespace SolmathHash.Correct.BabyBear.W16
 open Aeneas Aeneas.Std Aeneas.Std.Result
+open SolmathFields.Correct hiding p F pU p64_ok p64_val modp cast_mod reduce_correct add_correct
+open SolmathFields.Correct.BabyBear SolmathHash SolmathHash.DepBridge
 
-abbrev pU : U64 := UScalar.cast .U64 baby_bear.P
+abbrev pU : U64 := UScalar.cast .U64 SolmathFields.baby_bear.P
 
-theorem p64_ok : baby_bear.P64 = .ok pU := P64_ok
+theorem p64_ok : poseidon2.baby_bear.w16.P64 = .ok pU := by rw [p2_bb16_P64]; exact P64_ok
 
 theorem p64_val : pU.val = p := P64_val
 
@@ -34,7 +37,7 @@ theorem bind_ok_triple {α β γ δ : Type} (a : α) (b : β) (c : γ) (f : α �
     (do let (x, y, z) ← Result.ok (a, b, c); f x y z) = f a b c := by rw [bind_ok]; rfl
 
 abbrev Lanes := Array U64 16#usize
-abbrev State := Array baby_bear.BabyBear 16#usize
+abbrev State := Array solmath_fields.baby_bear.BabyBear 16#usize
 
 /-- The integer in lane `k` (zero past the end). -/
 def lane (s : Lanes) (k : ℕ) : ℕ := (s.val.getD k 0#u64).val
@@ -85,7 +88,7 @@ theorem upd (s : Lanes) (i : Usize) (v : U64) (h : i.val < 16) :
     simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hk)]
 
 theorem state_idx (st : State) (i : Usize) (h : i.val < 16) :
-    ∃ x : baby_bear.BabyBear, Array.index_usize st i = .ok x ∧ x.val = con st i.val := by
+    ∃ x : solmath_fields.baby_bear.BabyBear, Array.index_usize st i = .ok x ∧ x.val = con st i.val := by
   refine ⟨_, index_ok st i h, ?_⟩
   unfold con
   rw [List.getD_eq_getElem _ _ (by have := st.property; have h2 : (16#usize).val = 16 := rfl; omega)]
@@ -96,7 +99,7 @@ theorem rc_idx (rc : Array U32 16#usize) (i : Usize) (h : i.val < 16) :
   unfold con
   rw [List.getD_eq_getElem _ _ (by have := rc.property; have h2 : (16#usize).val = 16 := rfl; omega)]
 
-theorem state_upd (st : State) (i : Usize) (v : baby_bear.BabyBear) (h : i.val < 16) :
+theorem state_upd (st : State) (i : Usize) (v : solmath_fields.baby_bear.BabyBear) (h : i.val < 16) :
     ∃ st' : State, Array.update st i v = .ok st' ∧
       ∀ k, con st' k = if k = i.val then v.val else con st k := by
   obtain ⟨st', h1, h2⟩ := update_ok st i v h
@@ -131,7 +134,7 @@ theorem updK (s : Lanes) (i : Usize) (k : ℕ) (v : U64) (hk : i.val = k) (h : k
   exact ⟨s', hs', fun j => by rw [ws' j, hk]⟩
 
 theorem state_idxK (st : State) (i : Usize) (k : ℕ) (hk : i.val = k) (h : k < 16) :
-    ∃ x : baby_bear.BabyBear, Array.index_usize st i = .ok x ∧ x.val = con st k := by
+    ∃ x : solmath_fields.baby_bear.BabyBear, Array.index_usize st i = .ok x ∧ x.val = con st k := by
   obtain ⟨x, hx, vx⟩ := state_idx st i (by omega)
   exact ⟨x, hx, by rw [vx, hk]⟩
 
@@ -160,17 +163,17 @@ theorem loop_spec {α β : Type} (body : α → Result (ControlFlow α β))
 
 /-! ## Integer meaning of each kernel -/
 
-theorem width : baby_bear.poseidon2.w16.WIDTH.val = 16 := by unfold baby_bear.poseidon2.w16.WIDTH; rfl
+theorem width : poseidon2.baby_bear.w16.WIDTH.val = 16 := by unfold poseidon2.baby_bear.w16.WIDTH; rfl
 
 /-- Entry `k` of the internal diagonal `DIAG`, stored as a canonical residue. -/
-def dg (k : ℕ) : ℕ := (baby_bear.poseidon2.w16.DIAG.val.getD k 0#u32).val
+def dg (k : ℕ) : ℕ := (poseidon2.baby_bear.w16.DIAG.val.getD k 0#u32).val
 
 theorem dg0 : dg 0 = p - 2 := by
-  unfold dg baby_bear.poseidon2.w16.DIAG; rfl
+  unfold dg poseidon2.baby_bear.w16.DIAG; rfl
 
 theorem sbox_ok (x : U64) (h : x.val < 2 ^ 31) :
-    ∃ y, baby_bear.poseidon2.w16.sbox x = .ok y ∧ y.val = x.val ^ 7 % p := by
-  unfold baby_bear.poseidon2.w16.sbox
+    ∃ y, poseidon2.baby_bear.w16.sbox x = .ok y ∧ y.val = x.val ^ 7 % p := by
+  unfold poseidon2.baby_bear.w16.sbox
   simp only [p64_ok, lift, bind_ok]
   have hsq : ∀ a b : ℕ, a < 2 ^ 31 → b < 2 ^ 31 → a * b < 2 ^ 64 := fun a b ha hb =>
     lt_trans (Nat.mul_lt_mul'' ha hb) (by decide)
@@ -196,7 +199,7 @@ theorem sbox_ok (x : U64) (h : x.val < 2 ^ 31) :
   ring
 
 theorem sbox_umod_ok (x : U64) (c : U32) (hx : x.val < 2 ^ 40) :
-    ∃ y, baby_bear.poseidon2.w16.sbox (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU) = .ok y ∧
+    ∃ y, poseidon2.baby_bear.w16.sbox (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU) = .ok y ∧
       y.val = ((x.val + c.val) % p) ^ 7 % p := by
   have hc : c.val < 2 ^ 32 := u32_lt c
   have hv : (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU).val = (x.val + c.val) % p := by
@@ -218,14 +221,14 @@ def blockN {R : Type} [Semiring R] (f : ℕ → R) (k : ℕ) : R :=
 theorem block4_inline_ok (s : Lanes) (k : Usize) (a b c d : U64)
     (hk : k.val + 4 ≤ 16)
     (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40) (hc : c.val < 2 ^ 40) (hd : d.val < 2 ^ 40) :
-    ∃ s', baby_bear.poseidon2.w16.block4_inline s k a b c d = .ok s' ∧
+    ∃ s', poseidon2.baby_bear.w16.block4_inline s k a b c d = .ok s' ∧
       ∀ j, lane s' j =
         if j = k.val then 2 * a.val + 3 * b.val + c.val + d.val
         else if j = k.val + 1 then a.val + 2 * b.val + 3 * c.val + d.val
         else if j = k.val + 2 then a.val + b.val + 2 * c.val + 3 * d.val
         else if j = k.val + 3 then 3 * a.val + b.val + c.val + 2 * d.val
         else lane s j := by
-  unfold baby_bear.poseidon2.w16.block4_inline
+  unfold poseidon2.baby_bear.w16.block4_inline
   simp only [lift, bind_ok]
   have e1 : (core.num.Usize.wrapping_add k 1#usize).val = k.val + 1 := addU (by change k.val + 1 < _; omega)
   have e2 : (core.num.Usize.wrapping_add k 2#usize).val = k.val + 2 := addU (by change k.val + 2 < _; omega)
@@ -260,7 +263,7 @@ theorem block4_inline_ok (s : Lanes) (k : Usize) (a b c d : U64)
 theorem block4_inline_okK (s : Lanes) (i : Usize) (k : ℕ) (a b c d : U64)
     (hi : i.val = k) (hk : k + 4 ≤ 16)
     (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40) (hc : c.val < 2 ^ 40) (hd : d.val < 2 ^ 40) :
-    ∃ s', baby_bear.poseidon2.w16.block4_inline s i a b c d = .ok s' ∧
+    ∃ s', poseidon2.baby_bear.w16.block4_inline s i a b c d = .ok s' ∧
       ∀ j, lane s' j =
         if j = k then 2 * a.val + 3 * b.val + c.val + d.val
         else if j = k + 1 then a.val + 2 * b.val + 3 * c.val + d.val
@@ -275,9 +278,9 @@ def columnsN {R : Type} [Semiring R] (f : ℕ → R) (k : ℕ) : R :=
   f k + (f (k % 4) + f (k % 4 + 4) + f (k % 4 + 8) + f (k % 4 + 12))
 
 theorem init_blocks_ok (state : State) (s : Lanes) (hB : ∀ k < 16, con state k < p) :
-    ∃ t, baby_bear.poseidon2.w16.init_blocks state s = .ok t ∧ ∀ k < 16, lane t k = blockN (con state) k := by
+    ∃ t, poseidon2.baby_bear.w16.init_blocks state s = .ok t ∧ ∀ k < 16, lane t k = blockN (con state) k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w16.init_blocks
+  unfold poseidon2.baby_bear.w16.init_blocks
   simp only [lift, bind_ok]
   obtain ⟨x0, hx0, vx0⟩ := state_idxK state 0#usize 0 rfl (by decide)
   obtain ⟨x1, hx1, vx1⟩ := state_idxK state 1#usize 1 rfl (by decide)
@@ -299,7 +302,7 @@ theorem init_blocks_ok (state : State) (s : Lanes) (hB : ∀ k < 16, con state k
   obtain ⟨x14, hx14, vx14⟩ := state_idxK state 14#usize 14 rfl (by decide)
   obtain ⟨x15, hx15, vx15⟩ := state_idxK state 15#usize 15 rfl (by decide)
   obtain ⟨s4, hs4, ws4⟩ := block4_inline_okK s3 12#usize 12 (UScalar.cast .U64 x12) (UScalar.cast .U64 x13) (UScalar.cast .U64 x14) (UScalar.cast .U64 x15) rfl (by decide) (by rw [cast64, vx12]; have := hB 12 (by decide); omega) (by rw [cast64, vx13]; have := hB 13 (by decide); omega) (by rw [cast64, vx14]; have := hB 14 (by decide); omega) (by rw [cast64, vx15]; have := hB 15 (by decide); omega)
-  simp only [hx0, hx1, hx2, hx3, hx4, hx5, hx6, hx7, hx8, hx9, hx10, hx11, hx12, hx13, hx14, hx15, hs1, hs2, hs3, hs4, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, hx6, hx7, hx8, hx9, hx10, hx11, hx12, hx13, hx14, hx15, hs1, hs2, hs3, hs4, solmath_fields.baby_bear.BabyBear.get, bind_ok]
   refine ⟨s4, rfl, fun k hk => ?_⟩
   by_cases h0 : k < 4
   · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -324,9 +327,9 @@ theorem init_blocks_ok (state : State) (s : Lanes) (hB : ∀ k < 16, con state k
   unfold blockN; simp only [hdiv]; interval_cases k <;> simp
 
 theorem mix_col_ok (s : Lanes) (c : Usize) (hc : c.val < 4) (hB : ∀ m < 4, lane s (c.val + 4 * m) < 2 ^ 40) :
-    ∃ t, baby_bear.poseidon2.w16.mix_col s c = .ok t ∧
+    ∃ t, poseidon2.baby_bear.w16.mix_col s c = .ok t ∧
       ∀ j < 16, lane t j = if j % 4 = c.val then columnsN (lane s) j else lane s j := by
-  unfold baby_bear.poseidon2.w16.mix_col
+  unfold poseidon2.baby_bear.w16.mix_col
   simp only [lift, bind_ok]
   have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
   have e8 : (core.num.Usize.wrapping_add c 8#usize).val = c.val + 8 := addU (by change c.val + 8 < _; omega)
@@ -369,13 +372,13 @@ theorem mix_col_ok (s : Lanes) (c : Usize) (hc : c.val < 4) (hB : ∀ m < 4, lan
 
 theorem mix_col_okK (s : Lanes) (ci : Usize) (c : ℕ) (hci : ci.val = c) (hc : c < 4)
     (hB : ∀ m < 4, lane s (c + 4 * m) < 2 ^ 40) :
-    ∃ t, baby_bear.poseidon2.w16.mix_col s ci = .ok t ∧ ∀ j < 16, lane t j = if j % 4 = c then columnsN (lane s) j else lane s j := by
+    ∃ t, poseidon2.baby_bear.w16.mix_col s ci = .ok t ∧ ∀ j < 16, lane t j = if j % 4 = c then columnsN (lane s) j else lane s j := by
   obtain ⟨t, ht, wt⟩ := mix_col_ok s ci (by omega) (fun m hm => by rw [hci]; exact hB m hm)
   exact ⟨t, ht, fun j hj => by rw [wt j hj, hci]⟩
 
 theorem mix_all_cols_ok (s : Lanes) (hB : ∀ k < 16, lane s k < 2 ^ 40) :
-    ∃ t, baby_bear.poseidon2.w16.mix_all_cols s = .ok t ∧ ∀ k < 16, lane t k = columnsN (lane s) k := by
-  unfold baby_bear.poseidon2.w16.mix_all_cols
+    ∃ t, poseidon2.baby_bear.w16.mix_all_cols s = .ok t ∧ ∀ k < 16, lane t k = columnsN (lane s) k := by
+  unfold poseidon2.baby_bear.w16.mix_all_cols
   obtain ⟨s1, h1, w1⟩ := mix_col_okK s 0#usize 0 rfl (by decide) (fun m hm => hB _ (by omega))
   obtain ⟨s2, h2, w2⟩ := mix_col_okK s1 1#usize 1 rfl (by decide) (fun m hm => by rw [w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
   obtain ⟨s3, h3, w3⟩ := mix_col_okK s2 2#usize 2 rfl (by decide) (fun m hm => by rw [w2 _ (by omega), ite_eq_right (by omega), w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
@@ -395,10 +398,10 @@ theorem mix_all_cols_ok (s : Lanes) (hB : ∀ k < 16, lane s k < 2 ^ 40) :
       · rw [ite_eq_right h1', w1 k hk, ite_eq_left (by omega)]
 
 theorem full_sbox_blocks_ok (s : Lanes) (rc : Array U32 16#usize) (hB : ∀ k < 16, lane s k < 2 ^ 40) :
-    ∃ t, baby_bear.poseidon2.w16.full_sbox_blocks s rc = .ok t ∧
+    ∃ t, poseidon2.baby_bear.w16.full_sbox_blocks s rc = .ok t ∧
       ∀ k < 16, lane t k = blockN (fun j => ((lane s j + con rc j) % p) ^ 7 % p) k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w16.full_sbox_blocks baby_bear.poseidon2.w16.block4_0 baby_bear.poseidon2.w16.block4_4 baby_bear.poseidon2.w16.block4_8 baby_bear.poseidon2.w16.block4_12
+  unfold poseidon2.baby_bear.w16.full_sbox_blocks poseidon2.baby_bear.w16.block4_0 poseidon2.baby_bear.w16.block4_4 poseidon2.baby_bear.w16.block4_8 poseidon2.baby_bear.w16.block4_12
   simp only [p64_ok, remP, lift, bind_ok]
   obtain ⟨x0, hx0, vx0⟩ := idxK s 0#usize 0 rfl (by decide)
   obtain ⟨c0, hc0, vc0⟩ := rc_idxK rc 0#usize 0 rfl (by decide)
@@ -480,7 +483,7 @@ theorem full_sbox_blocks_ok (s : Lanes) (rc : Array U32 16#usize) (hB : ∀ k < 
   obtain ⟨y15, hy15, vy15⟩ := sbox_umod_ok x15 c15 (by rw [vx15]; exact hB 15 (by decide))
   rw [vx15, vc15] at vy15
   obtain ⟨s4, hs4, ws4⟩ := block4_inline_okK s3 12#usize 12 y12 y13 y14 y15 rfl (by decide) (by rw [vy12]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy13]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy14]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy15]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
-  simp only [hx0, hc0, hy0, hx1, hc1, hy1, hx2, hc2, hy2, hx3, hc3, hy3, hx4, hc4, hy4, hx5, hc5, hy5, hx6, hc6, hy6, hx7, hc7, hy7, hx8, hc8, hy8, hx9, hc9, hy9, hx10, hc10, hy10, hx11, hc11, hy11, hx12, hc12, hy12, hx13, hc13, hy13, hx14, hc14, hy14, hx15, hc15, hy15, hs1, hs2, hs3, hs4, bind_ok]
+  simp only [hx0, hc0, hy0, hx1, hc1, hy1, hx2, hc2, hy2, hx3, hc3, hy3, hx4, hc4, hy4, hx5, hc5, hy5, hx6, hc6, hy6, hx7, hc7, hy7, hx8, hc8, hy8, hx9, hc9, hy9, hx10, hc10, hy10, hx11, hc11, hy11, hx12, hc12, hy12, hx13, hc13, hy13, hx14, hc14, hy14, hx15, hc15, hy15, hs1, hs2, hs3, hs4, solmath_fields.baby_bear.BabyBear.get, bind_ok]
   refine ⟨s4, rfl, fun k hk => ?_⟩
   by_cases h0 : k < 4
   · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -508,11 +511,11 @@ theorem sum_ico_expand (f : ℕ → ℕ) : ∑ k ∈ Finset.Ico 1 16, f k = f 1 
   rw [Finset.sum_Ico_succ_top (by decide : 1 ≤ 15), Finset.sum_Ico_succ_top (by decide : 1 ≤ 14), Finset.sum_Ico_succ_top (by decide : 1 ≤ 13), Finset.sum_Ico_succ_top (by decide : 1 ≤ 12), Finset.sum_Ico_succ_top (by decide : 1 ≤ 11), Finset.sum_Ico_succ_top (by decide : 1 ≤ 10), Finset.sum_Ico_succ_top (by decide : 1 ≤ 9), Finset.sum_Ico_succ_top (by decide : 1 ≤ 8), Finset.sum_Ico_succ_top (by decide : 1 ≤ 7), Finset.sum_Ico_succ_top (by decide : 1 ≤ 6), Finset.sum_Ico_succ_top (by decide : 1 ≤ 5), Finset.sum_Ico_succ_top (by decide : 1 ≤ 4), Finset.sum_Ico_succ_top (by decide : 1 ≤ 3), Finset.sum_Ico_succ_top (by decide : 1 ≤ 2), Finset.sum_Ico_succ_top (by decide : 1 ≤ 1), Finset.Ico_self, Finset.sum_empty, Nat.zero_add]
 
 theorem col_to_partial_1_ok (s : Lanes) (hB : ∀ m < 4, lane s (1 + 4 * m) < 2 ^ 40) :
-    ∃ r s', baby_bear.poseidon2.w16.col_to_partial_1 s = .ok (r, s') ∧
+    ∃ r s', poseidon2.baby_bear.w16.col_to_partial_1 s = .ok (r, s') ∧
       r.val = columnsN (lane s) 1 % p + columnsN (lane s) 5 % p + columnsN (lane s) 9 % p + columnsN (lane s) 13 % p ∧
       ∀ j < 16, lane s' j = if j % 4 = 1 then columnsN (lane s) j % p else lane s j := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w16.col_to_partial_1
+  unfold poseidon2.baby_bear.w16.col_to_partial_1
   obtain ⟨x0, hx0, vx0⟩ := idxK s 1#usize 1 rfl (by decide)
   have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
   obtain ⟨x1, hx1, vx1⟩ := idxK s 5#usize 5 rfl (by decide)
@@ -521,7 +524,7 @@ theorem col_to_partial_1_ok (s : Lanes) (hB : ∀ m < 4, lane s (1 + 4 * m) < 2 
   have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB 2 (by decide)
   obtain ⟨x3, hx3, vx3⟩ := idxK s 13#usize 13 rfl (by decide)
   have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB 3 (by decide)
-  simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
   have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
   generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
   have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
@@ -568,11 +571,11 @@ theorem col_to_partial_1_ok (s : Lanes) (hB : ∀ m < 4, lane s (1 + 4 * m) < 2 
     · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
 
 theorem col_to_partial_2_ok (s : Lanes) (hB : ∀ m < 4, lane s (2 + 4 * m) < 2 ^ 40) :
-    ∃ r s', baby_bear.poseidon2.w16.col_to_partial_2 s = .ok (r, s') ∧
+    ∃ r s', poseidon2.baby_bear.w16.col_to_partial_2 s = .ok (r, s') ∧
       r.val = columnsN (lane s) 2 % p + columnsN (lane s) 6 % p + columnsN (lane s) 10 % p + columnsN (lane s) 14 % p ∧
       ∀ j < 16, lane s' j = if j % 4 = 2 then columnsN (lane s) j % p else lane s j := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w16.col_to_partial_2
+  unfold poseidon2.baby_bear.w16.col_to_partial_2
   obtain ⟨x0, hx0, vx0⟩ := idxK s 2#usize 2 rfl (by decide)
   have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
   obtain ⟨x1, hx1, vx1⟩ := idxK s 6#usize 6 rfl (by decide)
@@ -581,7 +584,7 @@ theorem col_to_partial_2_ok (s : Lanes) (hB : ∀ m < 4, lane s (2 + 4 * m) < 2 
   have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB 2 (by decide)
   obtain ⟨x3, hx3, vx3⟩ := idxK s 14#usize 14 rfl (by decide)
   have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB 3 (by decide)
-  simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
   have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
   generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
   have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
@@ -628,11 +631,11 @@ theorem col_to_partial_2_ok (s : Lanes) (hB : ∀ m < 4, lane s (2 + 4 * m) < 2 
     · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
 
 theorem col_to_partial_3_ok (s : Lanes) (hB : ∀ m < 4, lane s (3 + 4 * m) < 2 ^ 40) :
-    ∃ r s', baby_bear.poseidon2.w16.col_to_partial_3 s = .ok (r, s') ∧
+    ∃ r s', poseidon2.baby_bear.w16.col_to_partial_3 s = .ok (r, s') ∧
       r.val = columnsN (lane s) 3 % p + columnsN (lane s) 7 % p + columnsN (lane s) 11 % p + columnsN (lane s) 15 % p ∧
       ∀ j < 16, lane s' j = if j % 4 = 3 then columnsN (lane s) j % p else lane s j := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w16.col_to_partial_3
+  unfold poseidon2.baby_bear.w16.col_to_partial_3
   obtain ⟨x0, hx0, vx0⟩ := idxK s 3#usize 3 rfl (by decide)
   have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
   obtain ⟨x1, hx1, vx1⟩ := idxK s 7#usize 7 rfl (by decide)
@@ -641,7 +644,7 @@ theorem col_to_partial_3_ok (s : Lanes) (hB : ∀ m < 4, lane s (3 + 4 * m) < 2 
   have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB 2 (by decide)
   obtain ⟨x3, hx3, vx3⟩ := idxK s 15#usize 15 rfl (by decide)
   have B3 : x3.val < 2 ^ 40 := by rw [vx3]; exact hB 3 (by decide)
-  simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
   have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
   generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
   have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
@@ -688,12 +691,12 @@ theorem col_to_partial_3_ok (s : Lanes) (hB : ∀ m < 4, lane s (3 + 4 * m) < 2 
     · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
 
 theorem cols_to_partial_ok (s : Lanes) (hB : ∀ k < 16, lane s k < 7 * p) :
-    ∃ s0 rest s', baby_bear.poseidon2.w16.cols_to_partial s = .ok ((s0, rest), s') ∧
+    ∃ s0 rest s', poseidon2.baby_bear.w16.cols_to_partial s = .ok ((s0, rest), s') ∧
       s0.val = columnsN (lane s) 0 ∧
       (∀ k, 1 ≤ k → k < 16 → lane s' k = columnsN (lane s) k % p) ∧
       rest.val = ∑ k ∈ Finset.Ico 1 16, lane s' k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w16.cols_to_partial
+  unfold poseidon2.baby_bear.w16.cols_to_partial
   obtain ⟨x0, hx0, vx0⟩ := idxK s 0#usize 0 rfl (by decide)
   have B0 : x0.val < 7 * p := by rw [vx0]; exact hB 0 (by decide)
   obtain ⟨x1, hx1, vx1⟩ := idxK s 4#usize 4 rfl (by decide)
@@ -702,7 +705,7 @@ theorem cols_to_partial_ok (s : Lanes) (hB : ∀ k < 16, lane s k < 7 * p) :
   have B2 : x2.val < 7 * p := by rw [vx2]; exact hB 8 (by decide)
   obtain ⟨x3, hx3, vx3⟩ := idxK s 12#usize 12 rfl (by decide)
   have B3 : x3.val < 7 * p := by rw [vx3]; exact hB 12 (by decide)
-  simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
   have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
   generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
   have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
@@ -778,17 +781,17 @@ theorem cols_to_partial_ok (s : Lanes) (hB : ∀ k < 16, lane s k < 7 * p) :
 
 theorem partial_lane_ok (s : Lanes) (i : Usize) (sum rest : U64)
     (hi : i.val < 16) (hs : lane s i.val < p) (hsum : sum.val < 16 * p) (hrest : rest.val < 16 * p) :
-    ∃ rest' s', baby_bear.poseidon2.w16.partial_lane s i sum rest = .ok (rest', s') ∧
+    ∃ rest' s', poseidon2.baby_bear.w16.partial_lane s i sum rest = .ok (rest', s') ∧
       rest'.val = rest.val + (sum.val + lane s i.val * dg i.val) % p ∧
       ∀ k, lane s' k = if k = i.val then (sum.val + lane s i.val * dg i.val) % p else lane s k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w16.partial_lane
+  unfold poseidon2.baby_bear.w16.partial_lane
   obtain ⟨x, hx, vx⟩ := idx s i hi
-  have hd := index_ok baby_bear.poseidon2.w16.DIAG i hi
-  have vd : (baby_bear.poseidon2.w16.DIAG.val[i.val]'(by have := baby_bear.poseidon2.w16.DIAG.property; have h2 : (16#usize).val = 16 := rfl; omega)).val = dg i.val := by
+  have hd := index_ok poseidon2.baby_bear.w16.DIAG i hi
+  have vd : (poseidon2.baby_bear.w16.DIAG.val[i.val]'(by have := poseidon2.baby_bear.w16.DIAG.property; have h2 : (16#usize).val = 16 := rfl; omega)).val = dg i.val := by
     unfold dg; rw [List.getD_eq_getElem]
   simp only [hx, hd, p64_ok, remP, lift, bind_ok]
-  generalize (baby_bear.poseidon2.w16.DIAG.val[i.val]'_) = d at vd ⊢
+  generalize (poseidon2.baby_bear.w16.DIAG.val[i.val]'_) = d at vd ⊢
   have Bx : x.val < 2 ^ 31 := by rw [vx]; exact lt_trans hs (by decide)
   have Bd : d.val < 2 ^ 32 := u32_lt d
   have Bp : x.val * d.val < 2 ^ 63 := lt_of_lt_of_le (Nat.mul_lt_mul'' Bx Bd) (by decide)
@@ -807,7 +810,7 @@ theorem partial_lane_ok (s : Lanes) (i : Usize) (sum rest : U64)
 
 theorem partial_lane_okK (s : Lanes) (i : Usize) (k : ℕ) (sum rest : U64)
     (hk : i.val = k) (hi : k < 16) (hs : lane s k < p) (hsum : sum.val < 16 * p) (hrest : rest.val < 16 * p) :
-    ∃ rest' s', baby_bear.poseidon2.w16.partial_lane s i sum rest = .ok (rest', s') ∧
+    ∃ rest' s', poseidon2.baby_bear.w16.partial_lane s i sum rest = .ok (rest', s') ∧
       rest'.val = rest.val + (sum.val + lane s k * dg k) % p ∧
       ∀ j, lane s' j = if j = k then (sum.val + lane s k * dg k) % p else lane s j := by
   obtain ⟨r', s', hok, vr', ws'⟩ := partial_lane_ok s i sum rest (by omega) (by rw [hk]; exact hs) hsum hrest
@@ -818,7 +821,7 @@ theorem partial_step_ok (s : Lanes) (s0 rest : U64) (rc : U32)
     (hrest : rest.val = ∑ k ∈ Finset.Ico 1 16, lane s k) :
     let x0 := ((s0.val + rc.val) % p) ^ 7 % p
     let S := rest.val + x0
-    ∃ next_s0 next_rest s', baby_bear.poseidon2.w16.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
+    ∃ next_s0 next_rest s', poseidon2.baby_bear.w16.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
       next_s0.val = rest.val + p - x0 ∧
       (∀ k, 1 ≤ k → k < 16 → lane s' k = (S + lane s k * dg k) % p) ∧
       next_rest.val = ∑ k ∈ Finset.Ico 1 16, lane s' k := by
@@ -828,7 +831,7 @@ theorem partial_step_ok (s : Lanes) (s0 rest : U64) (rc : U32)
   have hrest_lt : rest.val < 15 * p := by
     rw [hrest, sum_ico_expand]
     have := hB 1 (by decide) (by decide); have := hB 2 (by decide) (by decide); have := hB 3 (by decide) (by decide); have := hB 4 (by decide) (by decide); have := hB 5 (by decide) (by decide); have := hB 6 (by decide) (by decide); have := hB 7 (by decide) (by decide); have := hB 8 (by decide) (by decide); have := hB 9 (by decide) (by decide); have := hB 10 (by decide) (by decide); have := hB 11 (by decide) (by decide); have := hB 12 (by decide) (by decide); have := hB 13 (by decide) (by decide); have := hB 14 (by decide) (by decide); have := hB 15 (by decide) (by decide); omega
-  unfold baby_bear.poseidon2.w16.partial_step
+  unfold poseidon2.baby_bear.w16.partial_step
   simp only [p64_ok, remP, lift, bind_ok]
   obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 rc hs0
   rw [hx0, bind_ok]
@@ -895,19 +898,19 @@ theorem partial_step_ok (s : Lanes) (s0 rest : U64) (rc : U32)
 
 theorem last_partial_sbox_ok (s : Lanes) (i : Usize) (sum : U64)
     (hi : i.val < 16) (hs : lane s i.val < p) (hsum : sum.val < 16 * p) :
-    ∃ y, baby_bear.poseidon2.w16.last_partial_sbox s i sum = .ok y ∧
+    ∃ y, poseidon2.baby_bear.w16.last_partial_sbox s i sum = .ok y ∧
       y.val = ((sum.val + lane s i.val * dg i.val +
-        con (baby_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) i.val) % p) ^ 7 % p := by
+        con (poseidon2.baby_bear.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) i.val) % p) ^ 7 % p := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w16.last_partial_sbox
+  unfold poseidon2.baby_bear.w16.last_partial_sbox
   obtain ⟨x, hx, vx⟩ := idx s i hi
-  have hd := index_ok baby_bear.poseidon2.w16.DIAG i hi
-  have vd : (baby_bear.poseidon2.w16.DIAG.val[i.val]'(by have := baby_bear.poseidon2.w16.DIAG.property; have h2 : (16#usize).val = 16 := rfl; omega)).val = dg i.val := by
+  have hd := index_ok poseidon2.baby_bear.w16.DIAG i hi
+  have vd : (poseidon2.baby_bear.w16.DIAG.val[i.val]'(by have := poseidon2.baby_bear.w16.DIAG.property; have h2 : (16#usize).val = 16 := rfl; omega)).val = dg i.val := by
     unfold dg; rw [List.getD_eq_getElem]
-  have hf0 := table_idxK baby_bear.poseidon2.w16.FINAL 0#usize 0 (Array.repeat 16#usize 0#u32) rfl (by decide)
-  obtain ⟨cf, hcf, vcf⟩ := rc_idx (baby_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) i hi
+  have hf0 := table_idxK poseidon2.baby_bear.w16.FINAL 0#usize 0 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  obtain ⟨cf, hcf, vcf⟩ := rc_idx (poseidon2.baby_bear.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) i hi
   simp only [hx, hd, hf0, hcf, p64_ok, remP, lift, bind_ok]
-  generalize (baby_bear.poseidon2.w16.DIAG.val[i.val]'_) = d at vd ⊢
+  generalize (poseidon2.baby_bear.w16.DIAG.val[i.val]'_) = d at vd ⊢
   have Bx : x.val < 2 ^ 31 := by rw [vx]; exact lt_trans hs (by decide)
   have Bd : d.val < 2 ^ 32 := u32_lt d
   have Bp : x.val * d.val < 2 ^ 63 := lt_of_lt_of_le (Nat.mul_lt_mul'' Bx Bd) (by decide)
@@ -925,7 +928,7 @@ theorem last_partial_sbox_ok (s : Lanes) (i : Usize) (sum : U64)
   have hmod : (umod (core.num.U64.wrapping_add
       (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
       (UScalar.cast .U64 cf)) pU).val =
-      (sum.val + lane s i.val * dg i.val + con (baby_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) i.val) % p := by
+      (sum.val + lane s i.val * dg i.val + con (poseidon2.baby_bear.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) i.val) % p := by
     rw [umodP_val, hadd2, vcf]
   have Bmod : (umod (core.num.U64.wrapping_add
       (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
@@ -937,32 +940,32 @@ theorem last_partial_sbox_ok (s : Lanes) (i : Usize) (sum : U64)
 
 theorem last_partial_sbox_okK (s : Lanes) (i : Usize) (k : ℕ) (sum : U64)
     (hk : i.val = k) (hi : k < 16) (hs : lane s k < p) (hsum : sum.val < 16 * p) :
-    ∃ y, baby_bear.poseidon2.w16.last_partial_sbox s i sum = .ok y ∧
+    ∃ y, poseidon2.baby_bear.w16.last_partial_sbox s i sum = .ok y ∧
       y.val = ((sum.val + lane s k * dg k +
-        con (baby_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) k) % p) ^ 7 % p := by
+        con (poseidon2.baby_bear.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) k) % p) ^ 7 % p := by
   obtain ⟨y, hy, vy⟩ := last_partial_sbox_ok s i sum (by omega) (by rw [hk]; exact hs) hsum
   exact ⟨y, hy, by rw [vy, hk]⟩
 
 theorem last_partial_and_final0_blocks_ok (s : Lanes) (s0 rest : U64)
     (hs0 : s0.val < 2 ^ 40) (hB : ∀ k, 1 ≤ k → k < 16 → lane s k < p)
     (hrest : rest.val = ∑ k ∈ Finset.Ico 1 16, lane s k) :
-    let x0 := ((s0.val + (baby_bear.poseidon2.w16.INTERNAL.val.getD 12 0#u32).val) % p) ^ 7 % p
+    let x0 := ((s0.val + (poseidon2.baby_bear.w16.INTERNAL.val.getD 12 0#u32).val) % p) ^ 7 % p
     let S := rest.val + x0
     let f := fun k =>
-      if k = 0 then ((rest.val + p - x0 + con (baby_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) 0) % p) ^ 7 % p
-      else ((S + lane s k * dg k + con (baby_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) k) % p) ^ 7 % p
-    ∃ t, baby_bear.poseidon2.w16.last_partial_and_final0_blocks s s0 rest = .ok t ∧
+      if k = 0 then ((rest.val + p - x0 + con (poseidon2.baby_bear.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) 0) % p) ^ 7 % p
+      else ((S + lane s k * dg k + con (poseidon2.baby_bear.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) k) % p) ^ 7 % p
+    ∃ t, poseidon2.baby_bear.w16.last_partial_and_final0_blocks s s0 rest = .ok t ∧
       ∀ k < 16, lane t k = blockN f k := by
   intro x0 S f
   have hp : p = 2013265921 := rfl
   have hrest_lt : rest.val < 15 * p := by
     rw [hrest, sum_ico_expand]
     have := hB 1 (by decide) (by decide); have := hB 2 (by decide) (by decide); have := hB 3 (by decide) (by decide); have := hB 4 (by decide) (by decide); have := hB 5 (by decide) (by decide); have := hB 6 (by decide) (by decide); have := hB 7 (by decide) (by decide); have := hB 8 (by decide) (by decide); have := hB 9 (by decide) (by decide); have := hB 10 (by decide) (by decide); have := hB 11 (by decide) (by decide); have := hB 12 (by decide) (by decide); have := hB 13 (by decide) (by decide); have := hB 14 (by decide) (by decide); have := hB 15 (by decide) (by decide); omega
-  unfold baby_bear.poseidon2.w16.last_partial_and_final0_blocks baby_bear.poseidon2.w16.block4_0 baby_bear.poseidon2.w16.block4_4 baby_bear.poseidon2.w16.block4_8 baby_bear.poseidon2.w16.block4_12
-  have hi_rc := table_idxK baby_bear.poseidon2.w16.INTERNAL 12#usize 12 0#u32 rfl (by decide)
-  obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 (baby_bear.poseidon2.w16.INTERNAL.val.getD 12 0#u32) hs0
-  have hf0 := table_idxK baby_bear.poseidon2.w16.FINAL 0#usize 0 (Array.repeat 16#usize 0#u32) rfl (by decide)
-  obtain ⟨cf0, hcf0, vcf0⟩ := rc_idxK (baby_bear.poseidon2.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) 0#usize 0 rfl (by decide)
+  unfold poseidon2.baby_bear.w16.last_partial_and_final0_blocks poseidon2.baby_bear.w16.block4_0 poseidon2.baby_bear.w16.block4_4 poseidon2.baby_bear.w16.block4_8 poseidon2.baby_bear.w16.block4_12
+  have hi_rc := table_idxK poseidon2.baby_bear.w16.INTERNAL 12#usize 12 0#u32 rfl (by decide)
+  obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 (poseidon2.baby_bear.w16.INTERNAL.val.getD 12 0#u32) hs0
+  have hf0 := table_idxK poseidon2.baby_bear.w16.FINAL 0#usize 0 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  obtain ⟨cf0, hcf0, vcf0⟩ := rc_idxK (poseidon2.baby_bear.w16.FINAL.val.getD 0 (Array.repeat 16#usize 0#u32)) 0#usize 0 rfl (by decide)
   simp only [hi_rc, hf0, hcf0, p64_ok, remP, lift, bind_ok]
   rw [hx0, bind_ok]
   change ux0.val = x0 at vx0
@@ -1051,7 +1054,7 @@ theorem last_partial_and_final0_blocks_ok (s : Lanes) (s0 rest : U64)
   rw [hsum] at vy15
   have By15 : y15.val < 2 ^ 40 := by rw [vy15]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
   obtain ⟨s4, hs4, ws4⟩ := block4_inline_okK s3 12#usize 12 y12 y13 y14 y15 rfl (by decide) By12 By13 By14 By15
-  simp only [hy0, hy1, hy2, hy3, hy4, hy5, hy6, hy7, hy8, hy9, hy10, hy11, hy12, hy13, hy14, hy15, hs1, hs2, hs3, hs4, bind_ok]
+  simp only [hy0, hy1, hy2, hy3, hy4, hy5, hy6, hy7, hy8, hy9, hy10, hy11, hy12, hy13, hy14, hy15, hs1, hs2, hs3, hs4, solmath_fields.baby_bear.BabyBear.get, bind_ok]
   refine ⟨s4, rfl, fun k hk => ?_⟩
   by_cases h0 : k < 4
   · rw [ws4, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -1076,17 +1079,17 @@ theorem last_partial_and_final0_blocks_ok (s : Lanes) (s0 rest : U64)
   unfold blockN f; simp only [hdiv]; interval_cases k <;> simp
 
 theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 16, lane s k < 2 ^ 40) :
-    ∃ out : State, baby_bear.poseidon2.w16.cols_to_state s st = .ok out ∧
+    ∃ out : State, poseidon2.baby_bear.w16.cols_to_state s st = .ok out ∧
       ∀ k < 16, con out k = columnsN (lane s) k % p := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w16.cols_to_state baby_bear.poseidon2.w16.cols_to_state_loop
-  refine loop_spec (fun (x : State × Usize) => baby_bear.poseidon2.w16.cols_to_state_loop.body s x.1 x.2)
+  unfold poseidon2.baby_bear.w16.cols_to_state poseidon2.baby_bear.w16.cols_to_state_loop
+  refine loop_spec (fun (x : State × Usize) => poseidon2.baby_bear.w16.cols_to_state_loop.body s x.1 x.2)
     (fun n x => x.2.val + n = 4 ∧ ∀ k < 16, k % 4 < x.2.val → con x.1 k = columnsN (lane s) k % p)
     (fun out => ∀ k < 16, con out k = columnsN (lane s) k % p) ?_ ?_ 4 (st, 0#usize) ⟨rfl, fun _ _ h => absurd h (Nat.not_lt_zero _)⟩
   · rintro n ⟨u, c⟩ ⟨hn, hd⟩
     dsimp only at hn hd ⊢
     have hc : c < 4#usize := by change c.val < 4; omega
-    unfold baby_bear.poseidon2.w16.cols_to_state_loop.body
+    unfold poseidon2.baby_bear.w16.cols_to_state_loop.body
     simp only [hc, ↓reduceIte, p64_ok, remP, lift, bind_ok]
     have e1 : (core.num.Usize.wrapping_add c 1#usize).val = c.val + 1 := addU (by change c.val + 1 < _; omega)
     have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
@@ -1099,7 +1102,7 @@ theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 16, lane s k < 2
     rw [e8] at vx2
     obtain ⟨x3, hx3, vx3⟩ := idx s (core.num.Usize.wrapping_add c 12#usize) (by rw [e12]; omega)
     rw [e12] at vx3
-    simp only [hx0, hx1, hx2, hx3, p64_ok, remP, lift, bind_ok]
+    simp only [hx0, hx1, hx2, hx3, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
     have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB _ (by omega)
     have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB _ (by omega)
     have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB _ (by omega)
@@ -1110,19 +1113,19 @@ theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 16, lane s k < 2
     generalize core.num.U64.wrapping_add q1 x2 = q2 at t2 ⊢
     have t3 : (core.num.U64.wrapping_add q2 x3).val = q2.val + x3.val := add64 (by omega)
     generalize core.num.U64.wrapping_add q2 x3 = sum at t3 ⊢
-    set w0 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x0 sum) pU)
+    set w0 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x0 sum) pU)
     have hw0 : w0.val = (x0.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x0 sum) pU).val = (x0.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w0]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
-    set w1 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x1 sum) pU)
+    set w1 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x1 sum) pU)
     have hw1 : w1.val = (x1.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x1 sum) pU).val = (x1.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w1]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
-    set w2 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x2 sum) pU)
+    set w2 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x2 sum) pU)
     have hw2 : w2.val = (x2.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x2 sum) pU).val = (x2.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w2]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
-    set w3 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x3 sum) pU)
+    set w3 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x3 sum) pU)
     have hw3 : w3.val = (x3.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x3 sum) pU).val = (x3.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w3]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
@@ -1146,7 +1149,7 @@ theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 16, lane s k < 2
   · rintro ⟨u, c⟩ ⟨hn, hd⟩
     dsimp only at hn hd ⊢
     have hc : ¬ c < 4#usize := by change ¬ c.val < 4; omega
-    unfold baby_bear.poseidon2.w16.cols_to_state_loop.body
+    unfold poseidon2.baby_bear.w16.cols_to_state_loop.body
     simp only [hc, ↓reduceIte]
     exact ⟨u, rfl, fun j hj => hd j hj (by omega)⟩
 
@@ -1172,9 +1175,9 @@ def rounds (step : ℕ → (ℕ → F) → ℕ → F) : ℕ → (ℕ → F) → 
   | n + 1, z => step n (rounds step n z)
 
 /-- Round constants, read from the crate's tables. -/
-def initialC (r k : ℕ) : F := con (baby_bear.poseidon2.w16.INITIAL.val.getD r (Array.repeat 16#usize 0#u32)) k
-def finalC (r k : ℕ) : F := con (baby_bear.poseidon2.w16.FINAL.val.getD r (Array.repeat 16#usize 0#u32)) k
-def internalC (r : ℕ) : F := (baby_bear.poseidon2.w16.INTERNAL.val.getD r 0#u32).val
+def initialC (r k : ℕ) : F := con (poseidon2.baby_bear.w16.INITIAL.val.getD r (Array.repeat 16#usize 0#u32)) k
+def finalC (r k : ℕ) : F := con (poseidon2.baby_bear.w16.FINAL.val.getD r (Array.repeat 16#usize 0#u32)) k
+def internalC (r : ℕ) : F := (poseidon2.baby_bear.w16.INTERNAL.val.getD r 0#u32).val
 
 /-- An external layer, 4 full rounds, 13 partial rounds, 4 full rounds. -/
 def permutation (z : ℕ → F) : ℕ → F :=
@@ -1236,7 +1239,7 @@ theorem columnsN_bound {f : ℕ → ℕ} (hB : ∀ k < 16, f k < 7 * p) :
 
 theorem full_step_rep {s : Lanes} {prev : ℕ → F} (rc : Array U32 16#usize)
     (hB : ∀ k < 16, lane s k < 7 * p) (h : Rep s (blockN prev)) :
-    ∃ s1 s2, baby_bear.poseidon2.w16.mix_all_cols s = .ok s1 ∧ baby_bear.poseidon2.w16.full_sbox_blocks s1 rc = .ok s2 ∧
+    ∃ s1 s2, poseidon2.baby_bear.w16.mix_all_cols s = .ok s1 ∧ poseidon2.baby_bear.w16.full_sbox_blocks s1 rc = .ok s2 ∧
       Rep s2 (blockN (fun k => (externalLayer prev k + (con rc k : F)) ^ 7)) ∧
       ∀ k < 16, lane s2 k < 7 * p := by
   have hp : p = 2013265921 := rfl
@@ -1256,7 +1259,7 @@ theorem full_step_rep {s : Lanes} {prev : ℕ → F} (rc : Array U32 16#usize)
 
 theorem cols_to_partial_rep {s : Lanes} {prev : ℕ → F}
     (hB : ∀ k < 16, lane s k < 7 * p) (h : Rep s (blockN prev)) :
-    ∃ s0 rest s', baby_bear.poseidon2.w16.cols_to_partial s = .ok ((s0, rest), s') ∧
+    ∃ s0 rest s', poseidon2.baby_bear.w16.cols_to_partial s = .ok ((s0, rest), s') ∧
       PRep s' s0 rest (externalLayer prev) := by
   obtain ⟨s0, rest, s', hok, hs0, hlanes, hrest⟩ := cols_to_partial_ok s hB
   refine ⟨s0, rest, s', hok, ?_, ?_, ?_, hrest⟩
@@ -1271,7 +1274,7 @@ theorem full_step_rounds {s : Lanes} {stepC : ℕ → ℕ → F} {z0 : ℕ → F
     (r : ℕ) (rc : Array U32 16#usize) (hrc : ∀ k, (con rc k : F) = stepC (r + 1) k)
     (hB : ∀ k < 16, lane s k < 7 * p)
     (h : Rep s (blockN (fun k => (rounds (fun i => fullRound (stepC i)) r z0 k + stepC r k) ^ 7))) :
-    ∃ s1 s2, baby_bear.poseidon2.w16.mix_all_cols s = .ok s1 ∧ baby_bear.poseidon2.w16.full_sbox_blocks s1 rc = .ok s2 ∧
+    ∃ s1 s2, poseidon2.baby_bear.w16.mix_all_cols s = .ok s1 ∧ poseidon2.baby_bear.w16.full_sbox_blocks s1 rc = .ok s2 ∧
       Rep s2 (blockN (fun k => (rounds (fun i => fullRound (stepC i)) (r + 1) z0 k + stepC (r + 1) k) ^ 7)) ∧
       ∀ k < 16, lane s2 k < 7 * p := by
   obtain ⟨s1, s2, h1, h2, R, B⟩ := full_step_rep rc hB h
@@ -1284,13 +1287,13 @@ theorem full_step_rounds {s : Lanes} {stepC : ℕ → ℕ → F} {z0 : ℕ → F
 theorem cols_to_partial_rounds {s : Lanes} {stepC : ℕ → ℕ → F} {z0 : ℕ → F}
     (r : ℕ) (hB : ∀ k < 16, lane s k < 7 * p)
     (h : Rep s (blockN (fun k => (rounds (fun i => fullRound (stepC i)) r z0 k + stepC r k) ^ 7))) :
-    ∃ s0 rest s', baby_bear.poseidon2.w16.cols_to_partial s = .ok ((s0, rest), s') ∧
+    ∃ s0 rest s', poseidon2.baby_bear.w16.cols_to_partial s = .ok ((s0, rest), s') ∧
       PRep s' s0 rest (rounds (fun i => fullRound (stepC i)) (r + 1) z0) :=
   cols_to_partial_rep hB h
 
 theorem partial_step_rep {s : Lanes} {s0 rest : U64} {z : ℕ → F}
     (hP : PRep s s0 rest z) (rc : U32) :
-    ∃ next_s0 next_rest s', baby_bear.poseidon2.w16.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
+    ∃ next_s0 next_rest s', poseidon2.baby_bear.w16.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
       PRep s' next_s0 next_rest (partialRound (rc.val : F) z) := by
   have hp : p = 2013265921 := rfl
   rcases hP with ⟨hs0B, hs0F, hlanes, hrest⟩
@@ -1337,14 +1340,14 @@ theorem partial_step_rep {s : Lanes} {s0 rest : U64} {z : ℕ → F}
 
 theorem last_partial_and_final0_blocks_rep {s : Lanes} {s0 rest : U64} {z : ℕ → F}
     (hP : PRep s s0 rest z) :
-    ∃ t, baby_bear.poseidon2.w16.last_partial_and_final0_blocks s s0 rest = .ok t ∧
+    ∃ t, poseidon2.baby_bear.w16.last_partial_and_final0_blocks s s0 rest = .ok t ∧
       Rep t (blockN (fun k => (partialRound (internalC 12) z k + finalC 0 k) ^ 7)) ∧
       ∀ k < 16, lane t k < 7 * p := by
   have hp : p = 2013265921 := rfl
   rcases hP with ⟨hs0B, hs0F, hlanes, hrest⟩
   obtain ⟨t, hok, vt⟩ :=
     last_partial_and_final0_blocks_ok s s0 rest hs0B (fun k h1 hW => (hlanes k h1 hW).1) hrest
-  set x0 : ℕ := ((s0.val + (baby_bear.poseidon2.w16.INTERNAL.val.getD 12 0#u32).val) % p) ^ 7 % p
+  set x0 : ℕ := ((s0.val + (poseidon2.baby_bear.w16.INTERNAL.val.getD 12 0#u32).val) % p) ^ 7 % p
   have Bx0 : x0 < p := Nat.mod_lt _ (by decide)
   have Fx0 : (x0 : F) = (z 0 + internalC 12) ^ 7 := by
     simp only [x0, internalC]; rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, hs0F]
@@ -1391,47 +1394,47 @@ theorem permute_lanes_rep {s : Lanes} {z : ℕ → F}
     let z_f2 := rounds (fun r => fullRound (finalC r)) 3
       (rounds (fun r => partialRound (internalC r)) 13
         (rounds (fun r => fullRound (initialC r)) 4 (externalLayer z)))
-    ∃ t, baby_bear.poseidon2.w16.permute_lanes s = .ok t ∧
+    ∃ t, poseidon2.baby_bear.w16.permute_lanes s = .ok t ∧
       Rep t (blockN (fun k => (z_f2 k + finalC 3 k) ^ 7)) ∧
       ∀ k < 16, lane t k < 7 * p := by
   dsimp only
-  have hi0 := table_idxK baby_bear.poseidon2.w16.INITIAL 0#usize 0 (Array.repeat 16#usize 0#u32) rfl (by decide)
-  have hi1 := table_idxK baby_bear.poseidon2.w16.INITIAL 1#usize 1 (Array.repeat 16#usize 0#u32) rfl (by decide)
-  have hi2 := table_idxK baby_bear.poseidon2.w16.INITIAL 2#usize 2 (Array.repeat 16#usize 0#u32) rfl (by decide)
-  have hi3 := table_idxK baby_bear.poseidon2.w16.INITIAL 3#usize 3 (Array.repeat 16#usize 0#u32) rfl (by decide)
-  have hf1 := table_idxK baby_bear.poseidon2.w16.FINAL 1#usize 1 (Array.repeat 16#usize 0#u32) rfl (by decide)
-  have hf2 := table_idxK baby_bear.poseidon2.w16.FINAL 2#usize 2 (Array.repeat 16#usize 0#u32) rfl (by decide)
-  have hf3 := table_idxK baby_bear.poseidon2.w16.FINAL 3#usize 3 (Array.repeat 16#usize 0#u32) rfl (by decide)
-  obtain ⟨s1, s2, hm1, hf_i0, R2, B2⟩ := full_step_rep (baby_bear.poseidon2.w16.INITIAL.val.getD 0 (Array.repeat 16#usize 0#u32)) hB h
+  have hi0 := table_idxK poseidon2.baby_bear.w16.INITIAL 0#usize 0 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hi1 := table_idxK poseidon2.baby_bear.w16.INITIAL 1#usize 1 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hi2 := table_idxK poseidon2.baby_bear.w16.INITIAL 2#usize 2 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hi3 := table_idxK poseidon2.baby_bear.w16.INITIAL 3#usize 3 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hf1 := table_idxK poseidon2.baby_bear.w16.FINAL 1#usize 1 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hf2 := table_idxK poseidon2.baby_bear.w16.FINAL 2#usize 2 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  have hf3 := table_idxK poseidon2.baby_bear.w16.FINAL 3#usize 3 (Array.repeat 16#usize 0#u32) rfl (by decide)
+  obtain ⟨s1, s2, hm1, hf_i0, R2, B2⟩ := full_step_rep (poseidon2.baby_bear.w16.INITIAL.val.getD 0 (Array.repeat 16#usize 0#u32)) hB h
   have R2' : Rep s2 (blockN (fun k => (rounds (fun i => fullRound (initialC i)) 0 (externalLayer z) k + initialC 0 k) ^ 7)) := R2
-  obtain ⟨s3, s4, hm2, hf_i1, R4, B4⟩ := full_step_rounds (stepC := initialC) 0 (baby_bear.poseidon2.w16.INITIAL.val.getD 1 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B2 R2'
-  obtain ⟨s5, s6, hm3, hf_i2, R6, B6⟩ := full_step_rounds (stepC := initialC) 1 (baby_bear.poseidon2.w16.INITIAL.val.getD 2 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B4 R4
-  obtain ⟨s7, s8, hm4, hf_i3, R8, B8⟩ := full_step_rounds (stepC := initialC) 2 (baby_bear.poseidon2.w16.INITIAL.val.getD 3 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B6 R6
+  obtain ⟨s3, s4, hm2, hf_i1, R4, B4⟩ := full_step_rounds (stepC := initialC) 0 (poseidon2.baby_bear.w16.INITIAL.val.getD 1 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B2 R2'
+  obtain ⟨s5, s6, hm3, hf_i2, R6, B6⟩ := full_step_rounds (stepC := initialC) 1 (poseidon2.baby_bear.w16.INITIAL.val.getD 2 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B4 R4
+  obtain ⟨s7, s8, hm4, hf_i3, R8, B8⟩ := full_step_rounds (stepC := initialC) 2 (poseidon2.baby_bear.w16.INITIAL.val.getD 3 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B6 R6
   obtain ⟨s0, rest, s9, hcp, hp9⟩ := cols_to_partial_rounds (stepC := initialC) 3 B8 R8
   generalize rounds (fun r => fullRound (initialC r)) 4 (externalLayer z) = z5 at hp9 ⊢
   obtain ⟨⟨s10, s01, rest1⟩, hloop, hp10⟩ : ∃ res,
-      baby_bear.poseidon2.w16.permute_lanes_loop s9 s0 rest 0#usize = .ok res ∧
+      poseidon2.baby_bear.w16.permute_lanes_loop s9 s0 rest 0#usize = .ok res ∧
         PRep res.1 res.2.1 res.2.2 (rounds (fun r => partialRound (internalC r)) 12 z5) := by
-    unfold baby_bear.poseidon2.w16.permute_lanes_loop
-    refine loop_spec (fun x => baby_bear.poseidon2.w16.permute_lanes_loop.body x.1 x.2.1 x.2.2.1 x.2.2.2)
+    unfold poseidon2.baby_bear.w16.permute_lanes_loop
+    refine loop_spec (fun x => poseidon2.baby_bear.w16.permute_lanes_loop.body x.1 x.2.1 x.2.2.1 x.2.2.2)
       (fun n x => x.2.2.2.val + n = 12 ∧ PRep x.1 x.2.1 x.2.2.1 (rounds (fun r => partialRound (internalC r)) x.2.2.2.val z5))
       (fun res => PRep res.1 res.2.1 res.2.2 (rounds (fun r => partialRound (internalC r)) 12 z5))
       ?_ ?_ 12 (s9, s0, rest, 0#usize) ⟨rfl, hp9⟩
     · rintro n ⟨u, u0, ur, r⟩ ⟨hn, hP⟩
       dsimp only at hn hP ⊢
       have hr : r < 12#usize := by change r.val < 12; omega
-      have hi : Array.index_usize baby_bear.poseidon2.w16.INTERNAL r = .ok (baby_bear.poseidon2.w16.INTERNAL.val.getD r.val 0#u32) :=
-        table_idxK baby_bear.poseidon2.w16.INTERNAL r r.val 0#u32 rfl (by change r.val < 13; omega)
-      obtain ⟨u0', ur', u', hstep, hP'⟩ := partial_step_rep hP (baby_bear.poseidon2.w16.INTERNAL.val.getD r.val 0#u32)
+      have hi : Array.index_usize poseidon2.baby_bear.w16.INTERNAL r = .ok (poseidon2.baby_bear.w16.INTERNAL.val.getD r.val 0#u32) :=
+        table_idxK poseidon2.baby_bear.w16.INTERNAL r r.val 0#u32 rfl (by change r.val < 13; omega)
+      obtain ⟨u0', ur', u', hstep, hP'⟩ := partial_step_rep hP (poseidon2.baby_bear.w16.INTERNAL.val.getD r.val 0#u32)
       have er : (core.num.Usize.wrapping_add r 1#usize).val = r.val + 1 := addU (by change r.val + 1 < _; omega)
-      unfold baby_bear.poseidon2.w16.permute_lanes_loop.body
+      unfold poseidon2.baby_bear.w16.permute_lanes_loop.body
       simp only [hr, ↓reduceIte, hi, hstep, lift, bind_ok]
       refine ⟨(u', u0', ur', core.num.Usize.wrapping_add r 1#usize), rfl, by dsimp only; omega, ?_⟩
       dsimp only; rw [er]; exact hP'
     · rintro ⟨u, u0, ur, r⟩ ⟨hn, hP⟩
       dsimp only at hn hP ⊢
       have hr : ¬ r < 12#usize := by change ¬ r.val < 12; omega
-      unfold baby_bear.poseidon2.w16.permute_lanes_loop.body
+      unfold poseidon2.baby_bear.w16.permute_lanes_loop.body
       simp only [hr, ↓reduceIte]
       have heq : r.val = 12 := by omega
       exact ⟨(u, u0, ur), rfl, by rw [← heq]; exact hP⟩
@@ -1439,11 +1442,11 @@ theorem permute_lanes_rep {s : Lanes} {z : ℕ → F}
   obtain ⟨s11, hlp, R11, B11⟩ := last_partial_and_final0_blocks_rep hp10
   have R11' : Rep s11 (blockN (fun k => (rounds (fun i => fullRound (finalC i)) 0 (rounds (fun r => partialRound (internalC r)) 13 z5) k + finalC 0 k) ^ 7)) := R11
   generalize rounds (fun r => partialRound (internalC r)) 13 z5 = zp at R11' ⊢
-  obtain ⟨s12, s13, hm5, hf_f1, R13, B13⟩ := full_step_rounds (stepC := finalC) 0 (baby_bear.poseidon2.w16.FINAL.val.getD 1 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B11 R11'
-  obtain ⟨s14, s15, hm6, hf_f2, R15, B15⟩ := full_step_rounds (stepC := finalC) 1 (baby_bear.poseidon2.w16.FINAL.val.getD 2 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B13 R13
-  obtain ⟨s16, s17, hm7, hf_f3, R17, B17⟩ := full_step_rounds (stepC := finalC) 2 (baby_bear.poseidon2.w16.FINAL.val.getD 3 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B15 R15
+  obtain ⟨s12, s13, hm5, hf_f1, R13, B13⟩ := full_step_rounds (stepC := finalC) 0 (poseidon2.baby_bear.w16.FINAL.val.getD 1 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B11 R11'
+  obtain ⟨s14, s15, hm6, hf_f2, R15, B15⟩ := full_step_rounds (stepC := finalC) 1 (poseidon2.baby_bear.w16.FINAL.val.getD 2 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B13 R13
+  obtain ⟨s16, s17, hm7, hf_f3, R17, B17⟩ := full_step_rounds (stepC := finalC) 2 (poseidon2.baby_bear.w16.FINAL.val.getD 3 (Array.repeat 16#usize 0#u32)) (fun _ => rfl) B15 R15
   refine ⟨s17, ?_, R17, B17⟩
-  unfold baby_bear.poseidon2.w16.permute_lanes
+  unfold poseidon2.baby_bear.w16.permute_lanes
   rw [hm1, bind_ok, hi0, bind_ok, hf_i0, bind_ok,
       hm2, bind_ok, hi1, bind_ok, hf_i1, bind_ok,
       hm3, bind_ok, hi2, bind_ok, hf_i2, bind_ok,
@@ -1460,7 +1463,7 @@ theorem permute_lanes_rep {s : Lanes} {z : ℕ → F}
 guarantees), the Rust returns without panicking, every output is below `p`, and the output is the
 specification's permutation of the input. -/
 theorem permute_correct (st : State) (hB : ∀ k < 16, con st k < p) :
-    ∃ out : State, baby_bear.poseidon2.w16.permute st = .ok out ∧ (∀ k < 16, con out k < p) ∧
+    ∃ out : State, poseidon2.baby_bear.w16.permute st = .ok out ∧ (∀ k < 16, con out k < p) ∧
       ∀ k < 16, (con out k : F) = permutation (fun j => (con st j : F)) k := by
   have hp : p = 2013265921 := rfl
   obtain ⟨s1, h1, v1⟩ := init_blocks_ok st (Array.repeat 16#usize 0#u64) hB
@@ -1470,7 +1473,7 @@ theorem permute_correct (st : State) (hB : ∀ k < 16, con st k < p) :
   obtain ⟨s2, h2, R2, B2⟩ := permute_lanes_rep Bs1 Rs1
   obtain ⟨out, h3, v3⟩ := cols_to_state_ok s2 st (fun k hk => by have := B2 k hk; omega)
   refine ⟨out, ?_, fun k hk => by rw [v3 k hk]; exact Nat.mod_lt _ (by decide), fun k hk => ?_⟩
-  · unfold baby_bear.poseidon2.w16.permute
+  · unfold poseidon2.baby_bear.w16.permute
     simp only [h1, h2, h3, bind_ok]
   · rw [v3 k hk, cast_mod]
     exact columnsN_cast R2 k hk
@@ -1516,22 +1519,22 @@ theorem cv_ge {n : Usize} (a : Array U32 n) (k : ℕ) (h : n.val ≤ k) : cv a k
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [cv_len]; exact h)]
   rfl
 
-theorem zero_val : (baby_bear.BabyBear.ZERO : U32).val = 0 := by unfold baby_bear.BabyBear.ZERO; rfl
+theorem zero_val : (solmath_fields.baby_bear.BabyBear.ZERO : U32).val = 0 := by unfold solmath_fields.baby_bear.BabyBear.ZERO; rfl
 
-theorem cv_repeat (n : Usize) (k : ℕ) : cv (Array.repeat n baby_bear.BabyBear.ZERO) k = 0 := by
+theorem cv_repeat (n : Usize) (k : ℕ) : cv (Array.repeat n solmath_fields.baby_bear.BabyBear.ZERO) k = 0 := by
   unfold cv
   rw [Array.repeat_val, List.getD_eq_getElem?_getD, List.getElem?_replicate]
   split_ifs
   · exact zero_val
   · rfl
 
-theorem digest8 : baby_bear.poseidon2.w16.DIGEST.val = 8 := by unfold baby_bear.poseidon2.w16.DIGEST; rfl
+theorem digest8 : poseidon2.baby_bear.w16.DIGEST.val = 8 := by unfold poseidon2.baby_bear.w16.DIGEST; rfl
 
-theorem rate_val : baby_bear.poseidon2.w16.RATE.val = 8 := by unfold baby_bear.poseidon2.w16.RATE; rfl
+theorem rate_val : poseidon2.baby_bear.w16.RATE.val = 8 := by unfold poseidon2.baby_bear.w16.RATE; rfl
 
-theorem digest_ok (st : Array baby_bear.BabyBear 16#usize) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w16.digest st = .ok out ∧ ∀ k < 8, cv out k = cv st k := by
-  unfold baby_bear.poseidon2.w16.digest
+theorem digest_ok (st : Array solmath_fields.baby_bear.BabyBear 16#usize) :
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w16.digest st = .ok out ∧ ∀ k < 8, cv out k = cv st k := by
+  unfold poseidon2.baby_bear.w16.digest
   obtain ⟨x0, h0, v0⟩ := cv_idx st 0#usize (by decide)
   obtain ⟨x1, h1, v1⟩ := cv_idx st 1#usize (by decide)
   obtain ⟨x2, h2, v2⟩ := cv_idx st 2#usize (by decide)
@@ -1553,30 +1556,30 @@ theorem digest_ok (st : Array baby_bear.BabyBear 16#usize) :
   · exact v7
 
 /-- The lanes the compression loop writes: `left`, then `right`, then zeros. -/
-def loopIn (left right : Array baby_bear.BabyBear 8#usize) (k : ℕ) : ℕ :=
+def loopIn (left right : Array solmath_fields.baby_bear.BabyBear 8#usize) (k : ℕ) : ℕ :=
   if k < 8 then cv left k else if k < 16 then cv right (k - 8) else 0
 
-theorem compress_loop_ok (left right : Array baby_bear.BabyBear 8#usize) :
-    ∃ st, baby_bear.poseidon2.w16.compress_loop left right (Array.repeat 16#usize baby_bear.BabyBear.ZERO) 0#usize = .ok st ∧
+theorem compress_loop_ok (left right : Array solmath_fields.baby_bear.BabyBear 8#usize) :
+    ∃ st, poseidon2.baby_bear.w16.compress_loop left right (Array.repeat 16#usize solmath_fields.baby_bear.BabyBear.ZERO) 0#usize = .ok st ∧
       ∀ k, cv st k = loopIn left right k := by
-  unfold baby_bear.poseidon2.w16.compress_loop
-  refine loop_spec (fun (x : Array baby_bear.BabyBear 16#usize × Usize) => baby_bear.poseidon2.w16.compress_loop.body left right x.1 x.2)
+  unfold poseidon2.baby_bear.w16.compress_loop
+  refine loop_spec (fun (x : Array solmath_fields.baby_bear.BabyBear 16#usize × Usize) => poseidon2.baby_bear.w16.compress_loop.body left right x.1 x.2)
     (fun n x => x.2.val + n = 8 ∧ ∀ k, cv x.1 k =
       if k < x.2.val then cv left k else if 8 ≤ k ∧ k < 8 + x.2.val then cv right (k - 8) else 0)
     (fun st => ∀ k, cv st k = loopIn left right k) ?_ ?_ 8
-    (Array.repeat 16#usize baby_bear.BabyBear.ZERO, 0#usize) ⟨rfl, fun k => ?_⟩
+    (Array.repeat 16#usize solmath_fields.baby_bear.BabyBear.ZERO, 0#usize) ⟨rfl, fun k => ?_⟩
   · rintro n ⟨u, i⟩ ⟨hn, hu⟩
     dsimp only at hn hu ⊢
     have hi : i.val < 8 := by omega
-    have hD : i < baby_bear.poseidon2.w16.DIGEST := by change i.val < baby_bear.poseidon2.w16.DIGEST.val; rw [digest8]; exact hi
-    have e8 : (core.num.Usize.wrapping_add i baby_bear.poseidon2.w16.DIGEST).val = i.val + 8 := by
+    have hD : i < poseidon2.baby_bear.w16.DIGEST := by change i.val < poseidon2.baby_bear.w16.DIGEST.val; rw [digest8]; exact hi
+    have e8 : (core.num.Usize.wrapping_add i poseidon2.baby_bear.w16.DIGEST).val = i.val + 8 := by
       rw [addU (by rw [digest8]; omega), digest8]
     have e1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := addU (by change i.val + 1 < _; omega)
-    unfold baby_bear.poseidon2.w16.compress_loop.body
+    unfold poseidon2.baby_bear.w16.compress_loop.body
     obtain ⟨a, ha, va⟩ := cv_idx left i hi
     obtain ⟨u1, h1, w1⟩ := cv_upd u i a (by change i.val < 16; omega)
     obtain ⟨b, hb, vb⟩ := cv_idx right i hi
-    obtain ⟨u2, h2, w2⟩ := cv_upd u1 (core.num.Usize.wrapping_add i baby_bear.poseidon2.w16.DIGEST) b
+    obtain ⟨u2, h2, w2⟩ := cv_upd u1 (core.num.Usize.wrapping_add i poseidon2.baby_bear.w16.DIGEST) b
       (by rw [e8]; change i.val + 8 < 16; omega)
     simp only [hD, ↓reduceIte, ha, h1, hb, h2, lift, bind_ok]
     refine ⟨_, rfl, by dsimp only; rw [e1]; omega, fun k => ?_⟩
@@ -1585,8 +1588,8 @@ theorem compress_loop_ok (left right : Array baby_bear.BabyBear 8#usize) :
     split_ifs <;> first | rfl | omega | (congr 1; omega)
   · rintro ⟨u, i⟩ ⟨hn, hu⟩
     dsimp only at hn hu ⊢
-    have hD : ¬ i < baby_bear.poseidon2.w16.DIGEST := by change ¬ i.val < baby_bear.poseidon2.w16.DIGEST.val; rw [digest8]; omega
-    unfold baby_bear.poseidon2.w16.compress_loop.body
+    have hD : ¬ i < poseidon2.baby_bear.w16.DIGEST := by change ¬ i.val < poseidon2.baby_bear.w16.DIGEST.val; rw [digest8]; omega
+    unfold poseidon2.baby_bear.w16.compress_loop.body
     simp only [hD, ↓reduceIte]
     refine ⟨u, rfl, fun k => ?_⟩
     rw [hu k]
@@ -1631,18 +1634,18 @@ def hashState (domain : ℕ) (xs : List F) : ℕ → F :=
   if xs = [] then perm z0 else sponge z0 xs
 
 /-- The input as field elements. -/
-def xsF (input : Slice baby_bear.BabyBear) : List F := input.val.map fun x => ((x : U32).val : F)
+def xsF (input : Slice solmath_fields.baby_bear.BabyBear) : List F := input.val.map fun x => ((x : U32).val : F)
 
-def xv (input : Slice baby_bear.BabyBear) (i : ℕ) : ℕ := (input.val.getD i 0#u32).val
+def xv (input : Slice solmath_fields.baby_bear.BabyBear) (i : ℕ) : ℕ := (input.val.getD i 0#u32).val
 
-theorem xsF_len (input : Slice baby_bear.BabyBear) : (xsF input).length = input.val.length := by
+theorem xsF_len (input : Slice solmath_fields.baby_bear.BabyBear) : (xsF input).length = input.val.length := by
   unfold xsF; rw [List.length_map]
 
-theorem chunk_len (input : Slice baby_bear.BabyBear) (a : ℕ) :
+theorem chunk_len (input : Slice solmath_fields.baby_bear.BabyBear) (a : ℕ) :
     (((xsF input).drop a).take 8).length = min 8 (input.val.length - a) := by
   rw [List.length_take, List.length_drop, xsF_len]
 
-theorem chunk_getD (input : Slice baby_bear.BabyBear) (a j : ℕ) (h : a + j < input.val.length) (hj : j < 8) :
+theorem chunk_getD (input : Slice solmath_fields.baby_bear.BabyBear) (a j : ℕ) (h : a + j < input.val.length) (hj : j < 8) :
     (((xsF input).drop a).take 8).getD j 0 = (xv input (a + j) : F) := by
   unfold xsF xv
   rw [List.getD_eq_getElem?_getD, List.getElem?_take, if_pos hj, List.getElem?_drop, List.getElem?_map,
@@ -1656,7 +1659,7 @@ theorem drop_chunk (xs : List F) (a : ℕ) :
   · rw [Nat.min_eq_left h]
   · rw [Nat.min_eq_right (by omega), List.drop_eq_nil_of_le (by omega), List.drop_eq_nil_of_le (by omega)]
 
-theorem sidx (input : Slice baby_bear.BabyBear) (i : Usize) (h : i.val < input.val.length) :
+theorem sidx (input : Slice solmath_fields.baby_bear.BabyBear) (i : Usize) (h : i.val < input.val.length) :
     ∃ x : U32, Slice.index_usize input i = .ok x ∧ x.val = xv input i.val := by
   refine ⟨input.val[i.val]'h, ?_, ?_⟩
   · unfold Slice.index_usize
@@ -1673,8 +1676,8 @@ theorem incU (a : Usize) (n : ℕ) (h : a.val < n) (hn : n ≤ Usize.max) :
   have h2 : 0 < 2 ^ System.Platform.numBits := Nat.two_pow_pos _
   omega
 
-theorem permute_stF (st : Array baby_bear.BabyBear 16#usize) (hB : ∀ k < 16, cv st k < p) :
-    ∃ out : Array baby_bear.BabyBear 16#usize, baby_bear.poseidon2.w16.permute st = .ok out ∧ (∀ k < 16, cv out k < p) ∧
+theorem permute_stF (st : Array solmath_fields.baby_bear.BabyBear 16#usize) (hB : ∀ k < 16, cv st k < p) :
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 16#usize, poseidon2.baby_bear.w16.permute st = .ok out ∧ (∀ k < 16, cv out k < p) ∧
       stF out = perm (stF st) := by
   obtain ⟨out, h, B, R⟩ := permute_correct st hB
   refine ⟨out, h, B, funext fun j => ?_⟩
@@ -1683,16 +1686,16 @@ theorem permute_stF (st : Array baby_bear.BabyBear 16#usize) (hB : ∀ k < 16, c
   · exact R j hj
   · rw [cv_ge out j (by change 16 ≤ j; omega)]; simp
 
-theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.BabyBear 16#usize) (a0 : Usize)
+theorem absorb_loop_ok (input : Slice solmath_fields.baby_bear.BabyBear) (st : Array solmath_fields.baby_bear.BabyBear 16#usize) (a0 : Usize)
     (hB : ∀ k < 16, cv st k < p) (hx : ∀ i < input.val.length, xv input i < p) :
-    ∃ st' a1, baby_bear.poseidon2.w16.hash_loop0_loop0 input st a0 0#usize = .ok (st', a1) ∧
+    ∃ st' a1, poseidon2.baby_bear.w16.hash_loop0_loop0 input st a0 0#usize = .ok (st', a1) ∧
       a1.val = a0.val + min 8 (input.val.length - a0.val) ∧ (∀ k < 16, cv st' k < p) ∧
       ∀ k, (cv st' k : F) = if k < min 8 (input.val.length - a0.val)
         then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F) := by
   have hmax := input.property
-  unfold baby_bear.poseidon2.w16.hash_loop0_loop0
+  unfold poseidon2.baby_bear.w16.hash_loop0_loop0
   obtain ⟨y, hy, Q⟩ := loop_spec
-    (fun (x : Array baby_bear.BabyBear 16#usize × Usize × Usize) => baby_bear.poseidon2.w16.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
+    (fun (x : Array solmath_fields.baby_bear.BabyBear 16#usize × Usize × Usize) => poseidon2.baby_bear.w16.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
     (fun n x => x.2.2.val + n = min 8 (input.val.length - a0.val) ∧ x.2.1.val = a0.val + x.2.2.val ∧
       (∀ k < 16, cv x.1 k < p) ∧
       ∀ k, (cv x.1 k : F) = if k < x.2.2.val then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F))
@@ -1704,7 +1707,7 @@ theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
       dsimp only at hn ha hB' hV ⊢
       have hl : l.val < 8 := by omega
       have hal : a.val < input.val.length := by omega
-      have hL : l < baby_bear.poseidon2.w16.RATE := by change l.val < baby_bear.poseidon2.w16.RATE.val; rw [rate_val]; exact hl
+      have hL : l < poseidon2.baby_bear.w16.RATE := by change l.val < poseidon2.baby_bear.w16.RATE.val; rw [rate_val]; exact hl
       have hA : a < Slice.len input := by change a.val < (Slice.len input).val; rw [Slice.len_val]; exact hal
       obtain ⟨x, hxi, vx⟩ := cv_idx u l (by change l.val < 16; omega)
       obtain ⟨z, hz, vz⟩ := sidx input a hal
@@ -1714,8 +1717,8 @@ theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
       obtain ⟨u', hu', wu'⟩ := cv_upd u l r (by change l.val < 16; omega)
       have e1 : (core.num.Usize.wrapping_add l 1#usize).val = l.val + 1 := addU (by change l.val + 1 < _; omega)
       have e2 : (core.num.Usize.wrapping_add a 1#usize).val = a.val + 1 := incU a _ hal hmax
-      unfold baby_bear.poseidon2.w16.hash_loop0_loop0.body
-      simp only [hL, ↓reduceIte, hA, hxi, hz, hr, hu', lift, bind_ok]
+      unfold poseidon2.baby_bear.w16.hash_loop0_loop0.body
+      simp only [hL, ↓reduceIte, hA, hxi, hz, baby_bear_add, hr, hu', lift, bind_ok]
       refine ⟨_, rfl, ?_, ?_, ?_, ?_⟩
       · dsimp only; rw [e1]; omega
       · dsimp only; rw [e2, e1, ha]; omega
@@ -1733,24 +1736,24 @@ theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
       dsimp only at hn ha hB' hV ⊢
       have hlm : l.val = min 8 (input.val.length - a0.val) := by omega
       refine ⟨(u, a), ?_, by dsimp only; omega, hB', fun k => by rw [hV k, hlm]⟩
-      unfold baby_bear.poseidon2.w16.hash_loop0_loop0.body
+      unfold poseidon2.baby_bear.w16.hash_loop0_loop0.body
       by_cases hl : l.val < 8
-      · have hL : l < baby_bear.poseidon2.w16.RATE := by change l.val < baby_bear.poseidon2.w16.RATE.val; rw [rate_val]; exact hl
+      · have hL : l < poseidon2.baby_bear.w16.RATE := by change l.val < poseidon2.baby_bear.w16.RATE.val; rw [rate_val]; exact hl
         have hA : ¬ a < Slice.len input := by
           change ¬ a.val < (Slice.len input).val; rw [Slice.len_val]; simp only [Slice.length]; omega
         simp only [hL, ↓reduceIte, hA]
-      · have hL : ¬ l < baby_bear.poseidon2.w16.RATE := by change ¬ l.val < baby_bear.poseidon2.w16.RATE.val; rw [rate_val]; exact hl
+      · have hL : ¬ l < poseidon2.baby_bear.w16.RATE := by change ¬ l.val < poseidon2.baby_bear.w16.RATE.val; rw [rate_val]; exact hl
         simp only [hL, ↓reduceIte])
     (min 8 (input.val.length - a0.val)) (st, a0, 0#usize)
     ⟨Nat.zero_add _, (Nat.add_zero _).symm, hB, fun k => (if_neg (Nat.not_lt_zero k)).symm⟩
   exact ⟨y.1, y.2, hy, Q.1, Q.2.1, Q.2.2⟩
 
-theorem sponge_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.BabyBear 16#usize) (hB : ∀ k < 16, cv st k < p)
+theorem sponge_loop_ok (input : Slice solmath_fields.baby_bear.BabyBear) (st : Array solmath_fields.baby_bear.BabyBear 16#usize) (hB : ∀ k < 16, cv st k < p)
     (hx : ∀ i < input.val.length, xv input i < p) :
-    ∃ st', baby_bear.poseidon2.w16.hash_loop0 input st 0#usize = .ok st' ∧ (∀ k < 16, cv st' k < p) ∧
+    ∃ st', poseidon2.baby_bear.w16.hash_loop0 input st 0#usize = .ok st' ∧ (∀ k < 16, cv st' k < p) ∧
       stF st' = sponge (stF st) (xsF input) := by
-  unfold baby_bear.poseidon2.w16.hash_loop0
-  refine loop_spec (fun (x : Array baby_bear.BabyBear 16#usize × Usize) => baby_bear.poseidon2.w16.hash_loop0.body input x.1 x.2)
+  unfold poseidon2.baby_bear.w16.hash_loop0
+  refine loop_spec (fun (x : Array solmath_fields.baby_bear.BabyBear 16#usize × Usize) => poseidon2.baby_bear.w16.hash_loop0.body input x.1 x.2)
     (fun n x => x.2.val ≤ input.val.length ∧ n = (input.val.length - x.2.val + (8 - 1)) / 8 ∧
       (∀ k < 16, cv x.1 k < p) ∧ sponge (stF x.1) ((xsF input).drop x.2.val) = sponge (stF st) (xsF input))
     (fun st' => (∀ k < 16, cv st' k < p) ∧ stF st' = sponge (stF st) (xsF input)) ?_ ?_
@@ -1762,7 +1765,7 @@ theorem sponge_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
     obtain ⟨u2, h2, B2, R2⟩ := permute_stF u1 B1
     have hc : a < Slice.len input := by change a.val < (Slice.len input).val; rw [Slice.len_val]; exact hlt
     refine ⟨(u2, a1), ?_, ?_, ?_, B2, ?_⟩
-    · unfold baby_bear.poseidon2.w16.hash_loop0.body
+    · unfold poseidon2.baby_bear.w16.hash_loop0.body
       simp [hc, h1, h2]
     · dsimp only; omega
     · dsimp only; omega
@@ -1786,10 +1789,10 @@ theorem sponge_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
     have hc : ¬ a < Slice.len input := by
       change ¬ a.val < (Slice.len input).val; rw [Slice.len_val]; simp only [Slice.length]; omega
     refine ⟨u, ?_, hB', ?_⟩
-    · unfold baby_bear.poseidon2.w16.hash_loop0.body; simp only [hc, ↓reduceIte]
+    · unfold poseidon2.baby_bear.w16.hash_loop0.body; simp only [hc, ↓reduceIte]
     · rw [← hS, he, List.drop_eq_nil_of_le (by rw [xsF_len]), sponge_nil]
 
-theorem cast_len (input : Slice baby_bear.BabyBear) : (UScalar.cast .U64 (Slice.len input)).val = input.val.length := by
+theorem cast_len (input : Slice solmath_fields.baby_bear.BabyBear) : (UScalar.cast .U64 (Slice.len input)).val = input.val.length := by
   have h := input.property
   rw [Usize.max_def, Usize.numBits_def, UScalarTy.Usize_numBits_eq] at h
   have hb : (Slice.len input).val < 2 ^ UScalarTy.U64.numBits := by
@@ -1802,25 +1805,25 @@ theorem cast_len (input : Slice baby_bear.BabyBear) : (UScalar.cast .U64 (Slice.
 
 /-- **`baby_bear::poseidon2::w16::hash` is the sponge.** For a canonical domain and canonical inputs, the Rust returns without
 panicking, every output is below `p`, and the output is lanes `0..7` of `hashState`. -/
-theorem hash_correct (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) (hd : (domain : U32).val < p)
+theorem hash_correct (domain : solmath_fields.baby_bear.BabyBear) (input : Slice solmath_fields.baby_bear.BabyBear) (hd : (domain : U32).val < p)
     (hx : ∀ i < input.val.length, xv input i < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w16.hash domain input = .ok out ∧ (∀ k < 8, cv out k < p) ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w16.hash domain input = .ok out ∧ (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) = hashState (domain : U32).val (xsF input) k := by
-  obtain ⟨st1, h1, w1⟩ := cv_upd (Array.repeat 16#usize baby_bear.BabyBear.ZERO) baby_bear.poseidon2.w16.RATE domain
+  obtain ⟨st1, h1, w1⟩ := cv_upd (Array.repeat 16#usize solmath_fields.baby_bear.BabyBear.ZERO) poseidon2.baby_bear.w16.RATE domain
     (by rw [rate_val]; decide)
   obtain ⟨bb, hb, Bbb, vbb⟩ := reduce_correct (UScalar.cast .U64 (Slice.len input))
   rw [cast_len] at vbb
-  have e2 : (Std.Usize.wrapping_add baby_bear.poseidon2.w16.RATE 1#usize).val = 8 + 1 := by
+  have e2 : (Std.Usize.wrapping_add poseidon2.baby_bear.w16.RATE 1#usize).val = 8 + 1 := by
     rw [Usize.wrapping_add_val_eq, rate_val]
     exact Nat.mod_eq_of_lt (lt_of_lt_of_le (show 8 + 1 < 2 ^ 32 by decide) sizeU)
-  have hI := index_ok st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w16.RATE 1#usize) (by rw [e2]; decide)
-  unfold baby_bear.poseidon2.w16.hash
-  simp only [h1, hb, lift, bind_ok, Array.index_mut_usize, hI]
-  have hst : ∀ j, cv (Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w16.RATE 1#usize) bb) j =
+  have hI := index_ok st1 (Std.Usize.wrapping_add poseidon2.baby_bear.w16.RATE 1#usize) (by rw [e2]; decide)
+  unfold poseidon2.baby_bear.w16.hash
+  simp only [h1, baby_bear_reduce, hb, lift, bind_ok, Array.index_mut_usize, hI]
+  have hst : ∀ j, cv (Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add poseidon2.baby_bear.w16.RATE 1#usize) bb) j =
       if j = 8 + 1 then bb.val else if j = 8 then (domain : U32).val else 0 := by
     intro j
     rw [cv_set _ _ _ (by rw [e2]; decide), e2, w1, rate_val, cv_repeat]
-  generalize hS2 : Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w16.RATE 1#usize) bb = st2 at hst
+  generalize hS2 : Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add poseidon2.baby_bear.w16.RATE 1#usize) bb = st2 at hst
   have v2 : stF st2 = fun j =>
       if j = 8 then ((domain : U32).val : F) else if j = 8 + 1 then ((xsF input).length : F) else 0 := by
     funext j
@@ -1858,9 +1861,9 @@ theorem hash_correct (domain : baby_bear.BabyBear) (input : Slice baby_bear.Baby
 
 /-- **`baby_bear::poseidon2::w16::compress` is `permute(left || right)[..8]`.** For canonical inputs the Rust returns without
 panicking, every output is below `p`, and the output is lanes `0..7` of the specification's permutation. -/
-theorem compress_correct (left right : Array baby_bear.BabyBear 8#usize) (hl : ∀ k < 8, cv left k < p)
+theorem compress_correct (left right : Array solmath_fields.baby_bear.BabyBear 8#usize) (hl : ∀ k < 8, cv left k < p)
     (hr : ∀ k < 8, cv right k < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w16.compress left right = .ok out ∧ (∀ k < 8, cv out k < p) ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w16.compress left right = .ok out ∧ (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) = permutation (fun j => (loopIn left right j : F)) k := by
   obtain ⟨st1, h1, v1⟩ := compress_loop_ok left right
   have B : ∀ k < 16, con st1 k < p := fun k _ => by
@@ -1869,7 +1872,7 @@ theorem compress_correct (left right : Array baby_bear.BabyBear 8#usize) (hl : �
   obtain ⟨st2, h2, B2, R2⟩ := permute_correct st1 B
   obtain ⟨out, h3, v3⟩ := digest_ok st2
   refine ⟨out, ?_, fun k hk => by rw [v3 k hk]; exact B2 k (by omega), fun k hk => ?_⟩
-  · unfold baby_bear.poseidon2.w16.compress
+  · unfold poseidon2.baby_bear.w16.compress
     simp only [h1, h2, h3, bind_ok]
   · rw [v3 k hk]
     have e : (fun j => (con st1 j : F)) = fun j => (loopIn left right j : F) := funext fun j => by
@@ -1909,7 +1912,7 @@ private theorem cast_usize_u32 (x : Usize) (hx : x.val < 2 ^ 32) :
   change (BitVec.setWidth 32 x.bv).toNat = x.bv.toNat
   rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt hx
 
-private theorem merkle_slice_idx (path : Slice (Array baby_bear.BabyBear 8#usize)) (i : Usize) (h : i.val < path.val.length) :
+private theorem merkle_slice_idx (path : Slice (Array solmath_fields.baby_bear.BabyBear 8#usize)) (i : Usize) (h : i.val < path.val.length) :
     Slice.index_usize path i = .ok (path.val.getD i.val (Array.repeat 8#usize 0#u32)) := by
   unfold Slice.index_usize
   have h1 : path[i]? = some (path.val.getD i.val (Array.repeat 8#usize 0#u32)) := by
@@ -1938,32 +1941,32 @@ private theorem merkleRootSpec_congr (m : ℕ) (rest : List (ℕ → F)) {f g : 
     · exact ih (m / 2) (fun r _ => congrFun (merkleNodeSpec_congr hfg (fun _ _ => rfl)) r) j hj
 
 /-- **`baby_bear::poseidon2::w16::merkle::leaf`** delegates directly to `w16::hash`. -/
-theorem merkle_leaf_correct (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear)
+theorem merkle_leaf_correct (domain : solmath_fields.baby_bear.BabyBear) (input : Slice solmath_fields.baby_bear.BabyBear)
     (hd : (domain : U32).val < p) (hx : ∀ i < input.val.length, xv input i < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w16.merkle.leaf domain input = .ok out ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w16.merkle.leaf domain input = .ok out ∧
       (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) = hashState (domain : U32).val (xsF input) k := by
-  unfold baby_bear.poseidon2.w16.merkle.leaf
+  unfold poseidon2.baby_bear.w16.merkle.leaf
   exact hash_correct domain input hd hx
 
 /-- **`baby_bear::poseidon2::w16::merkle::node`** delegates to Plonky3-exact `w16::compress`. -/
-theorem merkle_node_correct (left right : Array baby_bear.BabyBear 8#usize)
+theorem merkle_node_correct (left right : Array solmath_fields.baby_bear.BabyBear 8#usize)
     (hl : ∀ k < 8, cv left k < p) (hr : ∀ k < 8, cv right k < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w16.merkle.node left right = .ok out ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w16.merkle.node left right = .ok out ∧
       (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) = merkleNodeSpec (fun j => (cv left j : F)) (fun j => (cv right j : F)) k := by
-  unfold baby_bear.poseidon2.w16.merkle.node
+  unfold poseidon2.baby_bear.w16.merkle.node
   obtain ⟨out, hok, hcan, hval⟩ := compress_correct left right hl hr
   refine ⟨out, hok, hcan, fun k hk => (hval k hk).trans ?_⟩
   unfold merkleNodeSpec; congr 1; funext j; unfold loopIn; split_ifs <;> simp
 
 /-- **`baby_bear::poseidon2::w16::merkle::root_from_path`** folds `leaf_digest` along `path` using the bits of `index`. -/
 theorem merkle_root_from_path_correct
-    (leaf_digest : Array baby_bear.BabyBear 8#usize) (index : U64) (path : Slice (Array baby_bear.BabyBear 8#usize))
+    (leaf_digest : Array solmath_fields.baby_bear.BabyBear 8#usize) (index : U64) (path : Slice (Array solmath_fields.baby_bear.BabyBear 8#usize))
     (hleaf : ∀ k < 8, cv leaf_digest k < p)
     (hpath : ∀ j < path.val.length, ∀ k < 8, cv (path.val.getD j (Array.repeat 8#usize 0#u32)) k < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize,
-      baby_bear.poseidon2.w16.merkle.root_from_path leaf_digest index path = .ok out ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize,
+      poseidon2.baby_bear.w16.merkle.root_from_path leaf_digest index path = .ok out ∧
       (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) =
         merkleRootSpec merkleNodeSpec (fun m => (cv leaf_digest m : F)) index.val
@@ -1974,8 +1977,8 @@ theorem merkle_root_from_path_correct
   have hL : (Slice.len path).val = L := by rw [Slice.len_val, Slice.length]
   have hLlt : L < UScalar.size .Usize := by
     have := (Slice.len path).hBounds; rw [← UScalar.size_def] at this; omega
-  unfold baby_bear.poseidon2.w16.merkle.root_from_path baby_bear.poseidon2.w16.merkle.root_from_path_loop
-  refine loop_spec (fun x => baby_bear.poseidon2.w16.merkle.root_from_path_loop.body path x.1 x.2.1 x.2.2)
+  unfold poseidon2.baby_bear.w16.merkle.root_from_path poseidon2.baby_bear.w16.merkle.root_from_path_loop
+  refine loop_spec (fun x => poseidon2.baby_bear.w16.merkle.root_from_path_loop.body path x.1 x.2.1 x.2.2)
     (fun n x => x.2.2.val + n = L ∧ (∀ k < 8, cv x.1 k < p) ∧
       ∀ k < 8, merkleRootSpec merkleNodeSpec (fun m => (cv x.1 m : F)) x.2.1.val
         ((path.val.drop x.2.2.val).map fun s m => (cv s m : F)) k = target k)
@@ -2001,7 +2004,7 @@ theorem merkle_root_from_path_correct
     · have hb1 : idx.val % 2 = 1 := hbit.mp hb
       obtain ⟨nxt, hnxt, hnxt_c, hnxt_v⟩ := merkle_node_correct (path.val.getD i.val (Array.repeat 8#usize 0#u32)) cur hsib hcur
       refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, hnxt_c, ?_⟩
-      · unfold baby_bear.poseidon2.w16.merkle.root_from_path_loop.body
+      · unfold poseidon2.baby_bear.w16.merkle.root_from_path_loop.body
         simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idx path i hilt, hnxt]
       · dsimp only; omega
       · intro k hk; dsimp only; rw [hshr1, hi1]
@@ -2010,7 +2013,7 @@ theorem merkle_root_from_path_correct
     · have hb0 : idx.val % 2 ≠ 1 := fun h => hb (hbit.mpr h)
       obtain ⟨nxt, hnxt, hnxt_c, hnxt_v⟩ := merkle_node_correct cur (path.val.getD i.val (Array.repeat 8#usize 0#u32)) hcur hsib
       refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, hnxt_c, ?_⟩
-      · unfold baby_bear.poseidon2.w16.merkle.root_from_path_loop.body
+      · unfold poseidon2.baby_bear.w16.merkle.root_from_path_loop.body
         simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idx path i hilt, hnxt]
       · dsimp only; omega
       · intro k hk; dsimp only; rw [hshr1, hi1]
@@ -2020,17 +2023,17 @@ theorem merkle_root_from_path_correct
     dsimp only at hn hcur hinv ⊢
     have hiL : i.val = L := by omega
     have hge : ¬ i < Slice.len path := by change ¬ i.val < (Slice.len path).val; rw [hL]; omega
-    unfold baby_bear.poseidon2.w16.merkle.root_from_path_loop.body
+    unfold poseidon2.baby_bear.w16.merkle.root_from_path_loop.body
     simp only [hge, ↓reduceIte]
     refine ⟨cur, rfl, hcur, fun k hk => ?_⟩
     have := hinv k hk; rw [hiL, List.drop_eq_nil_of_le (by omega), List.map_nil, merkleRootSpec] at this; exact this
 
-private theorem digest8_eq_loop (body : Array baby_bear.BabyBear 8#usize → Array baby_bear.BabyBear 8#usize → Usize → Result (ControlFlow Usize Bool))
-    (hbody : ∀ r c i, body r c i = baby_bear.poseidon2.w16.merkle.verify_path_loop0.body r c i)
-    (root computed : Array baby_bear.BabyBear 8#usize) :
+private theorem digest8_eq_loop (body : Array solmath_fields.baby_bear.BabyBear 8#usize → Array solmath_fields.baby_bear.BabyBear 8#usize → Usize → Result (ControlFlow Usize Bool))
+    (hbody : ∀ r c i, body r c i = poseidon2.baby_bear.w16.merkle.verify_path_loop0.body r c i)
+    (root computed : Array solmath_fields.baby_bear.BabyBear 8#usize) :
     ∃ b : Bool, loop (body root computed) 0#usize = .ok b ∧
       (b = true ↔ ∀ k < 8, cv computed k = cv root k) := by
-  have hd8 : baby_bear.poseidon2.w16.DIGEST.val = 8 := by unfold baby_bear.poseidon2.w16.DIGEST; rfl
+  have hd8 : poseidon2.baby_bear.w16.DIGEST.val = 8 := by unfold poseidon2.baby_bear.w16.DIGEST; rfl
   have aux : ∀ n (i : Usize), i.val + n = 8 →
       (∀ k < i.val, cv computed k = cv root k) →
       ∃ b : Bool, loop (body root computed) i = .ok b ∧
@@ -2039,14 +2042,14 @@ private theorem digest8_eq_loop (body : Array baby_bear.BabyBear 8#usize → Arr
     | zero =>
       intro i hn hprev
       have hi : i.val = 8 := by omega
-      have hge : ¬ i < baby_bear.poseidon2.w16.DIGEST := by change ¬ i.val < baby_bear.poseidon2.w16.DIGEST.val; rw [hd8]; omega
+      have hge : ¬ i < poseidon2.baby_bear.w16.DIGEST := by change ¬ i.val < poseidon2.baby_bear.w16.DIGEST.val; rw [hd8]; omega
       refine ⟨true, ?_, ⟨fun _ k hk => hprev k (by omega), fun _ => rfl⟩⟩
-      rw [loop.eq_1, hbody]; unfold baby_bear.poseidon2.w16.merkle.verify_path_loop0.body
+      rw [loop.eq_1, hbody]; unfold poseidon2.baby_bear.w16.merkle.verify_path_loop0.body
       simp only [hge, ↓reduceIte, bind_ok]
     | succ n ih =>
       intro i hn hprev
       have hi : i.val < 8 := by omega
-      have hlt : i < baby_bear.poseidon2.w16.DIGEST := by change i.val < baby_bear.poseidon2.w16.DIGEST.val; rw [hd8]; exact hi
+      have hlt : i < poseidon2.baby_bear.w16.DIGEST := by change i.val < poseidon2.baby_bear.w16.DIGEST.val; rw [hd8]; exact hi
       have hc : Array.index_usize computed i = .ok (computed.val.getD i.val 0#u32) := by
         rw [index_ok computed i (by change i.val < 8; exact hi), List.getD_eq_getElem]
       have hr : Array.index_usize root i = .ok (root.val.getD i.val 0#u32) := by
@@ -2055,8 +2058,8 @@ private theorem digest8_eq_loop (body : Array baby_bear.BabyBear 8#usize → Arr
       · have hne' : cv computed i.val ≠ cv root i.val := by
           intro e; exact (bne_iff_ne.mp hne) (UScalar.eq_of_val_eq e)
         refine ⟨false, ?_, ⟨fun h => absurd h (by decide), fun h => absurd (h i.val hi) hne'⟩⟩
-        rw [loop.eq_1, hbody]; unfold baby_bear.poseidon2.w16.merkle.verify_path_loop0.body
-        simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne]
+        rw [loop.eq_1, hbody]; unfold poseidon2.baby_bear.w16.merkle.verify_path_loop0.body
+        simp only [hlt, ↓reduceIte, hc, hr, solmath_fields.baby_bear.BabyBear.get, bind_ok, hne]
       · have heq : cv computed i.val = cv root i.val := by
           have h : computed.val.getD i.val 0#u32 = root.val.getD i.val 0#u32 := by
             by_contra hc'; exact hne (bne_iff_ne.mpr hc')
@@ -2068,25 +2071,25 @@ private theorem digest8_eq_loop (body : Array baby_bear.BabyBear 8#usize → Arr
           · subst hki; exact heq
           · exact hprev k (by omega))
         refine ⟨b, ?_, hbeq⟩
-        rw [loop.eq_1, hbody]; unfold baby_bear.poseidon2.w16.merkle.verify_path_loop0.body
-        simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne, Bool.false_eq_true, lift]
+        rw [loop.eq_1, hbody]; unfold poseidon2.baby_bear.w16.merkle.verify_path_loop0.body
+        simp only [hlt, ↓reduceIte, hc, hr, solmath_fields.baby_bear.BabyBear.get, bind_ok, hne, Bool.false_eq_true, lift]
         exact hb
   exact aux 8 0#usize rfl (fun k hk => by change k < 0 at hk; omega)
 
 /-- **`baby_bear::poseidon2::w16::merkle::verify_path`** returns `true` iff `path.len == depth`,
 `index < 2^depth`, and the computed Merkle root equals `root`. -/
 theorem merkle_verify_path_correct
-    (root leaf_digest : Array baby_bear.BabyBear 8#usize) (index : U64)
-    (path : Slice (Array baby_bear.BabyBear 8#usize)) (depth : Usize)
+    (root leaf_digest : Array solmath_fields.baby_bear.BabyBear 8#usize) (index : U64)
+    (path : Slice (Array solmath_fields.baby_bear.BabyBear 8#usize)) (depth : Usize)
     (hroot : ∀ k < 8, cv root k < p) (hleaf : ∀ k < 8, cv leaf_digest k < p)
     (hpath : ∀ j < path.val.length, ∀ k < 8, cv (path.val.getD j (Array.repeat 8#usize 0#u32)) k < p) :
-    ∃ b : Bool, baby_bear.poseidon2.w16.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+    ∃ b : Bool, poseidon2.baby_bear.w16.merkle.verify_path root leaf_digest index path depth = .ok b ∧
       (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
         ∀ k < 8, (cv root k : F) =
           merkleRootSpec merkleNodeSpec (fun m => (cv leaf_digest m : F)) index.val
             (path.val.map fun s m => (cv s m : F)) k) := by
   have hL : (Slice.len path).val = path.val.length := by rw [Slice.len_val, Slice.length]
-  unfold baby_bear.poseidon2.w16.merkle.verify_path
+  unfold poseidon2.baby_bear.w16.merkle.verify_path
   by_cases hlen : (Slice.len path != depth) = true
   · have hneq : path.val.length ≠ depth.val := by
       intro e; exact (bne_iff_ne.mp hlen) (UScalar.eq_of_val_eq (by rw [hL, e]))
@@ -2127,17 +2130,17 @@ theorem merkle_verify_path_correct
             have hv := congrArg UScalar.val h; rwa [hshr] at hv
           exact (Nat.div_eq_zero_iff.mp h0).resolve_left (Nat.ne_of_gt (Nat.two_pow_pos _))
         simp only [hnz, Bool.false_eq_true, ↓reduceIte, hcomp, bind_ok]
-        unfold baby_bear.poseidon2.w16.merkle.verify_path_loop0
-        obtain ⟨b, hb, hbeq⟩ := digest8_eq_loop baby_bear.poseidon2.w16.merkle.verify_path_loop0.body (fun _ _ _ => rfl) root comp
+        unfold poseidon2.baby_bear.w16.merkle.verify_path_loop0
+        obtain ⟨b, hb, hbeq⟩ := digest8_eq_loop poseidon2.baby_bear.w16.merkle.verify_path_loop0.body (fun _ _ _ => rfl) root comp
         exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
     · have hdge : 64 ≤ depth.val := by change ¬ depth.val < 64 at hd64; omega
       have hlt_idx : index.val < 2 ^ depth.val := by
         have h64 : index.val < 2 ^ 64 := by have h := index.hBounds; rwa [UScalarTy.U64_numBits_eq] at h
         exact lt_of_lt_of_le h64 (Nat.pow_le_pow_right (by decide) hdge)
       simp only [hd64, ↓reduceIte, hcomp, bind_ok]
-      unfold baby_bear.poseidon2.w16.merkle.verify_path_loop1
-      obtain ⟨b, hb, hbeq⟩ := digest8_eq_loop baby_bear.poseidon2.w16.merkle.verify_path_loop1.body (fun r c i => by
-        unfold baby_bear.poseidon2.w16.merkle.verify_path_loop1.body baby_bear.poseidon2.w16.merkle.verify_path_loop0.body; rfl) root comp
+      unfold poseidon2.baby_bear.w16.merkle.verify_path_loop1
+      obtain ⟨b, hb, hbeq⟩ := digest8_eq_loop poseidon2.baby_bear.w16.merkle.verify_path_loop1.body (fun r c i => by
+        unfold poseidon2.baby_bear.w16.merkle.verify_path_loop1.body poseidon2.baby_bear.w16.merkle.verify_path_loop0.body; rfl) root comp
       exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
 
 #print axioms merkle_leaf_correct
@@ -2149,18 +2152,20 @@ theorem merkle_verify_path_correct
 #print axioms compress_correct
 #print axioms hash_correct
 
-end SolmathFields.Correct.BabyBear.W16
+end SolmathHash.Correct.BabyBear.W16
 
 /-! # Poseidon2 over BabyBear at width 24: the Rust computes the permutation
 
 The proof structure follows `Poseidon.lean` (the Mersenne-31 width-24 permutation). -/
 
-namespace SolmathFields.Correct.BabyBear.W24
+namespace SolmathHash.Correct.BabyBear.W24
 open Aeneas Aeneas.Std Aeneas.Std.Result
+open SolmathFields.Correct hiding p F pU p64_ok p64_val modp cast_mod reduce_correct add_correct
+open SolmathFields.Correct.BabyBear SolmathHash SolmathHash.DepBridge
 
-abbrev pU : U64 := UScalar.cast .U64 baby_bear.P
+abbrev pU : U64 := UScalar.cast .U64 SolmathFields.baby_bear.P
 
-theorem p64_ok : baby_bear.P64 = .ok pU := P64_ok
+theorem p64_ok : poseidon2.baby_bear.w24.P64 = .ok pU := by rw [p2_bb24_P64]; exact P64_ok
 
 theorem p64_val : pU.val = p := P64_val
 
@@ -2181,7 +2186,7 @@ theorem bind_ok_triple {α β γ δ : Type} (a : α) (b : β) (c : γ) (f : α �
     (do let (x, y, z) ← Result.ok (a, b, c); f x y z) = f a b c := by rw [bind_ok]; rfl
 
 abbrev Lanes := Array U64 24#usize
-abbrev State := Array baby_bear.BabyBear 24#usize
+abbrev State := Array solmath_fields.baby_bear.BabyBear 24#usize
 
 /-- The integer in lane `k` (zero past the end). -/
 def lane (s : Lanes) (k : ℕ) : ℕ := (s.val.getD k 0#u64).val
@@ -2232,7 +2237,7 @@ theorem upd (s : Lanes) (i : Usize) (v : U64) (h : i.val < 24) :
     simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hk)]
 
 theorem state_idx (st : State) (i : Usize) (h : i.val < 24) :
-    ∃ x : baby_bear.BabyBear, Array.index_usize st i = .ok x ∧ x.val = con st i.val := by
+    ∃ x : solmath_fields.baby_bear.BabyBear, Array.index_usize st i = .ok x ∧ x.val = con st i.val := by
   refine ⟨_, index_ok st i h, ?_⟩
   unfold con
   rw [List.getD_eq_getElem _ _ (by have := st.property; have h2 : (24#usize).val = 24 := rfl; omega)]
@@ -2243,7 +2248,7 @@ theorem rc_idx (rc : Array U32 24#usize) (i : Usize) (h : i.val < 24) :
   unfold con
   rw [List.getD_eq_getElem _ _ (by have := rc.property; have h2 : (24#usize).val = 24 := rfl; omega)]
 
-theorem state_upd (st : State) (i : Usize) (v : baby_bear.BabyBear) (h : i.val < 24) :
+theorem state_upd (st : State) (i : Usize) (v : solmath_fields.baby_bear.BabyBear) (h : i.val < 24) :
     ∃ st' : State, Array.update st i v = .ok st' ∧
       ∀ k, con st' k = if k = i.val then v.val else con st k := by
   obtain ⟨st', h1, h2⟩ := update_ok st i v h
@@ -2278,7 +2283,7 @@ theorem updK (s : Lanes) (i : Usize) (k : ℕ) (v : U64) (hk : i.val = k) (h : k
   exact ⟨s', hs', fun j => by rw [ws' j, hk]⟩
 
 theorem state_idxK (st : State) (i : Usize) (k : ℕ) (hk : i.val = k) (h : k < 24) :
-    ∃ x : baby_bear.BabyBear, Array.index_usize st i = .ok x ∧ x.val = con st k := by
+    ∃ x : solmath_fields.baby_bear.BabyBear, Array.index_usize st i = .ok x ∧ x.val = con st k := by
   obtain ⟨x, hx, vx⟩ := state_idx st i (by omega)
   exact ⟨x, hx, by rw [vx, hk]⟩
 
@@ -2307,17 +2312,17 @@ theorem loop_spec {α β : Type} (body : α → Result (ControlFlow α β))
 
 /-! ## Integer meaning of each kernel -/
 
-theorem width : baby_bear.poseidon2.w24.WIDTH.val = 24 := by unfold baby_bear.poseidon2.w24.WIDTH; rfl
+theorem width : poseidon2.baby_bear.w24.WIDTH.val = 24 := by unfold poseidon2.baby_bear.w24.WIDTH; rfl
 
 /-- Entry `k` of the internal diagonal `DIAG`, stored as a canonical residue. -/
-def dg (k : ℕ) : ℕ := (baby_bear.poseidon2.w24.DIAG.val.getD k 0#u32).val
+def dg (k : ℕ) : ℕ := (poseidon2.baby_bear.w24.DIAG.val.getD k 0#u32).val
 
 theorem dg0 : dg 0 = p - 2 := by
-  unfold dg baby_bear.poseidon2.w24.DIAG; rfl
+  unfold dg poseidon2.baby_bear.w24.DIAG; rfl
 
 theorem sbox_ok (x : U64) (h : x.val < 2 ^ 31) :
-    ∃ y, baby_bear.poseidon2.w24.sbox x = .ok y ∧ y.val = x.val ^ 7 % p := by
-  unfold baby_bear.poseidon2.w24.sbox
+    ∃ y, poseidon2.baby_bear.w24.sbox x = .ok y ∧ y.val = x.val ^ 7 % p := by
+  unfold poseidon2.baby_bear.w24.sbox
   simp only [p64_ok, lift, bind_ok]
   have hsq : ∀ a b : ℕ, a < 2 ^ 31 → b < 2 ^ 31 → a * b < 2 ^ 64 := fun a b ha hb =>
     lt_trans (Nat.mul_lt_mul'' ha hb) (by decide)
@@ -2343,7 +2348,7 @@ theorem sbox_ok (x : U64) (h : x.val < 2 ^ 31) :
   ring
 
 theorem sbox_umod_ok (x : U64) (c : U32) (hx : x.val < 2 ^ 40) :
-    ∃ y, baby_bear.poseidon2.w24.sbox (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU) = .ok y ∧
+    ∃ y, poseidon2.baby_bear.w24.sbox (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU) = .ok y ∧
       y.val = ((x.val + c.val) % p) ^ 7 % p := by
   have hc : c.val < 2 ^ 32 := u32_lt c
   have hv : (umod (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) pU).val = (x.val + c.val) % p := by
@@ -2365,14 +2370,14 @@ def blockN {R : Type} [Semiring R] (f : ℕ → R) (k : ℕ) : R :=
 theorem block4_inline_ok (s : Lanes) (k : Usize) (a b c d : U64)
     (hk : k.val + 4 ≤ 24)
     (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40) (hc : c.val < 2 ^ 40) (hd : d.val < 2 ^ 40) :
-    ∃ s', baby_bear.poseidon2.w24.block4_inline s k a b c d = .ok s' ∧
+    ∃ s', poseidon2.baby_bear.w24.block4_inline s k a b c d = .ok s' ∧
       ∀ j, lane s' j =
         if j = k.val then 2 * a.val + 3 * b.val + c.val + d.val
         else if j = k.val + 1 then a.val + 2 * b.val + 3 * c.val + d.val
         else if j = k.val + 2 then a.val + b.val + 2 * c.val + 3 * d.val
         else if j = k.val + 3 then 3 * a.val + b.val + c.val + 2 * d.val
         else lane s j := by
-  unfold baby_bear.poseidon2.w24.block4_inline
+  unfold poseidon2.baby_bear.w24.block4_inline
   simp only [lift, bind_ok]
   have e1 : (core.num.Usize.wrapping_add k 1#usize).val = k.val + 1 := addU (by change k.val + 1 < _; omega)
   have e2 : (core.num.Usize.wrapping_add k 2#usize).val = k.val + 2 := addU (by change k.val + 2 < _; omega)
@@ -2407,7 +2412,7 @@ theorem block4_inline_ok (s : Lanes) (k : Usize) (a b c d : U64)
 theorem block4_inline_okK (s : Lanes) (i : Usize) (k : ℕ) (a b c d : U64)
     (hi : i.val = k) (hk : k + 4 ≤ 24)
     (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40) (hc : c.val < 2 ^ 40) (hd : d.val < 2 ^ 40) :
-    ∃ s', baby_bear.poseidon2.w24.block4_inline s i a b c d = .ok s' ∧
+    ∃ s', poseidon2.baby_bear.w24.block4_inline s i a b c d = .ok s' ∧
       ∀ j, lane s' j =
         if j = k then 2 * a.val + 3 * b.val + c.val + d.val
         else if j = k + 1 then a.val + 2 * b.val + 3 * c.val + d.val
@@ -2422,9 +2427,9 @@ def columnsN {R : Type} [Semiring R] (f : ℕ → R) (k : ℕ) : R :=
   f k + (f (k % 4) + f (k % 4 + 4) + f (k % 4 + 8) + f (k % 4 + 12) + f (k % 4 + 16) + f (k % 4 + 20))
 
 theorem init_blocks_ok (state : State) (s : Lanes) (hB : ∀ k < 24, con state k < p) :
-    ∃ t, baby_bear.poseidon2.w24.init_blocks state s = .ok t ∧ ∀ k < 24, lane t k = blockN (con state) k := by
+    ∃ t, poseidon2.baby_bear.w24.init_blocks state s = .ok t ∧ ∀ k < 24, lane t k = blockN (con state) k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.init_blocks
+  unfold poseidon2.baby_bear.w24.init_blocks
   simp only [lift, bind_ok]
   obtain ⟨x0, hx0, vx0⟩ := state_idxK state 0#usize 0 rfl (by decide)
   obtain ⟨x1, hx1, vx1⟩ := state_idxK state 1#usize 1 rfl (by decide)
@@ -2456,7 +2461,7 @@ theorem init_blocks_ok (state : State) (s : Lanes) (hB : ∀ k < 24, con state k
   obtain ⟨x22, hx22, vx22⟩ := state_idxK state 22#usize 22 rfl (by decide)
   obtain ⟨x23, hx23, vx23⟩ := state_idxK state 23#usize 23 rfl (by decide)
   obtain ⟨s6, hs6, ws6⟩ := block4_inline_okK s5 20#usize 20 (UScalar.cast .U64 x20) (UScalar.cast .U64 x21) (UScalar.cast .U64 x22) (UScalar.cast .U64 x23) rfl (by decide) (by rw [cast64, vx20]; have := hB 20 (by decide); omega) (by rw [cast64, vx21]; have := hB 21 (by decide); omega) (by rw [cast64, vx22]; have := hB 22 (by decide); omega) (by rw [cast64, vx23]; have := hB 23 (by decide); omega)
-  simp only [hx0, hx1, hx2, hx3, hx4, hx5, hx6, hx7, hx8, hx9, hx10, hx11, hx12, hx13, hx14, hx15, hx16, hx17, hx18, hx19, hx20, hx21, hx22, hx23, hs1, hs2, hs3, hs4, hs5, hs6, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, hx6, hx7, hx8, hx9, hx10, hx11, hx12, hx13, hx14, hx15, hx16, hx17, hx18, hx19, hx20, hx21, hx22, hx23, hs1, hs2, hs3, hs4, hs5, hs6, solmath_fields.baby_bear.BabyBear.get, bind_ok]
   refine ⟨s6, rfl, fun k hk => ?_⟩
   by_cases h0 : k < 4
   · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -2498,9 +2503,9 @@ theorem init_blocks_ok (state : State) (s : Lanes) (hB : ∀ k < 24, con state k
   unfold blockN; simp only [hdiv]; interval_cases k <;> simp
 
 theorem mix_col_ok (s : Lanes) (c : Usize) (hc : c.val < 4) (hB : ∀ m < 6, lane s (c.val + 4 * m) < 2 ^ 40) :
-    ∃ t, baby_bear.poseidon2.w24.mix_col s c = .ok t ∧
+    ∃ t, poseidon2.baby_bear.w24.mix_col s c = .ok t ∧
       ∀ j < 24, lane t j = if j % 4 = c.val then columnsN (lane s) j else lane s j := by
-  unfold baby_bear.poseidon2.w24.mix_col
+  unfold poseidon2.baby_bear.w24.mix_col
   simp only [lift, bind_ok]
   have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
   have e8 : (core.num.Usize.wrapping_add c 8#usize).val = c.val + 8 := addU (by change c.val + 8 < _; omega)
@@ -2559,13 +2564,13 @@ theorem mix_col_ok (s : Lanes) (c : Usize) (hc : c.val < 4) (hB : ∀ m < 6, lan
 
 theorem mix_col_okK (s : Lanes) (ci : Usize) (c : ℕ) (hci : ci.val = c) (hc : c < 4)
     (hB : ∀ m < 6, lane s (c + 4 * m) < 2 ^ 40) :
-    ∃ t, baby_bear.poseidon2.w24.mix_col s ci = .ok t ∧ ∀ j < 24, lane t j = if j % 4 = c then columnsN (lane s) j else lane s j := by
+    ∃ t, poseidon2.baby_bear.w24.mix_col s ci = .ok t ∧ ∀ j < 24, lane t j = if j % 4 = c then columnsN (lane s) j else lane s j := by
   obtain ⟨t, ht, wt⟩ := mix_col_ok s ci (by omega) (fun m hm => by rw [hci]; exact hB m hm)
   exact ⟨t, ht, fun j hj => by rw [wt j hj, hci]⟩
 
 theorem mix_all_cols_ok (s : Lanes) (hB : ∀ k < 24, lane s k < 2 ^ 40) :
-    ∃ t, baby_bear.poseidon2.w24.mix_all_cols s = .ok t ∧ ∀ k < 24, lane t k = columnsN (lane s) k := by
-  unfold baby_bear.poseidon2.w24.mix_all_cols
+    ∃ t, poseidon2.baby_bear.w24.mix_all_cols s = .ok t ∧ ∀ k < 24, lane t k = columnsN (lane s) k := by
+  unfold poseidon2.baby_bear.w24.mix_all_cols
   obtain ⟨s1, h1, w1⟩ := mix_col_okK s 0#usize 0 rfl (by decide) (fun m hm => hB _ (by omega))
   obtain ⟨s2, h2, w2⟩ := mix_col_okK s1 1#usize 1 rfl (by decide) (fun m hm => by rw [w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
   obtain ⟨s3, h3, w3⟩ := mix_col_okK s2 2#usize 2 rfl (by decide) (fun m hm => by rw [w2 _ (by omega), ite_eq_right (by omega), w1 _ (by omega), ite_eq_right (by omega)]; exact hB _ (by omega))
@@ -2585,10 +2590,10 @@ theorem mix_all_cols_ok (s : Lanes) (hB : ∀ k < 24, lane s k < 2 ^ 40) :
       · rw [ite_eq_right h1', w1 k hk, ite_eq_left (by omega)]
 
 theorem full_sbox_blocks_ok (s : Lanes) (rc : Array U32 24#usize) (hB : ∀ k < 24, lane s k < 2 ^ 40) :
-    ∃ t, baby_bear.poseidon2.w24.full_sbox_blocks s rc = .ok t ∧
+    ∃ t, poseidon2.baby_bear.w24.full_sbox_blocks s rc = .ok t ∧
       ∀ k < 24, lane t k = blockN (fun j => ((lane s j + con rc j) % p) ^ 7 % p) k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.full_sbox_blocks baby_bear.poseidon2.w24.block4_0 baby_bear.poseidon2.w24.block4_4 baby_bear.poseidon2.w24.block4_8 baby_bear.poseidon2.w24.block4_12 baby_bear.poseidon2.w24.block4_16 baby_bear.poseidon2.w24.block4_20
+  unfold poseidon2.baby_bear.w24.full_sbox_blocks poseidon2.baby_bear.w24.block4_0 poseidon2.baby_bear.w24.block4_4 poseidon2.baby_bear.w24.block4_8 poseidon2.baby_bear.w24.block4_12 poseidon2.baby_bear.w24.block4_16 poseidon2.baby_bear.w24.block4_20
   simp only [p64_ok, remP, lift, bind_ok]
   obtain ⟨x0, hx0, vx0⟩ := idxK s 0#usize 0 rfl (by decide)
   obtain ⟨c0, hc0, vc0⟩ := rc_idxK rc 0#usize 0 rfl (by decide)
@@ -2712,7 +2717,7 @@ theorem full_sbox_blocks_ok (s : Lanes) (rc : Array U32 24#usize) (hB : ∀ k < 
   obtain ⟨y23, hy23, vy23⟩ := sbox_umod_ok x23 c23 (by rw [vx23]; exact hB 23 (by decide))
   rw [vx23, vc23] at vy23
   obtain ⟨s6, hs6, ws6⟩ := block4_inline_okK s5 20#usize 20 y20 y21 y22 y23 rfl (by decide) (by rw [vy20]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy21]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy22]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)) (by rw [vy23]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide))
-  simp only [hx0, hc0, hy0, hx1, hc1, hy1, hx2, hc2, hy2, hx3, hc3, hy3, hx4, hc4, hy4, hx5, hc5, hy5, hx6, hc6, hy6, hx7, hc7, hy7, hx8, hc8, hy8, hx9, hc9, hy9, hx10, hc10, hy10, hx11, hc11, hy11, hx12, hc12, hy12, hx13, hc13, hy13, hx14, hc14, hy14, hx15, hc15, hy15, hx16, hc16, hy16, hx17, hc17, hy17, hx18, hc18, hy18, hx19, hc19, hy19, hx20, hc20, hy20, hx21, hc21, hy21, hx22, hc22, hy22, hx23, hc23, hy23, hs1, hs2, hs3, hs4, hs5, hs6, bind_ok]
+  simp only [hx0, hc0, hy0, hx1, hc1, hy1, hx2, hc2, hy2, hx3, hc3, hy3, hx4, hc4, hy4, hx5, hc5, hy5, hx6, hc6, hy6, hx7, hc7, hy7, hx8, hc8, hy8, hx9, hc9, hy9, hx10, hc10, hy10, hx11, hc11, hy11, hx12, hc12, hy12, hx13, hc13, hy13, hx14, hc14, hy14, hx15, hc15, hy15, hx16, hc16, hy16, hx17, hc17, hy17, hx18, hc18, hy18, hx19, hc19, hy19, hx20, hc20, hy20, hx21, hc21, hy21, hx22, hc22, hy22, hx23, hc23, hy23, hs1, hs2, hs3, hs4, hs5, hs6, solmath_fields.baby_bear.BabyBear.get, bind_ok]
   refine ⟨s6, rfl, fun k hk => ?_⟩
   by_cases h0 : k < 4
   · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -2757,11 +2762,11 @@ theorem sum_ico_expand (f : ℕ → ℕ) : ∑ k ∈ Finset.Ico 1 24, f k = f 1 
   rw [Finset.sum_Ico_succ_top (by decide : 1 ≤ 23), Finset.sum_Ico_succ_top (by decide : 1 ≤ 22), Finset.sum_Ico_succ_top (by decide : 1 ≤ 21), Finset.sum_Ico_succ_top (by decide : 1 ≤ 20), Finset.sum_Ico_succ_top (by decide : 1 ≤ 19), Finset.sum_Ico_succ_top (by decide : 1 ≤ 18), Finset.sum_Ico_succ_top (by decide : 1 ≤ 17), Finset.sum_Ico_succ_top (by decide : 1 ≤ 16), Finset.sum_Ico_succ_top (by decide : 1 ≤ 15), Finset.sum_Ico_succ_top (by decide : 1 ≤ 14), Finset.sum_Ico_succ_top (by decide : 1 ≤ 13), Finset.sum_Ico_succ_top (by decide : 1 ≤ 12), Finset.sum_Ico_succ_top (by decide : 1 ≤ 11), Finset.sum_Ico_succ_top (by decide : 1 ≤ 10), Finset.sum_Ico_succ_top (by decide : 1 ≤ 9), Finset.sum_Ico_succ_top (by decide : 1 ≤ 8), Finset.sum_Ico_succ_top (by decide : 1 ≤ 7), Finset.sum_Ico_succ_top (by decide : 1 ≤ 6), Finset.sum_Ico_succ_top (by decide : 1 ≤ 5), Finset.sum_Ico_succ_top (by decide : 1 ≤ 4), Finset.sum_Ico_succ_top (by decide : 1 ≤ 3), Finset.sum_Ico_succ_top (by decide : 1 ≤ 2), Finset.sum_Ico_succ_top (by decide : 1 ≤ 1), Finset.Ico_self, Finset.sum_empty, Nat.zero_add]
 
 theorem col_to_partial_1_ok (s : Lanes) (hB : ∀ m < 6, lane s (1 + 4 * m) < 2 ^ 40) :
-    ∃ r s', baby_bear.poseidon2.w24.col_to_partial_1 s = .ok (r, s') ∧
+    ∃ r s', poseidon2.baby_bear.w24.col_to_partial_1 s = .ok (r, s') ∧
       r.val = columnsN (lane s) 1 % p + columnsN (lane s) 5 % p + columnsN (lane s) 9 % p + columnsN (lane s) 13 % p + columnsN (lane s) 17 % p + columnsN (lane s) 21 % p ∧
       ∀ j < 24, lane s' j = if j % 4 = 1 then columnsN (lane s) j % p else lane s j := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.col_to_partial_1
+  unfold poseidon2.baby_bear.w24.col_to_partial_1
   obtain ⟨x0, hx0, vx0⟩ := idxK s 1#usize 1 rfl (by decide)
   have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
   obtain ⟨x1, hx1, vx1⟩ := idxK s 5#usize 5 rfl (by decide)
@@ -2774,7 +2779,7 @@ theorem col_to_partial_1_ok (s : Lanes) (hB : ∀ m < 6, lane s (1 + 4 * m) < 2 
   have B4 : x4.val < 2 ^ 40 := by rw [vx4]; exact hB 4 (by decide)
   obtain ⟨x5, hx5, vx5⟩ := idxK s 21#usize 21 rfl (by decide)
   have B5 : x5.val < 2 ^ 40 := by rw [vx5]; exact hB 5 (by decide)
-  simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
   have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
   generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
   have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
@@ -2839,11 +2844,11 @@ theorem col_to_partial_1_ok (s : Lanes) (hB : ∀ m < 6, lane s (1 + 4 * m) < 2 
     · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
 
 theorem col_to_partial_2_ok (s : Lanes) (hB : ∀ m < 6, lane s (2 + 4 * m) < 2 ^ 40) :
-    ∃ r s', baby_bear.poseidon2.w24.col_to_partial_2 s = .ok (r, s') ∧
+    ∃ r s', poseidon2.baby_bear.w24.col_to_partial_2 s = .ok (r, s') ∧
       r.val = columnsN (lane s) 2 % p + columnsN (lane s) 6 % p + columnsN (lane s) 10 % p + columnsN (lane s) 14 % p + columnsN (lane s) 18 % p + columnsN (lane s) 22 % p ∧
       ∀ j < 24, lane s' j = if j % 4 = 2 then columnsN (lane s) j % p else lane s j := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.col_to_partial_2
+  unfold poseidon2.baby_bear.w24.col_to_partial_2
   obtain ⟨x0, hx0, vx0⟩ := idxK s 2#usize 2 rfl (by decide)
   have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
   obtain ⟨x1, hx1, vx1⟩ := idxK s 6#usize 6 rfl (by decide)
@@ -2856,7 +2861,7 @@ theorem col_to_partial_2_ok (s : Lanes) (hB : ∀ m < 6, lane s (2 + 4 * m) < 2 
   have B4 : x4.val < 2 ^ 40 := by rw [vx4]; exact hB 4 (by decide)
   obtain ⟨x5, hx5, vx5⟩ := idxK s 22#usize 22 rfl (by decide)
   have B5 : x5.val < 2 ^ 40 := by rw [vx5]; exact hB 5 (by decide)
-  simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
   have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
   generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
   have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
@@ -2921,11 +2926,11 @@ theorem col_to_partial_2_ok (s : Lanes) (hB : ∀ m < 6, lane s (2 + 4 * m) < 2 
     · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
 
 theorem col_to_partial_3_ok (s : Lanes) (hB : ∀ m < 6, lane s (3 + 4 * m) < 2 ^ 40) :
-    ∃ r s', baby_bear.poseidon2.w24.col_to_partial_3 s = .ok (r, s') ∧
+    ∃ r s', poseidon2.baby_bear.w24.col_to_partial_3 s = .ok (r, s') ∧
       r.val = columnsN (lane s) 3 % p + columnsN (lane s) 7 % p + columnsN (lane s) 11 % p + columnsN (lane s) 15 % p + columnsN (lane s) 19 % p + columnsN (lane s) 23 % p ∧
       ∀ j < 24, lane s' j = if j % 4 = 3 then columnsN (lane s) j % p else lane s j := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.col_to_partial_3
+  unfold poseidon2.baby_bear.w24.col_to_partial_3
   obtain ⟨x0, hx0, vx0⟩ := idxK s 3#usize 3 rfl (by decide)
   have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB 0 (by decide)
   obtain ⟨x1, hx1, vx1⟩ := idxK s 7#usize 7 rfl (by decide)
@@ -2938,7 +2943,7 @@ theorem col_to_partial_3_ok (s : Lanes) (hB : ∀ m < 6, lane s (3 + 4 * m) < 2 
   have B4 : x4.val < 2 ^ 40 := by rw [vx4]; exact hB 4 (by decide)
   obtain ⟨x5, hx5, vx5⟩ := idxK s 23#usize 23 rfl (by decide)
   have B5 : x5.val < 2 ^ 40 := by rw [vx5]; exact hB 5 (by decide)
-  simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
   have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
   generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
   have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
@@ -3003,12 +3008,12 @@ theorem col_to_partial_3_ok (s : Lanes) (hB : ∀ m < 6, lane s (3 + 4 * m) < 2 
     · rw [ite_eq_right hmod]; split_ifs <;> first | rfl | omega
 
 theorem cols_to_partial_ok (s : Lanes) (hB : ∀ k < 24, lane s k < 7 * p) :
-    ∃ s0 rest s', baby_bear.poseidon2.w24.cols_to_partial s = .ok ((s0, rest), s') ∧
+    ∃ s0 rest s', poseidon2.baby_bear.w24.cols_to_partial s = .ok ((s0, rest), s') ∧
       s0.val = columnsN (lane s) 0 ∧
       (∀ k, 1 ≤ k → k < 24 → lane s' k = columnsN (lane s) k % p) ∧
       rest.val = ∑ k ∈ Finset.Ico 1 24, lane s' k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.cols_to_partial
+  unfold poseidon2.baby_bear.w24.cols_to_partial
   obtain ⟨x0, hx0, vx0⟩ := idxK s 0#usize 0 rfl (by decide)
   have B0 : x0.val < 7 * p := by rw [vx0]; exact hB 0 (by decide)
   obtain ⟨x1, hx1, vx1⟩ := idxK s 4#usize 4 rfl (by decide)
@@ -3021,7 +3026,7 @@ theorem cols_to_partial_ok (s : Lanes) (hB : ∀ k < 24, lane s k < 7 * p) :
   have B4 : x4.val < 7 * p := by rw [vx4]; exact hB 16 (by decide)
   obtain ⟨x5, hx5, vx5⟩ := idxK s 20#usize 20 rfl (by decide)
   have B5 : x5.val < 7 * p := by rw [vx5]; exact hB 20 (by decide)
-  simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+  simp only [hx0, hx1, hx2, hx3, hx4, hx5, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
   have t1 : (core.num.U64.wrapping_add x0 x1).val = x0.val + x1.val := add64 (by omega)
   generalize core.num.U64.wrapping_add x0 x1 = q1 at t1 ⊢
   have t2 : (core.num.U64.wrapping_add q1 x2).val = q1.val + x2.val := add64 (by omega)
@@ -3115,17 +3120,17 @@ theorem cols_to_partial_ok (s : Lanes) (hB : ∀ k < 24, lane s k < 7 * p) :
 
 theorem partial_lane_ok (s : Lanes) (i : Usize) (sum rest : U64)
     (hi : i.val < 24) (hs : lane s i.val < p) (hsum : sum.val < 24 * p) (hrest : rest.val < 24 * p) :
-    ∃ rest' s', baby_bear.poseidon2.w24.partial_lane s i sum rest = .ok (rest', s') ∧
+    ∃ rest' s', poseidon2.baby_bear.w24.partial_lane s i sum rest = .ok (rest', s') ∧
       rest'.val = rest.val + (sum.val + lane s i.val * dg i.val) % p ∧
       ∀ k, lane s' k = if k = i.val then (sum.val + lane s i.val * dg i.val) % p else lane s k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.partial_lane
+  unfold poseidon2.baby_bear.w24.partial_lane
   obtain ⟨x, hx, vx⟩ := idx s i hi
-  have hd := index_ok baby_bear.poseidon2.w24.DIAG i hi
-  have vd : (baby_bear.poseidon2.w24.DIAG.val[i.val]'(by have := baby_bear.poseidon2.w24.DIAG.property; have h2 : (24#usize).val = 24 := rfl; omega)).val = dg i.val := by
+  have hd := index_ok poseidon2.baby_bear.w24.DIAG i hi
+  have vd : (poseidon2.baby_bear.w24.DIAG.val[i.val]'(by have := poseidon2.baby_bear.w24.DIAG.property; have h2 : (24#usize).val = 24 := rfl; omega)).val = dg i.val := by
     unfold dg; rw [List.getD_eq_getElem]
   simp only [hx, hd, p64_ok, remP, lift, bind_ok]
-  generalize (baby_bear.poseidon2.w24.DIAG.val[i.val]'_) = d at vd ⊢
+  generalize (poseidon2.baby_bear.w24.DIAG.val[i.val]'_) = d at vd ⊢
   have Bx : x.val < 2 ^ 31 := by rw [vx]; exact lt_trans hs (by decide)
   have Bd : d.val < 2 ^ 32 := u32_lt d
   have Bp : x.val * d.val < 2 ^ 63 := lt_of_lt_of_le (Nat.mul_lt_mul'' Bx Bd) (by decide)
@@ -3144,7 +3149,7 @@ theorem partial_lane_ok (s : Lanes) (i : Usize) (sum rest : U64)
 
 theorem partial_lane_okK (s : Lanes) (i : Usize) (k : ℕ) (sum rest : U64)
     (hk : i.val = k) (hi : k < 24) (hs : lane s k < p) (hsum : sum.val < 24 * p) (hrest : rest.val < 24 * p) :
-    ∃ rest' s', baby_bear.poseidon2.w24.partial_lane s i sum rest = .ok (rest', s') ∧
+    ∃ rest' s', poseidon2.baby_bear.w24.partial_lane s i sum rest = .ok (rest', s') ∧
       rest'.val = rest.val + (sum.val + lane s k * dg k) % p ∧
       ∀ j, lane s' j = if j = k then (sum.val + lane s k * dg k) % p else lane s j := by
   obtain ⟨r', s', hok, vr', ws'⟩ := partial_lane_ok s i sum rest (by omega) (by rw [hk]; exact hs) hsum hrest
@@ -3152,11 +3157,11 @@ theorem partial_lane_okK (s : Lanes) (i : Usize) (k : ℕ) (sum rest : U64)
 
 theorem partial_lanes_lo_ok (s : Lanes) (sum : U64)
     (hB : ∀ k, 1 ≤ k → k < 9 → lane s k < p) (hsum : sum.val < 24 * p) :
-    ∃ acc s', baby_bear.poseidon2.w24.partial_lanes_lo s sum = .ok (acc, s') ∧
+    ∃ acc s', poseidon2.baby_bear.w24.partial_lanes_lo s sum = .ok (acc, s') ∧
       acc.val = (sum.val + lane s 1 * dg 1) % p + (sum.val + lane s 2 * dg 2) % p + (sum.val + lane s 3 * dg 3) % p + (sum.val + lane s 4 * dg 4) % p + (sum.val + lane s 5 * dg 5) % p + (sum.val + lane s 6 * dg 6) % p + (sum.val + lane s 7 * dg 7) % p + (sum.val + lane s 8 * dg 8) % p ∧
       ∀ k, lane s' k = if 1 ≤ k ∧ k < 9 then (sum.val + lane s k * dg k) % p else lane s k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.partial_lanes_lo
+  unfold poseidon2.baby_bear.w24.partial_lanes_lo
   obtain ⟨r1, s1, hp1, vr1, ws1⟩ := partial_lane_okK s 1#usize 1 sum 0#u64 rfl (by decide) (hB 1 (by decide) (by decide)) hsum (by change (0 : ℕ) < 24 * p; omega)
   obtain ⟨r2, s2, hp2, vr2, ws2⟩ := partial_lane_okK s1 2#usize 2 sum r1 rfl (by decide) (by rw [ws1]; simp; exact hB 2 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr1, h0]; have := Nat.mod_lt (sum.val + lane s 1 * dg 1) (by decide : 0 < p); omega)
   have eq2 : lane s1 2 = lane s 2 := by rw [ws1]; simp
@@ -3189,11 +3194,11 @@ theorem partial_lanes_lo_ok (s : Lanes) (sum : U64)
 
 theorem partial_lanes_mid_ok (s : Lanes) (sum : U64)
     (hB : ∀ k, 9 ≤ k → k < 17 → lane s k < p) (hsum : sum.val < 24 * p) :
-    ∃ acc s', baby_bear.poseidon2.w24.partial_lanes_mid s sum = .ok (acc, s') ∧
+    ∃ acc s', poseidon2.baby_bear.w24.partial_lanes_mid s sum = .ok (acc, s') ∧
       acc.val = (sum.val + lane s 9 * dg 9) % p + (sum.val + lane s 10 * dg 10) % p + (sum.val + lane s 11 * dg 11) % p + (sum.val + lane s 12 * dg 12) % p + (sum.val + lane s 13 * dg 13) % p + (sum.val + lane s 14 * dg 14) % p + (sum.val + lane s 15 * dg 15) % p + (sum.val + lane s 16 * dg 16) % p ∧
       ∀ k, lane s' k = if 9 ≤ k ∧ k < 17 then (sum.val + lane s k * dg k) % p else lane s k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.partial_lanes_mid
+  unfold poseidon2.baby_bear.w24.partial_lanes_mid
   obtain ⟨r1, s1, hp1, vr1, ws1⟩ := partial_lane_okK s 9#usize 9 sum 0#u64 rfl (by decide) (hB 9 (by decide) (by decide)) hsum (by change (0 : ℕ) < 24 * p; omega)
   obtain ⟨r2, s2, hp2, vr2, ws2⟩ := partial_lane_okK s1 10#usize 10 sum r1 rfl (by decide) (by rw [ws1]; simp; exact hB 10 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr1, h0]; have := Nat.mod_lt (sum.val + lane s 9 * dg 9) (by decide : 0 < p); omega)
   have eq2 : lane s1 10 = lane s 10 := by rw [ws1]; simp
@@ -3226,11 +3231,11 @@ theorem partial_lanes_mid_ok (s : Lanes) (sum : U64)
 
 theorem partial_lanes_hi_ok (s : Lanes) (sum : U64)
     (hB : ∀ k, 17 ≤ k → k < 24 → lane s k < p) (hsum : sum.val < 24 * p) :
-    ∃ acc s', baby_bear.poseidon2.w24.partial_lanes_hi s sum = .ok (acc, s') ∧
+    ∃ acc s', poseidon2.baby_bear.w24.partial_lanes_hi s sum = .ok (acc, s') ∧
       acc.val = (sum.val + lane s 17 * dg 17) % p + (sum.val + lane s 18 * dg 18) % p + (sum.val + lane s 19 * dg 19) % p + (sum.val + lane s 20 * dg 20) % p + (sum.val + lane s 21 * dg 21) % p + (sum.val + lane s 22 * dg 22) % p + (sum.val + lane s 23 * dg 23) % p ∧
       ∀ k, lane s' k = if 17 ≤ k ∧ k < 24 then (sum.val + lane s k * dg k) % p else lane s k := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.partial_lanes_hi
+  unfold poseidon2.baby_bear.w24.partial_lanes_hi
   obtain ⟨r1, s1, hp1, vr1, ws1⟩ := partial_lane_okK s 17#usize 17 sum 0#u64 rfl (by decide) (hB 17 (by decide) (by decide)) hsum (by change (0 : ℕ) < 24 * p; omega)
   obtain ⟨r2, s2, hp2, vr2, ws2⟩ := partial_lane_okK s1 18#usize 18 sum r1 rfl (by decide) (by rw [ws1]; simp; exact hB 18 (by decide) (by decide)) hsum (by have h0 : (0#u64).val = 0 := rfl; rw [vr1, h0]; have := Nat.mod_lt (sum.val + lane s 17 * dg 17) (by decide : 0 < p); omega)
   have eq2 : lane s1 18 = lane s 18 := by rw [ws1]; simp
@@ -3263,7 +3268,7 @@ theorem partial_step_ok (s : Lanes) (s0 rest : U64) (rc : U32)
     (hrest : rest.val = ∑ k ∈ Finset.Ico 1 24, lane s k) :
     let x0 := ((s0.val + rc.val) % p) ^ 7 % p
     let S := rest.val + x0
-    ∃ next_s0 next_rest s', baby_bear.poseidon2.w24.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
+    ∃ next_s0 next_rest s', poseidon2.baby_bear.w24.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
       next_s0.val = rest.val + p - x0 ∧
       (∀ k, 1 ≤ k → k < 24 → lane s' k = (S + lane s k * dg k) % p) ∧
       next_rest.val = ∑ k ∈ Finset.Ico 1 24, lane s' k := by
@@ -3273,7 +3278,7 @@ theorem partial_step_ok (s : Lanes) (s0 rest : U64) (rc : U32)
   have hrest_lt : rest.val < 23 * p := by
     rw [hrest, sum_ico_expand]
     have := hB 1 (by decide) (by decide); have := hB 2 (by decide) (by decide); have := hB 3 (by decide) (by decide); have := hB 4 (by decide) (by decide); have := hB 5 (by decide) (by decide); have := hB 6 (by decide) (by decide); have := hB 7 (by decide) (by decide); have := hB 8 (by decide) (by decide); have := hB 9 (by decide) (by decide); have := hB 10 (by decide) (by decide); have := hB 11 (by decide) (by decide); have := hB 12 (by decide) (by decide); have := hB 13 (by decide) (by decide); have := hB 14 (by decide) (by decide); have := hB 15 (by decide) (by decide); have := hB 16 (by decide) (by decide); have := hB 17 (by decide) (by decide); have := hB 18 (by decide) (by decide); have := hB 19 (by decide) (by decide); have := hB 20 (by decide) (by decide); have := hB 21 (by decide) (by decide); have := hB 22 (by decide) (by decide); have := hB 23 (by decide) (by decide); omega
-  unfold baby_bear.poseidon2.w24.partial_step
+  unfold poseidon2.baby_bear.w24.partial_step
   simp only [p64_ok, remP, lift, bind_ok]
   obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 rc hs0
   rw [hx0, bind_ok]
@@ -3312,19 +3317,19 @@ theorem partial_step_ok (s : Lanes) (s0 rest : U64) (rc : U32)
 
 theorem last_partial_sbox_ok (s : Lanes) (i : Usize) (sum : U64)
     (hi : i.val < 24) (hs : lane s i.val < p) (hsum : sum.val < 24 * p) :
-    ∃ y, baby_bear.poseidon2.w24.last_partial_sbox s i sum = .ok y ∧
+    ∃ y, poseidon2.baby_bear.w24.last_partial_sbox s i sum = .ok y ∧
       y.val = ((sum.val + lane s i.val * dg i.val +
-        con (baby_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) i.val) % p) ^ 7 % p := by
+        con (poseidon2.baby_bear.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) i.val) % p) ^ 7 % p := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.last_partial_sbox
+  unfold poseidon2.baby_bear.w24.last_partial_sbox
   obtain ⟨x, hx, vx⟩ := idx s i hi
-  have hd := index_ok baby_bear.poseidon2.w24.DIAG i hi
-  have vd : (baby_bear.poseidon2.w24.DIAG.val[i.val]'(by have := baby_bear.poseidon2.w24.DIAG.property; have h2 : (24#usize).val = 24 := rfl; omega)).val = dg i.val := by
+  have hd := index_ok poseidon2.baby_bear.w24.DIAG i hi
+  have vd : (poseidon2.baby_bear.w24.DIAG.val[i.val]'(by have := poseidon2.baby_bear.w24.DIAG.property; have h2 : (24#usize).val = 24 := rfl; omega)).val = dg i.val := by
     unfold dg; rw [List.getD_eq_getElem]
-  have hf0 := table_idxK baby_bear.poseidon2.w24.FINAL 0#usize 0 (Array.repeat 24#usize 0#u32) rfl (by decide)
-  obtain ⟨cf, hcf, vcf⟩ := rc_idx (baby_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) i hi
+  have hf0 := table_idxK poseidon2.baby_bear.w24.FINAL 0#usize 0 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  obtain ⟨cf, hcf, vcf⟩ := rc_idx (poseidon2.baby_bear.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) i hi
   simp only [hx, hd, hf0, hcf, p64_ok, remP, lift, bind_ok]
-  generalize (baby_bear.poseidon2.w24.DIAG.val[i.val]'_) = d at vd ⊢
+  generalize (poseidon2.baby_bear.w24.DIAG.val[i.val]'_) = d at vd ⊢
   have Bx : x.val < 2 ^ 31 := by rw [vx]; exact lt_trans hs (by decide)
   have Bd : d.val < 2 ^ 32 := u32_lt d
   have Bp : x.val * d.val < 2 ^ 63 := lt_of_lt_of_le (Nat.mul_lt_mul'' Bx Bd) (by decide)
@@ -3342,7 +3347,7 @@ theorem last_partial_sbox_ok (s : Lanes) (i : Usize) (sum : U64)
   have hmod : (umod (core.num.U64.wrapping_add
       (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
       (UScalar.cast .U64 cf)) pU).val =
-      (sum.val + lane s i.val * dg i.val + con (baby_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) i.val) % p := by
+      (sum.val + lane s i.val * dg i.val + con (poseidon2.baby_bear.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) i.val) % p := by
     rw [umodP_val, hadd2, vcf]
   have Bmod : (umod (core.num.U64.wrapping_add
       (core.num.U64.wrapping_add sum (core.num.U64.wrapping_mul x (UScalar.cast .U64 d)))
@@ -3354,32 +3359,32 @@ theorem last_partial_sbox_ok (s : Lanes) (i : Usize) (sum : U64)
 
 theorem last_partial_sbox_okK (s : Lanes) (i : Usize) (k : ℕ) (sum : U64)
     (hk : i.val = k) (hi : k < 24) (hs : lane s k < p) (hsum : sum.val < 24 * p) :
-    ∃ y, baby_bear.poseidon2.w24.last_partial_sbox s i sum = .ok y ∧
+    ∃ y, poseidon2.baby_bear.w24.last_partial_sbox s i sum = .ok y ∧
       y.val = ((sum.val + lane s k * dg k +
-        con (baby_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k) % p) ^ 7 % p := by
+        con (poseidon2.baby_bear.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k) % p) ^ 7 % p := by
   obtain ⟨y, hy, vy⟩ := last_partial_sbox_ok s i sum (by omega) (by rw [hk]; exact hs) hsum
   exact ⟨y, hy, by rw [vy, hk]⟩
 
 theorem last_partial_and_final0_blocks_ok (s : Lanes) (s0 rest : U64)
     (hs0 : s0.val < 2 ^ 40) (hB : ∀ k, 1 ≤ k → k < 24 → lane s k < p)
     (hrest : rest.val = ∑ k ∈ Finset.Ico 1 24, lane s k) :
-    let x0 := ((s0.val + (baby_bear.poseidon2.w24.INTERNAL.val.getD 20 0#u32).val) % p) ^ 7 % p
+    let x0 := ((s0.val + (poseidon2.baby_bear.w24.INTERNAL.val.getD 20 0#u32).val) % p) ^ 7 % p
     let S := rest.val + x0
     let f := fun k =>
-      if k = 0 then ((rest.val + p - x0 + con (baby_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) 0) % p) ^ 7 % p
-      else ((S + lane s k * dg k + con (baby_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k) % p) ^ 7 % p
-    ∃ t, baby_bear.poseidon2.w24.last_partial_and_final0_blocks s s0 rest = .ok t ∧
+      if k = 0 then ((rest.val + p - x0 + con (poseidon2.baby_bear.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) 0) % p) ^ 7 % p
+      else ((S + lane s k * dg k + con (poseidon2.baby_bear.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k) % p) ^ 7 % p
+    ∃ t, poseidon2.baby_bear.w24.last_partial_and_final0_blocks s s0 rest = .ok t ∧
       ∀ k < 24, lane t k = blockN f k := by
   intro x0 S f
   have hp : p = 2013265921 := rfl
   have hrest_lt : rest.val < 23 * p := by
     rw [hrest, sum_ico_expand]
     have := hB 1 (by decide) (by decide); have := hB 2 (by decide) (by decide); have := hB 3 (by decide) (by decide); have := hB 4 (by decide) (by decide); have := hB 5 (by decide) (by decide); have := hB 6 (by decide) (by decide); have := hB 7 (by decide) (by decide); have := hB 8 (by decide) (by decide); have := hB 9 (by decide) (by decide); have := hB 10 (by decide) (by decide); have := hB 11 (by decide) (by decide); have := hB 12 (by decide) (by decide); have := hB 13 (by decide) (by decide); have := hB 14 (by decide) (by decide); have := hB 15 (by decide) (by decide); have := hB 16 (by decide) (by decide); have := hB 17 (by decide) (by decide); have := hB 18 (by decide) (by decide); have := hB 19 (by decide) (by decide); have := hB 20 (by decide) (by decide); have := hB 21 (by decide) (by decide); have := hB 22 (by decide) (by decide); have := hB 23 (by decide) (by decide); omega
-  unfold baby_bear.poseidon2.w24.last_partial_and_final0_blocks baby_bear.poseidon2.w24.block4_0 baby_bear.poseidon2.w24.block4_4 baby_bear.poseidon2.w24.block4_8 baby_bear.poseidon2.w24.block4_12 baby_bear.poseidon2.w24.block4_16 baby_bear.poseidon2.w24.block4_20
-  have hi_rc := table_idxK baby_bear.poseidon2.w24.INTERNAL 20#usize 20 0#u32 rfl (by decide)
-  obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 (baby_bear.poseidon2.w24.INTERNAL.val.getD 20 0#u32) hs0
-  have hf0 := table_idxK baby_bear.poseidon2.w24.FINAL 0#usize 0 (Array.repeat 24#usize 0#u32) rfl (by decide)
-  obtain ⟨cf0, hcf0, vcf0⟩ := rc_idxK (baby_bear.poseidon2.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) 0#usize 0 rfl (by decide)
+  unfold poseidon2.baby_bear.w24.last_partial_and_final0_blocks poseidon2.baby_bear.w24.block4_0 poseidon2.baby_bear.w24.block4_4 poseidon2.baby_bear.w24.block4_8 poseidon2.baby_bear.w24.block4_12 poseidon2.baby_bear.w24.block4_16 poseidon2.baby_bear.w24.block4_20
+  have hi_rc := table_idxK poseidon2.baby_bear.w24.INTERNAL 20#usize 20 0#u32 rfl (by decide)
+  obtain ⟨ux0, hx0, vx0⟩ := sbox_umod_ok s0 (poseidon2.baby_bear.w24.INTERNAL.val.getD 20 0#u32) hs0
+  have hf0 := table_idxK poseidon2.baby_bear.w24.FINAL 0#usize 0 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  obtain ⟨cf0, hcf0, vcf0⟩ := rc_idxK (poseidon2.baby_bear.w24.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) 0#usize 0 rfl (by decide)
   simp only [hi_rc, hf0, hcf0, p64_ok, remP, lift, bind_ok]
   rw [hx0, bind_ok]
   change ux0.val = x0 at vx0
@@ -3510,7 +3515,7 @@ theorem last_partial_and_final0_blocks_ok (s : Lanes) (s0 rest : U64)
   rw [hsum] at vy23
   have By23 : y23.val < 2 ^ 40 := by rw [vy23]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)
   obtain ⟨s6, hs6, ws6⟩ := block4_inline_okK s5 20#usize 20 y20 y21 y22 y23 rfl (by decide) By20 By21 By22 By23
-  simp only [hy0, hy1, hy2, hy3, hy4, hy5, hy6, hy7, hy8, hy9, hy10, hy11, hy12, hy13, hy14, hy15, hy16, hy17, hy18, hy19, hy20, hy21, hy22, hy23, hs1, hs2, hs3, hs4, hs5, hs6, bind_ok]
+  simp only [hy0, hy1, hy2, hy3, hy4, hy5, hy6, hy7, hy8, hy9, hy10, hy11, hy12, hy13, hy14, hy15, hy16, hy17, hy18, hy19, hy20, hy21, hy22, hy23, hs1, hs2, hs3, hs4, hs5, hs6, solmath_fields.baby_bear.BabyBear.get, bind_ok]
   refine ⟨s6, rfl, fun k hk => ?_⟩
   by_cases h0 : k < 4
   · rw [ws6, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -3552,17 +3557,17 @@ theorem last_partial_and_final0_blocks_ok (s : Lanes) (s0 rest : U64)
   unfold blockN f; simp only [hdiv]; interval_cases k <;> simp
 
 theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 24, lane s k < 2 ^ 40) :
-    ∃ out : State, baby_bear.poseidon2.w24.cols_to_state s st = .ok out ∧
+    ∃ out : State, poseidon2.baby_bear.w24.cols_to_state s st = .ok out ∧
       ∀ k < 24, con out k = columnsN (lane s) k % p := by
   have hp : p = 2013265921 := rfl
-  unfold baby_bear.poseidon2.w24.cols_to_state baby_bear.poseidon2.w24.cols_to_state_loop
-  refine loop_spec (fun (x : State × Usize) => baby_bear.poseidon2.w24.cols_to_state_loop.body s x.1 x.2)
+  unfold poseidon2.baby_bear.w24.cols_to_state poseidon2.baby_bear.w24.cols_to_state_loop
+  refine loop_spec (fun (x : State × Usize) => poseidon2.baby_bear.w24.cols_to_state_loop.body s x.1 x.2)
     (fun n x => x.2.val + n = 4 ∧ ∀ k < 24, k % 4 < x.2.val → con x.1 k = columnsN (lane s) k % p)
     (fun out => ∀ k < 24, con out k = columnsN (lane s) k % p) ?_ ?_ 4 (st, 0#usize) ⟨rfl, fun _ _ h => absurd h (Nat.not_lt_zero _)⟩
   · rintro n ⟨u, c⟩ ⟨hn, hd⟩
     dsimp only at hn hd ⊢
     have hc : c < 4#usize := by change c.val < 4; omega
-    unfold baby_bear.poseidon2.w24.cols_to_state_loop.body
+    unfold poseidon2.baby_bear.w24.cols_to_state_loop.body
     simp only [hc, ↓reduceIte, p64_ok, remP, lift, bind_ok]
     have e1 : (core.num.Usize.wrapping_add c 1#usize).val = c.val + 1 := addU (by change c.val + 1 < _; omega)
     have e4 : (core.num.Usize.wrapping_add c 4#usize).val = c.val + 4 := addU (by change c.val + 4 < _; omega)
@@ -3581,7 +3586,7 @@ theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 24, lane s k < 2
     rw [e16] at vx4
     obtain ⟨x5, hx5, vx5⟩ := idx s (core.num.Usize.wrapping_add c 20#usize) (by rw [e20]; omega)
     rw [e20] at vx5
-    simp only [hx0, hx1, hx2, hx3, hx4, hx5, p64_ok, remP, lift, bind_ok]
+    simp only [hx0, hx1, hx2, hx3, hx4, hx5, solmath_fields.baby_bear.BabyBear.reduce, baby_bear_P64, P64_ok, p64_ok, remP, lift, bind_ok]
     have B0 : x0.val < 2 ^ 40 := by rw [vx0]; exact hB _ (by omega)
     have B1 : x1.val < 2 ^ 40 := by rw [vx1]; exact hB _ (by omega)
     have B2 : x2.val < 2 ^ 40 := by rw [vx2]; exact hB _ (by omega)
@@ -3598,27 +3603,27 @@ theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 24, lane s k < 2
     generalize core.num.U64.wrapping_add q3 x4 = q4 at t4 ⊢
     have t5 : (core.num.U64.wrapping_add q4 x5).val = q4.val + x5.val := add64 (by omega)
     generalize core.num.U64.wrapping_add q4 x5 = sum at t5 ⊢
-    set w0 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x0 sum) pU)
+    set w0 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x0 sum) pU)
     have hw0 : w0.val = (x0.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x0 sum) pU).val = (x0.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w0]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
-    set w1 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x1 sum) pU)
+    set w1 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x1 sum) pU)
     have hw1 : w1.val = (x1.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x1 sum) pU).val = (x1.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w1]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
-    set w2 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x2 sum) pU)
+    set w2 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x2 sum) pU)
     have hw2 : w2.val = (x2.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x2 sum) pU).val = (x2.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w2]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
-    set w3 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x3 sum) pU)
+    set w3 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x3 sum) pU)
     have hw3 : w3.val = (x3.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x3 sum) pU).val = (x3.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w3]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
-    set w4 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x4 sum) pU)
+    set w4 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x4 sum) pU)
     have hw4 : w4.val = (x4.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x4 sum) pU).val = (x4.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w4]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
-    set w5 : baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x5 sum) pU)
+    set w5 : solmath_fields.baby_bear.BabyBear := UScalar.cast .U32 (umod (core.num.U64.wrapping_add x5 sum) pU)
     have hw5 : w5.val = (x5.val + sum.val) % p := by
       have hm : (umod (core.num.U64.wrapping_add x5 sum) pU).val = (x5.val + sum.val) % p := by rw [umodP_val, add64 (by omega)]
       simp only [w5]; rw [cast32 (by rw [hm]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)), hm]
@@ -3646,7 +3651,7 @@ theorem cols_to_state_ok (s : Lanes) (st : State) (hB : ∀ k < 24, lane s k < 2
   · rintro ⟨u, c⟩ ⟨hn, hd⟩
     dsimp only at hn hd ⊢
     have hc : ¬ c < 4#usize := by change ¬ c.val < 4; omega
-    unfold baby_bear.poseidon2.w24.cols_to_state_loop.body
+    unfold poseidon2.baby_bear.w24.cols_to_state_loop.body
     simp only [hc, ↓reduceIte]
     exact ⟨u, rfl, fun j hj => hd j hj (by omega)⟩
 
@@ -3672,9 +3677,9 @@ def rounds (step : ℕ → (ℕ → F) → ℕ → F) : ℕ → (ℕ → F) → 
   | n + 1, z => step n (rounds step n z)
 
 /-- Round constants, read from the crate's tables. -/
-def initialC (r k : ℕ) : F := con (baby_bear.poseidon2.w24.INITIAL.val.getD r (Array.repeat 24#usize 0#u32)) k
-def finalC (r k : ℕ) : F := con (baby_bear.poseidon2.w24.FINAL.val.getD r (Array.repeat 24#usize 0#u32)) k
-def internalC (r : ℕ) : F := (baby_bear.poseidon2.w24.INTERNAL.val.getD r 0#u32).val
+def initialC (r k : ℕ) : F := con (poseidon2.baby_bear.w24.INITIAL.val.getD r (Array.repeat 24#usize 0#u32)) k
+def finalC (r k : ℕ) : F := con (poseidon2.baby_bear.w24.FINAL.val.getD r (Array.repeat 24#usize 0#u32)) k
+def internalC (r : ℕ) : F := (poseidon2.baby_bear.w24.INTERNAL.val.getD r 0#u32).val
 
 /-- An external layer, 4 full rounds, 21 partial rounds, 4 full rounds. -/
 def permutation (z : ℕ → F) : ℕ → F :=
@@ -3738,7 +3743,7 @@ theorem columnsN_bound {f : ℕ → ℕ} (hB : ∀ k < 24, f k < 7 * p) :
 
 theorem full_step_rep {s : Lanes} {prev : ℕ → F} (rc : Array U32 24#usize)
     (hB : ∀ k < 24, lane s k < 7 * p) (h : Rep s (blockN prev)) :
-    ∃ s1 s2, baby_bear.poseidon2.w24.mix_all_cols s = .ok s1 ∧ baby_bear.poseidon2.w24.full_sbox_blocks s1 rc = .ok s2 ∧
+    ∃ s1 s2, poseidon2.baby_bear.w24.mix_all_cols s = .ok s1 ∧ poseidon2.baby_bear.w24.full_sbox_blocks s1 rc = .ok s2 ∧
       Rep s2 (blockN (fun k => (externalLayer prev k + (con rc k : F)) ^ 7)) ∧
       ∀ k < 24, lane s2 k < 7 * p := by
   have hp : p = 2013265921 := rfl
@@ -3758,7 +3763,7 @@ theorem full_step_rep {s : Lanes} {prev : ℕ → F} (rc : Array U32 24#usize)
 
 theorem cols_to_partial_rep {s : Lanes} {prev : ℕ → F}
     (hB : ∀ k < 24, lane s k < 7 * p) (h : Rep s (blockN prev)) :
-    ∃ s0 rest s', baby_bear.poseidon2.w24.cols_to_partial s = .ok ((s0, rest), s') ∧
+    ∃ s0 rest s', poseidon2.baby_bear.w24.cols_to_partial s = .ok ((s0, rest), s') ∧
       PRep s' s0 rest (externalLayer prev) := by
   obtain ⟨s0, rest, s', hok, hs0, hlanes, hrest⟩ := cols_to_partial_ok s hB
   refine ⟨s0, rest, s', hok, ?_, ?_, ?_, hrest⟩
@@ -3773,7 +3778,7 @@ theorem full_step_rounds {s : Lanes} {stepC : ℕ → ℕ → F} {z0 : ℕ → F
     (r : ℕ) (rc : Array U32 24#usize) (hrc : ∀ k, (con rc k : F) = stepC (r + 1) k)
     (hB : ∀ k < 24, lane s k < 7 * p)
     (h : Rep s (blockN (fun k => (rounds (fun i => fullRound (stepC i)) r z0 k + stepC r k) ^ 7))) :
-    ∃ s1 s2, baby_bear.poseidon2.w24.mix_all_cols s = .ok s1 ∧ baby_bear.poseidon2.w24.full_sbox_blocks s1 rc = .ok s2 ∧
+    ∃ s1 s2, poseidon2.baby_bear.w24.mix_all_cols s = .ok s1 ∧ poseidon2.baby_bear.w24.full_sbox_blocks s1 rc = .ok s2 ∧
       Rep s2 (blockN (fun k => (rounds (fun i => fullRound (stepC i)) (r + 1) z0 k + stepC (r + 1) k) ^ 7)) ∧
       ∀ k < 24, lane s2 k < 7 * p := by
   obtain ⟨s1, s2, h1, h2, R, B⟩ := full_step_rep rc hB h
@@ -3786,13 +3791,13 @@ theorem full_step_rounds {s : Lanes} {stepC : ℕ → ℕ → F} {z0 : ℕ → F
 theorem cols_to_partial_rounds {s : Lanes} {stepC : ℕ → ℕ → F} {z0 : ℕ → F}
     (r : ℕ) (hB : ∀ k < 24, lane s k < 7 * p)
     (h : Rep s (blockN (fun k => (rounds (fun i => fullRound (stepC i)) r z0 k + stepC r k) ^ 7))) :
-    ∃ s0 rest s', baby_bear.poseidon2.w24.cols_to_partial s = .ok ((s0, rest), s') ∧
+    ∃ s0 rest s', poseidon2.baby_bear.w24.cols_to_partial s = .ok ((s0, rest), s') ∧
       PRep s' s0 rest (rounds (fun i => fullRound (stepC i)) (r + 1) z0) :=
   cols_to_partial_rep hB h
 
 theorem partial_step_rep {s : Lanes} {s0 rest : U64} {z : ℕ → F}
     (hP : PRep s s0 rest z) (rc : U32) :
-    ∃ next_s0 next_rest s', baby_bear.poseidon2.w24.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
+    ∃ next_s0 next_rest s', poseidon2.baby_bear.w24.partial_step s s0 rest rc = .ok ((next_s0, next_rest), s') ∧
       PRep s' next_s0 next_rest (partialRound (rc.val : F) z) := by
   have hp : p = 2013265921 := rfl
   rcases hP with ⟨hs0B, hs0F, hlanes, hrest⟩
@@ -3839,14 +3844,14 @@ theorem partial_step_rep {s : Lanes} {s0 rest : U64} {z : ℕ → F}
 
 theorem last_partial_and_final0_blocks_rep {s : Lanes} {s0 rest : U64} {z : ℕ → F}
     (hP : PRep s s0 rest z) :
-    ∃ t, baby_bear.poseidon2.w24.last_partial_and_final0_blocks s s0 rest = .ok t ∧
+    ∃ t, poseidon2.baby_bear.w24.last_partial_and_final0_blocks s s0 rest = .ok t ∧
       Rep t (blockN (fun k => (partialRound (internalC 20) z k + finalC 0 k) ^ 7)) ∧
       ∀ k < 24, lane t k < 7 * p := by
   have hp : p = 2013265921 := rfl
   rcases hP with ⟨hs0B, hs0F, hlanes, hrest⟩
   obtain ⟨t, hok, vt⟩ :=
     last_partial_and_final0_blocks_ok s s0 rest hs0B (fun k h1 hW => (hlanes k h1 hW).1) hrest
-  set x0 : ℕ := ((s0.val + (baby_bear.poseidon2.w24.INTERNAL.val.getD 20 0#u32).val) % p) ^ 7 % p
+  set x0 : ℕ := ((s0.val + (poseidon2.baby_bear.w24.INTERNAL.val.getD 20 0#u32).val) % p) ^ 7 % p
   have Bx0 : x0 < p := Nat.mod_lt _ (by decide)
   have Fx0 : (x0 : F) = (z 0 + internalC 20) ^ 7 := by
     simp only [x0, internalC]; rw [cast_mod, Nat.cast_pow, cast_mod, Nat.cast_add, hs0F]
@@ -3893,83 +3898,83 @@ theorem permute_lanes_rep {s : Lanes} {z : ℕ → F}
     let z_f2 := rounds (fun r => fullRound (finalC r)) 3
       (rounds (fun r => partialRound (internalC r)) 21
         (rounds (fun r => fullRound (initialC r)) 4 (externalLayer z)))
-    ∃ t, baby_bear.poseidon2.w24.permute_lanes s = .ok t ∧
+    ∃ t, poseidon2.baby_bear.w24.permute_lanes s = .ok t ∧
       Rep t (blockN (fun k => (z_f2 k + finalC 3 k) ^ 7)) ∧
       ∀ k < 24, lane t k < 7 * p := by
   dsimp only
-  have hi0 := table_idxK baby_bear.poseidon2.w24.INITIAL 0#usize 0 (Array.repeat 24#usize 0#u32) rfl (by decide)
-  have hi1 := table_idxK baby_bear.poseidon2.w24.INITIAL 1#usize 1 (Array.repeat 24#usize 0#u32) rfl (by decide)
-  have hi2 := table_idxK baby_bear.poseidon2.w24.INITIAL 2#usize 2 (Array.repeat 24#usize 0#u32) rfl (by decide)
-  have hi3 := table_idxK baby_bear.poseidon2.w24.INITIAL 3#usize 3 (Array.repeat 24#usize 0#u32) rfl (by decide)
-  have hf1 := table_idxK baby_bear.poseidon2.w24.FINAL 1#usize 1 (Array.repeat 24#usize 0#u32) rfl (by decide)
-  have hf2 := table_idxK baby_bear.poseidon2.w24.FINAL 2#usize 2 (Array.repeat 24#usize 0#u32) rfl (by decide)
-  have hf3 := table_idxK baby_bear.poseidon2.w24.FINAL 3#usize 3 (Array.repeat 24#usize 0#u32) rfl (by decide)
-  obtain ⟨s1, s2, hm1, hf_i0, R2, B2⟩ := full_step_rep (baby_bear.poseidon2.w24.INITIAL.val.getD 0 (Array.repeat 24#usize 0#u32)) hB h
+  have hi0 := table_idxK poseidon2.baby_bear.w24.INITIAL 0#usize 0 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hi1 := table_idxK poseidon2.baby_bear.w24.INITIAL 1#usize 1 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hi2 := table_idxK poseidon2.baby_bear.w24.INITIAL 2#usize 2 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hi3 := table_idxK poseidon2.baby_bear.w24.INITIAL 3#usize 3 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hf1 := table_idxK poseidon2.baby_bear.w24.FINAL 1#usize 1 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hf2 := table_idxK poseidon2.baby_bear.w24.FINAL 2#usize 2 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  have hf3 := table_idxK poseidon2.baby_bear.w24.FINAL 3#usize 3 (Array.repeat 24#usize 0#u32) rfl (by decide)
+  obtain ⟨s1, s2, hm1, hf_i0, R2, B2⟩ := full_step_rep (poseidon2.baby_bear.w24.INITIAL.val.getD 0 (Array.repeat 24#usize 0#u32)) hB h
   have R2' : Rep s2 (blockN (fun k => (rounds (fun i => fullRound (initialC i)) 0 (externalLayer z) k + initialC 0 k) ^ 7)) := R2
-  obtain ⟨s3, s4, hm2, hf_i1, R4, B4⟩ := full_step_rounds (stepC := initialC) 0 (baby_bear.poseidon2.w24.INITIAL.val.getD 1 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B2 R2'
-  obtain ⟨s5, s6, hm3, hf_i2, R6, B6⟩ := full_step_rounds (stepC := initialC) 1 (baby_bear.poseidon2.w24.INITIAL.val.getD 2 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B4 R4
-  obtain ⟨s7, s8, hm4, hf_i3, R8, B8⟩ := full_step_rounds (stepC := initialC) 2 (baby_bear.poseidon2.w24.INITIAL.val.getD 3 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B6 R6
+  obtain ⟨s3, s4, hm2, hf_i1, R4, B4⟩ := full_step_rounds (stepC := initialC) 0 (poseidon2.baby_bear.w24.INITIAL.val.getD 1 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B2 R2'
+  obtain ⟨s5, s6, hm3, hf_i2, R6, B6⟩ := full_step_rounds (stepC := initialC) 1 (poseidon2.baby_bear.w24.INITIAL.val.getD 2 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B4 R4
+  obtain ⟨s7, s8, hm4, hf_i3, R8, B8⟩ := full_step_rounds (stepC := initialC) 2 (poseidon2.baby_bear.w24.INITIAL.val.getD 3 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B6 R6
   obtain ⟨s0, rest, s9, hcp, hp9⟩ := cols_to_partial_rounds (stepC := initialC) 3 B8 R8
   generalize rounds (fun r => fullRound (initialC r)) 4 (externalLayer z) = z5 at hp9 ⊢
-  have hic0 := table_idxK baby_bear.poseidon2.w24.INTERNAL 0#usize 0 0#u32 rfl (by decide)
-  obtain ⟨s0p1, rp1, sp1, hps0, hpp1⟩ := partial_step_rep hp9 (baby_bear.poseidon2.w24.INTERNAL.val.getD 0 0#u32)
+  have hic0 := table_idxK poseidon2.baby_bear.w24.INTERNAL 0#usize 0 0#u32 rfl (by decide)
+  obtain ⟨s0p1, rp1, sp1, hps0, hpp1⟩ := partial_step_rep hp9 (poseidon2.baby_bear.w24.INTERNAL.val.getD 0 0#u32)
   change PRep sp1 s0p1 rp1 (rounds (fun r => partialRound (internalC r)) 1 z5) at hpp1
-  have hic1 := table_idxK baby_bear.poseidon2.w24.INTERNAL 1#usize 1 0#u32 rfl (by decide)
-  obtain ⟨s0p2, rp2, sp2, hps1, hpp2⟩ := partial_step_rep hpp1 (baby_bear.poseidon2.w24.INTERNAL.val.getD 1 0#u32)
+  have hic1 := table_idxK poseidon2.baby_bear.w24.INTERNAL 1#usize 1 0#u32 rfl (by decide)
+  obtain ⟨s0p2, rp2, sp2, hps1, hpp2⟩ := partial_step_rep hpp1 (poseidon2.baby_bear.w24.INTERNAL.val.getD 1 0#u32)
   change PRep sp2 s0p2 rp2 (rounds (fun r => partialRound (internalC r)) 2 z5) at hpp2
-  have hic2 := table_idxK baby_bear.poseidon2.w24.INTERNAL 2#usize 2 0#u32 rfl (by decide)
-  obtain ⟨s0p3, rp3, sp3, hps2, hpp3⟩ := partial_step_rep hpp2 (baby_bear.poseidon2.w24.INTERNAL.val.getD 2 0#u32)
+  have hic2 := table_idxK poseidon2.baby_bear.w24.INTERNAL 2#usize 2 0#u32 rfl (by decide)
+  obtain ⟨s0p3, rp3, sp3, hps2, hpp3⟩ := partial_step_rep hpp2 (poseidon2.baby_bear.w24.INTERNAL.val.getD 2 0#u32)
   change PRep sp3 s0p3 rp3 (rounds (fun r => partialRound (internalC r)) 3 z5) at hpp3
-  have hic3 := table_idxK baby_bear.poseidon2.w24.INTERNAL 3#usize 3 0#u32 rfl (by decide)
-  obtain ⟨s0p4, rp4, sp4, hps3, hpp4⟩ := partial_step_rep hpp3 (baby_bear.poseidon2.w24.INTERNAL.val.getD 3 0#u32)
+  have hic3 := table_idxK poseidon2.baby_bear.w24.INTERNAL 3#usize 3 0#u32 rfl (by decide)
+  obtain ⟨s0p4, rp4, sp4, hps3, hpp4⟩ := partial_step_rep hpp3 (poseidon2.baby_bear.w24.INTERNAL.val.getD 3 0#u32)
   change PRep sp4 s0p4 rp4 (rounds (fun r => partialRound (internalC r)) 4 z5) at hpp4
-  have hic4 := table_idxK baby_bear.poseidon2.w24.INTERNAL 4#usize 4 0#u32 rfl (by decide)
-  obtain ⟨s0p5, rp5, sp5, hps4, hpp5⟩ := partial_step_rep hpp4 (baby_bear.poseidon2.w24.INTERNAL.val.getD 4 0#u32)
+  have hic4 := table_idxK poseidon2.baby_bear.w24.INTERNAL 4#usize 4 0#u32 rfl (by decide)
+  obtain ⟨s0p5, rp5, sp5, hps4, hpp5⟩ := partial_step_rep hpp4 (poseidon2.baby_bear.w24.INTERNAL.val.getD 4 0#u32)
   change PRep sp5 s0p5 rp5 (rounds (fun r => partialRound (internalC r)) 5 z5) at hpp5
-  have hic5 := table_idxK baby_bear.poseidon2.w24.INTERNAL 5#usize 5 0#u32 rfl (by decide)
-  obtain ⟨s0p6, rp6, sp6, hps5, hpp6⟩ := partial_step_rep hpp5 (baby_bear.poseidon2.w24.INTERNAL.val.getD 5 0#u32)
+  have hic5 := table_idxK poseidon2.baby_bear.w24.INTERNAL 5#usize 5 0#u32 rfl (by decide)
+  obtain ⟨s0p6, rp6, sp6, hps5, hpp6⟩ := partial_step_rep hpp5 (poseidon2.baby_bear.w24.INTERNAL.val.getD 5 0#u32)
   change PRep sp6 s0p6 rp6 (rounds (fun r => partialRound (internalC r)) 6 z5) at hpp6
-  have hic6 := table_idxK baby_bear.poseidon2.w24.INTERNAL 6#usize 6 0#u32 rfl (by decide)
-  obtain ⟨s0p7, rp7, sp7, hps6, hpp7⟩ := partial_step_rep hpp6 (baby_bear.poseidon2.w24.INTERNAL.val.getD 6 0#u32)
+  have hic6 := table_idxK poseidon2.baby_bear.w24.INTERNAL 6#usize 6 0#u32 rfl (by decide)
+  obtain ⟨s0p7, rp7, sp7, hps6, hpp7⟩ := partial_step_rep hpp6 (poseidon2.baby_bear.w24.INTERNAL.val.getD 6 0#u32)
   change PRep sp7 s0p7 rp7 (rounds (fun r => partialRound (internalC r)) 7 z5) at hpp7
-  have hic7 := table_idxK baby_bear.poseidon2.w24.INTERNAL 7#usize 7 0#u32 rfl (by decide)
-  obtain ⟨s0p8, rp8, sp8, hps7, hpp8⟩ := partial_step_rep hpp7 (baby_bear.poseidon2.w24.INTERNAL.val.getD 7 0#u32)
+  have hic7 := table_idxK poseidon2.baby_bear.w24.INTERNAL 7#usize 7 0#u32 rfl (by decide)
+  obtain ⟨s0p8, rp8, sp8, hps7, hpp8⟩ := partial_step_rep hpp7 (poseidon2.baby_bear.w24.INTERNAL.val.getD 7 0#u32)
   change PRep sp8 s0p8 rp8 (rounds (fun r => partialRound (internalC r)) 8 z5) at hpp8
-  have hic8 := table_idxK baby_bear.poseidon2.w24.INTERNAL 8#usize 8 0#u32 rfl (by decide)
-  obtain ⟨s0p9, rp9, sp9, hps8, hpp9⟩ := partial_step_rep hpp8 (baby_bear.poseidon2.w24.INTERNAL.val.getD 8 0#u32)
+  have hic8 := table_idxK poseidon2.baby_bear.w24.INTERNAL 8#usize 8 0#u32 rfl (by decide)
+  obtain ⟨s0p9, rp9, sp9, hps8, hpp9⟩ := partial_step_rep hpp8 (poseidon2.baby_bear.w24.INTERNAL.val.getD 8 0#u32)
   change PRep sp9 s0p9 rp9 (rounds (fun r => partialRound (internalC r)) 9 z5) at hpp9
-  have hic9 := table_idxK baby_bear.poseidon2.w24.INTERNAL 9#usize 9 0#u32 rfl (by decide)
-  obtain ⟨s0p10, rp10, sp10, hps9, hpp10⟩ := partial_step_rep hpp9 (baby_bear.poseidon2.w24.INTERNAL.val.getD 9 0#u32)
+  have hic9 := table_idxK poseidon2.baby_bear.w24.INTERNAL 9#usize 9 0#u32 rfl (by decide)
+  obtain ⟨s0p10, rp10, sp10, hps9, hpp10⟩ := partial_step_rep hpp9 (poseidon2.baby_bear.w24.INTERNAL.val.getD 9 0#u32)
   change PRep sp10 s0p10 rp10 (rounds (fun r => partialRound (internalC r)) 10 z5) at hpp10
-  have hic10 := table_idxK baby_bear.poseidon2.w24.INTERNAL 10#usize 10 0#u32 rfl (by decide)
-  obtain ⟨s0p11, rp11, sp11, hps10, hpp11⟩ := partial_step_rep hpp10 (baby_bear.poseidon2.w24.INTERNAL.val.getD 10 0#u32)
+  have hic10 := table_idxK poseidon2.baby_bear.w24.INTERNAL 10#usize 10 0#u32 rfl (by decide)
+  obtain ⟨s0p11, rp11, sp11, hps10, hpp11⟩ := partial_step_rep hpp10 (poseidon2.baby_bear.w24.INTERNAL.val.getD 10 0#u32)
   change PRep sp11 s0p11 rp11 (rounds (fun r => partialRound (internalC r)) 11 z5) at hpp11
-  have hic11 := table_idxK baby_bear.poseidon2.w24.INTERNAL 11#usize 11 0#u32 rfl (by decide)
-  obtain ⟨s0p12, rp12, sp12, hps11, hpp12⟩ := partial_step_rep hpp11 (baby_bear.poseidon2.w24.INTERNAL.val.getD 11 0#u32)
+  have hic11 := table_idxK poseidon2.baby_bear.w24.INTERNAL 11#usize 11 0#u32 rfl (by decide)
+  obtain ⟨s0p12, rp12, sp12, hps11, hpp12⟩ := partial_step_rep hpp11 (poseidon2.baby_bear.w24.INTERNAL.val.getD 11 0#u32)
   change PRep sp12 s0p12 rp12 (rounds (fun r => partialRound (internalC r)) 12 z5) at hpp12
-  have hic12 := table_idxK baby_bear.poseidon2.w24.INTERNAL 12#usize 12 0#u32 rfl (by decide)
-  obtain ⟨s0p13, rp13, sp13, hps12, hpp13⟩ := partial_step_rep hpp12 (baby_bear.poseidon2.w24.INTERNAL.val.getD 12 0#u32)
+  have hic12 := table_idxK poseidon2.baby_bear.w24.INTERNAL 12#usize 12 0#u32 rfl (by decide)
+  obtain ⟨s0p13, rp13, sp13, hps12, hpp13⟩ := partial_step_rep hpp12 (poseidon2.baby_bear.w24.INTERNAL.val.getD 12 0#u32)
   change PRep sp13 s0p13 rp13 (rounds (fun r => partialRound (internalC r)) 13 z5) at hpp13
-  have hic13 := table_idxK baby_bear.poseidon2.w24.INTERNAL 13#usize 13 0#u32 rfl (by decide)
-  obtain ⟨s0p14, rp14, sp14, hps13, hpp14⟩ := partial_step_rep hpp13 (baby_bear.poseidon2.w24.INTERNAL.val.getD 13 0#u32)
+  have hic13 := table_idxK poseidon2.baby_bear.w24.INTERNAL 13#usize 13 0#u32 rfl (by decide)
+  obtain ⟨s0p14, rp14, sp14, hps13, hpp14⟩ := partial_step_rep hpp13 (poseidon2.baby_bear.w24.INTERNAL.val.getD 13 0#u32)
   change PRep sp14 s0p14 rp14 (rounds (fun r => partialRound (internalC r)) 14 z5) at hpp14
-  have hic14 := table_idxK baby_bear.poseidon2.w24.INTERNAL 14#usize 14 0#u32 rfl (by decide)
-  obtain ⟨s0p15, rp15, sp15, hps14, hpp15⟩ := partial_step_rep hpp14 (baby_bear.poseidon2.w24.INTERNAL.val.getD 14 0#u32)
+  have hic14 := table_idxK poseidon2.baby_bear.w24.INTERNAL 14#usize 14 0#u32 rfl (by decide)
+  obtain ⟨s0p15, rp15, sp15, hps14, hpp15⟩ := partial_step_rep hpp14 (poseidon2.baby_bear.w24.INTERNAL.val.getD 14 0#u32)
   change PRep sp15 s0p15 rp15 (rounds (fun r => partialRound (internalC r)) 15 z5) at hpp15
-  have hic15 := table_idxK baby_bear.poseidon2.w24.INTERNAL 15#usize 15 0#u32 rfl (by decide)
-  obtain ⟨s0p16, rp16, sp16, hps15, hpp16⟩ := partial_step_rep hpp15 (baby_bear.poseidon2.w24.INTERNAL.val.getD 15 0#u32)
+  have hic15 := table_idxK poseidon2.baby_bear.w24.INTERNAL 15#usize 15 0#u32 rfl (by decide)
+  obtain ⟨s0p16, rp16, sp16, hps15, hpp16⟩ := partial_step_rep hpp15 (poseidon2.baby_bear.w24.INTERNAL.val.getD 15 0#u32)
   change PRep sp16 s0p16 rp16 (rounds (fun r => partialRound (internalC r)) 16 z5) at hpp16
-  have hic16 := table_idxK baby_bear.poseidon2.w24.INTERNAL 16#usize 16 0#u32 rfl (by decide)
-  obtain ⟨s0p17, rp17, sp17, hps16, hpp17⟩ := partial_step_rep hpp16 (baby_bear.poseidon2.w24.INTERNAL.val.getD 16 0#u32)
+  have hic16 := table_idxK poseidon2.baby_bear.w24.INTERNAL 16#usize 16 0#u32 rfl (by decide)
+  obtain ⟨s0p17, rp17, sp17, hps16, hpp17⟩ := partial_step_rep hpp16 (poseidon2.baby_bear.w24.INTERNAL.val.getD 16 0#u32)
   change PRep sp17 s0p17 rp17 (rounds (fun r => partialRound (internalC r)) 17 z5) at hpp17
-  have hic17 := table_idxK baby_bear.poseidon2.w24.INTERNAL 17#usize 17 0#u32 rfl (by decide)
-  obtain ⟨s0p18, rp18, sp18, hps17, hpp18⟩ := partial_step_rep hpp17 (baby_bear.poseidon2.w24.INTERNAL.val.getD 17 0#u32)
+  have hic17 := table_idxK poseidon2.baby_bear.w24.INTERNAL 17#usize 17 0#u32 rfl (by decide)
+  obtain ⟨s0p18, rp18, sp18, hps17, hpp18⟩ := partial_step_rep hpp17 (poseidon2.baby_bear.w24.INTERNAL.val.getD 17 0#u32)
   change PRep sp18 s0p18 rp18 (rounds (fun r => partialRound (internalC r)) 18 z5) at hpp18
-  have hic18 := table_idxK baby_bear.poseidon2.w24.INTERNAL 18#usize 18 0#u32 rfl (by decide)
-  obtain ⟨s0p19, rp19, sp19, hps18, hpp19⟩ := partial_step_rep hpp18 (baby_bear.poseidon2.w24.INTERNAL.val.getD 18 0#u32)
+  have hic18 := table_idxK poseidon2.baby_bear.w24.INTERNAL 18#usize 18 0#u32 rfl (by decide)
+  obtain ⟨s0p19, rp19, sp19, hps18, hpp19⟩ := partial_step_rep hpp18 (poseidon2.baby_bear.w24.INTERNAL.val.getD 18 0#u32)
   change PRep sp19 s0p19 rp19 (rounds (fun r => partialRound (internalC r)) 19 z5) at hpp19
-  have hic19 := table_idxK baby_bear.poseidon2.w24.INTERNAL 19#usize 19 0#u32 rfl (by decide)
-  obtain ⟨s0p20, rp20, sp20, hps19, hpp20⟩ := partial_step_rep hpp19 (baby_bear.poseidon2.w24.INTERNAL.val.getD 19 0#u32)
+  have hic19 := table_idxK poseidon2.baby_bear.w24.INTERNAL 19#usize 19 0#u32 rfl (by decide)
+  obtain ⟨s0p20, rp20, sp20, hps19, hpp20⟩ := partial_step_rep hpp19 (poseidon2.baby_bear.w24.INTERNAL.val.getD 19 0#u32)
   change PRep sp20 s0p20 rp20 (rounds (fun r => partialRound (internalC r)) 20 z5) at hpp20
   let s10 := sp20; let s01 := s0p20; let rest1 := rp20
   have hp10 : PRep s10 s01 rest1 (rounds (fun r => partialRound (internalC r)) 20 z5) := hpp20
@@ -3977,11 +3982,11 @@ theorem permute_lanes_rep {s : Lanes} {z : ℕ → F}
   obtain ⟨s11, hlp, R11, B11⟩ := last_partial_and_final0_blocks_rep hp10
   have R11' : Rep s11 (blockN (fun k => (rounds (fun i => fullRound (finalC i)) 0 (rounds (fun r => partialRound (internalC r)) 21 z5) k + finalC 0 k) ^ 7)) := R11
   generalize rounds (fun r => partialRound (internalC r)) 21 z5 = zp at R11' ⊢
-  obtain ⟨s12, s13, hm5, hf_f1, R13, B13⟩ := full_step_rounds (stepC := finalC) 0 (baby_bear.poseidon2.w24.FINAL.val.getD 1 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B11 R11'
-  obtain ⟨s14, s15, hm6, hf_f2, R15, B15⟩ := full_step_rounds (stepC := finalC) 1 (baby_bear.poseidon2.w24.FINAL.val.getD 2 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B13 R13
-  obtain ⟨s16, s17, hm7, hf_f3, R17, B17⟩ := full_step_rounds (stepC := finalC) 2 (baby_bear.poseidon2.w24.FINAL.val.getD 3 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B15 R15
+  obtain ⟨s12, s13, hm5, hf_f1, R13, B13⟩ := full_step_rounds (stepC := finalC) 0 (poseidon2.baby_bear.w24.FINAL.val.getD 1 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B11 R11'
+  obtain ⟨s14, s15, hm6, hf_f2, R15, B15⟩ := full_step_rounds (stepC := finalC) 1 (poseidon2.baby_bear.w24.FINAL.val.getD 2 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B13 R13
+  obtain ⟨s16, s17, hm7, hf_f3, R17, B17⟩ := full_step_rounds (stepC := finalC) 2 (poseidon2.baby_bear.w24.FINAL.val.getD 3 (Array.repeat 24#usize 0#u32)) (fun _ => rfl) B15 R15
   refine ⟨s17, ?_, R17, B17⟩
-  unfold baby_bear.poseidon2.w24.permute_lanes
+  unfold poseidon2.baby_bear.w24.permute_lanes
   rw [hm1, bind_ok, hi0, bind_ok, hf_i0, bind_ok,
       hm2, bind_ok, hi1, bind_ok, hf_i1, bind_ok,
       hm3, bind_ok, hi2, bind_ok, hf_i2, bind_ok,
@@ -4017,7 +4022,7 @@ theorem permute_lanes_rep {s : Lanes} {z : ℕ → F}
 guarantees), the Rust returns without panicking, every output is below `p`, and the output is the
 specification's permutation of the input. -/
 theorem permute_correct (st : State) (hB : ∀ k < 24, con st k < p) :
-    ∃ out : State, baby_bear.poseidon2.w24.permute st = .ok out ∧ (∀ k < 24, con out k < p) ∧
+    ∃ out : State, poseidon2.baby_bear.w24.permute st = .ok out ∧ (∀ k < 24, con out k < p) ∧
       ∀ k < 24, (con out k : F) = permutation (fun j => (con st j : F)) k := by
   have hp : p = 2013265921 := rfl
   obtain ⟨s1, h1, v1⟩ := init_blocks_ok st (Array.repeat 24#usize 0#u64) hB
@@ -4027,7 +4032,7 @@ theorem permute_correct (st : State) (hB : ∀ k < 24, con st k < p) :
   obtain ⟨s2, h2, R2, B2⟩ := permute_lanes_rep Bs1 Rs1
   obtain ⟨out, h3, v3⟩ := cols_to_state_ok s2 st (fun k hk => by have := B2 k hk; omega)
   refine ⟨out, ?_, fun k hk => by rw [v3 k hk]; exact Nat.mod_lt _ (by decide), fun k hk => ?_⟩
-  · unfold baby_bear.poseidon2.w24.permute
+  · unfold poseidon2.baby_bear.w24.permute
     simp only [h1, h2, h3, bind_ok]
   · rw [v3 k hk, cast_mod]
     exact columnsN_cast R2 k hk
@@ -4073,22 +4078,22 @@ theorem cv_ge {n : Usize} (a : Array U32 n) (k : ℕ) (h : n.val ≤ k) : cv a k
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [cv_len]; exact h)]
   rfl
 
-theorem zero_val : (baby_bear.BabyBear.ZERO : U32).val = 0 := by unfold baby_bear.BabyBear.ZERO; rfl
+theorem zero_val : (solmath_fields.baby_bear.BabyBear.ZERO : U32).val = 0 := by unfold solmath_fields.baby_bear.BabyBear.ZERO; rfl
 
-theorem cv_repeat (n : Usize) (k : ℕ) : cv (Array.repeat n baby_bear.BabyBear.ZERO) k = 0 := by
+theorem cv_repeat (n : Usize) (k : ℕ) : cv (Array.repeat n solmath_fields.baby_bear.BabyBear.ZERO) k = 0 := by
   unfold cv
   rw [Array.repeat_val, List.getD_eq_getElem?_getD, List.getElem?_replicate]
   split_ifs
   · exact zero_val
   · rfl
 
-theorem digest8 : baby_bear.poseidon2.w24.DIGEST.val = 8 := by unfold baby_bear.poseidon2.w24.DIGEST; rfl
+theorem digest8 : poseidon2.baby_bear.w24.DIGEST.val = 8 := by unfold poseidon2.baby_bear.w24.DIGEST; rfl
 
-theorem rate_val : baby_bear.poseidon2.w24.RATE.val = 16 := by unfold baby_bear.poseidon2.w24.RATE; rfl
+theorem rate_val : poseidon2.baby_bear.w24.RATE.val = 16 := by unfold poseidon2.baby_bear.w24.RATE; rfl
 
-theorem digest_ok (st : Array baby_bear.BabyBear 24#usize) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w24.digest st = .ok out ∧ ∀ k < 8, cv out k = cv st k := by
-  unfold baby_bear.poseidon2.w24.digest
+theorem digest_ok (st : Array solmath_fields.baby_bear.BabyBear 24#usize) :
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w24.digest st = .ok out ∧ ∀ k < 8, cv out k = cv st k := by
+  unfold poseidon2.baby_bear.w24.digest
   obtain ⟨x0, h0, v0⟩ := cv_idx st 0#usize (by decide)
   obtain ⟨x1, h1, v1⟩ := cv_idx st 1#usize (by decide)
   obtain ⟨x2, h2, v2⟩ := cv_idx st 2#usize (by decide)
@@ -4110,30 +4115,30 @@ theorem digest_ok (st : Array baby_bear.BabyBear 24#usize) :
   · exact v7
 
 /-- The lanes the compression loop writes: `left`, then `right`, then zeros. -/
-def loopIn (left right : Array baby_bear.BabyBear 8#usize) (k : ℕ) : ℕ :=
+def loopIn (left right : Array solmath_fields.baby_bear.BabyBear 8#usize) (k : ℕ) : ℕ :=
   if k < 8 then cv left k else if k < 16 then cv right (k - 8) else 0
 
-theorem compress_loop_ok (left right : Array baby_bear.BabyBear 8#usize) :
-    ∃ st, baby_bear.poseidon2.w24.compress_loop left right (Array.repeat 24#usize baby_bear.BabyBear.ZERO) 0#usize = .ok st ∧
+theorem compress_loop_ok (left right : Array solmath_fields.baby_bear.BabyBear 8#usize) :
+    ∃ st, poseidon2.baby_bear.w24.compress_loop left right (Array.repeat 24#usize solmath_fields.baby_bear.BabyBear.ZERO) 0#usize = .ok st ∧
       ∀ k, cv st k = loopIn left right k := by
-  unfold baby_bear.poseidon2.w24.compress_loop
-  refine loop_spec (fun (x : Array baby_bear.BabyBear 24#usize × Usize) => baby_bear.poseidon2.w24.compress_loop.body left right x.1 x.2)
+  unfold poseidon2.baby_bear.w24.compress_loop
+  refine loop_spec (fun (x : Array solmath_fields.baby_bear.BabyBear 24#usize × Usize) => poseidon2.baby_bear.w24.compress_loop.body left right x.1 x.2)
     (fun n x => x.2.val + n = 8 ∧ ∀ k, cv x.1 k =
       if k < x.2.val then cv left k else if 8 ≤ k ∧ k < 8 + x.2.val then cv right (k - 8) else 0)
     (fun st => ∀ k, cv st k = loopIn left right k) ?_ ?_ 8
-    (Array.repeat 24#usize baby_bear.BabyBear.ZERO, 0#usize) ⟨rfl, fun k => ?_⟩
+    (Array.repeat 24#usize solmath_fields.baby_bear.BabyBear.ZERO, 0#usize) ⟨rfl, fun k => ?_⟩
   · rintro n ⟨u, i⟩ ⟨hn, hu⟩
     dsimp only at hn hu ⊢
     have hi : i.val < 8 := by omega
-    have hD : i < baby_bear.poseidon2.w24.DIGEST := by change i.val < baby_bear.poseidon2.w24.DIGEST.val; rw [digest8]; exact hi
-    have e8 : (core.num.Usize.wrapping_add i baby_bear.poseidon2.w24.DIGEST).val = i.val + 8 := by
+    have hD : i < poseidon2.baby_bear.w24.DIGEST := by change i.val < poseidon2.baby_bear.w24.DIGEST.val; rw [digest8]; exact hi
+    have e8 : (core.num.Usize.wrapping_add i poseidon2.baby_bear.w24.DIGEST).val = i.val + 8 := by
       rw [addU (by rw [digest8]; omega), digest8]
     have e1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := addU (by change i.val + 1 < _; omega)
-    unfold baby_bear.poseidon2.w24.compress_loop.body
+    unfold poseidon2.baby_bear.w24.compress_loop.body
     obtain ⟨a, ha, va⟩ := cv_idx left i hi
     obtain ⟨u1, h1, w1⟩ := cv_upd u i a (by change i.val < 24; omega)
     obtain ⟨b, hb, vb⟩ := cv_idx right i hi
-    obtain ⟨u2, h2, w2⟩ := cv_upd u1 (core.num.Usize.wrapping_add i baby_bear.poseidon2.w24.DIGEST) b
+    obtain ⟨u2, h2, w2⟩ := cv_upd u1 (core.num.Usize.wrapping_add i poseidon2.baby_bear.w24.DIGEST) b
       (by rw [e8]; change i.val + 8 < 24; omega)
     simp only [hD, ↓reduceIte, ha, h1, hb, h2, lift, bind_ok]
     refine ⟨_, rfl, by dsimp only; rw [e1]; omega, fun k => ?_⟩
@@ -4142,8 +4147,8 @@ theorem compress_loop_ok (left right : Array baby_bear.BabyBear 8#usize) :
     split_ifs <;> first | rfl | omega | (congr 1; omega)
   · rintro ⟨u, i⟩ ⟨hn, hu⟩
     dsimp only at hn hu ⊢
-    have hD : ¬ i < baby_bear.poseidon2.w24.DIGEST := by change ¬ i.val < baby_bear.poseidon2.w24.DIGEST.val; rw [digest8]; omega
-    unfold baby_bear.poseidon2.w24.compress_loop.body
+    have hD : ¬ i < poseidon2.baby_bear.w24.DIGEST := by change ¬ i.val < poseidon2.baby_bear.w24.DIGEST.val; rw [digest8]; omega
+    unfold poseidon2.baby_bear.w24.compress_loop.body
     simp only [hD, ↓reduceIte]
     refine ⟨u, rfl, fun k => ?_⟩
     rw [hu k]
@@ -4188,18 +4193,18 @@ def hashState (domain : ℕ) (xs : List F) : ℕ → F :=
   if xs = [] then perm z0 else sponge z0 xs
 
 /-- The input as field elements. -/
-def xsF (input : Slice baby_bear.BabyBear) : List F := input.val.map fun x => ((x : U32).val : F)
+def xsF (input : Slice solmath_fields.baby_bear.BabyBear) : List F := input.val.map fun x => ((x : U32).val : F)
 
-def xv (input : Slice baby_bear.BabyBear) (i : ℕ) : ℕ := (input.val.getD i 0#u32).val
+def xv (input : Slice solmath_fields.baby_bear.BabyBear) (i : ℕ) : ℕ := (input.val.getD i 0#u32).val
 
-theorem xsF_len (input : Slice baby_bear.BabyBear) : (xsF input).length = input.val.length := by
+theorem xsF_len (input : Slice solmath_fields.baby_bear.BabyBear) : (xsF input).length = input.val.length := by
   unfold xsF; rw [List.length_map]
 
-theorem chunk_len (input : Slice baby_bear.BabyBear) (a : ℕ) :
+theorem chunk_len (input : Slice solmath_fields.baby_bear.BabyBear) (a : ℕ) :
     (((xsF input).drop a).take 16).length = min 16 (input.val.length - a) := by
   rw [List.length_take, List.length_drop, xsF_len]
 
-theorem chunk_getD (input : Slice baby_bear.BabyBear) (a j : ℕ) (h : a + j < input.val.length) (hj : j < 16) :
+theorem chunk_getD (input : Slice solmath_fields.baby_bear.BabyBear) (a j : ℕ) (h : a + j < input.val.length) (hj : j < 16) :
     (((xsF input).drop a).take 16).getD j 0 = (xv input (a + j) : F) := by
   unfold xsF xv
   rw [List.getD_eq_getElem?_getD, List.getElem?_take, if_pos hj, List.getElem?_drop, List.getElem?_map,
@@ -4213,7 +4218,7 @@ theorem drop_chunk (xs : List F) (a : ℕ) :
   · rw [Nat.min_eq_left h]
   · rw [Nat.min_eq_right (by omega), List.drop_eq_nil_of_le (by omega), List.drop_eq_nil_of_le (by omega)]
 
-theorem sidx (input : Slice baby_bear.BabyBear) (i : Usize) (h : i.val < input.val.length) :
+theorem sidx (input : Slice solmath_fields.baby_bear.BabyBear) (i : Usize) (h : i.val < input.val.length) :
     ∃ x : U32, Slice.index_usize input i = .ok x ∧ x.val = xv input i.val := by
   refine ⟨input.val[i.val]'h, ?_, ?_⟩
   · unfold Slice.index_usize
@@ -4230,8 +4235,8 @@ theorem incU (a : Usize) (n : ℕ) (h : a.val < n) (hn : n ≤ Usize.max) :
   have h2 : 0 < 2 ^ System.Platform.numBits := Nat.two_pow_pos _
   omega
 
-theorem permute_stF (st : Array baby_bear.BabyBear 24#usize) (hB : ∀ k < 24, cv st k < p) :
-    ∃ out : Array baby_bear.BabyBear 24#usize, baby_bear.poseidon2.w24.permute st = .ok out ∧ (∀ k < 24, cv out k < p) ∧
+theorem permute_stF (st : Array solmath_fields.baby_bear.BabyBear 24#usize) (hB : ∀ k < 24, cv st k < p) :
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 24#usize, poseidon2.baby_bear.w24.permute st = .ok out ∧ (∀ k < 24, cv out k < p) ∧
       stF out = perm (stF st) := by
   obtain ⟨out, h, B, R⟩ := permute_correct st hB
   refine ⟨out, h, B, funext fun j => ?_⟩
@@ -4240,16 +4245,16 @@ theorem permute_stF (st : Array baby_bear.BabyBear 24#usize) (hB : ∀ k < 24, c
   · exact R j hj
   · rw [cv_ge out j (by change 24 ≤ j; omega)]; simp
 
-theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.BabyBear 24#usize) (a0 : Usize)
+theorem absorb_loop_ok (input : Slice solmath_fields.baby_bear.BabyBear) (st : Array solmath_fields.baby_bear.BabyBear 24#usize) (a0 : Usize)
     (hB : ∀ k < 24, cv st k < p) (hx : ∀ i < input.val.length, xv input i < p) :
-    ∃ st' a1, baby_bear.poseidon2.w24.hash_loop0_loop0 input st a0 0#usize = .ok (st', a1) ∧
+    ∃ st' a1, poseidon2.baby_bear.w24.hash_loop0_loop0 input st a0 0#usize = .ok (st', a1) ∧
       a1.val = a0.val + min 16 (input.val.length - a0.val) ∧ (∀ k < 24, cv st' k < p) ∧
       ∀ k, (cv st' k : F) = if k < min 16 (input.val.length - a0.val)
         then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F) := by
   have hmax := input.property
-  unfold baby_bear.poseidon2.w24.hash_loop0_loop0
+  unfold poseidon2.baby_bear.w24.hash_loop0_loop0
   obtain ⟨y, hy, Q⟩ := loop_spec
-    (fun (x : Array baby_bear.BabyBear 24#usize × Usize × Usize) => baby_bear.poseidon2.w24.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
+    (fun (x : Array solmath_fields.baby_bear.BabyBear 24#usize × Usize × Usize) => poseidon2.baby_bear.w24.hash_loop0_loop0.body input x.1 x.2.1 x.2.2)
     (fun n x => x.2.2.val + n = min 16 (input.val.length - a0.val) ∧ x.2.1.val = a0.val + x.2.2.val ∧
       (∀ k < 24, cv x.1 k < p) ∧
       ∀ k, (cv x.1 k : F) = if k < x.2.2.val then (cv st k : F) + (xv input (a0.val + k) : F) else (cv st k : F))
@@ -4261,7 +4266,7 @@ theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
       dsimp only at hn ha hB' hV ⊢
       have hl : l.val < 16 := by omega
       have hal : a.val < input.val.length := by omega
-      have hL : l < baby_bear.poseidon2.w24.RATE := by change l.val < baby_bear.poseidon2.w24.RATE.val; rw [rate_val]; exact hl
+      have hL : l < poseidon2.baby_bear.w24.RATE := by change l.val < poseidon2.baby_bear.w24.RATE.val; rw [rate_val]; exact hl
       have hA : a < Slice.len input := by change a.val < (Slice.len input).val; rw [Slice.len_val]; exact hal
       obtain ⟨x, hxi, vx⟩ := cv_idx u l (by change l.val < 24; omega)
       obtain ⟨z, hz, vz⟩ := sidx input a hal
@@ -4271,8 +4276,8 @@ theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
       obtain ⟨u', hu', wu'⟩ := cv_upd u l r (by change l.val < 24; omega)
       have e1 : (core.num.Usize.wrapping_add l 1#usize).val = l.val + 1 := addU (by change l.val + 1 < _; omega)
       have e2 : (core.num.Usize.wrapping_add a 1#usize).val = a.val + 1 := incU a _ hal hmax
-      unfold baby_bear.poseidon2.w24.hash_loop0_loop0.body
-      simp only [hL, ↓reduceIte, hA, hxi, hz, hr, hu', lift, bind_ok]
+      unfold poseidon2.baby_bear.w24.hash_loop0_loop0.body
+      simp only [hL, ↓reduceIte, hA, hxi, hz, baby_bear_add, hr, hu', lift, bind_ok]
       refine ⟨_, rfl, ?_, ?_, ?_, ?_⟩
       · dsimp only; rw [e1]; omega
       · dsimp only; rw [e2, e1, ha]; omega
@@ -4290,24 +4295,24 @@ theorem absorb_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
       dsimp only at hn ha hB' hV ⊢
       have hlm : l.val = min 16 (input.val.length - a0.val) := by omega
       refine ⟨(u, a), ?_, by dsimp only; omega, hB', fun k => by rw [hV k, hlm]⟩
-      unfold baby_bear.poseidon2.w24.hash_loop0_loop0.body
+      unfold poseidon2.baby_bear.w24.hash_loop0_loop0.body
       by_cases hl : l.val < 16
-      · have hL : l < baby_bear.poseidon2.w24.RATE := by change l.val < baby_bear.poseidon2.w24.RATE.val; rw [rate_val]; exact hl
+      · have hL : l < poseidon2.baby_bear.w24.RATE := by change l.val < poseidon2.baby_bear.w24.RATE.val; rw [rate_val]; exact hl
         have hA : ¬ a < Slice.len input := by
           change ¬ a.val < (Slice.len input).val; rw [Slice.len_val]; simp only [Slice.length]; omega
         simp only [hL, ↓reduceIte, hA]
-      · have hL : ¬ l < baby_bear.poseidon2.w24.RATE := by change ¬ l.val < baby_bear.poseidon2.w24.RATE.val; rw [rate_val]; exact hl
+      · have hL : ¬ l < poseidon2.baby_bear.w24.RATE := by change ¬ l.val < poseidon2.baby_bear.w24.RATE.val; rw [rate_val]; exact hl
         simp only [hL, ↓reduceIte])
     (min 16 (input.val.length - a0.val)) (st, a0, 0#usize)
     ⟨Nat.zero_add _, (Nat.add_zero _).symm, hB, fun k => (if_neg (Nat.not_lt_zero k)).symm⟩
   exact ⟨y.1, y.2, hy, Q.1, Q.2.1, Q.2.2⟩
 
-theorem sponge_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.BabyBear 24#usize) (hB : ∀ k < 24, cv st k < p)
+theorem sponge_loop_ok (input : Slice solmath_fields.baby_bear.BabyBear) (st : Array solmath_fields.baby_bear.BabyBear 24#usize) (hB : ∀ k < 24, cv st k < p)
     (hx : ∀ i < input.val.length, xv input i < p) :
-    ∃ st', baby_bear.poseidon2.w24.hash_loop0 input st 0#usize = .ok st' ∧ (∀ k < 24, cv st' k < p) ∧
+    ∃ st', poseidon2.baby_bear.w24.hash_loop0 input st 0#usize = .ok st' ∧ (∀ k < 24, cv st' k < p) ∧
       stF st' = sponge (stF st) (xsF input) := by
-  unfold baby_bear.poseidon2.w24.hash_loop0
-  refine loop_spec (fun (x : Array baby_bear.BabyBear 24#usize × Usize) => baby_bear.poseidon2.w24.hash_loop0.body input x.1 x.2)
+  unfold poseidon2.baby_bear.w24.hash_loop0
+  refine loop_spec (fun (x : Array solmath_fields.baby_bear.BabyBear 24#usize × Usize) => poseidon2.baby_bear.w24.hash_loop0.body input x.1 x.2)
     (fun n x => x.2.val ≤ input.val.length ∧ n = (input.val.length - x.2.val + (16 - 1)) / 16 ∧
       (∀ k < 24, cv x.1 k < p) ∧ sponge (stF x.1) ((xsF input).drop x.2.val) = sponge (stF st) (xsF input))
     (fun st' => (∀ k < 24, cv st' k < p) ∧ stF st' = sponge (stF st) (xsF input)) ?_ ?_
@@ -4319,7 +4324,7 @@ theorem sponge_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
     obtain ⟨u2, h2, B2, R2⟩ := permute_stF u1 B1
     have hc : a < Slice.len input := by change a.val < (Slice.len input).val; rw [Slice.len_val]; exact hlt
     refine ⟨(u2, a1), ?_, ?_, ?_, B2, ?_⟩
-    · unfold baby_bear.poseidon2.w24.hash_loop0.body
+    · unfold poseidon2.baby_bear.w24.hash_loop0.body
       simp [hc, h1, h2]
     · dsimp only; omega
     · dsimp only; omega
@@ -4343,10 +4348,10 @@ theorem sponge_loop_ok (input : Slice baby_bear.BabyBear) (st : Array baby_bear.
     have hc : ¬ a < Slice.len input := by
       change ¬ a.val < (Slice.len input).val; rw [Slice.len_val]; simp only [Slice.length]; omega
     refine ⟨u, ?_, hB', ?_⟩
-    · unfold baby_bear.poseidon2.w24.hash_loop0.body; simp only [hc, ↓reduceIte]
+    · unfold poseidon2.baby_bear.w24.hash_loop0.body; simp only [hc, ↓reduceIte]
     · rw [← hS, he, List.drop_eq_nil_of_le (by rw [xsF_len]), sponge_nil]
 
-theorem cast_len (input : Slice baby_bear.BabyBear) : (UScalar.cast .U64 (Slice.len input)).val = input.val.length := by
+theorem cast_len (input : Slice solmath_fields.baby_bear.BabyBear) : (UScalar.cast .U64 (Slice.len input)).val = input.val.length := by
   have h := input.property
   rw [Usize.max_def, Usize.numBits_def, UScalarTy.Usize_numBits_eq] at h
   have hb : (Slice.len input).val < 2 ^ UScalarTy.U64.numBits := by
@@ -4359,25 +4364,25 @@ theorem cast_len (input : Slice baby_bear.BabyBear) : (UScalar.cast .U64 (Slice.
 
 /-- **`baby_bear::poseidon2::w24::hash` is the sponge.** For a canonical domain and canonical inputs, the Rust returns without
 panicking, every output is below `p`, and the output is lanes `0..7` of `hashState`. -/
-theorem hash_correct (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) (hd : (domain : U32).val < p)
+theorem hash_correct (domain : solmath_fields.baby_bear.BabyBear) (input : Slice solmath_fields.baby_bear.BabyBear) (hd : (domain : U32).val < p)
     (hx : ∀ i < input.val.length, xv input i < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w24.hash domain input = .ok out ∧ (∀ k < 8, cv out k < p) ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w24.hash domain input = .ok out ∧ (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) = hashState (domain : U32).val (xsF input) k := by
-  obtain ⟨st1, h1, w1⟩ := cv_upd (Array.repeat 24#usize baby_bear.BabyBear.ZERO) baby_bear.poseidon2.w24.RATE domain
+  obtain ⟨st1, h1, w1⟩ := cv_upd (Array.repeat 24#usize solmath_fields.baby_bear.BabyBear.ZERO) poseidon2.baby_bear.w24.RATE domain
     (by rw [rate_val]; decide)
   obtain ⟨bb, hb, Bbb, vbb⟩ := reduce_correct (UScalar.cast .U64 (Slice.len input))
   rw [cast_len] at vbb
-  have e2 : (Std.Usize.wrapping_add baby_bear.poseidon2.w24.RATE 1#usize).val = 16 + 1 := by
+  have e2 : (Std.Usize.wrapping_add poseidon2.baby_bear.w24.RATE 1#usize).val = 16 + 1 := by
     rw [Usize.wrapping_add_val_eq, rate_val]
     exact Nat.mod_eq_of_lt (lt_of_lt_of_le (show 16 + 1 < 2 ^ 32 by decide) sizeU)
-  have hI := index_ok st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w24.RATE 1#usize) (by rw [e2]; decide)
-  unfold baby_bear.poseidon2.w24.hash
-  simp only [h1, hb, lift, bind_ok, Array.index_mut_usize, hI]
-  have hst : ∀ j, cv (Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w24.RATE 1#usize) bb) j =
+  have hI := index_ok st1 (Std.Usize.wrapping_add poseidon2.baby_bear.w24.RATE 1#usize) (by rw [e2]; decide)
+  unfold poseidon2.baby_bear.w24.hash
+  simp only [h1, baby_bear_reduce, hb, lift, bind_ok, Array.index_mut_usize, hI]
+  have hst : ∀ j, cv (Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add poseidon2.baby_bear.w24.RATE 1#usize) bb) j =
       if j = 16 + 1 then bb.val else if j = 16 then (domain : U32).val else 0 := by
     intro j
     rw [cv_set _ _ _ (by rw [e2]; decide), e2, w1, rate_val, cv_repeat]
-  generalize hS2 : Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add baby_bear.poseidon2.w24.RATE 1#usize) bb = st2 at hst
+  generalize hS2 : Aeneas.Std.Array.set st1 (Std.Usize.wrapping_add poseidon2.baby_bear.w24.RATE 1#usize) bb = st2 at hst
   have v2 : stF st2 = fun j =>
       if j = 16 then ((domain : U32).val : F) else if j = 16 + 1 then ((xsF input).length : F) else 0 := by
     funext j
@@ -4414,15 +4419,15 @@ theorem hash_correct (domain : baby_bear.BabyBear) (input : Slice baby_bear.Baby
       rw [if_neg hnn]
 
 /-- The state `compress` permutes: `left`, `right`, zeros, and the domain in the last lane. -/
-def compressIn (domain : baby_bear.BabyBear) (left right : Array baby_bear.BabyBear 8#usize) (k : ℕ) : ℕ :=
+def compressIn (domain : solmath_fields.baby_bear.BabyBear) (left right : Array solmath_fields.baby_bear.BabyBear 8#usize) (k : ℕ) : ℕ :=
   if k = 23 then (domain : U32).val else loopIn left right k
 
 /-- **`baby_bear::poseidon2::w24::compress` is `permute(left || right || 0 || .. || domain)[..8]`.** For canonical inputs the Rust
 returns without panicking, every output is below `p`, and the output is lanes `0..7` of the specification's
 permutation. -/
-theorem compress_correct (domain : baby_bear.BabyBear) (left right : Array baby_bear.BabyBear 8#usize) (hd : (domain : U32).val < p)
+theorem compress_correct (domain : solmath_fields.baby_bear.BabyBear) (left right : Array solmath_fields.baby_bear.BabyBear 8#usize) (hd : (domain : U32).val < p)
     (hl : ∀ k < 8, cv left k < p) (hr : ∀ k < 8, cv right k < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w24.compress domain left right = .ok out ∧ (∀ k < 8, cv out k < p) ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w24.compress domain left right = .ok out ∧ (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) = permutation (fun j => (compressIn domain left right j : F)) k := by
   obtain ⟨st1, h1, v1⟩ := compress_loop_ok left right
   obtain ⟨st2, h2, w2⟩ := cv_upd st1 23#usize domain (by decide)
@@ -4434,7 +4439,7 @@ theorem compress_correct (domain : baby_bear.BabyBear) (left right : Array baby_
   obtain ⟨st3, h3, B3, R3⟩ := permute_correct st2 B
   obtain ⟨out, h4, v4⟩ := digest_ok st3
   refine ⟨out, ?_, fun k hk => by rw [v4 k hk]; exact B3 k (by omega), fun k hk => ?_⟩
-  · unfold baby_bear.poseidon2.w24.compress
+  · unfold poseidon2.baby_bear.w24.compress
     simp only [h1, h2, h3, h4, bind_ok]
   · rw [v4 k hk]
     have e : (fun j => (con st2 j : F)) = fun j => (compressIn domain left right j : F) := funext fun j => by
@@ -4474,7 +4479,7 @@ private theorem cast_usize_u32 (x : Usize) (hx : x.val < 2 ^ 32) :
   change (BitVec.setWidth 32 x.bv).toNat = x.bv.toNat
   rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt hx
 
-private theorem merkle_slice_idx (path : Slice (Array baby_bear.BabyBear 8#usize)) (i : Usize) (h : i.val < path.val.length) :
+private theorem merkle_slice_idx (path : Slice (Array solmath_fields.baby_bear.BabyBear 8#usize)) (i : Usize) (h : i.val < path.val.length) :
     Slice.index_usize path i = .ok (path.val.getD i.val (Array.repeat 8#usize 0#u32)) := by
   unfold Slice.index_usize
   have h1 : path[i]? = some (path.val.getD i.val (Array.repeat 8#usize 0#u32)) := by
@@ -4504,32 +4509,36 @@ private theorem merkleRootSpec_congr (m : ℕ) (rest : List (ℕ → F)) {f g : 
     · exact ih (m / 2) (fun r _ => congrFun (merkleNodeSpec_congr hfg (fun _ _ => rfl)) r) j hj
 
 /-- **`baby_bear::poseidon2::w24::merkle::leaf`** delegates directly to `w24::hash`. -/
-theorem merkle_leaf_correct (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear)
+theorem merkle_leaf_correct (domain : solmath_fields.baby_bear.BabyBear) (input : Slice solmath_fields.baby_bear.BabyBear)
     (hd : (domain : U32).val < p) (hx : ∀ i < input.val.length, xv input i < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w24.merkle.leaf domain input = .ok out ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w24.merkle.leaf domain input = .ok out ∧
       (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) = hashState (domain : U32).val (xsF input) k := by
-  unfold baby_bear.poseidon2.w24.merkle.leaf
+  unfold poseidon2.baby_bear.w24.merkle.leaf
   exact hash_correct domain input hd hx
 
 /-- **`baby_bear::poseidon2::w24::merkle::node`** compresses with `NODE_DOMAIN = 2`. -/
-theorem merkle_node_correct (left right : Array baby_bear.BabyBear 8#usize)
+theorem merkle_node_correct (left right : Array solmath_fields.baby_bear.BabyBear 8#usize)
     (hl : ∀ k < 8, cv left k < p) (hr : ∀ k < 8, cv right k < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize, baby_bear.poseidon2.w24.merkle.node left right = .ok out ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize, poseidon2.baby_bear.w24.merkle.node left right = .ok out ∧
       (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) = merkleNodeSpec (fun j => (cv left j : F)) (fun j => (cv right j : F)) k := by
-  unfold baby_bear.poseidon2.w24.merkle.node baby_bear.poseidon2.w24.merkle.NODE_DOMAIN
-  obtain ⟨out, hok, hcan, hval⟩ := compress_correct 2#u32 left right (by decide) hl hr
+  unfold poseidon2.baby_bear.w24.merkle.node poseidon2.baby_bear.w24.merkle.NODE_DOMAIN
+  rw [baby_bear_reduce]
+  obtain ⟨d2, hd2, hB2, hV2⟩ := reduce_correct 2#u64
+  have hv2 : d2.val = 2 := by rw [hV2]; decide
+  rw [hd2, bind_ok]
+  obtain ⟨out, hok, hcan, hval⟩ := compress_correct d2 left right hB2 hl hr
   refine ⟨out, hok, hcan, fun k hk => (hval k hk).trans ?_⟩
-  unfold merkleNodeSpec; congr 1; funext j; unfold compressIn loopIn; split_ifs <;> simp
+  unfold merkleNodeSpec; congr 1; funext j; unfold compressIn loopIn; split_ifs <;> simp [hv2]
 
 /-- **`baby_bear::poseidon2::w24::merkle::root_from_path`** folds `leaf_digest` along `path` using the bits of `index`. -/
 theorem merkle_root_from_path_correct
-    (leaf_digest : Array baby_bear.BabyBear 8#usize) (index : U64) (path : Slice (Array baby_bear.BabyBear 8#usize))
+    (leaf_digest : Array solmath_fields.baby_bear.BabyBear 8#usize) (index : U64) (path : Slice (Array solmath_fields.baby_bear.BabyBear 8#usize))
     (hleaf : ∀ k < 8, cv leaf_digest k < p)
     (hpath : ∀ j < path.val.length, ∀ k < 8, cv (path.val.getD j (Array.repeat 8#usize 0#u32)) k < p) :
-    ∃ out : Array baby_bear.BabyBear 8#usize,
-      baby_bear.poseidon2.w24.merkle.root_from_path leaf_digest index path = .ok out ∧
+    ∃ out : Array solmath_fields.baby_bear.BabyBear 8#usize,
+      poseidon2.baby_bear.w24.merkle.root_from_path leaf_digest index path = .ok out ∧
       (∀ k < 8, cv out k < p) ∧
       ∀ k < 8, (cv out k : F) =
         merkleRootSpec merkleNodeSpec (fun m => (cv leaf_digest m : F)) index.val
@@ -4540,8 +4549,8 @@ theorem merkle_root_from_path_correct
   have hL : (Slice.len path).val = L := by rw [Slice.len_val, Slice.length]
   have hLlt : L < UScalar.size .Usize := by
     have := (Slice.len path).hBounds; rw [← UScalar.size_def] at this; omega
-  unfold baby_bear.poseidon2.w24.merkle.root_from_path baby_bear.poseidon2.w24.merkle.root_from_path_loop
-  refine loop_spec (fun x => baby_bear.poseidon2.w24.merkle.root_from_path_loop.body path x.1 x.2.1 x.2.2)
+  unfold poseidon2.baby_bear.w24.merkle.root_from_path poseidon2.baby_bear.w24.merkle.root_from_path_loop
+  refine loop_spec (fun x => poseidon2.baby_bear.w24.merkle.root_from_path_loop.body path x.1 x.2.1 x.2.2)
     (fun n x => x.2.2.val + n = L ∧ (∀ k < 8, cv x.1 k < p) ∧
       ∀ k < 8, merkleRootSpec merkleNodeSpec (fun m => (cv x.1 m : F)) x.2.1.val
         ((path.val.drop x.2.2.val).map fun s m => (cv s m : F)) k = target k)
@@ -4567,7 +4576,7 @@ theorem merkle_root_from_path_correct
     · have hb1 : idx.val % 2 = 1 := hbit.mp hb
       obtain ⟨nxt, hnxt, hnxt_c, hnxt_v⟩ := merkle_node_correct (path.val.getD i.val (Array.repeat 8#usize 0#u32)) cur hsib hcur
       refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, hnxt_c, ?_⟩
-      · unfold baby_bear.poseidon2.w24.merkle.root_from_path_loop.body
+      · unfold poseidon2.baby_bear.w24.merkle.root_from_path_loop.body
         simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idx path i hilt, hnxt]
       · dsimp only; omega
       · intro k hk; dsimp only; rw [hshr1, hi1]
@@ -4576,7 +4585,7 @@ theorem merkle_root_from_path_correct
     · have hb0 : idx.val % 2 ≠ 1 := fun h => hb (hbit.mpr h)
       obtain ⟨nxt, hnxt, hnxt_c, hnxt_v⟩ := merkle_node_correct cur (path.val.getD i.val (Array.repeat 8#usize 0#u32)) hcur hsib
       refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, hnxt_c, ?_⟩
-      · unfold baby_bear.poseidon2.w24.merkle.root_from_path_loop.body
+      · unfold poseidon2.baby_bear.w24.merkle.root_from_path_loop.body
         simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idx path i hilt, hnxt]
       · dsimp only; omega
       · intro k hk; dsimp only; rw [hshr1, hi1]
@@ -4586,17 +4595,17 @@ theorem merkle_root_from_path_correct
     dsimp only at hn hcur hinv ⊢
     have hiL : i.val = L := by omega
     have hge : ¬ i < Slice.len path := by change ¬ i.val < (Slice.len path).val; rw [hL]; omega
-    unfold baby_bear.poseidon2.w24.merkle.root_from_path_loop.body
+    unfold poseidon2.baby_bear.w24.merkle.root_from_path_loop.body
     simp only [hge, ↓reduceIte]
     refine ⟨cur, rfl, hcur, fun k hk => ?_⟩
     have := hinv k hk; rw [hiL, List.drop_eq_nil_of_le (by omega), List.map_nil, merkleRootSpec] at this; exact this
 
-private theorem digest8_eq_loop (body : Array baby_bear.BabyBear 8#usize → Array baby_bear.BabyBear 8#usize → Usize → Result (ControlFlow Usize Bool))
-    (hbody : ∀ r c i, body r c i = baby_bear.poseidon2.w24.merkle.verify_path_loop0.body r c i)
-    (root computed : Array baby_bear.BabyBear 8#usize) :
+private theorem digest8_eq_loop (body : Array solmath_fields.baby_bear.BabyBear 8#usize → Array solmath_fields.baby_bear.BabyBear 8#usize → Usize → Result (ControlFlow Usize Bool))
+    (hbody : ∀ r c i, body r c i = poseidon2.baby_bear.w24.merkle.verify_path_loop0.body r c i)
+    (root computed : Array solmath_fields.baby_bear.BabyBear 8#usize) :
     ∃ b : Bool, loop (body root computed) 0#usize = .ok b ∧
       (b = true ↔ ∀ k < 8, cv computed k = cv root k) := by
-  have hd8 : baby_bear.poseidon2.w24.DIGEST.val = 8 := by unfold baby_bear.poseidon2.w24.DIGEST; rfl
+  have hd8 : poseidon2.baby_bear.w24.DIGEST.val = 8 := by unfold poseidon2.baby_bear.w24.DIGEST; rfl
   have aux : ∀ n (i : Usize), i.val + n = 8 →
       (∀ k < i.val, cv computed k = cv root k) →
       ∃ b : Bool, loop (body root computed) i = .ok b ∧
@@ -4605,14 +4614,14 @@ private theorem digest8_eq_loop (body : Array baby_bear.BabyBear 8#usize → Arr
     | zero =>
       intro i hn hprev
       have hi : i.val = 8 := by omega
-      have hge : ¬ i < baby_bear.poseidon2.w24.DIGEST := by change ¬ i.val < baby_bear.poseidon2.w24.DIGEST.val; rw [hd8]; omega
+      have hge : ¬ i < poseidon2.baby_bear.w24.DIGEST := by change ¬ i.val < poseidon2.baby_bear.w24.DIGEST.val; rw [hd8]; omega
       refine ⟨true, ?_, ⟨fun _ k hk => hprev k (by omega), fun _ => rfl⟩⟩
-      rw [loop.eq_1, hbody]; unfold baby_bear.poseidon2.w24.merkle.verify_path_loop0.body
+      rw [loop.eq_1, hbody]; unfold poseidon2.baby_bear.w24.merkle.verify_path_loop0.body
       simp only [hge, ↓reduceIte, bind_ok]
     | succ n ih =>
       intro i hn hprev
       have hi : i.val < 8 := by omega
-      have hlt : i < baby_bear.poseidon2.w24.DIGEST := by change i.val < baby_bear.poseidon2.w24.DIGEST.val; rw [hd8]; exact hi
+      have hlt : i < poseidon2.baby_bear.w24.DIGEST := by change i.val < poseidon2.baby_bear.w24.DIGEST.val; rw [hd8]; exact hi
       have hc : Array.index_usize computed i = .ok (computed.val.getD i.val 0#u32) := by
         rw [index_ok computed i (by change i.val < 8; exact hi), List.getD_eq_getElem]
       have hr : Array.index_usize root i = .ok (root.val.getD i.val 0#u32) := by
@@ -4621,8 +4630,8 @@ private theorem digest8_eq_loop (body : Array baby_bear.BabyBear 8#usize → Arr
       · have hne' : cv computed i.val ≠ cv root i.val := by
           intro e; exact (bne_iff_ne.mp hne) (UScalar.eq_of_val_eq e)
         refine ⟨false, ?_, ⟨fun h => absurd h (by decide), fun h => absurd (h i.val hi) hne'⟩⟩
-        rw [loop.eq_1, hbody]; unfold baby_bear.poseidon2.w24.merkle.verify_path_loop0.body
-        simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne]
+        rw [loop.eq_1, hbody]; unfold poseidon2.baby_bear.w24.merkle.verify_path_loop0.body
+        simp only [hlt, ↓reduceIte, hc, hr, solmath_fields.baby_bear.BabyBear.get, bind_ok, hne]
       · have heq : cv computed i.val = cv root i.val := by
           have h : computed.val.getD i.val 0#u32 = root.val.getD i.val 0#u32 := by
             by_contra hc'; exact hne (bne_iff_ne.mpr hc')
@@ -4634,25 +4643,25 @@ private theorem digest8_eq_loop (body : Array baby_bear.BabyBear 8#usize → Arr
           · subst hki; exact heq
           · exact hprev k (by omega))
         refine ⟨b, ?_, hbeq⟩
-        rw [loop.eq_1, hbody]; unfold baby_bear.poseidon2.w24.merkle.verify_path_loop0.body
-        simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne, Bool.false_eq_true, lift]
+        rw [loop.eq_1, hbody]; unfold poseidon2.baby_bear.w24.merkle.verify_path_loop0.body
+        simp only [hlt, ↓reduceIte, hc, hr, solmath_fields.baby_bear.BabyBear.get, bind_ok, hne, Bool.false_eq_true, lift]
         exact hb
   exact aux 8 0#usize rfl (fun k hk => by change k < 0 at hk; omega)
 
 /-- **`baby_bear::poseidon2::w24::merkle::verify_path`** returns `true` iff `path.len == depth`,
 `index < 2^depth`, and the computed Merkle root equals `root`. -/
 theorem merkle_verify_path_correct
-    (root leaf_digest : Array baby_bear.BabyBear 8#usize) (index : U64)
-    (path : Slice (Array baby_bear.BabyBear 8#usize)) (depth : Usize)
+    (root leaf_digest : Array solmath_fields.baby_bear.BabyBear 8#usize) (index : U64)
+    (path : Slice (Array solmath_fields.baby_bear.BabyBear 8#usize)) (depth : Usize)
     (hroot : ∀ k < 8, cv root k < p) (hleaf : ∀ k < 8, cv leaf_digest k < p)
     (hpath : ∀ j < path.val.length, ∀ k < 8, cv (path.val.getD j (Array.repeat 8#usize 0#u32)) k < p) :
-    ∃ b : Bool, baby_bear.poseidon2.w24.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+    ∃ b : Bool, poseidon2.baby_bear.w24.merkle.verify_path root leaf_digest index path depth = .ok b ∧
       (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
         ∀ k < 8, (cv root k : F) =
           merkleRootSpec merkleNodeSpec (fun m => (cv leaf_digest m : F)) index.val
             (path.val.map fun s m => (cv s m : F)) k) := by
   have hL : (Slice.len path).val = path.val.length := by rw [Slice.len_val, Slice.length]
-  unfold baby_bear.poseidon2.w24.merkle.verify_path
+  unfold poseidon2.baby_bear.w24.merkle.verify_path
   by_cases hlen : (Slice.len path != depth) = true
   · have hneq : path.val.length ≠ depth.val := by
       intro e; exact (bne_iff_ne.mp hlen) (UScalar.eq_of_val_eq (by rw [hL, e]))
@@ -4693,17 +4702,17 @@ theorem merkle_verify_path_correct
             have hv := congrArg UScalar.val h; rwa [hshr] at hv
           exact (Nat.div_eq_zero_iff.mp h0).resolve_left (Nat.ne_of_gt (Nat.two_pow_pos _))
         simp only [hnz, Bool.false_eq_true, ↓reduceIte, hcomp, bind_ok]
-        unfold baby_bear.poseidon2.w24.merkle.verify_path_loop0
-        obtain ⟨b, hb, hbeq⟩ := digest8_eq_loop baby_bear.poseidon2.w24.merkle.verify_path_loop0.body (fun _ _ _ => rfl) root comp
+        unfold poseidon2.baby_bear.w24.merkle.verify_path_loop0
+        obtain ⟨b, hb, hbeq⟩ := digest8_eq_loop poseidon2.baby_bear.w24.merkle.verify_path_loop0.body (fun _ _ _ => rfl) root comp
         exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
     · have hdge : 64 ≤ depth.val := by change ¬ depth.val < 64 at hd64; omega
       have hlt_idx : index.val < 2 ^ depth.val := by
         have h64 : index.val < 2 ^ 64 := by have h := index.hBounds; rwa [UScalarTy.U64_numBits_eq] at h
         exact lt_of_lt_of_le h64 (Nat.pow_le_pow_right (by decide) hdge)
       simp only [hd64, ↓reduceIte, hcomp, bind_ok]
-      unfold baby_bear.poseidon2.w24.merkle.verify_path_loop1
-      obtain ⟨b, hb, hbeq⟩ := digest8_eq_loop baby_bear.poseidon2.w24.merkle.verify_path_loop1.body (fun r c i => by
-        unfold baby_bear.poseidon2.w24.merkle.verify_path_loop1.body baby_bear.poseidon2.w24.merkle.verify_path_loop0.body; rfl) root comp
+      unfold poseidon2.baby_bear.w24.merkle.verify_path_loop1
+      obtain ⟨b, hb, hbeq⟩ := digest8_eq_loop poseidon2.baby_bear.w24.merkle.verify_path_loop1.body (fun r c i => by
+        unfold poseidon2.baby_bear.w24.merkle.verify_path_loop1.body poseidon2.baby_bear.w24.merkle.verify_path_loop0.body; rfl) root comp
       exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
 
 #print axioms merkle_leaf_correct
@@ -4715,4 +4724,4 @@ theorem merkle_verify_path_correct
 #print axioms compress_correct
 #print axioms hash_correct
 
-end SolmathFields.Correct.BabyBear.W24
+end SolmathHash.Correct.BabyBear.W24

@@ -1,4 +1,4 @@
-import Poseidon
+import Arith
 import Mathlib.Tactic.LinearCombination
 
 /-! # The field operations of `solmath-fields` compute in `ZMod (2^31 - 1)` -/

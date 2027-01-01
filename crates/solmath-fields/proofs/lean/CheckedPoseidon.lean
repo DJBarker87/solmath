@@ -7,338 +7,338 @@ import KoalaBearPoseidon
 import Poseidon
 import Sponge
 
-theorem SolmathFieldsChecked.Correct.permute_correct :
-    checked_statement% SolmathFields.Correct.permute_correct := by
-  transfer_from SolmathFields.Correct.permute_correct
-#print axioms SolmathFieldsChecked.Correct.permute_correct
-#covers SolmathFieldsChecked.poseidon2.permute by SolmathFieldsChecked.Correct.permute_correct
+theorem SolmathHashChecked.Correct.permute_correct :
+    checked_statement% SolmathHash.Correct.permute_correct := by
+  transfer_from SolmathHash.Correct.permute_correct
+#print axioms SolmathHashChecked.Correct.permute_correct
+#covers SolmathHashChecked.poseidon2.m31.permute by SolmathHashChecked.Correct.permute_correct
 
-theorem SolmathFieldsChecked.Correct.compress_correct :
-    checked_statement% SolmathFields.Correct.compress_correct := by
-  transfer_from SolmathFields.Correct.compress_correct
-#print axioms SolmathFieldsChecked.Correct.compress_correct
-#covers SolmathFieldsChecked.poseidon2.compress by SolmathFieldsChecked.Correct.compress_correct
+theorem SolmathHashChecked.Correct.compress_correct :
+    checked_statement% SolmathHash.Correct.compress_correct := by
+  transfer_from SolmathHash.Correct.compress_correct
+#print axioms SolmathHashChecked.Correct.compress_correct
+#covers SolmathHashChecked.poseidon2.m31.compress by SolmathHashChecked.Correct.compress_correct
 
-theorem SolmathFieldsChecked.Correct.hash_correct :
-    checked_statement% SolmathFields.Correct.hash_correct := by
-  transfer_from SolmathFields.Correct.hash_correct
-#print axioms SolmathFieldsChecked.Correct.hash_correct
-#covers SolmathFieldsChecked.poseidon2.hash by SolmathFieldsChecked.Correct.hash_correct
+theorem SolmathHashChecked.Correct.hash_correct :
+    checked_statement% SolmathHash.Correct.hash_correct := by
+  transfer_from SolmathHash.Correct.hash_correct
+#print axioms SolmathHashChecked.Correct.hash_correct
+#covers SolmathHashChecked.poseidon2.m31.hash by SolmathHashChecked.Correct.hash_correct
 
-theorem SolmathFieldsChecked.Correct.merkle_leaf_correct :
-    checked_statement% SolmathFields.Correct.merkle_leaf_correct := by
-  transfer_from SolmathFields.Correct.merkle_leaf_correct
-#print axioms SolmathFieldsChecked.Correct.merkle_leaf_correct
-#covers SolmathFieldsChecked.poseidon2.merkle.leaf by SolmathFieldsChecked.Correct.merkle_leaf_correct
+theorem SolmathHashChecked.Correct.merkle_leaf_correct :
+    checked_statement% SolmathHash.Correct.merkle_leaf_correct := by
+  transfer_from SolmathHash.Correct.merkle_leaf_correct
+#print axioms SolmathHashChecked.Correct.merkle_leaf_correct
+#covers SolmathHashChecked.poseidon2.m31.merkle.leaf by SolmathHashChecked.Correct.merkle_leaf_correct
 
-theorem SolmathFieldsChecked.Correct.merkle_node_correct :
-    checked_statement% SolmathFields.Correct.merkle_node_correct := by
-  transfer_from SolmathFields.Correct.merkle_node_correct
-#print axioms SolmathFieldsChecked.Correct.merkle_node_correct
-#covers SolmathFieldsChecked.poseidon2.merkle.node by SolmathFieldsChecked.Correct.merkle_node_correct
+theorem SolmathHashChecked.Correct.merkle_node_correct :
+    checked_statement% SolmathHash.Correct.merkle_node_correct := by
+  transfer_from SolmathHash.Correct.merkle_node_correct
+#print axioms SolmathHashChecked.Correct.merkle_node_correct
+#covers SolmathHashChecked.poseidon2.m31.merkle.node by SolmathHashChecked.Correct.merkle_node_correct
 
-theorem SolmathFieldsChecked.Correct.merkle_root_from_path_correct :
-    checked_statement% SolmathFields.Correct.merkle_root_from_path_correct := by
-  transfer_from SolmathFields.Correct.merkle_root_from_path_correct
-#print axioms SolmathFieldsChecked.Correct.merkle_root_from_path_correct
-#covers SolmathFieldsChecked.poseidon2.merkle.root_from_path by SolmathFieldsChecked.Correct.merkle_root_from_path_correct
+theorem SolmathHashChecked.Correct.merkle_root_from_path_correct :
+    checked_statement% SolmathHash.Correct.merkle_root_from_path_correct := by
+  transfer_from SolmathHash.Correct.merkle_root_from_path_correct
+#print axioms SolmathHashChecked.Correct.merkle_root_from_path_correct
+#covers SolmathHashChecked.poseidon2.m31.merkle.root_from_path by SolmathHashChecked.Correct.merkle_root_from_path_correct
 
-theorem SolmathFieldsChecked.Correct.merkle_verify_path_correct :
-    checked_statement% SolmathFields.Correct.merkle_verify_path_correct := by
-  transfer_from SolmathFields.Correct.merkle_verify_path_correct
-#print axioms SolmathFieldsChecked.Correct.merkle_verify_path_correct
-#covers SolmathFieldsChecked.poseidon2.merkle.verify_path by SolmathFieldsChecked.Correct.merkle_verify_path_correct
+theorem SolmathHashChecked.Correct.merkle_verify_path_correct :
+    checked_statement% SolmathHash.Correct.merkle_verify_path_correct := by
+  transfer_from SolmathHash.Correct.merkle_verify_path_correct
+#print axioms SolmathHashChecked.Correct.merkle_verify_path_correct
+#covers SolmathHashChecked.poseidon2.m31.merkle.verify_path by SolmathHashChecked.Correct.merkle_verify_path_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W16.permute_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W16.permute_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W16.permute_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W16.permute_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w16.permute by SolmathFieldsChecked.Correct.BabyBear.W16.permute_correct
+theorem SolmathHashChecked.Correct.BabyBear.W16.permute_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W16.permute_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W16.permute_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W16.permute_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w16.permute by SolmathHashChecked.Correct.BabyBear.W16.permute_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W16.compress_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W16.compress_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W16.compress_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W16.compress_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w16.compress by SolmathFieldsChecked.Correct.BabyBear.W16.compress_correct
+theorem SolmathHashChecked.Correct.BabyBear.W16.compress_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W16.compress_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W16.compress_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W16.compress_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w16.compress by SolmathHashChecked.Correct.BabyBear.W16.compress_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W16.hash_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W16.hash_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W16.hash_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W16.hash_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w16.hash by SolmathFieldsChecked.Correct.BabyBear.W16.hash_correct
+theorem SolmathHashChecked.Correct.BabyBear.W16.hash_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W16.hash_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W16.hash_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W16.hash_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w16.hash by SolmathHashChecked.Correct.BabyBear.W16.hash_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W16.merkle_leaf_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W16.merkle_leaf_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W16.merkle_leaf_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W16.merkle_leaf_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w16.merkle.leaf by SolmathFieldsChecked.Correct.BabyBear.W16.merkle_leaf_correct
+theorem SolmathHashChecked.Correct.BabyBear.W16.merkle_leaf_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W16.merkle_leaf_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W16.merkle_leaf_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W16.merkle_leaf_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w16.merkle.leaf by SolmathHashChecked.Correct.BabyBear.W16.merkle_leaf_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W16.merkle_node_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W16.merkle_node_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W16.merkle_node_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W16.merkle_node_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w16.merkle.node by SolmathFieldsChecked.Correct.BabyBear.W16.merkle_node_correct
+theorem SolmathHashChecked.Correct.BabyBear.W16.merkle_node_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W16.merkle_node_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W16.merkle_node_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W16.merkle_node_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w16.merkle.node by SolmathHashChecked.Correct.BabyBear.W16.merkle_node_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W16.merkle_root_from_path_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W16.merkle_root_from_path_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W16.merkle_root_from_path_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W16.merkle_root_from_path_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w16.merkle.root_from_path by SolmathFieldsChecked.Correct.BabyBear.W16.merkle_root_from_path_correct
+theorem SolmathHashChecked.Correct.BabyBear.W16.merkle_root_from_path_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W16.merkle_root_from_path_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W16.merkle_root_from_path_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W16.merkle_root_from_path_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w16.merkle.root_from_path by SolmathHashChecked.Correct.BabyBear.W16.merkle_root_from_path_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W16.merkle_verify_path_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W16.merkle_verify_path_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W16.merkle_verify_path_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W16.merkle_verify_path_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w16.merkle.verify_path by SolmathFieldsChecked.Correct.BabyBear.W16.merkle_verify_path_correct
+theorem SolmathHashChecked.Correct.BabyBear.W16.merkle_verify_path_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W16.merkle_verify_path_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W16.merkle_verify_path_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W16.merkle_verify_path_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w16.merkle.verify_path by SolmathHashChecked.Correct.BabyBear.W16.merkle_verify_path_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W24.permute_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W24.permute_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W24.permute_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W24.permute_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w24.permute by SolmathFieldsChecked.Correct.BabyBear.W24.permute_correct
+theorem SolmathHashChecked.Correct.BabyBear.W24.permute_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W24.permute_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W24.permute_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W24.permute_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w24.permute by SolmathHashChecked.Correct.BabyBear.W24.permute_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W24.compress_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W24.compress_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W24.compress_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W24.compress_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w24.compress by SolmathFieldsChecked.Correct.BabyBear.W24.compress_correct
+theorem SolmathHashChecked.Correct.BabyBear.W24.compress_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W24.compress_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W24.compress_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W24.compress_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w24.compress by SolmathHashChecked.Correct.BabyBear.W24.compress_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W24.hash_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W24.hash_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W24.hash_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W24.hash_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w24.hash by SolmathFieldsChecked.Correct.BabyBear.W24.hash_correct
+theorem SolmathHashChecked.Correct.BabyBear.W24.hash_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W24.hash_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W24.hash_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W24.hash_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w24.hash by SolmathHashChecked.Correct.BabyBear.W24.hash_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W24.merkle_leaf_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W24.merkle_leaf_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W24.merkle_leaf_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W24.merkle_leaf_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w24.merkle.leaf by SolmathFieldsChecked.Correct.BabyBear.W24.merkle_leaf_correct
+theorem SolmathHashChecked.Correct.BabyBear.W24.merkle_leaf_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W24.merkle_leaf_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W24.merkle_leaf_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W24.merkle_leaf_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w24.merkle.leaf by SolmathHashChecked.Correct.BabyBear.W24.merkle_leaf_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W24.merkle_node_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W24.merkle_node_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W24.merkle_node_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W24.merkle_node_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w24.merkle.node by SolmathFieldsChecked.Correct.BabyBear.W24.merkle_node_correct
+theorem SolmathHashChecked.Correct.BabyBear.W24.merkle_node_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W24.merkle_node_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W24.merkle_node_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W24.merkle_node_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w24.merkle.node by SolmathHashChecked.Correct.BabyBear.W24.merkle_node_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W24.merkle_root_from_path_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W24.merkle_root_from_path_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W24.merkle_root_from_path_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W24.merkle_root_from_path_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w24.merkle.root_from_path by SolmathFieldsChecked.Correct.BabyBear.W24.merkle_root_from_path_correct
+theorem SolmathHashChecked.Correct.BabyBear.W24.merkle_root_from_path_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W24.merkle_root_from_path_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W24.merkle_root_from_path_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W24.merkle_root_from_path_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w24.merkle.root_from_path by SolmathHashChecked.Correct.BabyBear.W24.merkle_root_from_path_correct
 
-theorem SolmathFieldsChecked.Correct.BabyBear.W24.merkle_verify_path_correct :
-    checked_statement% SolmathFields.Correct.BabyBear.W24.merkle_verify_path_correct := by
-  transfer_from SolmathFields.Correct.BabyBear.W24.merkle_verify_path_correct
-#print axioms SolmathFieldsChecked.Correct.BabyBear.W24.merkle_verify_path_correct
-#covers SolmathFieldsChecked.baby_bear.poseidon2.w24.merkle.verify_path by SolmathFieldsChecked.Correct.BabyBear.W24.merkle_verify_path_correct
+theorem SolmathHashChecked.Correct.BabyBear.W24.merkle_verify_path_correct :
+    checked_statement% SolmathHash.Correct.BabyBear.W24.merkle_verify_path_correct := by
+  transfer_from SolmathHash.Correct.BabyBear.W24.merkle_verify_path_correct
+#print axioms SolmathHashChecked.Correct.BabyBear.W24.merkle_verify_path_correct
+#covers SolmathHashChecked.poseidon2.baby_bear.w24.merkle.verify_path by SolmathHashChecked.Correct.BabyBear.W24.merkle_verify_path_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.permute_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W16.permute_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W16.permute_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.permute_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w16.permute by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.permute_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W16.permute_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W16.permute_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W16.permute_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W16.permute_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w16.permute by SolmathHashChecked.Correct.KoalaBearPoseidon.W16.permute_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.compress_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W16.compress_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W16.compress_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.compress_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w16.compress by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.compress_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W16.compress_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W16.compress_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W16.compress_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W16.compress_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w16.compress by SolmathHashChecked.Correct.KoalaBearPoseidon.W16.compress_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.hash_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W16.hash_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W16.hash_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.hash_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w16.hash by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.hash_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W16.hash_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W16.hash_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W16.hash_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W16.hash_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w16.hash by SolmathHashChecked.Correct.KoalaBearPoseidon.W16.hash_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w16.merkle.leaf by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w16.merkle.leaf by SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_node_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W16.merkle_node_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W16.merkle_node_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_node_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w16.merkle.node by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_node_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_node_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_node_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_node_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_node_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w16.merkle.node by SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_node_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w16.merkle.root_from_path by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w16.merkle.root_from_path by SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w16.merkle.verify_path by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w16.merkle.verify_path by SolmathHashChecked.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.permute_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W24.permute_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W24.permute_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.permute_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w24.permute by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.permute_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W24.permute_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W24.permute_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W24.permute_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W24.permute_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w24.permute by SolmathHashChecked.Correct.KoalaBearPoseidon.W24.permute_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.compress_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W24.compress_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W24.compress_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.compress_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w24.compress by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.compress_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W24.compress_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W24.compress_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W24.compress_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W24.compress_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w24.compress by SolmathHashChecked.Correct.KoalaBearPoseidon.W24.compress_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.hash_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W24.hash_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W24.hash_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.hash_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w24.hash by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.hash_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W24.hash_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W24.hash_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W24.hash_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W24.hash_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w24.hash by SolmathHashChecked.Correct.KoalaBearPoseidon.W24.hash_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w24.merkle.leaf by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w24.merkle.leaf by SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_node_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W24.merkle_node_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W24.merkle_node_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_node_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w24.merkle.node by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_node_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_node_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_node_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_node_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_node_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w24.merkle.node by SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_node_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w24.merkle.root_from_path by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w24.merkle.root_from_path by SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct
 
-theorem SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct :
-    checked_statement% SolmathFields.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct := by
-  transfer_from SolmathFields.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct
-#print axioms SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct
-#covers SolmathFieldsChecked.koala_bear.poseidon2.w24.merkle.verify_path by SolmathFieldsChecked.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct
+theorem SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct :
+    checked_statement% SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct := by
+  transfer_from SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct
+#print axioms SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct
+#covers SolmathHashChecked.poseidon2.koala_bear.w24.merkle.verify_path by SolmathHashChecked.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_permute_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w8_permute_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w8_permute_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_permute_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w8.permute by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_permute_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_permute_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w8_permute_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w8_permute_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_permute_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w8.permute by SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_permute_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_compress_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w8_compress_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w8_compress_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_compress_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w8.compress by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_compress_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_compress_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w8_compress_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w8_compress_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_compress_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w8.compress by SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_compress_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_hash_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w8_hash_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w8_hash_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_hash_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w8.hash by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_hash_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_hash_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w8_hash_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w8_hash_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_hash_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w8.hash by SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_hash_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_permute_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w12_permute_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w12_permute_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_permute_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w12.permute by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_permute_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_permute_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w12_permute_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w12_permute_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_permute_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w12.permute by SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_permute_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_compress_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w12_compress_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w12_compress_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_compress_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w12.compress by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_compress_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_compress_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w12_compress_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w12_compress_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_compress_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w12.compress by SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_compress_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_hash_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w12_hash_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w12_hash_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_hash_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w12.hash by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_hash_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_hash_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w12_hash_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w12_hash_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_hash_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w12.hash by SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_hash_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_permute_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w16_permute_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w16_permute_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_permute_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w16.permute by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_permute_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_permute_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w16_permute_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w16_permute_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_permute_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w16.permute by SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_permute_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_compress_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w16_compress_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w16_compress_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_compress_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w16.compress by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_compress_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_compress_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w16_compress_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w16_compress_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_compress_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w16.compress by SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_compress_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_hash_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w16_hash_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w16_hash_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_hash_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w16.hash by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_hash_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_hash_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w16_hash_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w16_hash_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_hash_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w16.hash by SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_hash_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w8.merkle.leaf by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w8.merkle.leaf by SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_node_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w8_merkle_node_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w8_merkle_node_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_node_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w8.merkle.node by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_node_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_node_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_node_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_node_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_node_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w8.merkle.node by SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_node_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w8.merkle.root_from_path by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w8.merkle.root_from_path by SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w8.merkle.verify_path by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w8.merkle.verify_path by SolmathHashChecked.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w12.merkle.leaf by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w12.merkle.leaf by SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_node_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w12_merkle_node_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w12_merkle_node_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_node_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w12.merkle.node by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_node_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_node_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_node_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_node_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_node_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w12.merkle.node by SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_node_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w12.merkle.root_from_path by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w12.merkle.root_from_path by SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w12.merkle.verify_path by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w12.merkle.verify_path by SolmathHashChecked.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w16.merkle.leaf by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w16.merkle.leaf by SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_node_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w16_merkle_node_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w16_merkle_node_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_node_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w16.merkle.node by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_node_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_node_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_node_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_node_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_node_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w16.merkle.node by SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_node_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w16.merkle.root_from_path by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w16.merkle.root_from_path by SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct
 
-theorem SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct :
-    checked_statement% SolmathFields.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct := by
-  transfer_from SolmathFields.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct
-#print axioms SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct
-#covers SolmathFieldsChecked.goldilocks.poseidon2.w16.merkle.verify_path by SolmathFieldsChecked.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct
+theorem SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct :
+    checked_statement% SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct := by
+  transfer_from SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct
+#print axioms SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct
+#covers SolmathHashChecked.poseidon2.goldilocks.w16.merkle.verify_path by SolmathHashChecked.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct
