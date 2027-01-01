@@ -219,3 +219,107 @@
 03-all	true	exp.dot.m31		7390.0
 03-all	true	exp.dot.bb		7391.0
 03-all	true	exp.dot.kb		7391.0
+m31-01-inv-37op-chain	false	m31.inv	93.62	89.62
+m31-01-inv-37op-chain	true	m31.inv	93.62	89.62
+m31-02a-dot-4wide-slice	false	exp.dot.m31	7389.0	5529.0
+m31-02a-dot-4wide-slice	true	exp.dot.m31	7389.0	5529.0
+m31-02b-dot-8wide-slice	false	exp.dot.m31	5529.0	4905.0
+m31-02b-dot-8wide-slice	true	exp.dot.m31	5529.0	4905.0
+m31-02c-dot-16wide-tail4-rejected	false	exp.dot.m31	4905.0	5349.0
+m31-02c-dot-16wide-tail4-rejected	true	exp.dot.m31	4905.0	5349.0
+m31-02d-dot-16wide-tail1-rejected	false	exp.dot.m31	4905.0	5385.0
+m31-02d-dot-16wide-tail1-rejected	true	exp.dot.m31	4905.0	5385.0
+m31-sum-8wide	false	m31.sum1000		2405.0
+m31-sum-8wide	true	m31.sum1000		2405.0
+m31-sum-16wide	false	m31.sum1000	2405.0	2311.0
+m31-sum-16wide	true	m31.sum1000	2405.0	2311.0
+m31-sum-32wide	false	m31.sum1000	2311.0	2282.0
+m31-sum-32wide	true	m31.sum1000	2311.0	2282.0
+m31-eval-deg4-indexed	false	m31.eval_poly1000		6297.0
+m31-eval-deg4-indexed	true	m31.eval_poly1000		6297.0
+m31-eval-deg4-slice	false	m31.eval_poly1000	6297.0	4794.0
+m31-eval-deg4-slice	true	m31.eval_poly1000	6297.0	4794.0
+m31-eval-deg4-8wide-rejected	false	m31.eval_poly1000	4794.0	4798.0
+m31-eval-deg4-8wide-rejected	true	m31.eval_poly1000	4794.0	4798.0
+m31-eval-deg2-slice-rejected	false	m31.eval_poly1000	4794.0	5536.0
+m31-eval-deg2-slice-rejected	true	m31.eval_poly1000	4794.0	5536.0
+m31-batch-inv-1wide-initial	false	m31.batch_inv64		1464.0
+m31-batch-inv-1wide-initial	true	m31.batch_inv64		1464.0
+m31-batch-inv-in-place-1wide-initial	false	m31.batch_inv_in_place64		1467.0
+m31-batch-inv-in-place-1wide-initial	true	m31.batch_inv_in_place64		1467.0
+m31-batch-inv-1wide-upward	false	m31.batch_inv64	1464.0	1398.0
+m31-batch-inv-1wide-upward	true	m31.batch_inv64	1464.0	1398.0
+m31-batch-inv-in-place-1wide-upward	false	m31.batch_inv_in_place64	1467.0	1401.0
+m31-batch-inv-in-place-1wide-upward	true	m31.batch_inv_in_place64	1467.0	1401.0
+m31-batch-inv-4wide-wrapping	false	m31.batch_inv64	1398.0	1338.0
+m31-batch-inv-4wide-wrapping	true	m31.batch_inv64	1398.0	1338.0
+m31-batch-inv-in-place-4wide-wrapping	false	m31.batch_inv_in_place64	1401.0	1339.0
+m31-batch-inv-in-place-4wide-wrapping	true	m31.batch_inv_in_place64	1401.0	1339.0
+m31-batch-inv-4wide-select-free	false	m31.batch_inv64	1338.0	1284.0
+m31-batch-inv-4wide-select-free	true	m31.batch_inv64	1338.0	1284.0
+m31-batch-inv-in-place-4wide-select-free	false	m31.batch_inv_in_place64	1339.0	1284.0
+m31-batch-inv-in-place-4wide-select-free	true	m31.batch_inv_in_place64	1339.0	1284.0
+m31-batch-inv-4wide-no-bcheck	false	m31.batch_inv64	1284.0	1130.0
+m31-batch-inv-4wide-no-bcheck	true	m31.batch_inv64	1284.0	1130.0
+m31-batch-inv-in-place-4wide-no-bcheck	false	m31.batch_inv_in_place64	1284.0	1131.0
+m31-batch-inv-in-place-4wide-no-bcheck	true	m31.batch_inv_in_place64	1284.0	1131.0
+qm31-01-karatsuba-12mul-rejected	false	qm31.mul	80.5	86.62
+qm31-01-karatsuba-12mul-rejected	true	qm31.mul	80.0	87.12
+qm31-02a-zero-bias-rejected	false	qm31.mul	80.5	80.38
+qm31-02a-zero-bias-rejected	true	qm31.mul	80.0	79.5
+qm31-02b-premul-2pi-nobias-rejected	false	qm31.mul	80.5	81.0
+qm31-02b-premul-2pi-nobias-rejected	true	qm31.mul	80.0	81.75
+qm31-02c-premul-2pi-bias2-rejected	false	qm31.mul	80.5	82.62
+qm31-02c-premul-2pi-bias2-rejected	true	qm31.mul	80.0	81.25
+qm31-02d-tower-karatsuba-9mul-rejected	false	qm31.mul	80.5	92.75
+qm31-02d-tower-karatsuba-9mul-rejected	true	qm31.mul	80.0	93.38
+qm31-02e-wrapping-schoolbook-rejected	false	qm31.mul	80.5	80.5
+qm31-02e-wrapping-schoolbook-rejected	true	qm31.mul	80.0	80.88
+qm31-sq-8mul-bias	false	qm31.square		45.5
+qm31-sq-8mul-bias	true	qm31.square		45.5
+qm31-sq-8mul-shared-na1	false	qm31.square	45.5	44.0
+qm31-sq-8mul-shared-na1	true	qm31.square	45.5	44.0
+qm31-sq-7mul-karatsuba-rejected	false	qm31.square	44.12	44.62
+qm31-sq-7mul-karatsuba-rejected	true	qm31.square	44.12	44.62
+qm31-inv-initial	false	qm31.inv		194.12
+qm31-inv-initial	true	qm31.inv		194.12
+qm31-inv-no-lddw-mq	false	qm31.inv	194.12	190.12
+qm31-inv-no-lddw-mq	true	qm31.inv	194.12	190.12
+p2-01-1pass-full-sbox-small-rejected	false	p2.m31w24.perm	10438.0	11536.0
+p2-01-1pass-full-sbox-small-rejected	true	p2.m31w24.perm	10438.0	11536.0
+p2-02-unroll-full-partial-rejected	false	p2.m31w24.perm	10438.0	10475.0
+p2-02-unroll-full-partial-rejected	true	p2.m31w24.perm	10438.0	10475.0
+p2-03a-carry-full-k2-unroll	false	p2.m31w24.perm	10438.0	9801.0
+p2-03a-carry-full-k2-unroll	true	p2.m31w24.perm	10438.0	9801.0
+p2-03b-k2-lanes-unroll23-rejected	false	p2.m31w24.perm	9801.0	9843.0
+p2-03b-k2-lanes-unroll23-rejected	true	p2.m31w24.perm	9801.0	9843.0
+p2-03c-k2-2fwd-loops-rejected	false	p2.m31w24.perm	9801.0	9777.0
+p2-03c-k2-2fwd-loops-rejected	true	p2.m31w24.perm	9801.0	9524.0
+p2-03d-k2-horner-u32-rejected	false	p2.m31w24.perm	9801.0	11966.0
+p2-03d-k2-horner-u32-rejected	true	p2.m31w24.perm	9801.0	11966.0
+p2-03e-k2-horner-u64-rejected	false	p2.m31w24.perm	9801.0	10701.0
+p2-03e-k2-horner-u64-rejected	true	p2.m31w24.perm	9801.0	10701.0
+p2-03f-k2-2horner-unroll2	false	p2.m31w24.perm	9801.0	9315.0
+p2-03f-k2-2horner-unroll2	true	p2.m31w24.perm	9801.0	9315.0
+p2-04a-k2-step4-dyn-shift-rejected	false	p2.m31w24.perm	9315.0	10109.0
+p2-04a-k2-step4-dyn-shift-rejected	true	p2.m31w24.perm	9315.0	10109.0
+p2-04b-separate-sum-cols	false	p2.m31w24.perm	9315.0	9049.0
+p2-04b-separate-sum-cols	true	p2.m31w24.perm	9315.0	9049.0
+p2-04c-k2-5chunks-4lane	false	p2.m31w24.perm	9049.0	8875.0
+p2-04c-k2-5chunks-4lane	true	p2.m31w24.perm	9049.0	8875.0
+p2-05-11op-block4-6lane-rejected	false	p2.m31w24.perm	8875.0	9094.0
+p2-05-11op-block4-6lane-rejected	true	p2.m31w24.perm	8875.0	9094.0
+p2-06-5reg-block4-5-5-5-4-4-loopinit-rejected	false	p2.m31w24.perm	8875.0	8927.0
+p2-06-5reg-block4-5-5-5-4-4-loopinit-rejected	true	p2.m31w24.perm	8875.0	8927.0
+p2-07-k2-5-5-5-4-4-unrollinit-last	false	p2.m31w24.perm	8875.0	8619.0
+p2-07-k2-5-5-5-4-4-unrollinit-last	true	p2.m31w24.perm	8875.0	8619.0
+p2-08-k3-partial-rejected	false	p2.m31w24.perm	8619.0	8735.0
+p2-08-k3-partial-rejected	true	p2.m31w24.perm	8619.0	8735.0
+p2-09-k2-shift-s0-inplace	false	p2.m31w24.perm	8619.0	8585.0
+p2-09-k2-shift-s0-inplace	true	p2.m31w24.perm	8619.0	8585.0
+p2-10-k2-horner4-init-partial	false	p2.m31w24.perm	8585.0	8575.0
+p2-10-k2-horner4-init-partial	true	p2.m31w24.perm	8585.0	8575.0
+p2-10-k2-horner4-init-partial	false	p2.m31w24.compress	11782.0	8614.0
+p2-10-k2-horner4-init-partial	true	p2.m31w24.compress	11782.0	8614.0
+p2-10-k2-horner4-init-partial	false	p2.m31w24.merkle20	235952.0	172592.0
+p2-10-k2-horner4-init-partial	true	p2.m31w24.merkle20	235976.0	172634.0

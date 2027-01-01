@@ -91,6 +91,79 @@ impl Qm31 {
         ])
     }
 
+    /// Squaring in `Qm31` with eight products and six reductions.
+    /// Uses `(a + b)(a + P - b)` for `a^2 - b^2` and reuses `P - a1` in `r2`,
+    /// avoiding any 64-bit `P^2` bias constant.
+    #[inline(always)]
+    pub const fn square(self) -> Self {
+        let a0 = self.0[0] as u64;
+        let a1 = self.0[1] as u64;
+        let a2 = self.0[2] as u64;
+        let a3 = self.0[3] as u64;
+        let na1 = P64.wrapping_sub(a1);
+        // hi^2 = (a2^2 - a3^2, 2 a2 a3), then hi^2 * (2 + i) = (2 re - im, re + 2 im).
+        let re = a2
+            .wrapping_add(a3)
+            .wrapping_mul(a2.wrapping_add(P64).wrapping_sub(a3))
+            % P64;
+        let im = (a2.wrapping_mul(a3) << 1u32) % P64;
+        let r0 = a0
+            .wrapping_add(a1)
+            .wrapping_mul(a0.wrapping_add(na1))
+            .wrapping_add(re << 1u32)
+            .wrapping_add(P64)
+            .wrapping_sub(im)
+            % P64;
+        let r1 = (a0.wrapping_mul(a1) << 1u32)
+            .wrapping_add(re)
+            .wrapping_add(im << 1u32)
+            % P64;
+        let r2 = (a0.wrapping_mul(a2).wrapping_add(na1.wrapping_mul(a3)) << 1u32) % P64;
+        let r3 = (a0.wrapping_mul(a3).wrapping_add(a1.wrapping_mul(a2)) << 1u32) % P64;
+        Self([r0 as u32, r1 as u32, r2 as u32, r3 as u32])
+    }
+
+    /// Multiplicative inverse in `Qm31`, or `None` for zero.
+    ///
+    /// Computes the norm `N = A0^2 - (2 + i) A1^2` in `M31[i]`, its base-field
+    /// norm `d = N0^2 + N1^2`, one [`M31::try_inv`], and `(A0 - A1 u) * N^-1`.
+    pub fn try_inv(self) -> Option<Self> {
+        let a0 = self.0[0] as u64;
+        let a1 = self.0[1] as u64;
+        let a2 = self.0[2] as u64;
+        let a3 = self.0[3] as u64;
+        let re1 = a2
+            .wrapping_add(a3)
+            .wrapping_mul(a2.wrapping_add(P64).wrapping_sub(a3))
+            % P64;
+        let im1 = (a2.wrapping_mul(a3) << 1u32) % P64;
+        let nre1 = P64.wrapping_sub(re1);
+        let n0 = a0
+            .wrapping_add(a1)
+            .wrapping_mul(a0.wrapping_add(P64).wrapping_sub(a1))
+            .wrapping_add(nre1 << 1u32)
+            .wrapping_add(im1)
+            % P64;
+        let n1 = (a0.wrapping_mul(a1) << 1u32)
+            .wrapping_add(nre1)
+            .wrapping_add(P64.wrapping_sub(im1) << 1u32)
+            % P64;
+        let d = n0.wrapping_mul(n0).wrapping_add(n1.wrapping_mul(n1)) % P64;
+        let inv_d = match M31(d as u32).try_inv() {
+            Some(v) => v.0 as u64,
+            None => return None,
+        };
+        let q0 = n0.wrapping_mul(inv_d) % P64;
+        let mq1 = n1.wrapping_mul(inv_d) % P64;
+        let q1 = P64.wrapping_sub(mq1);
+        let mq0 = P64.wrapping_sub(q0);
+        let r0 = a0.wrapping_mul(q0).wrapping_add(a1.wrapping_mul(mq1)) % P64;
+        let r1 = a0.wrapping_mul(q1).wrapping_add(a1.wrapping_mul(q0)) % P64;
+        let r2 = a3.wrapping_mul(q1).wrapping_add(a2.wrapping_mul(mq0)) % P64;
+        let r3 = a2.wrapping_mul(mq1).wrapping_add(a3.wrapping_mul(mq0)) % P64;
+        Some(Self([r0 as u32, r1 as u32, r2 as u32, r3 as u32]))
+    }
+
     #[inline(always)]
     pub const fn mul_m31(self, r: M31) -> Self {
         let a = self.0;

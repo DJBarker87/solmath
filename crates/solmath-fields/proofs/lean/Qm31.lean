@@ -189,6 +189,183 @@ theorem qm31_mul_field (a b : qm31.Qm31) (ha : Canon a) (hb : Canon b) :
   linear_combination (-(x1 * y1 + (x1 * y3 + x3 * y1) * uQ + x3 * y3 * (2 + iQ) + (x2 * y3 + x3 * y2))) * iQ_sq +
     (-((x2 + x3 * iQ) * (y2 + y3 * iQ))) * uQ_sq
 
+/-- **`Qm31::square`** is squaring in `Q`. -/
+theorem qm31_square_correct (a : qm31.Qm31) (ha : Canon a) :
+    ∃ r, qm31.Qm31.square a = .ok r ∧ Canon r ∧ absQ r = absQ a * absQ a := by
+  obtain ⟨u0, u1, u2, u3, eu0, eu1, eu2, eu3, vu0, vu1, vu2, vu3, A0, A1, A2, A3⟩ := limb4 a ha
+  have hp : p = 2147483647 := rfl
+  have hp2 : p * p = 4611686014132420609 := rfl
+  have h4p2 : 4 * p * p = 18446744056529682436 := rfl
+  unfold qm31.Qm31.square
+  simp only [eu0, eu1, eu2, eu3, p64_ok, lift, bind_ok]
+  set a0 : U64 := UScalar.cast .U64 u0
+  set a1 : U64 := UScalar.cast .U64 u1
+  set a2 : U64 := UScalar.cast .U64 u2
+  set a3 : U64 := UScalar.cast .U64 u3
+  have ha0 : a0.val = limb a 0 := by rw [cast64, vu0]
+  have ha1 : a1.val = limb a 1 := by rw [cast64, vu1]
+  have ha2 : a2.val = limb a 2 := by rw [cast64, vu2]
+  have ha3 : a3.val = limb a 3 := by rw [cast64, vu3]
+  have Ba0 : a0.val < p := by rw [ha0, ← vu0]; exact A0
+  have Ba1 : a1.val < p := by rw [ha1, ← vu1]; exact A1
+  have Ba2 : a2.val < p := by rw [ha2, ← vu2]; exact A2
+  have Ba3 : a3.val < p := by rw [ha3, ← vu3]; exact A3
+  have hna1 : (core.num.U64.wrapping_sub pU a1).val = p - a1.val := by
+    rw [sub64 (by rw [p64_val]; omega), p64_val]
+  generalize core.num.U64.wrapping_sub pU a1 = na1 at hna1 ⊢
+  have hi5 : (core.num.U64.wrapping_add a2 a3).val = a2.val + a3.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add a2 a3 = i5 at hi5 ⊢
+  have hi6 : (core.num.U64.wrapping_add a2 pU).val = a2.val + p := by
+    rw [add64 (by rw [p64_val]; omega), p64_val]
+  generalize core.num.U64.wrapping_add a2 pU = i6 at hi6 ⊢
+  have hi7 : (core.num.U64.wrapping_sub i6 a3).val = a2.val + p - a3.val := by
+    rw [sub64 (by omega), hi6]
+  generalize core.num.U64.wrapping_sub i6 a3 = i7 at hi7 ⊢
+  have hi8 : (core.num.U64.wrapping_mul i5 i7).val = i5.val * i7.val :=
+    mul64 (lt_of_le_of_lt (Nat.mul_le_mul (show i5.val ≤ 2 * p by omega) (show i7.val ≤ 2 * p by omega)) (by decide))
+  have Bi8 : (core.num.U64.wrapping_mul i5 i7).val ≤ 4 * p * p := by
+    rw [hi8]; calc i5.val * i7.val ≤ (2 * p) * (2 * p) := Nat.mul_le_mul (by omega) (by omega)
+      _ = 4 * p * p := by ring
+  generalize core.num.U64.wrapping_mul i5 i7 = i8 at hi8 Bi8 ⊢
+  obtain ⟨re, hre, vre⟩ := modp i8
+  have Bre : re.val < p := by rw [vre]; exact Nat.mod_lt _ (by decide)
+  have hi9 : (core.num.U64.wrapping_mul a2 a3).val = a2.val * a3.val :=
+    mul64 (lt_of_le_of_lt (Nat.mul_le_mul (by omega : a2.val ≤ p) (by omega : a3.val ≤ p)) (by decide))
+  have Bi9 : (core.num.U64.wrapping_mul a2 a3).val ≤ p * p := by
+    rw [hi9]; exact Nat.mul_le_mul (by omega) (by omega)
+  generalize core.num.U64.wrapping_mul a2 a3 = i9 at hi9 Bi9 ⊢
+  have hi10 : (U64.wrapping_shl i9 1#u32).val = 2 * i9.val := dbl64 (by omega)
+  generalize U64.wrapping_shl i9 1#u32 = i10 at hi10 ⊢
+  obtain ⟨im, him, vim⟩ := modp i10
+  have Bim : im.val < p := by rw [vim]; exact Nat.mod_lt _ (by decide)
+  simp only [hre, him, bind_ok]
+  have hi11 : (core.num.U64.wrapping_add a0 a1).val = a0.val + a1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add a0 a1 = i11 at hi11 ⊢
+  have hi12 : (core.num.U64.wrapping_add a0 na1).val = a0.val + na1.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add a0 na1 = i12 at hi12 ⊢
+  have hi13 : (core.num.U64.wrapping_mul i11 i12).val = i11.val * i12.val :=
+    mul64 (lt_of_le_of_lt (Nat.mul_le_mul (show i11.val ≤ 2 * p by omega) (show i12.val ≤ 2 * p by omega)) (by decide))
+  have Bi13 : (core.num.U64.wrapping_mul i11 i12).val ≤ 4 * p * p := by
+    rw [hi13]; calc i11.val * i12.val ≤ (2 * p) * (2 * p) := Nat.mul_le_mul (by omega) (by omega)
+      _ = 4 * p * p := by ring
+  generalize core.num.U64.wrapping_mul i11 i12 = i13 at hi13 Bi13 ⊢
+  have hi14 : (U64.wrapping_shl re 1#u32).val = 2 * re.val := dbl64 (by omega)
+  generalize U64.wrapping_shl re 1#u32 = i14 at hi14 ⊢
+  have hi15 : (core.num.U64.wrapping_add i13 i14).val = i13.val + i14.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add i13 i14 = i15 at hi15 ⊢
+  have hi16 : (core.num.U64.wrapping_add i15 pU).val = i15.val + p := by
+    rw [add64 (by rw [p64_val]; omega), p64_val]
+  generalize core.num.U64.wrapping_add i15 pU = i16 at hi16 ⊢
+  have hi17 : (core.num.U64.wrapping_sub i16 im).val = i16.val - im.val := sub64 (by omega)
+  generalize core.num.U64.wrapping_sub i16 im = i17 at hi17 ⊢
+  obtain ⟨r0, hr0, vr0⟩ := modp i17
+  have hi18 : (core.num.U64.wrapping_mul a0 a1).val = a0.val * a1.val :=
+    mul64 (lt_of_le_of_lt (Nat.mul_le_mul (by omega : a0.val ≤ p) (by omega : a1.val ≤ p)) (by decide))
+  have Bi18 : (core.num.U64.wrapping_mul a0 a1).val ≤ p * p := by
+    rw [hi18]; exact Nat.mul_le_mul (by omega) (by omega)
+  generalize core.num.U64.wrapping_mul a0 a1 = i18 at hi18 Bi18 ⊢
+  have hi19 : (U64.wrapping_shl i18 1#u32).val = 2 * i18.val := dbl64 (by omega)
+  generalize U64.wrapping_shl i18 1#u32 = i19 at hi19 ⊢
+  have hi20 : (core.num.U64.wrapping_add i19 re).val = i19.val + re.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add i19 re = i20 at hi20 ⊢
+  have hi21 : (U64.wrapping_shl im 1#u32).val = 2 * im.val := dbl64 (by omega)
+  generalize U64.wrapping_shl im 1#u32 = i21 at hi21 ⊢
+  have hi22 : (core.num.U64.wrapping_add i20 i21).val = i20.val + i21.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add i20 i21 = i22 at hi22 ⊢
+  obtain ⟨r1, hr1, vr1⟩ := modp i22
+  have hi23 : (core.num.U64.wrapping_mul a0 a2).val = a0.val * a2.val :=
+    mul64 (lt_of_le_of_lt (Nat.mul_le_mul (by omega : a0.val ≤ p) (by omega : a2.val ≤ p)) (by decide))
+  have Bi23 : (core.num.U64.wrapping_mul a0 a2).val ≤ p * p := by
+    rw [hi23]; exact Nat.mul_le_mul (by omega) (by omega)
+  generalize core.num.U64.wrapping_mul a0 a2 = i23 at hi23 Bi23 ⊢
+  have hi24 : (core.num.U64.wrapping_mul na1 a3).val = na1.val * a3.val :=
+    mul64 (lt_of_le_of_lt (Nat.mul_le_mul (by omega : na1.val ≤ p) (by omega : a3.val ≤ p)) (by decide))
+  have Bi24 : (core.num.U64.wrapping_mul na1 a3).val ≤ p * p := by
+    rw [hi24]; exact Nat.mul_le_mul (by omega) (by omega)
+  generalize core.num.U64.wrapping_mul na1 a3 = i24 at hi24 Bi24 ⊢
+  have hi25 : (core.num.U64.wrapping_add i23 i24).val = i23.val + i24.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add i23 i24 = i25 at hi25 ⊢
+  have hi26 : (U64.wrapping_shl i25 1#u32).val = 2 * i25.val := dbl64 (by omega)
+  generalize U64.wrapping_shl i25 1#u32 = i26 at hi26 ⊢
+  obtain ⟨r2, hr2, vr2⟩ := modp i26
+  have hi27 : (core.num.U64.wrapping_mul a0 a3).val = a0.val * a3.val :=
+    mul64 (lt_of_le_of_lt (Nat.mul_le_mul (by omega : a0.val ≤ p) (by omega : a3.val ≤ p)) (by decide))
+  have Bi27 : (core.num.U64.wrapping_mul a0 a3).val ≤ p * p := by
+    rw [hi27]; exact Nat.mul_le_mul (by omega) (by omega)
+  generalize core.num.U64.wrapping_mul a0 a3 = i27 at hi27 Bi27 ⊢
+  have hi28 : (core.num.U64.wrapping_mul a1 a2).val = a1.val * a2.val :=
+    mul64 (lt_of_le_of_lt (Nat.mul_le_mul (by omega : a1.val ≤ p) (by omega : a2.val ≤ p)) (by decide))
+  have Bi28 : (core.num.U64.wrapping_mul a1 a2).val ≤ p * p := by
+    rw [hi28]; exact Nat.mul_le_mul (by omega) (by omega)
+  generalize core.num.U64.wrapping_mul a1 a2 = i28 at hi28 Bi28 ⊢
+  have hi29 : (core.num.U64.wrapping_add i27 i28).val = i27.val + i28.val := add64 (by omega)
+  generalize core.num.U64.wrapping_add i27 i28 = i29 at hi29 ⊢
+  have hi30 : (U64.wrapping_shl i29 1#u32).val = 2 * i29.val := dbl64 (by omega)
+  generalize U64.wrapping_shl i29 1#u32 = i30 at hi30 ⊢
+  obtain ⟨r3, hr3, vr3⟩ := modp i30
+  simp only [hr0, hr1, hr2, hr3, bind_ok]
+  have K : ∀ (r c : U64), r.val = c.val % p →
+      (UScalar.cast .U32 r).val < p ∧ ((UScalar.cast .U32 r).val : F) = c.val := by
+    intro r c h
+    have B : r.val < p := by rw [h]; exact Nat.mod_lt _ (by decide)
+    rw [cast32 (lt_trans B (by decide))]
+    exact ⟨B, by rw [h, cast_mod]⟩
+  obtain ⟨L0, V0⟩ := K r0 _ vr0
+  obtain ⟨L1, V1⟩ := K r1 _ vr1
+  obtain ⟨L2, V2⟩ := K r2 _ vr2
+  obtain ⟨L3, V3⟩ := K r3 _ vr3
+  have p0 : (p : F) = 0 := ZMod.natCast_self p
+  have Fna1 : (na1.val : F) = -(a1.val : F) := by
+    have h : na1.val + a1.val = p := by omega
+    have h' := congrArg (Nat.cast : ℕ → F) h
+    rw [Nat.cast_add, p0] at h'; linear_combination h'
+  have Fi7 : (i7.val : F) = (a2.val : F) - (a3.val : F) := by
+    have h : i7.val + a3.val = a2.val + p := by omega
+    have h' := congrArg (Nat.cast : ℕ → F) h
+    rw [Nat.cast_add, Nat.cast_add, p0] at h'; linear_combination h'
+  have Fre : (re.val : F) = (a2.val : F) * a2.val - (a3.val : F) * a3.val := by
+    rw [vre, cast_mod, hi8, Nat.cast_mul, hi5, Nat.cast_add, Fi7]; ring
+  have Fim : (im.val : F) = 2 * (a2.val : F) * a3.val := by
+    rw [vim, cast_mod, hi10, hi9]; push_cast; ring
+  have Fr0 : ((UScalar.cast .U32 r0).val : F) =
+      (a0.val : F) * a0.val - (a1.val : F) * a1.val + 2 * (a2.val * a2.val - a3.val * a3.val) - 2 * a2.val * a3.val := by
+    have h : i17.val + im.val = i13.val + 2 * re.val + p := by omega
+    have h' := congrArg (Nat.cast : ℕ → F) h
+    rw [Nat.cast_add, Nat.cast_add, Nat.cast_add, Nat.cast_mul, p0] at h'
+    simp only [Nat.cast_ofNat, hi13, hi11, hi12, Nat.cast_mul, Nat.cast_add, Fna1, Fre, Fim] at h'
+    rw [V0]; linear_combination h'
+  have Fr1 : ((UScalar.cast .U32 r1).val : F) =
+      2 * (a0.val : F) * a1.val + (a2.val * a2.val - a3.val * a3.val) + 4 * a2.val * a3.val := by
+    have h : i22.val = 2 * i18.val + re.val + 2 * im.val := by omega
+    rw [V1, h, hi18]; push_cast; rw [Fre, Fim]; ring
+  have Fr2 : ((UScalar.cast .U32 r2).val : F) =
+      2 * ((a0.val : F) * a2.val - (a1.val : F) * a3.val) := by
+    have h : i26.val = 2 * (i23.val + i24.val) := by omega
+    rw [V2, h, hi23, hi24]; push_cast; rw [Fna1]; ring
+  have Fr3 : ((UScalar.cast .U32 r3).val : F) =
+      2 * ((a0.val : F) * a3.val + (a1.val : F) * a2.val) := by
+    have h : i30.val = 2 * (i27.val + i28.val) := by omega
+    rw [V3, h, hi27, hi28]; push_cast; ring
+  refine ⟨_, rfl, ?_, ?_⟩
+  · intro k hk; interval_cases k
+    · exact L0
+    · exact L1
+    · exact L2
+    · exact L3
+  · unfold absQ embed
+    change algebraMap F Q ((UScalar.cast .U32 r0).val : F) +
+        algebraMap F Q ((UScalar.cast .U32 r1).val : F) * iQ +
+        algebraMap F Q ((UScalar.cast .U32 r2).val : F) * uQ +
+        algebraMap F Q ((UScalar.cast .U32 r3).val : F) * iQ * uQ = _
+    rw [Fr0, Fr1, Fr2, Fr3, ha0, ha1, ha2, ha3]
+    simp only [map_add, map_sub, map_mul, map_ofNat]
+    generalize algebraMap F Q (limb a 0 : F) = x0
+    generalize algebraMap F Q (limb a 1 : F) = x1
+    generalize algebraMap F Q (limb a 2 : F) = x2
+    generalize algebraMap F Q (limb a 3 : F) = x3
+    linear_combination (-(x1 * x1 + 2 * x1 * x3 * uQ + x3 * x3 * (2 + iQ) + 2 * x2 * x3)) * iQ_sq +
+      (-((x2 + x3 * iQ) * (x2 + x3 * iQ))) * uQ_sq
+
 /-- `Qm31::new` and `Qm31::coords` are inverse: `coords` returns the four limbs in order. -/
 theorem qm31_new_correct (a b c d : m31.M31) :
     qm31.Qm31.new a b c d = .ok (Array.make 4#usize [a, b, c, d]) := rfl
@@ -242,6 +419,7 @@ theorem qm31_one_correct : absQ qm31.Qm31.ONE = 1 ∧ Canon qm31.Qm31.ONE := by
 #print axioms qm31_sub_correct
 #print axioms qm31_mul_m31_correct
 #print axioms qm31_mul_field
+#print axioms qm31_square_correct
 #print axioms qm31_coords_correct
 #print axioms qm31_from_m31_correct
 
