@@ -8,6 +8,7 @@ set -euo pipefail
 proofs_dir=$(cd "$(dirname "$0")" && pwd)
 crate_dir=$(cd "$proofs_dir/.." && pwd)
 
+python3 "$proofs_dir/generate_checked.py" --check
 python3 - "$crate_dir" "$proofs_dir" <<'PY'
 import os
 import re
@@ -118,6 +119,8 @@ with open(tsv_path, encoding="utf-8") as f:
 
 # (b) Every public function must have a row, and every row must match an existing public function.
 rust_key_set = set(rust_keys)
+if len(rust_key_set) != len(rust_keys) or len(rust_keys) != 477:
+    errors.append("expected 477 distinct public functions")
 for mod, item, loc in rust_items:
     if (mod, item) not in seen:
         errors.append(f"uncovered public function: {mod}::{item} ({loc})")
@@ -141,7 +144,7 @@ def index_lean_theorems(path):
                 if ns_stack and ns_stack[-1] == m_end.group(1):
                     ns_stack.pop()
                 continue
-            m_thm = re.match(r"^(?:@\[[^\]]*\]\s+)?(?:theorem|lemma)\s+([A-Za-z0-9_']+)", s)
+            m_thm = re.match(r"^(?:@\[[^\]]*\]\s+)?(?:theorem|lemma)\s+([A-Za-z0-9._']+)", s)
             if m_thm:
                 name = m_thm.group(1)
                 full = ".".join(ns_stack + [name]) if ns_stack else name
@@ -159,6 +162,17 @@ for lineno, mod, item, thm_field, lean_file in rows:
     for thm in [t.strip() for t in thm_field.split(",") if t.strip()]:
         if thm not in lean_index[lean_file]:
             errors.append(f"coverage.tsv:{lineno}: theorem {thm} not found in {lean_file}")
+
+# The generator checks the mapping of each row to the exact translated name.
+# Lean checks that at least one theorem per row mentions that constant.
+checked_theorems = set()
+for group in ("M31", "Goldilocks", "BabyBear", "KoalaBear", "Poseidon", "Tower"):
+    checked_theorems.update(index_lean_theorems(os.path.join(lean_dir, f"Checked{group}.lean")))
+for lineno, mod, item, thm_field, _ in rows:
+    for name in thm_field.split(","):
+        checked = name.strip().replace("SolmathFields.", "SolmathFieldsChecked.", 1)
+        if checked not in checked_theorems:
+            errors.append(f"coverage.tsv:{lineno}: missing checked theorem {checked}")
 
 # (d) Fail on any sorry, axiom, native_decide, or admit in proofs/lean, including
 # SolmathFields/ (skipping only the unimported Aeneas template file
@@ -189,8 +203,9 @@ if errors:
     sys.exit(1)
 
 print(
-    f"coverage OK: {len(rust_items)}/{len(rust_items)} public functions covered, "
-    f"{sum(len([t for t in r[3].split(',') if t.strip()]) for r in rows)} theorem references verified, "
+    f"overflow checks off: {len(rows)}/{len(rust_items)} public functions, "
+    f"overflow checks on: {len(rows)}/{len(rust_items)} public functions, "
+    f"{len(checked_theorems)} theorem references per setting, "
     f"{checked_lean_files} Lean proof files free of sorry/axiom/native_decide/admit"
 )
 PY

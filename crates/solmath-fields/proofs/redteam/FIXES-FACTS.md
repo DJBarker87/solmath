@@ -37,6 +37,8 @@ Facts only, for the changelog and README writer.
 - Package version in `Cargo.toml` set to `"0.2.0"`.
 - Added Plonky3 0.8.0 `TruncatedPermutation` differential tests for `compress` across all 8 Poseidon2 layouts in `tests/differential.rs`, and regression/contract tests in `tests/contracts.rs`.
 - `bench/RESULTS.md` now documents in `Measurement method` that scalar and extension inverse benchmark chains alternate between `x` and `1/x` (with `gl.inv_fresh` and `gl.inv_vartime_fresh` supplying fresh inputs via `reduce(x ^ k)`).
+- Lean checked all 477 public functions with release overflow checks both off and on, with the same hypotheses in each setting.
+- The two translations differ in 153 definitions. The 501 checked theorem references and the refinement proofs use only standard Lean axioms (`proofs/CHECKS-ON.md`).
 
 ## Second review
 

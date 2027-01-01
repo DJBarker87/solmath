@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check the proofs, translation freshness, and AXIOMS.txt.
-#   proofs/check.sh AENEAS_LEAN_DIR [TOOLS_DIR]
+#   proofs/check.sh AENEAS_LEAN_DIR [TOOLS_DIR] [--update-axioms]
 # AENEAS_LEAN_DIR is `backends/lean` of Aeneas at 0d21a9ec, built with
 # `lake exe cache get && lake build Aeneas` (Lean 4.36.0-rc2).
 # TOOLS_DIR holds `charon`, `charon-driver` and `aeneas` (or pass via
@@ -20,18 +20,41 @@ tools=$(cd "$tools_arg" && pwd)
 "$proofs_dir/coverage.sh"
 out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
 "$proofs_dir/translate.sh" "$tools" "$out/gen"
-for gen_file in Types.lean Funs.lean FunsExternal_Template.lean; do
-  if ! diff -u "$proofs_dir/lean/SolmathFields/$gen_file" "$out/gen/SolmathFields/$gen_file"; then
-    echo "FAIL: committed proofs/lean/SolmathFields/$gen_file differs from fresh translation of src/" >&2
+for gen_file in SolmathFields/{Types,Funs,FunsExternal_Template}.lean SolmathFieldsChecked/Funs.lean; do
+  if ! diff -u "$proofs_dir/lean/$gen_file" "$out/gen/$gen_file"; then
+    echo "FAIL: committed proofs/lean/$gen_file differs from fresh translation of src/" >&2
     exit 1
   fi
 done
 cd "$proofs_dir/lean"
-mkdir "$out/SolmathFields"
+mkdir "$out/SolmathFields" "$out/SolmathFieldsChecked"
 path="$out:$lib/.lake/build/lib/lean"
 for d in "$lib"/.lake/packages/*; do path="$path:$d/.lake/build/lib/lean"; done
-for m in SolmathFields/Types SolmathFields/FunsExternal SolmathFields/Funs Poseidon Field Common Qm31 Sponge Inv Bytes Quintic Decic BabyBear BabyBearQuintic BabyBearDecic BabyBearPoseidon2 KoalaBear KoalaBearExt KoalaBearQuintic KoalaBearDecic KoalaBearPoseidon Goldilocks GoldilocksExt GoldilocksPoseidon2; do
-  LEAN_PATH="$path" lean -R . -o "$out/$m.olean" "$m.lean" >"$out/log" 2>&1 || { cat "$out/log"; exit 1; }
+modules=(
+  SolmathFields/Types SolmathFields/FunsExternal SolmathFields/Funs
+  Poseidon Field Common Qm31 Sponge Inv Bytes Quintic Decic
+  BabyBear BabyBearQuintic BabyBearDecic BabyBearPoseidon2
+  KoalaBear KoalaBearExt KoalaBearQuintic KoalaBearDecic KoalaBearPoseidon
+  Goldilocks GoldilocksExt GoldilocksPoseidon2
+  SolmathFieldsChecked/Funs CheckedOps CheckedBounds Transfer
+  RefineM31 CheckedQm31 CheckedM31 RefineGoldilocks CheckedGoldilocks
+  RefineBabyBear CheckedBabyBear RefineKoalaBear CheckedKoalaBear
+  RefinePoseidon CheckedPoseidon RefineTower CheckedTower
+)
+for m in "${modules[@]}"; do
+  for attempt in 1 2; do
+    if [[ -r /proc/meminfo ]]; then
+      awk '/MemAvailable:/ && $2 < 10485760 {exit 1}' /proc/meminfo || {
+        echo "Less than 10 GiB available before $m" >&2; exit 1;
+      }
+    fi
+    echo "Checking $m.lean (attempt $attempt)"
+    rc=0
+    LEAN_PATH="$path" timeout 900 lean -j1 -R . -o "$out/$m.olean" "$m.lean" >"$out/log" 2>&1 || rc=$?
+    if [[ $rc == 0 ]]; then break; fi
+    cat "$out/log"
+    if [[ $rc != 124 || $attempt == 2 ]]; then exit "$rc"; fi
+  done
   if grep -E "declaration uses .sorry|sorryAx" "$out/log"; then exit 1; fi
   awk '
     /depends on axioms|does not depend on any axioms/ { if (active) print buf; buf = $0; active = 1; next }
@@ -40,10 +63,6 @@ for m in SolmathFields/Types SolmathFields/FunsExternal SolmathFields/Funs Posei
     END { if (active) print buf }
   ' "$out/log" | tee -a "$out/axioms"
 done
-if ! diff -u "$proofs_dir/AXIOMS.txt" "$out/axioms"; then
-  echo "FAIL: freshly printed axioms differ from committed proofs/AXIOMS.txt" >&2
-  exit 1
-fi
 python3 - "$proofs_dir/coverage.tsv" "$out/axioms" <<'PYTHON'
 import csv
 import re
@@ -52,6 +71,11 @@ import sys
 with open(sys.argv[1], encoding="utf-8") as src:
     expected = {name.strip() for row in csv.DictReader(src, delimiter="\t")
                 for name in row["theorem"].split(",")}
+expected |= {name.replace("SolmathFields.", "SolmathFieldsChecked.", 1) for name in expected}
+from pathlib import Path
+for pattern in ("Refine*.lean", "Checked*.lean"):
+    for module in Path(".").glob(pattern):
+        expected.update(re.findall(r"^#print axioms (\S+)", module.read_text(), re.M))
 standard = {"propext", "Classical.choice", "Quot.sound"}
 seen = set()
 with open(sys.argv[2], encoding="utf-8") as log:
@@ -70,4 +94,11 @@ with open(sys.argv[2], encoding="utf-8") as log:
 if expected - seen:
     sys.exit(f"Missing #print axioms for {sorted(expected - seen)}")
 PYTHON
+if [[ ${3:-} == --update-axioms ]]; then
+  cp "$out/axioms" "$proofs_dir/AXIOMS.txt"
+fi
+if ! diff -u "$proofs_dir/AXIOMS.txt" "$out/axioms"; then
+  echo "FAIL: freshly printed axioms differ from committed proofs/AXIOMS.txt" >&2
+  exit 1
+fi
 echo "all proofs checked"
