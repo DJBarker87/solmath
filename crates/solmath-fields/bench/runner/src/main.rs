@@ -322,6 +322,62 @@ fn rows() -> Vec<Row> {
         r!("p2.kbw16.merkle20_verify", OURS, "KoalaBear width 16 merkle::verify_path depth 20", 370, M),
         r!("p2.kbw24.merkle20_verify", OURS, "KoalaBear width 24 merkle::verify_path depth 20", 371, M),
     ]);
+    // BabyBear and KoalaBear Ext5 / Ext10 (0.2.0)
+    for (f, o5, p5, o10, name) in [
+        ("bb", 400u16, 416u16, 424u16, "BabyBear"),
+        ("kb", 440u16, 456u16, 464u16, "KoalaBear"),
+    ] {
+        let e5 = [
+            ("add", "add", 0u16, C),
+            ("sub", "sub", 1, C),
+            ("neg", "neg incl. black_box", 2, C),
+            ("mul", "mul", 3, C),
+            ("square", "square", 4, C),
+            ("mul_base", "mul by base", 5, C),
+            ("frobenius", "frobenius", 6, C),
+            ("inv", "inverse", 7, I),
+            ("bytes", "to/from_le_bytes round trip", 8, C),
+            ("dot_base", "dot_base, 256 terms", 9, P),
+            ("dot_product", "dot_product, 256 terms", 10, P),
+            ("batch_inv", "batch_inv, 64 elements", 11, P),
+            ("eval_poly", "eval_poly, 64 terms", 12, P),
+            ("mul_add", "mul_add", 13, C),
+            ("mul_double", "mul_double", 14, C),
+        ];
+        for (k, o, d, c) in e5 {
+            v.push(r!(leak(format!("{f}5.{k}")), OURS, leak(format!("{name} Ext5 {o}")), o5 + d, c));
+        }
+        let p3e5 = [
+            ("add", "add", 0u16, C),
+            ("sub", "sub", 1, C),
+            ("mul", "mul", 2, C),
+            ("square", "square", 3, C),
+            ("inv", "inverse", 4, I),
+            ("frobenius", "frobenius", 5, C),
+        ];
+        for (k, o, d, c) in p3e5 {
+            v.push(r!(leak(format!("{f}5.{k}")), P3, leak(format!("{name} Ext5 {o}")), p5 + d, c));
+        }
+        let e10 = [
+            ("add", "add", 0u16, C),
+            ("sub", "sub", 1, C),
+            ("neg", "neg incl. black_box", 2, C),
+            ("mul", "mul", 3, C),
+            ("square", "square", 4, C),
+            ("mul_base", "mul by base", 5, C),
+            ("mul_f", "mul by Ext5", 6, C),
+            ("inv", "inverse", 7, I),
+            ("bytes", "to/from_le_bytes round trip", 8, C),
+            ("dot_f", "dot_f, 64 terms", 9, P),
+            ("dot_product", "dot_product, 64 terms", 10, P),
+            ("batch_inv", "batch_inv, 64 elements", 11, P),
+            ("dot_base", "dot_base, 64 terms", 12, P),
+            ("mul_add", "mul_add", 13, C),
+        ];
+        for (k, o, d, c) in e10 {
+            v.push(r!(leak(format!("{f}10.{k}")), OURS, leak(format!("{name} Ext10 {o}")), o10 + d, c));
+        }
+    }
     v
 }
 

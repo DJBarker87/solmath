@@ -1,8 +1,20 @@
 //! BabyBear prime field (`p = 15 * 2^27 + 1`), its Plonky3 degree-4 binomial
 //! extension `F[X] / (X^4 - 11)`, and Poseidon2 at widths 16 and 24.
 
+pub mod decic;
 #[cfg(feature = "poseidon2")]
 pub mod poseidon2;
+pub mod quintic;
+
+/// Degree-5 binomial extension `BabyBear[X] / (X^5 - 2)`, matching Plonky3's
+/// `BinomialExtensionField<BabyBear, 5>`.
+pub use quintic::Quintic as BabyBearExt5;
+/// Degree-10 quadratic extension `BabyBearExt5[Y] / (Y^2 - 11)`.
+pub use decic::Decic as BabyBearExt10;
+/// Alias for [`BabyBearExt5`].
+pub type Ext5 = BabyBearExt5;
+/// Alias for [`BabyBearExt10`].
+pub type Ext10 = BabyBearExt10;
 
 /// The BabyBear prime `15 * 2^27 + 1 = 2013265921`.
 pub const P: u32 = 0x7800_0001;

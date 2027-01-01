@@ -189,6 +189,12 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         320..=333 => zk9((op - 320) as u8, n, &i),
         340..=341 => p3_w32((op - 340) as u8, n, &i),
         350..=371 => ours_v020((op - 350) as u8, n, &i),
+        400..=414 => ours_bb5((op - 400) as u8, n, &i),
+        416..=421 => p3_bb5((op - 416) as u8, n, &i),
+        424..=437 => ours_bb10((op - 424) as u8, n, &i),
+        440..=454 => ours_kb5((op - 440) as u8, n, &i),
+        456..=461 => p3_kb5((op - 456) as u8, n, &i),
+        464..=477 => ours_kb10((op - 464) as u8, n, &i),
         _ => false,
     };
     if ok {
@@ -1387,4 +1393,230 @@ fn ours_v020(k: u8, n: u32, i: &In) -> bool {
         _ => return false,
     }
     true
+}
+
+// ---------------------------------------------------------------- BabyBear & KoalaBear Ext5 / Ext10
+
+macro_rules! ours_ext5_bench {
+    ($fname:ident, $B:ty, $E:path) => {
+        #[inline(never)]
+        fn $fname(k: u8, n: u32, i: &In) -> bool {
+            type B = $B;
+            use $E as E;
+            let q = |m: usize| E([i.w(m), i.w(m + 1), i.w(m + 2), i.w(m + 3), i.w(m + 4)]);
+            let mut a = q(0);
+            let mut b = q(5);
+            let c = q(10);
+            let s = B::reduce(i.w(20) as u64);
+            match k {
+                0 => fib!(n, a, b, a.add(b)),
+                1 => fib!(n, a, b, a.sub(b)),
+                2 => chain!(n, a, black_box(a).neg()),
+                3 => fib!(n, a, b, a.mul(b)),
+                4 => chain!(n, a, a.square()),
+                5 => chain!(n, a, a.mul_base(s)),
+                6 => chain!(n, a, a.frobenius()),
+                7 => chain!(n, a, a.try_inv().unwrap_or(a)),
+                8 => chain!(n, a, E::from_le_bytes(&black_box(a.to_le_bytes())).unwrap_or(a)),
+                9 => {
+                    let xs: Vec<E> = (0..EXT_DOT_LEN)
+                        .map(|j| E([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
+                        .collect();
+                    let bs: Vec<B> = (0..EXT_DOT_LEN).map(|j| B::reduce(i.s(j + 13) as u64)).collect();
+                    let mut acc = E::ZERO;
+                    for _ in 0..n {
+                        acc = acc.add(E::dot_base(black_box(&xs[..]), black_box(&bs[..])));
+                    }
+                    let _ = black_box(acc);
+                }
+                10 => {
+                    let xs: Vec<E> = (0..EXT_DOT_LEN)
+                        .map(|j| E([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
+                        .collect();
+                    let ys: Vec<E> = (0..EXT_DOT_LEN)
+                        .map(|j| E([i.s(5 * j + 17), i.s(5 * j + 18), i.s(5 * j + 19), i.s(5 * j + 20), i.s(5 * j + 21)]))
+                        .collect();
+                    let mut acc = E::ZERO;
+                    for _ in 0..n {
+                        acc = acc.add(E::dot_product(black_box(&xs[..]), black_box(&ys[..])));
+                    }
+                    let _ = black_box(acc);
+                }
+                11 => {
+                    let mut vals: Vec<E> = (0..BATCH_LEN)
+                        .map(|j| {
+                            let c0 = i.s(5 * j);
+                            E([if c0 == 0 { 1 } else { c0 }, i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)])
+                        })
+                        .collect();
+                    let mut scratch = alloc::vec![E::ZERO; BATCH_LEN];
+                    for _ in 0..n {
+                        if !E::batch_inv(black_box(&mut vals[..]), &mut scratch[..]) {
+                            return false;
+                        }
+                    }
+                    let _ = black_box(&vals);
+                }
+                12 => {
+                    let cs: Vec<E> = (0..EXT_POLY_LEN)
+                        .map(|j| E([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
+                        .collect();
+                    let mut x = a;
+                    for _ in 0..n {
+                        x = E::eval_poly(black_box(&cs[..]), black_box(x));
+                    }
+                    let _ = black_box(x);
+                }
+                13 => fib!(n, a, b, a.mul_add(b, c)),
+                14 => fib!(n, a, b, a.mul_double(b)),
+                _ => return false,
+            }
+            true
+        }
+    };
+}
+
+ours_ext5_bench!(ours_bb5, solmath_fields::BabyBear, solmath_fields::BabyBearExt5);
+ours_ext5_bench!(ours_kb5, solmath_fields::KoalaBear, solmath_fields::KoalaBearExt5);
+
+macro_rules! ours_ext10_bench {
+    ($fname:ident, $B:ty, $F:path, $G:ty) => {
+        #[inline(never)]
+        fn $fname(k: u8, n: u32, i: &In) -> bool {
+            type B = $B;
+            use $F as F;
+            type G = $G;
+            let q = |m: usize| F([i.w(m), i.w(m + 1), i.w(m + 2), i.w(m + 3), i.w(m + 4)]);
+            let mut a = G::new(q(0), q(5));
+            let mut b = G::new(q(10), q(15));
+            let f = q(12);
+            let s = B::reduce(i.w(20) as u64);
+            match k {
+                0 => fib!(n, a, b, a.add(b)),
+                1 => fib!(n, a, b, a.sub(b)),
+                2 => chain!(n, a, black_box(a).neg()),
+                3 => fib!(n, a, b, a.mul(b)),
+                4 => chain!(n, a, a.square()),
+                5 => chain!(n, a, a.mul_base(s)),
+                6 => chain!(n, a, a.mul_f(f)),
+                7 => chain!(n, a, a.try_inv().unwrap_or(a)),
+                8 => chain!(n, a, G::from_le_bytes(&black_box(a.to_le_bytes())).unwrap_or(a)),
+                9 => {
+                    let gs: Vec<G> = (0..EXT_POLY_LEN)
+                        .map(|j| {
+                            G::new(
+                                F([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                                F([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                            )
+                        })
+                        .collect();
+                    let fs: Vec<F> = (0..EXT_POLY_LEN)
+                        .map(|j| F([i.s(5 * j + 11), i.s(5 * j + 12), i.s(5 * j + 13), i.s(5 * j + 14), i.s(5 * j + 15)]))
+                        .collect();
+                    let mut acc = G::ZERO;
+                    for _ in 0..n {
+                        acc = acc.add(G::dot_f(black_box(&gs[..]), black_box(&fs[..])));
+                    }
+                    let _ = black_box(acc);
+                }
+                10 => {
+                    let gs: Vec<G> = (0..EXT_POLY_LEN)
+                        .map(|j| {
+                            G::new(
+                                F([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                                F([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                            )
+                        })
+                        .collect();
+                    let hs: Vec<G> = (0..EXT_POLY_LEN)
+                        .map(|j| {
+                            G::new(
+                                F([i.s(10 * j + 23), i.s(10 * j + 24), i.s(10 * j + 25), i.s(10 * j + 26), i.s(10 * j + 27)]),
+                                F([i.s(10 * j + 28), i.s(10 * j + 29), i.s(10 * j + 30), i.s(10 * j + 31), i.s(10 * j + 32)]),
+                            )
+                        })
+                        .collect();
+                    let mut acc = G::ZERO;
+                    for _ in 0..n {
+                        acc = acc.add(G::dot_product(black_box(&gs[..]), black_box(&hs[..])));
+                    }
+                    let _ = black_box(acc);
+                }
+                11 => {
+                    let mut vals: Vec<G> = (0..BATCH_LEN)
+                        .map(|j| {
+                            let c0 = i.s(10 * j);
+                            G::new(
+                                F([if c0 == 0 { 1 } else { c0 }, i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                                F([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                            )
+                        })
+                        .collect();
+                    let mut scratch = alloc::vec![G::ZERO; BATCH_LEN];
+                    for _ in 0..n {
+                        if !G::batch_inv(black_box(&mut vals[..]), &mut scratch[..]) {
+                            return false;
+                        }
+                    }
+                    let _ = black_box(&vals);
+                }
+                12 => {
+                    let gs: Vec<G> = (0..EXT_POLY_LEN)
+                        .map(|j| {
+                            G::new(
+                                F([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                                F([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                            )
+                        })
+                        .collect();
+                    let bs: Vec<B> = (0..EXT_POLY_LEN).map(|j| B::reduce(i.s(j + 13) as u64)).collect();
+                    let mut acc = G::ZERO;
+                    for _ in 0..n {
+                        acc = acc.add(G::dot_base(black_box(&gs[..]), black_box(&bs[..])));
+                    }
+                    let _ = black_box(acc);
+                }
+                13 => fib!(n, a, b, a.mul_add(b, a)),
+                _ => return false,
+            }
+            true
+        }
+    };
+}
+
+ours_ext10_bench!(ours_bb10, solmath_fields::BabyBear, solmath_fields::BabyBearExt5, solmath_fields::BabyBearExt10);
+ours_ext10_bench!(ours_kb10, solmath_fields::KoalaBear, solmath_fields::KoalaBearExt5, solmath_fields::KoalaBearExt10);
+
+#[inline(always)]
+fn p3_ext5_ops<F, E>(k: u8, n: u32, i: &In) -> bool
+where
+    F: p3_field::PrimeField32,
+    E: p3_field::ExtensionField<F> + p3_field::extension::HasFrobenius<F>,
+{
+    let mut x = E::from_basis_coefficients_fn(|j| F::from_u32(i.w(j)));
+    let mut y = E::from_basis_coefficients_fn(|j| F::from_u32(i.w(j + 5)));
+    match k {
+        0 => fib!(n, x, y, x + y),
+        1 => fib!(n, x, y, x - y),
+        2 => fib!(n, x, y, x * y),
+        3 => chain!(n, x, x.square()),
+        4 => chain!(n, x, x.try_inverse().unwrap_or(x)),
+        5 => chain!(n, x, x.frobenius()),
+        _ => return false,
+    }
+    true
+}
+
+#[inline(never)]
+fn p3_bb5(k: u8, n: u32, i: &In) -> bool {
+    use p3_baby_bear::BabyBear as F;
+    type E = p3_field::extension::BinomialExtensionField<F, 5>;
+    p3_ext5_ops::<F, E>(k, n, i)
+}
+
+#[inline(never)]
+fn p3_kb5(k: u8, n: u32, i: &In) -> bool {
+    use p3_koala_bear::KoalaBear as F;
+    type E = p3_field::extension::QuinticTrinomialExtensionField<F>;
+    p3_ext5_ops::<F, E>(k, n, i)
 }

@@ -35,6 +35,10 @@
 - Added `tests/domain_separation.rs` pinning the documented width-16 and
   width-24 hash/compress identities and lane-23 separation for non-zero `M31`
   compression domains.
+- Added degree-5 and degree-10 extension field modules for BabyBear and KoalaBear in `crates/solmath-fields`: `baby_bear::quintic` (`BabyBear[X] / (X^5 - 2)`, matching Plonky3 0.8.0), `baby_bear::decic` (`BabyBearQuintic[Y] / (Y^2 - 11)`), `koala_bear::quintic` (`KoalaBear[X] / (X^5 + X^2 - 1)`, matching Plonky3 0.8.0), and `koala_bear::decic` (`KoalaBearQuintic[Y] / (Y^2 - 3)`), with full API parity to the M31 `quintic` and `decic` modules including delayed-reduction helpers, `Prepared`, `DenseDot`, `ScalarDot`, `DenseDotGF`, `dot_base`, `dot_f`, `dot_product`, `batch_inv`, `eval_poly`, Frobenius maps, fixed-chain Itoh-Tsujii inversion, byte codecs, and 256-bit/512-bit samplers.
+- Added `crates/solmath-fields/tests/ext5_ext10.rs` with 100,000 random inputs per operation against Plonky3 0.8.0 (degree 5) and an independent `u128` schoolbook reference (degree 10) plus field-axiom tests under both `overflow-checks` settings.
+- Added sBPF v3 Mollusk 0.17.1 benchmarks, Plonky3 0.8.0 degree-5 comparison columns, instruction profiles, stack probes (max 320 bytes in `kb5_batch_inv`), and experiment ledger (`bench/experiments/measured.tsv`) under both `overflow-checks` settings.
+- Added Aeneas-translated Lean 4 proofs (`BabyBearQuintic.lean`, `BabyBearDecic.lean`, `KoalaBearQuintic.lean`, `KoalaBearDecic.lean`) covering all four irreducibility proofs and all 152 new public functions.
 
 ## solmath-fields 0.1.0 - 2027-01-01
 

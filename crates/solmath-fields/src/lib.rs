@@ -27,11 +27,11 @@ pub mod baby_bear;
 pub mod koala_bear;
 
 #[cfg(feature = "baby-bear")]
-pub use baby_bear::{BabyBear, BabyBearExt4, BabyBearExt4Wide};
+pub use baby_bear::{BabyBear, BabyBearExt10, BabyBearExt4, BabyBearExt4Wide, BabyBearExt5};
 #[cfg(feature = "m31")]
 pub use decic::Decic;
 #[cfg(feature = "koala-bear")]
-pub use koala_bear::{KoalaBear, KoalaBearExt4, KoalaBearExt4Wide};
+pub use koala_bear::{KoalaBear, KoalaBearExt10, KoalaBearExt4, KoalaBearExt4Wide, KoalaBearExt5};
 #[cfg(feature = "m31")]
 pub use m31::{M31, P};
 #[cfg(feature = "m31")]
