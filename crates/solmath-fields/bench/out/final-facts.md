@@ -4,22 +4,22 @@ All numbers below are measured or checked on branch `solmath-fields-final` from 
 
 ## Counts and formal verification figures
 
-- **Public functions**: 167 `pub fn` / `pub const fn` items (up from 155 at `ff2d420`: 19 added, 6 made private or `pub(crate)` in `quintic`, and 1 dead helper `quintic::m31_inv` removed).
-- **Proof coverage (`proofs/coverage.sh`)**: `167/167` public functions covered, `177` theorem references verified, `14` Lean proof files free of `sorry`, `axiom`, `native_decide`, and `admit`.
-- **Lean theorem and lemma declarations**: `983` total across the 14 proof files (up from `679` at `ff2d420`: `9` internal helper statements changed, `77` removed, `381` added). Every theorem listed in `proofs/coverage.tsv` at `ff2d420` for functions that remain in the crate (including M31 width-24 `SolmathFields.Correct.permute_correct`, `SolmathFields.Correct.compress_correct`, and `SolmathFields.Correct.hash_correct`) is byte-identical in statement; `m31_inv_correct` and `m31_inv_pow` were removed with the deleted dead helper `quintic::m31_inv` (see `proofs/STATEMENTS-DIFF.md`).
-- **Axioms (`proofs/AXIOMS.txt`)**: `198` `#print axioms` lines; every line is within `[propext, Classical.choice, Quot.sound]`.
+- **Public functions**: 176 `pub fn` / `pub const fn` items (up from 167 at `203f1cf` and 155 at `ff2d420`: 20 added since `ff2d420`, 2 previously private `quintic` helpers made public, 6 previously internalised `quintic` helpers restored to `pub`, and 1 dead helper `quintic::m31_inv` removed; 4 `quintic` constants were also made public: `P_U64`, `P_U32`, `FROB1`, `FROB2`).
+- **Proof coverage (`proofs/coverage.sh`)**: `176/176` public functions covered, `189` theorem references verified, `14` Lean proof files free of `sorry`, `axiom`, `native_decide`, and `admit`.
+- **Lean theorem and lemma declarations**: `986` total across the 14 proof files (`983` audited against `ff2d420` in `proofs/STATEMENTS-DIFF.md`, plus `3` added in `b30728d`: `m31_double_correct`, `fold_m31_canonical`, and `frob_apply_correct`). Every theorem listed in `proofs/coverage.tsv` at `ff2d420` for functions that remain in the crate (including M31 width-24 `SolmathFields.Correct.permute_correct`, `SolmathFields.Correct.compress_correct`, and `SolmathFields.Correct.hash_correct`) is byte-identical in statement; `m31_inv_correct` and `m31_inv_pow` were removed with the deleted dead helper `quintic::m31_inv` (see `proofs/STATEMENTS-DIFF.md`).
+- **Axioms (`proofs/AXIOMS.txt`)**: `201` `#print axioms` lines; every line is within `[propext, Classical.choice, Quot.sound]`.
 - **Translation toolchain**: Charon `0.1.315`, Aeneas `0d21a9ec7bbbb110110cacc14464a47fd71c8705` (`nightly-2026.11.10-0d21a9e`), Rust `nightly-2026-09-17`, Lean `4.36.0-rc2`.
-- **Translation SHA-256 hashes** (`proofs/translate.sh`, exit 0, wall 99.32 s, peak RSS 1,276,660 KiB, swap 0):
-  - `proofs/lean/SolmathFields/Types.lean`: `d019585798e766f5952499f44ee7c1fb6f33e4a4ace4cb35d1d4cbdb591d42e6`
-  - `proofs/lean/SolmathFields/Funs.lean`: `04156584c50ac6b1d60d10aa3d887cfb143051d3aa2a433bc2a6017e1aed8506`
+- **Translation SHA-256 hashes** (`proofs/translate.sh`, exit 0, wall 91.49 s, peak RSS 1,491,964 KiB, swap 0):
+  - `proofs/lean/SolmathFields/Types.lean`: `d5abb45ee01cab6423f8dcf787f49e27bae00e6f44f7ee99f7cc2c7078505490`
+  - `proofs/lean/SolmathFields/Funs.lean`: `ee236ff4b1458355fbd677b5298f6c95f88af08ada7dc20b11f14153a1c5c77f`
   - `proofs/lean/SolmathFields/FunsExternal.lean`: `df057687415ebcab088479eb4fb4e51ae348ffb6d4e8f5ac268910e811604889`
-- **Empty-object proof replay (`proofs/check.sh`)**: exit `0`, wall `357.52 s`, peak RSS `7,058,512 KiB` (~6.73 GiB), swap `0`, `all proofs checked`.
+- **Empty-object proof replay (`proofs/check.sh`)**: exit `0`, wall `285.39 s`, peak RSS `7,053,792 KiB` (~6.73 GiB), swap `0`, `all proofs checked`.
 - **Stack and ELF size (sBPF v3, platform-tools v1.57)**:
   - Deepest stack frame: `288` bytes (`poseidon2::permute`), down from `392` bytes at `ff2d420`; all 109 public-function probes are well below the 4,096-byte sBPF frame limit.
   - Minimal program ELF sizes: bare `800` B; `m31` `2,944` B; `m31 + poseidon2` `17,560` B; `baby-bear` `3,560` B; `baby-bear + poseidon2` `59,376` B (`.text` `55,000` B); `koala-bear` `3,072` B; `koala-bear + poseidon2` `48,632` B.
-- **Tests**: `15` differential tests (`tests/differential.rs`) + `3` optimisation/stress tests (`tests/m31_opt.rs`) + `20` doctests, all passing in both `overflow-checks=off` and `overflow-checks=on` release builds. In `bench/runner`, `runner diff` verified exact canonical coordinate agreement against `sbpf-stark-preview` (`8a8839bb`) across 16 edge + 100,000 random inputs for `m31_reduce64`, 144 edge pairs + 100,000 random pairs for `Qm31` (`add`, `mul_rank7`, `mul_karatsuba9`), and 144 edge pairs + 100,000 random pairs for `BabyBear4` (`add`, `mul_rank7`, `mul_schoolbook`).
-- **Package**: `19` files, `309.5 KiB` uncompressed (`60.1 KiB` compressed `.crate`; exact byte count and SHA-256 recorded in `bench/out/release-record.md`); `bench/` is excluded from the published crate.
-- **CU stability vs `e911618` / `fd16e4f`**: zero differences across all 223 prior measured CU rows in both overflow-check settings, plus 7 new rows for `sbpf-stark-preview` (`8a8839bb`, 230 rows per setting).
+- **Tests**: `15` differential tests (`tests/differential.rs`) + `3` optimisation/stress tests (`tests/m31_opt.rs`) + `29` doctests, all passing in both `overflow-checks=off` and `overflow-checks=on` release builds. In `bench/runner`, `runner diff` verified exact canonical coordinate agreement against `sbpf-stark-preview` (`8a8839bb`) across 16 edge + 100,000 random inputs for `m31_reduce64`, 144 edge pairs + 100,000 random pairs for `Qm31` (`add`, `mul_rank7`, `mul_karatsuba9`), and 144 edge pairs + 100,000 random pairs for `BabyBear4` (`add`, `mul_rank7`, `mul_schoolbook`).
+- **Package**: `19` files, `315.3 KiB` uncompressed (`61.5 KiB` compressed `.crate`; exact byte count and SHA-256 recorded in `bench/out/release-record.md`); `bench/` is excluded from the published crate.
+- **CU stability vs `203f1cf` / `e911618`**: zero differences across all 230 measured CU rows in both overflow-check settings (`bench/run.sh`, exit 0, wall 179.28 s, peak RSS 514,008 KiB, swap 0).
 
 ## Copy-ready function comparison table (sBPF v3, Mollusk, platform-tools v1.57)
 
@@ -150,7 +150,9 @@ CU per operation; `a / b` is `overflow-checks = false / true`, a single figure m
 - Slight code-layout increases vs `ff2d420` (+0.12 to +3.50 CU): `qm31.neg` (`22.62 / 22.62` -> `22.62 / 23.12`), `qm31.bytes` (`136.38 / 137.00` -> `138.75 / 140.50`), `quintic.bytes` (`30.00 / 29.88` -> `30.88 / 30.62`), `decic.bytes` (`64.38 / 64.50` -> `65.25 / 65.12`), `bb4.sub` and `kb4.sub` (`14.88` -> `15.00`), `bb4.mul` and `kb4.mul` (`68.00` -> `68.50`), `ip.bb` and `ip.kb` (`11,028` -> `11,030`, +0.02%).
 - `bb4.bytes` moved from behind Starkraft (`136` vs `122`) to ahead (`23.0` vs `122`).
 
-## New public functions (19 added since `ff2d420`)
+## New public functions (28 added or made public since `ff2d420`)
+
+### Added in earlier `solmath-fields-final` work (19 functions)
 
 | function | description |
 |:--|:--|
@@ -174,17 +176,31 @@ CU per operation; `a / b` is `overflow-checks = false / true`, a single figure m
 | `KoalaBearExt4::batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool` | In-place batch inversion over `KoalaBearExt4` using one base-field `KoalaBear::try_inv`. |
 | `KoalaBearExt4::eval_poly(coeffs: &[Self], x: Self) -> Self` | Horner polynomial evaluation over `KoalaBearExt4` with pre-scaled `W * x` coordinates. |
 
+### Verifier API expansion in `b30728d` (9 functions and 4 constants)
+
+See `bench/out/verifier-api.md` for the full 117-item mapping against the Aspis V2 verifier.
+
+| item | description |
+|:--|:--|
+| `M31::double(self) -> Self` | Thin composition `self.add(self)` returning canonical `2 * self mod p`. |
+| `quintic::P_U64` | Modulus `2^31 - 1` as `u64` for delayed-reduction arithmetic. |
+| `quintic::P_U32` | Modulus `2^31 - 1` as `u32` for canonical limb checks and masking. |
+| `quintic::FROB1` | Linear Frobenius map `x -> x^p` on the power basis of `F_{p^5}` (`[[u64; 5]; 4]`). |
+| `quintic::FROB2` | Squared Frobenius map `x -> x^{p^2}` on the power basis of `F_{p^5}` (`[[u64; 5]; 4]`). |
+| `quintic::fold_m31(x: u64) -> u64` | Two-step Mersenne fold of any `u64` to a canonical value `< p` returned as `u64`. |
+| `quintic::red1(x: u64) -> u32` | Single-step Mersenne reduction for `x < 2^31 * p`; returns canonical `u32 < p`. |
+| `quintic::red_u64(x: u64) -> u32` | Full Mersenne reduction of any `u64` to canonical `u32 < p`. |
+| `quintic::Quintic::mul_raw(self, rhs: Self) -> [u64; 5]` | Unreduced product of two canonical `Quintic` values (`limbs < 2^64`, reduced by `red_u64`). |
+| `quintic::Quintic::mul_lazy(self, rhs: Self) -> [u64; 5]` | Unreduced product folded once per limb (`limbs <= 28 * p`) for deferred accumulation. |
+| `quintic::Quintic::mul_double(self, rhs: Self) -> [u64; 5]` | Unreduced `2 * self * rhs` with limbs `< 2^64`, reduced by `red_u64`. |
+| `quintic::frob_apply(x: Quintic, m: &[[u64; 5]; 4]) -> Quintic` | Applies a Frobenius matrix with entries `< p` to canonical `x`, returning canonical `Quintic`. |
+| `quintic::inv_f(x: Quintic) -> Quintic` | Multiplicative inverse in `F_{p^5}` via Frobenius norm (`Quintic::ZERO` on zero). |
+
 ## API changes since `ff2d420`
 
-### Made private, `pub(crate)`, or removed (7 items in `quintic`)
+### Removed (1 item in `quintic`)
 
-- `quintic::Quintic::mul_raw` (internal helper; no longer `pub`)
-- `quintic::fold_m31` (internal helper; no longer `pub`)
-- `quintic::frob_apply` (internal helper; no longer `pub`)
-- `quintic::inv_f` (made `pub(crate)`; public entry point is `Quintic::try_inv`)
-- `quintic::m31_inv` (removed; unused after `M31::try_inv` and `quintic::inv_f` switched to dedicated chains)
-- `quintic::red1` (internal helper; no longer `pub`)
-- `quintic::red_u64` (internal helper; no longer `pub`)
+- `quintic::m31_inv` (removed; unused after `M31::try_inv` and `quintic::inv_f` switched to dedicated chains). The six `quintic` helpers internalised in `e11a767` (`Quintic::mul_raw`, `fold_m31`, `frob_apply`, `inv_f`, `red1`, `red_u64`) were restored to `pub` in `b30728d` with preconditions, bounds, doctests, and explicit Lean theorems.
 
 ### No longer `const fn` (2 items)
 
