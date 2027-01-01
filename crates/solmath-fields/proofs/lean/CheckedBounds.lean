@@ -39,3 +39,7 @@ theorem minus (hx : Between x a b) (hy : Between y c d) (h : d ≤ a) :
   omega
 
 end CheckedOps
+
+#print axioms CheckedOps.plus
+#print axioms CheckedOps.times
+#print axioms CheckedOps.minus

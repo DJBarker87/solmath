@@ -80,3 +80,5 @@ theorem Refinement.qm31.Qm31.mul (a b : qm31.Qm31) (ha : Canon a) (hb : Canon b)
     rem_eq _ pU (by decide), e8, e10, e11, e12, e14, e15, e16,
     e17, e18, e19, e20, e21, e22, e23, e24, e27, e28, e29, e30, e31, e32,
     e35, e36, e37, e38, e39, e40, e41, e42, e43, e46, e47, e48, e49, e50, e51, e52]
+
+#print axioms Refinement.qm31.Qm31.mul

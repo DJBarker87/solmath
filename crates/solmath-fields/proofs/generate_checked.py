@@ -170,7 +170,8 @@ set_option linter.unusedSimpArgs false
             imports += "import RefineGoldilocks\nimport RefineBabyBear\nimport RefineKoalaBear\n"
         prelude = prelude.replace("import CheckedOps", imports + "import CheckedOps")
     names = [n for n in off if group(n) == g and n in required and n != "qm31.Qm31.mul"]
-    yield f"Refine{g}", prelude + "\n".join(equality(n) for n in names)
+    audit = "".join(f"#print axioms Refinement.{n}\n" for n in names)
+    yield f"Refine{g}", prelude + "\n".join(equality(n) for n in names) + "\n" + audit
     selected = [row for row in rows if group(function(row)) == g]
     modules = sorted({r["file"][:-5] for r in selected})
     imports = ["Transfer", f"Refine{g}"] + modules

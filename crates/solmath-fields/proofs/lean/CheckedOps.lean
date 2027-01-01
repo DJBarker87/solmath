@@ -76,3 +76,13 @@ theorem limitBound (n : Usize) (h : 4 ≤ n.val) :
   omega
 
 end CheckedOps
+
+#print axioms CheckedOps.checkedAdd
+#print axioms CheckedOps.checkedMul
+#print axioms CheckedOps.checkedSub
+#print axioms CheckedOps.shiftL
+#print axioms CheckedOps.shiftR
+#print axioms CheckedOps.indexAdd
+#print axioms CheckedOps.indexSub
+#print axioms CheckedOps.indexLt
+#print axioms CheckedOps.limitBound
