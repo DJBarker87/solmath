@@ -9,7 +9,9 @@ pub struct M31(pub(crate) u32);
 
 #[allow(clippy::should_implement_trait)]
 impl M31 {
+    /// Additive identity (`0`).
     pub const ZERO: Self = Self(0);
+    /// Multiplicative identity (`1`).
     pub const ONE: Self = Self(1);
 
     /// Accept an integer already below `P`; `None` otherwise.
@@ -34,26 +36,31 @@ impl M31 {
         self.0
     }
 
+    /// Field addition `(self + rhs) mod P`.
     #[inline(always)]
     pub const fn add(self, rhs: Self) -> Self {
         Self::reduce((self.0 as u64).wrapping_add(rhs.0 as u64).wrapping_add(P64))
     }
 
+    /// Field subtraction `(self - rhs) mod P`.
     #[inline(always)]
     pub const fn sub(self, rhs: Self) -> Self {
         Self::reduce((self.0 as u64).wrapping_add(2 * P64).wrapping_sub(rhs.0 as u64))
     }
 
+    /// Additive inverse `-self mod P`.
     #[inline(always)]
     pub const fn neg(self) -> Self {
         Self::reduce(P64.wrapping_sub(self.0 as u64))
     }
 
+    /// Field multiplication `(self * rhs) mod P`.
     #[inline(always)]
     pub const fn mul(self, rhs: Self) -> Self {
         Self::reduce((self.0 as u64).wrapping_mul(rhs.0 as u64))
     }
 
+    /// Field squaring `self^2 mod P`.
     #[inline(always)]
     pub const fn square(self) -> Self {
         self.mul(self)
@@ -62,6 +69,13 @@ impl M31 {
     /// Inner product over the common length of `a` and `b`. Four products
     /// and the running residue are summed before each reduction, which keeps
     /// the sum below `4 (P - 1)^2 + P < 2^64`.
+    ///
+    /// ```
+    /// use solmath_fields::M31;
+    /// let a = [M31::reduce(2), M31::reduce(3)];
+    /// let b = [M31::reduce(4), M31::reduce(5)];
+    /// assert_eq!(M31::dot_product(&a, &b).get(), 23);
+    /// ```
     pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
         let n = if a.len() < b.len() { a.len() } else { b.len() };
         let mut a = &a[..n];
@@ -94,6 +108,12 @@ impl M31 {
     /// Sum of a slice with one `mod64` reduction per `1_048_576` terms.
     /// Processes sixteen elements per loop step; within each chunk the unreduced
     /// accumulator stays below `(1_048_576 + 1) * (P - 1) < 2^52 < 2^64`.
+    ///
+    /// ```
+    /// use solmath_fields::M31;
+    /// let xs = [M31::reduce(10), M31::reduce(20), M31::reduce(30)];
+    /// assert_eq!(M31::sum(&xs).get(), 60);
+    /// ```
     pub fn sum(mut xs: &[Self]) -> Self {
         let mut acc = 0u64;
         while !xs.is_empty() {
@@ -122,6 +142,12 @@ impl M31 {
     /// Evaluate the polynomial `coeffs[0] + coeffs[1] x + ... + coeffs[n - 1] x^(n - 1)`
     /// using degree-4 Horner blocks with one `mod64` per four coefficients
     /// (`4 (P - 1)^2 + (P - 1) < 2^64`). Returns `M31::ZERO` on an empty slice.
+    ///
+    /// ```
+    /// use solmath_fields::M31;
+    /// let coeffs = [M31::reduce(1), M31::reduce(2), M31::reduce(3)];
+    /// assert_eq!(M31::eval_poly(&coeffs, M31::reduce(5)).get(), 86);
+    /// ```
     pub fn eval_poly(mut coeffs: &[Self], x: Self) -> Self {
         if coeffs.is_empty() {
             return Self::ZERO;
@@ -158,6 +184,15 @@ impl M31 {
     /// one [`M31::try_inv`] and `3 (n - 1)` multiplications with `out` itself as
     /// scratch space (no heap). Returns `false` if lengths differ or any entry
     /// of `xs` is zero.
+    ///
+    /// ```
+    /// use solmath_fields::M31;
+    /// let xs = [M31::reduce(3), M31::reduce(7)];
+    /// let mut out = [M31::ZERO; 2];
+    /// assert!(M31::batch_inv(&xs, &mut out));
+    /// assert_eq!(xs[0].mul(out[0]), M31::ONE);
+    /// assert_eq!(xs[1].mul(out[1]), M31::ONE);
+    /// ```
     pub fn batch_inv(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {
@@ -206,6 +241,16 @@ impl M31 {
     /// (`scratch.len() >= xs.len()`), with one [`M31::try_inv`] and `3 (n - 1)`
     /// multiplications (no heap). Returns `false` (leaving `xs` unchanged) if
     /// `scratch` is too short or any entry of `xs` is zero.
+    ///
+    /// ```
+    /// use solmath_fields::M31;
+    /// let orig = [M31::reduce(3), M31::reduce(7)];
+    /// let mut xs = orig;
+    /// let mut scratch = [M31::ZERO; 2];
+    /// assert!(M31::batch_inv_in_place(&mut xs, &mut scratch));
+    /// assert_eq!(orig[0].mul(xs[0]), M31::ONE);
+    /// assert_eq!(orig[1].mul(xs[1]), M31::ONE);
+    /// ```
     pub fn batch_inv_in_place(xs: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = xs.len();
         if scratch.len() < n {
@@ -248,6 +293,7 @@ impl M31 {
         Self::new(u32::from_le_bytes(b))
     }
 
+    /// Encode the canonical residue as four little-endian bytes.
     #[inline(always)]
     pub const fn to_le_bytes(self) -> [u8; 4] {
         self.0.to_le_bytes()

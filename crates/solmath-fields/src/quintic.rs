@@ -27,19 +27,25 @@ const fn red_u64(x: u64) -> u32 {
     (x % P_U64) as u32
 }
 
+/// Element of the degree-5 extension `F = M31[X]/(X^5 - X - 6)` in canonical limbs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Quintic(pub [u32; 5]);
 
 impl Quintic {
+    /// Additive identity (`0`).
     pub const ZERO: Self = Self([0; 5]);
+    /// Multiplicative identity (`1`).
     pub const ONE: Self = Self([1, 0, 0, 0, 0]);
+    /// Extension generator `X` satisfying `X^5 = X + 6`.
     pub const X: Self = Self([0, 1, 0, 0, 0]);
 
+    /// Embed an `M31` element into `Quintic`.
     #[inline(always)]
     pub const fn from_m31(v: M31) -> Self {
         Self([v.0, 0, 0, 0, 0])
     }
 
+    /// Construct from five canonical `u32` limbs, returning `None` if any limb is `>= P`.
     #[inline(always)]
     pub fn from_limbs(limbs: [u32; 5]) -> Option<Self> {
         if limbs[0] < P_U32
@@ -54,11 +60,13 @@ impl Quintic {
         }
     }
 
+    /// Return the five canonical `u32` limbs.
     #[inline(always)]
     pub const fn to_limbs(self) -> [u32; 5] {
         self.0
     }
 
+    /// Decode 20 little-endian bytes, rejecting non-canonical limbs.
     #[inline(always)]
     pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
         if b.len() != 20 {
@@ -72,6 +80,7 @@ impl Quintic {
         Self::from_limbs([l0, l1, l2, l3, l4])
     }
 
+    /// Encode the five canonical limbs as 20 little-endian bytes.
     #[inline(always)]
     pub fn to_le_bytes(self) -> [u8; 20] {
         let mut out = [0u8; 20];
@@ -79,6 +88,7 @@ impl Quintic {
         out
     }
 
+    /// Write the 20 little-endian bytes of `self` into `out`.
     #[inline(always)]
     pub fn write_le_bytes(self, out: &mut [u8; 20]) {
         out[0..4].copy_from_slice(&self.0[0].to_le_bytes());
@@ -88,6 +98,7 @@ impl Quintic {
         out[16..20].copy_from_slice(&self.0[4].to_le_bytes());
     }
 
+    /// Extension-field addition.
     #[inline(always)]
     pub fn add(self, rhs: Self) -> Self {
         let mut out = [0u32; 5];
@@ -102,6 +113,7 @@ impl Quintic {
         Self(out)
     }
 
+    /// Extension-field subtraction.
     #[inline(always)]
     pub fn sub(self, rhs: Self) -> Self {
         let mut out = [0u32; 5];
@@ -116,6 +128,7 @@ impl Quintic {
         Self(out)
     }
 
+    /// Extension-field additive inverse.
     #[inline(always)]
     pub fn neg(self) -> Self {
         let mut out = [0u32; 5];
@@ -127,11 +140,13 @@ impl Quintic {
         Self(out)
     }
 
+    /// Compute `self + self`.
     #[inline(always)]
     pub fn double(self) -> Self {
         self.add(self)
     }
 
+    /// Multiply each limb by a base-field `M31` scalar.
     #[inline(always)]
     pub fn mul_m31(self, rhs: M31) -> Self {
         let s = rhs.0 as u64;
@@ -324,6 +339,7 @@ impl Quintic {
         ])
     }
 
+    /// Extension-field multiplication modulo `X^5 - X - 6`.
     #[inline(always)]
     pub fn mul(self, rhs: Self) -> Self {
         let r = self.mul_lazy(rhs);
@@ -390,12 +406,14 @@ impl Quintic {
         Self([r0, r1, r2, r3, r4])
     }
 
+    /// Compute `self^5`.
     #[inline(always)]
     pub fn pow5(self) -> Self {
         let s = self.square();
         s.square().mul(self)
     }
 
+    /// Compute `self^exp` by binary exponentiation.
     #[inline(always)]
     pub fn pow(self, mut exp: u64) -> Self {
         let mut base = self;
@@ -412,12 +430,14 @@ impl Quintic {
         acc
     }
 
+    /// Add a canonical `M31` constant `c` to the degree-0 limb.
     #[inline(always)]
     pub fn add_m31(self, c: u32) -> Self {
         let l0 = ((self.0[0] as u64).wrapping_add(c as u64).wrapping_add(P_U64) % P_U64) as u32;
         Self([l0, self.0[1], self.0[2], self.0[3], self.0[4]])
     }
 
+    /// Multiplicative inverse in `Quintic`, or `None` for zero.
     #[inline(always)]
     pub fn try_inv(self) -> Option<Self> {
         inv_f(self)
@@ -429,6 +449,7 @@ impl Quintic {
 /// `a0..a4` plus two scratch accumulators live in SBF registers.
 #[derive(Clone, Copy)]
 pub struct Prepared {
+    /// Underlying `Quintic` element.
     pub value: Quintic,
     m1: u32,
     m2: u32,
@@ -441,6 +462,7 @@ pub struct Prepared {
 }
 
 impl Prepared {
+    /// Precompute shifted multiples of `value` for repeated multiplication.
     #[inline(always)]
     pub fn new(value: Quintic) -> Self {
         let [b0, b1, b2, b3, b4] = value.0;
@@ -455,6 +477,7 @@ impl Prepared {
         Self { value, m1, m2, m3, m4, s0, s1, s2, s3 }
     }
 
+    /// Compute `self.value * x + add` using precomputed multiples.
     #[inline(always)]
     pub fn mul_add(&self, x: Quintic, add: Quintic) -> Quintic {
         let a0 = x.0[0] as u64;
@@ -511,6 +534,7 @@ impl Prepared {
         Quintic([r0, r1, r2, r3, r4])
     }
 
+    /// Compute `self.value * x` using precomputed multiples.
     #[inline(always)]
     pub fn mul(&self, x: Quintic) -> Quintic {
         let a0 = x.0[0] as u64;
@@ -613,11 +637,13 @@ pub struct DenseDot {
 }
 
 impl DenseDot {
+    /// Create a zero-initialised `Quintic` inner-product accumulator.
     #[inline(always)]
     pub fn new() -> Self {
         Self { sums: [0; 5] }
     }
 
+    /// Accumulate `x * y` into the running sum.
     #[inline(always)]
     pub fn push(&mut self, x: Quintic, y: Quintic) {
         let r = x.mul_raw(y);
@@ -628,6 +654,7 @@ impl DenseDot {
         self.sums[4] = self.sums[4].wrapping_add(r[4]);
     }
 
+    /// Finalise and reduce the accumulated `Quintic` value.
     #[inline(always)]
     pub fn finish(self) -> Quintic {
         Quintic([
@@ -648,6 +675,7 @@ pub struct ScalarDot {
 }
 
 impl ScalarDot {
+    /// Create a zero-initialised `Quintic`-by-`M31` inner-product accumulator.
     #[inline(always)]
     pub fn new() -> Self {
         Self {
@@ -656,6 +684,7 @@ impl ScalarDot {
         }
     }
 
+    /// Accumulate `x * y` into the running sum.
     #[inline(always)]
     pub fn push(&mut self, x: Quintic, y: M31) {
         let s = y.0 as u64;
@@ -674,6 +703,7 @@ impl ScalarDot {
         }
     }
 
+    /// Finalise and reduce the accumulated `Quintic` value.
     #[inline(always)]
     pub fn finish(self) -> Quintic {
         Quintic([
@@ -746,6 +776,7 @@ pub fn m31_dot(mut x: &[Quintic], mut w: &[M31]) -> Quintic {
     Quintic([red_u64(s0), red_u64(s1), red_u64(s2), red_u64(s3), red_u64(s4)])
 }
 
+/// Compute `sum_{i=0..3} x[i].value * y[i]` using prepared left operands.
 #[inline(always)]
 pub fn sum_products3_prepared(x: &[Prepared; 3], y: &[Quintic; 3]) -> Quintic {
     let mut dot = DenseDot::new();
@@ -755,6 +786,7 @@ pub fn sum_products3_prepared(x: &[Prepared; 3], y: &[Quintic; 3]) -> Quintic {
     dot.finish()
 }
 
+/// Compute `x[0] * y[0] + x[1] * y[1]`.
 #[inline(always)]
 pub fn sum_products2(x: [Quintic; 2], y: [Quintic; 2]) -> Quintic {
     let mut dot = DenseDot::new();
@@ -763,6 +795,7 @@ pub fn sum_products2(x: [Quintic; 2], y: [Quintic; 2]) -> Quintic {
     dot.finish()
 }
 
+/// Compute `sum_{i=0..3} x[i] * y[i]`.
 #[inline(always)]
 pub fn sum_products3(x: [Quintic; 3], y: [Quintic; 3]) -> Quintic {
     let mut dot = DenseDot::new();
@@ -772,6 +805,7 @@ pub fn sum_products3(x: [Quintic; 3], y: [Quintic; 3]) -> Quintic {
     dot.finish()
 }
 
+/// Compute `sum_{i=0..4} x[i] * y[i]`.
 #[inline(always)]
 pub fn sum_products4(x: [Quintic; 4], y: [Quintic; 4]) -> Quintic {
     let mut dot = DenseDot::new();
@@ -907,12 +941,16 @@ pub(crate) fn inv_f(x: Quintic) -> Option<Quintic> {
     Some(adj.mul_m31(n_inv))
 }
 
+/// Affine point `(x, y)` on the circle `x^2 + y^2 = 1` over `Quintic`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct QuinticCirclePoint {
+    /// First circle coordinate `x`.
     pub x: Quintic,
+    /// Second circle coordinate `y`.
     pub y: Quintic,
 }
 
+/// Circle doubling map `2 * x^2 - 1` on the `x`-coordinate.
 #[inline(always)]
 pub fn double_x_f(x: Quintic) -> Quintic {
     let s = x.square();

@@ -10,7 +10,9 @@ const BIAS: u64 = P64 * P64;
 
 #[allow(clippy::should_implement_trait)]
 impl Qm31 {
+    /// Additive identity (`0`).
     pub const ZERO: Self = Self([0; 4]);
+    /// Multiplicative identity (`1`).
     pub const ONE: Self = Self([1, 0, 0, 0]);
 
     /// Build from the coordinates of `1, i, u, i u`.
@@ -30,11 +32,13 @@ impl Qm31 {
         ]
     }
 
+    /// Embed a base-field `M31` element into `Qm31`.
     #[inline(always)]
     pub const fn from_m31(v: M31) -> Self {
         Self([v.0, 0, 0, 0])
     }
 
+    /// Extension-field addition.
     #[inline(always)]
     pub const fn add(self, r: Self) -> Self {
         let (a, b) = (self.0, r.0);
@@ -46,6 +50,7 @@ impl Qm31 {
         ])
     }
 
+    /// Extension-field subtraction.
     #[inline(always)]
     pub const fn sub(self, r: Self) -> Self {
         let (a, b) = (self.0, r.0);
@@ -57,6 +62,7 @@ impl Qm31 {
         ])
     }
 
+    /// Extension-field additive inverse.
     #[inline(always)]
     pub const fn neg(self) -> Self {
         let a = self.0;
@@ -94,6 +100,12 @@ impl Qm31 {
     /// Squaring in `Qm31` with eight products and six reductions.
     /// Uses `(a + b)(a + P - b)` for `a^2 - b^2` and reuses `P - a1` in `r2`,
     /// avoiding any 64-bit `P^2` bias constant.
+    ///
+    /// ```
+    /// use solmath_fields::{Qm31, M31};
+    /// let a = Qm31::new(M31::reduce(2), M31::reduce(3), M31::reduce(5), M31::reduce(7));
+    /// assert_eq!(a.square(), a.mul(a));
+    /// ```
     #[inline(always)]
     pub const fn square(self) -> Self {
         let a0 = self.0[0] as u64;
@@ -127,6 +139,14 @@ impl Qm31 {
     ///
     /// Computes the norm `N = A0^2 - (2 + i) A1^2` in `M31[i]`, its base-field
     /// norm `d = N0^2 + N1^2`, one [`M31::try_inv`], and `(A0 - A1 u) * N^-1`.
+    ///
+    /// ```
+    /// use solmath_fields::{Qm31, M31};
+    /// let a = Qm31::new(M31::reduce(2), M31::reduce(3), M31::reduce(5), M31::reduce(7));
+    /// let inv = a.try_inv().unwrap();
+    /// assert_eq!(a.mul(inv), Qm31::ONE);
+    /// assert!(Qm31::ZERO.try_inv().is_none());
+    /// ```
     pub fn try_inv(self) -> Option<Self> {
         let a0 = self.0[0] as u64;
         let a1 = self.0[1] as u64;
@@ -164,6 +184,7 @@ impl Qm31 {
         Some(Self([r0 as u32, r1 as u32, r2 as u32, r3 as u32]))
     }
 
+    /// Multiply each coordinate by a base-field `M31` scalar.
     #[inline(always)]
     pub const fn mul_m31(self, r: M31) -> Self {
         let a = self.0;
@@ -188,6 +209,7 @@ impl Qm31 {
         }
     }
 
+    /// Encode the four canonical coordinates as 16 little-endian bytes.
     #[inline(always)]
     pub fn to_le_bytes(self) -> [u8; 16] {
         let a = self.0[0].to_le_bytes();

@@ -12,11 +12,13 @@ pub use w24::permute as permute_24;
 pub mod w16 {
     use super::super::{KoalaBear, P64};
 
+    /// Permutation state width in `KoalaBear` elements.
     pub const WIDTH: usize = 16;
     /// Sponge rate in field elements.
     pub const RATE: usize = 8;
     /// Digest length in field elements.
     pub const DIGEST: usize = 8;
+    /// Eight-element `KoalaBear` width-16 Poseidon2 digest.
     pub type Digest = [KoalaBear; DIGEST];
 
     const INITIAL: [[u32; 16]; 4] = [
@@ -418,11 +420,13 @@ pub mod w16 {
 pub mod w24 {
     use super::super::{KoalaBear, P64};
 
+    /// Permutation state width in `KoalaBear` elements.
     pub const WIDTH: usize = 24;
     /// Sponge rate in field elements.
     pub const RATE: usize = 16;
     /// Digest length in field elements.
     pub const DIGEST: usize = 8;
+    /// Eight-element `KoalaBear` width-24 Poseidon2 digest.
     pub type Digest = [KoalaBear; DIGEST];
 
     const INITIAL: [[u32; 24]; 4] = [

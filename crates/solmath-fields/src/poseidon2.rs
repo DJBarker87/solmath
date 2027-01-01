@@ -5,11 +5,13 @@
 //! caller-supplied domain; Aspis's own note and tree hashes can be written with them.
 use crate::m31::{M31, P64};
 
+/// Permutation state width in `M31` elements.
 pub const WIDTH: usize = 24;
 /// Sponge rate in field elements.
 pub const RATE: usize = 14;
 /// Digest length in field elements (about 310 bits).
 pub const DIGEST: usize = 10;
+/// Ten-element `M31` Poseidon2 digest.
 pub type Digest = [M31; DIGEST];
 
 const INITIAL: [[u32; 24]; 4] = [

@@ -9,32 +9,42 @@
 use super::quintic::{gamma_sample_f, inv_f, ordinary_sample_f, red1, DenseDot, Quintic as F, P_U64};
 use super::M31;
 
+/// Element of the degree-10 extension `G = F[Y]/(Y^2 + 1)` over `F = Quintic`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Decic {
+    /// Constant (`1`) coordinate in `Quintic`.
     pub lo: F,
+    /// Imaginary (`Y`) coordinate in `Quintic`.
     pub hi: F,
 }
 
 impl Decic {
+    /// Additive identity (`0`).
     pub const ZERO: Self = Self { lo: F::ZERO, hi: F::ZERO };
+    /// Multiplicative identity (`1`).
     pub const ONE: Self = Self { lo: F::ONE, hi: F::ZERO };
+    /// Quadratic generator `Y` satisfying `Y^2 = -1`.
     pub const Y: Self = Self { lo: F::ZERO, hi: F::ONE };
 
+    /// Construct `lo + hi * Y`.
     #[inline(always)]
     pub const fn new(lo: F, hi: F) -> Self {
         Self { lo, hi }
     }
 
+    /// Embed a `Quintic` element into `Decic`.
     #[inline(always)]
     pub const fn from_f(lo: F) -> Self {
         Self { lo, hi: F::ZERO }
     }
 
+    /// Embed an `M31` element into `Decic`.
     #[inline(always)]
     pub const fn from_m31(v: M31) -> Self {
         Self { lo: F::from_m31(v), hi: F::ZERO }
     }
 
+    /// Decode 40 little-endian bytes (`lo` then `hi`), rejecting non-canonical limbs.
     #[inline(always)]
     pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
         if b.len() != 40 {
@@ -45,6 +55,7 @@ impl Decic {
         Some(Self { lo, hi })
     }
 
+    /// Encode as 40 little-endian bytes (`lo` then `hi`).
     #[inline(always)]
     pub fn to_le_bytes(self) -> [u8; 40] {
         let mut out = [0u8; 40];
@@ -53,36 +64,43 @@ impl Decic {
         out
     }
 
+    /// Extension-field addition.
     #[inline(always)]
     pub fn add(self, rhs: Self) -> Self {
         Self { lo: self.lo.add(rhs.lo), hi: self.hi.add(rhs.hi) }
     }
 
+    /// Add a `Quintic` element to the `lo` coordinate.
     #[inline(always)]
     pub fn add_f(self, rhs: F) -> Self {
         Self { lo: self.lo.add(rhs), hi: self.hi }
     }
 
+    /// Extension-field subtraction.
     #[inline(always)]
     pub fn sub(self, rhs: Self) -> Self {
         Self { lo: self.lo.sub(rhs.lo), hi: self.hi.sub(rhs.hi) }
     }
 
+    /// Subtract a `Quintic` element from the `lo` coordinate.
     #[inline(always)]
     pub fn sub_f(self, rhs: F) -> Self {
         Self { lo: self.lo.sub(rhs), hi: self.hi }
     }
 
+    /// Extension-field additive inverse.
     #[inline(always)]
     pub fn neg(self) -> Self {
         Self { lo: self.lo.neg(), hi: self.hi.neg() }
     }
 
+    /// Compute `self + self`.
     #[inline(always)]
     pub fn double(self) -> Self {
         Self { lo: self.lo.double(), hi: self.hi.double() }
     }
 
+    /// Multiply by a base-field `M31` scalar.
     #[inline(always)]
     pub fn mul_m31(self, rhs: M31) -> Self {
         Self { lo: self.lo.mul_m31(rhs), hi: self.hi.mul_m31(rhs) }
@@ -351,17 +369,20 @@ pub struct DenseDotGF {
 }
 
 impl DenseDotGF {
+    /// Create a zero-initialised `Decic`-by-`Quintic` inner-product accumulator.
     #[inline(always)]
     pub fn new() -> Self {
         Self { lo: DenseDot::new(), hi: DenseDot::new() }
     }
 
+    /// Accumulate `g * f` into the running sum.
     #[inline(always)]
     pub fn push(&mut self, g: Decic, f: F) {
         self.lo.push(g.lo, f);
         self.hi.push(g.hi, f);
     }
 
+    /// Finalise and reduce the accumulated `Decic` value.
     #[inline(always)]
     pub fn finish(self) -> Decic {
         Decic { lo: self.lo.finish(), hi: self.hi.finish() }

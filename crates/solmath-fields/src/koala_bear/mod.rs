@@ -19,7 +19,9 @@ pub struct KoalaBear(pub(crate) u32);
 
 #[allow(clippy::should_implement_trait)]
 impl KoalaBear {
+    /// Additive identity (`0`).
     pub const ZERO: Self = Self(0);
+    /// Multiplicative identity (`1`).
     pub const ONE: Self = Self(1);
 
     /// Accept an integer already below `P`; `None` otherwise.
@@ -51,6 +53,7 @@ impl KoalaBear {
         Self::reduce((self.0 as u64).wrapping_add(rhs.0 as u64).wrapping_add(P64))
     }
 
+    /// Field subtraction `(self - rhs) mod P`.
     #[inline(always)]
     pub const fn sub(self, rhs: Self) -> Self {
         Self::reduce(
@@ -60,16 +63,19 @@ impl KoalaBear {
         )
     }
 
+    /// Extension-field additive inverse.
     #[inline(always)]
     pub const fn neg(self) -> Self {
         Self::reduce(P64.wrapping_sub(self.0 as u64))
     }
 
+    /// Field multiplication `(self * rhs) mod P`.
     #[inline(always)]
     pub const fn mul(self, rhs: Self) -> Self {
         Self::reduce((self.0 as u64).wrapping_mul(rhs.0 as u64))
     }
 
+    /// Field squaring `self^2 mod P`.
     #[inline(always)]
     pub const fn square(self) -> Self {
         self.mul(self)
@@ -130,6 +136,16 @@ impl KoalaBear {
     ///
     /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
     /// or if any entry of `vals` is zero.
+    ///
+    /// ```
+    /// use solmath_fields::KoalaBear;
+    /// let orig = [KoalaBear::reduce(3), KoalaBear::reduce(7)];
+    /// let mut vals = orig;
+    /// let mut scratch = [KoalaBear::ZERO; 2];
+    /// assert!(KoalaBear::batch_inv(&mut vals, &mut scratch));
+    /// assert_eq!(orig[0].mul(vals[0]), KoalaBear::ONE);
+    /// assert_eq!(orig[1].mul(vals[1]), KoalaBear::ONE);
+    /// ```
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -164,6 +180,12 @@ impl KoalaBear {
     /// via 4-step Horner accumulation (four products plus the constant term
     /// stay below `4 (P - 1)^2 + (P - 1) < 2^64`). Returns `ZERO` for an
     /// empty slice.
+    ///
+    /// ```
+    /// use solmath_fields::KoalaBear;
+    /// let coeffs = [KoalaBear::reduce(1), KoalaBear::reduce(2), KoalaBear::reduce(3)];
+    /// assert_eq!(KoalaBear::eval_poly(&coeffs, KoalaBear::reduce(5)).get(), 86);
+    /// ```
     pub fn eval_poly(mut coeffs: &[Self], x: Self) -> Self {
         let x1 = x.0 as u64;
         let mut acc = 0u64;
@@ -198,6 +220,7 @@ impl KoalaBear {
         Self::new(u32::from_le_bytes(b))
     }
 
+    /// Encode the canonical residue as four little-endian bytes.
     #[inline(always)]
     pub const fn to_le_bytes(self) -> [u8; 4] {
         self.0.to_le_bytes()
@@ -244,7 +267,9 @@ pub type Ext4 = KoalaBearExt4;
 
 #[allow(clippy::should_implement_trait)]
 impl KoalaBearExt4 {
+    /// Additive identity (`0`).
     pub const ZERO: Self = Self([0; 4]);
+    /// Multiplicative identity (`1`).
     pub const ONE: Self = Self([1, 0, 0, 0]);
 
     /// Build from the coordinates of `1, X, X^2, X^3`.
@@ -264,11 +289,13 @@ impl KoalaBearExt4 {
         ]
     }
 
+    /// Embed a base-field `KoalaBear` element into `KoalaBearExt4`.
     #[inline(always)]
     pub const fn from_base(v: KoalaBear) -> Self {
         Self([v.0, 0, 0, 0])
     }
 
+    /// Extension-field addition.
     #[inline(always)]
     pub const fn add(self, r: Self) -> Self {
         let (a, b) = (self.0, r.0);
@@ -280,6 +307,7 @@ impl KoalaBearExt4 {
         ])
     }
 
+    /// Extension-field subtraction.
     #[inline(always)]
     pub const fn sub(self, r: Self) -> Self {
         let (a, b) = (self.0, r.0);
@@ -291,6 +319,7 @@ impl KoalaBearExt4 {
         ])
     }
 
+    /// Extension-field additive inverse.
     #[inline(always)]
     pub const fn neg(self) -> Self {
         let a = self.0;
@@ -373,6 +402,7 @@ impl KoalaBearExt4 {
         Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32])
     }
 
+    /// Multiply each coordinate by a base-field `KoalaBear` scalar.
     #[inline(always)]
     pub const fn mul_base(self, r: KoalaBear) -> Self {
         let a = self.0;
@@ -430,6 +460,13 @@ impl KoalaBearExt4 {
     /// Inner product of an extension slice with a base-field slice over their
     /// common length. Four products per coordinate plus the running residue
     /// stay below `4 (P - 1)^2 + (P - 1) < 2^64`.
+    ///
+    /// ```
+    /// use solmath_fields::{KoalaBear, KoalaBearExt4};
+    /// let e = KoalaBearExt4::new(KoalaBear::reduce(1), KoalaBear::reduce(2), KoalaBear::reduce(3), KoalaBear::reduce(4));
+    /// let res = KoalaBearExt4::dot_base(&[e], &[KoalaBear::reduce(5)]);
+    /// assert_eq!(res, e.mul_base(KoalaBear::reduce(5)));
+    /// ```
     pub fn dot_base(a: &[Self], b: &[KoalaBear]) -> Self {
         let n = if a.len() < b.len() { a.len() } else { b.len() };
         let mut a = &a[..n];
@@ -480,6 +517,13 @@ impl KoalaBearExt4 {
     /// Accumulates the seven unreduced degree coefficients across two low-register
     /// passes (deferring multiplication by `W` to a single final reduction mod
     /// `X^4 - W`), keeping every `u64` sum below `4 (P - 1)^2 + (P - 1) < 2^64`.
+    ///
+    /// ```
+    /// use solmath_fields::{KoalaBear, KoalaBearExt4};
+    /// let x = KoalaBearExt4::new(KoalaBear::reduce(1), KoalaBear::reduce(2), KoalaBear::reduce(3), KoalaBear::reduce(4));
+    /// let y = KoalaBearExt4::new(KoalaBear::reduce(5), KoalaBear::reduce(6), KoalaBear::reduce(7), KoalaBear::reduce(8));
+    /// assert_eq!(KoalaBearExt4::dot_product(&[x], &[y]), x.mul(y));
+    /// ```
     pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
         let n = if a.len() < b.len() { a.len() } else { b.len() };
         let a_eq = &a[..n];
@@ -590,6 +634,15 @@ impl KoalaBearExt4 {
     /// of the base-field norms, storing `(n0, n1, prefix, norm)` in
     /// `scratch[i]`. Returns `false` (leaving `vals` unchanged) if
     /// `scratch.len() < vals.len()` or if any entry of `vals` is zero.
+    ///
+    /// ```
+    /// use solmath_fields::{KoalaBear, KoalaBearExt4};
+    /// let e = KoalaBearExt4::new(KoalaBear::reduce(1), KoalaBear::reduce(2), KoalaBear::reduce(3), KoalaBear::reduce(4));
+    /// let mut vals = [e];
+    /// let mut scratch = [KoalaBearExt4::ZERO; 1];
+    /// assert!(KoalaBearExt4::batch_inv(&mut vals, &mut scratch));
+    /// assert_eq!(e.mul(vals[0]), KoalaBearExt4::ONE);
+    /// ```
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -660,6 +713,14 @@ impl KoalaBearExt4 {
     /// Evaluate `coeffs[0] + coeffs[1] * x + ... + coeffs[n - 1] * x^(n - 1)`
     /// via Horner's method with pre-scaled `W * x` coordinates and fused
     /// addition. Returns `ZERO` for an empty slice.
+    ///
+    /// ```
+    /// use solmath_fields::{KoalaBear, KoalaBearExt4};
+    /// let c0 = KoalaBearExt4::from_base(KoalaBear::reduce(1));
+    /// let c1 = KoalaBearExt4::from_base(KoalaBear::reduce(2));
+    /// let x = KoalaBearExt4::from_base(KoalaBear::reduce(5));
+    /// assert_eq!(KoalaBearExt4::eval_poly(&[c0, c1], x), KoalaBearExt4::from_base(KoalaBear::reduce(11)));
+    /// ```
     #[inline(never)]
     pub fn eval_poly(coeffs: &[Self], x: Self) -> Self {
         let b0 = x.0[0] as u64;
@@ -727,6 +788,7 @@ impl KoalaBearExt4 {
         }
     }
 
+    /// Encode the four canonical coordinates as 16 little-endian bytes.
     #[inline(always)]
     pub fn to_le_bytes(self) -> [u8; 16] {
         let mut out = [0u8; 16];
