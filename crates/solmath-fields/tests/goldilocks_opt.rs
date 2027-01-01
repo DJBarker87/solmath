@@ -319,6 +319,202 @@ fn sbox_matches_previous() {
 }
 
 #[cfg(feature = "poseidon2")]
+/// The linear layers of the Poseidon2 rounds against a `u128` model, on lanes
+/// drawn from the edge values, including the cases in which the lane sum or
+/// an intermediate negation is zero.
+#[test]
+fn poseidon2_linear_layers_match_model() {
+    use src::poseidon2 as p2;
+    const ROUNDS: usize = 400_000;
+    fn mulm(a: u64, b: u64) -> u64 {
+        ((a as u128 * b as u128) % P as u128) as u64
+    }
+    fn addm(a: u64, b: u64) -> u64 {
+        ((a as u128 + b as u128) % P as u128) as u64
+    }
+    fn negm(a: u64) -> u64 {
+        (P - a) % P
+    }
+    fn pow7(x: u64) -> u64 {
+        let x2 = mulm(x, x);
+        let x3 = mulm(x2, x);
+        mulm(mulm(x3, x3), x)
+    }
+    // (numerator, log2 of the denominator) of each diagonal entry.
+    fn diag(v: (i64, u32)) -> u64 {
+        let num = if v.0 < 0 {
+            negm((-v.0) as u64)
+        } else {
+            v.0 as u64
+        };
+        let den = Goldilocks::new(if v.1 == 32 { 1u64 << 32 } else { 1u64 << v.1 }).unwrap();
+        mulm(num, den.try_inv().unwrap().get())
+    }
+    const M4: [[u64; 4]; 4] = [[2, 3, 1, 1], [1, 2, 3, 1], [1, 1, 2, 3], [3, 1, 1, 2]];
+    let mut r = Rng(0x1008);
+    // block4 on every combination of a short edge list, then on mixed lanes.
+    let short = [
+        0u64,
+        1,
+        2,
+        P - 1,
+        P - 2,
+        (P + 1) / 2,
+        (P - 1) / 2,
+        1 << 32,
+        (1 << 32) - 1,
+        P - (1 << 32),
+    ];
+    let check4 = |x: [u64; 4]| {
+        let got = p2::block4(x[0], x[1], x[2], x[3]);
+        for i in 0..4 {
+            let mut want = 0u64;
+            for j in 0..4 {
+                want = addm(want, mulm(M4[i][j], x[j]));
+            }
+            assert_eq!(got[i], want, "block4 {x:?} lane {i}");
+        }
+    };
+    for &a in &short {
+        for &b in &short {
+            for &c in &short {
+                for &d in &short {
+                    check4([a, b, c, d]);
+                }
+            }
+        }
+    }
+    for _ in 0..ROUNDS {
+        check4([r.canon(), r.canon(), r.canon(), r.canon()]);
+    }
+    macro_rules! width {
+        ($w:literal, $m:ident, $v:expr) => {{
+            let v: [(i64, u32); $w] = $v;
+            let d: [u64; $w] = core::array::from_fn(|i| diag(v[i]));
+            for it in 0..ROUNDS {
+                // Lanes from the edge list three times out of four.
+                let s: [u64; $w] = core::array::from_fn(|_| {
+                    if r.next() % 4 == 0 {
+                        r.canon()
+                    } else {
+                        short[(r.next() % short.len() as u64) as usize]
+                    }
+                });
+                // External layer: circ(2 M4, M4, ..., M4).
+                let mut e = s;
+                p2::$m::ext_linear(&mut e);
+                let mut blocks = [[0u64; 4]; $w / 4];
+                for (k, blk) in blocks.iter_mut().enumerate() {
+                    for i in 0..4 {
+                        for j in 0..4 {
+                            blk[i] = addm(blk[i], mulm(M4[i][j], s[4 * k + j]));
+                        }
+                    }
+                }
+                for k in 0..$w / 4 {
+                    for i in 0..4 {
+                        let mut want = blocks[k][i];
+                        for blk in blocks.iter() {
+                            want = addm(want, blk[i]);
+                        }
+                        assert_eq!(
+                            e[4 * k + i],
+                            want,
+                            "ext_linear width {} lane {}",
+                            $w,
+                            4 * k + i
+                        );
+                    }
+                }
+                // Negated lane sum.
+                let mut rest = 0u64;
+                for &x in &s[1..] {
+                    rest = addm(rest, x);
+                }
+                assert_eq!(p2::$m::neg_sum_rest(&s), negm(rest));
+                // Partial round. Every third case forces `sum = 0`, every
+                // third case `x0 = 0`.
+                let rc = match it % 3 {
+                    1 => negm(s[0]),
+                    _ => r.canon(),
+                };
+                let x0 = pow7(addm(s[0], rc));
+                let nrest = match it % 3 {
+                    0 => x0,
+                    _ => negm(rest),
+                };
+                let sum = addm(x0, negm(nrest));
+                let mut t = s;
+                let got = p2::$m::partial_step(&mut t, nrest, rc);
+                let mut new_rest = 0u64;
+                for i in 0..$w {
+                    let lane = if i == 0 { x0 } else { s[i] };
+                    let want = addm(sum, mulm(d[i], lane));
+                    assert_eq!(t[i], want, "partial_step width {} lane {i} case {it}", $w);
+                    if i > 0 {
+                        new_rest = addm(new_rest, want);
+                    }
+                }
+                assert_eq!(got, negm(new_rest), "partial_step width {} rest", $w);
+            }
+        }};
+    }
+    width!(
+        8,
+        w8,
+        [
+            (-2, 0),
+            (1, 0),
+            (2, 0),
+            (1, 1),
+            (3, 0),
+            (-1, 1),
+            (-3, 0),
+            (-4, 0)
+        ]
+    );
+    width!(
+        12,
+        w12,
+        [
+            (-2, 0),
+            (1, 0),
+            (2, 0),
+            (1, 1),
+            (3, 0),
+            (4, 0),
+            (-1, 1),
+            (-3, 0),
+            (-4, 0),
+            (1, 2),
+            (-1, 2),
+            (1, 3)
+        ]
+    );
+    width!(
+        16,
+        w16,
+        [
+            (-2, 0),
+            (1, 0),
+            (2, 0),
+            (1, 1),
+            (3, 0),
+            (4, 0),
+            (-1, 1),
+            (-3, 0),
+            (-4, 0),
+            (1, 3),
+            (1, 4),
+            (1, 5),
+            (-1, 3),
+            (-1, 4),
+            (-1, 5),
+            (1, 32)
+        ]
+    );
+}
+
 #[test]
 fn poseidon2_matches_previous() {
     use solmath_fields::goldilocks::poseidon2 as new_p2;

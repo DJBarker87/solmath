@@ -50,6 +50,10 @@ pub(crate) const fn add_raw(a: u64, b: u64) -> u64 {
 }
 
 /// Canonical `(a - b) mod P` for `a, b < P`.
+///
+/// The subtrahend may also be `P` itself (a negation `P - x` of a canonical
+/// `x` that is zero): for `a < P` and `b <= P` the result is still canonical,
+/// and for `a <= P` and `b <= P` it is congruent and in `[0, P]`.
 #[inline(always)]
 pub(crate) const fn sub_raw(a: u64, b: u64) -> u64 {
     let d = a.wrapping_sub(b);

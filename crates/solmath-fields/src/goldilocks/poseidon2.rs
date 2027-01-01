@@ -3,7 +3,7 @@
 //! Constants and matrices match Plonky3 0.6.1 (`default_goldilocks_poseidon2_8`,
 //! `default_goldilocks_poseidon2_12`, and `default_goldilocks_poseidon2_16`).
 
-use super::{add_raw, mul_lazy, mul_raw, reduce_lo_hi, square_lazy, EPS, P};
+use super::{mul_lazy, mul_raw, square_lazy, sub_raw, EPS, P};
 
 pub use w12::permute as permute_12;
 pub use w16::permute as permute_16;
@@ -68,31 +68,36 @@ const fn div2_32(x: u64) -> u64 {
     (x.wrapping_add(r) >> 32u32).wrapping_add(r.wrapping_mul(EPS))
 }
 
-/// Reduce `s_raw` and `s_hi` representing the sum of at most 16 canonical `u64`
-/// elements (`s_raw = sum x mod 2^64`, `s_hi = sum (x >> 32u32)`).
+/// `-x (mod P)` as a value in `[1, P]`, for `x < P`. The result is only used
+/// as the subtrahend of `sub_raw`, which accepts `P` there.
 #[inline(always)]
-const fn reduce_sum(s_raw: u64, s_hi: u64) -> u64 {
-    let s_lo = s_raw.wrapping_sub(s_hi << 32u32);
-    let m1 = s_hi.wrapping_add(s_lo >> 32u32);
-    let lo = (s_lo & EPS) | (m1 << 32u32);
-    let hi = m1 >> 32u32;
-    reduce_lo_hi(lo, hi)
+const fn neg_weak(x: u64) -> u64 {
+    P.wrapping_sub(x)
 }
 
 /// Apply the 4x4 MDS block `[2 3 1 1; 1 2 3 1; 1 1 2 3; 3 1 1 2]` to four
 /// canonical lanes.
+///
+/// Every addition `x + y` is written `x - (-y)`: `sub_raw(x, y)` is canonical
+/// for `x < P` and `y <= P`, and stays in `[0, P]` for `x <= P`.
 #[inline(never)]
-fn block4(a: u64, b: u64, c: u64, d: u64) -> [u64; 4] {
-    let t01 = add_raw(a, b);
-    let t23 = add_raw(c, d);
-    let t0123 = add_raw(t01, t23);
-    let t01123 = add_raw(t0123, b);
-    let t01233 = add_raw(t0123, d);
+pub(crate) fn block4(a: u64, b: u64, c: u64, d: u64) -> [u64; 4] {
+    let nb = neg_weak(b);
+    let nd = neg_weak(d);
+    let t01 = sub_raw(a, nb);
+    let t23 = sub_raw(c, nd);
+    let n23 = neg_weak(t23);
+    let t0123 = sub_raw(t01, n23);
+    let t01123 = sub_raw(t0123, nb);
+    let t01233 = sub_raw(t0123, nd);
+    // n2c = -2c and n2a = -2a in [0, P].
+    let n2c = sub_raw(neg_weak(c), c);
+    let n2a = sub_raw(neg_weak(a), a);
     [
-        add_raw(t01123, t01),
-        add_raw(t01123, add_raw(c, c)),
-        add_raw(t01233, t23),
-        add_raw(t01233, add_raw(a, a)),
+        sub_raw(t01123, neg_weak(t01)),
+        sub_raw(t01123, n2c),
+        sub_raw(t01233, n23),
+        sub_raw(t01233, n2a),
     ]
 }
 
@@ -101,7 +106,7 @@ fn block4(a: u64, b: u64, c: u64, d: u64) -> [u64; 4] {
 /// Matches Plonky3's `default_goldilocks_poseidon2_8`.
 pub mod w8 {
     use super::super::{add_raw, sub_raw, Goldilocks};
-    use super::{block4, div2, reduce_sum, sbox};
+    use super::{block4, div2, neg_weak, sbox};
 
     /// Permutation state width in `Goldilocks` elements.
     pub const WIDTH: usize = 8;
@@ -224,21 +229,21 @@ pub mod w8 {
     ];
 
     #[inline(never)]
-    fn ext_linear(s: &mut [u64; WIDTH]) {
+    pub(crate) fn ext_linear(s: &mut [u64; WIDTH]) {
         let b0 = block4(s[0], s[1], s[2], s[3]);
         let b1 = block4(s[4], s[5], s[6], s[7]);
-        let sum0 = add_raw(b0[0], b1[0]);
-        s[0] = add_raw(b0[0], sum0);
-        s[4] = add_raw(b1[0], sum0);
-        let sum1 = add_raw(b0[1], b1[1]);
-        s[1] = add_raw(b0[1], sum1);
-        s[5] = add_raw(b1[1], sum1);
-        let sum2 = add_raw(b0[2], b1[2]);
-        s[2] = add_raw(b0[2], sum2);
-        s[6] = add_raw(b1[2], sum2);
-        let sum3 = add_raw(b0[3], b1[3]);
-        s[3] = add_raw(b0[3], sum3);
-        s[7] = add_raw(b1[3], sum3);
+        let nsum0 = sub_raw(neg_weak(b0[0]), b1[0]);
+        s[0] = sub_raw(b0[0], nsum0);
+        s[4] = sub_raw(b1[0], nsum0);
+        let nsum1 = sub_raw(neg_weak(b0[1]), b1[1]);
+        s[1] = sub_raw(b0[1], nsum1);
+        s[5] = sub_raw(b1[1], nsum1);
+        let nsum2 = sub_raw(neg_weak(b0[2]), b1[2]);
+        s[2] = sub_raw(b0[2], nsum2);
+        s[6] = sub_raw(b1[2], nsum2);
+        let nsum3 = sub_raw(neg_weak(b0[3]), b1[3]);
+        s[3] = sub_raw(b0[3], nsum3);
+        s[7] = sub_raw(b1[3], nsum3);
     }
 
     #[inline(never)]
@@ -253,71 +258,63 @@ pub mod w8 {
 
     /// One partial round for width 8.
     ///
-    /// Diagonal `V = [-2, 1, 2, 1/2, 3, -1/2, -3, -4]`.
+    /// Diagonal `V = [-2, 1, 2, 1/2, 3, -1/2, -3, -4]`. `nrest` is the canonical negated
+    /// sum of lanes `1..8`; the return value is the same quantity for the new
+    /// state. Every lane is a chain of modular subtractions against
+    /// `sum = x0 + rest` or `m = -sum`, because a subtract-and-borrow step
+    /// compiles to fewer sBPF instructions than an add-and-compare step.
     #[inline(never)]
-    fn partial_step(s: &mut [u64; WIDTH], rest: u64, rc: u64) -> u64 {
+    pub(crate) fn partial_step(s: &mut [u64; WIDTH], nrest: u64, rc: u64) -> u64 {
         let x0 = sbox(add_raw(s[0], rc));
-        let sum = add_raw(rest, x0);
-        s[0] = sub_raw(rest, x0);
+        // sum = x0 + rest and m = -sum, both canonical.
+        let sum = sub_raw(x0, nrest);
+        let m = sub_raw(nrest, x0);
+        // s[0] = rest - x0 = sum - 2 * x0.
+        s[0] = sub_raw(sub_raw(sum, x0), x0);
 
-        let mut r_raw = 0u64;
-        let mut r_hi = 0u64;
-
-        let v1 = add_raw(sum, s[1]);
+        let v1 = sub_raw(s[1], m);
         s[1] = v1;
-        r_raw = r_raw.wrapping_add(v1);
-        r_hi = r_hi.wrapping_add(v1 >> 32u32);
+        let mut nr = sub_raw(0, v1);
 
         let s2 = s[2];
-        let v2 = add_raw(sum, add_raw(s2, s2));
+        let v2 = sub_raw(s2, sub_raw(m, s2));
         s[2] = v2;
-        r_raw = r_raw.wrapping_add(v2);
-        r_hi = r_hi.wrapping_add(v2 >> 32u32);
+        nr = sub_raw(nr, v2);
 
-        let v3 = add_raw(sum, div2(s[3]));
+        let v3 = sub_raw(div2(s[3]), m);
         s[3] = v3;
-        r_raw = r_raw.wrapping_add(v3);
-        r_hi = r_hi.wrapping_add(v3 >> 32u32);
+        nr = sub_raw(nr, v3);
 
         let s4 = s[4];
-        let v4 = add_raw(sum, add_raw(add_raw(s4, s4), s4));
+        let v4 = sub_raw(s4, sub_raw(sub_raw(m, s4), s4));
         s[4] = v4;
-        r_raw = r_raw.wrapping_add(v4);
-        r_hi = r_hi.wrapping_add(v4 >> 32u32);
+        nr = sub_raw(nr, v4);
 
         let v5 = sub_raw(sum, div2(s[5]));
         s[5] = v5;
-        r_raw = r_raw.wrapping_add(v5);
-        r_hi = r_hi.wrapping_add(v5 >> 32u32);
+        nr = sub_raw(nr, v5);
 
         let s6 = s[6];
-        let v6 = sub_raw(sum, add_raw(add_raw(s6, s6), s6));
+        let v6 = sub_raw(sub_raw(sub_raw(sum, s6), s6), s6);
         s[6] = v6;
-        r_raw = r_raw.wrapping_add(v6);
-        r_hi = r_hi.wrapping_add(v6 >> 32u32);
+        nr = sub_raw(nr, v6);
 
         let s7 = s[7];
-        let two_s7 = add_raw(s7, s7);
-        let v7 = sub_raw(sum, add_raw(two_s7, two_s7));
+        let v7 = sub_raw(sub_raw(sub_raw(sub_raw(sum, s7), s7), s7), s7);
         s[7] = v7;
-        r_raw = r_raw.wrapping_add(v7);
-        r_hi = r_hi.wrapping_add(v7 >> 32u32);
-
-        reduce_sum(r_raw, r_hi)
+        sub_raw(nr, v7)
     }
 
+    /// Canonical negated sum of lanes `1..8`.
     #[inline(never)]
-    fn sum_rest(s: &[u64; WIDTH]) -> u64 {
-        let mut r_raw = 0u64;
-        let mut r_hi = 0u64;
+    pub(crate) fn neg_sum_rest(s: &[u64; WIDTH]) -> u64 {
+        let mut nr = 0u64;
         let mut i = 1usize;
         while i < WIDTH {
-            let v = s[i];
-            r_raw = r_raw.wrapping_add(v);
-            r_hi = r_hi.wrapping_add(v >> 32u32);
+            nr = sub_raw(nr, s[i]);
             i = i.wrapping_add(1);
         }
-        reduce_sum(r_raw, r_hi)
+        nr
     }
 
     /// The width-8 permutation.
@@ -334,10 +331,10 @@ pub mod w8 {
         full_round(&mut s, &INITIAL[1]);
         full_round(&mut s, &INITIAL[2]);
         full_round(&mut s, &INITIAL[3]);
-        let mut rest = sum_rest(&s);
+        let mut nrest = neg_sum_rest(&s);
         let mut r = 0usize;
         while r < 22 {
-            rest = partial_step(&mut s, rest, INTERNAL[r]);
+            nrest = partial_step(&mut s, nrest, INTERNAL[r]);
             r = r.wrapping_add(1);
         }
         full_round(&mut s, &FINAL[0]);
@@ -395,7 +392,7 @@ pub mod w8 {
 /// Matches Plonky3's `default_goldilocks_poseidon2_12`.
 pub mod w12 {
     use super::super::{add_raw, sub_raw, Goldilocks};
-    use super::{block4, div2, div4, div8, reduce_sum, sbox};
+    use super::{block4, div2, div4, div8, neg_weak, sbox};
 
     /// Permutation state width in `Goldilocks` elements.
     pub const WIDTH: usize = 12;
@@ -550,26 +547,26 @@ pub mod w12 {
     ];
 
     #[inline(never)]
-    fn ext_linear(s: &mut [u64; WIDTH]) {
+    pub(crate) fn ext_linear(s: &mut [u64; WIDTH]) {
         let b0 = block4(s[0], s[1], s[2], s[3]);
         let b1 = block4(s[4], s[5], s[6], s[7]);
         let b2 = block4(s[8], s[9], s[10], s[11]);
-        let sum0 = add_raw(add_raw(b0[0], b1[0]), b2[0]);
-        s[0] = add_raw(b0[0], sum0);
-        s[4] = add_raw(b1[0], sum0);
-        s[8] = add_raw(b2[0], sum0);
-        let sum1 = add_raw(add_raw(b0[1], b1[1]), b2[1]);
-        s[1] = add_raw(b0[1], sum1);
-        s[5] = add_raw(b1[1], sum1);
-        s[9] = add_raw(b2[1], sum1);
-        let sum2 = add_raw(add_raw(b0[2], b1[2]), b2[2]);
-        s[2] = add_raw(b0[2], sum2);
-        s[6] = add_raw(b1[2], sum2);
-        s[10] = add_raw(b2[2], sum2);
-        let sum3 = add_raw(add_raw(b0[3], b1[3]), b2[3]);
-        s[3] = add_raw(b0[3], sum3);
-        s[7] = add_raw(b1[3], sum3);
-        s[11] = add_raw(b2[3], sum3);
+        let nsum0 = sub_raw(sub_raw(neg_weak(b0[0]), b1[0]), b2[0]);
+        s[0] = sub_raw(b0[0], nsum0);
+        s[4] = sub_raw(b1[0], nsum0);
+        s[8] = sub_raw(b2[0], nsum0);
+        let nsum1 = sub_raw(sub_raw(neg_weak(b0[1]), b1[1]), b2[1]);
+        s[1] = sub_raw(b0[1], nsum1);
+        s[5] = sub_raw(b1[1], nsum1);
+        s[9] = sub_raw(b2[1], nsum1);
+        let nsum2 = sub_raw(sub_raw(neg_weak(b0[2]), b1[2]), b2[2]);
+        s[2] = sub_raw(b0[2], nsum2);
+        s[6] = sub_raw(b1[2], nsum2);
+        s[10] = sub_raw(b2[2], nsum2);
+        let nsum3 = sub_raw(sub_raw(neg_weak(b0[3]), b1[3]), b2[3]);
+        s[3] = sub_raw(b0[3], nsum3);
+        s[7] = sub_raw(b1[3], nsum3);
+        s[11] = sub_raw(b2[3], nsum3);
     }
 
     #[inline(never)]
@@ -584,93 +581,80 @@ pub mod w12 {
 
     /// One partial round for width 12.
     ///
-    /// Diagonal `V = [-2, 1, 2, 1/2, 3, 4, -1/2, -3, -4, 1/4, -1/4, 1/8]`.
+    /// Diagonal `V = [-2, 1, 2, 1/2, 3, 4, -1/2, -3, -4, 1/4, -1/4, 1/8]`. `nrest` is the canonical negated
+    /// sum of lanes `1..12`; the return value is the same quantity for the new
+    /// state. Every lane is a chain of modular subtractions against
+    /// `sum = x0 + rest` or `m = -sum`, because a subtract-and-borrow step
+    /// compiles to fewer sBPF instructions than an add-and-compare step.
     #[inline(never)]
-    fn partial_step(s: &mut [u64; WIDTH], rest: u64, rc: u64) -> u64 {
+    pub(crate) fn partial_step(s: &mut [u64; WIDTH], nrest: u64, rc: u64) -> u64 {
         let x0 = sbox(add_raw(s[0], rc));
-        let sum = add_raw(rest, x0);
-        s[0] = sub_raw(rest, x0);
+        // sum = x0 + rest and m = -sum, both canonical.
+        let sum = sub_raw(x0, nrest);
+        let m = sub_raw(nrest, x0);
+        // s[0] = rest - x0 = sum - 2 * x0.
+        s[0] = sub_raw(sub_raw(sum, x0), x0);
 
-        let mut r_raw = 0u64;
-        let mut r_hi = 0u64;
-
-        let v1 = add_raw(sum, s[1]);
+        let v1 = sub_raw(s[1], m);
         s[1] = v1;
-        r_raw = r_raw.wrapping_add(v1);
-        r_hi = r_hi.wrapping_add(v1 >> 32u32);
+        let mut nr = sub_raw(0, v1);
 
         let s2 = s[2];
-        let v2 = add_raw(sum, add_raw(s2, s2));
+        let v2 = sub_raw(s2, sub_raw(m, s2));
         s[2] = v2;
-        r_raw = r_raw.wrapping_add(v2);
-        r_hi = r_hi.wrapping_add(v2 >> 32u32);
+        nr = sub_raw(nr, v2);
 
-        let v3 = add_raw(sum, div2(s[3]));
+        let v3 = sub_raw(div2(s[3]), m);
         s[3] = v3;
-        r_raw = r_raw.wrapping_add(v3);
-        r_hi = r_hi.wrapping_add(v3 >> 32u32);
+        nr = sub_raw(nr, v3);
 
         let s4 = s[4];
-        let v4 = add_raw(sum, add_raw(add_raw(s4, s4), s4));
+        let v4 = sub_raw(s4, sub_raw(sub_raw(m, s4), s4));
         s[4] = v4;
-        r_raw = r_raw.wrapping_add(v4);
-        r_hi = r_hi.wrapping_add(v4 >> 32u32);
+        nr = sub_raw(nr, v4);
 
         let s5 = s[5];
-        let two_s5 = add_raw(s5, s5);
-        let v5 = add_raw(sum, add_raw(two_s5, two_s5));
+        let v5 = sub_raw(s5, sub_raw(sub_raw(sub_raw(m, s5), s5), s5));
         s[5] = v5;
-        r_raw = r_raw.wrapping_add(v5);
-        r_hi = r_hi.wrapping_add(v5 >> 32u32);
+        nr = sub_raw(nr, v5);
 
         let v6 = sub_raw(sum, div2(s[6]));
         s[6] = v6;
-        r_raw = r_raw.wrapping_add(v6);
-        r_hi = r_hi.wrapping_add(v6 >> 32u32);
+        nr = sub_raw(nr, v6);
 
         let s7 = s[7];
-        let v7 = sub_raw(sum, add_raw(add_raw(s7, s7), s7));
+        let v7 = sub_raw(sub_raw(sub_raw(sum, s7), s7), s7);
         s[7] = v7;
-        r_raw = r_raw.wrapping_add(v7);
-        r_hi = r_hi.wrapping_add(v7 >> 32u32);
+        nr = sub_raw(nr, v7);
 
         let s8 = s[8];
-        let two_s8 = add_raw(s8, s8);
-        let v8 = sub_raw(sum, add_raw(two_s8, two_s8));
+        let v8 = sub_raw(sub_raw(sub_raw(sub_raw(sum, s8), s8), s8), s8);
         s[8] = v8;
-        r_raw = r_raw.wrapping_add(v8);
-        r_hi = r_hi.wrapping_add(v8 >> 32u32);
+        nr = sub_raw(nr, v8);
 
-        let v9 = add_raw(sum, div4(s[9]));
+        let v9 = sub_raw(div4(s[9]), m);
         s[9] = v9;
-        r_raw = r_raw.wrapping_add(v9);
-        r_hi = r_hi.wrapping_add(v9 >> 32u32);
+        nr = sub_raw(nr, v9);
 
         let v10 = sub_raw(sum, div4(s[10]));
         s[10] = v10;
-        r_raw = r_raw.wrapping_add(v10);
-        r_hi = r_hi.wrapping_add(v10 >> 32u32);
+        nr = sub_raw(nr, v10);
 
-        let v11 = add_raw(sum, div8(s[11]));
+        let v11 = sub_raw(div8(s[11]), m);
         s[11] = v11;
-        r_raw = r_raw.wrapping_add(v11);
-        r_hi = r_hi.wrapping_add(v11 >> 32u32);
-
-        reduce_sum(r_raw, r_hi)
+        sub_raw(nr, v11)
     }
 
+    /// Canonical negated sum of lanes `1..12`.
     #[inline(never)]
-    fn sum_rest(s: &[u64; WIDTH]) -> u64 {
-        let mut r_raw = 0u64;
-        let mut r_hi = 0u64;
+    pub(crate) fn neg_sum_rest(s: &[u64; WIDTH]) -> u64 {
+        let mut nr = 0u64;
         let mut i = 1usize;
         while i < WIDTH {
-            let v = s[i];
-            r_raw = r_raw.wrapping_add(v);
-            r_hi = r_hi.wrapping_add(v >> 32u32);
+            nr = sub_raw(nr, s[i]);
             i = i.wrapping_add(1);
         }
-        reduce_sum(r_raw, r_hi)
+        nr
     }
 
     /// The width-12 permutation.
@@ -687,10 +671,10 @@ pub mod w12 {
         full_round(&mut s, &INITIAL[1]);
         full_round(&mut s, &INITIAL[2]);
         full_round(&mut s, &INITIAL[3]);
-        let mut rest = sum_rest(&s);
+        let mut nrest = neg_sum_rest(&s);
         let mut r = 0usize;
         while r < 22 {
-            rest = partial_step(&mut s, rest, INTERNAL[r]);
+            nrest = partial_step(&mut s, nrest, INTERNAL[r]);
             r = r.wrapping_add(1);
         }
         full_round(&mut s, &FINAL[0]);
@@ -749,7 +733,7 @@ pub mod w12 {
 /// Matches Plonky3's `default_goldilocks_poseidon2_16`.
 pub mod w16 {
     use super::super::{add_raw, sub_raw, Goldilocks};
-    use super::{block4, div16, div2, div2_32, div32, div8, reduce_sum, sbox};
+    use super::{block4, div16, div2, div2_32, div32, div8, neg_weak, sbox};
 
     /// Permutation state width in `Goldilocks` elements.
     pub const WIDTH: usize = 16;
@@ -936,31 +920,31 @@ pub mod w16 {
     ];
 
     #[inline(never)]
-    fn ext_linear(s: &mut [u64; WIDTH]) {
+    pub(crate) fn ext_linear(s: &mut [u64; WIDTH]) {
         let b0 = block4(s[0], s[1], s[2], s[3]);
         let b1 = block4(s[4], s[5], s[6], s[7]);
         let b2 = block4(s[8], s[9], s[10], s[11]);
         let b3 = block4(s[12], s[13], s[14], s[15]);
-        let sum0 = add_raw(add_raw(b0[0], b1[0]), add_raw(b2[0], b3[0]));
-        s[0] = add_raw(b0[0], sum0);
-        s[4] = add_raw(b1[0], sum0);
-        s[8] = add_raw(b2[0], sum0);
-        s[12] = add_raw(b3[0], sum0);
-        let sum1 = add_raw(add_raw(b0[1], b1[1]), add_raw(b2[1], b3[1]));
-        s[1] = add_raw(b0[1], sum1);
-        s[5] = add_raw(b1[1], sum1);
-        s[9] = add_raw(b2[1], sum1);
-        s[13] = add_raw(b3[1], sum1);
-        let sum2 = add_raw(add_raw(b0[2], b1[2]), add_raw(b2[2], b3[2]));
-        s[2] = add_raw(b0[2], sum2);
-        s[6] = add_raw(b1[2], sum2);
-        s[10] = add_raw(b2[2], sum2);
-        s[14] = add_raw(b3[2], sum2);
-        let sum3 = add_raw(add_raw(b0[3], b1[3]), add_raw(b2[3], b3[3]));
-        s[3] = add_raw(b0[3], sum3);
-        s[7] = add_raw(b1[3], sum3);
-        s[11] = add_raw(b2[3], sum3);
-        s[15] = add_raw(b3[3], sum3);
+        let nsum0 = sub_raw(sub_raw(sub_raw(neg_weak(b0[0]), b1[0]), b2[0]), b3[0]);
+        s[0] = sub_raw(b0[0], nsum0);
+        s[4] = sub_raw(b1[0], nsum0);
+        s[8] = sub_raw(b2[0], nsum0);
+        s[12] = sub_raw(b3[0], nsum0);
+        let nsum1 = sub_raw(sub_raw(sub_raw(neg_weak(b0[1]), b1[1]), b2[1]), b3[1]);
+        s[1] = sub_raw(b0[1], nsum1);
+        s[5] = sub_raw(b1[1], nsum1);
+        s[9] = sub_raw(b2[1], nsum1);
+        s[13] = sub_raw(b3[1], nsum1);
+        let nsum2 = sub_raw(sub_raw(sub_raw(neg_weak(b0[2]), b1[2]), b2[2]), b3[2]);
+        s[2] = sub_raw(b0[2], nsum2);
+        s[6] = sub_raw(b1[2], nsum2);
+        s[10] = sub_raw(b2[2], nsum2);
+        s[14] = sub_raw(b3[2], nsum2);
+        let nsum3 = sub_raw(sub_raw(sub_raw(neg_weak(b0[3]), b1[3]), b2[3]), b3[3]);
+        s[3] = sub_raw(b0[3], nsum3);
+        s[7] = sub_raw(b1[3], nsum3);
+        s[11] = sub_raw(b2[3], nsum3);
+        s[15] = sub_raw(b3[3], nsum3);
     }
 
     #[inline(never)]
@@ -975,113 +959,96 @@ pub mod w16 {
 
     /// One partial round for width 16.
     ///
-    /// Diagonal `V = [-2, 1, 2, 1/2, 3, 4, -1/2, -3, -4, 1/8, 1/16, 1/32, -1/8, -1/16, -1/32, 1/2^32]`.
+    /// Diagonal `V = [-2, 1, 2, 1/2, 3, 4, -1/2, -3, -4, 1/8, 1/16, 1/32, -1/8, -1/16, -1/32, 1/2^32]`. `nrest` is the canonical negated
+    /// sum of lanes `1..16`; the return value is the same quantity for the new
+    /// state. Every lane is a chain of modular subtractions against
+    /// `sum = x0 + rest` or `m = -sum`, because a subtract-and-borrow step
+    /// compiles to fewer sBPF instructions than an add-and-compare step.
     #[inline(never)]
-    fn partial_step(s: &mut [u64; WIDTH], rest: u64, rc: u64) -> u64 {
+    pub(crate) fn partial_step(s: &mut [u64; WIDTH], nrest: u64, rc: u64) -> u64 {
         let x0 = sbox(add_raw(s[0], rc));
-        let sum = add_raw(rest, x0);
-        s[0] = sub_raw(rest, x0);
+        // sum = x0 + rest and m = -sum, both canonical.
+        let sum = sub_raw(x0, nrest);
+        let m = sub_raw(nrest, x0);
+        // s[0] = rest - x0 = sum - 2 * x0.
+        s[0] = sub_raw(sub_raw(sum, x0), x0);
 
-        let mut r_raw = 0u64;
-        let mut r_hi = 0u64;
-
-        let v1 = add_raw(sum, s[1]);
+        let v1 = sub_raw(s[1], m);
         s[1] = v1;
-        r_raw = r_raw.wrapping_add(v1);
-        r_hi = r_hi.wrapping_add(v1 >> 32u32);
+        let mut nr = sub_raw(0, v1);
 
         let s2 = s[2];
-        let v2 = add_raw(sum, add_raw(s2, s2));
+        let v2 = sub_raw(s2, sub_raw(m, s2));
         s[2] = v2;
-        r_raw = r_raw.wrapping_add(v2);
-        r_hi = r_hi.wrapping_add(v2 >> 32u32);
+        nr = sub_raw(nr, v2);
 
-        let v3 = add_raw(sum, div2(s[3]));
+        let v3 = sub_raw(div2(s[3]), m);
         s[3] = v3;
-        r_raw = r_raw.wrapping_add(v3);
-        r_hi = r_hi.wrapping_add(v3 >> 32u32);
+        nr = sub_raw(nr, v3);
 
         let s4 = s[4];
-        let v4 = add_raw(sum, add_raw(add_raw(s4, s4), s4));
+        let v4 = sub_raw(s4, sub_raw(sub_raw(m, s4), s4));
         s[4] = v4;
-        r_raw = r_raw.wrapping_add(v4);
-        r_hi = r_hi.wrapping_add(v4 >> 32u32);
+        nr = sub_raw(nr, v4);
 
         let s5 = s[5];
-        let two_s5 = add_raw(s5, s5);
-        let v5 = add_raw(sum, add_raw(two_s5, two_s5));
+        let v5 = sub_raw(s5, sub_raw(sub_raw(sub_raw(m, s5), s5), s5));
         s[5] = v5;
-        r_raw = r_raw.wrapping_add(v5);
-        r_hi = r_hi.wrapping_add(v5 >> 32u32);
+        nr = sub_raw(nr, v5);
 
         let v6 = sub_raw(sum, div2(s[6]));
         s[6] = v6;
-        r_raw = r_raw.wrapping_add(v6);
-        r_hi = r_hi.wrapping_add(v6 >> 32u32);
+        nr = sub_raw(nr, v6);
 
         let s7 = s[7];
-        let v7 = sub_raw(sum, add_raw(add_raw(s7, s7), s7));
+        let v7 = sub_raw(sub_raw(sub_raw(sum, s7), s7), s7);
         s[7] = v7;
-        r_raw = r_raw.wrapping_add(v7);
-        r_hi = r_hi.wrapping_add(v7 >> 32u32);
+        nr = sub_raw(nr, v7);
 
         let s8 = s[8];
-        let two_s8 = add_raw(s8, s8);
-        let v8 = sub_raw(sum, add_raw(two_s8, two_s8));
+        let v8 = sub_raw(sub_raw(sub_raw(sub_raw(sum, s8), s8), s8), s8);
         s[8] = v8;
-        r_raw = r_raw.wrapping_add(v8);
-        r_hi = r_hi.wrapping_add(v8 >> 32u32);
+        nr = sub_raw(nr, v8);
 
-        let v9 = add_raw(sum, div8(s[9]));
+        let v9 = sub_raw(div8(s[9]), m);
         s[9] = v9;
-        r_raw = r_raw.wrapping_add(v9);
-        r_hi = r_hi.wrapping_add(v9 >> 32u32);
+        nr = sub_raw(nr, v9);
 
-        let v10 = add_raw(sum, div16(s[10]));
+        let v10 = sub_raw(div16(s[10]), m);
         s[10] = v10;
-        r_raw = r_raw.wrapping_add(v10);
-        r_hi = r_hi.wrapping_add(v10 >> 32u32);
+        nr = sub_raw(nr, v10);
 
-        let v11 = add_raw(sum, div32(s[11]));
+        let v11 = sub_raw(div32(s[11]), m);
         s[11] = v11;
-        r_raw = r_raw.wrapping_add(v11);
-        r_hi = r_hi.wrapping_add(v11 >> 32u32);
+        nr = sub_raw(nr, v11);
 
         let v12 = sub_raw(sum, div8(s[12]));
         s[12] = v12;
-        r_raw = r_raw.wrapping_add(v12);
-        r_hi = r_hi.wrapping_add(v12 >> 32u32);
+        nr = sub_raw(nr, v12);
 
         let v13 = sub_raw(sum, div16(s[13]));
         s[13] = v13;
-        r_raw = r_raw.wrapping_add(v13);
-        r_hi = r_hi.wrapping_add(v13 >> 32u32);
+        nr = sub_raw(nr, v13);
 
         let v14 = sub_raw(sum, div32(s[14]));
         s[14] = v14;
-        r_raw = r_raw.wrapping_add(v14);
-        r_hi = r_hi.wrapping_add(v14 >> 32u32);
+        nr = sub_raw(nr, v14);
 
-        let v15 = add_raw(sum, div2_32(s[15]));
+        let v15 = sub_raw(div2_32(s[15]), m);
         s[15] = v15;
-        r_raw = r_raw.wrapping_add(v15);
-        r_hi = r_hi.wrapping_add(v15 >> 32u32);
-
-        reduce_sum(r_raw, r_hi)
+        sub_raw(nr, v15)
     }
 
+    /// Canonical negated sum of lanes `1..16`.
     #[inline(never)]
-    fn sum_rest(s: &[u64; WIDTH]) -> u64 {
-        let mut r_raw = 0u64;
-        let mut r_hi = 0u64;
+    pub(crate) fn neg_sum_rest(s: &[u64; WIDTH]) -> u64 {
+        let mut nr = 0u64;
         let mut i = 1usize;
         while i < WIDTH {
-            let v = s[i];
-            r_raw = r_raw.wrapping_add(v);
-            r_hi = r_hi.wrapping_add(v >> 32u32);
+            nr = sub_raw(nr, s[i]);
             i = i.wrapping_add(1);
         }
-        reduce_sum(r_raw, r_hi)
+        nr
     }
 
     /// The width-16 permutation.
@@ -1098,10 +1065,10 @@ pub mod w16 {
         full_round(&mut s, &INITIAL[1]);
         full_round(&mut s, &INITIAL[2]);
         full_round(&mut s, &INITIAL[3]);
-        let mut rest = sum_rest(&s);
+        let mut nrest = neg_sum_rest(&s);
         let mut r = 0usize;
         while r < 22 {
-            rest = partial_step(&mut s, rest, INTERNAL[r]);
+            nrest = partial_step(&mut s, nrest, INTERNAL[r]);
             r = r.wrapping_add(1);
         }
         full_round(&mut s, &FINAL[0]);
