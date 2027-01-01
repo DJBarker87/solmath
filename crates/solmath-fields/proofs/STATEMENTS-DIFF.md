@@ -1,3 +1,30 @@
+# Lean theorem statement audit (`0.1.0` / `4a47fbe` to `0.2.0`)
+
+This section compares every `theorem` and `lemma` statement across the 14 proof files in `proofs/lean/` (excluding generated files under `SolmathFields/`) between `0.1.0` (`4a47fbe`, 986 declarations) and `0.2.0` (1,081 declarations). Every theorem listed in `proofs/coverage.tsv` at `0.1.0` for unchanged functions retains a byte-identical statement, including `SolmathFields.Correct.neg_correct` (`M31::neg`) and all five Poseidon2 `permute`/`compress`/`hash` theorems.
+
+## Changed and renamed statements (1 changed, 1 removed, 1 renamed addition)
+
+Under the 0.2.0 `batch_inv` unification (`M31::batch_inv(xs, out)` renamed to `M31::batch_inv_into(xs, out)`; `M31::batch_inv_in_place(vals, scratch)` renamed to `M31::batch_inv(vals, scratch)`), the two M31 batch-inversion theorems in `Inv.lean` moved to match their Rust names, with unchanged mathematical content:
+
+| File | Declaration | Old statement (`4a47fbe`) | New statement (`0.2.0`) |
+|:--|:--|:--|:--|
+| `Inv.lean` | `SolmathFields.Correct.m31_batch_inv_correct` | Out-of-place `m31.M31.batch_inv xs out = .ok (ok_b, out')` (`out.len = xs.len`, all nonzero) | In-place `m31.M31.batch_inv xs scratch = .ok (ok_b, xs', scratch')` (`xs.len ≤ scratch.len`, all nonzero, unchanged on `false`) — previously `m31_batch_inv_in_place_correct` |
+| `Inv.lean` | `SolmathFields.Correct.m31_batch_inv_in_place_correct` | In-place `m31.M31.batch_inv_in_place xs scratch` | Removed (renamed to `m31_batch_inv_correct`) |
+| `Inv.lean` | `SolmathFields.Correct.m31_batch_inv_into_correct` | — | Added (previously `m31_batch_inv_correct`, proving `m31.M31.batch_inv_into xs out`) |
+
+## Added declarations in `0.2.0` (96 total; 55 public-function theorems + 1 renamed + 40 private/helper lemmas)
+
+- `Field.lean` (4): `add_wide_correct`, `sub_wide_correct`, `mul_wide_correct`, `xor_p_val`.
+- `Inv.lean` (1): `m31_batch_inv_into_correct`.
+- `Sponge.lean` (9): `merkle_leaf_correct`, `merkle_node_correct`, `merkle_root_from_path_correct`, `merkle_verify_path_correct`, plus 5 private helpers.
+- `BabyBear.lean` (22): `add_wide_correct`, `sub_wide_correct`, `mul_wide_correct`, `batch_inv_into_correct`, `ext_batch_inv_into_correct`, `wide_{new_eq,coords_eq,from_ext4_correct,to_ext4_correct,from_base_correct,add_correct,sub_correct,neg_correct,mul_correct,square_correct,mul_base_correct}`, plus 6 private helpers.
+- `BabyBearPoseidon2.lean` (22): `W16.merkle_{leaf,node,root_from_path,verify_path}_correct`, `W24.merkle_{leaf,node,root_from_path,verify_path}_correct`, plus 14 private helpers.
+- `KoalaBear.lean` (4): `add_wide_correct`, `sub_wide_correct`, `mul_wide_correct`, `batch_inv_into_correct`.
+- `KoalaBearExt.lean` (18): `batch_inv_into_correct`, `wide_{new,coords,from_ext4,to_ext4,from_base,add,sub,neg,mul,square,mul_base}_correct`, plus 6 private helpers.
+- `KoalaBearPoseidon.lean` (16): `W16.merkle_{leaf,node,root_from_path,verify_path}_correct`, `W24.merkle_{leaf,node,root_from_path,verify_path}_correct`, `merkle_root_from_path_generic`, `merkle_verify_path_generic`, plus 6 private helpers.
+
+---
+
 # Lean theorem statement audit (`ff2d420` to `solmath-fields-final`)
 
 This file compares every `theorem` and `lemma` statement across the 14 proof files in `proofs/lean/` (excluding generated files under `SolmathFields/`) between commit `ff2d420` (679 declarations) and the merged release tree (983 declarations). Across the common declarations, 9 internal helper statements changed, 77 declarations were removed, and 381 declarations were added. Every theorem listed in `proofs/coverage.tsv` at `ff2d420` for functions that remain in the crate remains present with a byte-identical statement; `SolmathFields.Correct.m31_inv_correct` (together with `SolmathFields.Correct.m31_inv_pow`) was removed with the dead `quintic::m31_inv` helper, which `quintic::m31_inv_chain` (`SolmathFields.Correct.m31_inv_chain_correct`) replaced.

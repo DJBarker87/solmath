@@ -616,6 +616,295 @@ theorem hash_generic (W R : Usize) (hR0 : 0 < R.val) (hRW : R.val + 1 < W.val) (
     change absorbKB R.val hR0 permSpec (xs.drop 0) _ k = hashSpecW R.val hR0 permSpec domain.val xs k
     simp [hashSpecW, z0]
 
+/-! ## Width-generic Merkle tree specifications and proofs -/
+
+/-- Mathematical Merkle root obtained by folding `cur` upward along `path` using the low bits of `idx`. -/
+def merkleRootSpecKB (nodeFn : (ℕ → FKB) → (ℕ → FKB) → ℕ → FKB) :
+    (ℕ → FKB) → ℕ → List (ℕ → FKB) → ℕ → FKB
+  | cur, _, [] => cur
+  | cur, idx, sib :: rest =>
+    let next := if idx % 2 = 1 then nodeFn sib cur else nodeFn cur sib
+    merkleRootSpecKB nodeFn next (idx / 2) rest
+
+private theorem u64_and_one_valKB (x : U64) : (x &&& 1#u64).val = x.val % 2 := by
+  have h : (x &&& 1#u64).val = x.val &&& (1#u64).val := by
+    change (BitVec.and x.bv (1#u64).bv).toNat = _
+    exact BitVec.toNat_and _ _
+  rw [h]; change x.val &&& 1 = x.val % 2; exact Nat.and_one_is_mod x.val
+
+private theorem u64_shr_valKB (x : U64) (s : U32) (hs : s.val < 64) :
+    (U64.wrapping_shr x s).val = x.val / 2 ^ s.val := by
+  simp only [U64.wrapping_shr, UScalar.wrapping_shr, UScalar.val, UScalarTy.U64_numBits_eq]
+  change (x.bv >>> (s.val % 64)).toNat = x.bv.toNat / 2 ^ s.val
+  rw [Nat.mod_eq_of_lt hs, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
+
+private theorem cast_usize_u32KB (x : Usize) (hx : x.val < 2 ^ 32) :
+    (UScalar.cast .U32 x).val = x.val := by
+  change (BitVec.setWidth 32 x.bv).toNat = x.bv.toNat
+  rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt hx
+
+private theorem merkle_slice_idxKB (path : Slice (Array koala_bear.KoalaBear 8#usize)) (i : Usize)
+    (h : i.val < path.val.length) :
+    Slice.index_usize path i = .ok (path.val.getD i.val (Array.repeat 8#usize 0#u32)) := by
+  unfold Slice.index_usize
+  have h1 : path[i]? = some (path.val.getD i.val (Array.repeat 8#usize 0#u32)) := by
+    simp [Slice.getElem?_Usize_eq, List.getElem?_eq_getElem h]
+  rw [h1]
+
+private theorem merkleRootSpecKB_congr (nodeFn : (ℕ → FKB) → (ℕ → FKB) → ℕ → FKB)
+    (hnode : ∀ l1 l2 r1 r2, (∀ k < 8, l1 k = l2 k) → (∀ k < 8, r1 k = r2 k) →
+      ∀ k < 8, nodeFn l1 r1 k = nodeFn l2 r2 k)
+    (m : ℕ) (rest : List (ℕ → FKB)) {f g : ℕ → FKB} (hfg : ∀ j < 8, f j = g j) :
+    ∀ j < 8, merkleRootSpecKB nodeFn f m rest j = merkleRootSpecKB nodeFn g m rest j := by
+  induction rest generalizing m f g with
+  | nil => intro j hj; exact hfg j hj
+  | cons s rs ih =>
+    intro j hj
+    unfold merkleRootSpecKB
+    split_ifs
+    · exact ih (m / 2) (hnode s s f g (fun _ _ => rfl) hfg) j hj
+    · exact ih (m / 2) (hnode f g s s hfg (fun _ _ => rfl)) j hj
+
+theorem merkle_root_from_path_generic
+    (nodeSpec : (ℕ → FKB) → (ℕ → FKB) → ℕ → FKB)
+    (hnode_congr : ∀ l1 l2 r1 r2, (∀ k < 8, l1 k = l2 k) → (∀ k < 8, r1 k = r2 k) →
+      ∀ k < 8, nodeSpec l1 r1 k = nodeSpec l2 r2 k)
+    (nodeFn : Array koala_bear.KoalaBear 8#usize → Array koala_bear.KoalaBear 8#usize →
+      Result (Array koala_bear.KoalaBear 8#usize))
+    (hnode_ok : ∀ left right, (∀ k < 8, conW left k < pKB) → (∀ k < 8, conW right k < pKB) →
+      ∃ d, nodeFn left right = .ok d ∧
+        ∀ k < 8, conW d k < pKB ∧ (conW d k : FKB) = nodeSpec (fun j => (conW left j : FKB)) (fun j => (conW right j : FKB)) k)
+    (body : Slice (Array koala_bear.KoalaBear 8#usize) →
+      Array koala_bear.KoalaBear 8#usize × U64 × Usize →
+      Result (ControlFlow (Array koala_bear.KoalaBear 8#usize × U64 × Usize) (Array koala_bear.KoalaBear 8#usize)))
+    (hbody : ∀ path cur idx i, body path (cur, idx, i) = do
+      let i1 := Slice.len path
+      if i < i1 then
+        let i2 ← lift (idx &&& 1#u64)
+        let cur1 ←
+          if i2 = 1#u64 then do let a ← Slice.index_usize path i; nodeFn a cur
+          else do let a ← Slice.index_usize path i; nodeFn cur a
+        let idx1 ← lift (Std.U64.wrapping_shr idx 1#u32)
+        let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
+        ok (cont (cur1, idx1, i3))
+      else ok (done cur))
+    (leaf_digest : Array koala_bear.KoalaBear 8#usize) (index : U64)
+    (path : Slice (Array koala_bear.KoalaBear 8#usize))
+    (hleaf : ∀ k < 8, conW leaf_digest k < pKB)
+    (hpath : ∀ j < path.val.length, ∀ k < 8, conW (path.val.getD j (Array.repeat 8#usize 0#u32)) k < pKB) :
+    ∃ d, loop (body path) (leaf_digest, index, 0#usize) = .ok d ∧
+      ∀ k < 8, conW d k < pKB ∧
+        (conW d k : FKB) =
+          merkleRootSpecKB nodeSpec (fun m => (conW leaf_digest m : FKB)) index.val
+            (path.val.map fun s m => (conW s m : FKB)) k := by
+  let L := path.val.length
+  let target : ℕ → FKB := merkleRootSpecKB nodeSpec (fun m => (conW leaf_digest m : FKB)) index.val
+    (path.val.map fun s m => (conW s m : FKB))
+  have hL : (Slice.len path).val = L := by rw [Slice.len_val, Slice.length]
+  have hLlt : L < UScalar.size .Usize := by
+    have := (Slice.len path).hBounds; rw [← UScalar.size_def] at this; omega
+  refine loop_spec (body path)
+    (fun n x => x.2.2.val + n = L ∧ (∀ k < 8, conW x.1 k < pKB) ∧
+      ∀ k < 8, merkleRootSpecKB nodeSpec (fun m => (conW x.1 m : FKB)) x.2.1.val
+        ((path.val.drop x.2.2.val).map fun s m => (conW s m : FKB)) k = target k)
+    (fun d => ∀ k < 8, conW d k < pKB ∧ (conW d k : FKB) = target k)
+    ?_ ?_ L (leaf_digest, index, 0#usize) ⟨by simp, hleaf, fun k _ => by simp [target]⟩
+  · rintro n ⟨cur, idx, i⟩ ⟨hn, hcur, hinv⟩
+    dsimp only at hn hcur hinv ⊢
+    have hilt : i.val < L := by omega
+    have hlt : i < Slice.len path := by change i.val < (Slice.len path).val; rw [hL]; exact hilt
+    have hdrop : path.val.drop i.val = path.val.getD i.val (Array.repeat 8#usize 0#u32) :: path.val.drop (i.val + 1) := by
+      rw [List.drop_eq_getElem_cons hilt]; congr 1; exact (List.getD_eq_getElem _ _ hilt).symm
+    have hsib := hpath i.val hilt
+    have hi1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+      rw [core.num.Usize.wrapping_add_val_eq]; have h1v : (1#usize).val = 1 := rfl; rw [h1v]
+      exact Nat.mod_eq_of_lt (by omega)
+    have hshr1 : (U64.wrapping_shr idx 1#u32).val = idx.val / 2 := by
+      rw [u64_shr_valKB idx 1#u32 (by decide)]; rfl
+    have hbit : ((idx &&& 1#u64) = 1#u64) ↔ idx.val % 2 = 1 := by
+      constructor
+      · intro h; have := congrArg UScalar.val h; rwa [u64_and_one_valKB] at this
+      · intro h; apply UScalar.eq_of_val_eq; rw [u64_and_one_valKB]; exact h
+    by_cases hb : (idx &&& 1#u64) = 1#u64
+    · have hb1 : idx.val % 2 = 1 := hbit.mp hb
+      obtain ⟨nxt, hnxt, hnxt_spec⟩ := hnode_ok (path.val.getD i.val (Array.repeat 8#usize 0#u32)) cur hsib hcur
+      refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, fun k hk => (hnxt_spec k hk).1, ?_⟩
+      · rw [hbody]; simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idxKB path i hilt, hnxt]
+      · dsimp only; omega
+      · intro k hk; dsimp only; rw [hshr1, hi1]
+        rw [merkleRootSpecKB_congr nodeSpec hnode_congr (idx.val / 2) _ (fun j hj => (hnxt_spec j hj).2) k hk]
+        have := hinv k hk; rw [hdrop, List.map_cons, merkleRootSpecKB, ite_eq_left hb1] at this; exact this
+    · have hb0 : idx.val % 2 ≠ 1 := fun h => hb (hbit.mpr h)
+      obtain ⟨nxt, hnxt, hnxt_spec⟩ := hnode_ok cur (path.val.getD i.val (Array.repeat 8#usize 0#u32)) hcur hsib
+      refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, fun k hk => (hnxt_spec k hk).1, ?_⟩
+      · rw [hbody]; simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idxKB path i hilt, hnxt]
+      · dsimp only; omega
+      · intro k hk; dsimp only; rw [hshr1, hi1]
+        rw [merkleRootSpecKB_congr nodeSpec hnode_congr (idx.val / 2) _ (fun j hj => (hnxt_spec j hj).2) k hk]
+        have := hinv k hk; rw [hdrop, List.map_cons, merkleRootSpecKB, ite_eq_right hb0] at this; exact this
+  · rintro ⟨cur, idx, i⟩ ⟨hn, hcur, hinv⟩
+    dsimp only at hn hcur hinv ⊢
+    have hiL : i.val = L := by omega
+    have hge : ¬ i < Slice.len path := by change ¬ i.val < (Slice.len path).val; rw [hL]; omega
+    rw [hbody]; simp only [hge, ↓reduceIte]
+    refine ⟨cur, rfl, fun k hk => ⟨hcur k hk, ?_⟩⟩
+    have := hinv k hk; rw [hiL, List.drop_eq_nil_of_le (by omega), List.map_nil, merkleRootSpecKB] at this; exact this
+
+private theorem digest8_eq_loopKB
+    (D : Usize) (hD : D.val = 8)
+    (body : Array koala_bear.KoalaBear 8#usize → Array koala_bear.KoalaBear 8#usize → Usize → Result (ControlFlow Usize Bool))
+    (hbody : ∀ root computed i, body root computed i = do
+      if i < D then
+        let kb ← Array.index_usize computed i
+        let kb1 ← Array.index_usize root i
+        if kb != kb1 then ok (done false)
+        else let i1 ← lift (core.num.Usize.wrapping_add i 1#usize); ok (cont i1)
+      else ok (done true))
+    (root computed : Array koala_bear.KoalaBear 8#usize) :
+    ∃ b : Bool, loop (body root computed) 0#usize = .ok b ∧
+      (b = true ↔ ∀ k < 8, conW computed k = conW root k) := by
+  have aux : ∀ n (i : Usize), i.val + n = 8 →
+      (∀ k < i.val, conW computed k = conW root k) →
+      ∃ b : Bool, loop (body root computed) i = .ok b ∧
+        (b = true ↔ ∀ k < 8, conW computed k = conW root k) := by
+    intro n; induction n with
+    | zero =>
+      intro i hn hprev
+      have hi : i.val = 8 := by omega
+      have hge : ¬ i < D := by change ¬ i.val < D.val; rw [hD]; omega
+      refine ⟨true, ?_, ⟨fun _ k hk => hprev k (by omega), fun _ => rfl⟩⟩
+      rw [loop.eq_1, hbody]; simp only [hge, ↓reduceIte, bind_ok]
+    | succ n ih =>
+      intro i hn hprev
+      have hi : i.val < 8 := by omega
+      have hlt : i < D := by change i.val < D.val; rw [hD]; exact hi
+      have hc : Array.index_usize computed i = .ok (computed.val.getD i.val 0#u32) := by
+        rw [index_ok computed i (by change i.val < 8; exact hi), List.getD_eq_getElem]
+      have hr : Array.index_usize root i = .ok (root.val.getD i.val 0#u32) := by
+        rw [index_ok root i (by change i.val < 8; exact hi), List.getD_eq_getElem]
+      by_cases hne : (computed.val.getD i.val 0#u32 != root.val.getD i.val 0#u32) = true
+      · have hne' : conW computed i.val ≠ conW root i.val := by
+          intro e; exact (bne_iff_ne.mp hne) (UScalar.eq_of_val_eq e)
+        refine ⟨false, ?_, ⟨fun h => absurd h (by decide), fun h => absurd (h i.val hi) hne'⟩⟩
+        rw [loop.eq_1, hbody]; simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne]
+      · have heq : conW computed i.val = conW root i.val := by
+          have h : computed.val.getD i.val 0#u32 = root.val.getD i.val 0#u32 := by
+            by_contra hc'; exact hne (bne_iff_ne.mpr hc')
+          exact congrArg UScalar.val h
+        have hi1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := addU (by
+          have h1v : (1#usize).val = 1 := rfl; omega)
+        obtain ⟨b, hb, hbeq⟩ := ih (core.num.Usize.wrapping_add i 1#usize) (by omega) (fun k hk => by
+          by_cases hki : k = i.val
+          · subst hki; exact heq
+          · exact hprev k (by omega))
+        refine ⟨b, ?_, hbeq⟩
+        rw [loop.eq_1, hbody]; simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne, Bool.false_eq_true, lift]
+        exact hb
+  exact aux 8 0#usize rfl (fun k hk => by change k < 0 at hk; omega)
+
+theorem merkle_verify_path_generic
+    (D : Usize) (hD : D.val = 8)
+    (nodeSpec : (ℕ → FKB) → (ℕ → FKB) → ℕ → FKB)
+    (rootFn : Array koala_bear.KoalaBear 8#usize → U64 → Slice (Array koala_bear.KoalaBear 8#usize) →
+      Result (Array koala_bear.KoalaBear 8#usize))
+    (hrootFn : ∀ leaf index path, (∀ k < 8, conW leaf k < pKB) →
+      (∀ j < path.val.length, ∀ k < 8, conW (path.val.getD j (Array.repeat 8#usize 0#u32)) k < pKB) →
+      ∃ d, rootFn leaf index path = .ok d ∧
+        ∀ k < 8, conW d k < pKB ∧
+          (conW d k : FKB) = merkleRootSpecKB nodeSpec (fun m => (conW leaf m : FKB)) index.val
+            (path.val.map fun s m => (conW s m : FKB)) k)
+    (loop0 loop1 : Array koala_bear.KoalaBear 8#usize → Array koala_bear.KoalaBear 8#usize → Usize → Result (ControlFlow Usize Bool))
+    (hloop0 : ∀ root computed i, loop0 root computed i = do
+      if i < D then
+        let kb ← Array.index_usize computed i
+        let kb1 ← Array.index_usize root i
+        if kb != kb1 then ok (done false)
+        else let i1 ← lift (core.num.Usize.wrapping_add i 1#usize); ok (cont i1)
+      else ok (done true))
+    (hloop1 : ∀ root computed i, loop1 root computed i = do
+      if i < D then
+        let kb ← Array.index_usize computed i
+        let kb1 ← Array.index_usize root i
+        if kb != kb1 then ok (done false)
+        else let i1 ← lift (core.num.Usize.wrapping_add i 1#usize); ok (cont i1)
+      else ok (done true))
+    (verifyFn : Array koala_bear.KoalaBear 8#usize → Array koala_bear.KoalaBear 8#usize → U64 →
+      Slice (Array koala_bear.KoalaBear 8#usize) → Usize → Result Bool)
+    (hverify : ∀ root leaf index path depth, verifyFn root leaf index path depth = do
+      let i := Slice.len path
+      if i != depth then ok false
+      else
+        if depth < 64#usize then
+          let i1 ← lift (UScalar.cast .U32 depth)
+          let i2 ← lift (Std.U64.wrapping_shr index i1)
+          if i2 != 0#u64 then ok false
+          else
+            let computed ← rootFn leaf index path
+            loop (loop0 root computed) 0#usize
+        else
+          let computed ← rootFn leaf index path
+          loop (loop1 root computed) 0#usize)
+    (root leaf_digest : Array koala_bear.KoalaBear 8#usize) (index : U64)
+    (path : Slice (Array koala_bear.KoalaBear 8#usize)) (depth : Usize)
+    (hroot : ∀ k < 8, conW root k < pKB) (hleaf : ∀ k < 8, conW leaf_digest k < pKB)
+    (hpath : ∀ j < path.val.length, ∀ k < 8, conW (path.val.getD j (Array.repeat 8#usize 0#u32)) k < pKB) :
+    ∃ b : Bool, verifyFn root leaf_digest index path depth = .ok b ∧
+      (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
+        ∀ k < 8, (conW root k : FKB) =
+          merkleRootSpecKB nodeSpec (fun m => (conW leaf_digest m : FKB)) index.val
+            (path.val.map fun s m => (conW s m : FKB)) k) := by
+  have hL : (Slice.len path).val = path.val.length := by rw [Slice.len_val, Slice.length]
+  rw [hverify]
+  by_cases hlen : (Slice.len path != depth) = true
+  · have hneq : path.val.length ≠ depth.val := by
+      intro e; exact (bne_iff_ne.mp hlen) (UScalar.eq_of_val_eq (by rw [hL, e]))
+    simp only [hlen, ↓reduceIte]
+    exact ⟨false, rfl, ⟨fun h => absurd h (by decide), fun h => absurd h.1 hneq⟩⟩
+  · have hlen_eq : path.val.length = depth.val := by
+      have h : Slice.len path = depth := by by_contra hne; exact hlen (bne_iff_ne.mpr hne)
+      rw [← hL, h]
+    simp only [hlen, Bool.false_eq_true, ↓reduceIte]
+    obtain ⟨comp, hcomp, hcomp_spec⟩ := hrootFn leaf_digest index path hleaf hpath
+    have hcomp_iff : (∀ k < 8, conW comp k = conW root k) ↔
+        (∀ k < 8, (conW root k : FKB) =
+          merkleRootSpecKB nodeSpec (fun m => (conW leaf_digest m : FKB)) index.val
+            (path.val.map fun s m => (conW s m : FKB)) k) := by
+      constructor
+      · intro h k hk; rw [← h k hk]; exact (hcomp_spec k hk).2
+      · intro h k hk
+        have heqF : (conW comp k : FKB) = (conW root k : FKB) := (hcomp_spec k hk).2.trans (h k hk).symm
+        have hv := congrArg ZMod.val heqF
+        rwa [ZMod.val_natCast_of_lt (hcomp_spec k hk).1, ZMod.val_natCast_of_lt (hroot k hk)] at hv
+    by_cases hd64 : depth < 64#usize
+    · have hdlt : depth.val < 64 := hd64
+      have hcast : (UScalar.cast .U32 depth).val = depth.val := cast_usize_u32KB depth (by omega)
+      have hshr : (U64.wrapping_shr index (UScalar.cast .U32 depth)).val = index.val / 2 ^ depth.val := by
+        rw [u64_shr_valKB _ _ (by omega), hcast]
+      simp only [hd64, ↓reduceIte, lift, bind_ok]
+      by_cases hnz : (U64.wrapping_shr index (UScalar.cast .U32 depth) != 0#u64) = true
+      · have hge : ¬ index.val < 2 ^ depth.val := by
+          have hne0 : index.val / 2 ^ depth.val ≠ 0 := by
+            intro e; exact (bne_iff_ne.mp hnz) (UScalar.eq_of_val_eq (by rw [hshr, e]; rfl))
+          intro hlt; exact hne0 (Nat.div_eq_of_lt hlt)
+        simp only [hnz, ↓reduceIte]
+        exact ⟨false, rfl, ⟨fun h => absurd h (by decide), fun h => absurd h.2.1 hge⟩⟩
+      · have hlt_idx : index.val < 2 ^ depth.val := by
+          have h0 : index.val / 2 ^ depth.val = 0 := by
+            have h : U64.wrapping_shr index (UScalar.cast .U32 depth) = 0#u64 := by
+              by_contra hc; exact hnz (bne_iff_ne.mpr hc)
+            have hv := congrArg UScalar.val h; rwa [hshr] at hv
+          exact (Nat.div_eq_zero_iff.mp h0).resolve_left (Nat.ne_of_gt (Nat.two_pow_pos _))
+        simp only [hnz, Bool.false_eq_true, ↓reduceIte, hcomp, bind_ok]
+        obtain ⟨b, hb, hbeq⟩ := digest8_eq_loopKB D hD loop0 hloop0 root comp
+        exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
+    · have hdge : 64 ≤ depth.val := by change ¬ depth.val < 64 at hd64; omega
+      have hlt_idx : index.val < 2 ^ depth.val := by
+        have h64 : index.val < 2 ^ 64 := by have h := index.hBounds; rwa [UScalarTy.U64_numBits_eq] at h
+        exact lt_of_lt_of_le h64 (Nat.pow_le_pow_right (by decide) hdge)
+      simp only [hd64, ↓reduceIte, hcomp, bind_ok]
+      obtain ⟨b, hb, hbeq⟩ := digest8_eq_loopKB D hD loop1 hloop1 root comp
+      exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
+
 /-! ## Width 16 (`koala_bear::poseidon2::w16`)
 
 Parameters: `WIDTH = 16`, `RATE = 8`, `DIGEST = 8`, 4 initial full rounds (`w16.INITIAL`),
@@ -2281,6 +2570,69 @@ theorem hash_correct (domain : koala_bear.KoalaBear) (hd : domain.val < pKB)
       unfold koala_bear.poseidon2.w16.hash koala_bear.poseidon2.w16.hash_loop0
         koala_bear.poseidon2.w16.RATE; rfl)
     domain hd input
+
+/-- **`koala_bear::poseidon2::w16::merkle::leaf`** delegates directly to `w16::hash`. -/
+theorem merkle_leaf_correct (domain : koala_bear.KoalaBear) (hd : domain.val < pKB)
+    (input : Slice koala_bear.KoalaBear) :
+    let xs := input.val.map fun x => (x.val : FKB)
+    ∃ d, koala_bear.poseidon2.w16.merkle.leaf domain input = .ok d ∧
+      ∀ k < 8, conW d k < pKB ∧ (conW d k : FKB) = hashSpec domain.val xs k := by
+  unfold koala_bear.poseidon2.w16.merkle.leaf
+  exact hash_correct domain hd input
+
+/-- **`koala_bear::poseidon2::w16::merkle::node`** delegates to Plonky3-exact `w16::compress`. -/
+theorem merkle_node_correct (left right : Array koala_bear.KoalaBear 8#usize)
+    (hl : ∀ k < 8, conW left k < pKB) (hr : ∀ k < 8, conW right k < pKB) :
+    ∃ d, koala_bear.poseidon2.w16.merkle.node left right = .ok d ∧
+      ∀ k < 8, conW d k < pKB ∧
+        (conW d k : FKB) = compressSpec (fun j => (conW left j : FKB)) (fun j => (conW right j : FKB)) k := by
+  unfold koala_bear.poseidon2.w16.merkle.node
+  exact compress_correct left right hl hr
+
+/-- **`koala_bear::poseidon2::w16::merkle::root_from_path`** folds `leaf_digest` along `path` using the bits of `index`. -/
+theorem merkle_root_from_path_correct
+    (leaf_digest : Array koala_bear.KoalaBear 8#usize) (index : U64)
+    (path : Slice (Array koala_bear.KoalaBear 8#usize))
+    (hleaf : ∀ k < 8, conW leaf_digest k < pKB)
+    (hpath : ∀ j < path.val.length, ∀ k < 8, conW (path.val.getD j (Array.repeat 8#usize 0#u32)) k < pKB) :
+    ∃ d, koala_bear.poseidon2.w16.merkle.root_from_path leaf_digest index path = .ok d ∧
+      ∀ k < 8, conW d k < pKB ∧
+        (conW d k : FKB) = merkleRootSpecKB compressSpec (fun m => (conW leaf_digest m : FKB)) index.val
+          (path.val.map fun s m => (conW s m : FKB)) k := by
+  unfold koala_bear.poseidon2.w16.merkle.root_from_path koala_bear.poseidon2.w16.merkle.root_from_path_loop
+  exact merkle_root_from_path_generic compressSpec
+    (fun l1 l2 r1 r2 hl hr k hk => by
+      unfold compressSpec; apply permutationW_agree (by decide) initC finC intC diagC (fun j hj => ?_) k (by omega)
+      split_ifs with h1
+      · exact hl j h1
+      · exact hr (j - 8) (by omega))
+    koala_bear.poseidon2.w16.merkle.node merkle_node_correct
+    (fun p x => koala_bear.poseidon2.w16.merkle.root_from_path_loop.body p x.1 x.2.1 x.2.2)
+    (fun _ _ _ _ => rfl)
+    leaf_digest index path hleaf hpath
+
+/-- **`koala_bear::poseidon2::w16::merkle::verify_path`** returns `true` iff `path.len == depth`,
+`index < 2^depth`, and the computed Merkle root equals `root`. -/
+theorem merkle_verify_path_correct
+    (root leaf_digest : Array koala_bear.KoalaBear 8#usize) (index : U64)
+    (path : Slice (Array koala_bear.KoalaBear 8#usize)) (depth : Usize)
+    (hroot : ∀ k < 8, conW root k < pKB) (hleaf : ∀ k < 8, conW leaf_digest k < pKB)
+    (hpath : ∀ j < path.val.length, ∀ k < 8, conW (path.val.getD j (Array.repeat 8#usize 0#u32)) k < pKB) :
+    ∃ b : Bool, koala_bear.poseidon2.w16.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+      (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
+        ∀ k < 8, (conW root k : FKB) =
+          merkleRootSpecKB compressSpec (fun m => (conW leaf_digest m : FKB)) index.val
+            (path.val.map fun s m => (conW s m : FKB)) k) :=
+  merkle_verify_path_generic koala_bear.poseidon2.w16.DIGEST digest_val compressSpec
+    koala_bear.poseidon2.w16.merkle.root_from_path merkle_root_from_path_correct
+    koala_bear.poseidon2.w16.merkle.verify_path_loop0.body koala_bear.poseidon2.w16.merkle.verify_path_loop1.body
+    (fun _ _ _ => rfl) (fun _ _ _ => rfl)
+    koala_bear.poseidon2.w16.merkle.verify_path
+    (fun _ _ _ _ _ => by
+      unfold koala_bear.poseidon2.w16.merkle.verify_path
+        koala_bear.poseidon2.w16.merkle.verify_path_loop0
+        koala_bear.poseidon2.w16.merkle.verify_path_loop1; rfl)
+    root leaf_digest index path depth hroot hleaf hpath
 
 end W16
 
@@ -4384,7 +4736,81 @@ theorem hash_correct (domain : koala_bear.KoalaBear) (hd : domain.val < pKB)
         koala_bear.poseidon2.w24.RATE; rfl)
     domain hd input
 
+/-- **`koala_bear::poseidon2::w24::merkle::leaf`** delegates directly to `w24::hash`. -/
+theorem merkle_leaf_correct (domain : koala_bear.KoalaBear) (hd : domain.val < pKB)
+    (input : Slice koala_bear.KoalaBear) :
+    let xs := input.val.map fun x => (x.val : FKB)
+    ∃ d, koala_bear.poseidon2.w24.merkle.leaf domain input = .ok d ∧
+      ∀ k < 8, conW d k < pKB ∧ (conW d k : FKB) = hashSpec domain.val xs k := by
+  unfold koala_bear.poseidon2.w24.merkle.leaf
+  exact hash_correct domain hd input
+
+/-- **`koala_bear::poseidon2::w24::merkle::node`** compresses with `NODE_DOMAIN = 2`. -/
+theorem merkle_node_correct (left right : Array koala_bear.KoalaBear 8#usize)
+    (hl : ∀ k < 8, conW left k < pKB) (hr : ∀ k < 8, conW right k < pKB) :
+    ∃ d, koala_bear.poseidon2.w24.merkle.node left right = .ok d ∧
+      ∀ k < 8, conW d k < pKB ∧
+        (conW d k : FKB) = compressSpec (2 : FKB) (fun j => (conW left j : FKB)) (fun j => (conW right j : FKB)) k := by
+  unfold koala_bear.poseidon2.w24.merkle.node koala_bear.poseidon2.w24.merkle.NODE_DOMAIN
+  exact compress_correct 2#u32 left right (by decide) hl hr
+
+/-- **`koala_bear::poseidon2::w24::merkle::root_from_path`** folds `leaf_digest` along `path` using the bits of `index`. -/
+theorem merkle_root_from_path_correct
+    (leaf_digest : Array koala_bear.KoalaBear 8#usize) (index : U64)
+    (path : Slice (Array koala_bear.KoalaBear 8#usize))
+    (hleaf : ∀ k < 8, conW leaf_digest k < pKB)
+    (hpath : ∀ j < path.val.length, ∀ k < 8, conW (path.val.getD j (Array.repeat 8#usize 0#u32)) k < pKB) :
+    ∃ d, koala_bear.poseidon2.w24.merkle.root_from_path leaf_digest index path = .ok d ∧
+      ∀ k < 8, conW d k < pKB ∧
+        (conW d k : FKB) = merkleRootSpecKB (compressSpec (2 : FKB)) (fun m => (conW leaf_digest m : FKB)) index.val
+          (path.val.map fun s m => (conW s m : FKB)) k := by
+  unfold koala_bear.poseidon2.w24.merkle.root_from_path koala_bear.poseidon2.w24.merkle.root_from_path_loop
+  exact merkle_root_from_path_generic (compressSpec (2 : FKB))
+    (fun l1 l2 r1 r2 hl hr k hk => by
+      unfold compressSpec; apply permutationW_agree (by decide) initC finC intC diagC (fun j hj => ?_) k (by omega)
+      split_ifs with h1 h2 h23
+      · exact hl j h1
+      · exact hr (j - 8) (by omega)
+      · rfl
+      · rfl)
+    koala_bear.poseidon2.w24.merkle.node merkle_node_correct
+    (fun p x => koala_bear.poseidon2.w24.merkle.root_from_path_loop.body p x.1 x.2.1 x.2.2)
+    (fun _ _ _ _ => rfl)
+    leaf_digest index path hleaf hpath
+
+/-- **`koala_bear::poseidon2::w24::merkle::verify_path`** returns `true` iff `path.len == depth`,
+`index < 2^depth`, and the computed Merkle root equals `root`. -/
+theorem merkle_verify_path_correct
+    (root leaf_digest : Array koala_bear.KoalaBear 8#usize) (index : U64)
+    (path : Slice (Array koala_bear.KoalaBear 8#usize)) (depth : Usize)
+    (hroot : ∀ k < 8, conW root k < pKB) (hleaf : ∀ k < 8, conW leaf_digest k < pKB)
+    (hpath : ∀ j < path.val.length, ∀ k < 8, conW (path.val.getD j (Array.repeat 8#usize 0#u32)) k < pKB) :
+    ∃ b : Bool, koala_bear.poseidon2.w24.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+      (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
+        ∀ k < 8, (conW root k : FKB) =
+          merkleRootSpecKB (compressSpec (2 : FKB)) (fun m => (conW leaf_digest m : FKB)) index.val
+            (path.val.map fun s m => (conW s m : FKB)) k) :=
+  merkle_verify_path_generic koala_bear.poseidon2.w24.DIGEST digest_val (compressSpec (2 : FKB))
+    koala_bear.poseidon2.w24.merkle.root_from_path merkle_root_from_path_correct
+    koala_bear.poseidon2.w24.merkle.verify_path_loop0.body koala_bear.poseidon2.w24.merkle.verify_path_loop1.body
+    (fun _ _ _ => rfl) (fun _ _ _ => rfl)
+    koala_bear.poseidon2.w24.merkle.verify_path
+    (fun _ _ _ _ _ => by
+      unfold koala_bear.poseidon2.w24.merkle.verify_path
+        koala_bear.poseidon2.w24.merkle.verify_path_loop0
+        koala_bear.poseidon2.w24.merkle.verify_path_loop1; rfl)
+    root leaf_digest index path depth hroot hleaf hpath
+
 end W24
+
+#print axioms W16.merkle_leaf_correct
+#print axioms W16.merkle_node_correct
+#print axioms W16.merkle_root_from_path_correct
+#print axioms W16.merkle_verify_path_correct
+#print axioms W24.merkle_leaf_correct
+#print axioms W24.merkle_node_correct
+#print axioms W24.merkle_root_from_path_correct
+#print axioms W24.merkle_verify_path_correct
 
 #print axioms W16.permute_correct
 #print axioms W16.compress_correct

@@ -1,7 +1,22 @@
 # Changelog
 
-## Unreleased
+## Unreleased (0.2.0)
 
+### Breaking API changes (migration)
+
+| 0.1.0 name | 0.2.0 name | Notes |
+|:--|:--|:--|
+| `M31::batch_inv(xs, out)` | `M31::batch_inv_into(xs, out)` | Out-of-place batch inversion; body unchanged |
+| `M31::batch_inv_in_place(vals, scratch)` | `M31::batch_inv(vals, scratch)` | In-place batch inversion; matches `BabyBear`, `BabyBearExt4`, `KoalaBear`, `KoalaBearExt4` |
+
+### Additions and changes
+
+- Unified batch inversion across `M31`, `BabyBear`, `BabyBearExt4`, `KoalaBear` and `KoalaBearExt4`: every type exposes `batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool` (in-place) and `batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool` (out-of-place, using `out` as scratch; 1,079 CU for 64 `M31`, 1,644 CU for 64 `BabyBear`/`KoalaBear`, 7,409 CU for 64 `BabyBearExt4`, 7,345 CU for 64 `KoalaBearExt4`).
+- Added `merkle` modules next to all five Poseidon2 permutations (`poseidon2::merkle`, `baby_bear::poseidon2::{w16,w24}::merkle`, `koala_bear::poseidon2::{w16,w24}::merkle`), each exposing `leaf(domain, input)`, `node(left, right)`, `root_from_path(leaf_digest, index, path)` and `verify_path(root, leaf_digest, index, path, depth)` (returning `false` unless `path.len() == depth`, `index < 2^depth` and the computed root matches `root`). Width-24 layouts export `LEAF_DOMAIN = 1` and `NODE_DOMAIN = 2`; width-16 layouts keep Plonky3's exact width-16 `compress` and enforce separation via fixed depth. `compress` and `hash` are unchanged; `# Merkle trees` and `# Domain separation` doc sections point to `merkle`.
+- Added wide `u64` base-field operations (`add_wide`, `sub_wide`, `mul_wide`) on `M31`, `BabyBear` and `KoalaBear`, plus `[u64; 4]` quartic extension types `BabyBearExt4Wide` (`baby_bear::Ext4Wide`) and `KoalaBearExt4Wide` (`koala_bear::Ext4Wide`) with `ZERO`, `ONE`, `new`, `coords`, `from_ext4`, `to_ext4`, `from_base`, `add`, `sub`, `neg`, `mul`, `square` and `mul_base`. On sBPF v3 (`overflow-checks` off / on): `mul_wide` measures 2.62 / 2.62 CU across all three prime fields; `KoalaBearExt4Wide` measures 14.12 / 14.12 (`add`), 13.00 / 13.00 (`sub`), 67.50 / 68.00 (`mul`), 37.75 / 37.75 (`square`) and 8.62 / 8.62 (`mul_base`); `BabyBearExt4Wide` measures 14.12 / 14.12 (`add`), 13.00 / 13.00 (`sub`), 67.50 / 68.50 (`mul`), 37.75 / 37.75 (`square`) and 8.62 / 8.62 (`mul_base`).
+- Simplified `M31::neg` to `M31::reduce((self.0 as u64) ^ P64)`, reducing `m31.neg` from 7.62 to 6.62 CU and `qm31.neg` from 22.62 / 23.12 to 18.62 / 18.88 CU in both overflow-check settings while keeping canonical `[0, P)` outputs.
+- Extended differential tests (100,000 inputs in both `overflow-checks` settings against Plonky3 0.8.0 and packed forms) and Merkle tests in `tests/domain_separation.rs` (including the 8-element width-16 length-extension forgery and non-canonical index forgery rejected by `verify_path`).
+- Extended Charon and Aeneas Lean 4 proofs to cover all 231 public functions (244 theorem references in `proofs/coverage.tsv`, standard axioms only, zero `sorry`/`axiom`/`native_decide`/`admit`), recording statement changes in `proofs/STATEMENTS-DIFF.md`.
 - Documented Poseidon2 Merkle-tree domain separation in `solmath-fields`:
   added `# Merkle trees` notes on `baby_bear::poseidon2::w16` and
   `koala_bear::poseidon2::w16` (module, `compress`, and `hash`) stating the
@@ -10,7 +25,7 @@
   and `poseidon2::hash` over `M31`; and documented the lane-16/17/23
   separation (and single all-zero empty-input overlap) for `BabyBear` and
   `KoalaBear` width-24 Poseidon2.
-- Added one-line notes on `M31::batch_inv`, `M31::batch_inv_in_place`,
+- Added one-line notes on `M31::batch_inv`, `M31::batch_inv_into`,
   `BabyBear::batch_inv`, `BabyBearExt4::batch_inv`, `KoalaBear::batch_inv`,
   and `KoalaBearExt4::batch_inv` stating which slice receives the inverses and
   naming the other convention.

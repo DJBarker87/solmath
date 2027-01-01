@@ -107,6 +107,23 @@ The crate matches Plonky3 0.8.0 exactly on fields, quartic extensions, `R = 2^32
 
 All 201 `#print axioms` checks in [`proofs/AXIOMS.txt`](proofs/AXIOMS.txt) use only Lean's standard axioms (`propext`, `Classical.choice` and `Quot.sound`). Verification trusts the Charon and Aeneas translation, the Lean `4.36.0-rc2` kernel, `rustc` and two `Option` `?` definitions in `proofs/lean/SolmathFields/FunsExternal.lean`.
 
+## Unreleased (0.2.0)
+
+### Breaking migration table
+
+| 0.1.0 name | 0.2.0 name | Notes |
+|:--|:--|:--|
+| `M31::batch_inv(xs, out)` | `M31::batch_inv_into(xs, out)` | Out-of-place batch inversion; body unchanged |
+| `M31::batch_inv_in_place(vals, scratch)` | `M31::batch_inv(vals, scratch)` | In-place batch inversion; matches `BabyBear`, `BabyBearExt4`, `KoalaBear`, `KoalaBearExt4` |
+
+### Summary of 0.2.0 additions and measured sBPF v3 CU (`overflow-checks` off / on)
+
+- **Batch inversion**: `batch_inv_into(xs, out)` added on `BabyBear` (1,644 / 1,644 CU for 64 elements), `KoalaBear` (1,644 / 1,644), `BabyBearExt4` (7,409 / 7,409) and `KoalaBearExt4` (7,345 / 7,345); `M31::batch_inv_into` measures 1,079 / 1,079 and `M31::batch_inv` measures 1,073 / 1,073.
+- **Merkle helpers**: `merkle::{leaf, node, root_from_path, verify_path}` added under `poseidon2`, `baby_bear::poseidon2::{w16,w24}` and `koala_bear::poseidon2::{w16,w24}` (with `LEAF_DOMAIN = 1` and `NODE_DOMAIN = 2` on the three width-24 layouts). Depth-20 `verify_path` measures 172,541 / 172,541 (`M31` w24), 93,192 / 93,192 (`BabyBear` w16), 165,339 / 165,339 (`BabyBear` w24), 97,172 / 97,172 (`KoalaBear` w16) and 154,459 / 154,459 (`KoalaBear` w24).
+- **Wide hot-loop operations**: `add_wide`, `sub_wide`, `mul_wide` on `M31`, `BabyBear`, `KoalaBear` (`mul_wide` 2.62 / 2.62 CU on all three fields); `BabyBearExt4Wide` and `KoalaBearExt4Wide` (`[u64; 4]`): `add` 14.12 / 14.12, `sub` 13.00 / 13.00, `mul` 67.50 / 68.50 (BabyBear) and 67.50 / 68.00 (KoalaBear), `square` 37.75 / 37.75, `mul_base` 8.62 / 8.62.
+- **Packed negation**: `M31::neg` 6.62 / 6.62 CU (down from 7.62 / 7.62); `Qm31::neg` 18.62 / 18.88 CU (down from 22.62 / 23.12).
+- **Lean 4 proofs**: 231/231 public functions covered in `proofs/coverage.tsv` (244 theorem references, 14 Lean files, standard axioms only).
+
 ## Licence
 
 `solmath-fields` is a companion crate in [SolMath](https://github.com/DJBarker87/solmath), licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), with [Plonky3](https://github.com/Plonky3/Plonky3) field parameters and Poseidon2 constants.
