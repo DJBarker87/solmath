@@ -1,20 +1,20 @@
+800	832	bb5_batch_inv_into
 672	2	goldilocksext5_batch_inv
 672	2	goldilocksext5_batch_inv_vartime
 648	2	p2_goldilocks_w16_hash64
 616	640	goldilocksext5_batch_inv_into
 616	640	p2_goldilocks_w12_hash64
 608	640	kb10_batch_inv
-584	640	bb10_batch_inv
 584	640	kb10_batch_inv_into
-576	576	bb10_batch_inv_into
+504	512	bb10_batch_inv
+496	512	bb10_batch_inv_into
 488	512	(own frame) goldilocks::dot_chunk
 368	384	goldilocksext5_dot_product
-360	384	bb5_batch_inv_into
 344	384	kb5_batch_inv_into
 320	320	kb5_batch_inv
 304	320	(own frame) goldilocks::14Gol::eval_poly
-304	320	bb5_batch_inv
 288	320	(own frame) poseidon2::permute
+280	320	bb5_batch_inv
 248	256	goldilocksext5_eval_poly
 224	256	p2_babybear_w24_merkle_verify
 224	256	p2_koalabear_w24_merkle_verify

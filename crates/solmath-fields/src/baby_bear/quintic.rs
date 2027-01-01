@@ -777,8 +777,13 @@ impl Quintic {
         ])
     }
 
-    /// Invert every element of `vals` in place using Montgomery's trick and
-    /// caller-provided `scratch` (length at least `vals.len()`).
+    /// Invert every element of `vals` in place with one base-field inversion
+    /// and caller-provided `scratch` (length at least `vals.len()`).
+    ///
+    /// Each entry is replaced by its adjoint `x^(P + P^2 + P^3 + P^4)`, the
+    /// base-field norms `x * adjoint` go through Montgomery's trick, and each
+    /// adjoint is scaled by the inverse of its norm; `scratch[i]` holds the
+    /// prefix product and the norm of entry `i`.
     ///
     /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
     /// or if any entry of `vals` is zero. Overwrites `vals` in place; for the
@@ -793,29 +798,48 @@ impl Quintic {
             return false;
         }
         let scratch = &mut scratch[..n];
-        let mut acc = Self::ONE;
+        // `vals` is overwritten below, so zero entries are rejected first.
+        let mut nonzero = true;
         let mut i = 0usize;
         while i < n {
-            scratch[i] = acc;
-            acc = acc.mul(vals[i]);
+            let v = vals[i].0;
+            if v[0] | v[1] | v[2] | v[3] | v[4] == 0 {
+                nonzero = false;
+            }
             i = i.wrapping_add(1);
         }
-        let mut inv = match inv_f(acc) {
-            Some(v) => v,
+        if !nonzero {
+            return false;
+        }
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            let (adj, norm) = adj_norm(vals[i]);
+            scratch[i] = Self([acc as u32, norm, 0, 0, 0]);
+            vals[i] = adj;
+            acc = acc.wrapping_mul(norm as u64) % P_U64;
+            i = i.wrapping_add(1);
+        }
+        let mut inv = match BabyBear(acc as u32).try_inv() {
+            Some(v) => v.0 as u64,
             None => return false,
         };
         let mut j = n;
         while j > 0 {
             j = j.wrapping_sub(1);
-            let cur = vals[j];
-            vals[j] = scratch[j].mul(inv);
-            inv = inv.mul(cur);
+            let s = (scratch[j].0[0] as u64).wrapping_mul(inv) % P_U64;
+            inv = inv.wrapping_mul(scratch[j].0[1] as u64) % P_U64;
+            vals[j] = vals[j].mul_base(BabyBear(s as u32));
         }
         true
     }
 
-    /// Invert every element of `xs` into `out` using Montgomery's trick, using
-    /// `out` as scratch so no separate scratch buffer is needed.
+    /// Invert every element of `xs` into `out` with one base-field inversion
+    /// per 64 entries and no caller-provided scratch buffer.
+    ///
+    /// `out` receives the adjoints `x^(P + P^2 + P^3 + P^4)`; the prefix
+    /// products and base-field norms of one 64-entry chunk are held in 512
+    /// bytes of stack while Montgomery's trick runs on the norms.
     ///
     /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
     /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
@@ -835,25 +859,16 @@ impl Quintic {
         if out.len() != n {
             return false;
         }
-        if n == 0 {
-            return true;
-        }
-        let mut acc = Self::ONE;
-        let mut i = 0usize;
-        while i < n {
-            out[i] = acc;
-            acc = acc.mul(xs[i]);
-            i = i.wrapping_add(1);
-        }
-        let mut inv = match inv_f(acc) {
-            Some(v) => v,
-            None => return false,
-        };
-        let mut j = n;
-        while j > 0 {
-            j = j.wrapping_sub(1);
-            out[j] = out[j].mul(inv);
-            inv = inv.mul(xs[j]);
+        let mut pre = [0u32; BATCH_CHUNK];
+        let mut nrm = [0u32; BATCH_CHUNK];
+        let mut base = 0usize;
+        while base < n {
+            let rem = n.wrapping_sub(base);
+            let c = if rem < BATCH_CHUNK { rem } else { BATCH_CHUNK };
+            if !batch_inv_chunk(xs, out, base, c, &mut pre, &mut nrm) {
+                return false;
+            }
+            base = base.wrapping_add(c);
         }
         true
     }
@@ -1260,6 +1275,20 @@ pub const fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
 /// data-dependent branches).
 #[inline(never)]
 pub fn inv_f(x: Quintic) -> Option<Quintic> {
+    let (adj, norm) = adj_norm(x);
+    let n_inv = match BabyBear(norm).try_inv() {
+        Some(v) => v,
+        None => return None,
+    };
+    Some(adj.mul_base(n_inv))
+}
+
+/// Itoh-Tsujii adjoint `adj = x^(P + P^2 + P^3 + P^4)` and base-field norm
+/// `N(x) = x * adj`, both canonical, for a canonical `x`.
+///
+/// `N(x)` is zero exactly when `x` is zero, and `x^-1 = adj * N(x)^-1`.
+#[inline(always)]
+pub(crate) const fn adj_norm(x: Quintic) -> (Quintic, u32) {
     let t1 = x.frobenius();
     let a = x.mul(t1);
     let b = a.frobenius();
@@ -1271,16 +1300,53 @@ pub fn inv_f(x: Quintic) -> Option<Quintic> {
         .wrapping_add((x.0[3] as u64).wrapping_mul(adj.0[2] as u64))
         .wrapping_add((x.0[4] as u64).wrapping_mul(adj.0[1] as u64))
         % P_U64;
-    let norm = BabyBear(red1(
+    let norm = red1(
         (x.0[0] as u64)
             .wrapping_mul(adj.0[0] as u64)
             .wrapping_add(c5 << 1u32),
-    ));
-    let n_inv = match norm.try_inv() {
-        Some(v) => v,
-        None => return None,
+    );
+    (adj, norm)
+}
+
+/// Elements handled per base-field inversion by [`Quintic::batch_inv_into`].
+const BATCH_CHUNK: usize = 64;
+
+/// Invert `xs[base..base + c]` into `out[base..base + c]` (`c <= BATCH_CHUNK`)
+/// with one base-field inversion, holding the prefix products and norms of
+/// the chunk in `pre` and `nrm`. Returns `false` if an entry is zero.
+#[inline(always)]
+fn batch_inv_chunk(
+    xs: &[Quintic],
+    out: &mut [Quintic],
+    base: usize,
+    c: usize,
+    pre: &mut [u32; BATCH_CHUNK],
+    nrm: &mut [u32; BATCH_CHUNK],
+) -> bool {
+    let mut acc = 1u64;
+    let mut i = 0usize;
+    while i < c {
+        let k = base.wrapping_add(i);
+        let (adj, norm) = adj_norm(xs[k]);
+        out[k] = adj;
+        pre[i] = acc as u32;
+        nrm[i] = norm;
+        acc = acc.wrapping_mul(norm as u64) % P_U64;
+        i = i.wrapping_add(1);
+    }
+    let mut inv = match BabyBear(acc as u32).try_inv() {
+        Some(v) => v.0 as u64,
+        None => return false,
     };
-    Some(adj.mul_base(n_inv))
+    let mut j = c;
+    while j > 0 {
+        j = j.wrapping_sub(1);
+        let k = base.wrapping_add(j);
+        let s = (pre[j] as u64).wrapping_mul(inv) % P_U64;
+        inv = inv.wrapping_mul(nrm[j] as u64) % P_U64;
+        out[k] = out[k].mul_base(BabyBear(s as u32));
+    }
+    true
 }
 
 // --- 256-bit uniform and nonzero samplers ---

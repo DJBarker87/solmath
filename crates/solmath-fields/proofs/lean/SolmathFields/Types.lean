@@ -40,39 +40,39 @@ structure baby_bear.decic.Decic where
 def baby_bear.BabyBear := Std.U32
 
 /-- [solmath_fields::baby_bear::quintic::ScalarDot]
-    Source: 'src/baby_bear/quintic.rs', lines 1097:0-1100:1
+    Source: 'src/baby_bear/quintic.rs', lines 1112:0-1115:1
     Visibility: public -/
 structure baby_bear.quintic.ScalarDot where
   sums : Array Std.U64 5#usize
   count : Std.Usize
 
 /-- [solmath_fields::baby_bear::quintic::DenseDot]
-    Source: 'src/baby_bear/quintic.rs', lines 1060:0-1062:1
+    Source: 'src/baby_bear/quintic.rs', lines 1075:0-1077:1
     Visibility: public -/
 structure baby_bear.quintic.DenseDot where
   sums : Array Std.U64 5#usize
 
 /-- [solmath_fields::baby_bear::decic::DenseDotGF]
-    Source: 'src/baby_bear/decic.rs', lines 547:0-550:1
+    Source: 'src/baby_bear/decic.rs', lines 556:0-559:1
     Visibility: public -/
 structure baby_bear.decic.DenseDotGF where
   lo : baby_bear.quintic.DenseDot
   hi : baby_bear.quintic.DenseDot
 
 /-- [solmath_fields::baby_bear::BabyBearExt4]
-    Source: 'src/baby_bear/mod.rs', lines 358:0-358:45
+    Source: 'src/baby_bear/mod.rs', lines 425:0-425:45
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBearExt4 := Array Std.U32 4#usize
 
 /-- [solmath_fields::baby_bear::BabyBearExt4Wide]
-    Source: 'src/baby_bear/mod.rs', lines 994:0-994:49
+    Source: 'src/baby_bear/mod.rs', lines 1061:0-1061:49
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide := Array Std.U64 4#usize
 
 /-- [solmath_fields::baby_bear::quintic::Prepared]
-    Source: 'src/baby_bear/quintic.rs', lines 880:0-887:1
+    Source: 'src/baby_bear/quintic.rs', lines 895:0-902:1
     Visibility: public -/
 structure baby_bear.quintic.Prepared where
   value : baby_bear.quintic.Quintic
@@ -171,13 +171,13 @@ structure koala_bear.decic.DenseDotGF where
   hi : koala_bear.quintic.DenseDot
 
 /-- [solmath_fields::koala_bear::KoalaBearExt4]
-    Source: 'src/koala_bear/mod.rs', lines 357:0-357:46
+    Source: 'src/koala_bear/mod.rs', lines 424:0-424:46
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBearExt4 := Array Std.U32 4#usize
 
 /-- [solmath_fields::koala_bear::KoalaBearExt4Wide]
-    Source: 'src/koala_bear/mod.rs', lines 993:0-993:50
+    Source: 'src/koala_bear/mod.rs', lines 1060:0-1060:50
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide := Array Std.U64 4#usize

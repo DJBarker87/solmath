@@ -7,7 +7,7 @@
 #![allow(clippy::should_implement_trait)]
 
 use super::quintic::{
-    gamma_sample_f, inv_f, ordinary_sample_f, red1, DenseDot, Quintic as F, P_U64,
+    adj_norm, gamma_sample_f, inv_f, ordinary_sample_f, red1, DenseDot, Quintic as F, P_U64,
 };
 use super::BabyBear;
 
@@ -411,12 +411,13 @@ impl Decic {
     }
 
     /// Invert every element of `vals` in place using norm-based Montgomery
-    /// batch inversion into `F = Quintic` and caller-provided `scratch`
+    /// batch inversion down to the base field and caller-provided `scratch`
     /// (length at least `vals.len()`).
     ///
-    /// Reduces all inversions to a single `Quintic` inversion (`inv_f`) on the
-    /// product of the `F`-norms `a^2 - 11 * b^2`, storing `(prefix, norm)` in
-    /// `scratch[i]`. Returns `false` (leaving `vals` unchanged) if
+    /// Reduces all inversions to a single base-field inversion: each `F`-norm
+    /// `a^2 - 11 * b^2` is reduced to its adjoint and base-field norm, and
+    /// Montgomery's trick runs on the base-field norms, storing
+    /// `(adjoint, prefix, norm)` in `scratch[i]`. Returns `false` (leaving `vals` unchanged) if
     /// `scratch.len() < vals.len()` or if any entry of `vals` is zero.
     /// Overwrites `vals` in place; for the out-of-place form that writes
     /// inverses into `out`, use [`Decic::batch_inv_into`].
@@ -429,23 +430,27 @@ impl Decic {
             return false;
         }
         let scratch = &mut scratch[..n];
-        let mut acc = F::ONE;
+        let mut acc = 1u64;
         let mut i = 0usize;
         while i < n {
-            let norm = norm_sq_diff(vals[i].lo, vals[i].hi);
-            scratch[i] = Self { lo: acc, hi: norm };
-            acc = acc.mul(norm);
+            let (adj, norm) = adj_norm(norm_sq_diff(vals[i].lo, vals[i].hi));
+            scratch[i] = Self {
+                lo: adj,
+                hi: F([acc as u32, norm, 0, 0, 0]),
+            };
+            acc = acc.wrapping_mul(norm as u64) % P_U64;
             i = i.wrapping_add(1);
         }
-        let mut inv_acc = match inv_f(acc) {
-            Some(v) => v,
+        let mut inv = match BabyBear(acc as u32).try_inv() {
+            Some(v) => v.0 as u64,
             None => return false,
         };
         let mut j = n;
         while j > 0 {
             j = j.wrapping_sub(1);
-            let inv_norm = scratch[j].lo.mul(inv_acc);
-            inv_acc = inv_acc.mul(scratch[j].hi);
+            let s = (scratch[j].hi.0[0] as u64).wrapping_mul(inv) % P_U64;
+            inv = inv.wrapping_mul(scratch[j].hi.0[1] as u64) % P_U64;
+            let inv_norm = scratch[j].lo.mul_base(BabyBear(s as u32));
             vals[j] = Self {
                 lo: vals[j].lo.mul(inv_norm),
                 hi: vals[j].hi.mul(inv_norm).neg(),
@@ -455,8 +460,8 @@ impl Decic {
     }
 
     /// Invert every element of `xs` into `out` using norm-based Montgomery
-    /// batch inversion into `F = Quintic`, using `out` as scratch so no
-    /// separate scratch buffer is needed.
+    /// batch inversion down to the base field (one base-field inversion),
+    /// using `out` as scratch so no separate scratch buffer is needed.
     ///
     /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
     /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
@@ -479,23 +484,27 @@ impl Decic {
         if n == 0 {
             return true;
         }
-        let mut acc = F::ONE;
+        let mut acc = 1u64;
         let mut i = 0usize;
         while i < n {
-            let norm = norm_sq_diff(xs[i].lo, xs[i].hi);
-            out[i] = Self { lo: acc, hi: norm };
-            acc = acc.mul(norm);
+            let (adj, norm) = adj_norm(norm_sq_diff(xs[i].lo, xs[i].hi));
+            out[i] = Self {
+                lo: adj,
+                hi: F([acc as u32, norm, 0, 0, 0]),
+            };
+            acc = acc.wrapping_mul(norm as u64) % P_U64;
             i = i.wrapping_add(1);
         }
-        let mut inv_acc = match inv_f(acc) {
-            Some(v) => v,
+        let mut inv = match BabyBear(acc as u32).try_inv() {
+            Some(v) => v.0 as u64,
             None => return false,
         };
         let mut j = n;
         while j > 0 {
             j = j.wrapping_sub(1);
-            let inv_norm = out[j].lo.mul(inv_acc);
-            inv_acc = inv_acc.mul(out[j].hi);
+            let s = (out[j].hi.0[0] as u64).wrapping_mul(inv) % P_U64;
+            inv = inv.wrapping_mul(out[j].hi.0[1] as u64) % P_U64;
+            let inv_norm = out[j].lo.mul_base(BabyBear(s as u32));
             out[j] = Self {
                 lo: xs[j].lo.mul(inv_norm),
                 hi: xs[j].hi.mul(inv_norm).neg(),

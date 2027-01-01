@@ -216,13 +216,13 @@ m31.sum	solmath-fields	M31 sum, 1,000 terms	225	1	1	9	21404	39652	2281.00
 m31.eval_poly	solmath-fields	M31 eval_poly, 1,000 terms	226	1	1	9	23911	62215	4788.00
 m31.batch_inv_into	solmath-fields	M31 batch_inv_into, 64 elements	227	1	1	9	2717	11349	1079.00
 m31.batch_inv	solmath-fields	M31 batch_inv, 64 elements	228	1	1	9	2725	11309	1073.00
-bb.batch_inv	solmath-fields	BabyBear batch_inv, 64 elements	229	1	1	9	3037	14189	1394.00
+bb.batch_inv	solmath-fields	BabyBear batch_inv, 64 elements	229	1	1	9	2724	11300	1072.00
 bb.eval_poly	solmath-fields	BabyBear eval_poly, 1,000 terms	230	1	1	9	23910	62206	4787.00
 bb4.dot_base	solmath-fields	BabyBear Ext4 dot_base, 256 terms	231	1	1	9	31646	70526	4860.00
 bb4.dot_product	solmath-fields	BabyBear Ext4 dot_product, 256 terms	232	1	1	9	65668	241516	21981.00
 bb4.batch_inv	solmath-fields	BabyBear Ext4 batch_inv, 64 elements	233	1	1	9	13551	72367	7352.00
 bb4.eval_poly	solmath-fields	BabyBear Ext4 eval_poly, 64 terms	234	1	1	9	10056	46344	4536.00
-kb.batch_inv	solmath-fields	KoalaBear batch_inv, 64 elements	235	1	1	9	3036	14188	1394.00
+kb.batch_inv	solmath-fields	KoalaBear batch_inv, 64 elements	235	1	1	9	2723	11299	1072.00
 kb.eval_poly	solmath-fields	KoalaBear eval_poly, 1,000 terms	236	1	1	9	23911	62207	4787.00
 kb4.dot_base	solmath-fields	KoalaBear Ext4 dot_base, 256 terms	237	1	1	9	31646	70526	4860.00
 kb4.dot_product	solmath-fields	KoalaBear Ext4 dot_product, 256 terms	238	1	1	9	65668	241516	21981.00
@@ -309,9 +309,9 @@ kb4.sub	solmath-fields (wide)	KoalaBear Ext4Wide sub ([u64; 4])	359	8	20	120	225
 kb4.mul	solmath-fields (wide)	KoalaBear Ext4Wide mul ([u64; 4])	360	8	20	120	11054	65454	68.00
 kb4.square	solmath-fields (wide)	KoalaBear Ext4Wide square ([u64; 4])	361	8	20	120	6208	36408	37.75
 kb4.mul_base	solmath-fields (wide)	KoalaBear Ext4Wide mul_base ([u64; 4])	362	8	20	120	1550	8450	8.62
-bb.batch_inv_into	solmath-fields	BabyBear batch_inv_into, 64 elements	363	1	1	9	3316	16468	1644.00
+bb.batch_inv_into	solmath-fields	BabyBear batch_inv_into, 64 elements	363	1	1	9	2751	11375	1078.00
 bb4.batch_inv_into	solmath-fields	BabyBear Ext4 batch_inv_into, 64 elements	364	1	1	9	13570	72842	7409.00
-kb.batch_inv_into	solmath-fields	KoalaBear batch_inv_into, 64 elements	365	1	1	9	3318	16470	1644.00
+kb.batch_inv_into	solmath-fields	KoalaBear batch_inv_into, 64 elements	365	1	1	9	2753	11377	1078.00
 kb4.batch_inv_into	solmath-fields	KoalaBear Ext4 batch_inv_into, 64 elements	366	1	1	9	13505	72265	7345.00
 p2.m31w24.merkle20_verify	solmath-fields	M31 width 24 merkle::verify_path depth 20	367	1	1	3	350251	695333	172541.00
 p2.bbw16.merkle20_verify	solmath-fields	BabyBear width 16 merkle::verify_path depth 20	368	1	1	3	190443	376827	93192.00
@@ -329,7 +329,7 @@ bb5.inv	solmath-fields	BabyBear Ext5 inverse	407	8	1	3	3157	9137	373.75
 bb5.bytes	solmath-fields	BabyBear Ext5 to/from_le_bytes round trip	408	8	20	120	4605	26805	27.75
 bb5.dot_base	solmath-fields	BabyBear Ext5 dot_base, 256 terms	409	1	1	9	38877	88005	6141.00
 bb5.dot_product	solmath-fields	BabyBear Ext5 dot_product, 256 terms	410	1	1	9	91089	373529	35305.00
-bb5.batch_inv	solmath-fields	BabyBear Ext5 batch_inv, 64 elements	411	1	1	9	34574	251398	27103.00
+bb5.batch_inv	solmath-fields	BabyBear Ext5 batch_inv, 64 elements	411	1	1	9	28401	195841	20930.00
 bb5.eval_poly	solmath-fields	BabyBear Ext5 eval_poly, 64 terms	412	1	1	9	15818	84986	8646.00
 bb5.mul_add	solmath-fields	BabyBear Ext5 mul_add	413	8	20	120	20858	124158	129.12
 bb5.mul_double	solmath-fields	BabyBear Ext5 mul_double	414	8	20	120	20244	120544	125.38
@@ -350,7 +350,7 @@ bb10.inv	solmath-fields	BabyBear Ext10 inverse	431	8	1	3	7066	20800	858.38
 bb10.bytes	solmath-fields	BabyBear Ext10 to/from_le_bytes round trip	432	8	20	120	8460	49760	51.62
 bb10.dot_f	solmath-fields	BabyBear Ext10 dot_f, 64 terms	433	1	1	9	41816	191752	18742.00
 bb10.dot_product	solmath-fields	BabyBear Ext10 dot_product, 64 terms	434	1	1	9	62376	310728	31044.00
-bb10.batch_inv	solmath-fields	BabyBear Ext10 batch_inv, 64 elements	435	1	1	9	73134	531102	57246.00
+bb10.batch_inv	solmath-fields	BabyBear Ext10 batch_inv, 64 elements	435	1	1	9	65098	458778	49210.00
 bb10.dot_base	solmath-fields	BabyBear Ext10 dot_base, 64 terms	436	1	1	9	21972	61932	4995.00
 bb10.mul_add	solmath-fields	BabyBear Ext10 mul_add	437	8	20	120	85339	510839	531.88
 kb5.add	solmath-fields	KoalaBear Ext5 add	440	8	20	120	3460	19760	20.38
@@ -394,7 +394,7 @@ gl.neg	solmath-fields	Goldilocks neg incl. black_box	502	8	20	120	1397	7497	7.62
 gl.mul	solmath-fields	Goldilocks mul	503	8	20	120	5926	34624	35.87
 gl.square	solmath-fields	Goldilocks square	504	8	20	120	4035	23310	24.09
 gl.reduce	solmath-fields	Goldilocks reduce(u64) incl. one xor	505	8	20	120	657	3057	3.00
-gl.inv	solmath-fields	Goldilocks inverse	506	8	1	3	15206	45266	1878.75
+gl.inv	solmath-fields	Goldilocks inverse (fixed chain; Plonky3 is variable-time)	506	8	1	3	15206	45266	1878.75
 gl.pow	solmath-fields	Goldilocks pow(64-bit exp)	507	8	1	3	23864	71275	2963.19
 gl.bytes	solmath-fields	Goldilocks to/from_le_bytes round trip	508	8	20	120	1078	5578	5.62
 gl.u64	solmath-fields	Goldilocks get/new round trip	509	8	20	120	1078	5578	5.62
@@ -403,7 +403,7 @@ gl.sub	Plonky3 0.8.0	Goldilocks sub	561	8	20	120	1463	7161	7.12
 gl.neg	Plonky3 0.8.0	Goldilocks neg incl. black_box	562	8	20	120	1538	7638	7.62
 gl.mul	Plonky3 0.8.0	Goldilocks mul	563	8	20	120	11410	66973	69.45
 gl.square	Plonky3 0.8.0	Goldilocks square	564	8	20	120	11278	66078	68.50
-gl.inv	Plonky3 0.8.0	Goldilocks inverse	565	8	1	3	24457	72739	3017.62
+gl.inv	Plonky3 0.8.0	Goldilocks inverse (variable-time)	565	8	1	3	24457	72739	3017.62
 gl.u64	Plonky3 0.8.0	Goldilocks as_canonical_u64/from_u64 round trip	566	8	20	120	1218	5718	5.62
 gl.pow	Plonky3 0.8.0	Goldilocks pow(64-bit exp)	567	8	1	3	55587	166153	6910.38
 gl2.add	solmath-fields	Goldilocks Ext2 add	510	8	20	120	2278	12526	12.81
@@ -412,28 +412,28 @@ gl2.neg	solmath-fields	Goldilocks Ext2 neg incl. black_box	512	8	20	120	2241	123
 gl2.mul	solmath-fields	Goldilocks Ext2 mul	513	8	20	120	25348	150837	156.86
 gl2.square	solmath-fields	Goldilocks Ext2 square	514	8	20	120	17807	105791	109.98
 gl2.mul_base	solmath-fields	Goldilocks Ext2 mul by base	515	8	20	120	11256	66340	68.86
-gl2.inv	solmath-fields	Goldilocks Ext2 inverse	516	8	1	3	16550	49210	2041.25
+gl2.inv	solmath-fields	Goldilocks Ext2 inverse (fixed chain; Plonky3 is variable-time)	516	8	1	3	16550	49210	2041.25
 gl2.bytes	solmath-fields	Goldilocks Ext2 to/from_le_bytes round trip	517	8	20	120	2420	13420	13.75
 gl2.add	Plonky3 0.8.0	Goldilocks Ext2 add	568	8	20	120	4739	26841	27.63
 gl2.sub	Plonky3 0.8.0	Goldilocks Ext2 sub	569	8	20	120	2642	14222	14.47
 gl2.neg	Plonky3 0.8.0	Goldilocks Ext2 neg incl. black_box	570	8	20	120	2339	12439	12.62
 gl2.mul	Plonky3 0.8.0	Goldilocks Ext2 mul	571	8	20	120	57043	340897	354.82
 gl2.square	Plonky3 0.8.0	Goldilocks Ext2 square	572	8	20	120	46589	278123	289.42
-gl2.inv	Plonky3 0.8.0	Goldilocks Ext2 inverse	573	8	1	3	27308	81288	3373.75
+gl2.inv	Plonky3 0.8.0	Goldilocks Ext2 inverse (variable-time)	573	8	1	3	27308	81288	3373.75
 gl5.add	solmath-fields	Goldilocks Ext5 add	518	8	20	120	7471	42525	43.82
 gl5.sub	solmath-fields	Goldilocks Ext5 sub	519	8	20	120	4575	25625	26.31
 gl5.neg	solmath-fields	Goldilocks Ext5 neg incl. black_box	520	8	20	120	4812	27112	27.88
 gl5.mul	solmath-fields	Goldilocks Ext5 mul	521	8	20	120	144071	863256	898.98
 gl5.square	solmath-fields	Goldilocks Ext5 square	522	8	20	120	101507	606828	631.65
 gl5.mul_base	solmath-fields	Goldilocks Ext5 mul by base	523	8	20	120	29936	177848	184.89
-gl5.inv	solmath-fields	Goldilocks Ext5 inverse	524	8	1	3	36780	109638	4553.62
+gl5.inv	solmath-fields	Goldilocks Ext5 inverse (fixed chain; Plonky3 is variable-time)	524	8	1	3	36780	109638	4553.62
 gl5.bytes	solmath-fields	Goldilocks Ext5 to/from_le_bytes round trip	525	8	20	120	4756	26756	27.50
 gl5.add	Plonky3 0.8.0	Goldilocks Ext5 add	574	8	20	120	12049	70901	73.56
 gl5.sub	Plonky3 0.8.0	Goldilocks Ext5 sub	575	8	20	120	7180	41376	42.74
 gl5.neg	Plonky3 0.8.0	Goldilocks Ext5 neg incl. black_box	576	8	20	120	5647	32247	33.25
 gl5.mul	Plonky3 0.8.0	Goldilocks Ext5 mul	577	8	20	120	314127	1882693	1960.71
 gl5.square	Plonky3 0.8.0	Goldilocks Ext5 square	578	8	20	120	196319	1176576	1225.32
-gl5.inv	Plonky3 0.8.0	Goldilocks Ext5 inverse	579	8	1	3	68528	204928	8525.00
+gl5.inv	Plonky3 0.8.0	Goldilocks Ext5 inverse (variable-time)	579	8	1	3	68528	204928	8525.00
 ip.gl	solmath-fields	Goldilocks 1,000-term inner product	526	1	1	9	132947	562267	53665.00
 ip.gl	Plonky3 0.8.0	Goldilocks 1,000-term inner product	601	1	1	9	144963	838763	86725.00
 dot.gl	solmath-fields	Goldilocks dot_product, 1,000 terms	527	1	1	9	108382	341198	29102.00
@@ -451,10 +451,13 @@ gl5.eval_poly	solmath-fields	Goldilocks Ext5 eval_poly, 64 terms	538	1	1	9	70255
 baseline.black_box8	reference kernel	black_box of an 8-byte value (Goldilocks neg baseline)	602	8	20	120	928	4628	4.62
 baseline.black_box40	reference kernel	black_box of a 40-byte value (Goldilocks Ext5 neg baseline)	603	8	20	120	2263	12363	12.62
 gl.inv_vartime	solmath-fields	Goldilocks variable-time inverse (same inputs as gl.inv)	620	8	1	3	2166	6086	245.00
+gl.inv_vartime	Plonky3 0.8.0	Goldilocks variable-time inverse (Plonky3 try_inverse; same inputs as gl.inv)	565	8	1	3	24457	72739	3017.62
 gl.inv_vartime_fresh	solmath-fields	Goldilocks variable-time inverse, fresh input each time, incl. one reduce(x ^ k)	621	8	1	3	2482	6655	260.81
-gl.inv_fresh	solmath-fields	Goldilocks inverse, fresh input each time, incl. one reduce(x ^ k)	627	8	1	3	15260	45364	1881.50
+gl.inv_fresh	solmath-fields	Goldilocks fixed-chain inverse, fresh input each time, incl. one reduce(x ^ k)	627	8	1	3	15260	45364	1881.50
 gl2.inv_vartime	solmath-fields	Goldilocks Ext2 variable-time inverse	622	8	1	3	4135	11963	489.25
+gl2.inv_vartime	Plonky3 0.8.0	Goldilocks Ext2 variable-time inverse (Plonky3 try_inverse)	573	8	1	3	27308	81288	3373.75
 gl5.inv_vartime	solmath-fields	Goldilocks Ext5 variable-time inverse	623	8	1	3	23549	70127	2911.12
+gl5.inv_vartime	Plonky3 0.8.0	Goldilocks Ext5 variable-time inverse (Plonky3 try_inverse)	579	8	1	3	68528	204928	8525.00
 gl.batch_inv_vartime	solmath-fields	Goldilocks batch_inv_vartime, 64 elements	624	1	1	9	10882	80386	8688.00
 gl2.batch_inv_vartime	solmath-fields	Goldilocks Ext2 batch_inv_vartime, 64 elements	625	1	1	9	22650	169186	18317.00
 gl5.batch_inv_vartime	solmath-fields	Goldilocks Ext5 batch_inv_vartime, 64 elements	626	1	1	9	195835	1677331	185187.00
@@ -500,8 +503,8 @@ p2.glw16.merkle20	solmath-fields	Goldilocks width 16 depth-20 Merkle path	558	1	
 p2.glw16.merkle20	Plonky3 0.8.0	Goldilocks width 16 depth-20 Merkle path	599	1	1	3	2715635	5429291	1356828.00
 p2.glw16.pair32	solmath-fields	Goldilocks width 16 hash of two 32-byte values	559	1	1	9	30167	265311	29393.00
 p2.glw16.pair32	Plonky3 0.8.0	Goldilocks width 16 hash of two 32-byte values	600	1	1	9	68958	613358	68050.00
-bb5.batch_inv_into	solmath-fields	BabyBear Ext5 batch_inv_into, 64 elements	610	1	1	9	32227	231027	24850.00
-bb10.batch_inv_into	solmath-fields	BabyBear Ext10 batch_inv_into, 64 elements	611	1	1	9	70579	511043	55058.00
+bb5.batch_inv_into	solmath-fields	BabyBear Ext5 batch_inv_into, 64 elements	610	1	1	9	27629	189613	20248.00
+bb10.batch_inv_into	solmath-fields	BabyBear Ext10 batch_inv_into, 64 elements	611	1	1	9	64977	460617	49455.00
 kb5.batch_inv_into	solmath-fields	KoalaBear Ext5 batch_inv_into, 64 elements	612	1	1	9	34897	256049	27644.00
 kb10.batch_inv_into	solmath-fields	KoalaBear Ext10 batch_inv_into, 64 elements	613	1	1	9	75097	551713	59577.00
 gl.batch_inv_into	solmath-fields	Goldilocks batch_inv_into, 64 elements	614	1	1	9	12009	90537	9816.00
