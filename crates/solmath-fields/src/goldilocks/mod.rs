@@ -1,9 +1,6 @@
 //! Goldilocks prime field (`p = 2^64 - 2^32 + 1`), its Plonky3 quadratic
 //! binomial extension `F[X] / (X^2 - 7)` and degree-5 binomial extension
-//! `F[X] / (X^5 - 3)`, and Poseidon2 at widths 8, 12, and 16.
-
-#[cfg(feature = "poseidon2")]
-pub mod poseidon2;
+//! `F[X] / (X^5 - 3)`.
 
 /// The Goldilocks prime `2^64 - 2^32 + 1 = 18446744069414584321`.
 pub const P: u64 = 0xFFFF_FFFF_0000_0001;

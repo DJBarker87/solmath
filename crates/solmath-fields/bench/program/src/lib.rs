@@ -443,8 +443,8 @@ macro_rules! ours_p2 {
 
 #[inline(never)]
 fn ours_hash(op: u8, n: u32, i: &In) -> bool {
-    use solmath_fields::{baby_bear::poseidon2 as bp, koala_bear::poseidon2 as kp, poseidon2 as mp};
     use solmath_fields::{BabyBear, KoalaBear, M31};
+    use solmath_hash::poseidon2::{baby_bear as bp, koala_bear as kp, m31 as mp};
     if op >= 105 {
         return ours_ip(op - 105, n, i);
     }
@@ -1352,10 +1352,10 @@ fn p3_w32(k: u8, n: u32, i: &In) -> bool {
 #[inline(never)]
 fn ours_v020(k: u8, n: u32, i: &In) -> bool {
     use solmath_fields::{
-        baby_bear::poseidon2 as bp, koala_bear::poseidon2 as kp, poseidon2 as mp,
         BabyBear, BabyBearExt4, BabyBearExt4Wide, KoalaBear, KoalaBearExt4, KoalaBearExt4Wide,
         M31,
     };
+    use solmath_hash::poseidon2::{baby_bear as bp, koala_bear as kp, m31 as mp};
     macro_rules! ext4_wide_ops {
         ($op:expr, $B:ty, $E:ty, $W:ty) => {{
             let v = |m| <$B>::reduce(i.w(m) as u64);
@@ -1974,7 +1974,7 @@ macro_rules! ours_gl_p2 {
 
 #[inline(never)]
 fn ours_gl_hash(rel: u8, n: u32, i: &In) -> bool {
-    use solmath_fields::goldilocks::poseidon2::{w12, w16, w8};
+    use solmath_hash::poseidon2::goldilocks::{w12, w16, w8};
     let (fam, k) = (rel / 7, rel % 7);
     match fam {
         0 => ours_gl_p2!(k, n, i, 8, w8::permute, w8::hash, |_d, a, b| w8::compress(a, b)),
@@ -2213,11 +2213,11 @@ fn gl_ref(k: u8, n: u32, i: &In) -> bool {
 
 #[inline(never)]
 fn ours_v020_merged(k: u8, n: u32, i: &In) -> bool {
-    use solmath_fields::goldilocks::poseidon2 as gp;
     use solmath_fields::{
         BabyBearExt10, BabyBearExt5, Goldilocks, GoldilocksExt2, GoldilocksExt5, KoalaBearExt10,
         KoalaBearExt5,
     };
+    use solmath_hash::poseidon2::goldilocks as gp;
     match k {
         0 => {
             let xs: Vec<BabyBearExt5> = (0..BATCH_LEN)

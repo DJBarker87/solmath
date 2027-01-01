@@ -3,7 +3,9 @@
 //! The constants and output match Plonky3's `default_mersenne31_poseidon2_24`.
 //! [`compress`] and [`hash`] are plain constructions over the permutation with a
 //! caller-supplied domain; Aspis's own note and tree hashes can be written with them.
-use crate::m31::{M31, P64};
+use solmath_fields::{M31, P};
+
+const P64: u64 = P as u64;
 
 /// Permutation state width in `M31` elements.
 pub const WIDTH: usize = 24;
@@ -134,10 +136,10 @@ fn init_external(state: &[M31; WIDTH], s: &mut [u64; WIDTH], col: &mut [u64; 4])
     let mut k = 0usize;
     while k < WIDTH {
         let (y0, y1, y2, y3) = block4(
-            state[k].0 as u64,
-            state[k.wrapping_add(1)].0 as u64,
-            state[k.wrapping_add(2)].0 as u64,
-            state[k.wrapping_add(3)].0 as u64,
+            state[k].get() as u64,
+            state[k.wrapping_add(1)].get() as u64,
+            state[k.wrapping_add(2)].get() as u64,
+            state[k.wrapping_add(3)].get() as u64,
         );
         s[k] = y0;
         s[k.wrapping_add(1)] = y1;
@@ -261,10 +263,10 @@ fn add_col_store(s: &[u64; WIDTH], col: &[u64; 4], state: &mut [M31; WIDTH]) {
     let c3 = col[3];
     let mut k = 0usize;
     while k < WIDTH {
-        state[k] = M31((s[k].wrapping_add(c0) % P64) as u32);
-        state[k.wrapping_add(1)] = M31((s[k.wrapping_add(1)].wrapping_add(c1) % P64) as u32);
-        state[k.wrapping_add(2)] = M31((s[k.wrapping_add(2)].wrapping_add(c2) % P64) as u32);
-        state[k.wrapping_add(3)] = M31((s[k.wrapping_add(3)].wrapping_add(c3) % P64) as u32);
+        state[k] = M31::reduce(s[k].wrapping_add(c0));
+        state[k.wrapping_add(1)] = M31::reduce(s[k.wrapping_add(1)].wrapping_add(c1));
+        state[k.wrapping_add(2)] = M31::reduce(s[k.wrapping_add(2)].wrapping_add(c2));
+        state[k.wrapping_add(3)] = M31::reduce(s[k.wrapping_add(3)].wrapping_add(c3));
         k = k.wrapping_add(4);
     }
 }
@@ -527,9 +529,9 @@ pub mod merkle {
     use super::{compress, hash, Digest, DIGEST, M31};
 
     /// Standard non-zero leaf domain constant, distinct from [`NODE_DOMAIN`].
-    pub const LEAF_DOMAIN: M31 = M31(1);
+    pub const LEAF_DOMAIN: M31 = M31::ONE;
     /// Fixed non-zero internal-node domain placed in lane 23 by [`node`].
-    pub const NODE_DOMAIN: M31 = M31(2);
+    pub const NODE_DOMAIN: M31 = M31::reduce(2);
 
     /// Hash a leaf slice with `domain` (for example [`LEAF_DOMAIN`]).
     ///
@@ -585,7 +587,7 @@ pub mod merkle {
         let computed = root_from_path(leaf_digest, index, path);
         let mut i = 0usize;
         while i < DIGEST {
-            if computed[i].0 != root[i].0 {
+            if computed[i].get() != root[i].get() {
                 return false;
             }
             i = i.wrapping_add(1);

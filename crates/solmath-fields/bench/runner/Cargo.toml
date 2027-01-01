@@ -12,6 +12,7 @@ mollusk-svm = "=0.17.1"
 solana-instruction = "3"
 solana-pubkey = "4"
 solmath-fields = { path = "../.." }
+solmath-hash = { path = "../../../solmath-hash" }
 p3-baby-bear = { version = "=0.8.0", default-features = false }
 p3-field = { version = "=0.8.0", default-features = false }
 p3-koala-bear = { version = "=0.8.0", default-features = false }

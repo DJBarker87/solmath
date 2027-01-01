@@ -19,12 +19,7 @@ run_set "m31"                  --no-default-features --features m31
 run_set "baby-bear"            --no-default-features --features baby-bear
 run_set "koala-bear"           --no-default-features --features koala-bear
 run_set "goldilocks"           --no-default-features --features goldilocks
-run_set "poseidon2"            --no-default-features --features poseidon2
-run_set "m31,poseidon2"        --no-default-features --features m31,poseidon2
-run_set "baby-bear,poseidon2"  --no-default-features --features baby-bear,poseidon2
-run_set "koala-bear,poseidon2" --no-default-features --features koala-bear,poseidon2
-run_set "goldilocks,poseidon2" --no-default-features --features goldilocks,poseidon2
 run_set "default"
 run_set "all-features"         --all-features
 
-echo "feature matrix OK (12 feature sets)"
+echo "feature matrix OK (7 feature sets)"

@@ -15,6 +15,7 @@ exp-dot = []
 
 [dependencies]
 solmath-fields = { path = "../.." }
+solmath-hash = { path = "../../../solmath-hash" }
 p3-baby-bear = { version = "=0.8.0", default-features = false }
 p3-field = { version = "=0.8.0", default-features = false }
 p3-goldilocks = { version = "=0.8.0", default-features = false }

@@ -4,19 +4,17 @@
     feature = "m31",
     feature = "baby-bear",
     feature = "koala-bear",
-    feature = "goldilocks",
-    feature = "poseidon2"
+    feature = "goldilocks"
 ))]
-use solmath_fields::{
-    baby_bear, goldilocks, koala_bear, poseidon2, BabyBear, Goldilocks, KoalaBear, M31, P,
-};
+use solmath_fields::{baby_bear, koala_bear, BabyBear, Goldilocks, KoalaBear, M31, P};
+use solmath_hash::poseidon2 as hash_p2;
 
 #[test]
 fn hash8_equals_compress_w16_baby_bear() {
     // Pins documented behaviour: width-16 BabyBear `compress` takes no domain
     // tag, so any 8-element `hash(d, &x)` equals
     // `compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])`.
-    use baby_bear::poseidon2::w16;
+    use hash_p2::baby_bear::w16;
 
     let p = baby_bear::P;
     let domains = [
@@ -72,7 +70,7 @@ fn hash8_equals_compress_w16_koala_bear() {
     // Pins documented behaviour: width-16 KoalaBear `compress` takes no domain
     // tag, so any 8-element `hash(d, &x)` equals
     // `compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])`.
-    use koala_bear::poseidon2::w16;
+    use hash_p2::koala_bear::w16;
 
     let p = koala_bear::P;
     let domains = [
@@ -142,8 +140,8 @@ fn m31_hash14_equals_compress_domain0() {
 
     for d in domains {
         for x in inputs {
-            let left: poseidon2::Digest = core::array::from_fn(|i| x[i]);
-            let right: poseidon2::Digest = [
+            let left: hash_p2::m31::Digest = core::array::from_fn(|i| x[i]);
+            let right: hash_p2::m31::Digest = [
                 x[10],
                 x[11],
                 x[12],
@@ -156,8 +154,8 @@ fn m31_hash14_equals_compress_domain0() {
                 M31::ZERO,
             ];
             assert_eq!(
-                poseidon2::hash(d, &x),
-                poseidon2::compress(M31::ZERO, &left, &right)
+                hash_p2::m31::hash(d, &x),
+                hash_p2::m31::compress(M31::ZERO, &left, &right)
             );
         }
 
@@ -167,8 +165,8 @@ fn m31_hash14_equals_compress_domain0() {
             for (i, slot) in padded.iter_mut().enumerate().take(len) {
                 *slot = M31::reduce((i as u64) * 23 + 7);
             }
-            let left: poseidon2::Digest = core::array::from_fn(|i| padded[i]);
-            let right: poseidon2::Digest = [
+            let left: hash_p2::m31::Digest = core::array::from_fn(|i| padded[i]);
+            let right: hash_p2::m31::Digest = [
                 padded[10],
                 padded[11],
                 padded[12],
@@ -181,8 +179,8 @@ fn m31_hash14_equals_compress_domain0() {
                 M31::ZERO,
             ];
             assert_eq!(
-                poseidon2::hash(d, &padded[..len]),
-                poseidon2::compress(M31::ZERO, &left, &right)
+                hash_p2::m31::hash(d, &padded[..len]),
+                hash_p2::m31::compress(M31::ZERO, &left, &right)
             );
         }
     }
@@ -207,37 +205,37 @@ fn m31_compress_nonzero_domain_separates_single_block_hash() {
         M31::new(P - 1).unwrap(),
     ];
 
-    for len in 0..=poseidon2::RATE {
+    for len in 0..=hash_p2::m31::RATE {
         let input: Vec<M31> = (0..len)
             .map(|i| M31::reduce((i as u64) * 31 + 11))
             .collect();
         for hd in hash_domains {
-            let mut hash_state = [M31::ZERO; poseidon2::WIDTH];
+            let mut hash_state = [M31::ZERO; hash_p2::m31::WIDTH];
             hash_state[..len].copy_from_slice(&input);
-            hash_state[poseidon2::RATE] = hd;
-            hash_state[poseidon2::RATE + 1] = M31::reduce(len as u64);
+            hash_state[hash_p2::m31::RATE] = hd;
+            hash_state[hash_p2::m31::RATE + 1] = M31::reduce(len as u64);
             assert_eq!(hash_state[23], M31::ZERO);
 
             let mut hash_perm = hash_state;
-            poseidon2::permute(&mut hash_perm);
-            let hash_digest: poseidon2::Digest = core::array::from_fn(|i| hash_perm[i]);
-            assert_eq!(poseidon2::hash(hd, &input), hash_digest);
+            hash_p2::m31::permute(&mut hash_perm);
+            let hash_digest: hash_p2::m31::Digest = core::array::from_fn(|i| hash_perm[i]);
+            assert_eq!(hash_p2::m31::hash(hd, &input), hash_digest);
 
-            let left: poseidon2::Digest = core::array::from_fn(|i| hash_state[i]);
-            let right: poseidon2::Digest = core::array::from_fn(|i| hash_state[10 + i]);
+            let left: hash_p2::m31::Digest = core::array::from_fn(|i| hash_state[i]);
+            let right: hash_p2::m31::Digest = core::array::from_fn(|i| hash_state[10 + i]);
 
             for nd in node_domains {
-                let mut comp_state = [M31::ZERO; poseidon2::WIDTH];
+                let mut comp_state = [M31::ZERO; hash_p2::m31::WIDTH];
                 comp_state[..10].copy_from_slice(&left);
                 comp_state[10..20].copy_from_slice(&right);
                 comp_state[23] = nd;
                 assert_ne!(comp_state[23], hash_state[23]);
 
                 let mut comp_perm = comp_state;
-                poseidon2::permute(&mut comp_perm);
-                let comp_digest: poseidon2::Digest = core::array::from_fn(|i| comp_perm[i]);
-                assert_eq!(poseidon2::compress(nd, &left, &right), comp_digest);
-                assert_ne!(poseidon2::compress(nd, &left, &right), hash_digest);
+                hash_p2::m31::permute(&mut comp_perm);
+                let comp_digest: hash_p2::m31::Digest = core::array::from_fn(|i| comp_perm[i]);
+                assert_eq!(hash_p2::m31::compress(nd, &left, &right), comp_digest);
+                assert_ne!(hash_p2::m31::compress(nd, &left, &right), hash_digest);
             }
         }
     }
@@ -250,7 +248,7 @@ fn w24_baby_bear_and_koala_bear_overlap_only_all_zero_empty() {
     // any non-empty single-block input differs at lane 17, and any non-zero
     // domain separates the empty input at lane 16 (`hash`) or lane 23 (`compress`).
     {
-        use baby_bear::poseidon2::w24;
+        use hash_p2::baby_bear::w24;
         let zeros = [BabyBear::ZERO; w24::DIGEST];
         assert_eq!(
             w24::hash(BabyBear::ZERO, &[]),
@@ -285,7 +283,7 @@ fn w24_baby_bear_and_koala_bear_overlap_only_all_zero_empty() {
     }
 
     {
-        use koala_bear::poseidon2::w24;
+        use hash_p2::koala_bear::w24;
         let zeros = [KoalaBear::ZERO; w24::DIGEST];
         assert_eq!(
             w24::hash(KoalaBear::ZERO, &[]),
@@ -432,69 +430,69 @@ macro_rules! check_merkle_tree_roundtrip_and_rejections {
 
 #[test]
 fn merkle_all_five_layouts_valid_and_rejections() {
-    assert_ne!(poseidon2::merkle::LEAF_DOMAIN, M31::ZERO);
-    assert_ne!(poseidon2::merkle::NODE_DOMAIN, M31::ZERO);
+    assert_ne!(hash_p2::m31::merkle::LEAF_DOMAIN, M31::ZERO);
+    assert_ne!(hash_p2::m31::merkle::NODE_DOMAIN, M31::ZERO);
     assert_ne!(
-        poseidon2::merkle::LEAF_DOMAIN,
-        poseidon2::merkle::NODE_DOMAIN
+        hash_p2::m31::merkle::LEAF_DOMAIN,
+        hash_p2::m31::merkle::NODE_DOMAIN
     );
     check_merkle_tree_roundtrip_and_rejections!(
-        poseidon2::merkle,
+        hash_p2::m31::merkle,
         M31,
         10,
-        poseidon2::merkle::LEAF_DOMAIN
+        hash_p2::m31::merkle::LEAF_DOMAIN
     );
 
     check_merkle_tree_roundtrip_and_rejections!(
-        baby_bear::poseidon2::w16::merkle,
+        hash_p2::baby_bear::w16::merkle,
         BabyBear,
         8,
         BabyBear::ONE
     );
 
     assert_ne!(
-        baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
+        hash_p2::baby_bear::w24::merkle::LEAF_DOMAIN,
         BabyBear::ZERO
     );
     assert_ne!(
-        baby_bear::poseidon2::w24::merkle::NODE_DOMAIN,
+        hash_p2::baby_bear::w24::merkle::NODE_DOMAIN,
         BabyBear::ZERO
     );
     assert_ne!(
-        baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
-        baby_bear::poseidon2::w24::merkle::NODE_DOMAIN
+        hash_p2::baby_bear::w24::merkle::LEAF_DOMAIN,
+        hash_p2::baby_bear::w24::merkle::NODE_DOMAIN
     );
     check_merkle_tree_roundtrip_and_rejections!(
-        baby_bear::poseidon2::w24::merkle,
+        hash_p2::baby_bear::w24::merkle,
         BabyBear,
         8,
-        baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN
+        hash_p2::baby_bear::w24::merkle::LEAF_DOMAIN
     );
 
     check_merkle_tree_roundtrip_and_rejections!(
-        koala_bear::poseidon2::w16::merkle,
+        hash_p2::koala_bear::w16::merkle,
         KoalaBear,
         8,
         KoalaBear::ONE
     );
 
     assert_ne!(
-        koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
+        hash_p2::koala_bear::w24::merkle::LEAF_DOMAIN,
         KoalaBear::ZERO
     );
     assert_ne!(
-        koala_bear::poseidon2::w24::merkle::NODE_DOMAIN,
+        hash_p2::koala_bear::w24::merkle::NODE_DOMAIN,
         KoalaBear::ZERO
     );
     assert_ne!(
-        koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
-        koala_bear::poseidon2::w24::merkle::NODE_DOMAIN
+        hash_p2::koala_bear::w24::merkle::LEAF_DOMAIN,
+        hash_p2::koala_bear::w24::merkle::NODE_DOMAIN
     );
     check_merkle_tree_roundtrip_and_rejections!(
-        koala_bear::poseidon2::w24::merkle,
+        hash_p2::koala_bear::w24::merkle,
         KoalaBear,
         8,
-        koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN
+        hash_p2::koala_bear::w24::merkle::LEAF_DOMAIN
     );
 }
 
@@ -506,7 +504,7 @@ fn merkle_w16_forgeries_from_doc_patch_rejected_by_verify_path() {
     // forgery and the truncated internal-node forgery when given the program's
     // fixed depth.
     {
-        use baby_bear::poseidon2::w16::merkle;
+        use hash_p2::baby_bear::w16::merkle;
         let d = BabyBear::reduce(42);
         let x: [BabyBear; 8] = core::array::from_fn(|i| BabyBear::reduce((i as u64) + 1));
         let leaf0 = merkle::leaf(d, &x);
@@ -543,7 +541,7 @@ fn merkle_w16_forgeries_from_doc_patch_rejected_by_verify_path() {
     }
 
     {
-        use koala_bear::poseidon2::w16::merkle;
+        use hash_p2::koala_bear::w16::merkle;
         let d = KoalaBear::reduce(42);
         let x: [KoalaBear; 8] = core::array::from_fn(|i| KoalaBear::reduce((i as u64) + 1));
         let leaf0 = merkle::leaf(d, &x);
@@ -582,11 +580,11 @@ fn merkle_w24_node_domain_blocks_single_block_leaf_forgery() {
     // in lane 23, so the single-block `hash(d, &x) == compress(0, ..)` identity
     // does not match `merkle::node` even without a depth check.
     {
-        use poseidon2::merkle;
+        use hash_p2::m31::merkle;
         let x: [M31; 14] = core::array::from_fn(|i| M31::reduce((i as u64) + 1));
         for d in [M31::ZERO, merkle::LEAF_DOMAIN, merkle::NODE_DOMAIN] {
-            let left: poseidon2::Digest = core::array::from_fn(|i| x[i]);
-            let right: poseidon2::Digest = [
+            let left: hash_p2::m31::Digest = core::array::from_fn(|i| x[i]);
+            let right: hash_p2::m31::Digest = [
                 x[10],
                 x[11],
                 x[12],
@@ -602,7 +600,7 @@ fn merkle_w24_node_domain_blocks_single_block_leaf_forgery() {
         }
     }
     {
-        use baby_bear::poseidon2::w24::merkle;
+        use hash_p2::baby_bear::w24::merkle;
         let zeros = [BabyBear::ZERO; 8];
         assert_ne!(
             merkle::leaf(BabyBear::ZERO, &[]),
@@ -614,7 +612,7 @@ fn merkle_w24_node_domain_blocks_single_block_leaf_forgery() {
         );
     }
     {
-        use koala_bear::poseidon2::w24::merkle;
+        use hash_p2::koala_bear::w24::merkle;
         let zeros = [KoalaBear::ZERO; 8];
         assert_ne!(
             merkle::leaf(KoalaBear::ZERO, &[]),
@@ -634,7 +632,7 @@ fn merkle_goldilocks_all_three_widths_and_forgeries() {
     // Width 8: valid depth-4 tree, wrong depth / wrong index / wrong root rejected,
     // plus 4-element leaf length-extension forgery rejected by fixed-depth verify_path.
     {
-        use goldilocks::poseidon2::w8::merkle;
+        use hash_p2::goldilocks::w8::merkle;
         let d = g(42);
         let x: [Goldilocks; 4] = core::array::from_fn(|i| g((i as u64) + 1));
         let leaf0 = merkle::leaf(d, &x);
@@ -677,7 +675,7 @@ fn merkle_goldilocks_all_three_widths_and_forgeries() {
 
     // Width 12: NODE_DOMAIN in lane 11 separates nodes from single-block leaves, plus verify_path checks.
     {
-        use goldilocks::poseidon2::w12::merkle;
+        use hash_p2::goldilocks::w12::merkle;
         assert_ne!(merkle::LEAF_DOMAIN, merkle::NODE_DOMAIN);
         assert_ne!(merkle::LEAF_DOMAIN, Goldilocks::ZERO);
         assert_ne!(merkle::NODE_DOMAIN, Goldilocks::ZERO);
@@ -706,7 +704,7 @@ fn merkle_goldilocks_all_three_widths_and_forgeries() {
 
     // Width 16: NODE_DOMAIN in lane 15 separates nodes from single-block leaves, plus verify_path checks.
     {
-        use goldilocks::poseidon2::w16::merkle;
+        use hash_p2::goldilocks::w16::merkle;
         assert_ne!(merkle::LEAF_DOMAIN, merkle::NODE_DOMAIN);
         assert_ne!(merkle::LEAF_DOMAIN, Goldilocks::ZERO);
         assert_ne!(merkle::NODE_DOMAIN, Goldilocks::ZERO);

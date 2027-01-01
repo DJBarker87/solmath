@@ -1,10 +1,9 @@
 //! Differential tests (100,000 random + boundary inputs) for the optimised
-//! M31, QM31, and M31 width-24 Poseidon2 kernels and new STARK verifier primitives.
-#![cfg(all(feature = "m31", feature = "poseidon2"))]
+//! M31 and QM31 kernels and STARK verifier primitives.
+#![cfg(feature = "m31")]
 use p3_field::{PrimeCharacteristicRing, PrimeField32};
-use p3_mersenne_31::{default_mersenne31_poseidon2_24, Mersenne31};
-use p3_symmetric::Permutation;
-use solmath_fields::{poseidon2, Qm31, M31, P};
+use p3_mersenne_31::Mersenne31;
+use solmath_fields::{Qm31, M31, P};
 
 const N: usize = 100_000;
 
@@ -172,25 +171,6 @@ fn qm31_square_and_inv_100k() {
             Some(inv) => assert_eq!(inv.mul(a), Qm31::ONE),
             None => assert_eq!(a, Qm31::ZERO),
         }
-    }
-}
-
-#[test]
-fn poseidon2_m31_100k_matches_plonky3() {
-    let reference = default_mersenne31_poseidon2_24();
-    let mut r = Rng(303);
-    for k in 0..N {
-        let a: [u32; 24] = match k {
-            0 => [0; 24],
-            1 => [P - 1; 24],
-            2 => [1; 24],
-            3 => core::array::from_fn(|i| if i % 2 == 0 { P - 1 } else { 0 }),
-            _ => r.limbs(),
-        };
-        let mut got = a.map(m);
-        poseidon2::permute(&mut got);
-        let want = reference.permute(a.map(Mersenne31::from_u32));
-        assert_eq!(got.map(|x| x.get()), want.map(|x| x.as_canonical_u32()));
     }
 }
 

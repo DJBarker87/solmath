@@ -11,6 +11,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 solmath-fields = { path = "../.." }
+solmath-hash = { path = "../../../solmath-hash" }
 
 [profile.release]
 lto = "fat"

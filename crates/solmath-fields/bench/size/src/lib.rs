@@ -44,9 +44,9 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
             _ => e.neg(),
         };
         r ^= x.get() as u64 ^ y.to_le_bytes()[0] as u64;
-        #[cfg(feature = "poseidon2")]
+        #[cfg(feature = "m31-poseidon2")]
         {
-            use solmath_fields::poseidon2;
+            use solmath_hash::poseidon2::m31 as poseidon2;
             let mut s = [x; 24];
             s[1] = a;
             match op {
@@ -59,7 +59,7 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         }
     }
     macro_rules! bear {
-        ($T:ident, $E:ident, $m:ident) => {{
+        ($T:ident, $E:ident, $m:ident, $p2feat:literal) => {{
             use solmath_fields::{$E, $T};
             let a = $T::reduce(rd(d, 1));
             let b = $T::reduce(rd(d, 2));
@@ -87,9 +87,9 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
                 _ => e.neg(),
             };
             r ^= x.get() as u64 ^ y.to_le_bytes()[0] as u64;
-            #[cfg(feature = "poseidon2")]
+            #[cfg(feature = $p2feat)]
             {
-                use solmath_fields::$m::poseidon2::{w16, w24};
+                use solmath_hash::poseidon2::$m::{w16, w24};
                 let mut s = [x; 24];
                 s[1] = a;
                 let mut t = [x; 16];
@@ -108,9 +108,9 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         }};
     }
     #[cfg(feature = "baby-bear")]
-    bear!(BabyBear, BabyBearExt4, baby_bear);
+    bear!(BabyBear, BabyBearExt4, baby_bear, "baby-bear-poseidon2");
     #[cfg(feature = "koala-bear")]
-    bear!(KoalaBear, KoalaBearExt4, koala_bear);
+    bear!(KoalaBear, KoalaBearExt4, koala_bear, "koala-bear-poseidon2");
     #[cfg(feature = "goldilocks")]
     {
         use solmath_fields::{Goldilocks, GoldilocksExt2, GoldilocksExt5};
@@ -151,9 +151,9 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
             _ => e5.neg(),
         };
         r ^= x.get() ^ y2.to_le_bytes()[0] as u64 ^ y5.to_le_bytes()[0] as u64;
-        #[cfg(feature = "poseidon2")]
+        #[cfg(feature = "goldilocks-poseidon2")]
         {
-            use solmath_fields::goldilocks::poseidon2::{w12, w16, w8};
+            use solmath_hash::poseidon2::goldilocks::{w12, w16, w8};
             let mut s8 = [x; 8];
             s8[1] = a;
             let mut s12 = [x; 12];

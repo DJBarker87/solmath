@@ -4,8 +4,6 @@
 
 #[cfg(feature = "m31")]
 mod m31;
-#[cfg(all(feature = "m31", feature = "poseidon2"))]
-pub mod poseidon2;
 #[cfg(feature = "m31")]
 mod qm31;
 

@@ -1,10 +1,8 @@
-//! BabyBear prime field (`p = 15 * 2^27 + 1`), its Plonky3 degree-4 binomial
-//! extension `F[X] / (X^4 - 11)`, and Poseidon2 at widths 16 and 24.
+//! BabyBear prime field (`p = 15 * 2^27 + 1`) and its Plonky3 degree-4,
+//! degree-5 and degree-10 extensions.
 
 #[allow(clippy::question_mark, clippy::new_without_default)]
 pub mod decic;
-#[cfg(feature = "poseidon2")]
-pub mod poseidon2;
 #[allow(clippy::question_mark, clippy::new_without_default)]
 pub mod quintic;
 

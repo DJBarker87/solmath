@@ -145,14 +145,14 @@ P("goldilocksext5_batch_inv_into", "let a:[GoldilocksExt5;4]=core::array::from_f
 P("goldilocksext5_eval_poly", f"let c:[GoldilocksExt5;4]=core::array::from_fn(|k| GoldilocksExt5::new(Goldilocks::reduce(rd(i,k)),Goldilocks::reduce(rd(i,k+1)),Goldilocks::reduce(rd(i,k+2)),Goldilocks::reduce(rd(i,k+3)),Goldilocks::reduce(rd(i,k+4)))); let x=GoldilocksExt5::eval_poly(&c, {g5(5)}); wr(o, x.coords()[0].get() ^ x.coords()[4].get())")
 P("goldilocksext5_from_le_bytes", "let mut b=[0u8;40]; for k in 0..40 { b[k]=rd(i,k) as u8; } let x=GoldilocksExt5::from_le_bytes(&b).unwrap_or(GoldilocksExt5::ZERO); wr(o, x.coords()[0].get() ^ x.coords()[4].get())")
 P("goldilocksext5_to_le_bytes", f"let b={g5(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
-for name, T, path, W, DG, dom in [("m31_w24", "M31", "poseidon2", 24, 10, True),
-        ("babybear_w16", "BabyBear", "baby_bear::poseidon2::w16", 16, 8, False),
-        ("babybear_w24", "BabyBear", "baby_bear::poseidon2::w24", 24, 8, True),
-        ("koalabear_w16", "KoalaBear", "koala_bear::poseidon2::w16", 16, 8, False),
-        ("koalabear_w24", "KoalaBear", "koala_bear::poseidon2::w24", 24, 8, True),
-        ("goldilocks_w8", "Goldilocks", "goldilocks::poseidon2::w8", 8, 4, False),
-        ("goldilocks_w12", "Goldilocks", "goldilocks::poseidon2::w12", 12, 4, True),
-        ("goldilocks_w16", "Goldilocks", "goldilocks::poseidon2::w16", 16, 4, True)]:
+for name, T, path, W, DG, dom in [("m31_w24", "M31", "solmath_hash::poseidon2::m31", 24, 10, True),
+        ("babybear_w16", "BabyBear", "solmath_hash::poseidon2::baby_bear::w16", 16, 8, False),
+        ("babybear_w24", "BabyBear", "solmath_hash::poseidon2::baby_bear::w24", 24, 8, True),
+        ("koalabear_w16", "KoalaBear", "solmath_hash::poseidon2::koala_bear::w16", 16, 8, False),
+        ("koalabear_w24", "KoalaBear", "solmath_hash::poseidon2::koala_bear::w24", 24, 8, True),
+        ("goldilocks_w8", "Goldilocks", "solmath_hash::poseidon2::goldilocks::w8", 8, 4, False),
+        ("goldilocks_w12", "Goldilocks", "solmath_hash::poseidon2::goldilocks::w12", 12, 4, True),
+        ("goldilocks_w16", "Goldilocks", "solmath_hash::poseidon2::goldilocks::w16", 16, 4, True)]:
     P(f"p2_{name}_permute", f"let mut s:[{T};{W}]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); {path}::permute(&mut s); wr(o, s[0].get() as u64)")
     P(f"p2_{name}_hash64", f"let v:[{T};64]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); wr(o, {path}::hash({T}::ONE, &v)[0].get() as u64)")
     c = f"{path}::compress({T}::ONE, &l, &r)" if dom else f"{path}::compress(&l, &r)"

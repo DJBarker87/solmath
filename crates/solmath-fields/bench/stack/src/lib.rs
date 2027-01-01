@@ -1040,162 +1040,162 @@ pub extern "C" fn probe_goldilocksext5_to_le_bytes(i: *const u64, o: *mut u64) {
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_m31_w24_permute(i: *const u64, o: *mut u64) {
-    let mut s:[M31;24]=core::array::from_fn(|k| M31::reduce(rd(i,k))); poseidon2::permute(&mut s); wr(o, s[0].get() as u64);
+    let mut s:[M31;24]=core::array::from_fn(|k| M31::reduce(rd(i,k))); solmath_hash::poseidon2::m31::permute(&mut s); wr(o, s[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_m31_w24_hash64(i: *const u64, o: *mut u64) {
-    let v:[M31;64]=core::array::from_fn(|k| M31::reduce(rd(i,k))); wr(o, poseidon2::hash(M31::ONE, &v)[0].get() as u64);
+    let v:[M31;64]=core::array::from_fn(|k| M31::reduce(rd(i,k))); wr(o, solmath_hash::poseidon2::m31::hash(M31::ONE, &v)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_m31_w24_compress(i: *const u64, o: *mut u64) {
-    let l:[M31;10]=core::array::from_fn(|k| M31::reduce(rd(i,k))); let r:[M31;10]=core::array::from_fn(|k| M31::reduce(rd(i,k+10))); wr(o, poseidon2::compress(M31::ONE, &l, &r)[0].get() as u64);
+    let l:[M31;10]=core::array::from_fn(|k| M31::reduce(rd(i,k))); let r:[M31;10]=core::array::from_fn(|k| M31::reduce(rd(i,k+10))); wr(o, solmath_hash::poseidon2::m31::compress(M31::ONE, &l, &r)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_m31_w24_merkle_verify(i: *const u64, o: *mut u64) {
-    let l:[M31;10]=core::array::from_fn(|k| M31::reduce(rd(i,k))); let p:[[M31;10];2]=[core::array::from_fn(|k| M31::reduce(rd(i,k+1))), core::array::from_fn(|k| M31::reduce(rd(i,k+2)))]; let r=poseidon2::merkle::root_from_path(&l, 1, &p); wr(o, poseidon2::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+    let l:[M31;10]=core::array::from_fn(|k| M31::reduce(rd(i,k))); let p:[[M31;10];2]=[core::array::from_fn(|k| M31::reduce(rd(i,k+1))), core::array::from_fn(|k| M31::reduce(rd(i,k+2)))]; let r=solmath_hash::poseidon2::m31::merkle::root_from_path(&l, 1, &p); wr(o, solmath_hash::poseidon2::m31::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_babybear_w16_permute(i: *const u64, o: *mut u64) {
-    let mut s:[BabyBear;16]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); baby_bear::poseidon2::w16::permute(&mut s); wr(o, s[0].get() as u64);
+    let mut s:[BabyBear;16]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); solmath_hash::poseidon2::baby_bear::w16::permute(&mut s); wr(o, s[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_babybear_w16_hash64(i: *const u64, o: *mut u64) {
-    let v:[BabyBear;64]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); wr(o, baby_bear::poseidon2::w16::hash(BabyBear::ONE, &v)[0].get() as u64);
+    let v:[BabyBear;64]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); wr(o, solmath_hash::poseidon2::baby_bear::w16::hash(BabyBear::ONE, &v)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_babybear_w16_compress(i: *const u64, o: *mut u64) {
-    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let r:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k+8))); wr(o, baby_bear::poseidon2::w16::compress(&l, &r)[0].get() as u64);
+    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let r:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k+8))); wr(o, solmath_hash::poseidon2::baby_bear::w16::compress(&l, &r)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_babybear_w16_merkle_verify(i: *const u64, o: *mut u64) {
-    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let p:[[BabyBear;8];2]=[core::array::from_fn(|k| BabyBear::reduce(rd(i,k+1))), core::array::from_fn(|k| BabyBear::reduce(rd(i,k+2)))]; let r=baby_bear::poseidon2::w16::merkle::root_from_path(&l, 1, &p); wr(o, baby_bear::poseidon2::w16::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let p:[[BabyBear;8];2]=[core::array::from_fn(|k| BabyBear::reduce(rd(i,k+1))), core::array::from_fn(|k| BabyBear::reduce(rd(i,k+2)))]; let r=solmath_hash::poseidon2::baby_bear::w16::merkle::root_from_path(&l, 1, &p); wr(o, solmath_hash::poseidon2::baby_bear::w16::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_babybear_w24_permute(i: *const u64, o: *mut u64) {
-    let mut s:[BabyBear;24]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); baby_bear::poseidon2::w24::permute(&mut s); wr(o, s[0].get() as u64);
+    let mut s:[BabyBear;24]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); solmath_hash::poseidon2::baby_bear::w24::permute(&mut s); wr(o, s[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_babybear_w24_hash64(i: *const u64, o: *mut u64) {
-    let v:[BabyBear;64]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); wr(o, baby_bear::poseidon2::w24::hash(BabyBear::ONE, &v)[0].get() as u64);
+    let v:[BabyBear;64]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); wr(o, solmath_hash::poseidon2::baby_bear::w24::hash(BabyBear::ONE, &v)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_babybear_w24_compress(i: *const u64, o: *mut u64) {
-    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let r:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k+8))); wr(o, baby_bear::poseidon2::w24::compress(BabyBear::ONE, &l, &r)[0].get() as u64);
+    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let r:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k+8))); wr(o, solmath_hash::poseidon2::baby_bear::w24::compress(BabyBear::ONE, &l, &r)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_babybear_w24_merkle_verify(i: *const u64, o: *mut u64) {
-    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let p:[[BabyBear;8];2]=[core::array::from_fn(|k| BabyBear::reduce(rd(i,k+1))), core::array::from_fn(|k| BabyBear::reduce(rd(i,k+2)))]; let r=baby_bear::poseidon2::w24::merkle::root_from_path(&l, 1, &p); wr(o, baby_bear::poseidon2::w24::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let p:[[BabyBear;8];2]=[core::array::from_fn(|k| BabyBear::reduce(rd(i,k+1))), core::array::from_fn(|k| BabyBear::reduce(rd(i,k+2)))]; let r=solmath_hash::poseidon2::baby_bear::w24::merkle::root_from_path(&l, 1, &p); wr(o, solmath_hash::poseidon2::baby_bear::w24::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w16_permute(i: *const u64, o: *mut u64) {
-    let mut s:[KoalaBear;16]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); koala_bear::poseidon2::w16::permute(&mut s); wr(o, s[0].get() as u64);
+    let mut s:[KoalaBear;16]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); solmath_hash::poseidon2::koala_bear::w16::permute(&mut s); wr(o, s[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w16_hash64(i: *const u64, o: *mut u64) {
-    let v:[KoalaBear;64]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); wr(o, koala_bear::poseidon2::w16::hash(KoalaBear::ONE, &v)[0].get() as u64);
+    let v:[KoalaBear;64]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); wr(o, solmath_hash::poseidon2::koala_bear::w16::hash(KoalaBear::ONE, &v)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w16_compress(i: *const u64, o: *mut u64) {
-    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let r:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+8))); wr(o, koala_bear::poseidon2::w16::compress(&l, &r)[0].get() as u64);
+    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let r:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+8))); wr(o, solmath_hash::poseidon2::koala_bear::w16::compress(&l, &r)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w16_merkle_verify(i: *const u64, o: *mut u64) {
-    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let p:[[KoalaBear;8];2]=[core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+1))), core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+2)))]; let r=koala_bear::poseidon2::w16::merkle::root_from_path(&l, 1, &p); wr(o, koala_bear::poseidon2::w16::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let p:[[KoalaBear;8];2]=[core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+1))), core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+2)))]; let r=solmath_hash::poseidon2::koala_bear::w16::merkle::root_from_path(&l, 1, &p); wr(o, solmath_hash::poseidon2::koala_bear::w16::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w24_permute(i: *const u64, o: *mut u64) {
-    let mut s:[KoalaBear;24]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); koala_bear::poseidon2::w24::permute(&mut s); wr(o, s[0].get() as u64);
+    let mut s:[KoalaBear;24]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); solmath_hash::poseidon2::koala_bear::w24::permute(&mut s); wr(o, s[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w24_hash64(i: *const u64, o: *mut u64) {
-    let v:[KoalaBear;64]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); wr(o, koala_bear::poseidon2::w24::hash(KoalaBear::ONE, &v)[0].get() as u64);
+    let v:[KoalaBear;64]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); wr(o, solmath_hash::poseidon2::koala_bear::w24::hash(KoalaBear::ONE, &v)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w24_compress(i: *const u64, o: *mut u64) {
-    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let r:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+8))); wr(o, koala_bear::poseidon2::w24::compress(KoalaBear::ONE, &l, &r)[0].get() as u64);
+    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let r:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+8))); wr(o, solmath_hash::poseidon2::koala_bear::w24::compress(KoalaBear::ONE, &l, &r)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w24_merkle_verify(i: *const u64, o: *mut u64) {
-    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let p:[[KoalaBear;8];2]=[core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+1))), core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+2)))]; let r=koala_bear::poseidon2::w24::merkle::root_from_path(&l, 1, &p); wr(o, koala_bear::poseidon2::w24::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let p:[[KoalaBear;8];2]=[core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+1))), core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+2)))]; let r=solmath_hash::poseidon2::koala_bear::w24::merkle::root_from_path(&l, 1, &p); wr(o, solmath_hash::poseidon2::koala_bear::w24::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w8_permute(i: *const u64, o: *mut u64) {
-    let mut s:[Goldilocks;8]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); goldilocks::poseidon2::w8::permute(&mut s); wr(o, s[0].get() as u64);
+    let mut s:[Goldilocks;8]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); solmath_hash::poseidon2::goldilocks::w8::permute(&mut s); wr(o, s[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w8_hash64(i: *const u64, o: *mut u64) {
-    let v:[Goldilocks;64]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); wr(o, goldilocks::poseidon2::w8::hash(Goldilocks::ONE, &v)[0].get() as u64);
+    let v:[Goldilocks;64]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); wr(o, solmath_hash::poseidon2::goldilocks::w8::hash(Goldilocks::ONE, &v)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w8_compress(i: *const u64, o: *mut u64) {
-    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let r:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+4))); wr(o, goldilocks::poseidon2::w8::compress(&l, &r)[0].get() as u64);
+    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let r:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+4))); wr(o, solmath_hash::poseidon2::goldilocks::w8::compress(&l, &r)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w8_merkle_verify(i: *const u64, o: *mut u64) {
-    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let p:[[Goldilocks;4];2]=[core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+1))), core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+2)))]; let r=goldilocks::poseidon2::w8::merkle::root_from_path(&l, 1, &p); wr(o, goldilocks::poseidon2::w8::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let p:[[Goldilocks;4];2]=[core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+1))), core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+2)))]; let r=solmath_hash::poseidon2::goldilocks::w8::merkle::root_from_path(&l, 1, &p); wr(o, solmath_hash::poseidon2::goldilocks::w8::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w12_permute(i: *const u64, o: *mut u64) {
-    let mut s:[Goldilocks;12]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); goldilocks::poseidon2::w12::permute(&mut s); wr(o, s[0].get() as u64);
+    let mut s:[Goldilocks;12]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); solmath_hash::poseidon2::goldilocks::w12::permute(&mut s); wr(o, s[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w12_hash64(i: *const u64, o: *mut u64) {
-    let v:[Goldilocks;64]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); wr(o, goldilocks::poseidon2::w12::hash(Goldilocks::ONE, &v)[0].get() as u64);
+    let v:[Goldilocks;64]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); wr(o, solmath_hash::poseidon2::goldilocks::w12::hash(Goldilocks::ONE, &v)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w12_compress(i: *const u64, o: *mut u64) {
-    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let r:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+4))); wr(o, goldilocks::poseidon2::w12::compress(Goldilocks::ONE, &l, &r)[0].get() as u64);
+    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let r:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+4))); wr(o, solmath_hash::poseidon2::goldilocks::w12::compress(Goldilocks::ONE, &l, &r)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w12_merkle_verify(i: *const u64, o: *mut u64) {
-    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let p:[[Goldilocks;4];2]=[core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+1))), core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+2)))]; let r=goldilocks::poseidon2::w12::merkle::root_from_path(&l, 1, &p); wr(o, goldilocks::poseidon2::w12::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let p:[[Goldilocks;4];2]=[core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+1))), core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+2)))]; let r=solmath_hash::poseidon2::goldilocks::w12::merkle::root_from_path(&l, 1, &p); wr(o, solmath_hash::poseidon2::goldilocks::w12::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w16_permute(i: *const u64, o: *mut u64) {
-    let mut s:[Goldilocks;16]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); goldilocks::poseidon2::w16::permute(&mut s); wr(o, s[0].get() as u64);
+    let mut s:[Goldilocks;16]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); solmath_hash::poseidon2::goldilocks::w16::permute(&mut s); wr(o, s[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w16_hash64(i: *const u64, o: *mut u64) {
-    let v:[Goldilocks;64]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); wr(o, goldilocks::poseidon2::w16::hash(Goldilocks::ONE, &v)[0].get() as u64);
+    let v:[Goldilocks;64]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); wr(o, solmath_hash::poseidon2::goldilocks::w16::hash(Goldilocks::ONE, &v)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w16_compress(i: *const u64, o: *mut u64) {
-    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let r:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+4))); wr(o, goldilocks::poseidon2::w16::compress(Goldilocks::ONE, &l, &r)[0].get() as u64);
+    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let r:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+4))); wr(o, solmath_hash::poseidon2::goldilocks::w16::compress(Goldilocks::ONE, &l, &r)[0].get() as u64);
 }
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w16_merkle_verify(i: *const u64, o: *mut u64) {
-    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let p:[[Goldilocks;4];2]=[core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+1))), core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+2)))]; let r=goldilocks::poseidon2::w16::merkle::root_from_path(&l, 1, &p); wr(o, goldilocks::poseidon2::w16::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let p:[[Goldilocks;4];2]=[core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+1))), core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+2)))]; let r=solmath_hash::poseidon2::goldilocks::w16::merkle::root_from_path(&l, 1, &p); wr(o, solmath_hash::poseidon2::goldilocks::w16::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {

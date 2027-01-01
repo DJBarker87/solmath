@@ -12,9 +12,10 @@ use p3_symmetric::Permutation;
 
 use solmath_fields::{
     baby_bear::{BabyBear, BabyBearExt4, P as BB_P},
-    koala_bear::{poseidon2::w16 as kb_p2_w16, KoalaBear, KoalaBearExt4, P as KB_P},
+    koala_bear::{KoalaBear, KoalaBearExt4, P as KB_P},
     Qm31, M31, P as M31_P,
 };
+use solmath_hash::poseidon2::koala_bear::w16 as kb_p2_w16;
 
 fn splitmix64(state: &mut u64) -> u64 {
     *state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
