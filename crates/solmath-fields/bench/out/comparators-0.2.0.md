@@ -251,3 +251,26 @@ SOURCE_REVISION=a32d0b9 RUNNER_TOOLCHAIN=nightly-2026-06-01   RUNNER_FLAGS=--ign
 # Package contents check (unchanged relative to published 0.1.0):
 cargo package --list --allow-dirty
 ```
+
+## Post-fix measurements (`solmath-fields` 0.2.0 API and wide additions)
+
+Measured in `mollusk-svm` 0.17.1 on `sbpfv3-solana-solana` (Anza platform-tools v1.57, `opt-level = 3`, fat LTO) with `bench/run.sh` in a capped scope (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`; exit 0, 40.46 s wall, 245,300 KiB peak RSS, 0 swap). Zero regressions on any of the 106 existing `solmath-fields` rows in either `overflow-checks` setting.
+
+### Four target operations and packed negation (before / after, `overflow-checks` off / on)
+
+| key | 0.1.0 packed | 0.2.0 packed | 0.2.0 wide | best comparator | delta (best ours vs comparator) |
+|:--|:--:|--:|--:|--:|--:|
+| `kb.mul` | 2.88 / 2.88 | 2.88 / 2.88 | **2.62 / 2.62** | 2.62 / 2.62 (`zqash-core`) | 0.00 / 0.00 (tied at hardware floor) |
+| `kb4.mul` | 68.50 / 68.50 | 68.50 / 68.50 | **67.50 / 68.00** | 67.50 / 79.75 (`ed25519-pokos`) | 0.00 / -11.75 |
+| `kb4.mul_base` | 9.62 / 9.62 | 9.62 / 9.62 | **8.62 / 8.62** | 8.88 / 8.62 (`ed25519-pokos`) | -0.26 / 0.00 |
+| `kb4.sub` | 15.00 / 15.00 | 15.00 / 15.00 | **13.00 / 13.00** | 17.07 / 14.88 (`ed25519-pokos`) | -4.07 / -1.88 |
+| `bb.mul` | 2.88 / 2.88 | 2.88 / 2.88 | **2.62 / 2.62** | 2.88 / 2.88 (`Starkraft` / `zk9`) | -0.26 / -0.26 |
+| `m31.neg` | 7.62 / 7.62 | **6.62 / 6.62** | — | 5.62 / 8.62 (`Plonky3 0.8.0`) | +1.00 / -2.00 |
+| `qm31.neg` | 22.62 / 23.12 | **18.62 / 18.88** | — | 27.00 / 38.50 (`aten-constraints`) | -8.38 / -19.62 |
+
+Wide variants applied across all three prime fields (`M31`, `BabyBear`, `KoalaBear`) and both quartic extensions (`BabyBearExt4Wide`, `KoalaBearExt4Wide`): `m31.mul` 2.62 / 2.62; `bb4.{add,sub,mul,square,mul_base}` 14.12, 13.00, 67.50 / 68.50, 37.75, 8.62; `kb4.{add,square}` 14.12, 37.75.
+
+### Standings recount over the 82 overlapping operations
+
+- **`overflow-checks = true`**: **82 / 82** strictly fastest or tied (76 strictly fastest, 6 tied: `bb.square`, `bb.u32`, `kb.mul`, `kb.reduce`, `kb.u32`, `kb4.mul_base`; **0 slower**).
+- **`overflow-checks = false`**: **81 / 82** strictly fastest or tied (75 strictly fastest, 6 tied: `bb.square`, `bb.u32`, `kb.mul`, `kb.reduce`, `kb.u32`, `kb4.mul`; **1 slower**: `m31.neg` 6.62 vs Plonky3 5.62, where Plonky3 uses one non-canonical XOR `P ^ x` mapping `0 -> P`, whereas canonical `[0, P)` requires at least two sBPF instructions `xor64; mod64`).

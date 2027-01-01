@@ -1,8 +1,13 @@
 288	320	(own frame) poseidon2::permute
+224	256	p2_babybear_w24_merkle_verify
+224	256	p2_koalabear_w24_merkle_verify
 216	256	p2_babybear_w24_permute
 216	256	p2_koalabear_w24_permute
+216	256	p2_m31_w24_merkle_verify
 216	256	p2_m31_w24_permute
 184		(own frame) decic::5D::try_inv
+184		p2_babybear_w16_merkle_verify
+184		p2_koalabear_w16_merkle_verify
 184		p2_m31_w24_compress
 160		(own frame) poseidon2::add_col_reduce_init_partial
 152		p2_babybear_w24_compress
@@ -15,9 +20,12 @@
 120	128	p2_koalabear_w16_compress
 120	128	p2_koalabear_w16_permute
 112	128	babybearext4_batch_inv
+112	128	babybearext4_batch_inv_into
 112	128	koalabearext4_batch_inv
+112	128	koalabearext4_batch_inv_into
 96	128	(own frame) baby_bear::12Ba::eval_poly
 96	128	(own frame) koala_bear::13Ko::eval_poly
+96	128	(own frame) poseidon2::merkle::root_from_path
 96	128	babybearext4_eval_poly
 96	128	decic_try_inv
 96	128	koalabearext4_eval_poly
@@ -34,8 +42,10 @@
 40	64	babybear_batch_inv
 40	64	decic_square
 40	64	koalabear_batch_inv
-40	64	m31_batch_inv_in_place
-32	64	m31_batch_inv
+40	64	m31_batch_inv
+32	64	babybear_batch_inv_into
+32	64	koalabear_batch_inv_into
+32	64	m31_batch_inv_into
 24	64	(own frame) baby_bear::poseidon2::w24::permute_lanes
 24	64	babybearext4_try_inv
 24	64	koalabearext4_try_inv
@@ -43,8 +53,8 @@
 24	64	qm31_try_inv
 16	64	(own frame) koala_bear::poseidon2::w24::permute_lanes
 8	64	(own frame) koala_bear::poseidon2::w16::mix_all_cols
-8	64	babybearext4_mul
-8	64	koalabearext4_mul
+8	64	babybearext4wide_mul
+8	64	koalabearext4wide_mul
 8	64	quintic_mul
 0	0	(own frame) baby_bear::8B::try_inv
 0	0	(own frame) baby_bear::poseidon2::w16::block4_0

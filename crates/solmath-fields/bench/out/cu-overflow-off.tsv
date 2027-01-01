@@ -1,6 +1,6 @@
 m31.add	solmath-fields	M31 add	1	8	20	120	541	3041	3.12
 m31.sub	solmath-fields	M31 sub	2	8	20	120	661	3761	3.88
-m31.neg	solmath-fields	M31 neg incl. black_box	3	8	20	120	1260	7360	7.62
+m31.neg	solmath-fields	M31 neg incl. black_box	3	8	20	120	1100	6400	6.62
 m31.mul	solmath-fields	M31 mul	4	8	20	120	500	2800	2.88
 m31.square	solmath-fields	M31 square	5	8	20	120	497	2797	2.88
 m31.reduce	solmath-fields	M31 reduce(u64) incl. one xor	6	8	20	120	498	2798	2.88
@@ -14,14 +14,14 @@ m31.mul	Plonky3 0.8.0	M31 mul	113	8	20	120	2122	12319	12.75
 m31.square	Plonky3 0.8.0	M31 square	114	8	20	120	2171	12624	13.07
 m31.inv	Plonky3 0.8.0	M31 inverse	115	8	1	3	8295	24723	1026.75
 m31.u32	Plonky3 0.8.0	M31 as_canonical_u32/from_u32 round trip	116	8	20	120	3059	17959	18.62
-qm31.add	solmath-fields	QM31 add	10	8	20	120	2678	15578	16.12
-qm31.sub	solmath-fields	QM31 sub	11	8	20	120	2476	14376	14.88
-qm31.neg	solmath-fields	QM31 neg incl. black_box	15	8	20	120	3692	21792	22.62
-qm31.mul	solmath-fields	QM31 mul	12	8	20	120	12798	76298	79.38
+qm31.add	solmath-fields	QM31 add	10	8	20	120	2677	15577	16.12
+qm31.sub	solmath-fields	QM31 sub	11	8	20	120	2475	14375	14.88
+qm31.neg	solmath-fields	QM31 neg incl. black_box	15	8	20	120	3051	17951	18.62
+qm31.mul	solmath-fields	QM31 mul	12	8	20	120	12797	76297	79.38
 qm31.square	solmath-fields	QM31 square	223	8	20	120	7151	42351	44.00
-qm31.mul_base	solmath-fields	QM31 mul by M31	13	8	20	120	1627	9327	9.62
+qm31.mul_base	solmath-fields	QM31 mul by M31	13	8	20	120	1626	9326	9.62
 qm31.inv	solmath-fields	QM31 inverse	224	8	1	3	1635	4677	190.12
-qm31.bytes	solmath-fields	QM31 to/from_le_bytes round trip	14	8	20	120	22276	133276	138.75
+qm31.bytes	solmath-fields	QM31 to/from_le_bytes round trip	14	8	20	120	22275	133275	138.75
 qm31.add	Plonky3 0.8.0	QM31 add	117	8	20	120	5549	32573	33.78
 qm31.sub	Plonky3 0.8.0	QM31 sub	242	8	20	120	7355	43148	44.74
 qm31.mul	Plonky3 0.8.0	QM31 mul	118	8	20	120	50467	302059	314.49
@@ -31,9 +31,9 @@ m31.reduce	sbpf-stark-preview (8a8839bb)	M31 reduce(u64) incl. one xor	243	8	20	
 qm31.add	sbpf-stark-preview (8a8839bb)	QM31 add	244	8	20	120	9023	53023	55.00
 qm31.mul	sbpf-stark-preview (8a8839bb)	QM31 mul (mul_rank7)	245	8	20	120	97005	580905	604.88
 qm31.mul_karatsuba9	sbpf-stark-preview (8a8839bb)	QM31 mul (mul_karatsuba9)	246	8	20	120	73979	442679	460.88
-quintic.add	solmath-fields	Quintic add	16	8	20	120	3095	18095	18.75
-quintic.sub	solmath-fields	Quintic sub	17	8	20	120	3899	22899	23.75
-quintic.mul	solmath-fields	Quintic mul	18	8	20	120	19974	119374	124.25
+quintic.add	solmath-fields	Quintic add	16	8	20	120	3094	18094	18.75
+quintic.sub	solmath-fields	Quintic sub	17	8	20	120	3898	22898	23.75
+quintic.mul	solmath-fields	Quintic mul	18	8	20	120	19973	119373	124.25
 quintic.square	solmath-fields	Quintic square	19	8	20	120	10746	64046	66.62
 quintic.mul_base	solmath-fields	Quintic mul by M31	22	8	20	120	1985	11485	11.88
 quintic.inv	solmath-fields	Quintic inverse	20	8	1	3	4798	14222	589.00
@@ -214,8 +214,8 @@ dot.bb	solmath-fields	BabyBear dot_product, 1,000 terms	221	1	1	9	43053	82293	49
 dot.kb	solmath-fields	KoalaBear dot_product, 1,000 terms	222	1	1	9	43053	82293	4905.00
 m31.sum	solmath-fields	M31 sum, 1,000 terms	225	1	1	9	21404	39652	2281.00
 m31.eval_poly	solmath-fields	M31 eval_poly, 1,000 terms	226	1	1	9	23911	62215	4788.00
-m31.batch_inv	solmath-fields	M31 batch_inv, 64 elements	227	1	1	9	2717	11349	1079.00
-m31.batch_inv_in_place	solmath-fields	M31 batch_inv_in_place, 64 elements	228	1	1	9	2725	11309	1073.00
+m31.batch_inv_into	solmath-fields	M31 batch_inv_into, 64 elements	227	1	1	9	2717	11349	1079.00
+m31.batch_inv	solmath-fields	M31 batch_inv, 64 elements	228	1	1	9	2725	11309	1073.00
 bb.batch_inv	solmath-fields	BabyBear batch_inv, 64 elements	229	1	1	9	3040	14200	1395.00
 bb.eval_poly	solmath-fields	BabyBear eval_poly, 1,000 terms	230	1	1	9	23910	62206	4787.00
 bb4.dot_base	solmath-fields	BabyBear Ext4 dot_base, 256 terms	231	1	1	9	31646	70526	4860.00
@@ -296,3 +296,25 @@ bb8.inv	zk9-withdraw-arith (848c8bee)	BabyBear Ext8 inverse	332	8	1	3	27330	8156
 bb8.bytes	zk9-withdraw-arith (848c8bee)	BabyBear Ext8 encode/decode round trip	333	8	20	120	7029	41129	42.62
 p2.kbw32.perm	Plonky3 0.8.0	KoalaBear width 32 Poseidon2 permutation	340	1	1	9	53161	467702	51817.62
 p2.bbw32.perm	Plonky3 0.8.0	BabyBear width 32 Poseidon2 permutation	341	1	1	9	61126	541427	60037.62
+m31.mul	solmath-fields (wide)	M31 mul_wide (u64)	350	8	20	120	557	2657	2.62
+bb.mul	solmath-fields (wide)	BabyBear mul_wide (u64)	351	8	20	120	558	2658	2.62
+kb.mul	solmath-fields (wide)	KoalaBear mul_wide (u64)	352	8	20	120	559	2659	2.62
+bb4.add	solmath-fields (wide)	BabyBear Ext4Wide add ([u64; 4])	353	8	20	120	2432	13732	14.12
+bb4.sub	solmath-fields (wide)	BabyBear Ext4Wide sub ([u64; 4])	354	8	20	120	2252	12652	13.00
+bb4.mul	solmath-fields (wide)	BabyBear Ext4Wide mul ([u64; 4])	355	8	20	120	10968	64968	67.50
+bb4.square	solmath-fields (wide)	BabyBear Ext4Wide square ([u64; 4])	356	8	20	120	6203	36403	37.75
+bb4.mul_base	solmath-fields (wide)	BabyBear Ext4Wide mul_base ([u64; 4])	357	8	20	120	1543	8443	8.62
+kb4.add	solmath-fields (wide)	KoalaBear Ext4Wide add ([u64; 4])	358	8	20	120	2434	13734	14.12
+kb4.sub	solmath-fields (wide)	KoalaBear Ext4Wide sub ([u64; 4])	359	8	20	120	2254	12654	13.00
+kb4.mul	solmath-fields (wide)	KoalaBear Ext4Wide mul ([u64; 4])	360	8	20	120	10970	64970	67.50
+kb4.square	solmath-fields (wide)	KoalaBear Ext4Wide square ([u64; 4])	361	8	20	120	6205	36405	37.75
+kb4.mul_base	solmath-fields (wide)	KoalaBear Ext4Wide mul_base ([u64; 4])	362	8	20	120	1545	8445	8.62
+bb.batch_inv_into	solmath-fields	BabyBear batch_inv_into, 64 elements	363	1	1	9	3314	16466	1644.00
+bb4.batch_inv_into	solmath-fields	BabyBear Ext4 batch_inv_into, 64 elements	364	1	1	9	13569	72841	7409.00
+kb.batch_inv_into	solmath-fields	KoalaBear batch_inv_into, 64 elements	365	1	1	9	3316	16468	1644.00
+kb4.batch_inv_into	solmath-fields	KoalaBear Ext4 batch_inv_into, 64 elements	366	1	1	9	13504	72264	7345.00
+p2.m31w24.merkle20_verify	solmath-fields	M31 width 24 merkle::verify_path depth 20	367	1	1	3	350151	695233	172541.00
+p2.bbw16.merkle20_verify	solmath-fields	BabyBear width 16 merkle::verify_path depth 20	368	1	1	3	190344	376728	93192.00
+p2.bbw24.merkle20_verify	solmath-fields	BabyBear width 24 merkle::verify_path depth 20	369	1	1	3	334593	665271	165339.00
+p2.kbw16.merkle20_verify	solmath-fields	KoalaBear width 16 merkle::verify_path depth 20	370	1	1	3	198303	392647	97172.00
+p2.kbw24.merkle20_verify	solmath-fields	KoalaBear width 24 merkle::verify_path depth 20	371	1	1	3	312835	621753	154459.00

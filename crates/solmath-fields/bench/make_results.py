@@ -86,6 +86,7 @@ print()
 # ---- markdown tables
 LIBS = [
     "solmath-fields",
+    "solmath-fields (wide)",
     "Plonky3 0.8.0",
     "Starkraft stark-field",
     "sbpf-stark-preview (8a8839bb)",

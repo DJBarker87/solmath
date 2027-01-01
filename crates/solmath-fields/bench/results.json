@@ -2,9 +2,9 @@
  "meta": {
   "measured": "all figures are measured compute units from Mollusk; none are estimated",
   "method": "CU(high step count) - CU(low step count), divided by (steps difference x operations per step); setup cancels",
-  "source_revision": "a32d0b9",
-  "translation_funs_sha256": "ee236ff4b1458355fbd677b5298f6c95f88af08ada7dc20b11f14153a1c5c77f",
-  "translation_types_sha256": "d5abb45ee01cab6423f8dcf787f49e27bae00e6f44f7ee99f7cc2c7078505490",
+  "source_revision": "",
+  "translation_funs_sha256": "7d5417fd12dcf7b6159a49ec5fb5dae606dc5cc2a70b87700544adb1573e51e5",
+  "translation_types_sha256": "5eb2a2c08f44d984057c5b95c6252b382982569433bcc440fb9b01a8dbfd60ac",
   "src_dirty": false,
   "target": "sbpfv3-solana-solana (sBPF v3)",
   "platform_tools": "ae660768afd467d131776918a1627e18920b230c (Anza platform-tools v1.57; anza-xyz/rust commit)",
@@ -75,21 +75,21 @@
    "library": "solmath-fields",
    "operation": "M31 neg incl. black_box",
    "opcode": 3,
-   "cu_overflow_checks_off": 7.62,
-   "cu_overflow_checks_on": 7.62,
+   "cu_overflow_checks_off": 6.62,
+   "cu_overflow_checks_on": 6.62,
    "raw_off": [
     20,
     120,
     8,
-    1260,
-    7360
+    1100,
+    6400
    ],
    "raw_on": [
     20,
     120,
     8,
-    1260,
-    7360
+    1100,
+    6400
    ]
   },
   {
@@ -389,8 +389,8 @@
     20,
     120,
     8,
-    2678,
-    15578
+    2677,
+    15577
    ],
    "raw_on": [
     20,
@@ -411,8 +411,8 @@
     20,
     120,
     8,
-    2476,
-    14376
+    2475,
+    14375
    ],
    "raw_on": [
     20,
@@ -427,21 +427,21 @@
    "library": "solmath-fields",
    "operation": "QM31 neg incl. black_box",
    "opcode": 15,
-   "cu_overflow_checks_off": 22.62,
-   "cu_overflow_checks_on": 23.12,
+   "cu_overflow_checks_off": 18.62,
+   "cu_overflow_checks_on": 18.88,
    "raw_off": [
     20,
     120,
     8,
-    3692,
-    21792
+    3051,
+    17951
    ],
    "raw_on": [
     20,
     120,
     8,
-    3771,
-    22271
+    3091,
+    18191
    ]
   },
   {
@@ -455,8 +455,8 @@
     20,
     120,
     8,
-    12798,
-    76298
+    12797,
+    76297
    ],
    "raw_on": [
     20,
@@ -499,8 +499,8 @@
     20,
     120,
     8,
-    1627,
-    9327
+    1626,
+    9326
    ],
    "raw_on": [
     20,
@@ -543,8 +543,8 @@
     20,
     120,
     8,
-    22276,
-    133276
+    22275,
+    133275
    ],
    "raw_on": [
     20,
@@ -763,8 +763,8 @@
     20,
     120,
     8,
-    3095,
-    18095
+    3094,
+    18094
    ],
    "raw_on": [
     20,
@@ -785,8 +785,8 @@
     20,
     120,
     8,
-    3899,
-    22899
+    3898,
+    22898
    ],
    "raw_on": [
     20,
@@ -807,8 +807,8 @@
     20,
     120,
     8,
-    19974,
-    119374
+    19973,
+    119373
    ],
    "raw_on": [
     20,
@@ -4779,9 +4779,9 @@
    ]
   },
   {
-   "key": "m31.batch_inv",
+   "key": "m31.batch_inv_into",
    "library": "solmath-fields",
-   "operation": "M31 batch_inv, 64 elements",
+   "operation": "M31 batch_inv_into, 64 elements",
    "opcode": 227,
    "cu_overflow_checks_off": 1079.0,
    "cu_overflow_checks_on": 1079.0,
@@ -4801,9 +4801,9 @@
    ]
   },
   {
-   "key": "m31.batch_inv_in_place",
+   "key": "m31.batch_inv",
    "library": "solmath-fields",
-   "operation": "M31 batch_inv_in_place, 64 elements",
+   "operation": "M31 batch_inv, 64 elements",
    "opcode": 228,
    "cu_overflow_checks_off": 1073.0,
    "cu_overflow_checks_on": 1073.0,
@@ -6581,6 +6581,490 @@
     66124,
     586534
    ]
+  },
+  {
+   "key": "m31.mul",
+   "library": "solmath-fields (wide)",
+   "operation": "M31 mul_wide (u64)",
+   "opcode": 350,
+   "cu_overflow_checks_off": 2.62,
+   "cu_overflow_checks_on": 2.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    557,
+    2657
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    559,
+    2659
+   ]
+  },
+  {
+   "key": "bb.mul",
+   "library": "solmath-fields (wide)",
+   "operation": "BabyBear mul_wide (u64)",
+   "opcode": 351,
+   "cu_overflow_checks_off": 2.62,
+   "cu_overflow_checks_on": 2.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    558,
+    2658
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    560,
+    2660
+   ]
+  },
+  {
+   "key": "kb.mul",
+   "library": "solmath-fields (wide)",
+   "operation": "KoalaBear mul_wide (u64)",
+   "opcode": 352,
+   "cu_overflow_checks_off": 2.62,
+   "cu_overflow_checks_on": 2.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    559,
+    2659
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    561,
+    2661
+   ]
+  },
+  {
+   "key": "bb4.add",
+   "library": "solmath-fields (wide)",
+   "operation": "BabyBear Ext4Wide add ([u64; 4])",
+   "opcode": 353,
+   "cu_overflow_checks_off": 14.12,
+   "cu_overflow_checks_on": 14.12,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2432,
+    13732
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2434,
+    13734
+   ]
+  },
+  {
+   "key": "bb4.sub",
+   "library": "solmath-fields (wide)",
+   "operation": "BabyBear Ext4Wide sub ([u64; 4])",
+   "opcode": 354,
+   "cu_overflow_checks_off": 13.0,
+   "cu_overflow_checks_on": 13.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2252,
+    12652
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2250,
+    12650
+   ]
+  },
+  {
+   "key": "bb4.mul",
+   "library": "solmath-fields (wide)",
+   "operation": "BabyBear Ext4Wide mul ([u64; 4])",
+   "opcode": 355,
+   "cu_overflow_checks_off": 67.5,
+   "cu_overflow_checks_on": 68.5,
+   "raw_off": [
+    20,
+    120,
+    8,
+    10968,
+    64968
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    11129,
+    65929
+   ]
+  },
+  {
+   "key": "bb4.square",
+   "library": "solmath-fields (wide)",
+   "operation": "BabyBear Ext4Wide square ([u64; 4])",
+   "opcode": 356,
+   "cu_overflow_checks_off": 37.75,
+   "cu_overflow_checks_on": 37.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    6203,
+    36403
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    6204,
+    36404
+   ]
+  },
+  {
+   "key": "bb4.mul_base",
+   "library": "solmath-fields (wide)",
+   "operation": "BabyBear Ext4Wide mul_base ([u64; 4])",
+   "opcode": 357,
+   "cu_overflow_checks_off": 8.62,
+   "cu_overflow_checks_on": 8.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1543,
+    8443
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1546,
+    8446
+   ]
+  },
+  {
+   "key": "kb4.add",
+   "library": "solmath-fields (wide)",
+   "operation": "KoalaBear Ext4Wide add ([u64; 4])",
+   "opcode": 358,
+   "cu_overflow_checks_off": 14.12,
+   "cu_overflow_checks_on": 14.12,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2434,
+    13734
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2434,
+    13734
+   ]
+  },
+  {
+   "key": "kb4.sub",
+   "library": "solmath-fields (wide)",
+   "operation": "KoalaBear Ext4Wide sub ([u64; 4])",
+   "opcode": 359,
+   "cu_overflow_checks_off": 13.0,
+   "cu_overflow_checks_on": 13.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2254,
+    12654
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2251,
+    12651
+   ]
+  },
+  {
+   "key": "kb4.mul",
+   "library": "solmath-fields (wide)",
+   "operation": "KoalaBear Ext4Wide mul ([u64; 4])",
+   "opcode": 360,
+   "cu_overflow_checks_off": 67.5,
+   "cu_overflow_checks_on": 68.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    10970,
+    64970
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    11053,
+    65453
+   ]
+  },
+  {
+   "key": "kb4.square",
+   "library": "solmath-fields (wide)",
+   "operation": "KoalaBear Ext4Wide square ([u64; 4])",
+   "opcode": 361,
+   "cu_overflow_checks_off": 37.75,
+   "cu_overflow_checks_on": 37.75,
+   "raw_off": [
+    20,
+    120,
+    8,
+    6205,
+    36405
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    6207,
+    36407
+   ]
+  },
+  {
+   "key": "kb4.mul_base",
+   "library": "solmath-fields (wide)",
+   "operation": "KoalaBear Ext4Wide mul_base ([u64; 4])",
+   "opcode": 362,
+   "cu_overflow_checks_off": 8.62,
+   "cu_overflow_checks_on": 8.62,
+   "raw_off": [
+    20,
+    120,
+    8,
+    1545,
+    8445
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    1549,
+    8449
+   ]
+  },
+  {
+   "key": "bb.batch_inv_into",
+   "library": "solmath-fields",
+   "operation": "BabyBear batch_inv_into, 64 elements",
+   "opcode": 363,
+   "cu_overflow_checks_off": 1644.0,
+   "cu_overflow_checks_on": 1644.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    3314,
+    16466
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    3315,
+    16467
+   ]
+  },
+  {
+   "key": "bb4.batch_inv_into",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 batch_inv_into, 64 elements",
+   "opcode": 364,
+   "cu_overflow_checks_off": 7409.0,
+   "cu_overflow_checks_on": 7409.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    13569,
+    72841
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    13569,
+    72841
+   ]
+  },
+  {
+   "key": "kb.batch_inv_into",
+   "library": "solmath-fields",
+   "operation": "KoalaBear batch_inv_into, 64 elements",
+   "opcode": 365,
+   "cu_overflow_checks_off": 1644.0,
+   "cu_overflow_checks_on": 1644.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    3316,
+    16468
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    3317,
+    16469
+   ]
+  },
+  {
+   "key": "kb4.batch_inv_into",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 batch_inv_into, 64 elements",
+   "opcode": 366,
+   "cu_overflow_checks_off": 7345.0,
+   "cu_overflow_checks_on": 7345.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    13504,
+    72264
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    13504,
+    72264
+   ]
+  },
+  {
+   "key": "p2.m31w24.merkle20_verify",
+   "library": "solmath-fields",
+   "operation": "M31 width 24 merkle::verify_path depth 20",
+   "opcode": 367,
+   "cu_overflow_checks_off": 172541.0,
+   "cu_overflow_checks_on": 172541.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    350151,
+    695233
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    350250,
+    695332
+   ]
+  },
+  {
+   "key": "p2.bbw16.merkle20_verify",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 16 merkle::verify_path depth 20",
+   "opcode": 368,
+   "cu_overflow_checks_off": 93192.0,
+   "cu_overflow_checks_on": 93192.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    190344,
+    376728
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    190442,
+    376826
+   ]
+  },
+  {
+   "key": "p2.bbw24.merkle20_verify",
+   "library": "solmath-fields",
+   "operation": "BabyBear width 24 merkle::verify_path depth 20",
+   "opcode": 369,
+   "cu_overflow_checks_off": 165339.0,
+   "cu_overflow_checks_on": 165339.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    334593,
+    665271
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    334691,
+    665369
+   ]
+  },
+  {
+   "key": "p2.kbw16.merkle20_verify",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 16 merkle::verify_path depth 20",
+   "opcode": 370,
+   "cu_overflow_checks_off": 97172.0,
+   "cu_overflow_checks_on": 97172.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    198303,
+    392647
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    198380,
+    392724
+   ]
+  },
+  {
+   "key": "p2.kbw24.merkle20_verify",
+   "library": "solmath-fields",
+   "operation": "KoalaBear width 24 merkle::verify_path depth 20",
+   "opcode": 371,
+   "cu_overflow_checks_off": 154459.0,
+   "cu_overflow_checks_on": 154459.0,
+   "raw_off": [
+    1,
+    3,
+    1,
+    312835,
+    621753
+   ],
+   "raw_on": [
+    1,
+    3,
+    1,
+    312933,
+    621851
+   ]
   }
  ],
  "elf_size": [
@@ -6634,6 +7118,16 @@
    "llvm_stack_sizes": 320
   },
   {
+   "function": "p2_babybear_w24_merkle_verify",
+   "frame_bytes": 224,
+   "llvm_stack_sizes": 256
+  },
+  {
+   "function": "p2_koalabear_w24_merkle_verify",
+   "frame_bytes": 224,
+   "llvm_stack_sizes": 256
+  },
+  {
    "function": "p2_babybear_w24_permute",
    "frame_bytes": 216,
    "llvm_stack_sizes": 256
@@ -6644,12 +7138,27 @@
    "llvm_stack_sizes": 256
   },
   {
+   "function": "p2_m31_w24_merkle_verify",
+   "frame_bytes": 216,
+   "llvm_stack_sizes": 256
+  },
+  {
    "function": "p2_m31_w24_permute",
    "frame_bytes": 216,
    "llvm_stack_sizes": 256
   },
   {
    "function": "(own frame) decic::5D::try_inv",
+   "frame_bytes": 184,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "p2_babybear_w16_merkle_verify",
+   "frame_bytes": 184,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "p2_koalabear_w16_merkle_verify",
    "frame_bytes": 184,
    "llvm_stack_sizes": null
   },
@@ -6714,7 +7223,17 @@
    "llvm_stack_sizes": 128
   },
   {
+   "function": "babybearext4_batch_inv_into",
+   "frame_bytes": 112,
+   "llvm_stack_sizes": 128
+  },
+  {
    "function": "koalabearext4_batch_inv",
+   "frame_bytes": 112,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "koalabearext4_batch_inv_into",
    "frame_bytes": 112,
    "llvm_stack_sizes": 128
   },
@@ -6725,6 +7244,11 @@
   },
   {
    "function": "(own frame) koala_bear::13Ko::eval_poly",
+   "frame_bytes": 96,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "(own frame) poseidon2::merkle::root_from_path",
    "frame_bytes": 96,
    "llvm_stack_sizes": 128
   },
@@ -6809,12 +7333,22 @@
    "llvm_stack_sizes": 64
   },
   {
-   "function": "m31_batch_inv_in_place",
+   "function": "m31_batch_inv",
    "frame_bytes": 40,
    "llvm_stack_sizes": 64
   },
   {
-   "function": "m31_batch_inv",
+   "function": "babybear_batch_inv_into",
+   "frame_bytes": 32,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "koalabear_batch_inv_into",
+   "frame_bytes": 32,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "m31_batch_inv_into",
    "frame_bytes": 32,
    "llvm_stack_sizes": 64
   },
@@ -6854,12 +7388,12 @@
    "llvm_stack_sizes": 64
   },
   {
-   "function": "babybearext4_mul",
+   "function": "babybearext4wide_mul",
    "frame_bytes": 8,
    "llvm_stack_sizes": 64
   },
   {
-   "function": "koalabearext4_mul",
+   "function": "koalabearext4wide_mul",
    "frame_bytes": 8,
    "llvm_stack_sizes": 64
   },

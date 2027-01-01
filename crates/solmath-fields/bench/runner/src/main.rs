@@ -26,6 +26,7 @@ macro_rules! r {
 }
 
 const OURS: &str = "solmath-fields";
+const OURS_WIDE: &str = "solmath-fields (wide)";
 const P3: &str = "Plonky3 0.8.0";
 const SR: &str = "Starkraft stark-field";
 const SBPF: &str = "sbpf-stark-preview (8a8839bb)";
@@ -209,8 +210,8 @@ fn rows() -> Vec<Row> {
         r!("dot.kb", OURS, "KoalaBear dot_product, 1,000 terms", 222, P),
         r!("m31.sum", OURS, "M31 sum, 1,000 terms", 225, P),
         r!("m31.eval_poly", OURS, "M31 eval_poly, 1,000 terms", 226, P),
-        r!("m31.batch_inv", OURS, "M31 batch_inv, 64 elements", 227, P),
-        r!("m31.batch_inv_in_place", OURS, "M31 batch_inv_in_place, 64 elements", 228, P),
+        r!("m31.batch_inv_into", OURS, "M31 batch_inv_into, 64 elements", 227, P),
+        r!("m31.batch_inv", OURS, "M31 batch_inv, 64 elements", 228, P),
         r!("bb.batch_inv", OURS, "BabyBear batch_inv, 64 elements", 229, P),
         r!("bb.eval_poly", OURS, "BabyBear eval_poly, 1,000 terms", 230, P),
         r!("bb4.dot_base", OURS, "BabyBear Ext4 dot_base, 256 terms", 231, P),
@@ -297,6 +298,29 @@ fn rows() -> Vec<Row> {
         // Plonky3 0.8.0 width-32 Poseidon2 reference
         r!("p2.kbw32.perm", P3, "KoalaBear width 32 Poseidon2 permutation", 340, P),
         r!("p2.bbw32.perm", P3, "BabyBear width 32 Poseidon2 permutation", 341, P),
+        // solmath-fields 0.2.0 wide variants, batch_inv_into, and merkle::verify_path
+        r!("m31.mul", OURS_WIDE, "M31 mul_wide (u64)", 350, C),
+        r!("bb.mul", OURS_WIDE, "BabyBear mul_wide (u64)", 351, C),
+        r!("kb.mul", OURS_WIDE, "KoalaBear mul_wide (u64)", 352, C),
+        r!("bb4.add", OURS_WIDE, "BabyBear Ext4Wide add ([u64; 4])", 353, C),
+        r!("bb4.sub", OURS_WIDE, "BabyBear Ext4Wide sub ([u64; 4])", 354, C),
+        r!("bb4.mul", OURS_WIDE, "BabyBear Ext4Wide mul ([u64; 4])", 355, C),
+        r!("bb4.square", OURS_WIDE, "BabyBear Ext4Wide square ([u64; 4])", 356, C),
+        r!("bb4.mul_base", OURS_WIDE, "BabyBear Ext4Wide mul_base ([u64; 4])", 357, C),
+        r!("kb4.add", OURS_WIDE, "KoalaBear Ext4Wide add ([u64; 4])", 358, C),
+        r!("kb4.sub", OURS_WIDE, "KoalaBear Ext4Wide sub ([u64; 4])", 359, C),
+        r!("kb4.mul", OURS_WIDE, "KoalaBear Ext4Wide mul ([u64; 4])", 360, C),
+        r!("kb4.square", OURS_WIDE, "KoalaBear Ext4Wide square ([u64; 4])", 361, C),
+        r!("kb4.mul_base", OURS_WIDE, "KoalaBear Ext4Wide mul_base ([u64; 4])", 362, C),
+        r!("bb.batch_inv_into", OURS, "BabyBear batch_inv_into, 64 elements", 363, P),
+        r!("bb4.batch_inv_into", OURS, "BabyBear Ext4 batch_inv_into, 64 elements", 364, P),
+        r!("kb.batch_inv_into", OURS, "KoalaBear batch_inv_into, 64 elements", 365, P),
+        r!("kb4.batch_inv_into", OURS, "KoalaBear Ext4 batch_inv_into, 64 elements", 366, P),
+        r!("p2.m31w24.merkle20_verify", OURS, "M31 width 24 merkle::verify_path depth 20", 367, M),
+        r!("p2.bbw16.merkle20_verify", OURS, "BabyBear width 16 merkle::verify_path depth 20", 368, M),
+        r!("p2.bbw24.merkle20_verify", OURS, "BabyBear width 24 merkle::verify_path depth 20", 369, M),
+        r!("p2.kbw16.merkle20_verify", OURS, "KoalaBear width 16 merkle::verify_path depth 20", 370, M),
+        r!("p2.kbw24.merkle20_verify", OURS, "KoalaBear width 24 merkle::verify_path depth 20", 371, M),
     ]);
     v
 }

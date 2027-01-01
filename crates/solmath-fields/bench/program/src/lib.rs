@@ -188,6 +188,7 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         290..=309 => audren((op - 290) as u8, n, &i),
         320..=333 => zk9((op - 320) as u8, n, &i),
         340..=341 => p3_w32((op - 340) as u8, n, &i),
+        350..=371 => ours_v020((op - 350) as u8, n, &i),
         _ => false,
     };
     if ok {
@@ -940,7 +941,7 @@ fn ours_new(k: u8, n: u32, i: &In) -> bool {
                 .collect();
             let mut out = alloc::vec![M31::ZERO; BATCH_LEN];
             for _ in 0..n {
-                if !M31::batch_inv(black_box(&xs[..]), &mut out[..]) {
+                if !M31::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
                     return false;
                 }
                 xs[0] = out[0];
@@ -956,7 +957,7 @@ fn ours_new(k: u8, n: u32, i: &In) -> bool {
                 .collect();
             let mut scratch = alloc::vec![M31::ZERO; BATCH_LEN];
             for _ in 0..n {
-                if !M31::batch_inv_in_place(black_box(&mut xs[..]), &mut scratch[..]) {
+                if !M31::batch_inv(black_box(&mut xs[..]), &mut scratch[..]) {
                     return false;
                 }
             }
@@ -1270,4 +1271,120 @@ fn p3_w32(k: u8, n: u32, i: &In) -> bool {
         1 => p3_p2::<_, _, 32, 16, 8>(0, n, i, p3_baby_bear::default_babybear_poseidon2_32()),
         _ => false,
     }
+}
+
+// ---------------------------------------------------------------- solmath-fields 0.2.0 wide / batch_inv_into / merkle
+
+#[inline(never)]
+fn ours_v020(k: u8, n: u32, i: &In) -> bool {
+    use solmath_fields::{
+        baby_bear::poseidon2 as bp, koala_bear::poseidon2 as kp, poseidon2 as mp,
+        BabyBear, BabyBearExt4, BabyBearExt4Wide, KoalaBear, KoalaBearExt4, KoalaBearExt4Wide,
+        M31,
+    };
+    macro_rules! ext4_wide_ops {
+        ($op:expr, $B:ty, $E:ty, $W:ty) => {{
+            let v = |m| <$B>::reduce(i.w(m) as u64);
+            let mut a = <$W>::from_ext4(<$E>::new(v(0), v(1), v(2), v(3)));
+            let mut b = <$W>::from_ext4(<$E>::new(v(4), v(5), v(6), v(7)));
+            let s = v(8).get() as u64;
+            match $op {
+                0 => fib!(n, a, b, a.add(b)),
+                1 => fib!(n, a, b, a.sub(b)),
+                2 => fib!(n, a, b, a.mul(b)),
+                3 => chain!(n, a, a.square()),
+                4 => chain!(n, a, a.mul_base(s)),
+                _ => return false,
+            }
+        }};
+    }
+    macro_rules! base_batch_inv_into {
+        ($T:ty) => {{
+            let mut xs: Vec<$T> = (0..BATCH_LEN)
+                .map(|j| {
+                    let v = i.s(j);
+                    <$T>::reduce(if v == 0 { 1 } else { v as u64 })
+                })
+                .collect();
+            let mut out = alloc::vec![<$T>::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !<$T>::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+                xs[0] = out[0];
+            }
+            let _ = black_box(&out);
+        }};
+    }
+    macro_rules! ext4_batch_inv_into {
+        ($B:ty, $E:ty) => {{
+            let mut xs: Vec<$E> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.s(4 * j);
+                    <$E>::new(
+                        <$B>::reduce(if c0 == 0 { 1 } else { c0 as u64 }),
+                        <$B>::reduce(i.s(4 * j + 1) as u64),
+                        <$B>::reduce(i.s(4 * j + 2) as u64),
+                        <$B>::reduce(i.s(4 * j + 3) as u64),
+                    )
+                })
+                .collect();
+            let mut out = alloc::vec![<$E>::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !<$E>::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+                xs[0] = out[0];
+            }
+            let _ = black_box(&out);
+        }};
+    }
+    macro_rules! merkle20_verify {
+        ($F:ty, $DG:expr, $m:path) => {{
+            use $m as mk;
+            let el = |j: usize| <$F>::reduce(i.s(j) as u64);
+            let sib: Vec<[$F; $DG]> = (0..20)
+                .map(|a| core::array::from_fn(|j| el(100 + 10 * a + j)))
+                .collect();
+            let leaf: [$F; $DG] = core::array::from_fn(el);
+            let root = mk::root_from_path(&leaf, MERKLE_IDX as u64, &sib);
+            let mut good = true;
+            for _ in 0..n {
+                good &= mk::verify_path(&root, black_box(&leaf), MERKLE_IDX as u64, &sib, 20);
+            }
+            if !black_box(good) {
+                return false;
+            }
+        }};
+    }
+    match k {
+        0 => {
+            let mut x = M31::reduce(i.w(0) as u64).get() as u64;
+            let y = M31::reduce(i.w(1) as u64).get() as u64;
+            chain!(n, x, M31::mul_wide(x, y));
+        }
+        1 => {
+            let mut x = BabyBear::reduce(i.w(0) as u64).get() as u64;
+            let y = BabyBear::reduce(i.w(1) as u64).get() as u64;
+            chain!(n, x, BabyBear::mul_wide(x, y));
+        }
+        2 => {
+            let mut x = KoalaBear::reduce(i.w(0) as u64).get() as u64;
+            let y = KoalaBear::reduce(i.w(1) as u64).get() as u64;
+            chain!(n, x, KoalaBear::mul_wide(x, y));
+        }
+        3..=7 => ext4_wide_ops!(k - 3, BabyBear, BabyBearExt4, BabyBearExt4Wide),
+        8..=12 => ext4_wide_ops!(k - 8, KoalaBear, KoalaBearExt4, KoalaBearExt4Wide),
+        13 => base_batch_inv_into!(BabyBear),
+        14 => ext4_batch_inv_into!(BabyBear, BabyBearExt4),
+        15 => base_batch_inv_into!(KoalaBear),
+        16 => ext4_batch_inv_into!(KoalaBear, KoalaBearExt4),
+        17 => merkle20_verify!(M31, 10, mp::merkle),
+        18 => merkle20_verify!(BabyBear, 8, bp::w16::merkle),
+        19 => merkle20_verify!(BabyBear, 8, bp::w24::merkle),
+        20 => merkle20_verify!(KoalaBear, 8, kp::w16::merkle),
+        21 => merkle20_verify!(KoalaBear, 8, kp::w24::merkle),
+        _ => return false,
+    }
+    true
 }
