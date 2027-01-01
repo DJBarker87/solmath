@@ -32,13 +32,18 @@ pricing engines:
 ## Companion crate
 
 [`solmath-fields`](crates/solmath-fields), a separate companion crate in this
-repository, implements Plonky3-compatible small-field arithmetic and Poseidon2
-tuned for Solana so programs can verify zero-knowledge proofs on-chain. The
-crate provides `no_std`, zero-dependency Mersenne-31, BabyBear, and KoalaBear
-prime and extension fields together with Poseidon2 permutations and sponges on
-Solana sBPF, with Lean 4 correctness proofs for all 176 public functions via
-Charon and Aeneas. `solmath` does not depend on `solmath-fields`, so finance
-programs compile and link none of the field code or Poseidon2 round constants.
+repository, implements Plonky3-compatible small-field arithmetic and Poseidon2,
+tuned for Solana, for checking zero-knowledge proofs on-chain. The crate
+provides `no_std`, zero-dependency Mersenne-31, BabyBear, KoalaBear and
+Goldilocks prime and extension fields together with eight Poseidon2
+permutations, sponge hashing and Merkle-tree helpers on Solana sBPF, ahead or
+level on every operation measured with overflow checks on (131 ahead and 10
+level across 141 shared operations, counting the wide forms), with
+machine-checked Lean 4 theorems for all 465 public functions via Charon and
+Aeneas. The proofs describe the build with overflow checks off. Both settings
+pass the full test suite. `solmath` does not depend on `solmath-fields`, so
+finance programs compile and link none of the field code or Poseidon2 round
+constants.
 
 ## Quick start
 
