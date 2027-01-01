@@ -1,0 +1,26 @@
+id	kernel	candidate	cu_off	cu_on	verdict	note
+k-00	mul	baseline mul_raw (two select-form carries, reduce_parts)	41.29	41.29	baseline	glx fib loop, 8 per step
+k-01	square	baseline square_raw (split mid term, reduce_parts)	33.16	33.16	baseline	glx chain loop
+k-02	square	hi = p11 + ((p01 + (p00 >> 33)) >> 31), reduce_parts	27.16	27.16	superseded	carry-free high word
+k-03	square	same high word, red_b: w = (hi + (hi >> 32)) * EPS, c = P - w, select on lo >= c	24.62	24.62	superseded	no split of hi
+k-04	square	same, red_c: lazy add then % P	27.09	27.09	rejected	select tangle in codegen
+k-05	square	same, red_d: hh = (hi - 1) >> 32 exact non-negative w, hi == 0 special case	28.03	28.03	rejected	extra test and mod64
+k-06	square	same, lazy output (no final conditional subtraction)	23.16	23.16	kept as square_lazy	for chains
+k-07	mul	one carry test (m < p10 adds 2^32 to hi), reduce_parts	37.43	37.43	superseded
+k-08	mul	one carry test, red_b	36.18	36.18	superseded
+k-09	mul	one carry test, red_c	39.05	39.05	rejected
+k-10	mul	one carry test, red_d	40.05	40.05	rejected
+k-11	mul	one carry test, lazy output	34.56	34.56	kept as mul_lazy	for chains
+k-12	mul	carry-free 4-limb schoolbook high word, any reduction	60.04-66.66	60.04-66.66	rejected	LLVM rewrites it into a __multi3 call
+k-13	square	red_g: w = (hi + (hi >> 32) + 1) * EPS in [0, P-1], three-way select	29.09	29.09	rejected	wrap test materialised as a 0/1 value (5 instructions)
+k-14	square	red_h: same w, borrow test after subtraction	28.75	28.75	rejected	same codegen
+k-15	mul	red_g / red_h	40.02 / 39.63	40.02 / 39.63	rejected
+k-16	mul	carry applied to p11 before the shift, red_g / red_h	42.05 / 41.60	42.05 / 41.60	rejected	carry became a 0/1 select
+k-17	square	red_i / red_j: w = !(hi + (hi >> 32)) * P	27.69 / 29.22	27.69 / 29.22	rejected
+k-18	mul	red_i / red_j	38.76 / 39.81	38.76 / 39.81	rejected
+k-19	square	red_k: z = lo + v, +EPS on wrap, +EPS when z >= P, v >= P as the rare negative case	24.09	24.09	KEPT (reduce_wide)
+k-20	mul	red_k	36.87	36.87	KEPT (reduce_wide)	35.87 in the bench program
+k-21	square	red_m / red_n: rare path behind a #[cold] call	27.28 / 29.16	27.28 / 29.16	rejected
+k-22	mul	red_m / red_n	38.56 / 40.26	38.56 / 40.26	rejected
+k-23	square	red_p / red_q: +1 form with early cold exit	29.28 / 27.75	29.28 / 27.75	rejected
+k-24	mul	red_p / red_q	42.39 / 39.40	42.39 / 39.40	rejected

@@ -84,14 +84,19 @@ pub(crate) const fn neg_raw(a: u64) -> u64 {
     P.wrapping_sub(a) % P
 }
 
-/// Canonical `(a * b) mod P` for `a, b < P`.
+/// The full product `a * b = lo + hi * 2^64`, for every `a` and `b`.
 ///
 /// sBPF v3 (`SBPFVersion::V3`) does not enable the PQR instruction class
 /// (`uhmul64`), so `u128` multiplication lowers to a ~52-CU call to `__multi3`.
-/// Computing `lo = a.wrapping_mul(b)` alongside the four 32x32->64 products
-/// keeps the full multiplication inline with zero spills and zero calls.
+/// The low word is one wrapping `mul64`; the high word comes from the four
+/// 32x32->64 products with a single carry test:
+///
+/// * `t = p01 + (p00 >> 32) <= (2^32 - 1)^2 + 2^32 - 1 < 2^64` never wraps;
+/// * `m = (t + p10) mod 2^64` wrapped exactly when `m < p10`, and a wrap is
+///   worth `2^64 * 2^32`, that is `2^32` in the high word;
+/// * `hi = p11 + (m >> 32) + carry * 2^32 < 2^64` is the exact high word.
 #[inline(always)]
-pub(crate) const fn mul_raw(a: u64, b: u64) -> u64 {
+pub(crate) const fn mul_wide(a: u64, b: u64) -> (u64, u64) {
     let lo = a.wrapping_mul(b);
     let a0 = a & EPS;
     let a1 = a >> 32u32;
@@ -101,33 +106,117 @@ pub(crate) const fn mul_raw(a: u64, b: u64) -> u64 {
     let p01 = a0.wrapping_mul(b1);
     let p10 = a1.wrapping_mul(b0);
     let p11 = a1.wrapping_mul(b1);
-    let mid = p01.wrapping_add(p10);
-    let mut hi = p11.wrapping_add(mid >> 32u32);
-    if lo < p00 {
-        hi = hi.wrapping_add(1);
+    let t = p01.wrapping_add(p00 >> 32u32);
+    let m = t.wrapping_add(p10);
+    let mut hi = p11.wrapping_add(m >> 32u32);
+    if m < p10 {
+        hi = hi.wrapping_add(0x1_0000_0000);
     }
-    let mut hi_hi = hi >> 32u32;
-    if mid < p01 {
-        hi_hi = hi_hi.wrapping_add(1);
-    }
-    reduce_parts(lo, hi & EPS, hi_hi)
+    (lo, hi)
 }
 
-/// Canonical `a^2 mod P` for `a < P`, using four `mul64` instructions and zero
-/// carry branches in the 128-bit product.
+/// The full square `a^2 = lo + hi * 2^64`, for every `a`, with no carry test.
+///
+/// `a^2 = p00 + 2 * p01 * 2^32 + p11 * 2^64`, so
+/// `hi = p11 + floor((2 * p01 + (p00 >> 32)) / 2^32)
+///     = p11 + ((p01 + (p00 >> 33)) >> 31)`,
+/// and `p01 + (p00 >> 33) <= (2^32 - 1)^2 + 2^31 - 1 < 2^64` never wraps.
 #[inline(always)]
-pub(crate) const fn square_raw(a: u64) -> u64 {
+pub(crate) const fn square_wide(a: u64) -> (u64, u64) {
     let lo = a.wrapping_mul(a);
     let a0 = a & EPS;
     let a1 = a >> 32u32;
-    let p00_hi = a0.wrapping_mul(a0) >> 32u32;
+    let p00 = a0.wrapping_mul(a0);
     let p01 = a0.wrapping_mul(a1);
     let p11 = a1.wrapping_mul(a1);
-    let m = p00_hi.wrapping_add((p01 & EPS) << 1u32);
-    let hi = p11
-        .wrapping_add((p01 >> 32u32) << 1u32)
-        .wrapping_add(m >> 32u32);
-    reduce_parts(lo, hi & EPS, hi >> 32u32)
+    let hi = p11.wrapping_add(p01.wrapping_add(p00 >> 33u32) >> 31u32);
+    (lo, hi)
+}
+
+/// Canonical `(lo + hi * 2^64) mod P`, for every `lo` and `hi`.
+///
+/// Write `hi = hi_hi * 2^32 + hi_lo`. From `2^64 = EPS` and `2^96 = -1`
+/// (mod `P`), `hi * 2^64 = hi_lo * EPS - hi_hi`. Because
+/// `(2^32 + 1) * EPS = 2^64 - 1`, the single product
+/// `v = (hi + (hi >> 32)) * EPS mod 2^64` is `hi_lo * EPS - hi_hi mod 2^64`,
+/// with no need to split `hi`. The exact value `hi_lo * EPS - hi_hi` lies in
+/// `[-(2^32 - 1), (2^32 - 1)^2] = [-(2^32 - 1), P - 2^32]`, so it is negative
+/// exactly when `v >= P` (one case in `2^32` on random inputs).
+///
+/// * `v < P`: `z = (lo + v) mod 2^64`. If the sum wrapped (`z < v`), the lost
+///   `2^64` is `EPS` and `z + EPS <= P - 2`. Otherwise `z` is below `2^64`
+///   and one conditional subtraction of `P` (adding `EPS` mod `2^64`)
+///   finishes.
+/// * `v >= P`: `v = 2^64 - d` with `d = hi_hi` in `[1, 2^32 - 1]`, and
+///   `z = (lo - d) mod 2^64`. If `lo >= d` (`z < v`) then `z = lo - d`, at
+///   most one subtraction of `P` away from canonical. Otherwise
+///   `z = 2^64 + lo - d` and the answer `P + lo - d` is `z - EPS`.
+#[inline(always)]
+pub(crate) const fn reduce_wide(lo: u64, hi: u64) -> u64 {
+    let v = hi.wrapping_add(hi >> 32u32).wrapping_mul(EPS);
+    let mut z = lo.wrapping_add(v);
+    if v >= P {
+        if z < v {
+            if z >= P {
+                z = z.wrapping_add(EPS);
+            }
+        } else {
+            z = z.wrapping_sub(EPS);
+        }
+    } else {
+        if z < v {
+            z = z.wrapping_add(EPS);
+        }
+        if z >= P {
+            z = z.wrapping_add(EPS);
+        }
+    }
+    z
+}
+
+/// A representative of `(lo + hi * 2^64) mod P` anywhere in `[0, 2^64)`: the
+/// `reduce_wide` steps without the last conditional subtraction.
+#[inline(always)]
+pub(crate) const fn reduce_wide_lazy(lo: u64, hi: u64) -> u64 {
+    let v = hi.wrapping_add(hi >> 32u32).wrapping_mul(EPS);
+    let mut z = lo.wrapping_add(v);
+    if v >= P {
+        if z >= v {
+            z = z.wrapping_sub(EPS);
+        }
+    } else if z < v {
+        z = z.wrapping_add(EPS);
+    }
+    z
+}
+
+/// Canonical `(a * b) mod P`, for every `a` and `b` (reduced or not).
+#[inline(always)]
+pub(crate) const fn mul_raw(a: u64, b: u64) -> u64 {
+    let (lo, hi) = mul_wide(a, b);
+    reduce_wide(lo, hi)
+}
+
+/// Canonical `a^2 mod P`, for every `a` (reduced or not), using four `mul64`
+/// instructions and no carry test.
+#[inline(always)]
+pub(crate) const fn square_raw(a: u64) -> u64 {
+    let (lo, hi) = square_wide(a);
+    reduce_wide(lo, hi)
+}
+
+/// `(a * b) mod P` up to a multiple of `P`: any `u64` in, any `u64` out.
+#[inline(always)]
+pub(crate) const fn mul_lazy(a: u64, b: u64) -> u64 {
+    let (lo, hi) = mul_wide(a, b);
+    reduce_wide_lazy(lo, hi)
+}
+
+/// `a^2 mod P` up to a multiple of `P`: any `u64` in, any `u64` out.
+#[inline(always)]
+pub(crate) const fn square_lazy(a: u64) -> u64 {
+    let (lo, hi) = square_wide(a);
+    reduce_wide_lazy(lo, hi)
 }
 
 /// Canonical `(3 * x) mod P` for `x < P`, using `3x = 4x - x`.
