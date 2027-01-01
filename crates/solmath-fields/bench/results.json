@@ -3,8 +3,8 @@
   "measured": "all figures are measured compute units from Mollusk; none are estimated",
   "method": "CU(high step count) - CU(low step count), divided by (steps difference x operations per step); setup cancels",
   "source_revision": "",
-  "translation_funs_sha256": "04156584c50ac6b1d60d10aa3d887cfb143051d3aa2a433bc2a6017e1aed8506",
-  "translation_types_sha256": "d019585798e766f5952499f44ee7c1fb6f33e4a4ace4cb35d1d4cbdb591d42e6",
+  "translation_funs_sha256": "18cbf8e4956f38e2a08d1133196ce78b801ab7d154e99cf1b5b9879c3d1755db",
+  "translation_types_sha256": "67a665cbee3e7b34ea113cd53ffb2b0bca0730e5938a6d4a3a60078ab220f59c",
   "src_dirty": false,
   "target": "sbpfv3-solana-solana (sBPF v3)",
   "platform_tools": "ae660768afd467d131776918a1627e18920b230c (Anza platform-tools v1.57; anza-xyz/rust commit)",
@@ -16300,6 +16300,972 @@
    "key": "decic.mul",
    "baseline": 509.88,
    "patched": 510.5
+  },
+  {
+   "patch": "gl-01a-mul-u128-rem-rejected",
+   "overflow_checks": false,
+   "key": "gl.mul",
+   "baseline": null,
+   "patched": 579.12
+  },
+  {
+   "patch": "gl-01a-mul-u128-rem-rejected",
+   "overflow_checks": true,
+   "key": "gl.mul",
+   "baseline": null,
+   "patched": 579.12
+  },
+  {
+   "patch": "gl-01b-mul-u128-reduce128-rejected",
+   "overflow_checks": false,
+   "key": "gl.mul",
+   "baseline": 579.12,
+   "patched": 64.49
+  },
+  {
+   "patch": "gl-01b-mul-u128-reduce128-rejected",
+   "overflow_checks": true,
+   "key": "gl.mul",
+   "baseline": 579.12,
+   "patched": 64.49
+  },
+  {
+   "patch": "gl-01c-mul-s1-split5-multi3-rejected",
+   "overflow_checks": false,
+   "key": "gl.mul",
+   "baseline": 64.49,
+   "patched": 66.49
+  },
+  {
+   "patch": "gl-01c-mul-s1-split5-multi3-rejected",
+   "overflow_checks": true,
+   "key": "gl.mul",
+   "baseline": 64.49,
+   "patched": 66.49
+  },
+  {
+   "patch": "gl-01d-mul-s1-fast-multi3-rejected",
+   "overflow_checks": false,
+   "key": "gl.mul",
+   "baseline": 64.49,
+   "patched": 64.77
+  },
+  {
+   "patch": "gl-01d-mul-s1-fast-multi3-rejected",
+   "overflow_checks": true,
+   "key": "gl.mul",
+   "baseline": 64.49,
+   "patched": 64.77
+  },
+  {
+   "patch": "gl-01e-mul-s2-4mul-else",
+   "overflow_checks": false,
+   "key": "gl.mul",
+   "baseline": 64.49,
+   "patched": 46.04
+  },
+  {
+   "patch": "gl-01e-mul-s2-4mul-else",
+   "overflow_checks": true,
+   "key": "gl.mul",
+   "baseline": 64.49,
+   "patched": 46.04
+  },
+  {
+   "patch": "gl-01f-mul-s2-4mul-flat",
+   "overflow_checks": false,
+   "key": "gl.mul",
+   "baseline": 46.04,
+   "patched": 45.42
+  },
+  {
+   "patch": "gl-01f-mul-s2-4mul-flat",
+   "overflow_checks": true,
+   "key": "gl.mul",
+   "baseline": 46.04,
+   "patched": 45.42
+  },
+  {
+   "patch": "gl-01g-mul-s2-4mul-reduce-parts",
+   "overflow_checks": false,
+   "key": "gl.mul",
+   "baseline": 45.42,
+   "patched": 42.27
+  },
+  {
+   "patch": "gl-01g-mul-s2-4mul-reduce-parts",
+   "overflow_checks": true,
+   "key": "gl.mul",
+   "baseline": 45.42,
+   "patched": 42.27
+  },
+  {
+   "patch": "gl-01h-mul-s2-lomul-reduce-parts",
+   "overflow_checks": false,
+   "key": "gl.mul",
+   "baseline": 42.27,
+   "patched": 41.14
+  },
+  {
+   "patch": "gl-01h-mul-s2-lomul-reduce-parts",
+   "overflow_checks": true,
+   "key": "gl.mul",
+   "baseline": 42.27,
+   "patched": 41.14
+  },
+  {
+   "patch": "gl-02a-sq-via-mul",
+   "overflow_checks": false,
+   "key": "gl.square",
+   "baseline": null,
+   "patched": 38.93
+  },
+  {
+   "patch": "gl-02a-sq-via-mul",
+   "overflow_checks": true,
+   "key": "gl.square",
+   "baseline": null,
+   "patched": 39.06
+  },
+  {
+   "patch": "gl-02b-sq-3mul-fast",
+   "overflow_checks": false,
+   "key": "gl.square",
+   "baseline": 38.93,
+   "patched": 35.88
+  },
+  {
+   "patch": "gl-02b-sq-3mul-fast",
+   "overflow_checks": true,
+   "key": "gl.square",
+   "baseline": 39.06,
+   "patched": 35.88
+  },
+  {
+   "patch": "gl-02c-sq-lomul-fast",
+   "overflow_checks": false,
+   "key": "gl.square",
+   "baseline": 35.88,
+   "patched": 33.88
+  },
+  {
+   "patch": "gl-02c-sq-lomul-fast",
+   "overflow_checks": true,
+   "key": "gl.square",
+   "baseline": 35.88,
+   "patched": 33.88
+  },
+  {
+   "patch": "gl-02d-sq-4limb-fast",
+   "overflow_checks": false,
+   "key": "gl.square",
+   "baseline": 33.88,
+   "patched": 33.28
+  },
+  {
+   "patch": "gl-02d-sq-4limb-fast",
+   "overflow_checks": true,
+   "key": "gl.square",
+   "baseline": 33.88,
+   "patched": 33.28
+  },
+  {
+   "patch": "gl-03a-add-wrap-eps-rejected",
+   "overflow_checks": false,
+   "key": "gl.add",
+   "baseline": null,
+   "patched": 11.68
+  },
+  {
+   "patch": "gl-03a-add-wrap-eps-rejected",
+   "overflow_checks": true,
+   "key": "gl.add",
+   "baseline": null,
+   "patched": 11.68
+  },
+  {
+   "patch": "gl-03b-add-sub-p",
+   "overflow_checks": false,
+   "key": "gl.add",
+   "baseline": 11.68,
+   "patched": 6.75
+  },
+  {
+   "patch": "gl-03b-add-sub-p",
+   "overflow_checks": true,
+   "key": "gl.add",
+   "baseline": 11.68,
+   "patched": 6.75
+  },
+  {
+   "patch": "gl-03c-sub-branch",
+   "overflow_checks": false,
+   "key": "gl.sub",
+   "baseline": null,
+   "patched": 4.27
+  },
+  {
+   "patch": "gl-03c-sub-branch",
+   "overflow_checks": true,
+   "key": "gl.sub",
+   "baseline": null,
+   "patched": 4.27
+  },
+  {
+   "patch": "gl-03d-neg-branch-rejected",
+   "overflow_checks": false,
+   "key": "gl.neg",
+   "baseline": null,
+   "patched": 8.75
+  },
+  {
+   "patch": "gl-03d-neg-branch-rejected",
+   "overflow_checks": true,
+   "key": "gl.neg",
+   "baseline": null,
+   "patched": 8.75
+  },
+  {
+   "patch": "gl-03e-neg-rem",
+   "overflow_checks": false,
+   "key": "gl.neg",
+   "baseline": 8.75,
+   "patched": 7.62
+  },
+  {
+   "patch": "gl-03e-neg-rem",
+   "overflow_checks": true,
+   "key": "gl.neg",
+   "baseline": 8.75,
+   "patched": 7.62
+  },
+  {
+   "patch": "gl-03f-reduce-if-rejected",
+   "overflow_checks": false,
+   "key": "gl.reduce",
+   "baseline": null,
+   "patched": 3.5
+  },
+  {
+   "patch": "gl-03f-reduce-if-rejected",
+   "overflow_checks": true,
+   "key": "gl.reduce",
+   "baseline": null,
+   "patched": 3.5
+  },
+  {
+   "patch": "gl-03g-reduce-rem",
+   "overflow_checks": false,
+   "key": "gl.reduce",
+   "baseline": 3.5,
+   "patched": 3.0
+  },
+  {
+   "patch": "gl-03g-reduce-rem",
+   "overflow_checks": true,
+   "key": "gl.reduce",
+   "baseline": 3.5,
+   "patched": 3.0
+  },
+  {
+   "patch": "gl-04a-sum-lazy-carry-rejected",
+   "overflow_checks": false,
+   "key": "gl.sum",
+   "baseline": null,
+   "patched": 7747.0
+  },
+  {
+   "patch": "gl-04a-sum-lazy-carry-rejected",
+   "overflow_checks": true,
+   "key": "gl.sum",
+   "baseline": null,
+   "patched": 7747.0
+  },
+  {
+   "patch": "gl-04b-sum-zerobranch-rejected",
+   "overflow_checks": false,
+   "key": "gl.sum",
+   "baseline": 7747.0,
+   "patched": 5551.0
+  },
+  {
+   "patch": "gl-04b-sum-zerobranch-rejected",
+   "overflow_checks": true,
+   "key": "gl.sum",
+   "baseline": 7747.0,
+   "patched": 5551.0
+  },
+  {
+   "patch": "gl-04c-sum-2pass-ldxw",
+   "overflow_checks": false,
+   "key": "gl.sum",
+   "baseline": 5551.0,
+   "patched": 5047.0
+  },
+  {
+   "patch": "gl-04c-sum-2pass-ldxw",
+   "overflow_checks": true,
+   "key": "gl.sum",
+   "baseline": 5551.0,
+   "patched": 5047.0
+  },
+  {
+   "patch": "gl-05a-dot-naive-rejected",
+   "overflow_checks": false,
+   "key": "dot.gl",
+   "baseline": null,
+   "patched": 67758.0
+  },
+  {
+   "patch": "gl-05a-dot-naive-rejected",
+   "overflow_checks": true,
+   "key": "dot.gl",
+   "baseline": null,
+   "patched": 67758.0
+  },
+  {
+   "patch": "gl-05b-dot-lazy-4limb-rejected",
+   "overflow_checks": false,
+   "key": "dot.gl",
+   "baseline": 67758.0,
+   "patched": 61347.0
+  },
+  {
+   "patch": "gl-05b-dot-lazy-4limb-rejected",
+   "overflow_checks": true,
+   "key": "dot.gl",
+   "baseline": 67758.0,
+   "patched": 61347.0
+  },
+  {
+   "patch": "gl-05c-dot-lazy-unroll2-rejected",
+   "overflow_checks": false,
+   "key": "dot.gl",
+   "baseline": 61347.0,
+   "patched": 58349.0
+  },
+  {
+   "patch": "gl-05c-dot-lazy-unroll2-rejected",
+   "overflow_checks": true,
+   "key": "dot.gl",
+   "baseline": 61347.0,
+   "patched": 58349.0
+  },
+  {
+   "patch": "gl-05d-dot-4acc-1pass-rejected",
+   "overflow_checks": false,
+   "key": "dot.gl",
+   "baseline": 58349.0,
+   "patched": 55069.0
+  },
+  {
+   "patch": "gl-05d-dot-4acc-1pass-rejected",
+   "overflow_checks": true,
+   "key": "dot.gl",
+   "baseline": 58349.0,
+   "patched": 55069.0
+  },
+  {
+   "patch": "gl-05e-dot-2pass-nomask-rejected",
+   "overflow_checks": false,
+   "key": "dot.gl",
+   "baseline": 55069.0,
+   "patched": 57092.0
+  },
+  {
+   "patch": "gl-05e-dot-2pass-nomask-rejected",
+   "overflow_checks": true,
+   "key": "dot.gl",
+   "baseline": 55069.0,
+   "patched": 57092.0
+  },
+  {
+   "patch": "gl-05f-dot-2pass-unroll2-rejected",
+   "overflow_checks": false,
+   "key": "dot.gl",
+   "baseline": 55069.0,
+   "patched": 47109.0
+  },
+  {
+   "patch": "gl-05f-dot-2pass-unroll2-rejected",
+   "overflow_checks": true,
+   "key": "dot.gl",
+   "baseline": 55069.0,
+   "patched": 47109.0
+  },
+  {
+   "patch": "gl-05g-dot-2pass-by-a-rejected",
+   "overflow_checks": false,
+   "key": "dot.gl",
+   "baseline": 47109.0,
+   "patched": 41103.0
+  },
+  {
+   "patch": "gl-05g-dot-2pass-by-a-rejected",
+   "overflow_checks": true,
+   "key": "dot.gl",
+   "baseline": 47109.0,
+   "patched": 41103.0
+  },
+  {
+   "patch": "gl-05h-dot-4pass-ldxw",
+   "overflow_checks": false,
+   "key": "dot.gl",
+   "baseline": 41103.0,
+   "patched": 34606.0
+  },
+  {
+   "patch": "gl-05h-dot-4pass-ldxw",
+   "overflow_checks": true,
+   "key": "dot.gl",
+   "baseline": 41103.0,
+   "patched": 34606.0
+  },
+  {
+   "patch": "gl-06a-inv-pow2-u32-rejected",
+   "overflow_checks": false,
+   "key": "gl.inv",
+   "baseline": null,
+   "patched": 2814.25
+  },
+  {
+   "patch": "gl-06a-inv-pow2-u32-rejected",
+   "overflow_checks": true,
+   "key": "gl.inv",
+   "baseline": null,
+   "patched": 2814.25
+  },
+  {
+   "patch": "gl-06b-inv-pow2-usize",
+   "overflow_checks": false,
+   "key": "gl.inv",
+   "baseline": 2814.25,
+   "patched": 2694.12
+  },
+  {
+   "patch": "gl-06b-inv-pow2-usize",
+   "overflow_checks": true,
+   "key": "gl.inv",
+   "baseline": 2814.25,
+   "patched": 2694.12
+  },
+  {
+   "patch": "gl-06c-inv-pow2-unroll2",
+   "overflow_checks": false,
+   "key": "gl.inv",
+   "baseline": 2694.12,
+   "patched": 2566.62
+  },
+  {
+   "patch": "gl-06c-inv-pow2-unroll2",
+   "overflow_checks": true,
+   "key": "gl.inv",
+   "baseline": 2694.12,
+   "patched": 2566.62
+  },
+  {
+   "patch": "gl-06d-inv-pow2-unroll4-rejected",
+   "overflow_checks": false,
+   "key": "gl.inv",
+   "baseline": 2562.62,
+   "patched": 2561.12
+  },
+  {
+   "patch": "gl-06d-inv-pow2-unroll4-rejected",
+   "overflow_checks": true,
+   "key": "gl.inv",
+   "baseline": 2562.62,
+   "patched": 2561.12
+  },
+  {
+   "patch": "gl-06e-inv-pow2-unroll2-mul-fn-rejected",
+   "overflow_checks": false,
+   "key": "gl.inv",
+   "baseline": 2562.62,
+   "patched": 2593.62
+  },
+  {
+   "patch": "gl-06e-inv-pow2-unroll2-mul-fn-rejected",
+   "overflow_checks": true,
+   "key": "gl.inv",
+   "baseline": 2562.62,
+   "patched": 2593.62
+  },
+  {
+   "patch": "gl-07a-gl2-mul-schoolbook-rejected",
+   "overflow_checks": false,
+   "key": "gl2.mul",
+   "baseline": null,
+   "patched": 204.88
+  },
+  {
+   "patch": "gl-07a-gl2-mul-schoolbook-rejected",
+   "overflow_checks": true,
+   "key": "gl2.mul",
+   "baseline": null,
+   "patched": 204.88
+  },
+  {
+   "patch": "gl-07b-gl2-mul-karatsuba",
+   "overflow_checks": false,
+   "key": "gl2.mul",
+   "baseline": 204.88,
+   "patched": 169.42
+  },
+  {
+   "patch": "gl-07b-gl2-mul-karatsuba",
+   "overflow_checks": true,
+   "key": "gl2.mul",
+   "baseline": 204.88,
+   "patched": 169.42
+  },
+  {
+   "patch": "gl-07c-gl2-mul-outofline-mul-rejected",
+   "overflow_checks": false,
+   "key": "gl2.mul",
+   "baseline": 169.42,
+   "patched": 198.5
+  },
+  {
+   "patch": "gl-07c-gl2-mul-outofline-mul-rejected",
+   "overflow_checks": true,
+   "key": "gl2.mul",
+   "baseline": 169.42,
+   "patched": 198.5
+  },
+  {
+   "patch": "gl-07d-gl2-mul-dot2-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl2.mul",
+   "baseline": 169.42,
+   "patched": 224.28
+  },
+  {
+   "patch": "gl-07d-gl2-mul-dot2-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl2.mul",
+   "baseline": 169.42,
+   "patched": 224.28
+  },
+  {
+   "patch": "gl-07e-gl2-mul-dot2-inline-rejected",
+   "overflow_checks": false,
+   "key": "gl2.mul",
+   "baseline": 169.42,
+   "patched": 187.78
+  },
+  {
+   "patch": "gl-07e-gl2-mul-dot2-inline-rejected",
+   "overflow_checks": true,
+   "key": "gl2.mul",
+   "baseline": 169.42,
+   "patched": 187.78
+  },
+  {
+   "patch": "gl-07f-gl2-sq-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl2.square",
+   "baseline": 132.5,
+   "patched": 157.31
+  },
+  {
+   "patch": "gl-07f-gl2-sq-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl2.square",
+   "baseline": 132.5,
+   "patched": 157.31
+  },
+  {
+   "patch": "gl-07g-gl2-sq-3sq-inline-rejected",
+   "overflow_checks": false,
+   "key": "gl2.square",
+   "baseline": 132.5,
+   "patched": 132.98
+  },
+  {
+   "patch": "gl-07g-gl2-sq-3sq-inline-rejected",
+   "overflow_checks": true,
+   "key": "gl2.square",
+   "baseline": 132.5,
+   "patched": 132.98
+  },
+  {
+   "patch": "gl-07h-gl2-sq-3sq-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl2.square",
+   "baseline": 132.5,
+   "patched": 158.37
+  },
+  {
+   "patch": "gl-07h-gl2-sq-3sq-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl2.square",
+   "baseline": 132.5,
+   "patched": 158.37
+  },
+  {
+   "patch": "gl-08a-gl5-mul-dot5-4pass-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 1324.41
+  },
+  {
+   "patch": "gl-08a-gl5-mul-dot5-4pass-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 1324.41
+  },
+  {
+   "patch": "gl-08b-gl5-mul-dot5-unroll-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 1214.66
+  },
+  {
+   "patch": "gl-08b-gl5-mul-dot5-unroll-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 1214.66
+  },
+  {
+   "patch": "gl-08c-gl5-mul-kara14-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 1074.94
+  },
+  {
+   "patch": "gl-08c-gl5-mul-kara14-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 1074.94
+  },
+  {
+   "patch": "gl-08d-gl5-mul-kara14-inline-rejected",
+   "overflow_checks": false,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 1006.49
+  },
+  {
+   "patch": "gl-08d-gl5-mul-kara14-inline-rejected",
+   "overflow_checks": true,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 1006.49
+  },
+  {
+   "patch": "gl-08e-gl5-mul-presplit-rejected",
+   "overflow_checks": false,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 968.45
+  },
+  {
+   "patch": "gl-08e-gl5-mul-presplit-rejected",
+   "overflow_checks": true,
+   "key": "gl5.mul",
+   "baseline": 970.16,
+   "patched": 968.45
+  },
+  {
+   "patch": "gl-08f-gl5-sq-dot3-4pass-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl5.square",
+   "baseline": 645.03,
+   "patched": 851.33
+  },
+  {
+   "patch": "gl-08f-gl5-sq-dot3-4pass-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl5.square",
+   "baseline": 645.03,
+   "patched": 851.33
+  },
+  {
+   "patch": "gl-08g-gl5-sq-kara14-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl5.square",
+   "baseline": 645.03,
+   "patched": 850.72
+  },
+  {
+   "patch": "gl-08g-gl5-sq-kara14-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl5.square",
+   "baseline": 645.03,
+   "patched": 850.72
+  },
+  {
+   "patch": "gl-08h-gl5-sq-kara14-inline-rejected",
+   "overflow_checks": false,
+   "key": "gl5.square",
+   "baseline": 645.03,
+   "patched": 839.79
+  },
+  {
+   "patch": "gl-08h-gl5-sq-kara14-inline-rejected",
+   "overflow_checks": true,
+   "key": "gl5.square",
+   "baseline": 645.03,
+   "patched": 839.79
+  },
+  {
+   "patch": "gl-08i-gl5-sq-presplit-rejected",
+   "overflow_checks": false,
+   "key": "gl5.square",
+   "baseline": 645.03,
+   "patched": 642.23
+  },
+  {
+   "patch": "gl-08i-gl5-sq-presplit-rejected",
+   "overflow_checks": true,
+   "key": "gl5.square",
+   "baseline": 645.03,
+   "patched": 642.23
+  },
+  {
+   "patch": "gl-09a-eval-poly-horner1",
+   "overflow_checks": false,
+   "key": "gl.eval_poly",
+   "baseline": null,
+   "patched": 49269.25
+  },
+  {
+   "patch": "gl-09a-eval-poly-horner1",
+   "overflow_checks": true,
+   "key": "gl.eval_poly",
+   "baseline": null,
+   "patched": 49270.25
+  },
+  {
+   "patch": "gl-09b-eval-poly-h4-dot5-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl.eval_poly",
+   "baseline": 49269.25,
+   "patched": 67274.62
+  },
+  {
+   "patch": "gl-09b-eval-poly-h4-dot5-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl.eval_poly",
+   "baseline": 49270.25,
+   "patched": 67274.62
+  },
+  {
+   "patch": "gl-09c-eval-poly-h4-dot4-outofline-rejected",
+   "overflow_checks": false,
+   "key": "gl.eval_poly",
+   "baseline": 49269.25,
+   "patched": 56147.88
+  },
+  {
+   "patch": "gl-09c-eval-poly-h4-dot4-outofline-rejected",
+   "overflow_checks": true,
+   "key": "gl.eval_poly",
+   "baseline": 49270.25,
+   "patched": 56147.88
+  },
+  {
+   "patch": "gl-09d-eval-poly-h4-inline",
+   "overflow_checks": false,
+   "key": "gl.eval_poly",
+   "baseline": 49269.25,
+   "patched": 42784.25
+  },
+  {
+   "patch": "gl-09d-eval-poly-h4-inline",
+   "overflow_checks": true,
+   "key": "gl.eval_poly",
+   "baseline": 49270.25,
+   "patched": 42534.25
+  },
+  {
+   "patch": "gl-09e-eval-poly-h4-ldxw",
+   "overflow_checks": false,
+   "key": "gl.eval_poly",
+   "baseline": 42784.25,
+   "patched": 40031.25
+  },
+  {
+   "patch": "gl-09e-eval-poly-h4-ldxw",
+   "overflow_checks": true,
+   "key": "gl.eval_poly",
+   "baseline": 42534.25,
+   "patched": 40031.25
+  },
+  {
+   "patch": "gl-09f-eval-poly-h8-loop-rejected",
+   "overflow_checks": false,
+   "key": "gl.eval_poly",
+   "baseline": 40031.25,
+   "patched": 46151.12
+  },
+  {
+   "patch": "gl-09f-eval-poly-h8-loop-rejected",
+   "overflow_checks": true,
+   "key": "gl.eval_poly",
+   "baseline": 40031.25,
+   "patched": 46151.12
+  },
+  {
+   "patch": "gl-09g-eval-poly-h8-unroll-rejected",
+   "overflow_checks": false,
+   "key": "gl.eval_poly",
+   "baseline": 40031.25,
+   "patched": 45898.5
+  },
+  {
+   "patch": "gl-09g-eval-poly-h8-unroll-rejected",
+   "overflow_checks": true,
+   "key": "gl.eval_poly",
+   "baseline": 40031.25,
+   "patched": 45898.5
+  },
+  {
+   "patch": "gl-10a-ext-dot-unroll4-hoist",
+   "overflow_checks": false,
+   "key": "gl2.dot_base",
+   "baseline": 36545.38,
+   "patched": 20531.38
+  },
+  {
+   "patch": "gl-10a-ext-dot-unroll4-hoist",
+   "overflow_checks": true,
+   "key": "gl2.dot_base",
+   "baseline": 36545.38,
+   "patched": 20531.38
+  },
+  {
+   "patch": "gl-10a-ext-dot-unroll4-hoist",
+   "overflow_checks": false,
+   "key": "gl2.dot_product",
+   "baseline": 73095.25,
+   "patched": 41743.25
+  },
+  {
+   "patch": "gl-10a-ext-dot-unroll4-hoist",
+   "overflow_checks": true,
+   "key": "gl2.dot_product",
+   "baseline": 73095.25,
+   "patched": 41743.25
+  },
+  {
+   "patch": "gl-10a-ext-dot-unroll4-hoist",
+   "overflow_checks": false,
+   "key": "gl5.dot_base",
+   "baseline": 91308.25,
+   "patched": 51273.25
+  },
+  {
+   "patch": "gl-10a-ext-dot-unroll4-hoist",
+   "overflow_checks": true,
+   "key": "gl5.dot_base",
+   "baseline": 91317.0,
+   "patched": 51282.0
+  },
+  {
+   "patch": "gl-10a-ext-dot-unroll4-hoist",
+   "overflow_checks": false,
+   "key": "gl5.dot_product",
+   "baseline": 456590.75,
+   "patched": 260640.75
+  },
+  {
+   "patch": "gl-10a-ext-dot-unroll4-hoist",
+   "overflow_checks": true,
+   "key": "gl5.dot_product",
+   "baseline": 456592.5,
+   "patched": 260642.5
+  },
+  {
+   "patch": "gl-11a-p2-w16-ext-linear-lazy-rejected",
+   "overflow_checks": false,
+   "key": "p2.glw16.ext_linear",
+   "baseline": 511.33,
+   "patched": 787.0
+  },
+  {
+   "patch": "gl-11a-p2-w16-ext-linear-lazy-rejected",
+   "overflow_checks": true,
+   "key": "p2.glw16.ext_linear",
+   "baseline": 511.33,
+   "patched": 787.0
+  },
+  {
+   "patch": "gl-11b-p2-w16-partial-ldxw-rejected",
+   "overflow_checks": false,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 566.25
+  },
+  {
+   "patch": "gl-11b-p2-w16-partial-ldxw-rejected",
+   "overflow_checks": true,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 566.25
+  },
+  {
+   "patch": "gl-11c-p2-w16-partial-add-fixed-rejected",
+   "overflow_checks": false,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 533.5
+  },
+  {
+   "patch": "gl-11c-p2-w16-partial-add-fixed-rejected",
+   "overflow_checks": true,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 533.5
+  },
+  {
+   "patch": "gl-11d-p2-w16-partial-split-rejected",
+   "overflow_checks": false,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 534.5
+  },
+  {
+   "patch": "gl-11d-p2-w16-partial-split-rejected",
+   "overflow_checks": true,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 534.5
+  },
+  {
+   "patch": "gl-11e-p2-w16-partial-ab-rejected",
+   "overflow_checks": false,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 512.12
+  },
+  {
+   "patch": "gl-11e-p2-w16-partial-ab-rejected",
+   "overflow_checks": true,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 512.12
+  },
+  {
+   "patch": "gl-11f-p2-w16-partial-ab-fixed-rejected",
+   "overflow_checks": false,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 512.88
+  },
+  {
+   "patch": "gl-11f-p2-w16-partial-ab-fixed-rejected",
+   "overflow_checks": true,
+   "key": "p2.glw16.partial_step",
+   "baseline": 522.2,
+   "patched": 512.88
   }
  ]
 }

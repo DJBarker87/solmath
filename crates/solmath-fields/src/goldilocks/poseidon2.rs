@@ -10,10 +10,10 @@ pub use w16::permute as permute_16;
 pub use w8::permute as permute_8;
 
 const HALF_P_PLUS_1: u64 = 0x7FFF_FFFF_8000_0001;
-const PM1_SHR2: u64 = (P - 1) >> 2;
-const PM1_SHR3: u64 = (P - 1) >> 3;
-const PM1_SHR4: u64 = (P - 1) >> 4;
-const PM1_SHR5: u64 = (P - 1) >> 5;
+const PM1_SHR2: u64 = (P - 1) >> 2u32;
+const PM1_SHR3: u64 = (P - 1) >> 3u32;
+const PM1_SHR4: u64 = (P - 1) >> 4u32;
+const PM1_SHR5: u64 = (P - 1) >> 5u32;
 
 /// S-box `x^7 mod P` (2 squarings + 2 multiplications).
 #[inline(never)]
@@ -28,52 +28,52 @@ pub(crate) fn sbox(x: u64) -> u64 {
 #[inline(always)]
 const fn div2(x: u64) -> u64 {
     let r = x & 1;
-    (x >> 1).wrapping_add(r.wrapping_mul(HALF_P_PLUS_1))
+    (x >> 1u32).wrapping_add(r.wrapping_mul(HALF_P_PLUS_1))
 }
 
 /// Canonical `x / 4 mod P` for `x < P`.
 #[inline(always)]
 const fn div4(x: u64) -> u64 {
-    let r = x.wrapping_neg() & 3;
-    (x.wrapping_add(r) >> 2).wrapping_add(r.wrapping_mul(PM1_SHR2))
+    let r = 0u64.wrapping_sub(x) & 3;
+    (x.wrapping_add(r) >> 2u32).wrapping_add(r.wrapping_mul(PM1_SHR2))
 }
 
 /// Canonical `x / 8 mod P` for `x < P`.
 #[inline(always)]
 const fn div8(x: u64) -> u64 {
-    let r = x.wrapping_neg() & 7;
-    (x.wrapping_add(r) >> 3).wrapping_add(r.wrapping_mul(PM1_SHR3))
+    let r = 0u64.wrapping_sub(x) & 7;
+    (x.wrapping_add(r) >> 3u32).wrapping_add(r.wrapping_mul(PM1_SHR3))
 }
 
 /// Canonical `x / 16 mod P` for `x < P`.
 #[inline(always)]
 const fn div16(x: u64) -> u64 {
-    let r = x.wrapping_neg() & 15;
-    (x.wrapping_add(r) >> 4).wrapping_add(r.wrapping_mul(PM1_SHR4))
+    let r = 0u64.wrapping_sub(x) & 15;
+    (x.wrapping_add(r) >> 4u32).wrapping_add(r.wrapping_mul(PM1_SHR4))
 }
 
 /// Canonical `x / 32 mod P` for `x < P`.
 #[inline(always)]
 const fn div32(x: u64) -> u64 {
-    let r = x.wrapping_neg() & 31;
-    (x.wrapping_add(r) >> 5).wrapping_add(r.wrapping_mul(PM1_SHR5))
+    let r = 0u64.wrapping_sub(x) & 31;
+    (x.wrapping_add(r) >> 5u32).wrapping_add(r.wrapping_mul(PM1_SHR5))
 }
 
 /// Canonical `x / 2^32 mod P` for `x < P`.
 #[inline(always)]
 const fn div2_32(x: u64) -> u64 {
-    let r = x.wrapping_neg() & EPS;
-    (x.wrapping_add(r) >> 32).wrapping_add(r.wrapping_mul(EPS))
+    let r = 0u64.wrapping_sub(x) & EPS;
+    (x.wrapping_add(r) >> 32u32).wrapping_add(r.wrapping_mul(EPS))
 }
 
 /// Reduce `s_raw` and `s_hi` representing the sum of at most 16 canonical `u64`
-/// elements (`s_raw = sum x mod 2^64`, `s_hi = sum (x >> 32)`).
+/// elements (`s_raw = sum x mod 2^64`, `s_hi = sum (x >> 32u32)`).
 #[inline(always)]
 const fn reduce_sum(s_raw: u64, s_hi: u64) -> u64 {
-    let s_lo = s_raw.wrapping_sub(s_hi << 32);
-    let m1 = s_hi.wrapping_add(s_lo >> 32);
-    let lo = (s_lo & EPS) | (m1 << 32);
-    let hi = m1 >> 32;
+    let s_lo = s_raw.wrapping_sub(s_hi << 32u32);
+    let m1 = s_hi.wrapping_add(s_lo >> 32u32);
+    let lo = (s_lo & EPS) | (m1 << 32u32);
+    let hi = m1 >> 32u32;
     reduce_lo_hi(lo, hi)
 }
 
@@ -225,13 +225,18 @@ pub mod w8 {
     fn ext_linear(s: &mut [u64; WIDTH]) {
         let b0 = block4(s[0], s[1], s[2], s[3]);
         let b1 = block4(s[4], s[5], s[6], s[7]);
-        let mut c = 0usize;
-        while c < 4 {
-            let sum = add_raw(b0[c], b1[c]);
-            s[c] = add_raw(b0[c], sum);
-            s[c.wrapping_add(4)] = add_raw(b1[c], sum);
-            c = c.wrapping_add(1);
-        }
+        let sum0 = add_raw(b0[0], b1[0]);
+        s[0] = add_raw(b0[0], sum0);
+        s[4] = add_raw(b1[0], sum0);
+        let sum1 = add_raw(b0[1], b1[1]);
+        s[1] = add_raw(b0[1], sum1);
+        s[5] = add_raw(b1[1], sum1);
+        let sum2 = add_raw(b0[2], b1[2]);
+        s[2] = add_raw(b0[2], sum2);
+        s[6] = add_raw(b1[2], sum2);
+        let sum3 = add_raw(b0[3], b1[3]);
+        s[3] = add_raw(b0[3], sum3);
+        s[7] = add_raw(b1[3], sum3);
     }
 
     #[inline(never)]
@@ -259,42 +264,42 @@ pub mod w8 {
         let v1 = add_raw(sum, s[1]);
         s[1] = v1;
         r_raw = r_raw.wrapping_add(v1);
-        r_hi = r_hi.wrapping_add(v1 >> 32);
+        r_hi = r_hi.wrapping_add(v1 >> 32u32);
 
         let s2 = s[2];
         let v2 = add_raw(sum, add_raw(s2, s2));
         s[2] = v2;
         r_raw = r_raw.wrapping_add(v2);
-        r_hi = r_hi.wrapping_add(v2 >> 32);
+        r_hi = r_hi.wrapping_add(v2 >> 32u32);
 
         let v3 = add_raw(sum, div2(s[3]));
         s[3] = v3;
         r_raw = r_raw.wrapping_add(v3);
-        r_hi = r_hi.wrapping_add(v3 >> 32);
+        r_hi = r_hi.wrapping_add(v3 >> 32u32);
 
         let s4 = s[4];
         let v4 = add_raw(sum, add_raw(add_raw(s4, s4), s4));
         s[4] = v4;
         r_raw = r_raw.wrapping_add(v4);
-        r_hi = r_hi.wrapping_add(v4 >> 32);
+        r_hi = r_hi.wrapping_add(v4 >> 32u32);
 
         let v5 = sub_raw(sum, div2(s[5]));
         s[5] = v5;
         r_raw = r_raw.wrapping_add(v5);
-        r_hi = r_hi.wrapping_add(v5 >> 32);
+        r_hi = r_hi.wrapping_add(v5 >> 32u32);
 
         let s6 = s[6];
         let v6 = sub_raw(sum, add_raw(add_raw(s6, s6), s6));
         s[6] = v6;
         r_raw = r_raw.wrapping_add(v6);
-        r_hi = r_hi.wrapping_add(v6 >> 32);
+        r_hi = r_hi.wrapping_add(v6 >> 32u32);
 
         let s7 = s[7];
         let two_s7 = add_raw(s7, s7);
         let v7 = sub_raw(sum, add_raw(two_s7, two_s7));
         s[7] = v7;
         r_raw = r_raw.wrapping_add(v7);
-        r_hi = r_hi.wrapping_add(v7 >> 32);
+        r_hi = r_hi.wrapping_add(v7 >> 32u32);
 
         reduce_sum(r_raw, r_hi)
     }
@@ -307,7 +312,7 @@ pub mod w8 {
         while i < WIDTH {
             let v = s[i];
             r_raw = r_raw.wrapping_add(v);
-            r_hi = r_hi.wrapping_add(v >> 32);
+            r_hi = r_hi.wrapping_add(v >> 32u32);
             i = i.wrapping_add(1);
         }
         reduce_sum(r_raw, r_hi)
@@ -547,14 +552,22 @@ pub mod w12 {
         let b0 = block4(s[0], s[1], s[2], s[3]);
         let b1 = block4(s[4], s[5], s[6], s[7]);
         let b2 = block4(s[8], s[9], s[10], s[11]);
-        let mut c = 0usize;
-        while c < 4 {
-            let sum = add_raw(add_raw(b0[c], b1[c]), b2[c]);
-            s[c] = add_raw(b0[c], sum);
-            s[c.wrapping_add(4)] = add_raw(b1[c], sum);
-            s[c.wrapping_add(8)] = add_raw(b2[c], sum);
-            c = c.wrapping_add(1);
-        }
+        let sum0 = add_raw(add_raw(b0[0], b1[0]), b2[0]);
+        s[0] = add_raw(b0[0], sum0);
+        s[4] = add_raw(b1[0], sum0);
+        s[8] = add_raw(b2[0], sum0);
+        let sum1 = add_raw(add_raw(b0[1], b1[1]), b2[1]);
+        s[1] = add_raw(b0[1], sum1);
+        s[5] = add_raw(b1[1], sum1);
+        s[9] = add_raw(b2[1], sum1);
+        let sum2 = add_raw(add_raw(b0[2], b1[2]), b2[2]);
+        s[2] = add_raw(b0[2], sum2);
+        s[6] = add_raw(b1[2], sum2);
+        s[10] = add_raw(b2[2], sum2);
+        let sum3 = add_raw(add_raw(b0[3], b1[3]), b2[3]);
+        s[3] = add_raw(b0[3], sum3);
+        s[7] = add_raw(b1[3], sum3);
+        s[11] = add_raw(b2[3], sum3);
     }
 
     #[inline(never)]
@@ -582,64 +595,64 @@ pub mod w12 {
         let v1 = add_raw(sum, s[1]);
         s[1] = v1;
         r_raw = r_raw.wrapping_add(v1);
-        r_hi = r_hi.wrapping_add(v1 >> 32);
+        r_hi = r_hi.wrapping_add(v1 >> 32u32);
 
         let s2 = s[2];
         let v2 = add_raw(sum, add_raw(s2, s2));
         s[2] = v2;
         r_raw = r_raw.wrapping_add(v2);
-        r_hi = r_hi.wrapping_add(v2 >> 32);
+        r_hi = r_hi.wrapping_add(v2 >> 32u32);
 
         let v3 = add_raw(sum, div2(s[3]));
         s[3] = v3;
         r_raw = r_raw.wrapping_add(v3);
-        r_hi = r_hi.wrapping_add(v3 >> 32);
+        r_hi = r_hi.wrapping_add(v3 >> 32u32);
 
         let s4 = s[4];
         let v4 = add_raw(sum, add_raw(add_raw(s4, s4), s4));
         s[4] = v4;
         r_raw = r_raw.wrapping_add(v4);
-        r_hi = r_hi.wrapping_add(v4 >> 32);
+        r_hi = r_hi.wrapping_add(v4 >> 32u32);
 
         let s5 = s[5];
         let two_s5 = add_raw(s5, s5);
         let v5 = add_raw(sum, add_raw(two_s5, two_s5));
         s[5] = v5;
         r_raw = r_raw.wrapping_add(v5);
-        r_hi = r_hi.wrapping_add(v5 >> 32);
+        r_hi = r_hi.wrapping_add(v5 >> 32u32);
 
         let v6 = sub_raw(sum, div2(s[6]));
         s[6] = v6;
         r_raw = r_raw.wrapping_add(v6);
-        r_hi = r_hi.wrapping_add(v6 >> 32);
+        r_hi = r_hi.wrapping_add(v6 >> 32u32);
 
         let s7 = s[7];
         let v7 = sub_raw(sum, add_raw(add_raw(s7, s7), s7));
         s[7] = v7;
         r_raw = r_raw.wrapping_add(v7);
-        r_hi = r_hi.wrapping_add(v7 >> 32);
+        r_hi = r_hi.wrapping_add(v7 >> 32u32);
 
         let s8 = s[8];
         let two_s8 = add_raw(s8, s8);
         let v8 = sub_raw(sum, add_raw(two_s8, two_s8));
         s[8] = v8;
         r_raw = r_raw.wrapping_add(v8);
-        r_hi = r_hi.wrapping_add(v8 >> 32);
+        r_hi = r_hi.wrapping_add(v8 >> 32u32);
 
         let v9 = add_raw(sum, div4(s[9]));
         s[9] = v9;
         r_raw = r_raw.wrapping_add(v9);
-        r_hi = r_hi.wrapping_add(v9 >> 32);
+        r_hi = r_hi.wrapping_add(v9 >> 32u32);
 
         let v10 = sub_raw(sum, div4(s[10]));
         s[10] = v10;
         r_raw = r_raw.wrapping_add(v10);
-        r_hi = r_hi.wrapping_add(v10 >> 32);
+        r_hi = r_hi.wrapping_add(v10 >> 32u32);
 
         let v11 = add_raw(sum, div8(s[11]));
         s[11] = v11;
         r_raw = r_raw.wrapping_add(v11);
-        r_hi = r_hi.wrapping_add(v11 >> 32);
+        r_hi = r_hi.wrapping_add(v11 >> 32u32);
 
         reduce_sum(r_raw, r_hi)
     }
@@ -652,7 +665,7 @@ pub mod w12 {
         while i < WIDTH {
             let v = s[i];
             r_raw = r_raw.wrapping_add(v);
-            r_hi = r_hi.wrapping_add(v >> 32);
+            r_hi = r_hi.wrapping_add(v >> 32u32);
             i = i.wrapping_add(1);
         }
         reduce_sum(r_raw, r_hi)
@@ -926,15 +939,26 @@ pub mod w16 {
         let b1 = block4(s[4], s[5], s[6], s[7]);
         let b2 = block4(s[8], s[9], s[10], s[11]);
         let b3 = block4(s[12], s[13], s[14], s[15]);
-        let mut c = 0usize;
-        while c < 4 {
-            let sum = add_raw(add_raw(b0[c], b1[c]), add_raw(b2[c], b3[c]));
-            s[c] = add_raw(b0[c], sum);
-            s[c.wrapping_add(4)] = add_raw(b1[c], sum);
-            s[c.wrapping_add(8)] = add_raw(b2[c], sum);
-            s[c.wrapping_add(12)] = add_raw(b3[c], sum);
-            c = c.wrapping_add(1);
-        }
+        let sum0 = add_raw(add_raw(b0[0], b1[0]), add_raw(b2[0], b3[0]));
+        s[0] = add_raw(b0[0], sum0);
+        s[4] = add_raw(b1[0], sum0);
+        s[8] = add_raw(b2[0], sum0);
+        s[12] = add_raw(b3[0], sum0);
+        let sum1 = add_raw(add_raw(b0[1], b1[1]), add_raw(b2[1], b3[1]));
+        s[1] = add_raw(b0[1], sum1);
+        s[5] = add_raw(b1[1], sum1);
+        s[9] = add_raw(b2[1], sum1);
+        s[13] = add_raw(b3[1], sum1);
+        let sum2 = add_raw(add_raw(b0[2], b1[2]), add_raw(b2[2], b3[2]));
+        s[2] = add_raw(b0[2], sum2);
+        s[6] = add_raw(b1[2], sum2);
+        s[10] = add_raw(b2[2], sum2);
+        s[14] = add_raw(b3[2], sum2);
+        let sum3 = add_raw(add_raw(b0[3], b1[3]), add_raw(b2[3], b3[3]));
+        s[3] = add_raw(b0[3], sum3);
+        s[7] = add_raw(b1[3], sum3);
+        s[11] = add_raw(b2[3], sum3);
+        s[15] = add_raw(b3[3], sum3);
     }
 
     #[inline(never)]
@@ -962,84 +986,84 @@ pub mod w16 {
         let v1 = add_raw(sum, s[1]);
         s[1] = v1;
         r_raw = r_raw.wrapping_add(v1);
-        r_hi = r_hi.wrapping_add(v1 >> 32);
+        r_hi = r_hi.wrapping_add(v1 >> 32u32);
 
         let s2 = s[2];
         let v2 = add_raw(sum, add_raw(s2, s2));
         s[2] = v2;
         r_raw = r_raw.wrapping_add(v2);
-        r_hi = r_hi.wrapping_add(v2 >> 32);
+        r_hi = r_hi.wrapping_add(v2 >> 32u32);
 
         let v3 = add_raw(sum, div2(s[3]));
         s[3] = v3;
         r_raw = r_raw.wrapping_add(v3);
-        r_hi = r_hi.wrapping_add(v3 >> 32);
+        r_hi = r_hi.wrapping_add(v3 >> 32u32);
 
         let s4 = s[4];
         let v4 = add_raw(sum, add_raw(add_raw(s4, s4), s4));
         s[4] = v4;
         r_raw = r_raw.wrapping_add(v4);
-        r_hi = r_hi.wrapping_add(v4 >> 32);
+        r_hi = r_hi.wrapping_add(v4 >> 32u32);
 
         let s5 = s[5];
         let two_s5 = add_raw(s5, s5);
         let v5 = add_raw(sum, add_raw(two_s5, two_s5));
         s[5] = v5;
         r_raw = r_raw.wrapping_add(v5);
-        r_hi = r_hi.wrapping_add(v5 >> 32);
+        r_hi = r_hi.wrapping_add(v5 >> 32u32);
 
         let v6 = sub_raw(sum, div2(s[6]));
         s[6] = v6;
         r_raw = r_raw.wrapping_add(v6);
-        r_hi = r_hi.wrapping_add(v6 >> 32);
+        r_hi = r_hi.wrapping_add(v6 >> 32u32);
 
         let s7 = s[7];
         let v7 = sub_raw(sum, add_raw(add_raw(s7, s7), s7));
         s[7] = v7;
         r_raw = r_raw.wrapping_add(v7);
-        r_hi = r_hi.wrapping_add(v7 >> 32);
+        r_hi = r_hi.wrapping_add(v7 >> 32u32);
 
         let s8 = s[8];
         let two_s8 = add_raw(s8, s8);
         let v8 = sub_raw(sum, add_raw(two_s8, two_s8));
         s[8] = v8;
         r_raw = r_raw.wrapping_add(v8);
-        r_hi = r_hi.wrapping_add(v8 >> 32);
+        r_hi = r_hi.wrapping_add(v8 >> 32u32);
 
         let v9 = add_raw(sum, div8(s[9]));
         s[9] = v9;
         r_raw = r_raw.wrapping_add(v9);
-        r_hi = r_hi.wrapping_add(v9 >> 32);
+        r_hi = r_hi.wrapping_add(v9 >> 32u32);
 
         let v10 = add_raw(sum, div16(s[10]));
         s[10] = v10;
         r_raw = r_raw.wrapping_add(v10);
-        r_hi = r_hi.wrapping_add(v10 >> 32);
+        r_hi = r_hi.wrapping_add(v10 >> 32u32);
 
         let v11 = add_raw(sum, div32(s[11]));
         s[11] = v11;
         r_raw = r_raw.wrapping_add(v11);
-        r_hi = r_hi.wrapping_add(v11 >> 32);
+        r_hi = r_hi.wrapping_add(v11 >> 32u32);
 
         let v12 = sub_raw(sum, div8(s[12]));
         s[12] = v12;
         r_raw = r_raw.wrapping_add(v12);
-        r_hi = r_hi.wrapping_add(v12 >> 32);
+        r_hi = r_hi.wrapping_add(v12 >> 32u32);
 
         let v13 = sub_raw(sum, div16(s[13]));
         s[13] = v13;
         r_raw = r_raw.wrapping_add(v13);
-        r_hi = r_hi.wrapping_add(v13 >> 32);
+        r_hi = r_hi.wrapping_add(v13 >> 32u32);
 
         let v14 = sub_raw(sum, div32(s[14]));
         s[14] = v14;
         r_raw = r_raw.wrapping_add(v14);
-        r_hi = r_hi.wrapping_add(v14 >> 32);
+        r_hi = r_hi.wrapping_add(v14 >> 32u32);
 
         let v15 = add_raw(sum, div2_32(s[15]));
         s[15] = v15;
         r_raw = r_raw.wrapping_add(v15);
-        r_hi = r_hi.wrapping_add(v15 >> 32);
+        r_hi = r_hi.wrapping_add(v15 >> 32u32);
 
         reduce_sum(r_raw, r_hi)
     }
@@ -1052,7 +1076,7 @@ pub mod w16 {
         while i < WIDTH {
             let v = s[i];
             r_raw = r_raw.wrapping_add(v);
-            r_hi = r_hi.wrapping_add(v >> 32);
+            r_hi = r_hi.wrapping_add(v >> 32u32);
             i = i.wrapping_add(1);
         }
         reduce_sum(r_raw, r_hi)

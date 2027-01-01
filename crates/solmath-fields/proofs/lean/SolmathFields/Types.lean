@@ -64,6 +64,24 @@ structure decic.DenseDotGF where
   lo : quintic.DenseDot
   hi : quintic.DenseDot
 
+/-- [solmath_fields::goldilocks::Goldilocks]
+    Source: 'src/goldilocks/mod.rs', lines 360:0-360:38
+    Visibility: public -/
+@[reducible]
+def goldilocks.Goldilocks := Std.U64
+
+/-- [solmath_fields::goldilocks::GoldilocksExt2]
+    Source: 'src/goldilocks/mod.rs', lines 713:0-713:47
+    Visibility: public -/
+@[reducible]
+def goldilocks.GoldilocksExt2 := Array Std.U64 2#usize
+
+/-- [solmath_fields::goldilocks::GoldilocksExt5]
+    Source: 'src/goldilocks/mod.rs', lines 1214:0-1214:47
+    Visibility: public -/
+@[reducible]
+def goldilocks.GoldilocksExt5 := Array Std.U64 5#usize
+
 /-- [solmath_fields::koala_bear::KoalaBear]
     Source: 'src/koala_bear/mod.rs', lines 18:0-18:37
     Visibility: public -/

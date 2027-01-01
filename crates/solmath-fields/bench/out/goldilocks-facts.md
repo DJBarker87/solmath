@@ -73,3 +73,10 @@ Plonky3 0.6.1 uses variable-time binary GCD for base inversion, which measures 1
 - **Stack frames**: deepest Goldilocks caller probe is 728 bytes (`goldilocksext5_batch_inv`); deepest Goldilocks own frame is 344 bytes (`GoldilocksExt5::try_inv`). Every probe is well below the 4,096-byte sBPF stack frame limit.
 - **Minimal ELF size**: `goldilocks` feature 39,312 B (`.text` 38,344 B, `.rodata` 8 B); `goldilocks + poseidon2` (widths 8, 12, and 16) 70,904 B (`.text` 65,400 B, `.rodata` 2,312 B).
 - **Differential tests**: 100,000 random plus boundary inputs per field and extension function, and 20,000 random plus boundary states per Poseidon2 width (8, 12, and 16), checked against `p3-goldilocks = "=0.6.1"` in both `overflow-checks = false` and `overflow-checks = true` release builds.
+
+## Formal verification
+
+- **Translation**: `proofs/translate.sh` (`charon` + Aeneas `0d21a9e`, Rust `nightly-2026-09-17`, Lean `4.36.0-rc2`) produced `SolmathFields/Types.lean` (sha256 `67a665cb...`), `SolmathFields/FunsExternal.lean` (`df057687...`, byte-identical to `0.1.0`), and `SolmathFields/Funs.lean` (`18cbf8e4...`) in 165.47 s wall time, 1,446,060 KiB peak RSS, 0 swap.
+- **Proof modules**: `proofs/lean/Goldilocks.lean` (18 headline theorems, including `prime_pGL` via Pratt/Pocklington primality certificate for `P = 2^64 - 2^32 + 1`), `proofs/lean/GoldilocksExt.lean` (40 headline theorems, including `glExt2_irreducible` for `X^2 - 7` and `glExt5_irreducible` for `X^5 - 3`), and `proofs/lean/GoldilocksPoseidon2.lean` (9 headline theorems across widths 8, 12, and 16).
+- **Coverage**: `proofs/coverage.sh` passes at `224/224` public functions covered (`167` existing plus `57` Goldilocks), `237` theorem references verified, `17` Lean proof files free of `sorry`, `axiom`, `native_decide`, and `admit`.
+- **Full proof check**: `proofs/check.sh` exited `0` (`all proofs checked`) in 7 m 24.94 s wall time, 7,045,228 KiB peak RSS, 0 swap, inside a memory-capped scope (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`). All 265 `#print axioms` lines in `proofs/AXIOMS.txt` (67 Goldilocks) lie within `[propext, Classical.choice, Quot.sound]`.

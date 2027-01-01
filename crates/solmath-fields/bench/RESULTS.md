@@ -18,7 +18,7 @@ Every compute-unit (CU) figure in this file is **measured** in Mollusk from one 
 
 | item | revision |
 |:--|:--|
-| solmath-fields `src/` | branch `solmath-fields-final` (translation `Funs.lean` sha256 `04156584...`, `Types.lean` `d0195857...`) |
+| solmath-fields `src/` | branch `solmath-fields-goldilocks` (translation `Funs.lean` sha256 `18cbf8e4...`, `Types.lean` `67a665cb...`) |
 | Plonky3 | `p3-baby-bear`, `p3-goldilocks`, `p3-koala-bear`, `p3-mersenne-31`, `p3-field`, `p3-poseidon2`, `p3-symmetric` 0.6.1 (crates.io; `bench/program/Cargo.lock`) |
 | Starkraft | `stark-field` from github.com/blueshift-gg/starkraft rev `447769e3bcf8faa72374bd6f17f6032a1df48454`, MIT licence; dependency of the bench program only, nothing copied into the crate |
 | sbpf-stark-preview | `sbpf-stark-preview` from github.com/Impius-Lab/sbpf-zk-bilinear rev `8a8839bb91c61b7afa2a813e6a27468b867ce688`, MIT OR Apache-2.0 licence; dependency of the bench program and runner only, nothing copied into the crate |
