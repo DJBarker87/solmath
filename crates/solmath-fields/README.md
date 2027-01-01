@@ -44,7 +44,7 @@ All three prime fields implement inner products, polynomial evaluation and alloc
 | `BabyBear::eval_poly`, `KoalaBear::eval_poly` | 1,000 | 4,787 | 4.79 |
 | `M31::batch_inv` | 64 | 1,079 | 16.9 |
 | `M31::batch_inv_in_place` | 64 | 1,073 | 16.8 |
-| `BabyBear::batch_inv`, `KoalaBear::batch_inv` | 64 | 1,395 | 21.8 |
+| `BabyBear::batch_inv`, `KoalaBear::batch_inv` | 64 | 1,072 | 16.8 |
 | `BabyBearExt4::dot_base`, `KoalaBearExt4::dot_base` | 256 | 4,860 | 19.0 |
 | `BabyBearExt4::dot_product`, `KoalaBearExt4::dot_product` | 256 | 21,981 | 85.9 |
 | `BabyBearExt4::eval_poly`, `KoalaBearExt4::eval_poly` | 64 | 4,536 | 70.9 |
@@ -125,7 +125,7 @@ The measured costs and proof coverage appear in [`bench/out/facts-0.2.0.md`](ben
 - All 12 types with batch inversion expose in-place `batch_inv` and out-of-place `batch_inv_into`.
 - The eight Poseidon2 layouts expose `merkle::leaf`, `node`, `root_from_path` and `verify_path`. Fix the depth in the program for BabyBear and KoalaBear width 16 and Goldilocks width 8. The other five layouts reserve a lane for the node domain.
 - BabyBear and KoalaBear have degree-5 and degree-10 extensions. M31, BabyBear and KoalaBear have wide operations with `u64` lanes, including quartic extension operations for BabyBear and KoalaBear.
-- Lean checked 489 theorem references covering 465 public functions. The 535 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. Both release builds passed 52 integration tests and 54 doctests. The benchmark runner passed six comparator tests.
+- Lean checked 489 theorem references covering 465 public functions. The 536 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. Both release builds passed 52 integration tests and 54 doctests. The benchmark runner passed six comparator tests.
 
 Measured CU on sBPF v3, with overflow checks off / on. A single figure applies to both builds.
 
@@ -133,22 +133,25 @@ Measured CU on sBPF v3, with overflow checks off / on. A single figure applies t
 | :-- | --: | --: |
 | `gl.mul` | 35.87 | 64.88 / 69.45 |
 | `gl.square` | 24.09 | 63.56 / 68.5 |
-| `gl.inv` | 1,878.75 | 1,632.12 / 3,017.62 |
-| `gl.inv_vartime` | 245 |  |
+| `gl.inv` (fixed chain; Plonky3 is variable-time) | 1,878.75 | 1,632.12 / 3,017.62 |
+| `gl.inv_vartime` (both variable-time) | 245 | 1,632.12 / 3,017.62 |
 | `gl2.mul` | 156.86 | 331.81 / 354.82 |
+| `gl2.inv` (fixed chain; Plonky3 is variable-time) | 2,041.25 | 1,957.25 / 3,373.75 |
+| `gl2.inv_vartime` (both variable-time) | 489.25 | 1,957.25 / 3,373.75 |
 | `gl5.mul` | 898.98 | 1,909.73 / 1,960.71 |
+| `gl5.inv_vartime` (both variable-time) | 2,911.12 | 7,024.5 / 8,525 |
 | `p2.glw8.perm` | 15,838 | 33,767.88 / 36,256.75 |
 | `p2.glw12.perm` | 22,676.75 | 48,147.88 / 51,480.62 |
 | `p2.glw16.perm` | 29,046.62 | 63,225.12 / 67,752.62 |
 
-I compared 138 operations with the fastest external implementation of each operation.
+I compared 141 operations with the fastest external implementation of each operation.
 
 | SolMath representation | Overflow checks | Ahead | Tied | Behind |
 |:--|:--|--:|--:|--:|
-| Packed | off | 123 | 9 | 6 |
-| Packed | on | 126 | 9 | 3 |
-| Best of packed and wide | off | 125 | 10 | 3 |
-| Best of packed and wide | on | 128 | 10 | 0 |
+| Packed | off | 126 | 9 | 6 |
+| Packed | on | 129 | 9 | 3 |
+| Best of packed and wide | off | 128 | 10 | 3 |
+| Best of packed and wide | on | 131 | 10 | 0 |
 
 ## Licence
 
@@ -168,7 +171,7 @@ Compute units on sBPF v3 in Mollusk 0.17.1 with platform-tools v1.57 (`opt-level
 | BabyBear 1,000-term `dot_product` | 4,905 | | | |
 | BabyBear 1,000-term inner product (`zip` loop) | 11,030 | 24,139 / 27,144 | 14,019 | |
 | BabyBear 1,000-term `eval_poly` | 4,787 | | | |
-| BabyBear 64-element `batch_inv` | 1,395 | | | |
+| BabyBear 64-element `batch_inv` | 1,072 | | | |
 | BabyBear Ext4 add | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 24.1 |
 | BabyBear Ext4 sub | 15.0 | 44.7 | 26.9 / 28.3 | |
 | BabyBear Ext4 mul | 68.5 | 182 / 244 | 71.8 | 983 |
@@ -192,7 +195,7 @@ Compute units on sBPF v3 in Mollusk 0.17.1 with platform-tools v1.57 (`opt-level
 | KoalaBear 1,000-term `dot_product` | 4,905 | | | |
 | KoalaBear 1,000-term inner product (`zip` loop) | 11,030 | 24,173 / 27,178 | | |
 | KoalaBear 1,000-term `eval_poly` | 4,787 | | | |
-| KoalaBear 64-element `batch_inv` | 1,395 | | | |
+| KoalaBear 64-element `batch_inv` | 1,072 | | | |
 | KoalaBear Ext4 add | 16.0 | 28.0 / 46.6 | | |
 | KoalaBear Ext4 sub | 15.0 | 44.7 | | |
 | KoalaBear Ext4 mul | 68.5 | 182 / 244 | | |
