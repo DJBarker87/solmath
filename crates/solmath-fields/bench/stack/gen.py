@@ -57,11 +57,52 @@ for op, expr in [("add", f"{d(0)}.add({d(10)})"), ("sub", f"{d(0)}.sub({d(10)})"
     P(f"decic_{op}", f"let x={expr}; let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
 P("decic_from_le_bytes", "let mut b=[0u8;40]; for k in 0..40 { b[k]=rd(i,k) as u8; } let x=Decic::from_le_bytes(&b).unwrap_or(Decic::ZERO); wr(o, x.to_le_bytes()[0] as u64)")
 P("decic_to_le_bytes", f"let b={d(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
+# Goldilocks base, Ext2, Ext5
+P("goldilocks_add", "let a=Goldilocks::reduce(rd(i,0)); let b=Goldilocks::reduce(rd(i,1)); wr(o, a.add(b).get())")
+P("goldilocks_sub", "let a=Goldilocks::reduce(rd(i,0)); let b=Goldilocks::reduce(rd(i,1)); wr(o, a.sub(b).get())")
+P("goldilocks_neg", "let a=Goldilocks::reduce(rd(i,0)); wr(o, a.neg().get())")
+P("goldilocks_mul", "let a=Goldilocks::reduce(rd(i,0)); let b=Goldilocks::reduce(rd(i,1)); wr(o, a.mul(b).get())")
+P("goldilocks_square", "let a=Goldilocks::reduce(rd(i,0)); wr(o, a.square().get())")
+P("goldilocks_reduce", "wr(o, Goldilocks::reduce(rd(i,0)).get())")
+P("goldilocks_new", "wr(o, Goldilocks::new(rd(i,0)).map(|x| x.get()).unwrap_or(0))")
+P("goldilocks_pow", "let a=Goldilocks::reduce(rd(i,0)); wr(o, a.pow(rd(i,1)).get())")
+P("goldilocks_try_inv", "let a=Goldilocks::reduce(rd(i,0)); wr(o, a.try_inv().map(|x| x.get()).unwrap_or(0))")
+P("goldilocks_from_le_bytes", "wr(o, Goldilocks::from_le_bytes(rd(i,0).to_le_bytes()).map(|x| x.get()).unwrap_or(0))")
+P("goldilocks_to_le_bytes", "let a=Goldilocks::reduce(rd(i,0)); wr(o, u64::from_le_bytes(a.to_le_bytes()))")
+P("goldilocks_sum", "let a:[Goldilocks;8]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); wr(o, Goldilocks::sum(&a).get())")
+P("goldilocks_dot_product", "let a:[Goldilocks;8]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let b:[Goldilocks;8]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+8))); wr(o, Goldilocks::dot_product(&a, &b).get())")
+P("goldilocks_eval_poly", "let c:[Goldilocks;8]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); wr(o, Goldilocks::eval_poly(&c, Goldilocks::reduce(rd(i,8))).get())")
+P("goldilocks_batch_inv", "let mut a:[Goldilocks;8]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k)|1)); let mut s=[Goldilocks::ZERO;8]; let ok=Goldilocks::batch_inv(&mut a, &mut s); wr(o, a[0].get() ^ (ok as u64))")
+g2 = lambda k: f"GoldilocksExt2::new(Goldilocks::reduce(rd(i,{k})),Goldilocks::reduce(rd(i,{k+1})))"
+for op, expr in [("add", f"{g2(0)}.add({g2(2)})"), ("sub", f"{g2(0)}.sub({g2(2)})"), ("neg", f"{g2(0)}.neg()"),
+                 ("mul", f"{g2(0)}.mul({g2(2)})"), ("square", f"{g2(0)}.square()"), ("mul_base", f"{g2(0)}.mul_base(Goldilocks::reduce(rd(i,2)))"),
+                 ("try_inv", f"{g2(0)}.try_inv().unwrap_or(GoldilocksExt2::ZERO)")]:
+    P(f"goldilocksext2_{op}", f"let x={expr}; wr(o, x.coords()[0].get() ^ x.coords()[1].get())")
+P("goldilocksext2_dot_base", "let a:[GoldilocksExt2;4]=core::array::from_fn(|k| GoldilocksExt2::new(Goldilocks::reduce(rd(i,k)),Goldilocks::reduce(rd(i,k+1)))); let b:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+8))); let x=GoldilocksExt2::dot_base(&a, &b); wr(o, x.coords()[0].get() ^ x.coords()[1].get())")
+P("goldilocksext2_dot_product", "let a:[GoldilocksExt2;4]=core::array::from_fn(|k| GoldilocksExt2::new(Goldilocks::reduce(rd(i,k)),Goldilocks::reduce(rd(i,k+1)))); let b:[GoldilocksExt2;4]=core::array::from_fn(|k| GoldilocksExt2::new(Goldilocks::reduce(rd(i,k+4)),Goldilocks::reduce(rd(i,k+5)))); let x=GoldilocksExt2::dot_product(&a, &b); wr(o, x.coords()[0].get() ^ x.coords()[1].get())")
+P("goldilocksext2_batch_inv", "let mut a:[GoldilocksExt2;4]=core::array::from_fn(|k| GoldilocksExt2::new(Goldilocks::reduce(rd(i,k)|1),Goldilocks::reduce(rd(i,k+1)))); let mut s=[GoldilocksExt2::ZERO;4]; let ok=GoldilocksExt2::batch_inv(&mut a, &mut s); wr(o, a[0].coords()[0].get() ^ (ok as u64))")
+P("goldilocksext2_eval_poly", f"let c:[GoldilocksExt2;4]=core::array::from_fn(|k| GoldilocksExt2::new(Goldilocks::reduce(rd(i,k)),Goldilocks::reduce(rd(i,k+1)))); let x=GoldilocksExt2::eval_poly(&c, {g2(4)}); wr(o, x.coords()[0].get() ^ x.coords()[1].get())")
+P("goldilocksext2_from_le_bytes", "let mut b=[0u8;16]; for k in 0..16 { b[k]=rd(i,k) as u8; } let x=GoldilocksExt2::from_le_bytes(&b).unwrap_or(GoldilocksExt2::ZERO); wr(o, x.coords()[0].get() ^ x.coords()[1].get())")
+P("goldilocksext2_to_le_bytes", f"let b={g2(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[15] as u64)")
+g5 = lambda k: f"GoldilocksExt5::new(Goldilocks::reduce(rd(i,{k})),Goldilocks::reduce(rd(i,{k+1})),Goldilocks::reduce(rd(i,{k+2})),Goldilocks::reduce(rd(i,{k+3})),Goldilocks::reduce(rd(i,{k+4})))"
+for op, expr in [("add", f"{g5(0)}.add({g5(5)})"), ("sub", f"{g5(0)}.sub({g5(5)})"), ("neg", f"{g5(0)}.neg()"),
+                 ("mul", f"{g5(0)}.mul({g5(5)})"), ("square", f"{g5(0)}.square()"), ("mul_base", f"{g5(0)}.mul_base(Goldilocks::reduce(rd(i,5)))"),
+                 ("try_inv", f"{g5(0)}.try_inv().unwrap_or(GoldilocksExt5::ZERO)")]:
+    P(f"goldilocksext5_{op}", f"let x={expr}; wr(o, x.coords()[0].get() ^ x.coords()[4].get())")
+P("goldilocksext5_dot_base", "let a:[GoldilocksExt5;4]=core::array::from_fn(|k| GoldilocksExt5::new(Goldilocks::reduce(rd(i,k)),Goldilocks::reduce(rd(i,k+1)),Goldilocks::reduce(rd(i,k+2)),Goldilocks::reduce(rd(i,k+3)),Goldilocks::reduce(rd(i,k+4)))); let b:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+8))); let x=GoldilocksExt5::dot_base(&a, &b); wr(o, x.coords()[0].get() ^ x.coords()[4].get())")
+P("goldilocksext5_dot_product", "let a:[GoldilocksExt5;4]=core::array::from_fn(|k| GoldilocksExt5::new(Goldilocks::reduce(rd(i,k)),Goldilocks::reduce(rd(i,k+1)),Goldilocks::reduce(rd(i,k+2)),Goldilocks::reduce(rd(i,k+3)),Goldilocks::reduce(rd(i,k+4)))); let b:[GoldilocksExt5;4]=core::array::from_fn(|k| GoldilocksExt5::new(Goldilocks::reduce(rd(i,k+4)),Goldilocks::reduce(rd(i,k+5)),Goldilocks::reduce(rd(i,k+6)),Goldilocks::reduce(rd(i,k+7)),Goldilocks::reduce(rd(i,k+8)))); let x=GoldilocksExt5::dot_product(&a, &b); wr(o, x.coords()[0].get() ^ x.coords()[4].get())")
+P("goldilocksext5_batch_inv", "let mut a:[GoldilocksExt5;4]=core::array::from_fn(|k| GoldilocksExt5::new(Goldilocks::reduce(rd(i,k)|1),Goldilocks::reduce(rd(i,k+1)),Goldilocks::reduce(rd(i,k+2)),Goldilocks::reduce(rd(i,k+3)),Goldilocks::reduce(rd(i,k+4)))); let mut s=[GoldilocksExt5::ZERO;4]; let ok=GoldilocksExt5::batch_inv(&mut a, &mut s); wr(o, a[0].coords()[0].get() ^ (ok as u64))")
+P("goldilocksext5_eval_poly", f"let c:[GoldilocksExt5;4]=core::array::from_fn(|k| GoldilocksExt5::new(Goldilocks::reduce(rd(i,k)),Goldilocks::reduce(rd(i,k+1)),Goldilocks::reduce(rd(i,k+2)),Goldilocks::reduce(rd(i,k+3)),Goldilocks::reduce(rd(i,k+4)))); let x=GoldilocksExt5::eval_poly(&c, {g5(5)}); wr(o, x.coords()[0].get() ^ x.coords()[4].get())")
+P("goldilocksext5_from_le_bytes", "let mut b=[0u8;40]; for k in 0..40 { b[k]=rd(i,k) as u8; } let x=GoldilocksExt5::from_le_bytes(&b).unwrap_or(GoldilocksExt5::ZERO); wr(o, x.coords()[0].get() ^ x.coords()[4].get())")
+P("goldilocksext5_to_le_bytes", f"let b={g5(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
 for name, T, path, W, DG, dom in [("m31_w24", "M31", "poseidon2", 24, 10, True),
         ("babybear_w16", "BabyBear", "baby_bear::poseidon2::w16", 16, 8, False),
         ("babybear_w24", "BabyBear", "baby_bear::poseidon2::w24", 24, 8, True),
         ("koalabear_w16", "KoalaBear", "koala_bear::poseidon2::w16", 16, 8, False),
-        ("koalabear_w24", "KoalaBear", "koala_bear::poseidon2::w24", 24, 8, True)]:
+        ("koalabear_w24", "KoalaBear", "koala_bear::poseidon2::w24", 24, 8, True),
+        ("goldilocks_w8", "Goldilocks", "goldilocks::poseidon2::w8", 8, 4, False),
+        ("goldilocks_w12", "Goldilocks", "goldilocks::poseidon2::w12", 12, 4, True),
+        ("goldilocks_w16", "Goldilocks", "goldilocks::poseidon2::w16", 16, 4, True)]:
     P(f"p2_{name}_permute", f"let mut s:[{T};{W}]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); {path}::permute(&mut s); wr(o, s[0].get() as u64)")
     P(f"p2_{name}_hash64", f"let v:[{T};64]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); wr(o, {path}::hash({T}::ONE, &v)[0].get() as u64)")
     c = f"{path}::compress({T}::ONE, &l, &r)" if dom else f"{path}::compress(&l, &r)"

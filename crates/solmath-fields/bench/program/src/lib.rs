@@ -121,6 +121,16 @@ impl In {
     fn s(&self, i: usize) -> u32 {
         ((self.w(i) as u64 + (i as u64) * 0x9E37_79B9) % 2_013_265_921) as u32
     }
+    /// Full-width 64-bit canonical Goldilocks element seeded by the input.
+    #[inline(always)]
+    fn w64(&self, j: usize) -> u64 {
+        let mut z = (self.w(2 * j) as u64)
+            | ((self.w(2 * j + 1) as u64) << 32)
+            ^ ((j as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
+        z ^= z >> 30;
+        z = z.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z % solmath_fields::goldilocks::P
+    }
 }
 
 /// Two 32-byte values split into 3-byte little-endian limbs (21 limbs and one
@@ -134,6 +144,27 @@ fn limbs22(b: &[u8; 64]) -> [u32; 22] {
         i += 1;
     }
     out[21] = b[63] as u32;
+    out
+}
+
+/// Two 32-byte values split into 7-byte little-endian limbs (9 limbs and one
+/// final 1-byte limb), so every limb is below 2^56 < P and the map is injective.
+#[inline(always)]
+fn limbs10(b: &[u8; 64]) -> [u64; 10] {
+    let mut out = [0u64; 10];
+    let mut i = 0;
+    while i < 9 {
+        let k = 7 * i;
+        out[i] = b[k] as u64
+            | (b[k + 1] as u64) << 8
+            | (b[k + 2] as u64) << 16
+            | (b[k + 3] as u64) << 24
+            | (b[k + 4] as u64) << 32
+            | (b[k + 5] as u64) << 40
+            | (b[k + 6] as u64) << 48;
+        i += 1;
+    }
+    out[9] = b[63] as u64;
     out
 }
 
@@ -160,28 +191,41 @@ const MERKLE_IDX: u32 = 0b1011_0110_0101_1100_1010;
 pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
     // no accounts: [0u64 count][u64 len][data]
     let d = input.add(16);
-    let op = *d;
+    let op0 = *d;
+    let op: u16 = if op0 == 255 {
+        u16::from_le_bytes([*d.add(2), *d.add(3)])
+    } else {
+        op0 as u16
+    };
     let n = *d.add(1) as u32;
     let i = In { d };
     let ok = match op {
-        1..=9 => ours_m31(op, n, &i),
-        10..=28 => ours_m31_ext(op, n, &i),
-        30..=39 => ours_bb(op - 30, n, &i),
-        40..=46 => ours_bb4(op - 40, n, &i),
-        50..=59 => ours_kb(op - 50, n, &i),
-        60..=66 => ours_kb4(op - 60, n, &i),
-        70..=107 => ours_hash(op, n, &i),
-        110..=119 => p3_m31(op - 110, n, &i),
-        120..=131 => p3_bb(op - 120, n, &i),
-        132..=143 => p3_kb(op - 132, n, &i),
-        145..=182 => p3_hash(op, n, &i),
-        185..=199 => starkraft(op - 185, n, &i),
-        200..=205 => risc0(op - 200, n, &i),
-        210..=212 => pool(op - 210, n, &i),
-        215..=218 => monty_ref(op - 215, n, &i),
-        220..=240 => ours_new(op - 220, n, &i),
-        241..=242 => p3_qm31_extra(op - 241, n, &i),
-        243..=249 => sbpf_preview(op - 243, n, &i),
+        1..=9 => ours_m31(op as u8, n, &i),
+        10..=28 => ours_m31_ext(op as u8, n, &i),
+        30..=39 => ours_bb((op - 30) as u8, n, &i),
+        40..=46 => ours_bb4((op - 40) as u8, n, &i),
+        50..=59 => ours_kb((op - 50) as u8, n, &i),
+        60..=66 => ours_kb4((op - 60) as u8, n, &i),
+        70..=107 => ours_hash(op as u8, n, &i),
+        110..=119 => p3_m31((op - 110) as u8, n, &i),
+        120..=131 => p3_bb((op - 120) as u8, n, &i),
+        132..=143 => p3_kb((op - 132) as u8, n, &i),
+        145..=182 => p3_hash(op as u8, n, &i),
+        185..=199 => starkraft((op - 185) as u8, n, &i),
+        200..=205 => risc0((op - 200) as u8, n, &i),
+        210..=212 => pool((op - 210) as u8, n, &i),
+        215..=218 => monty_ref((op - 215) as u8, n, &i),
+        220..=240 => ours_new((op - 220) as u8, n, &i),
+        241..=242 => p3_qm31_extra((op - 241) as u8, n, &i),
+        243..=249 => sbpf_preview((op - 243) as u8, n, &i),
+        250..=259 => ours_gl((op - 250) as u8, n, &i),
+        260..=267 => ours_gl2((op - 260) as u8, n, &i),
+        268..=275 => ours_gl5((op - 268) as u8, n, &i),
+        276..=288 => ours_gl_batch((op - 276) as u8, n, &i),
+        289..=309 => ours_gl_hash((op - 289) as u8, n, &i),
+        310..=329 => p3_gl((op - 310) as u8, n, &i),
+        330..=351 => p3_gl_hash((op - 330) as u8, n, &i),
+        352..=353 => gl_ref((op - 352) as u8, n, &i),
         _ => false,
     };
     if ok {
@@ -1001,6 +1045,449 @@ fn sbpf_preview(k: u8, n: u32, i: &In) -> bool {
         4 => fib!(n, ba, bb, ba.add(bb)),
         5 => fib!(n, ba, bb, ba.mul_rank7(bb)),
         6 => fib!(n, ba, bb, ba.mul_schoolbook(bb)),
+        _ => return false,
+    }
+    true
+}
+
+// ---------------------------------------------------------------- Goldilocks (solmath-fields + Plonky3 0.6.1)
+
+#[inline(never)]
+fn ours_gl(k: u8, n: u32, i: &In) -> bool {
+    use solmath_fields::Goldilocks;
+    let mut x = Goldilocks::reduce(i.w64(0));
+    let mut y = Goldilocks::reduce(i.w64(1));
+    match k {
+        0 => fib!(n, x, y, x.add(y)),
+        1 => fib!(n, x, y, x.sub(y)),
+        2 => chain!(n, x, black_box(x).neg()),
+        3 => fib!(n, x, y, x.mul(y)),
+        4 => chain!(n, x, x.square()),
+        5 => chain!(n, x, Goldilocks::reduce(x.get() ^ XK)),
+        6 => chain!(n, x, x.try_inv().unwrap_or(x)),
+        7 => chain!(n, x, x.pow(XK)),
+        8 => chain!(n, x, Goldilocks::from_le_bytes(black_box(x.to_le_bytes())).unwrap_or(x)),
+        9 => chain!(n, x, Goldilocks::new(black_box(x.get())).unwrap_or(x)),
+        _ => return false,
+    }
+    true
+}
+
+#[inline(never)]
+fn ours_gl2(k: u8, n: u32, i: &In) -> bool {
+    use solmath_fields::{Goldilocks, GoldilocksExt2};
+    let v = |j| Goldilocks::reduce(i.w64(j));
+    let mut x = GoldilocksExt2::new(v(0), v(1));
+    let mut y = GoldilocksExt2::new(v(2), v(3));
+    let s = v(4);
+    match k {
+        0 => fib!(n, x, y, x.add(y)),
+        1 => fib!(n, x, y, x.sub(y)),
+        2 => chain!(n, x, black_box(x).neg()),
+        3 => fib!(n, x, y, x.mul(y)),
+        4 => chain!(n, x, x.square()),
+        5 => chain!(n, x, x.mul_base(s)),
+        6 => chain!(n, x, x.try_inv().unwrap_or(x)),
+        7 => chain!(n, x, GoldilocksExt2::from_le_bytes(&black_box(x.to_le_bytes())).unwrap_or(x)),
+        _ => return false,
+    }
+    true
+}
+
+#[inline(never)]
+fn ours_gl5(k: u8, n: u32, i: &In) -> bool {
+    use solmath_fields::{Goldilocks, GoldilocksExt5};
+    let v = |j| Goldilocks::reduce(i.w64(j));
+    let mut x = GoldilocksExt5::new(v(0), v(1), v(2), v(3), v(4));
+    let mut y = GoldilocksExt5::new(v(5), v(6), v(7), v(8), v(9));
+    let s = v(10);
+    match k {
+        0 => fib!(n, x, y, x.add(y)),
+        1 => fib!(n, x, y, x.sub(y)),
+        2 => chain!(n, x, black_box(x).neg()),
+        3 => fib!(n, x, y, x.mul(y)),
+        4 => chain!(n, x, x.square()),
+        5 => chain!(n, x, x.mul_base(s)),
+        6 => chain!(n, x, x.try_inv().unwrap_or(x)),
+        7 => chain!(n, x, GoldilocksExt5::from_le_bytes(&black_box(x.to_le_bytes())).unwrap_or(x)),
+        _ => return false,
+    }
+    true
+}
+
+#[inline(never)]
+fn ours_gl_batch(k: u8, n: u32, i: &In) -> bool {
+    use solmath_fields::{Goldilocks, GoldilocksExt2, GoldilocksExt5};
+    let gl = |j| Goldilocks::reduce(i.w64(j));
+    let gl2 = |j| GoldilocksExt2::new(gl(2 * j), gl(2 * j + 1));
+    let gl5 = |j| GoldilocksExt5::new(gl(5 * j), gl(5 * j + 1), gl(5 * j + 2), gl(5 * j + 3), gl(5 * j + 4));
+    match k {
+        0 => {
+            let a: Vec<Goldilocks> = (0..IP_LEN).map(gl).collect();
+            let b: Vec<Goldilocks> = (0..IP_LEN).map(|j| gl(j + 7)).collect();
+            let mut acc = Goldilocks::ZERO;
+            for _ in 0..n {
+                let (a, b) = (black_box(&a[..]), black_box(&b[..]));
+                let mut s = Goldilocks::ZERO;
+                for (x, y) in a.iter().zip(b) {
+                    s = s.add(x.mul(*y));
+                }
+                acc = acc.add(s);
+            }
+            let _ = black_box(acc);
+        }
+        1 => {
+            let a: Vec<Goldilocks> = (0..IP_LEN).map(gl).collect();
+            let b: Vec<Goldilocks> = (0..IP_LEN).map(|j| gl(j + 7)).collect();
+            let mut acc = Goldilocks::ZERO;
+            for _ in 0..n {
+                acc = acc.add(Goldilocks::dot_product(black_box(&a[..]), black_box(&b[..])));
+            }
+            let _ = black_box(acc);
+        }
+        2 => {
+            let xs: Vec<Goldilocks> = (0..IP_LEN).map(gl).collect();
+            let mut acc = Goldilocks::ZERO;
+            for _ in 0..n {
+                acc = acc.add(Goldilocks::sum(black_box(&xs[..])));
+            }
+            let _ = black_box(acc);
+        }
+        3 => {
+            let c: Vec<Goldilocks> = (0..IP_LEN).map(gl).collect();
+            let mut x = gl(0);
+            for _ in 0..n {
+                x = Goldilocks::eval_poly(black_box(&c[..]), black_box(x));
+            }
+            let _ = black_box(x);
+        }
+        4 => {
+            let mut vals: Vec<Goldilocks> = (0..BATCH_LEN)
+                .map(|j| {
+                    let v = i.w64(j);
+                    Goldilocks::reduce(if v == 0 { 1 } else { v })
+                })
+                .collect();
+            let mut scratch = alloc::vec![Goldilocks::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !Goldilocks::batch_inv(black_box(&mut vals[..]), &mut scratch[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&vals);
+        }
+        5 => {
+            let a: Vec<GoldilocksExt2> = (0..EXT_DOT_LEN).map(gl2).collect();
+            let b: Vec<Goldilocks> = (0..EXT_DOT_LEN).map(|j| gl(j + 13)).collect();
+            let mut acc = GoldilocksExt2::ZERO;
+            for _ in 0..n {
+                acc = acc.add(GoldilocksExt2::dot_base(black_box(&a[..]), black_box(&b[..])));
+            }
+            let _ = black_box(acc);
+        }
+        6 => {
+            let a: Vec<GoldilocksExt2> = (0..EXT_DOT_LEN).map(gl2).collect();
+            let b: Vec<GoldilocksExt2> = (0..EXT_DOT_LEN).map(|j| gl2(j + 17)).collect();
+            let mut acc = GoldilocksExt2::ZERO;
+            for _ in 0..n {
+                acc = acc.add(GoldilocksExt2::dot_product(black_box(&a[..]), black_box(&b[..])));
+            }
+            let _ = black_box(acc);
+        }
+        7 => {
+            let mut vals: Vec<GoldilocksExt2> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.w64(2 * j);
+                    GoldilocksExt2::new(Goldilocks::reduce(if c0 == 0 { 1 } else { c0 }), gl(2 * j + 1))
+                })
+                .collect();
+            let mut scratch = alloc::vec![GoldilocksExt2::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !GoldilocksExt2::batch_inv(black_box(&mut vals[..]), &mut scratch[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&vals);
+        }
+        8 => {
+            let c: Vec<GoldilocksExt2> = (0..EXT_POLY_LEN).map(gl2).collect();
+            let mut x = gl2(0);
+            for _ in 0..n {
+                x = GoldilocksExt2::eval_poly(black_box(&c[..]), black_box(x));
+            }
+            let _ = black_box(x);
+        }
+        9 => {
+            let a: Vec<GoldilocksExt5> = (0..EXT_DOT_LEN).map(gl5).collect();
+            let b: Vec<Goldilocks> = (0..EXT_DOT_LEN).map(|j| gl(j + 13)).collect();
+            let mut acc = GoldilocksExt5::ZERO;
+            for _ in 0..n {
+                acc = acc.add(GoldilocksExt5::dot_base(black_box(&a[..]), black_box(&b[..])));
+            }
+            let _ = black_box(acc);
+        }
+        10 => {
+            let a: Vec<GoldilocksExt5> = (0..EXT_DOT_LEN).map(gl5).collect();
+            let b: Vec<GoldilocksExt5> = (0..EXT_DOT_LEN).map(|j| gl5(j + 17)).collect();
+            let mut acc = GoldilocksExt5::ZERO;
+            for _ in 0..n {
+                acc = acc.add(GoldilocksExt5::dot_product(black_box(&a[..]), black_box(&b[..])));
+            }
+            let _ = black_box(acc);
+        }
+        11 => {
+            let mut vals: Vec<GoldilocksExt5> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.w64(5 * j);
+                    GoldilocksExt5::new(
+                        Goldilocks::reduce(if c0 == 0 { 1 } else { c0 }),
+                        gl(5 * j + 1),
+                        gl(5 * j + 2),
+                        gl(5 * j + 3),
+                        gl(5 * j + 4),
+                    )
+                })
+                .collect();
+            let mut scratch = alloc::vec![GoldilocksExt5::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !GoldilocksExt5::batch_inv(black_box(&mut vals[..]), &mut scratch[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&vals);
+        }
+        12 => {
+            let c: Vec<GoldilocksExt5> = (0..EXT_POLY_LEN).map(gl5).collect();
+            let mut x = gl5(0);
+            for _ in 0..n {
+                x = GoldilocksExt5::eval_poly(black_box(&c[..]), black_box(x));
+            }
+            let _ = black_box(x);
+        }
+        _ => return false,
+    }
+    true
+}
+
+macro_rules! ours_gl_p2 {
+    ($k:expr, $n:expr, $i:expr, $W:expr, $perm:path, $hash:path, $comp:expr) => {{
+        use solmath_fields::Goldilocks as F;
+        let (k, n, i) = ($k, $n, $i);
+        let el = |j: usize| F::reduce(i.w64(j));
+        let dom = F::reduce(7);
+        match k {
+            0 => {
+                let mut s: [F; $W] = core::array::from_fn(el);
+                for _ in 0..n {
+                    $perm(&mut s);
+                }
+                let _ = black_box(s);
+            }
+            1 | 2 | 3 => {
+                let len = [8usize, 16, 64][(k - 1) as usize];
+                let mut buf: Vec<F> = (0..len).map(el).collect();
+                for _ in 0..n {
+                    let h = $hash(dom, black_box(&buf[..]));
+                    buf[0] = h[0];
+                }
+                let _ = black_box(&buf);
+            }
+            4 => {
+                let mut l: [F; 4] = core::array::from_fn(el);
+                let r: [F; 4] = core::array::from_fn(|j| el(j + 40));
+                for _ in 0..n {
+                    l = $comp(dom, black_box(&l), &r);
+                }
+                let _ = black_box(l);
+            }
+            5 => {
+                let sib: Vec<[F; 4]> = (0..20)
+                    .map(|a| core::array::from_fn(|j| el(100 + 4 * a + j)))
+                    .collect();
+                let leaf: [F; 4] = core::array::from_fn(el);
+                let c = |a: &[F; 4], b: &[F; 4]| $comp(dom, a, b);
+                let root = merkle(leaf, &sib, MERKLE_IDX, &c);
+                let mut good = true;
+                for _ in 0..n {
+                    good &= merkle(black_box(leaf), &sib, MERKLE_IDX, &c) == root;
+                }
+                if !black_box(good) {
+                    return false;
+                }
+            }
+            6 => {
+                let bytes = i.bytes64();
+                let mut acc = 0u64;
+                for _ in 0..n {
+                    let lb = limbs10(black_box(&bytes));
+                    let e: [F; 10] = core::array::from_fn(|j| F::new(lb[j]).unwrap());
+                    acc ^= $hash(dom, &e)[0].get();
+                }
+                let _ = black_box(acc);
+            }
+            _ => return false,
+        }
+        true
+    }};
+}
+
+#[inline(never)]
+fn ours_gl_hash(rel: u8, n: u32, i: &In) -> bool {
+    use solmath_fields::goldilocks::poseidon2::{w12, w16, w8};
+    let (fam, k) = (rel / 7, rel % 7);
+    match fam {
+        0 => ours_gl_p2!(k, n, i, 8, w8::permute, w8::hash, |_d, a, b| w8::compress(a, b)),
+        1 => ours_gl_p2!(k, n, i, 12, w12::permute, w12::hash, w12::compress),
+        2 => ours_gl_p2!(k, n, i, 16, w16::permute, w16::hash, w16::compress),
+        _ => false,
+    }
+}
+
+#[inline(never)]
+fn p3_gl(k: u8, n: u32, i: &In) -> bool {
+    use p3_field::{extension::BinomialExtensionField, BasedVectorSpace, Field, PrimeCharacteristicRing, PrimeField64};
+    use p3_goldilocks::Goldilocks as F;
+    type E2 = BinomialExtensionField<F, 2>;
+    type E5 = BinomialExtensionField<F, 5>;
+    let mut x = F::from_u64(i.w64(0));
+    let mut y = F::from_u64(i.w64(1));
+    let mut a2 = E2::from_basis_coefficients_fn(|j| F::from_u64(i.w64(j)));
+    let mut b2 = E2::from_basis_coefficients_fn(|j| F::from_u64(i.w64(j + 2)));
+    let mut a5 = E5::from_basis_coefficients_fn(|j| F::from_u64(i.w64(j)));
+    let mut b5 = E5::from_basis_coefficients_fn(|j| F::from_u64(i.w64(j + 5)));
+    match k {
+        0 => fib!(n, x, y, x + y),
+        1 => fib!(n, x, y, x - y),
+        2 => chain!(n, x, -black_box(x)),
+        3 => fib!(n, x, y, x * y),
+        4 => chain!(n, x, x.square()),
+        5 => chain!(n, x, x.try_inverse().unwrap_or(x)),
+        6 => chain!(n, x, F::from_u64(black_box(x.as_canonical_u64()))),
+        7 => chain!(n, x, x.exp_u64(XK)),
+        8 => fib!(n, a2, b2, a2 + b2),
+        9 => fib!(n, a2, b2, a2 - b2),
+        10 => chain!(n, a2, -black_box(a2)),
+        11 => fib!(n, a2, b2, a2 * b2),
+        12 => chain!(n, a2, a2.square()),
+        13 => chain!(n, a2, a2.try_inverse().unwrap_or(a2)),
+        14 => fib!(n, a5, b5, a5 + b5),
+        15 => fib!(n, a5, b5, a5 - b5),
+        16 => chain!(n, a5, -black_box(a5)),
+        17 => fib!(n, a5, b5, a5 * b5),
+        18 => chain!(n, a5, a5.square()),
+        19 => chain!(n, a5, a5.try_inverse().unwrap_or(a5)),
+        _ => return false,
+    }
+    true
+}
+
+#[inline(always)]
+fn p3_p2_gl<P, const W: usize, const R: usize>(k: u8, n: u32, i: &In, perm: P) -> bool
+where
+    P: p3_symmetric::CryptographicPermutation<[p3_goldilocks::Goldilocks; W]>,
+{
+    use p3_field::{PrimeCharacteristicRing, PrimeField64};
+    use p3_goldilocks::Goldilocks as F;
+    use p3_symmetric::{CryptographicHasher, PaddingFreeSponge, PseudoCompressionFunction, TruncatedPermutation};
+    let el = |j: usize| F::from_u64(i.w64(j));
+    match k {
+        0 => {
+            let mut s: [F; W] = core::array::from_fn(el);
+            for _ in 0..n {
+                perm.permute_mut(&mut s);
+            }
+            let _ = black_box(s);
+        }
+        1 | 2 | 3 => {
+            let h = PaddingFreeSponge::<P, W, R, 4>::new(perm);
+            let len = [8usize, 16, 64][(k - 1) as usize];
+            let mut buf: Vec<F> = (0..len).map(el).collect();
+            for _ in 0..n {
+                let o = h.hash_slice(black_box(&buf[..]));
+                buf[0] = o[0];
+            }
+            let _ = black_box(&buf);
+        }
+        4 => {
+            let c = TruncatedPermutation::<P, 2, 4, W>::new(perm);
+            let mut l: [F; 4] = core::array::from_fn(el);
+            let r: [F; 4] = core::array::from_fn(|j| el(j + 40));
+            for _ in 0..n {
+                l = c.compress([black_box(l), r]);
+            }
+            let _ = black_box(l);
+        }
+        5 => {
+            let c = TruncatedPermutation::<P, 2, 4, W>::new(perm);
+            let sib: Vec<[F; 4]> = (0..20)
+                .map(|a| core::array::from_fn(|j| el(100 + 4 * a + j)))
+                .collect();
+            let leaf: [F; 4] = core::array::from_fn(el);
+            let f = |a: &[F; 4], b: &[F; 4]| c.compress([*a, *b]);
+            let root = merkle(leaf, &sib, MERKLE_IDX, &f);
+            let mut good = true;
+            for _ in 0..n {
+                good &= merkle(black_box(leaf), &sib, MERKLE_IDX, &f) == root;
+            }
+            if !black_box(good) {
+                return false;
+            }
+        }
+        6 => {
+            let h = PaddingFreeSponge::<P, W, R, 4>::new(perm);
+            let bytes = i.bytes64();
+            let mut acc = 0u64;
+            for _ in 0..n {
+                let lb = limbs10(black_box(&bytes));
+                let e: [F; 10] = core::array::from_fn(|j| F::from_u64(lb[j]));
+                acc ^= h.hash_slice(&e)[0].as_canonical_u64();
+            }
+            let _ = black_box(acc);
+        }
+        _ => return false,
+    }
+    true
+}
+
+#[inline(never)]
+fn p3_gl_hash(rel: u8, n: u32, i: &In) -> bool {
+    if rel == 21 {
+        use p3_field::PrimeCharacteristicRing;
+        use p3_goldilocks::Goldilocks as F;
+        let a: Vec<F> = (0..IP_LEN).map(|j| F::from_u64(i.w64(j))).collect();
+        let b: Vec<F> = (0..IP_LEN).map(|j| F::from_u64(i.w64(j + 7))).collect();
+        let mut acc = F::ZERO;
+        for _ in 0..n {
+            let (a, b) = (black_box(&a[..]), black_box(&b[..]));
+            let mut s = F::ZERO;
+            for (x, y) in a.iter().zip(b) {
+                s += *x * *y;
+            }
+            acc += s;
+        }
+        let _ = black_box(acc);
+        return true;
+    }
+    let (fam, k) = (rel / 7, rel % 7);
+    match fam {
+        0 => p3_p2_gl::<_, 8, 4>(k, n, i, p3_goldilocks::default_goldilocks_poseidon2_8()),
+        1 => p3_p2_gl::<_, 12, 8>(k, n, i, p3_goldilocks::default_goldilocks_poseidon2_12()),
+        2 => p3_p2_gl::<_, 16, 12>(k, n, i, p3_goldilocks::default_goldilocks_poseidon2_16()),
+        _ => false,
+    }
+}
+
+#[inline(never)]
+fn gl_ref(k: u8, n: u32, i: &In) -> bool {
+    match k {
+        0 => {
+            let mut x = i.w64(0);
+            chain!(n, x, black_box(x));
+        }
+        1 => {
+            let mut q = [i.w64(0), i.w64(1), i.w64(2), i.w64(3), i.w64(4)];
+            chain!(n, q, black_box(q));
+        }
         _ => return false,
     }
     true

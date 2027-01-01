@@ -14,6 +14,7 @@ version = "0.0.0"
 dependencies = [
  "p3-baby-bear",
  "p3-field",
+ "p3-goldilocks",
  "p3-koala-bear",
  "p3-mersenne-31",
  "p3-poseidon2",
@@ -155,6 +156,26 @@ dependencies = [
  "rand",
  "serde",
  "tracing",
+]
+
+[[package]]
+name = "p3-goldilocks"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cdf8c89d8e833f93c488bd207786cd2d525a9f93de7f00363bca5652c88110a4"
+dependencies = [
+ "num-bigint",
+ "p3-challenger",
+ "p3-dft",
+ "p3-field",
+ "p3-mds",
+ "p3-poseidon1",
+ "p3-poseidon2",
+ "p3-symmetric",
+ "p3-util",
+ "paste",
+ "rand",
+ "serde",
 ]
 
 [[package]]

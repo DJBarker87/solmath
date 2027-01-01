@@ -9,7 +9,7 @@ use mollusk_svm::Mollusk;
 use solana_instruction::Instruction;
 
 /// (key, library, operation, opcode, operations per step, low and high step counts)
-type Row = (&'static str, &'static str, &'static str, u8, u64, u8, u8);
+type Row = (&'static str, &'static str, &'static str, u16, u64, u8, u8);
 
 const C: (u64, u8, u8) = (8, 20, 120); // cheap chained op
 const I: (u64, u8, u8) = (8, 1, 3); // inversion
@@ -85,12 +85,12 @@ fn rows() -> Vec<Row> {
     ];
     // BabyBear and KoalaBear share layouts.
     for (f, ob, oe, pb, pe, name) in [
-        ("bb", 30u8, 40u8, 120u8, 127u8, "BabyBear"),
+        ("bb", 30u16, 40u16, 120u16, 127u16, "BabyBear"),
         ("kb", 50, 60, 132, 139, "KoalaBear"),
     ] {
         let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
         let base = [
-            ("add", "add", 0u8, C),
+            ("add", "add", 0u16, C),
             ("sub", "sub", 1, C),
             ("neg", "neg incl. black_box", 2, C),
             ("mul", "mul", 3, C),
@@ -104,14 +104,14 @@ fn rows() -> Vec<Row> {
         for (k, o, d, c) in base {
             v.push(r!(leak(format!("{f}.{k}")), OURS, leak(format!("{name} {o}")), ob + d, c));
         }
-        let p3base = [("add", 0u8), ("sub", 1), ("neg", 2), ("mul", 3), ("square", 4), ("inv", 5), ("u32", 6)];
+        let p3base = [("add", 0u16), ("sub", 1), ("neg", 2), ("mul", 3), ("square", 4), ("inv", 5), ("u32", 6)];
         for (k, d) in p3base {
             let c = if k == "inv" { I } else { C };
             let o = if k == "u32" { "as_canonical_u32/from_u32 round trip".to_string() } else if k == "inv" { "inverse".into() } else if k == "neg" { "neg incl. black_box".into() } else { k.into() };
             v.push(r!(leak(format!("{f}.{k}")), P3, leak(format!("{name} {o}")), pb + d, c));
         }
         let ext = [
-            ("add", "add", 0u8, C),
+            ("add", "add", 0u16, C),
             ("sub", "sub", 1, C),
             ("mul", "mul", 2, C),
             ("square", "square", 3, C),
@@ -122,7 +122,7 @@ fn rows() -> Vec<Row> {
         for (k, o, d, c) in ext {
             v.push(r!(leak(format!("{f}4.{k}")), OURS, leak(format!("{name} Ext4 {o}")), oe + d, c));
         }
-        for (k, d, c) in [("add", 0u8, C), ("mul", 1, C), ("square", 2, C), ("inv", 3, I), ("sub", 4, C)] {
+        for (k, d, c) in [("add", 0u16, C), ("mul", 1, C), ("square", 2, C), ("inv", 3, I), ("sub", 4, C)] {
             let o = if k == "inv" { "inverse" } else { k };
             v.push(r!(leak(format!("{f}4.{k}")), P3, leak(format!("{name} Ext4 {o}")), pe + d, c));
         }
@@ -178,8 +178,8 @@ fn rows() -> Vec<Row> {
     ];
     for (fi, (fk, fname)) in fams.iter().enumerate() {
         for (ki, (kk, kname, c)) in kinds.iter().enumerate() {
-            let ours = if ki < 5 { 70 + 5 * ki + fi } else { 95 + 5 * (ki - 5) + fi } as u8;
-            let p3 = (145 + 5 * ki + fi) as u8;
+            let ours = if ki < 5 { 70 + 5 * ki + fi } else { 95 + 5 * (ki - 5) + fi } as u16;
+            let p3 = (145 + 5 * ki + fi) as u16;
             let key = leak(format!("p2.{fk}.{kk}"));
             let name = leak(format!("{fname} {kname}"));
             v.push(r!(key, OURS, name, ours, *c));
@@ -216,12 +216,98 @@ fn rows() -> Vec<Row> {
         r!("kb4.dot_product", OURS, "KoalaBear Ext4 dot_product, 256 terms", 238, P),
         r!("kb4.batch_inv", OURS, "KoalaBear Ext4 batch_inv, 64 elements", 239, P),
         r!("kb4.eval_poly", OURS, "KoalaBear Ext4 eval_poly, 64 terms", 240, P),
+        // Goldilocks base
+        r!("gl.add", OURS, "Goldilocks add", 250, C),
+        r!("gl.sub", OURS, "Goldilocks sub", 251, C),
+        r!("gl.neg", OURS, "Goldilocks neg incl. black_box", 252, C),
+        r!("gl.mul", OURS, "Goldilocks mul", 253, C),
+        r!("gl.square", OURS, "Goldilocks square", 254, C),
+        r!("gl.reduce", OURS, "Goldilocks reduce(u64) incl. one xor", 255, C),
+        r!("gl.inv", OURS, "Goldilocks inverse", 256, I),
+        r!("gl.pow", OURS, "Goldilocks pow(64-bit exp)", 257, I),
+        r!("gl.bytes", OURS, "Goldilocks to/from_le_bytes round trip", 258, C),
+        r!("gl.u64", OURS, "Goldilocks get/new round trip", 259, C),
+        r!("gl.add", P3, "Goldilocks add", 310, C),
+        r!("gl.sub", P3, "Goldilocks sub", 311, C),
+        r!("gl.neg", P3, "Goldilocks neg incl. black_box", 312, C),
+        r!("gl.mul", P3, "Goldilocks mul", 313, C),
+        r!("gl.square", P3, "Goldilocks square", 314, C),
+        r!("gl.inv", P3, "Goldilocks inverse", 315, I),
+        r!("gl.u64", P3, "Goldilocks as_canonical_u64/from_u64 round trip", 316, C),
+        r!("gl.pow", P3, "Goldilocks pow(64-bit exp)", 317, I),
+        // Goldilocks Ext2
+        r!("gl2.add", OURS, "Goldilocks Ext2 add", 260, C),
+        r!("gl2.sub", OURS, "Goldilocks Ext2 sub", 261, C),
+        r!("gl2.neg", OURS, "Goldilocks Ext2 neg incl. black_box", 262, C),
+        r!("gl2.mul", OURS, "Goldilocks Ext2 mul", 263, C),
+        r!("gl2.square", OURS, "Goldilocks Ext2 square", 264, C),
+        r!("gl2.mul_base", OURS, "Goldilocks Ext2 mul by base", 265, C),
+        r!("gl2.inv", OURS, "Goldilocks Ext2 inverse", 266, I),
+        r!("gl2.bytes", OURS, "Goldilocks Ext2 to/from_le_bytes round trip", 267, C),
+        r!("gl2.add", P3, "Goldilocks Ext2 add", 318, C),
+        r!("gl2.sub", P3, "Goldilocks Ext2 sub", 319, C),
+        r!("gl2.neg", P3, "Goldilocks Ext2 neg incl. black_box", 320, C),
+        r!("gl2.mul", P3, "Goldilocks Ext2 mul", 321, C),
+        r!("gl2.square", P3, "Goldilocks Ext2 square", 322, C),
+        r!("gl2.inv", P3, "Goldilocks Ext2 inverse", 323, I),
+        // Goldilocks Ext5
+        r!("gl5.add", OURS, "Goldilocks Ext5 add", 268, C),
+        r!("gl5.sub", OURS, "Goldilocks Ext5 sub", 269, C),
+        r!("gl5.neg", OURS, "Goldilocks Ext5 neg incl. black_box", 270, C),
+        r!("gl5.mul", OURS, "Goldilocks Ext5 mul", 271, C),
+        r!("gl5.square", OURS, "Goldilocks Ext5 square", 272, C),
+        r!("gl5.mul_base", OURS, "Goldilocks Ext5 mul by base", 273, C),
+        r!("gl5.inv", OURS, "Goldilocks Ext5 inverse", 274, I),
+        r!("gl5.bytes", OURS, "Goldilocks Ext5 to/from_le_bytes round trip", 275, C),
+        r!("gl5.add", P3, "Goldilocks Ext5 add", 324, C),
+        r!("gl5.sub", P3, "Goldilocks Ext5 sub", 325, C),
+        r!("gl5.neg", P3, "Goldilocks Ext5 neg incl. black_box", 326, C),
+        r!("gl5.mul", P3, "Goldilocks Ext5 mul", 327, C),
+        r!("gl5.square", P3, "Goldilocks Ext5 square", 328, C),
+        r!("gl5.inv", P3, "Goldilocks Ext5 inverse", 329, I),
+        // Goldilocks batch / inner products / poly
+        r!("ip.gl", OURS, "Goldilocks 1,000-term inner product", 276, P),
+        r!("ip.gl", P3, "Goldilocks 1,000-term inner product", 351, P),
+        r!("dot.gl", OURS, "Goldilocks dot_product, 1,000 terms", 277, P),
+        r!("gl.sum", OURS, "Goldilocks sum, 1,000 terms", 278, P),
+        r!("gl.eval_poly", OURS, "Goldilocks eval_poly, 1,000 terms", 279, P),
+        r!("gl.batch_inv", OURS, "Goldilocks batch_inv, 64 elements", 280, P),
+        r!("gl2.dot_base", OURS, "Goldilocks Ext2 dot_base, 256 terms", 281, P),
+        r!("gl2.dot_product", OURS, "Goldilocks Ext2 dot_product, 256 terms", 282, P),
+        r!("gl2.batch_inv", OURS, "Goldilocks Ext2 batch_inv, 64 elements", 283, P),
+        r!("gl2.eval_poly", OURS, "Goldilocks Ext2 eval_poly, 64 terms", 284, P),
+        r!("gl5.dot_base", OURS, "Goldilocks Ext5 dot_base, 256 terms", 285, P),
+        r!("gl5.dot_product", OURS, "Goldilocks Ext5 dot_product, 256 terms", 286, P),
+        r!("gl5.batch_inv", OURS, "Goldilocks Ext5 batch_inv, 64 elements", 287, P),
+        r!("gl5.eval_poly", OURS, "Goldilocks Ext5 eval_poly, 64 terms", 288, P),
+        r!("baseline.black_box8", REF, "black_box of an 8-byte value (Goldilocks neg baseline)", 352, C),
+        r!("baseline.black_box40", REF, "black_box of a 40-byte value (Goldilocks Ext5 neg baseline)", 353, C),
     ]);
+    let gl_fams = [
+        ("glw8", "Goldilocks width 8"),
+        ("glw12", "Goldilocks width 12"),
+        ("glw16", "Goldilocks width 16"),
+    ];
+    for (fi, (fk, fname)) in gl_fams.iter().enumerate() {
+        for (ki, (kk, kname, c)) in kinds.iter().enumerate() {
+            let ours = (289 + 7 * fi + ki) as u16;
+            let p3 = (330 + 7 * fi + ki) as u16;
+            let key = leak(format!("p2.{fk}.{kk}"));
+            let name = leak(format!("{fname} {kname}"));
+            v.push(r!(key, OURS, name, ours, *c));
+            v.push(r!(key, P3, name, p3, *c));
+        }
+    }
     v
 }
 
-fn data(op: u8, n: u8) -> Vec<u8> {
-    let mut d = vec![op, n, 0, 0, 0, 0, 0, 0];
+fn data(op: u16, n: u8) -> Vec<u8> {
+    let mut d = if op < 250 {
+        vec![op as u8, n, 0, 0, 0, 0, 0, 0]
+    } else {
+        let [lo, hi] = op.to_le_bytes();
+        vec![255, n, lo, hi, 0, 0, 0, 0]
+    };
     for i in 0..24u32 {
         d.extend((((i as u64 + 1) * 1_234_567_891) % 2_013_265_921).to_le_bytes()[..4].iter());
     }
@@ -453,7 +539,7 @@ fn main() {
     m.add_program_with_loader_and_elf(&id, &mollusk_svm::program::loader_keys::LOADER_V3, &elf);
     // Above the 1.4M transaction limit so that multi-path runs fit; per-op figures are differences.
     m.compute_budget.compute_unit_limit = 40_000_000;
-    let run = |m: &Mollusk, op: u8, n: u8| {
+    let run = |m: &Mollusk, op: u16, n: u8| {
         let r = m.process_instruction(
             &Instruction { program_id: id, accounts: vec![], data: data(op, n) },
             &[],
