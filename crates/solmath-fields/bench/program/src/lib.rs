@@ -236,6 +236,7 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         602..=603 => gl_ref((op - 602) as u8, n, &i),
         610..=619 => ours_v020_merged((op - 610) as u8, n, &i),
         620..=627 => ours_gl_vartime((op - 620) as u8, n, &i),
+        628..=629 => p3_dot((op - 628) as u8, n, &i),
         _ => false,
     };
     if ok {
@@ -667,6 +668,30 @@ fn p3_ip(k: u8, n: u32, i: &In) -> bool {
         0 => p3_ip_of::<p3_mersenne_31::Mersenne31>(n, i),
         1 => p3_ip_of::<p3_baby_bear::BabyBear>(n, i),
         2 => p3_ip_of::<p3_koala_bear::KoalaBear>(n, i),
+        _ => return false,
+    }
+    true
+}
+
+#[inline(always)]
+fn p3_dot_of<F: p3_field::PrimeField32>(n: u32, i: &In) {
+    use p3_field::PrimeCharacteristicRing;
+    let a: Vec<F> = (0..IP_LEN).map(|j| F::from_u32(i.s(j))).collect();
+    let b: Vec<F> = (0..IP_LEN).map(|j| F::from_u32(i.s(j + 7))).collect();
+    let a_arr: &[F; IP_LEN] = (&a[..]).try_into().unwrap();
+    let b_arr: &[F; IP_LEN] = (&b[..]).try_into().unwrap();
+    let mut acc = F::ZERO;
+    for _ in 0..n {
+        acc += F::dot_product::<IP_LEN>(black_box(a_arr), black_box(b_arr));
+    }
+    let _ = black_box(acc);
+}
+
+#[inline(never)]
+fn p3_dot(k: u8, n: u32, i: &In) -> bool {
+    match k {
+        0 => p3_dot_of::<p3_baby_bear::BabyBear>(n, i),
+        1 => p3_dot_of::<p3_koala_bear::KoalaBear>(n, i),
         _ => return false,
     }
     true
