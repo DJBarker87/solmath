@@ -160,6 +160,154 @@ private theorem setSlice_bytes40GL (b0 b1 b2 b3 b4 : Array U8 8#usize) :
     [f0, f1, f2, f3, f4, f5, f6, f7] =>
     simp [Array.repeat, List.setSlice!]
 
+/-- A borrow-counting step written as `if c then ok x else ok y` is `ok` of the selected value. -/
+private theorem ite_ok_eq {γ : Type} (c : Prop) [Decidable c] (x y : γ) :
+    (if c then (ok x : Result γ) else ok y) = ok (if c then x else y) := by
+  split <;> rfl
+
+/-- The empty borrow-counting column. -/
+private theorem borrowCol_zero : BorrowCol 0#u64 0#u64 0 := by
+  unfold BorrowCol; decide
+
+/-- The product of two 32-bit projections does not wrap. -/
+private theorem wmul32_val {α β : Type} (f : α → ℕ) (g : β → ℕ) (fU : α → U64) (gU : β → U64)
+    (vf : ∀ x, (fU x).val = f x) (vg : ∀ y, (gU y).val = g y)
+    (hf : ∀ x, f x < 2 ^ 32) (hg : ∀ y, g y < 2 ^ 32) (x : α) (y : β) :
+    (core.num.U64.wrapping_mul (fU x) (gU y)).val = f x * g y := by
+  rw [wmul, vf, vg]
+  exact Nat.mod_eq_of_lt (lt_of_lt_of_le (Nat.mul_lt_mul'' (hf x) (hg y)) (by norm_num))
+
+/-- One borrow-counting step of an inner-product pass adds `f x * g y` to the column. -/
+private theorem step1_borrow_update {α β : Type}
+    (f : α → ℕ) (g : β → ℕ) (fU : α → U64) (gU : β → U64)
+    (vf : ∀ x, (fU x).val = f x) (vg : ∀ y, (gU y).val = g y)
+    (hf : ∀ x, f x < 2 ^ 32) (hg : ∀ y, g y < 2 ^ 32)
+    (n k : U64) (x : α) (y : β) (S : ℕ) (hk : k.val + 2 < 2 ^ 64) (h : BorrowCol n k S) :
+    let p := core.num.U64.wrapping_mul (fU x) (gU y)
+    BorrowCol (core.num.U64.wrapping_sub n p)
+        (if n < p then core.num.U64.wrapping_add k 2#u64 else k) (S + f x * g y) ∧
+      (if n < p then core.num.U64.wrapping_add k 2#u64 else k).val ≤ k.val + 2 := by
+  intro p
+  have hp : p.val = f x * g y := wmul32_val f g fU gU vf vg hf hg x y
+  have s := borrow_step n k p S hk h
+  rw [hp] at s
+  exact s
+
+/-- Four borrow-counting steps of an unrolled inner-product pass. -/
+private theorem step4_borrow_update {α β : Type} [Inhabited α] [Inhabited β]
+    (f : α → ℕ) (g : β → ℕ) (fU : α → U64) (gU : β → U64)
+    (vf : ∀ x, (fU x).val = f x) (vg : ∀ y, (gU y).val = g y)
+    (hf : ∀ x, f x < 2 ^ 32) (hg : ∀ y, g y < 2 ^ 32)
+    (n k : U64) (pa : Slice α) (pb : Slice β) (S : ℕ)
+    (hk : k.val + 8 < 2 ^ 64) (h : BorrowCol n k S) :
+    let p0 := core.num.U64.wrapping_mul (fU (pa.val.getD 0 default)) (gU (pb.val.getD 0 default))
+    let k1 := if n < p0 then core.num.U64.wrapping_add k 2#u64 else k
+    let n1 := core.num.U64.wrapping_sub n p0
+    let p1 := core.num.U64.wrapping_mul (fU (pa.val.getD 1 default)) (gU (pb.val.getD 1 default))
+    let k2 := if n1 < p1 then core.num.U64.wrapping_add k1 2#u64 else k1
+    let n2 := core.num.U64.wrapping_sub n1 p1
+    let p2 := core.num.U64.wrapping_mul (fU (pa.val.getD 2 default)) (gU (pb.val.getD 2 default))
+    let k3 := if n2 < p2 then core.num.U64.wrapping_add k2 2#u64 else k2
+    let n3 := core.num.U64.wrapping_sub n2 p2
+    let p3 := core.num.U64.wrapping_mul (fU (pa.val.getD 3 default)) (gU (pb.val.getD 3 default))
+    let k4 := if n3 < p3 then core.num.U64.wrapping_add k3 2#u64 else k3
+    let n4 := core.num.U64.wrapping_sub n3 p3
+    BorrowCol n4 k4 (S + f (pa.val.getD 0 default) * g (pb.val.getD 0 default) +
+                         f (pa.val.getD 1 default) * g (pb.val.getD 1 default) +
+                         f (pa.val.getD 2 default) * g (pb.val.getD 2 default) +
+                         f (pa.val.getD 3 default) * g (pb.val.getD 3 default)) ∧
+      k4.val ≤ k.val + 8 := by
+  intro p0 k1 n1 p1 k2 n2 p2 k3 n3 p3 k4 n4
+  obtain ⟨c1, b1⟩ : BorrowCol n1 k1 _ ∧ k1.val ≤ k.val + 2 :=
+    step1_borrow_update f g fU gU vf vg hf hg n k _ _ S (by omega) h
+  obtain ⟨c2, b2⟩ : BorrowCol n2 k2 _ ∧ k2.val ≤ k1.val + 2 :=
+    step1_borrow_update f g fU gU vf vg hf hg n1 k1 _ _ _ (by omega) c1
+  obtain ⟨c3, b3⟩ : BorrowCol n3 k3 _ ∧ k3.val ≤ k2.val + 2 :=
+    step1_borrow_update f g fU gU vf vg hf hg n2 k2 _ _ _ (by omega) c2
+  obtain ⟨c4, b4⟩ : BorrowCol n4 k4 _ ∧ k4.val ≤ k3.val + 2 :=
+    step1_borrow_update f g fU gU vf vg hf hg n3 k3 _ _ _ (by omega) c3
+  exact ⟨c4, by omega⟩
+
+/-- Generic 4-pass inner product with borrow-counting columns: four `borrow_pass_spec` passes
+(low by low, low by high, high by low into the same column, high by high) and `finish_borrow`. -/
+private theorem dot4borrow_generic
+    {α β : Type} [Inhabited α] [Inhabited β]
+    (getA : α → U64) (getB : β → U64)
+    (b0 b2 b4 b6 : U64 → U64 → Slice α → Slice β → Result (ControlFlow (U64 × U64 × Slice α × Slice β) (U64 × U64 × Slice α × Slice β)))
+    (b1 b3 b5 b7 : U64 → U64 → Slice α → Slice β → Result (ControlFlow (U64 × U64 × Slice α × Slice β) (U64 × U64)))
+    (hp0 : ∀ (a : Slice α) (b : Slice β) (n0 k0 : U64) (S0 : ℕ), a.val.length = b.val.length →
+      k0.val + 2 * a.val.length < 2 ^ 64 → BorrowCol n0 k0 S0 →
+      ∃ (nm km : U64) (pa : Slice α) (pb : Slice β) (n1 k1 : U64),
+        loop (fun (n, k, pa, pb) => b0 n k pa pb) (n0, k0, a, b) = .ok (nm, km, pa, pb) ∧
+        loop (fun (n, k, pa, pb) => b1 n k pa pb) (nm, km, pa, pb) = .ok (n1, k1) ∧
+        BorrowCol n1 k1 (S0 + ∑ i ∈ Finset.range a.val.length,
+          (getA (a.val.getD i default)).val % 2 ^ 32 * ((getB (b.val.getD i default)).val % 2 ^ 32)) ∧
+        k1.val ≤ k0.val + 2 * a.val.length)
+    (hp1 : ∀ (a : Slice α) (b : Slice β) (n0 k0 : U64) (S0 : ℕ), a.val.length = b.val.length →
+      k0.val + 2 * a.val.length < 2 ^ 64 → BorrowCol n0 k0 S0 →
+      ∃ (nm km : U64) (pa : Slice α) (pb : Slice β) (n1 k1 : U64),
+        loop (fun (n, k, pa, pb) => b2 n k pa pb) (n0, k0, a, b) = .ok (nm, km, pa, pb) ∧
+        loop (fun (n, k, pa, pb) => b3 n k pa pb) (nm, km, pa, pb) = .ok (n1, k1) ∧
+        BorrowCol n1 k1 (S0 + ∑ i ∈ Finset.range a.val.length,
+          (getA (a.val.getD i default)).val % 2 ^ 32 * ((getB (b.val.getD i default)).val / 2 ^ 32)) ∧
+        k1.val ≤ k0.val + 2 * a.val.length)
+    (hp2 : ∀ (a : Slice α) (b : Slice β) (n0 k0 : U64) (S0 : ℕ), a.val.length = b.val.length →
+      k0.val + 2 * a.val.length < 2 ^ 64 → BorrowCol n0 k0 S0 →
+      ∃ (nm km : U64) (pa : Slice α) (pb : Slice β) (n1 k1 : U64),
+        loop (fun (n, k, pa, pb) => b4 n k pa pb) (n0, k0, a, b) = .ok (nm, km, pa, pb) ∧
+        loop (fun (n, k, pa, pb) => b5 n k pa pb) (nm, km, pa, pb) = .ok (n1, k1) ∧
+        BorrowCol n1 k1 (S0 + ∑ i ∈ Finset.range a.val.length,
+          (getA (a.val.getD i default)).val / 2 ^ 32 * ((getB (b.val.getD i default)).val % 2 ^ 32)) ∧
+        k1.val ≤ k0.val + 2 * a.val.length)
+    (hp3 : ∀ (a : Slice α) (b : Slice β) (n0 k0 : U64) (S0 : ℕ), a.val.length = b.val.length →
+      k0.val + 2 * a.val.length < 2 ^ 64 → BorrowCol n0 k0 S0 →
+      ∃ (nm km : U64) (pa : Slice α) (pb : Slice β) (n1 k1 : U64),
+        loop (fun (n, k, pa, pb) => b6 n k pa pb) (n0, k0, a, b) = .ok (nm, km, pa, pb) ∧
+        loop (fun (n, k, pa, pb) => b7 n k pa pb) (nm, km, pa, pb) = .ok (n1, k1) ∧
+        BorrowCol n1 k1 (S0 + ∑ i ∈ Finset.range a.val.length,
+          (getA (a.val.getD i default)).val / 2 ^ 32 * ((getB (b.val.getD i default)).val / 2 ^ 32)) ∧
+        k1.val ≤ k0.val + 2 * a.val.length)
+    (a : Slice α) (b : Slice β) (hlen : a.val.length = b.val.length) (hmax : a.val.length ≤ 1048576) :
+    ∃ r : U64,
+      (do
+        let (n0, k0, pa, pb) ← loop (fun (n, k, pa, pb) => b0 n k pa pb) (0#u64, 0#u64, a, b)
+        let (n01, k01) ← loop (fun (n, k, pa, pb) => b1 n k pa pb) (n0, k0, pa, pb)
+        let (n1, k1, pa1, pb1) ← loop (fun (n, k, pa, pb) => b2 n k pa pb) (0#u64, 0#u64, a, b)
+        let (n11, k11) ← loop (fun (n, k, pa, pb) => b3 n k pa pb) (n1, k1, pa1, pb1)
+        let (n12, k12, pa2, pb2) ← loop (fun (n, k, pa, pb) => b4 n k pa pb) (n11, k11, a, b)
+        let (n13, k13) ← loop (fun (n, k, pa, pb) => b5 n k pa pb) (n12, k12, pa2, pb2)
+        let (n2, k2, pa3, pb3) ← loop (fun (n, k, pa, pb) => b6 n k pa pb) (0#u64, 0#u64, a, b)
+        let (n21, k21) ← loop (fun (n, k, pa, pb) => b7 n k pa pb) (n2, k2, pa3, pb3)
+        goldilocks.finish_borrow n01 k01 n13 k13 n21 k21) = .ok r ∧
+      r.val < pGL ∧
+      (r.val : FGL) = ∑ i ∈ Finset.range a.val.length,
+        ((getA (a.val.getD i default)).val : FGL) * ((getB (b.val.getD i default)).val : FGL) := by
+  have hz0 : (0#u64).val = 0 := rfl
+  obtain ⟨_, _, _, _, n01, k01, h0a, h0b, c0, bk0⟩ :=
+    hp0 a b 0#u64 0#u64 0 hlen (by rw [hz0]; omega) borrowCol_zero
+  obtain ⟨_, _, _, _, n11, k11, h1a, h1b, c1, bk1⟩ :=
+    hp1 a b 0#u64 0#u64 0 hlen (by rw [hz0]; omega) borrowCol_zero
+  rw [hz0] at bk0 bk1
+  obtain ⟨_, _, _, _, n13, k13, h2a, h2b, c2, bk2⟩ := hp2 a b n11 k11 _ hlen (by omega) c1
+  obtain ⟨_, _, _, _, n21, k21, h3a, h3b, c3, bk3⟩ :=
+    hp3 a b 0#u64 0#u64 0 hlen (by rw [hz0]; omega) borrowCol_zero
+  rw [hz0] at bk3
+  obtain ⟨r, hr, hrc, hrv⟩ := finish_borrow_correct n01 k01 n13 k13 n21 k21 _ _ _ c0 c2 c3
+    (by omega) (by omega) (by omega)
+  refine ⟨r, ?_, hrc, ?_⟩
+  · simp only at h0a h0b h1a h1b h2a h2b h3a h3b ⊢
+    simp only [h0a, Std.bind_tc_ok, h0b, h1a, h1b, h2a, h2b, h3a, h3b]
+    exact hr
+  · rw [hrv]
+    simp only [Nat.zero_add, Nat.cast_add, Nat.cast_sum, Nat.cast_mul, Finset.sum_mul, add_mul,
+      ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have ha := congrArg (Nat.cast : ℕ → FGL) (Nat.mod_add_div (getA (a.val.getD i default)).val (2 ^ 32))
+    have hb := congrArg (Nat.cast : ℕ → FGL) (Nat.mod_add_div (getB (b.val.getD i default)).val (2 ^ 32))
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] at ha hb
+    rw [← ha, ← hb]
+    ring
+
 /-! ## Part 1: Quadratic extension `EGL2 = FGL[X] / (X^2 - 7)` -/
 
 /-- The defining quadratic binomial `X^2 - 7` over `FGL = ZMod (2^64 - 2^32 + 1)`. -/
@@ -478,6 +626,64 @@ theorem ext2_try_inv_correct (a : goldilocks.GoldilocksExt2) (ha : CanonE2 a) :
         rw [h0', h1']; simp [embed2]
       exact mul_left_cancel₀ hne (hmul.trans (mul_inv_cancel₀ hne).symm)
 
+/-- **`GoldilocksExt2::try_inv_vartime`** returns `None` iff `absE2 a = 0` and the canonical
+multiplicative inverse in `EGL2` otherwise. -/
+theorem ext2_try_inv_vartime_correct (a : goldilocks.GoldilocksExt2) (ha : CanonE2 a) :
+    (absE2 a = 0 → goldilocks.GoldilocksExt2.try_inv_vartime a = .ok none) ∧
+    (absE2 a ≠ 0 → ∃ r, goldilocks.GoldilocksExt2.try_inv_vartime a = .ok (some r) ∧
+      CanonE2 r ∧ absE2 a * absE2 r = 1 ∧ absE2 r = (absE2 a)⁻¹) := by
+  obtain ⟨s0, hs0, cs0, es0⟩ := square_raw_correct (a.val.getD 0 default)
+  obtain ⟨s1, hs1, cs1, es1⟩ := square_raw_correct (a.val.getD 1 default)
+  obtain ⟨m7, hm7, cm7, em7⟩ := mul7_raw_correct s1
+  obtain ⟨norm, hnorm, cnorm, enorm⟩ := sub_raw_correct s0 m7 cs0 cm7
+  have enorm' : (norm.val : FGL) = (c2 a 0 : FGL) ^ 2 - 7 * (c2 a 1 : FGL) ^ 2 := by
+    rw [enorm, em7, es0, es1]; change _ = _; ring
+  have hnorm0 : norm.val = 0 ↔ absE2 a = 0 := by
+    constructor
+    · intro h0
+      have hz : (c2 a 0 : FGL) ^ 2 - 7 * (c2 a 1 : FGL) ^ 2 = 0 := by
+        rw [← enorm', h0, Nat.cast_zero]
+      obtain ⟨h0', h1'⟩ := (norm2_eq_zero_iff _ _).mp hz
+      exact (embed2_eq_zero_iff _ _).mpr ⟨h0', h1'⟩
+    · intro h0
+      obtain ⟨h0', h1'⟩ := (embed2_eq_zero_iff _ _).mp h0
+      apply val_zeroGL cnorm
+      rw [enorm', h0', h1']; ring
+  constructor
+  · intro haz
+    have hn0 : norm.val = 0 := hnorm0.mpr haz
+    unfold goldilocks.GoldilocksExt2.try_inv_vartime
+    simp only [ix2_0, ix2_1, hs0, hs1, hm7, hnorm, (try_inv_vartime_correct norm cnorm).1 hn0, bind_ok]
+  · intro hne
+    have hn_ne : norm.val ≠ 0 := fun h0 => hne (hnorm0.mp h0)
+    obtain ⟨v, hv, cv, hnv, -⟩ := (try_inv_vartime_correct norm cnorm).2 hn_ne
+    obtain ⟨r0, hr0, cr0, er0⟩ := mul_raw_correct (a.val.getD 0 default) v
+    obtain ⟨na1, hna1, cna1, ena1⟩ := neg_raw_correct (a.val.getD 1 default) (ha 1 (by decide))
+    obtain ⟨r1, hr1, cr1, er1⟩ := mul_raw_correct na1 v
+    refine ⟨Array.make 2#usize [r0, r1], ?_, make2_spec r0 r1 cr0 cr1, ?_, ?_⟩
+    · unfold goldilocks.GoldilocksExt2.try_inv_vartime
+      simp only [ix2_0, ix2_1, hs0, hs1, hm7, hnorm, hv, hr0, hna1, hr1, bind_ok]
+    · unfold absE2
+      rw [c2_0, c2_1, er0, er1, ena1, ← embed2_mul]
+      have h0' : (c2 a 0 : FGL) * ((c2 a 0 : FGL) * (v.val : FGL)) +
+          7 * ((c2 a 1 : FGL) * (-(c2 a 1 : FGL) * (v.val : FGL))) = 1 := by
+        rw [enorm'] at hnv; linear_combination hnv
+      have h1' : (c2 a 0 : FGL) * (-(c2 a 1 : FGL) * (v.val : FGL)) +
+          (c2 a 1 : FGL) * ((c2 a 0 : FGL) * (v.val : FGL)) = 0 := by ring
+      change embed2 _ _ = 1
+      rw [h0', h1']; simp [embed2]
+    · have hmul : absE2 a * absE2 (Array.make 2#usize [r0, r1]) = 1 := by
+        unfold absE2
+        rw [c2_0, c2_1, er0, er1, ena1, ← embed2_mul]
+        have h0' : (c2 a 0 : FGL) * ((c2 a 0 : FGL) * (v.val : FGL)) +
+            7 * ((c2 a 1 : FGL) * (-(c2 a 1 : FGL) * (v.val : FGL))) = 1 := by
+          rw [enorm'] at hnv; linear_combination hnv
+        have h1' : (c2 a 0 : FGL) * (-(c2 a 1 : FGL) * (v.val : FGL)) +
+            (c2 a 1 : FGL) * ((c2 a 0 : FGL) * (v.val : FGL)) = 0 := by ring
+        change embed2 _ _ = 1
+        rw [h0', h1']; simp [embed2]
+      exact mul_left_cancel₀ hne (hmul.trans (mul_inv_cancel₀ hne).symm)
+
 /-! ### `GoldilocksExt2` inner products (`dot_base`, `dot_product`) -/
 
 private theorem ext2_dot_coord_base_correct (a : Slice goldilocks.GoldilocksExt2)
@@ -486,7 +692,181 @@ private theorem ext2_dot_coord_base_correct (a : Slice goldilocks.GoldilocksExt2
     ∃ r : U64, goldilocks.ext2_dot_coord_base a b k = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = ∑ i ∈ Finset.range a.val.length,
         ((c2 (a.val.getD i default) k.val : FGL)) * ((b.val.getD i default).val : FGL) := by
-  sorry
+  let getA : goldilocks.GoldilocksExt2 → U64 := fun e => e.val.getD k.val default
+  let getB : goldilocks.Goldilocks → U64 := id
+  let loA : goldilocks.GoldilocksExt2 → ℕ := fun e => (getA e).val % 2 ^ 32
+  let hiA : goldilocks.GoldilocksExt2 → ℕ := fun e => (getA e).val / 2 ^ 32
+  let loB : goldilocks.Goldilocks → ℕ := fun x => x.val % 2 ^ 32
+  let hiB : goldilocks.Goldilocks → ℕ := fun x => x.val / 2 ^ 32
+  have hloA : ∀ e, loA e < 2 ^ 32 := fun _ => Nat.mod_lt _ (by positivity)
+  have hhiA : ∀ e, hiA e < 2 ^ 32 := fun e => by have := u64v (getA e); change (getA e).val / 2 ^ 32 < _; omega
+  have hloB : ∀ x, loB x < 2 ^ 32 := fun _ => Nat.mod_lt _ (by positivity)
+  have hhiB : ∀ x, hiB x < 2 ^ 32 := fun x => by have := u64v x; change x.val / 2 ^ 32 < _; omega
+  have hge4 : ∀ {γ : Type} (s : Slice γ), 4 ≤ s.val.length → Slice.len s ≥ 4#usize := fun s hs => by
+    change 4 ≤ (Slice.len s).val; simp only [Slice.len_val, Slice.length]; exact hs
+  have hdone4 : ∀ {γ δ : Type} (pa : Slice γ) (pb : Slice δ), min pa.val.length pb.val.length < 4 →
+      ¬ (Slice.len pa ≥ 4#usize ∧ Slice.len pb ≥ 4#usize) := by
+    intro γ δ pa pb hlt ⟨ha, hb⟩
+    change 4 ≤ (Slice.len pa).val at ha; simp only [Slice.len_val, Slice.length] at ha
+    change 4 ≤ (Slice.len pb).val at hb; simp only [Slice.len_val, Slice.length] at hb
+    omega
+  have hidxk : ∀ e : goldilocks.GoldilocksExt2, Array.index_usize e k = .ok (getA e) := fun e =>
+    idxD e k hk
+  obtain ⟨r, hr, hrc, hrv⟩ := dot4borrow_generic getA getB
+    (goldilocks.ext2_dot_coord_base_loop0.body k) (goldilocks.ext2_dot_coord_base_loop2.body k)
+    (goldilocks.ext2_dot_coord_base_loop4.body k) (goldilocks.ext2_dot_coord_base_loop6.body k)
+    (goldilocks.ext2_dot_coord_base_loop1.body k) (goldilocks.ext2_dot_coord_base_loop3.body k)
+    (goldilocks.ext2_dot_coord_base_loop5.body k) (goldilocks.ext2_dot_coord_base_loop7.body k)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec loA loB hloA hloB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_coord_base_loop0.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxk, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update loA loB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun x => UScalar.cast .U64 (UScalar.cast .U32 x))
+          (fun e => cast32_64_val (getA e)) cast32_64_val hloA hloB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext2_dot_coord_base_loop0.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_coord_base_loop1.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxk,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update loA loB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun x => UScalar.cast .U64 (UScalar.cast .U32 x))
+          (fun e => cast32_64_val (getA e)) cast32_64_val hloA hloB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext2_dot_coord_base_loop1.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec loA hiB hloA hhiB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_coord_base_loop2.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxk, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update loA hiB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun x => Std.U64.wrapping_shr x 32#u32)
+          (fun e => cast32_64_val (getA e)) wshr32_val hloA hhiB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext2_dot_coord_base_loop2.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_coord_base_loop3.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxk,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update loA hiB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun x => Std.U64.wrapping_shr x 32#u32)
+          (fun e => cast32_64_val (getA e)) wshr32_val hloA hhiB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext2_dot_coord_base_loop3.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec hiA loB hhiA hloB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_coord_base_loop4.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxk, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update hiA loB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun x => UScalar.cast .U64 (UScalar.cast .U32 x))
+          (fun e => wshr32_val (getA e)) cast32_64_val hhiA hloB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext2_dot_coord_base_loop4.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_coord_base_loop5.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxk,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update hiA loB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun x => UScalar.cast .U64 (UScalar.cast .U32 x))
+          (fun e => wshr32_val (getA e)) cast32_64_val hhiA hloB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext2_dot_coord_base_loop5.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec hiA hiB hhiA hhiB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_coord_base_loop6.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxk, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update hiA hiB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun x => Std.U64.wrapping_shr x 32#u32)
+          (fun e => wshr32_val (getA e)) wshr32_val hhiA hhiB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext2_dot_coord_base_loop6.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_coord_base_loop7.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxk,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update hiA hiB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun x => Std.U64.wrapping_shr x 32#u32)
+          (fun e => wshr32_val (getA e)) wshr32_val hhiA hhiB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext2_dot_coord_base_loop7.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    a b hlen hmax
+  refine ⟨r, ?_, hrc, hrv⟩
+  have hng : ¬ k ≥ 2#usize := by change ¬ 2 ≤ k.val; omega
+  unfold goldilocks.ext2_dot_coord_base
+  unfold goldilocks.ext2_dot_coord_base_loop0 goldilocks.ext2_dot_coord_base_loop1
+    goldilocks.ext2_dot_coord_base_loop2 goldilocks.ext2_dot_coord_base_loop3
+    goldilocks.ext2_dot_coord_base_loop4 goldilocks.ext2_dot_coord_base_loop5
+    goldilocks.ext2_dot_coord_base_loop6 goldilocks.ext2_dot_coord_base_loop7
+  simp only [hng, ↓reduceIte]
+  exact hr
 
 /-- **`GoldilocksExt2::dot_base`** computes `∑_{i < min a.len b.len} a[i] * b[i]` in `EGL2`. -/
 theorem ext2_dot_base_correct (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.Goldilocks) :
@@ -599,7 +979,182 @@ private theorem ext2_dot_pair_correct (a b : Slice goldilocks.GoldilocksExt2)
     ∃ r : U64, goldilocks.ext2_dot_pair a b ka kb = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = ∑ i ∈ Finset.range a.val.length,
         ((c2 (a.val.getD i default) ka.val : FGL)) * ((c2 (b.val.getD i default) kb.val : FGL)) := by
-  sorry
+  let getA : goldilocks.GoldilocksExt2 → U64 := fun e => e.val.getD ka.val default
+  let getB : goldilocks.GoldilocksExt2 → U64 := fun e => e.val.getD kb.val default
+  let loA : goldilocks.GoldilocksExt2 → ℕ := fun e => (getA e).val % 2 ^ 32
+  let hiA : goldilocks.GoldilocksExt2 → ℕ := fun e => (getA e).val / 2 ^ 32
+  let loB : goldilocks.GoldilocksExt2 → ℕ := fun e => (getB e).val % 2 ^ 32
+  let hiB : goldilocks.GoldilocksExt2 → ℕ := fun e => (getB e).val / 2 ^ 32
+  have hloA : ∀ e, loA e < 2 ^ 32 := fun _ => Nat.mod_lt _ (by positivity)
+  have hhiA : ∀ e, hiA e < 2 ^ 32 := fun e => by have := u64v (getA e); change (getA e).val / 2 ^ 32 < _; omega
+  have hloB : ∀ e, loB e < 2 ^ 32 := fun _ => Nat.mod_lt _ (by positivity)
+  have hhiB : ∀ e, hiB e < 2 ^ 32 := fun e => by have := u64v (getB e); change (getB e).val / 2 ^ 32 < _; omega
+  have hge4 : ∀ (s : Slice goldilocks.GoldilocksExt2), 4 ≤ s.val.length → Slice.len s ≥ 4#usize := fun s hs => by
+    change 4 ≤ (Slice.len s).val; simp only [Slice.len_val, Slice.length]; exact hs
+  have hdone4 : ∀ (pa pb : Slice goldilocks.GoldilocksExt2), min pa.val.length pb.val.length < 4 →
+      ¬ (Slice.len pa ≥ 4#usize ∧ Slice.len pb ≥ 4#usize) := by
+    intro pa pb hlt ⟨ha, hb⟩
+    change 4 ≤ (Slice.len pa).val at ha; simp only [Slice.len_val, Slice.length] at ha
+    change 4 ≤ (Slice.len pb).val at hb; simp only [Slice.len_val, Slice.length] at hb
+    omega
+  have hidxka : ∀ e : goldilocks.GoldilocksExt2, Array.index_usize e ka = .ok (getA e) := fun e => idxD e ka hka
+  have hidxkb : ∀ e : goldilocks.GoldilocksExt2, Array.index_usize e kb = .ok (getB e) := fun e => idxD e kb hkb
+  obtain ⟨r, hr, hrc, hrv⟩ := dot4borrow_generic getA getB
+    (goldilocks.ext2_dot_pair_loop0.body ka kb) (goldilocks.ext2_dot_pair_loop2.body ka kb)
+    (goldilocks.ext2_dot_pair_loop4.body ka kb) (goldilocks.ext2_dot_pair_loop6.body ka kb)
+    (goldilocks.ext2_dot_pair_loop1.body ka kb) (goldilocks.ext2_dot_pair_loop3.body ka kb)
+    (goldilocks.ext2_dot_pair_loop5.body ka kb) (goldilocks.ext2_dot_pair_loop7.body ka kb)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec loA loB hloA hloB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_pair_loop0.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxka, hidxkb, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update loA loB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getB e)))
+          (fun e => cast32_64_val (getA e)) (fun e => cast32_64_val (getB e)) hloA hloB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext2_dot_pair_loop0.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_pair_loop1.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxka, hidxkb,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update loA loB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getB e)))
+          (fun e => cast32_64_val (getA e)) (fun e => cast32_64_val (getB e)) hloA hloB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext2_dot_pair_loop1.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec loA hiB hloA hhiB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_pair_loop2.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxka, hidxkb, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update loA hiB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun e => Std.U64.wrapping_shr (getB e) 32#u32)
+          (fun e => cast32_64_val (getA e)) (fun e => wshr32_val (getB e)) hloA hhiB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext2_dot_pair_loop2.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_pair_loop3.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxka, hidxkb,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update loA hiB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun e => Std.U64.wrapping_shr (getB e) 32#u32)
+          (fun e => cast32_64_val (getA e)) (fun e => wshr32_val (getB e)) hloA hhiB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext2_dot_pair_loop3.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec hiA loB hhiA hloB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_pair_loop4.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxka, hidxkb, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update hiA loB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getB e)))
+          (fun e => wshr32_val (getA e)) (fun e => cast32_64_val (getB e)) hhiA hloB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext2_dot_pair_loop4.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_pair_loop5.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxka, hidxkb,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update hiA loB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getB e)))
+          (fun e => wshr32_val (getA e)) (fun e => cast32_64_val (getB e)) hhiA hloB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext2_dot_pair_loop5.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec hiA hiB hhiA hhiB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_pair_loop6.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxka, hidxkb, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update hiA hiB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun e => Std.U64.wrapping_shr (getB e) 32#u32)
+          (fun e => wshr32_val (getA e)) (fun e => wshr32_val (getB e)) hhiA hhiB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext2_dot_pair_loop6.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext2_dot_pair_loop7.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxka, hidxkb,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update hiA hiB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun e => Std.U64.wrapping_shr (getB e) 32#u32)
+          (fun e => wshr32_val (getA e)) (fun e => wshr32_val (getB e)) hhiA hhiB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext2_dot_pair_loop7.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    a b hlen hmax
+  refine ⟨r, ?_, hrc, hrv⟩
+  have hnga : ¬ ka ≥ 2#usize := by change ¬ 2 ≤ ka.val; omega
+  have hngb : ¬ kb ≥ 2#usize := by change ¬ 2 ≤ kb.val; omega
+  unfold goldilocks.ext2_dot_pair
+  unfold goldilocks.ext2_dot_pair_loop0 goldilocks.ext2_dot_pair_loop1
+    goldilocks.ext2_dot_pair_loop2 goldilocks.ext2_dot_pair_loop3
+    goldilocks.ext2_dot_pair_loop4 goldilocks.ext2_dot_pair_loop5
+    goldilocks.ext2_dot_pair_loop6 goldilocks.ext2_dot_pair_loop7
+  simp only [hnga, hngb, ↓reduceIte]
+  exact hr
 
 /-- **`GoldilocksExt2::dot_product`** computes `∑_{i < min a.len b.len} a[i] * b[i]` in `EGL2`. -/
 theorem ext2_dot_product_correct (a b : Slice goldilocks.GoldilocksExt2) :
@@ -884,6 +1439,180 @@ theorem ext2_batch_inv_correct (vals scratch : Slice goldilocks.GoldilocksExt2)
               rintro ⟨vs, inv, j⟩ ⟨hj, _, hvsl, _, _, hhi⟩
               have hnpos : ¬ (j > 0#usize) := by change ¬ 0 < j.val; omega
               unfold goldilocks.GoldilocksExt2.batch_inv_loop1.body
+              simp only [hnpos, ↓reduceIte]
+              exact ⟨vs, rfl, hvsl, fun m hm => hhi m (by omega) hm⟩)
+            N (vals, v, Slice.len vals)
+            ⟨by simp [N], by simp [N], rfl, by simp only [Slice.len_val, Slice.length]; rw [← vacc, mul_comm]; exact vv,
+              fun _ _ => rfl, fun m hm hlt => by simp only [Slice.len_val, Slice.length] at hm; omega⟩
+        simp only [hl1, bind_ok]
+        exact ⟨true, vals1, bk sc2, rfl, ⟨fun _ => Or.inr ⟨by omega, hall_nz⟩, fun _ => rfl⟩,
+          (fun h => by cases h), fun _ => ⟨hv1_len, hv1_inv⟩⟩
+
+/-- **`GoldilocksExt2::batch_inv_vartime`**: Montgomery batch inversion over `EGL2` via base-field norms. -/
+theorem ext2_batch_inv_vartime_correct (vals scratch : Slice goldilocks.GoldilocksExt2)
+    (hv : ∀ i < vals.val.length, CanonE2 (vals.val.getD i default)) :
+    ∃ (okb : Bool) (vals' scratch' : Slice goldilocks.GoldilocksExt2),
+      goldilocks.GoldilocksExt2.batch_inv_vartime vals scratch = .ok (okb, vals', scratch') ∧
+      (okb = true ↔ vals.val.length = 0 ∨
+        (vals.val.length ≤ scratch.val.length ∧ ∀ i < vals.val.length, absE2 (vals.val.getD i default) ≠ 0)) ∧
+      (okb = false → vals' = vals) ∧
+      (okb = true → vals'.val.length = vals.val.length ∧
+        ∀ i < vals.val.length, CanonE2 (vals'.val.getD i default) ∧
+          absE2 (vals'.val.getD i default) * absE2 (vals.val.getD i default) = 1) := by
+  let N := vals.val.length
+  let n : Usize := Slice.len vals
+  have hn : n.val = N := by simp [n, N]
+  let nrm : ℕ → FGL := fun m =>
+    (c2 (vals.val.getD m default) 0 : FGL) ^ 2 - 7 * (c2 (vals.val.getD m default) 1 : FGL) ^ 2
+  unfold goldilocks.GoldilocksExt2.batch_inv_vartime goldilocks.GoldilocksExt2.batch_inv_vartime_loop0 goldilocks.GoldilocksExt2.batch_inv_vartime_loop1
+  by_cases h0 : N = 0
+  · have hn0 : n = 0#usize := UScalar.eq_of_val_eq (by rw [hn, h0]; rfl)
+    simp only [show Slice.len vals = 0#usize from hn0, ↓reduceIte]
+    exact ⟨true, vals, scratch, rfl, ⟨fun _ => Or.inl h0, fun _ => rfl⟩, (fun h => by cases h), fun _ => ⟨rfl, fun i hi => by omega⟩⟩
+  · have hn0 : ¬ (Slice.len vals = 0#usize) := fun h => h0 (by have := congrArg UScalar.val h; simp only [Slice.len_val, Slice.length] at this; exact this)
+    simp only [hn0, ↓reduceIte]
+    by_cases hsc : scratch.val.length < N
+    · have hsc' : Slice.len scratch < Slice.len vals := by
+        change (Slice.len scratch).val < (Slice.len vals).val; simp only [Slice.len_val, Slice.length]; exact hsc
+      simp only [hsc', ↓reduceIte]
+      exact ⟨false, vals, scratch, rfl, ⟨(fun h => by cases h), (by rintro (he | ⟨hle, _⟩) <;> omega)⟩,
+        fun _ => rfl, fun h => by cases h⟩
+    · have hsc' : ¬ (Slice.len scratch < Slice.len vals) := by
+        intro h; change (Slice.len scratch).val < (Slice.len vals).val at h
+        simp only [Slice.len_val, Slice.length] at h; omega
+      simp only [hsc', ↓reduceIte]
+      obtain ⟨sc1, bk, hmut, hsc1_val⟩ := slice_index_mut_take_ok scratch (Slice.len vals) (by simp only [Slice.len_val, Slice.length]; omega)
+      have hsc1_len : sc1.val.length = N := by rw [hsc1_val, List.length_take]; simp only [Slice.len_val, Slice.length]; omega
+      simp only [hmut, bind_ok]
+      let I0 : ℕ → (Slice goldilocks.GoldilocksExt2 × U64 × Usize) → Prop := fun k s =>
+        let (sc, acc, i) := s
+        i.val ≤ N ∧ k = N - i.val ∧ sc.val.length = N ∧ acc.val < pGL ∧
+        (acc.val : FGL) = ∏ m ∈ Finset.range i.val, nrm m ∧
+        ∀ m < i.val, (c2 (sc.val.getD m default) 0 : FGL) = ∏ t ∈ Finset.range m, nrm t ∧
+          (c2 (sc.val.getD m default) 1 : FGL) = nrm m
+      let P0 : (Slice goldilocks.GoldilocksExt2 × U64) → Prop := fun s =>
+        let (sc, acc) := s
+        sc.val.length = N ∧ acc.val < pGL ∧
+        (acc.val : FGL) = ∏ m ∈ Finset.range N, nrm m ∧
+        ∀ m < N, (c2 (sc.val.getD m default) 0 : FGL) = ∏ t ∈ Finset.range m, nrm t ∧
+          (c2 (sc.val.getD m default) 1 : FGL) = nrm m
+      obtain ⟨⟨sc2, acc⟩, hl0, hsc2_len, hacc, vacc, hpref⟩ :=
+        loop_spec (fun (sc, acc, i) => goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body vals (Slice.len vals) sc acc i) I0 P0
+          (by
+            rintro k ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+            have hi : i < Slice.len vals := by change i.val < (Slice.len vals).val; simp only [Slice.len_val, Slice.length]; omega
+            have hiN : i.val < N := by omega
+            obtain ⟨s0, hs0, cs0, es0⟩ := square_raw_correct ((vals.val.getD i.val default).val.getD 0 default)
+            obtain ⟨s1, hs1, cs1, es1⟩ := square_raw_correct ((vals.val.getD i.val default).val.getD 1 default)
+            obtain ⟨m7, hm7, cm7, em7⟩ := mul7_raw_correct s1
+            obtain ⟨norm, hnorm, cnorm, enorm⟩ := sub_raw_correct s0 m7 cs0 cm7
+            have enorm' : (norm.val : FGL) = nrm i.val := by rw [enorm, em7, es0, es1]; dsimp only [nrm, c2]; ring
+            obtain ⟨sc', hupd, hsc'⟩ := slice_update_ok sc i (Array.make 2#usize [acc, norm]) (by omega)
+            obtain ⟨acc1, hmul, hacc1_c, hacc1_v⟩ := mul_raw_correct acc norm
+            have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 :=
+              add_usize_val (L := n) (by change i.val + 1 ≤ n.val; rw [hn]; omega)
+            unfold goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body
+            simp only [hi, ↓reduceIte, slice_idx_ok vals i hiN, ix2_0, ix2_1, hs0, hs1, hm7, hnorm, hupd, hmul, lift, bind_ok]
+            refine ⟨_, rfl, by rw [his]; omega, by rw [his]; omega, by rw [hsc', List.length_set]; exact hsl,
+              hacc1_c, by rw [hacc1_v, vacc, enorm', his, Finset.prod_range_succ], ?_⟩
+            intro m hm; rw [his] at hm; rw [hsc']
+            by_cases hmi : m = i.val
+            · subst hmi
+              rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+              exact ⟨by rw [c2_0]; exact vacc, by rw [c2_1]; exact enorm'⟩
+            · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmi)]
+              exact hpref m (by omega))
+          (by
+            rintro ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+            have hni : ¬ i < Slice.len vals := by change ¬ i.val < (Slice.len vals).val; simp only [Slice.len_val, Slice.length]; omega
+            have heq : i.val = N := by omega
+            unfold goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body
+            simp only [hni, ↓reduceIte]
+            exact ⟨(sc, acc), rfl, hsl, hacc, by rw [← heq]; exact vacc, fun m hm => hpref m (by omega)⟩)
+          N (sc1, 1#u64, 0#usize)
+          ⟨Nat.zero_le _, by simp, hsc1_len, pGL_gt1, by simp, fun m hm => by change m < 0 at hm; omega⟩
+      simp only [hl0, Std.bind_tc_ok, bind_ok, uncurry_pair]
+      have hzero_iff : acc.val = 0 ↔ ∃ i < N, absE2 (vals.val.getD i default) = 0 := by
+        constructor
+        · intro hz
+          have hF : (∏ m ∈ Finset.range N, nrm m) = 0 := by rw [← vacc, hz, Nat.cast_zero]
+          obtain ⟨k, hk, hkf⟩ := prod_eq_zero_iffGL.mp hF
+          exact ⟨k, hk, (embed2_eq_zero_iff _ _).mpr ((norm2_eq_zero_iff _ _).mp hkf)⟩
+        · rintro ⟨k, hk, hkz⟩
+          have hF : (acc.val : FGL) = 0 := by
+            rw [vacc]; exact prod_eq_zero_iffGL.mpr ⟨k, hk, (norm2_eq_zero_iff _ _).mpr ((embed2_eq_zero_iff _ _).mp hkz)⟩
+          exact val_zeroGL hacc hF
+      by_cases haz : acc.val = 0
+      · rw [(try_inv_vartime_correct acc hacc).1 haz, bind_ok]
+        obtain ⟨k, hk, hkz⟩ := hzero_iff.mp haz
+        exact ⟨false, vals, bk sc2, rfl, ⟨(fun h => by cases h), (by rintro (he | ⟨_, hall⟩); exact absurd he h0; exact absurd hkz (hall k hk))⟩,
+          fun _ => rfl, fun h => by cases h⟩
+      · obtain ⟨v, ev, bv, vv, -⟩ := (try_inv_vartime_correct acc hacc).2 haz
+        rw [ev, bind_ok]
+        have hall_nz : ∀ i < N, absE2 (vals.val.getD i default) ≠ 0 := fun i hi hiz => haz (hzero_iff.mpr ⟨i, hi, hiz⟩)
+        let I1 : ℕ → (Slice goldilocks.GoldilocksExt2 × U64 × Usize) → Prop := fun k s =>
+          let (vs, inv, j) := s
+          j.val = k ∧ j.val ≤ N ∧ vs.val.length = N ∧
+          (inv.val : FGL) * (∏ m ∈ Finset.range j.val, nrm m) = 1 ∧
+          (∀ m < j.val, vs.val.getD m default = vals.val.getD m default) ∧
+          (∀ m, j.val ≤ m → m < N → CanonE2 (vs.val.getD m default) ∧
+            absE2 (vs.val.getD m default) * absE2 (vals.val.getD m default) = 1)
+        let P1 : Slice goldilocks.GoldilocksExt2 → Prop := fun vs =>
+          vs.val.length = N ∧ ∀ m < N, CanonE2 (vs.val.getD m default) ∧
+            absE2 (vs.val.getD m default) * absE2 (vals.val.getD m default) = 1
+        obtain ⟨vals1, hl1, hv1_len, hv1_inv⟩ :=
+          loop_spec (fun (vs, inv, j) => goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body sc2 vs inv j) I1 P1
+            (by
+              rintro k ⟨vs, inv, j⟩ ⟨hj, hle, hvsl, vinv, hlo, hhi⟩
+              have hpos : j > 0#usize := by change 0 < j.val; omega
+              have hj1 : (core.num.Usize.wrapping_sub j 1#usize).val = k := by
+                rw [sub_usize_val (by change 1 ≤ j.val; omega)]; change j.val - 1 = k; omega
+              have hkN : k < N := by omega
+              have hcur_eq : vs.val.getD k default = vals.val.getD k default := hlo k (by omega)
+              obtain ⟨vp0, vp1⟩ := hpref k hkN
+              obtain ⟨invk, hinvk, _, vinvk⟩ := mul_raw_correct ((sc2.val.getD k default).val.getD 0 default) inv
+              obtain ⟨inv_next, hinvn, _, vinvn⟩ := mul_raw_correct inv ((sc2.val.getD k default).val.getD 1 default)
+              obtain ⟨r0, hr0, cr0, er0⟩ := mul_raw_correct ((vs.val.getD k default).val.getD 0 default) invk
+              obtain ⟨na1, hna1, _, ena1⟩ := neg_raw_correct ((vs.val.getD k default).val.getD 1 default) (by rw [hcur_eq]; exact hv k hkN 1 (by decide))
+              obtain ⟨r1, hr1, cr1, er1⟩ := mul_raw_correct na1 invk
+              obtain ⟨vs', hupd, hvs'⟩ := slice_update_ok vs (core.num.Usize.wrapping_sub j 1#usize) (Array.make 2#usize [r0, r1]) (by rw [hj1]; omega)
+              unfold goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body
+              simp only [hpos, ↓reduceIte, lift, bind_ok,
+                slice_idx_k sc2 (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+                slice_idx_k vs (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+                ix2_0, ix2_1, hinvk, hinvn, hr0, hna1, hr1, hupd]
+              have hprod_step : (∏ m ∈ Finset.range (k + 1), nrm m) = (∏ m ∈ Finset.range k, nrm m) * nrm k :=
+                Finset.prod_range_succ _ k
+              rw [hj, hprod_step] at vinv
+              refine ⟨_, rfl, hj1, by omega, by rw [hvs', List.length_set]; exact hvsl, ?_, ?_, ?_⟩
+              · rw [hj1, vinvn]; change (inv.val : FGL) * (c2 (sc2.val.getD k default) 1 : FGL) * _ = 1
+                rw [vp1]; linear_combination vinv
+              · intro m hm; rw [hj1] at hm; rw [hvs', hj1]
+                simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show k ≠ m by omega)]
+                exact hlo m (by omega)
+              · intro m hm hlt; rw [hj1] at hm; rw [hvs', hj1]
+                by_cases hmk : m = k
+                · subst m
+                  rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+                  refine ⟨make2_spec r0 r1 cr0 cr1, ?_⟩
+                  have hinvk_nrm : (invk.val : FGL) * nrm k = 1 := by
+                    rw [vinvk]; change (c2 (sc2.val.getD k default) 0 : FGL) * (inv.val : FGL) * nrm k = 1
+                    rw [vp0]; linear_combination vinv
+                  unfold absE2
+                  rw [c2_0, c2_1, er0, er1, ena1, hcur_eq, ← embed2_mul]
+                  have h0' : (c2 (vals.val.getD k default) 0 : FGL) * (invk.val : FGL) * (c2 (vals.val.getD k default) 0 : FGL) +
+                      7 * (-(c2 (vals.val.getD k default) 1 : FGL) * (invk.val : FGL) * (c2 (vals.val.getD k default) 1 : FGL)) = 1 := by
+                    dsimp only [nrm] at hinvk_nrm; linear_combination hinvk_nrm
+                  have h1' : (c2 (vals.val.getD k default) 0 : FGL) * (invk.val : FGL) * (c2 (vals.val.getD k default) 1 : FGL) +
+                      -(c2 (vals.val.getD k default) 1 : FGL) * (invk.val : FGL) * (c2 (vals.val.getD k default) 0 : FGL) = 0 := by ring
+                  change embed2 _ _ = 1
+                  rw [h0', h1']; simp [embed2]
+                · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmk)]
+                  exact hhi m (by omega) hlt)
+            (by
+              rintro ⟨vs, inv, j⟩ ⟨hj, _, hvsl, _, _, hhi⟩
+              have hnpos : ¬ (j > 0#usize) := by change ¬ 0 < j.val; omega
+              unfold goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body
               simp only [hnpos, ↓reduceIte]
               exact ⟨vs, rfl, hvsl, fun m hm => hhi m (by omega) hm⟩)
             N (vals, v, Slice.len vals)
@@ -1568,6 +2297,88 @@ theorem ext5_try_inv_correct (a : goldilocks.GoldilocksExt5) (ha : CanonE5 a) :
     simp only [hf1, hf2, hp12, hp34, hconj, ix5_0, ix5_1, ix5_2, ix5_3, ix5_4,
       hm4, hm3, hm2, hm1, hnorm, hv, hr, bind_ok]
 
+/-- **`GoldilocksExt5::try_inv_vartime`** returns `None` iff `absE5 a = 0` and the canonical
+multiplicative inverse in `EGL5` otherwise, using the Frobenius conjugate `∏_{j=1}^4 σ^j(a)`. -/
+theorem ext5_try_inv_vartime_correct (a : goldilocks.GoldilocksExt5) (ha : CanonE5 a) :
+    (absE5 a = 0 → goldilocks.GoldilocksExt5.try_inv_vartime a = .ok none) ∧
+    (absE5 a ≠ 0 → ∃ r, goldilocks.GoldilocksExt5.try_inv_vartime a = .ok (some r) ∧
+      CanonE5 r ∧ absE5 a * absE5 r = 1 ∧ absE5 r = (absE5 a)⁻¹) := by
+  obtain ⟨f1, hf1, cf1, vf1⟩ := frob1_correct a ha
+  obtain ⟨f2, hf2, cf2, vf2⟩ := frob2_correct a ha
+  obtain ⟨p12, hp12, cp12, vp12⟩ := ext5_mul_correct f1 f2
+  obtain ⟨p34, hp34, cp34, vp34⟩ := frob2_correct p12 cp12
+  obtain ⟨conj, hconj, cconj, vconj⟩ := ext5_mul_correct p12 p34
+  obtain ⟨m4, hm4, _, vm4⟩ := mul3_raw_correct (conj.val.getD 4 default)
+  obtain ⟨m3, hm3, _, vm3⟩ := mul3_raw_correct (conj.val.getD 3 default)
+  obtain ⟨m2, hm2, _, vm2⟩ := mul3_raw_correct (conj.val.getD 2 default)
+  obtain ⟨m1, hm1, _, vm1⟩ := mul3_raw_correct (conj.val.getD 1 default)
+  obtain ⟨norm, hnorm, cnorm, vnorm⟩ := dot5_raw_correct a (Array.make 5#usize [conj.val.getD 0 default, m4, m3, m2, m1])
+  -- Galois norm identity: absE5 a * absE5 conj = algebraMap norm
+  have hconj_val : absE5 conj = sigma5 (absE5 a) * sigma5 (sigma5 (absE5 a)) *
+      sigma5 (sigma5 (sigma5 (absE5 a))) * sigma5 (sigma5 (sigma5 (sigma5 (absE5 a)))) := by
+    rw [vconj, vp34, vp12, vf1, vf2, map_mul, map_mul]; ring
+  have hprod_fixed : sigma5 (absE5 a * absE5 conj) = absE5 a * absE5 conj := by
+    rw [hconj_val, map_mul, map_mul, map_mul, map_mul, sigma5_pow5]; ring
+  have hprod_norm : absE5 a * absE5 conj = algebraMap FGL EGL5 (norm.val : FGL) := by
+    have heq := embed5_mul (fun k => (c5 a k : FGL)) (fun k => (c5 conj k : FGL))
+    have hfix' : sigma5 (embed5 (fun k =>
+      if k = 0 then (c5 a 0 : FGL) * c5 conj 0 + 3 * (c5 a 1 * c5 conj 4 + c5 a 2 * c5 conj 3 + c5 a 3 * c5 conj 2 + c5 a 4 * c5 conj 1)
+      else if k = 1 then c5 a 0 * c5 conj 1 + c5 a 1 * c5 conj 0 + 3 * (c5 a 2 * c5 conj 4 + c5 a 3 * c5 conj 3 + c5 a 4 * c5 conj 2)
+      else if k = 2 then c5 a 0 * c5 conj 2 + c5 a 1 * c5 conj 1 + c5 a 2 * c5 conj 0 + 3 * (c5 a 3 * c5 conj 4 + c5 a 4 * c5 conj 3)
+      else if k = 3 then c5 a 0 * c5 conj 3 + c5 a 1 * c5 conj 2 + c5 a 2 * c5 conj 1 + c5 a 3 * c5 conj 0 + 3 * (c5 a 4 * c5 conj 4)
+      else c5 a 0 * c5 conj 4 + c5 a 1 * c5 conj 3 + c5 a 2 * c5 conj 2 + c5 a 3 * c5 conj 1 + c5 a 4 * c5 conj 0)) =
+      embed5 (fun k =>
+      if k = 0 then (c5 a 0 : FGL) * c5 conj 0 + 3 * (c5 a 1 * c5 conj 4 + c5 a 2 * c5 conj 3 + c5 a 3 * c5 conj 2 + c5 a 4 * c5 conj 1)
+      else if k = 1 then c5 a 0 * c5 conj 1 + c5 a 1 * c5 conj 0 + 3 * (c5 a 2 * c5 conj 4 + c5 a 3 * c5 conj 3 + c5 a 4 * c5 conj 2)
+      else if k = 2 then c5 a 0 * c5 conj 2 + c5 a 1 * c5 conj 1 + c5 a 2 * c5 conj 0 + 3 * (c5 a 3 * c5 conj 4 + c5 a 4 * c5 conj 3)
+      else if k = 3 then c5 a 0 * c5 conj 3 + c5 a 1 * c5 conj 2 + c5 a 2 * c5 conj 1 + c5 a 3 * c5 conj 0 + 3 * (c5 a 4 * c5 conj 4)
+      else c5 a 0 * c5 conj 4 + c5 a 1 * c5 conj 3 + c5 a 2 * c5 conj 2 + c5 a 3 * c5 conj 1 + c5 a 4 * c5 conj 0) := by
+      rw [heq]; exact hprod_fixed
+    have h0 := sigma5_fixed_eq_c0 _ hfix'
+    rw [heq] at h0
+    rw [show absE5 a * absE5 conj = embed5 (fun k => (c5 a k : FGL)) * embed5 (fun k => (c5 conj k : FGL)) from rfl, h0]
+    congr 1
+    simp only [ite_true]
+    rw [vnorm]
+    simp only [mk5_0, mk5_1, mk5_2, mk5_3, mk5_4]
+    rw [vm1, vm2, vm3, vm4]; ring
+  have hsig_ne : ∀ z : EGL5, z ≠ 0 → sigma5 z ≠ 0 := by
+    intro z hz hsz
+    apply hz
+    have h5 := sigma5_pow5 z
+    rw [hsz, map_zero, map_zero, map_zero, map_zero] at h5
+    exact h5.symm
+  have hnorm0 : norm.val = 0 ↔ absE5 a = 0 := by
+    constructor
+    · intro h0
+      have hpz : absE5 a * absE5 conj = 0 := by rw [hprod_norm, h0, Nat.cast_zero, map_zero]
+      by_contra hne
+      have h1 := hsig_ne _ hne
+      have h2 := hsig_ne _ h1
+      have h3 := hsig_ne _ h2
+      have h4 := hsig_ne _ h3
+      have hcne : absE5 conj ≠ 0 := by rw [hconj_val]; exact mul_ne_zero (mul_ne_zero (mul_ne_zero h1 h2) h3) h4
+      exact mul_ne_zero hne hcne hpz
+    · intro h0
+      have hpz : algebraMap FGL EGL5 (norm.val : FGL) = 0 := by rw [← hprod_norm, h0, zero_mul]
+      exact val_zeroGL cnorm ((map_eq_zero (algebraMap FGL EGL5)).mp hpz)
+  constructor
+  · intro haz
+    have hn0 : norm.val = 0 := hnorm0.mpr haz
+    unfold goldilocks.GoldilocksExt5.try_inv_vartime
+    simp only [hf1, hf2, hp12, hp34, hconj, ix5_0, ix5_1, ix5_2, ix5_3, ix5_4,
+      hm4, hm3, hm2, hm1, hnorm, (try_inv_vartime_correct norm cnorm).1 hn0, bind_ok]
+  · intro hne
+    have hn_ne : norm.val ≠ 0 := fun h0 => hne (hnorm0.mp h0)
+    obtain ⟨v, hv, cv, hnv, -⟩ := (try_inv_vartime_correct norm cnorm).2 hn_ne
+    obtain ⟨r, hr, cr, vr⟩ := ext5_mul_base_correct conj v
+    have hmul : absE5 a * absE5 r = 1 := by
+      rw [vr, ← mul_assoc, hprod_norm, ← map_mul, hnv, map_one]
+    refine ⟨r, ?_, cr, hmul, mul_left_cancel₀ hne (hmul.trans (mul_inv_cancel₀ hne).symm)⟩
+    unfold goldilocks.GoldilocksExt5.try_inv_vartime
+    simp only [hf1, hf2, hp12, hp34, hconj, ix5_0, ix5_1, ix5_2, ix5_3, ix5_4,
+      hm4, hm3, hm2, hm1, hnorm, hv, hr, bind_ok]
+
 /-! ### `GoldilocksExt5` inner products (`dot_base`, `dot_product`) -/
 
 private theorem ext5_dot_coord_base_correct (a : Slice goldilocks.GoldilocksExt5)
@@ -1576,7 +2387,180 @@ private theorem ext5_dot_coord_base_correct (a : Slice goldilocks.GoldilocksExt5
     ∃ r : U64, goldilocks.ext5_dot_coord_base a b k = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = ∑ i ∈ Finset.range a.val.length,
         ((c5 (a.val.getD i default) k.val : FGL)) * ((b.val.getD i default).val : FGL) := by
-  sorry
+  let getA : goldilocks.GoldilocksExt5 → U64 := fun e => e.val.getD k.val default
+  let getB : goldilocks.Goldilocks → U64 := id
+  let loA : goldilocks.GoldilocksExt5 → ℕ := fun e => (getA e).val % 2 ^ 32
+  let hiA : goldilocks.GoldilocksExt5 → ℕ := fun e => (getA e).val / 2 ^ 32
+  let loB : goldilocks.Goldilocks → ℕ := fun x => x.val % 2 ^ 32
+  let hiB : goldilocks.Goldilocks → ℕ := fun x => x.val / 2 ^ 32
+  have hloA : ∀ e, loA e < 2 ^ 32 := fun _ => Nat.mod_lt _ (by positivity)
+  have hhiA : ∀ e, hiA e < 2 ^ 32 := fun e => by have := u64v (getA e); change (getA e).val / 2 ^ 32 < _; omega
+  have hloB : ∀ x, loB x < 2 ^ 32 := fun _ => Nat.mod_lt _ (by positivity)
+  have hhiB : ∀ x, hiB x < 2 ^ 32 := fun x => by have := u64v x; change x.val / 2 ^ 32 < _; omega
+  have hge4 : ∀ {γ : Type} (s : Slice γ), 4 ≤ s.val.length → Slice.len s ≥ 4#usize := fun s hs => by
+    change 4 ≤ (Slice.len s).val; simp only [Slice.len_val, Slice.length]; exact hs
+  have hdone4 : ∀ {γ δ : Type} (pa : Slice γ) (pb : Slice δ), min pa.val.length pb.val.length < 4 →
+      ¬ (Slice.len pa ≥ 4#usize ∧ Slice.len pb ≥ 4#usize) := by
+    intro γ δ pa pb hlt ⟨ha, hb⟩
+    change 4 ≤ (Slice.len pa).val at ha; simp only [Slice.len_val, Slice.length] at ha
+    change 4 ≤ (Slice.len pb).val at hb; simp only [Slice.len_val, Slice.length] at hb
+    omega
+  have hidxk : ∀ e : goldilocks.GoldilocksExt5, Array.index_usize e k = .ok (getA e) := fun e => idxD e k hk
+  obtain ⟨r, hr, hrc, hrv⟩ := dot4borrow_generic getA getB
+    (goldilocks.ext5_dot_coord_base_loop0.body k) (goldilocks.ext5_dot_coord_base_loop2.body k)
+    (goldilocks.ext5_dot_coord_base_loop4.body k) (goldilocks.ext5_dot_coord_base_loop6.body k)
+    (goldilocks.ext5_dot_coord_base_loop1.body k) (goldilocks.ext5_dot_coord_base_loop3.body k)
+    (goldilocks.ext5_dot_coord_base_loop5.body k) (goldilocks.ext5_dot_coord_base_loop7.body k)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec loA loB hloA hloB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_coord_base_loop0.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxk, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update loA loB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun x => UScalar.cast .U64 (UScalar.cast .U32 x))
+          (fun e => cast32_64_val (getA e)) cast32_64_val hloA hloB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext5_dot_coord_base_loop0.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_coord_base_loop1.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxk,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update loA loB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun x => UScalar.cast .U64 (UScalar.cast .U32 x))
+          (fun e => cast32_64_val (getA e)) cast32_64_val hloA hloB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext5_dot_coord_base_loop1.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec loA hiB hloA hhiB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_coord_base_loop2.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxk, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update loA hiB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun x => Std.U64.wrapping_shr x 32#u32)
+          (fun e => cast32_64_val (getA e)) wshr32_val hloA hhiB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext5_dot_coord_base_loop2.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_coord_base_loop3.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxk,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update loA hiB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun x => Std.U64.wrapping_shr x 32#u32)
+          (fun e => cast32_64_val (getA e)) wshr32_val hloA hhiB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext5_dot_coord_base_loop3.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec hiA loB hhiA hloB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_coord_base_loop4.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxk, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update hiA loB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun x => UScalar.cast .U64 (UScalar.cast .U32 x))
+          (fun e => wshr32_val (getA e)) cast32_64_val hhiA hloB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext5_dot_coord_base_loop4.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_coord_base_loop5.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxk,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update hiA loB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun x => UScalar.cast .U64 (UScalar.cast .U32 x))
+          (fun e => wshr32_val (getA e)) cast32_64_val hhiA hloB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext5_dot_coord_base_loop5.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec hiA hiB hhiA hhiB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_coord_base_loop6.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxk, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update hiA hiB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun x => Std.U64.wrapping_shr x 32#u32)
+          (fun e => wshr32_val (getA e)) wshr32_val hhiA hhiB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext5_dot_coord_base_loop6.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_coord_base_loop7.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxk,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update hiA hiB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun x => Std.U64.wrapping_shr x 32#u32)
+          (fun e => wshr32_val (getA e)) wshr32_val hhiA hhiB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext5_dot_coord_base_loop7.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    a b hlen hmax
+  refine ⟨r, ?_, hrc, hrv⟩
+  have hng : ¬ k ≥ 5#usize := by change ¬ 5 ≤ k.val; omega
+  unfold goldilocks.ext5_dot_coord_base
+  unfold goldilocks.ext5_dot_coord_base_loop0 goldilocks.ext5_dot_coord_base_loop1
+    goldilocks.ext5_dot_coord_base_loop2 goldilocks.ext5_dot_coord_base_loop3
+    goldilocks.ext5_dot_coord_base_loop4 goldilocks.ext5_dot_coord_base_loop5
+    goldilocks.ext5_dot_coord_base_loop6 goldilocks.ext5_dot_coord_base_loop7
+  simp only [hng, ↓reduceIte]
+  exact hr
 
 /-- **`GoldilocksExt5::dot_base`** computes `∑_{i < min a.len b.len} a[i] * b[i]` in `EGL5`. -/
 theorem ext5_dot_base_correct (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.Goldilocks) :
@@ -1729,7 +2713,182 @@ private theorem ext5_dot_pair_correct (a b : Slice goldilocks.GoldilocksExt5)
     ∃ r : U64, goldilocks.ext5_dot_pair a b ka kb = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = ∑ i ∈ Finset.range a.val.length,
         ((c5 (a.val.getD i default) ka.val : FGL)) * ((c5 (b.val.getD i default) kb.val : FGL)) := by
-  sorry
+  let getA : goldilocks.GoldilocksExt5 → U64 := fun e => e.val.getD ka.val default
+  let getB : goldilocks.GoldilocksExt5 → U64 := fun e => e.val.getD kb.val default
+  let loA : goldilocks.GoldilocksExt5 → ℕ := fun e => (getA e).val % 2 ^ 32
+  let hiA : goldilocks.GoldilocksExt5 → ℕ := fun e => (getA e).val / 2 ^ 32
+  let loB : goldilocks.GoldilocksExt5 → ℕ := fun e => (getB e).val % 2 ^ 32
+  let hiB : goldilocks.GoldilocksExt5 → ℕ := fun e => (getB e).val / 2 ^ 32
+  have hloA : ∀ e, loA e < 2 ^ 32 := fun _ => Nat.mod_lt _ (by positivity)
+  have hhiA : ∀ e, hiA e < 2 ^ 32 := fun e => by have := u64v (getA e); change (getA e).val / 2 ^ 32 < _; omega
+  have hloB : ∀ e, loB e < 2 ^ 32 := fun _ => Nat.mod_lt _ (by positivity)
+  have hhiB : ∀ e, hiB e < 2 ^ 32 := fun e => by have := u64v (getB e); change (getB e).val / 2 ^ 32 < _; omega
+  have hge4 : ∀ (s : Slice goldilocks.GoldilocksExt5), 4 ≤ s.val.length → Slice.len s ≥ 4#usize := fun s hs => by
+    change 4 ≤ (Slice.len s).val; simp only [Slice.len_val, Slice.length]; exact hs
+  have hdone4 : ∀ (pa pb : Slice goldilocks.GoldilocksExt5), min pa.val.length pb.val.length < 4 →
+      ¬ (Slice.len pa ≥ 4#usize ∧ Slice.len pb ≥ 4#usize) := by
+    intro pa pb hlt ⟨ha, hb⟩
+    change 4 ≤ (Slice.len pa).val at ha; simp only [Slice.len_val, Slice.length] at ha
+    change 4 ≤ (Slice.len pb).val at hb; simp only [Slice.len_val, Slice.length] at hb
+    omega
+  have hidxka : ∀ e : goldilocks.GoldilocksExt5, Array.index_usize e ka = .ok (getA e) := fun e => idxD e ka hka
+  have hidxkb : ∀ e : goldilocks.GoldilocksExt5, Array.index_usize e kb = .ok (getB e) := fun e => idxD e kb hkb
+  obtain ⟨r, hr, hrc, hrv⟩ := dot4borrow_generic getA getB
+    (goldilocks.ext5_dot_pair_loop0.body ka kb) (goldilocks.ext5_dot_pair_loop2.body ka kb)
+    (goldilocks.ext5_dot_pair_loop4.body ka kb) (goldilocks.ext5_dot_pair_loop6.body ka kb)
+    (goldilocks.ext5_dot_pair_loop1.body ka kb) (goldilocks.ext5_dot_pair_loop3.body ka kb)
+    (goldilocks.ext5_dot_pair_loop5.body ka kb) (goldilocks.ext5_dot_pair_loop7.body ka kb)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec loA loB hloA hloB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_pair_loop0.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxka, hidxkb, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update loA loB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getB e)))
+          (fun e => cast32_64_val (getA e)) (fun e => cast32_64_val (getB e)) hloA hloB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext5_dot_pair_loop0.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_pair_loop1.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxka, hidxkb,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update loA loB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getB e)))
+          (fun e => cast32_64_val (getA e)) (fun e => cast32_64_val (getB e)) hloA hloB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext5_dot_pair_loop1.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec loA hiB hloA hhiB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_pair_loop2.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxka, hidxkb, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update loA hiB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun e => Std.U64.wrapping_shr (getB e) 32#u32)
+          (fun e => cast32_64_val (getA e)) (fun e => wshr32_val (getB e)) hloA hhiB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext5_dot_pair_loop2.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_pair_loop3.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxka, hidxkb,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update loA hiB
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getA e)))
+          (fun e => Std.U64.wrapping_shr (getB e) 32#u32)
+          (fun e => cast32_64_val (getA e)) (fun e => wshr32_val (getB e)) hloA hhiB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext5_dot_pair_loop3.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec hiA loB hhiA hloB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_pair_loop4.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxka, hidxkb, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update hiA loB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getB e)))
+          (fun e => wshr32_val (getA e)) (fun e => cast32_64_val (getB e)) hhiA hloB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext5_dot_pair_loop4.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_pair_loop5.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxka, hidxkb,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update hiA loB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun e => UScalar.cast .U64 (UScalar.cast .U32 (getB e)))
+          (fun e => wshr32_val (getA e)) (fun e => cast32_64_val (getB e)) hhiA hloB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext5_dot_pair_loop5.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    (fun a b n0 k0 S0 hl hbd h0 => borrow_pass_spec hiA hiB hhiA hhiB _ _
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_pair_loop6.body
+        simp only [hge4 pa ha, hge4 pb hb, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pa 1#usize 1 rfl (by omega),
+          slice_idx_k pa 2#usize 2 rfl (by omega), slice_idx_k pa 3#usize 3 rfl (by omega),
+          slice_idx_k pb 0#usize 0 rfl (by omega), slice_idx_k pb 1#usize 1 rfl (by omega),
+          slice_idx_k pb 2#usize 2 rfl (by omega), slice_idx_k pb 3#usize 3 rfl (by omega),
+          hidxka, hidxkb, slice_drop_ok pa 4#usize (by change 4 ≤ _; exact ha),
+          slice_drop_ok pb 4#usize (by change 4 ≤ _; exact hb), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step4_borrow_update hiA hiB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun e => Std.U64.wrapping_shr (getB e) 32#u32)
+          (fun e => wshr32_val (getA e)) (fun e => wshr32_val (getB e)) hhiA hhiB n k pa pb S hk h⟩)
+      (fun n k pa pb hlt => by
+        unfold goldilocks.ext5_dot_pair_loop6.body
+        by_cases ca : Slice.len pa ≥ 4#usize
+        · have cb : ¬ Slice.len pb ≥ 4#usize := fun h => hdone4 pa pb hlt ⟨ca, h⟩; simp [ca, cb]
+        · simp [ca])
+      (fun n k pa pb S ha hb hk h => by
+        unfold goldilocks.ext5_dot_pair_loop7.body
+        simp only [slice_is_empty_eq, show pa.val.length ≠ 0 by omega, show pb.val.length ≠ 0 by omega,
+          decide_false, Bool.false_eq_true, ↓reduceIte,
+          slice_idx_k pa 0#usize 0 rfl (by omega), slice_idx_k pb 0#usize 0 rfl (by omega), hidxka, hidxkb,
+          slice_drop_ok pa 1#usize (by change 1 ≤ _; omega),
+          slice_drop_ok pb 1#usize (by change 1 ≤ _; omega), lift, ite_ok_eq, bind_ok]
+        exact ⟨_, _, rfl, step1_borrow_update hiA hiB
+          (fun e => Std.U64.wrapping_shr (getA e) 32#u32)
+          (fun e => Std.U64.wrapping_shr (getB e) 32#u32)
+          (fun e => wshr32_val (getA e)) (fun e => wshr32_val (getB e)) hhiA hhiB n k _ _ S hk h⟩)
+      (fun n k pa pb h0 => by
+        unfold goldilocks.ext5_dot_pair_loop7.body
+        simp only [slice_is_empty_eq, bind_ok]
+        rcases Nat.min_eq_zero_iff.mp h0 with h | h <;> simp [h])
+      a b n0 k0 S0 hl hbd h0)
+    a b hlen hmax
+  refine ⟨r, ?_, hrc, hrv⟩
+  have hnga : ¬ ka ≥ 5#usize := by change ¬ 5 ≤ ka.val; omega
+  have hngb : ¬ kb ≥ 5#usize := by change ¬ 5 ≤ kb.val; omega
+  unfold goldilocks.ext5_dot_pair
+  unfold goldilocks.ext5_dot_pair_loop0 goldilocks.ext5_dot_pair_loop1
+    goldilocks.ext5_dot_pair_loop2 goldilocks.ext5_dot_pair_loop3
+    goldilocks.ext5_dot_pair_loop4 goldilocks.ext5_dot_pair_loop5
+    goldilocks.ext5_dot_pair_loop6 goldilocks.ext5_dot_pair_loop7
+  simp only [hnga, hngb, ↓reduceIte]
+  exact hr
 
 private theorem ext5_dot_chunk_correct (a b : Slice goldilocks.GoldilocksExt5)
     (hlen : a.val.length = b.val.length) (hmax : a.val.length ≤ 1048576) :
@@ -2131,6 +3290,145 @@ theorem ext5_batch_inv_correct (vals scratch : Slice goldilocks.GoldilocksExt5) 
         exact ⟨true, vals1, bk sc2, rfl, ⟨fun _ => Or.inr ⟨by omega, hall_nz⟩, fun _ => rfl⟩,
           (fun h => by cases h), fun _ => ⟨hv1_len, hv1_inv⟩⟩
 
+/-- **`GoldilocksExt5::batch_inv_vartime`**: Montgomery batch inversion over `EGL5`. -/
+theorem ext5_batch_inv_vartime_correct (vals scratch : Slice goldilocks.GoldilocksExt5) :
+    ∃ (okb : Bool) (vals' scratch' : Slice goldilocks.GoldilocksExt5),
+      goldilocks.GoldilocksExt5.batch_inv_vartime vals scratch = .ok (okb, vals', scratch') ∧
+      (okb = true ↔ vals.val.length = 0 ∨
+        (vals.val.length ≤ scratch.val.length ∧ ∀ i < vals.val.length, absE5 (vals.val.getD i default) ≠ 0)) ∧
+      (okb = false → vals' = vals) ∧
+      (okb = true → vals'.val.length = vals.val.length ∧
+        ∀ i < vals.val.length, CanonE5 (vals'.val.getD i default) ∧
+          absE5 (vals'.val.getD i default) * absE5 (vals.val.getD i default) = 1) := by
+  let N := vals.val.length
+  let n : Usize := Slice.len vals
+  have hn : n.val = N := by simp [n, N]
+  unfold goldilocks.GoldilocksExt5.batch_inv_vartime goldilocks.GoldilocksExt5.batch_inv_vartime_loop0 goldilocks.GoldilocksExt5.batch_inv_vartime_loop1
+  by_cases h0 : N = 0
+  · have hn0 : n = 0#usize := UScalar.eq_of_val_eq (by rw [hn, h0]; rfl)
+    simp only [show Slice.len vals = 0#usize from hn0, ↓reduceIte]
+    exact ⟨true, vals, scratch, rfl, ⟨fun _ => Or.inl h0, fun _ => rfl⟩, (fun h => by cases h), fun _ => ⟨rfl, fun i hi => by omega⟩⟩
+  · have hn0 : ¬ (Slice.len vals = 0#usize) := fun h => h0 (by have := congrArg UScalar.val h; simp only [Slice.len_val, Slice.length] at this; exact this)
+    simp only [hn0, ↓reduceIte]
+    by_cases hsc : scratch.val.length < N
+    · have hsc' : Slice.len scratch < Slice.len vals := by
+        change (Slice.len scratch).val < (Slice.len vals).val; simp only [Slice.len_val, Slice.length]; exact hsc
+      simp only [hsc', ↓reduceIte]
+      exact ⟨false, vals, scratch, rfl, ⟨(fun h => by cases h), (by rintro (he | ⟨hle, _⟩) <;> omega)⟩,
+        fun _ => rfl, fun h => by cases h⟩
+    · have hsc' : ¬ (Slice.len scratch < Slice.len vals) := by
+        intro h; change (Slice.len scratch).val < (Slice.len vals).val at h
+        simp only [Slice.len_val, Slice.length] at h; omega
+      simp only [hsc', ↓reduceIte]
+      obtain ⟨sc1, bk, hmut, hsc1_val⟩ := slice_index_mut_take_ok scratch (Slice.len vals) (by simp only [Slice.len_val, Slice.length]; omega)
+      have hsc1_len : sc1.val.length = N := by rw [hsc1_val, List.length_take]; simp only [Slice.len_val, Slice.length]; omega
+      simp only [hmut, bind_ok]
+      let I0 : ℕ → (Slice goldilocks.GoldilocksExt5 × goldilocks.GoldilocksExt5 × Usize) → Prop := fun k s =>
+        let (sc, acc, i) := s
+        i.val ≤ N ∧ k = N - i.val ∧ sc.val.length = N ∧ CanonE5 acc ∧
+        absE5 acc = ∏ m ∈ Finset.range i.val, absE5 (vals.val.getD m default) ∧
+        ∀ m < i.val, absE5 (sc.val.getD m default) = ∏ t ∈ Finset.range m, absE5 (vals.val.getD t default)
+      let P0 : (Slice goldilocks.GoldilocksExt5 × goldilocks.GoldilocksExt5) → Prop := fun s =>
+        let (sc, acc) := s
+        sc.val.length = N ∧ CanonE5 acc ∧
+        absE5 acc = ∏ m ∈ Finset.range N, absE5 (vals.val.getD m default) ∧
+        ∀ m < N, absE5 (sc.val.getD m default) = ∏ t ∈ Finset.range m, absE5 (vals.val.getD t default)
+      obtain ⟨⟨sc2, acc⟩, hl0, hsc2_len, hacc, vacc, hpref⟩ :=
+        loop_spec (fun (sc, acc, i) => goldilocks.GoldilocksExt5.batch_inv_vartime_loop0.body vals (Slice.len vals) sc acc i) I0 P0
+          (by
+            rintro k ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+            have hi : i < Slice.len vals := by change i.val < (Slice.len vals).val; simp only [Slice.len_val, Slice.length]; omega
+            have hiN : i.val < N := by omega
+            obtain ⟨sc', hupd, hsc'⟩ := slice_update_ok sc i acc (by omega)
+            obtain ⟨acc1, hmul, hacc1_c, hacc1_v⟩ := ext5_mul_correct acc (vals.val.getD i.val default)
+            have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 :=
+              add_usize_val (L := n) (by change i.val + 1 ≤ n.val; rw [hn]; omega)
+            unfold goldilocks.GoldilocksExt5.batch_inv_vartime_loop0.body
+            simp only [hi, ↓reduceIte, hupd, slice_idx_ok vals i hiN, hmul, lift, bind_ok]
+            refine ⟨_, rfl, by rw [his]; omega, by rw [his]; omega, by rw [hsc', List.length_set]; exact hsl,
+              hacc1_c, by rw [hacc1_v, vacc, his, Finset.prod_range_succ], ?_⟩
+            intro m hm; rw [his] at hm; rw [hsc']
+            by_cases hmi : m = i.val
+            · subst hmi; rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]; exact vacc
+            · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmi)]; exact hpref m (by omega))
+          (by
+            rintro ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+            have hni : ¬ i < Slice.len vals := by change ¬ i.val < (Slice.len vals).val; simp only [Slice.len_val, Slice.length]; omega
+            have heq : i.val = N := by omega
+            unfold goldilocks.GoldilocksExt5.batch_inv_vartime_loop0.body
+            simp only [hni, ↓reduceIte]
+            exact ⟨(sc, acc), rfl, hsl, hacc, by rw [← heq]; exact vacc, fun m hm => hpref m (by omega)⟩)
+          N (sc1, goldilocks.GoldilocksExt5.ONE, 0#usize)
+          ⟨Nat.zero_le _, by simp, hsc1_len, ext5_one_correct.1, by simp [ext5_one_correct.2],
+            fun m hm => by change m < 0 at hm; omega⟩
+      simp only [hl0, Std.bind_tc_ok, bind_ok, uncurry_pair]
+      have hzero_iff : absE5 acc = 0 ↔ ∃ i < N, absE5 (vals.val.getD i default) = 0 := by
+        rw [vacc, Finset.prod_eq_zero_iff]; simp only [Finset.mem_range]
+      by_cases haz : absE5 acc = 0
+      · rw [(ext5_try_inv_vartime_correct acc hacc).1 haz, bind_ok]
+        obtain ⟨k, hk, hkz⟩ := hzero_iff.mp haz
+        exact ⟨false, vals, bk sc2, rfl, ⟨(fun h => by cases h), (by rintro (he | ⟨_, hall⟩); exact absurd he h0; exact absurd hkz (hall k hk))⟩,
+          fun _ => rfl, fun h => by cases h⟩
+      · obtain ⟨v, ev, _, vv, -⟩ := (ext5_try_inv_vartime_correct acc hacc).2 haz
+        rw [ev, bind_ok]
+        have hall_nz : ∀ i < N, absE5 (vals.val.getD i default) ≠ 0 := fun i hi hiz => haz (hzero_iff.mpr ⟨i, hi, hiz⟩)
+        let I1 : ℕ → (Slice goldilocks.GoldilocksExt5 × goldilocks.GoldilocksExt5 × Usize) → Prop := fun k s =>
+          let (vs, inv, j) := s
+          j.val = k ∧ j.val ≤ N ∧ vs.val.length = N ∧
+          absE5 inv * (∏ m ∈ Finset.range j.val, absE5 (vals.val.getD m default)) = 1 ∧
+          (∀ m < j.val, vs.val.getD m default = vals.val.getD m default) ∧
+          (∀ m, j.val ≤ m → m < N → CanonE5 (vs.val.getD m default) ∧
+            absE5 (vs.val.getD m default) * absE5 (vals.val.getD m default) = 1)
+        let P1 : Slice goldilocks.GoldilocksExt5 → Prop := fun vs =>
+          vs.val.length = N ∧ ∀ m < N, CanonE5 (vs.val.getD m default) ∧
+            absE5 (vs.val.getD m default) * absE5 (vals.val.getD m default) = 1
+        obtain ⟨vals1, hl1, hv1_len, hv1_inv⟩ :=
+          loop_spec (fun (vs, inv, j) => goldilocks.GoldilocksExt5.batch_inv_vartime_loop1.body sc2 vs inv j) I1 P1
+            (by
+              rintro k ⟨vs, inv, j⟩ ⟨hj, hle, hvsl, vinv, hlo, hhi⟩
+              have hpos : j > 0#usize := by change 0 < j.val; omega
+              have hj1 : (core.num.Usize.wrapping_sub j 1#usize).val = k := by
+                rw [sub_usize_val (by change 1 ≤ j.val; omega)]; change j.val - 1 = k; omega
+              have hkN : k < N := by omega
+              have hcur_eq : vs.val.getD k default = vals.val.getD k default := hlo k (by omega)
+              obtain ⟨val_k, hmk, cmk, vmk⟩ := ext5_mul_correct (sc2.val.getD k default) inv
+              obtain ⟨vs', hupd, hvs'⟩ := slice_update_ok vs (core.num.Usize.wrapping_sub j 1#usize) val_k (by rw [hj1]; omega)
+              obtain ⟨inv1, hmi, _, vmi⟩ := ext5_mul_correct inv (vs.val.getD k default)
+              unfold goldilocks.GoldilocksExt5.batch_inv_vartime_loop1.body
+              simp only [hpos, ↓reduceIte, lift, bind_ok,
+                slice_idx_k vs (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+                slice_idx_k sc2 (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+                hmk, hupd, hmi]
+              have hprod_step : (∏ m ∈ Finset.range (k + 1), absE5 (vals.val.getD m default)) =
+                  (∏ m ∈ Finset.range k, absE5 (vals.val.getD m default)) * absE5 (vals.val.getD k default) :=
+                Finset.prod_range_succ _ k
+              rw [hj, hprod_step] at vinv
+              refine ⟨_, rfl, hj1, by omega, by rw [hvs', List.length_set]; exact hvsl, ?_, ?_, ?_⟩
+              · rw [hj1, vmi, hcur_eq]; linear_combination vinv
+              · intro m hm; rw [hj1] at hm; rw [hvs', hj1]
+                simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show k ≠ m by omega)]
+                exact hlo m (by omega)
+              · intro m hm hlt; rw [hj1] at hm; rw [hvs', hj1]
+                by_cases hmk' : m = k
+                · subst m
+                  rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+                  refine ⟨cmk, ?_⟩
+                  rw [vmk, hpref k hkN]; linear_combination vinv
+                · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmk')]
+                  exact hhi m (by omega) hlt)
+            (by
+              rintro ⟨vs, inv, j⟩ ⟨hj, _, hvsl, _, _, hhi⟩
+              have hnpos : ¬ (j > 0#usize) := by change ¬ 0 < j.val; omega
+              unfold goldilocks.GoldilocksExt5.batch_inv_vartime_loop1.body
+              simp only [hnpos, ↓reduceIte]
+              exact ⟨vs, rfl, hvsl, fun m hm => hhi m (by omega) hm⟩)
+            N (vals, v, Slice.len vals)
+            ⟨by simp [N], by simp [N], rfl, by simp only [Slice.len_val, Slice.length]; rw [← vacc, mul_comm]; exact vv,
+              fun _ _ => rfl, fun m hm hlt => by simp only [Slice.len_val, Slice.length] at hm; omega⟩
+        simp only [hl1, bind_ok]
+        exact ⟨true, vals1, bk sc2, rfl, ⟨fun _ => Or.inr ⟨by omega, hall_nz⟩, fun _ => rfl⟩,
+          (fun h => by cases h), fun _ => ⟨hv1_len, hv1_inv⟩⟩
+
 /-- Mathematical polynomial evaluation `∑_{j < n} coeffs[j] * x^j` in `EGL5`. -/
 noncomputable def polyEvalE5 (coeffs : Slice goldilocks.GoldilocksExt5) (x : EGL5) : EGL5 :=
   ∑ j ∈ Finset.range coeffs.val.length, absE5 (coeffs.val.getD j default) * x ^ j
@@ -2347,9 +3645,11 @@ theorem ext5_bytes_roundtrip (a : goldilocks.GoldilocksExt5) (ha : CanonE5 a) :
 #print axioms ext2_square_correct
 #print axioms ext2_mul_base_correct
 #print axioms ext2_try_inv_correct
+#print axioms ext2_try_inv_vartime_correct
 #print axioms ext2_dot_base_correct
 #print axioms ext2_dot_product_correct
 #print axioms ext2_batch_inv_correct
+#print axioms ext2_batch_inv_vartime_correct
 #print axioms ext2_eval_poly_correct
 #print axioms ext2_from_le_bytes_correct
 #print axioms ext2_to_le_bytes_correct
@@ -2368,9 +3668,11 @@ theorem ext5_bytes_roundtrip (a : goldilocks.GoldilocksExt5) (ha : CanonE5 a) :
 #print axioms ext5_square_correct
 #print axioms ext5_mul_base_correct
 #print axioms ext5_try_inv_correct
+#print axioms ext5_try_inv_vartime_correct
 #print axioms ext5_dot_base_correct
 #print axioms ext5_dot_product_correct
 #print axioms ext5_batch_inv_correct
+#print axioms ext5_batch_inv_vartime_correct
 #print axioms ext5_eval_poly_correct
 #print axioms ext5_from_le_bytes_correct
 #print axioms ext5_to_le_bytes_correct
