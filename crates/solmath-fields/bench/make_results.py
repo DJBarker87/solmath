@@ -66,7 +66,7 @@ meta = dict(
     profile="opt-level 3, lto fat, codegen-units 1, panic abort",
     mollusk="mollusk-svm 0.17.1, loader v3, compute_unit_limit 40,000,000 (per-op figures are differences)",
     competitors={
-        "Plonky3": "p3-* 0.6.1 from crates.io (p3-baby-bear, p3-koala-bear, p3-mersenne-31, p3-field, p3-poseidon2, p3-symmetric)",
+        "Plonky3": "p3-* 0.8.0 from crates.io (p3-baby-bear, p3-koala-bear, p3-mersenne-31, p3-field, p3-poseidon2, p3-symmetric)",
         "Starkraft": "stark-field, github.com/blueshift-gg/starkraft rev 447769e3bcf8faa72374bd6f17f6032a1df48454 (MIT), used as a dependency, nothing copied",
         "sbpf-stark-preview": "sbpf-stark-preview, github.com/Impius-Lab/sbpf-zk-bilinear rev 8a8839bb91c61b7afa2a813e6a27468b867ce688 (MIT OR Apache-2.0), used as a dependency, nothing copied",
         "risc0-core": "3.0.2 from crates.io",
@@ -78,7 +78,7 @@ json.dump(doc, sys.stdout, indent=1)
 print()
 
 # ---- markdown tables
-LIBS = ["solmath-fields", "Plonky3 0.6.1", "Starkraft stark-field", "sbpf-stark-preview (8a8839bb)", "risc0-core 3.0.2", "Aspis Pool (vendored)"]
+LIBS = ["solmath-fields", "Plonky3 0.8.0", "Starkraft stark-field", "sbpf-stark-preview (8a8839bb)", "risc0-core 3.0.2", "Aspis Pool (vendored)"]
 by = {}
 for r in rows:
     by.setdefault(r["key"], {})[r["library"]] = r
