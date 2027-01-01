@@ -307,7 +307,8 @@ theorem Refinement.m31.M31.batch_inv_into_loop1 :
 theorem Refinement.m31.M31.batch_inv_into :
     SolmathFieldsChecked.m31.M31.batch_inv_into = SolmathFields.m31.M31.batch_inv_into := by
   unfold SolmathFieldsChecked.m31.M31.batch_inv_into SolmathFields.m31.M31.batch_inv_into
-  simp only [Refinement.m31.M31.batch_inv_into_loop0, Refinement.m31.M31.batch_inv_into_loop1, Refinement.m31.M31.try_inv, Refinement.m31.batch_inv_prefixes] <;> rfl
+  simp only [Refinement.m31.M31.batch_inv_into_loop0, Refinement.m31.M31.batch_inv_into_loop1, Refinement.m31.M31.try_inv, Refinement.m31.batch_inv_prefixes]
+  rfl
 
 theorem Refinement.m31.batch_inv_finish_in_place_loop0.body :
     SolmathFieldsChecked.m31.batch_inv_finish_in_place_loop0.body = SolmathFields.m31.batch_inv_finish_in_place_loop0.body := by
@@ -352,7 +353,8 @@ theorem Refinement.m31.batch_inv_finish_in_place :
 theorem Refinement.m31.M31.batch_inv :
     SolmathFieldsChecked.m31.M31.batch_inv = SolmathFields.m31.M31.batch_inv := by
   unfold SolmathFieldsChecked.m31.M31.batch_inv SolmathFields.m31.M31.batch_inv
-  simp only [Refinement.m31.M31.try_inv, Refinement.m31.batch_inv_finish_in_place, Refinement.m31.batch_inv_prefixes] <;> rfl
+  simp only [Refinement.m31.M31.try_inv, Refinement.m31.batch_inv_finish_in_place, Refinement.m31.batch_inv_prefixes]
+  rfl
 
 theorem Refinement.m31.M31.from_le_bytes :
     SolmathFieldsChecked.m31.M31.from_le_bytes = SolmathFields.m31.M31.from_le_bytes := by
@@ -414,14 +416,15 @@ theorem Refinement.qm31.Qm31.square :
   funext self
   unfold SolmathFieldsChecked.qm31.Qm31.square SolmathFields.qm31.Qm31.square
   simp only [Refinement.m31.P64]
-  simp (disch := decide) only [shiftL, shiftR, lift, bind_ok]
+  simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.qm31.Qm31.try_inv :
     SolmathFieldsChecked.qm31.Qm31.try_inv = SolmathFields.qm31.Qm31.try_inv := by
   funext self
   unfold SolmathFieldsChecked.qm31.Qm31.try_inv SolmathFields.qm31.Qm31.try_inv
   simp only [Refinement.m31.M31.try_inv, Refinement.m31.P64]
-  simp (disch := decide) only [shiftL, shiftR, lift, bind_ok] <;> rfl
+  simp (disch := decide) only [shiftL, shiftR]
+  rfl
 
 theorem Refinement.qm31.Qm31.mul_m31 :
     SolmathFieldsChecked.qm31.Qm31.mul_m31 = SolmathFields.qm31.Qm31.mul_m31 := by
@@ -431,7 +434,8 @@ theorem Refinement.qm31.Qm31.mul_m31 :
 theorem Refinement.qm31.Qm31.from_le_bytes :
     SolmathFieldsChecked.qm31.Qm31.from_le_bytes = SolmathFields.qm31.Qm31.from_le_bytes := by
   unfold SolmathFieldsChecked.qm31.Qm31.from_le_bytes SolmathFields.qm31.Qm31.from_le_bytes
-  simp only [Refinement.m31.M31.from_le_bytes, Refinement.qm31.Qm31.new] <;> rfl
+  simp only [Refinement.m31.M31.from_le_bytes, Refinement.qm31.Qm31.new]
+  rfl
 
 theorem Refinement.qm31.Qm31.to_le_bytes :
     SolmathFieldsChecked.qm31.Qm31.to_le_bytes = SolmathFields.qm31.Qm31.to_le_bytes := by

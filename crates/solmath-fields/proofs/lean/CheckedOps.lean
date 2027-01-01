@@ -38,15 +38,15 @@ theorem checkedSub {ty} (x y : UScalar ty) (h : y.val ≤ x.val) :
   exact BitVec.toNat_ofNat _ _
 
 theorem shiftL (x : U64) (n : U32) (h : n.val < 64) :
-    x <<< n = ok (U64.wrapping_shl x n) := by
+    x <<< n = lift (U64.wrapping_shl x n) := by
   change UScalar.shiftLeft x n.val = _
-  simp only [UScalar.shiftLeft, U64.wrapping_shl, UScalar.wrapping_shl,
+  simp only [lift, UScalar.shiftLeft, U64.wrapping_shl, UScalar.wrapping_shl,
     UScalarTy.U64_numBits_eq, ite_eq_left h, Nat.mod_eq_of_lt h]
 
 theorem shiftR (x : U64) (n : U32) (h : n.val < 64) :
-    x >>> n = ok (U64.wrapping_shr x n) := by
+    x >>> n = lift (U64.wrapping_shr x n) := by
   change UScalar.shiftRight x n.val = _
-  simp only [UScalar.shiftRight, U64.wrapping_shr, UScalar.wrapping_shr,
+  simp only [lift, UScalar.shiftRight, U64.wrapping_shr, UScalar.wrapping_shr,
     UScalarTy.U64_numBits_eq, ite_eq_left h, Nat.mod_eq_of_lt h]
 
 end CheckedOps

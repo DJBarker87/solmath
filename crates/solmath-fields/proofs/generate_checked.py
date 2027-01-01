@@ -28,6 +28,14 @@ changed = {n for n in off if off[n] != on[n]}
 deps = {n: sorted(set(re.findall(r"[\w.]+", body)) & off.keys()) for n, body in off.items()}
 
 
+# Include every non-trait definition and the trait methods called from them.
+required = {n for n in off if ".Insts." not in n}
+for n in reversed(list(off)):
+    if n in required:
+        required.update(deps[n])
+assert len(changed) == 153 and changed <= required
+
+
 def function(row):
     n = (row["module"] + "::" + row["item"]).replace("::", ".")
     if n not in off:
@@ -44,7 +52,7 @@ def group(name):
         for prefix in ("goldilocks", "baby_bear", "koala_bear"):
             if name.startswith(prefix + "."):
                 return prefix.title().replace("_", "")
-    return "Other"
+    return "Poseidon" if "poseidon2." in name else "Tower"
 
 
 def index_proof(n):
@@ -65,7 +73,7 @@ def index_proof(n):
     have loopEq := Refinement.{ns}.batch_inv_prefixes_loop0 _ (limitBound _ hv)
     simp only [ite_eq_left hn, e, lift, bind_ok, loopEq]
   · simp only [ite_eq_right hn]"""
-    if "wrapping_add" in off[n].replace("core.num.Usize.wrapping_add", "") and "Std.Usize.wrapping_add" in off[n]:
+    if "Std.Usize.wrapping_add" in off[n]:
         return """  by_cases hi : i < n
   · have hv : i.val < n.val := hi
     have hn := indexLt n
@@ -105,6 +113,27 @@ def equality(n):
     if n not in changed:
         if not rules:
             proof += "  rfl\n"
+    elif n.endswith(".verify_path"):
+        proof += """  by_cases h : depth < 64#usize
+  · have hv : depth.val < 64 := h
+    have e := shiftR index (UScalar.cast .U32 depth)
+      (by rw [SolmathFields.Correct.castU32 (by omega)]; exact hv)
+    simp only [ite_eq_left h, lift, bind_ok, e]
+  · simp only [ite_eq_right h]
+"""
+    elif n.endswith(".hash"):
+        rate = OFF + "." + n.rsplit(".", 1)[0] + ".RATE"
+        proof += f"""  have e := indexAdd {rate} 1#usize
+    (lt_of_lt_of_le (by unfold {rate}; decide) SolmathFields.Correct.sizeU)
+  simp only [e, lift]
+"""
+    elif n == "quintic.m31_mul_fast":
+        proof += """  have e := checkedMul (UScalar.cast .U64 a) (UScalar.cast .U64 b) (by
+    rw [SolmathFields.Correct.cast64, SolmathFields.Correct.cast64]
+    change a.val * b.val < 2^32 * 2^32
+    exact Nat.mul_lt_mul'' (SolmathFields.Correct.u32_lt a) (SolmathFields.Correct.u32_lt b))
+  simp only [lift, bind_ok, e]
+"""
     elif "Std.Usize.wrapping_" in body:
         proof += index_proof(n) + "\n"
     elif "Std.U64.wrapping_mul" in body:
@@ -113,9 +142,11 @@ def equality(n):
     checkedMul 2#u64 (UScalar.cast .U64 {prime[ns]}#u32) (by decide)]
 """
     else:
-        proof += "  simp (disch := decide) only [shiftL, shiftR, lift, bind_ok]\n"
+        # The two byte samplers contain up to eight slice conversions.
+        config = " (config := { maxSteps := 500000 })" if n.endswith("_sample_f") else ""
+        proof += f"  simp{config} (disch := decide) only [shiftL, shiftR]\n"
     if "match " in body and rules:
-        proof = proof.rstrip() + " <;> rfl\n"
+        proof = proof.rstrip() + "\n  rfl\n"
     return proof
 
 
@@ -133,7 +164,12 @@ set_option maxRecDepth 4096
 set_option linter.unusedSimpArgs false
 
 """
-    names = [n for n in off if group(n) == g and ".Insts." not in n and n != "qm31.Qm31.mul"]
+    if g in ("Poseidon", "Tower"):
+        imports = "import Poseidon\nimport RefineM31\n"
+        if g == "Poseidon":
+            imports += "import RefineGoldilocks\nimport RefineBabyBear\nimport RefineKoalaBear\n"
+        prelude = prelude.replace("import CheckedOps", imports + "import CheckedOps")
+    names = [n for n in off if group(n) == g and n in required and n != "qm31.Qm31.mul"]
     yield f"Refine{g}", prelude + "\n".join(equality(n) for n in names)
     selected = [row for row in rows if group(function(row)) == g]
     modules = sorted({r["file"][:-5] for r in selected})
@@ -167,7 +203,7 @@ if __name__ == "__main__":
     with (ROOT / "coverage.tsv").open() as src:
         rows = list(csv.DictReader(src, delimiter="\t"))
     print(len(changed), "changed definitions")
-    for g in ["M31", "Goldilocks", "BabyBear", "KoalaBear", "Other"]:
+    for g in ["M31", "Goldilocks", "BabyBear", "KoalaBear", "Poseidon", "Tower"]:
         if args.group and args.group != g:
             continue
         for module, content in generate(g, rows):
