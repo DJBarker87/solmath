@@ -182,138 +182,219 @@ theorem decic_mul_f_add_correct (x w : decic.Decic) (y : quintic.Quintic)
 
 /-! ## Karatsuba multiplication, fused multiply-add, squaring, and inversion -/
 
-private theorem off64_mul : decic.Decic.mul.OFF64 = Result.ok 137438953408#u64 := by
-  unfold decic.Decic.mul.OFF64 quintic.P_U64; rfl
+private theorem off3_mul : decic.Decic.mul.OFF3 = Result.ok 6442450941#u64 := by
+  unfold decic.Decic.mul.OFF3 quintic.P_U64; rfl
 
-private theorem off128_mul : decic.Decic.mul.OFF128 = Result.ok 274877906816#u64 := by
-  unfold decic.Decic.mul.OFF128 quintic.P_U64; rfl
+private theorem p_cast_zero : ((p : ℕ) : F) = 0 := ZMod.natCast_self p
 
-private theorem off64_mul_add : decic.Decic.mul_add.OFF64 = Result.ok 137438953408#u64 := by
-  unfold decic.Decic.mul_add.OFF64 quintic.P_U64; rfl
+private theorem decic_lo_fit {u : U64} {a : F} (hu : Fits5 u lazyCap a)
+    {v : U32} (hv : CanonM31 v) :
+    Fits5 (U64.wrapping_sub (U64.wrapping_add u quintic.P_U64) (UScalar.cast .U64 v))
+      (lazyCap + p) (a - absM31 v) := by
+  have h1 := hu.1
+  have h2 : v.val < p := hv
+  have ha := add64s (a := u) (b := quintic.P_U64) (by rw [quintic_p64_val]; unfold lazyCap p at *; omega)
+  rw [quintic_p64_val] at ha
+  have hle : v.val ≤ u.val + p := by omega
+  rw [Fits5, sub64s (by rw [ha, cast64]; exact hle), ha, cast64, Nat.cast_sub hle,
+    Nat.cast_add, hu.2, p_cast_zero, add_zero]
+  exact ⟨by omega, rfl⟩
 
-private theorem off128_mul_add : decic.Decic.mul_add.OFF128 = Result.ok 274877906816#u64 := by
-  unfold decic.Decic.mul_add.OFF128 quintic.P_U64; rfl
+private theorem decic_hi_fit {m : U64} {c : F} (hm : Fits5 m lazyCap c)
+    {lo p1 : U32} (hlo : CanonM31 lo) (hp1 : CanonM31 p1) :
+    Fits5 (U64.wrapping_sub (U64.wrapping_sub (U64.wrapping_add m 6442450941#u64) (UScalar.cast .U64 lo))
+        (U64.wrapping_add (UScalar.cast .U64 p1) (UScalar.cast .U64 p1)))
+      (lazyCap + 3 * p) (c - absM31 lo - (absM31 p1 + absM31 p1)) := by
+  have h1 := hm.1
+  have h2 : lo.val < p := hlo
+  have h3 : p1.val < p := hp1
+  have e3 : (6442450941#u64).val = 3 * p := rfl
+  have hc3 : ((3 * p : ℕ) : F) = 0 := by rw [Nat.cast_mul, p_cast_zero, mul_zero]
+  have ha := add64s (a := m) (b := 6442450941#u64) (by rw [e3]; unfold lazyCap p at *; omega)
+  rw [e3] at ha
+  have hl1 : lo.val ≤ m.val + 3 * p := by omega
+  have hb := sub64s (a := U64.wrapping_add m 6442450941#u64) (b := UScalar.cast .U64 lo) (by rw [ha, cast64]; exact hl1)
+  rw [ha, cast64] at hb
+  have hd : (U64.wrapping_add (UScalar.cast .U64 p1) (UScalar.cast .U64 p1)).val = p1.val + p1.val := by
+    rw [add64s (by rw [cast64]; unfold p at *; omega), cast64]
+  have hl2 : p1.val + p1.val ≤ m.val + 3 * p - lo.val := by omega
+  rw [Fits5, sub64s (by rw [hb, hd]; exact hl2), hb, hd, Nat.cast_sub hl2, Nat.cast_sub hl1,
+    Nat.cast_add, Nat.cast_add, hm.2, hc3, add_zero]
+  exact ⟨by omega, rfl⟩
 
-private theorem low_fit {x y : U64} {a b : F} (hx : Fits5 x cap5 a) (hy : Fits5 y cap5 b) :
-    Fits5 (U64.wrapping_sub (U64.wrapping_add x 137438953408#u64) y) 274877906816 (a - b) := by
-  have e : (137438953408#u64).val = cap5 := rfl
-  have hc : (cap5 : F) = 0 := by
-    change ((64 * p : ℕ) : F) = 0
-    rw [Nat.cast_mul, ZMod.natCast_self, mul_zero]
-  have h := hx.1; have h' := hy.1
-  have ha := add64s (a := x) (b := 137438953408#u64) (by rw [e]; unfold cap5 at *; omega)
-  rw [e] at ha
-  have hl : y.val ≤ x.val + cap5 := by omega
-  rw [Fits5, sub64s (by rw [ha]; exact hl), ha, Nat.cast_sub hl, Nat.cast_add,
-    hx.2, hy.2, hc, add_zero]
-  exact ⟨by unfold cap5 at *; omega, rfl⟩
+private theorem shl1_u32_val (v : U32) (hv : CanonM31 v) :
+    (U64.wrapping_shl (UScalar.cast .U64 v) 1#u32).val = 2 * v.val := by
+  have hv' : v.val < p := hv
+  have hbv : (U64.wrapping_shl (UScalar.cast .U64 v) 1#u32).val =
+      ((UScalar.cast .U64 v).val * 2 ^ 1) % 2 ^ 64 := by
+    change ((UScalar.cast .U64 v).bv <<< (1 % 64)).toNat = _
+    rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]; rfl
+  rw [hbv, cast64]
+  exact (Nat.mod_eq_of_lt (by unfold p at hv'; omega)).trans (by omega)
 
-private theorem high_fit {x y z : U64} {a b c : F}
-    (hx : Fits5 x cap5 a) (hy : Fits5 y cap5 b) (hz : Fits5 z cap5 c) :
-    Fits5 (U64.wrapping_sub (U64.wrapping_sub (U64.wrapping_add x 274877906816#u64) y) z)
-      412316860224 (a - b - c) := by
-  have e : (274877906816#u64).val = 2 * cap5 := rfl
-  have hc : ((2 * cap5 : ℕ) : F) = 0 := by
-    change ((128 * p : ℕ) : F) = 0
-    rw [Nat.cast_mul, ZMod.natCast_self, mul_zero]
-  have h := hx.1; have h' := hy.1; have h'' := hz.1
-  have ha := add64s (a := x) (b := 274877906816#u64) (by rw [e]; unfold cap5 at *; omega)
-  rw [e] at ha
-  have hl : y.val ≤ x.val + 2 * cap5 := by omega
-  have hm : z.val ≤ x.val + 2 * cap5 - y.val := by omega
-  have hb := sub64s (a := U64.wrapping_add x 274877906816#u64) (b := y) (by rw [ha]; exact hl)
-  rw [ha] at hb
-  rw [Fits5, sub64s (by rw [hb]; exact hm), hb, Nat.cast_sub hm, Nat.cast_sub hl,
-    Nat.cast_add, hx.2, hy.2, hz.2, hc, add_zero]
-  exact ⟨by unfold cap5 at *; omega, rfl⟩
+private theorem decic_s_fit {lo p1 w : U32} (hlo : CanonM31 lo) (hp1 : CanonM31 p1) (hw : CanonM31 w) :
+    Fits5 (U64.wrapping_sub
+        (U64.wrapping_add (U64.wrapping_add (UScalar.cast .U64 lo) (U64.wrapping_shl (UScalar.cast .U64 p1) 1#u32))
+          quintic.P_U64)
+        (UScalar.cast .U64 w))
+      (4 * p) (absM31 lo + 2 * absM31 p1 - absM31 w) := by
+  have h1 : lo.val < p := hlo
+  have h2 : p1.val < p := hp1
+  have h3 : w.val < p := hw
+  have hsh := shl1_u32_val p1 hp1
+  have ha1 : (U64.wrapping_add (UScalar.cast .U64 lo) (U64.wrapping_shl (UScalar.cast .U64 p1) 1#u32)).val =
+      lo.val + 2 * p1.val := by
+    rw [add64s (by rw [cast64, hsh]; unfold p at *; omega), cast64, hsh]
+  have ha2 : (U64.wrapping_add (U64.wrapping_add (UScalar.cast .U64 lo)
+      (U64.wrapping_shl (UScalar.cast .U64 p1) 1#u32)) quintic.P_U64).val =
+      lo.val + 2 * p1.val + p := by
+    rw [add64s (by rw [ha1, quintic_p64_val]; unfold p at *; omega), ha1, quintic_p64_val]
+  have hle : w.val ≤ lo.val + 2 * p1.val + p := by omega
+  rw [Fits5, sub64s (by rw [ha2, cast64]; exact hle), ha2, cast64, Nat.cast_sub hle,
+    Nat.cast_add, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, p_cast_zero, add_zero]
+  exact ⟨by omega, rfl⟩
+
+private theorem decic_diff_fit {a b : U32} (ha : CanonM31 a) (hb : CanonM31 b) :
+    Fits5 (U64.wrapping_sub (U64.wrapping_add (UScalar.cast .U64 a) quintic.P_U64) (UScalar.cast .U64 b))
+      (2 * p) (absM31 a - absM31 b) := by
+  have h1 : a.val < p := ha
+  have h2 : b.val < p := hb
+  have hadd : (U64.wrapping_add (UScalar.cast .U64 a) quintic.P_U64).val = a.val + p := by
+    rw [add64s (by rw [cast64, quintic_p64_val]; unfold p at *; omega), cast64, quintic_p64_val]
+  have hle : b.val ≤ a.val + p := by omega
+  rw [Fits5, sub64s (by rw [hadd, cast64]; exact hle), hadd, cast64, Nat.cast_sub hle,
+    Nat.cast_add, p_cast_zero, add_zero]
+  exact ⟨by omega, rfl⟩
 
 private theorem karatsuba_identity (a b c d : F5) :
     let j := algebraMap F5 G10
-    j (a * c - b * d) + yG10 * j ((a + b) * (c + d) - a * c - b * d) =
+    j (a * c - b * d) + yG10 * j ((a + b) * (c + d) - (a * c - b * d) - (b * d + b * d)) =
       (j a + yG10 * j b) * (j c + yG10 * j d) := by
   simp only [map_sub, map_mul, map_add]
   linear_combination -(algebraMap F5 G10 b * algebraMap F5 G10 d) * yG10_sq
 
-/-- **`Decic::mul`** computes multiplication in `G10 = F5[Y] / (Y^2 + 1)` via Karatsuba. -/
+private theorem q5_make0 (a b c d e : U32) : q5Limb (Array.make 5#usize [a, b, c, d, e]) 0 = a := rfl
+private theorem q5_make1 (a b c d e : U32) : q5Limb (Array.make 5#usize [a, b, c, d, e]) 1 = b := rfl
+private theorem q5_make2 (a b c d e : U32) : q5Limb (Array.make 5#usize [a, b, c, d, e]) 2 = c := rfl
+private theorem q5_make3 (a b c d e : U32) : q5Limb (Array.make 5#usize [a, b, c, d, e]) 3 = d := rfl
+private theorem q5_make4 (a b c d e : U32) : q5Limb (Array.make 5#usize [a, b, c, d, e]) 4 = e := rfl
+
+/-- **`Decic::mul`** computes multiplication in `G10 = F5[Y] / (Y^2 + 1)` via lazy Karatsuba. -/
 theorem decic_mul_correct (x y : decic.Decic) (hx : Canon10 x) (hy : Canon10 y) :
     ∃ z, decic.Decic.mul x y = Result.ok z ∧ Canon10 z ∧ absG10 z = absG10 x * absG10 y := by
+  obtain ⟨h, eh, ch, rh⟩ := quintic_mul_correct x.hi y.hi hx.2 hy.2
+  obtain ⟨ch0, ch1, ch2, ch3, ch4⟩ := ch
+  obtain ⟨l, el, a0, a1, a2, a3, a4, l0, l1, l2, l3, l4, rl⟩ := quintic_mul_lazy_correct x.lo y.lo hx.1 hy.1
+  obtain ⟨p0, ep0, cp0, rp0⟩ := reduce_fit (decic_lo_fit l0 ch0)
+  obtain ⟨p1, ep1, cp1, rp1⟩ := reduce_fit (decic_lo_fit l1 ch1)
+  obtain ⟨p2, ep2, cp2, rp2⟩ := reduce_fit (decic_lo_fit l2 ch2)
+  obtain ⟨p3, ep3, cp3, rp3⟩ := reduce_fit (decic_lo_fit l3 ch3)
+  obtain ⟨p4, ep4, cp4, rp4⟩ := reduce_fit (decic_lo_fit l4 ch4)
   obtain ⟨u, eu, cu, ru⟩ := quintic_add_correct x.lo x.hi hx.1 hx.2
   obtain ⟨v, ev, cv, rv⟩ := quintic_add_correct y.lo y.hi hy.1 hy.2
-  obtain ⟨l, el, a0, a1, a2, a3, a4, l0, l1, l2, l3, l4, rl⟩ := quintic_mul_raw_correct x.lo y.lo hx.1 hy.1
-  obtain ⟨h, eh, b0, b1, b2, b3, b4, h0, h1, h2, h3, h4, rh⟩ := quintic_mul_raw_correct x.hi y.hi hx.2 hy.2
-  obtain ⟨m, em, d0, d1, d2, d3, d4, m0, m1, m2, m3, m4, rm⟩ := quintic_mul_raw_correct u v cu cv
-  obtain ⟨p0, ep0, cp0, rp0⟩ := reduce_fit (low_fit l0 h0)
-  obtain ⟨p1, ep1, cp1, rp1⟩ := reduce_fit (low_fit l1 h1)
-  obtain ⟨p2, ep2, cp2, rp2⟩ := reduce_fit (low_fit l2 h2)
-  obtain ⟨p3, ep3, cp3, rp3⟩ := reduce_fit (low_fit l3 h3)
-  obtain ⟨p4, ep4, cp4, rp4⟩ := reduce_fit (low_fit l4 h4)
-  obtain ⟨q0, eq0, cq0, rq0⟩ := reduce_fit (high_fit m0 l0 h0)
-  obtain ⟨q1, eq1, cq1, rq1⟩ := reduce_fit (high_fit m1 l1 h1)
-  obtain ⟨q2, eq2, cq2, rq2⟩ := reduce_fit (high_fit m2 l2 h2)
-  obtain ⟨q3, eq3, cq3, rq3⟩ := reduce_fit (high_fit m3 l3 h3)
-  obtain ⟨q4, eq4, cq4, rq4⟩ := reduce_fit (high_fit m4 l4 h4)
+  obtain ⟨m, em, d0, d1, d2, d3, d4, m0, m1, m2, m3, m4, rm⟩ := quintic_mul_lazy_correct u v cu cv
+  obtain ⟨q0, eq0, cq0, rq0⟩ := reduce_fit (decic_hi_fit m0 cp0 ch0)
+  obtain ⟨q1, eq1, cq1, rq1⟩ := reduce_fit (decic_hi_fit m1 cp1 ch1)
+  obtain ⟨q2, eq2, cq2, rq2⟩ := reduce_fit (decic_hi_fit m2 cp2 ch2)
+  obtain ⟨q3, eq3, cq3, rq3⟩ := reduce_fit (decic_hi_fit m3 cp3 ch3)
+  obtain ⟨q4, eq4, cq4, rq4⟩ := reduce_fit (decic_hi_fit m4 cp4 ch4)
   refine ⟨⟨five p0 p1 p2 p3 p4, five q0 q1 q2 q3 q4⟩, ?_,
     ⟨⟨cp0, cp1, cp2, cp3, cp4⟩, ⟨cq0, cq1, cq2, cq3, cq4⟩⟩, ?_⟩
-  · simp only [decic.Decic.mul, el, eh, eu, ev, em, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
-      off64_mul, off128_mul, bind_lift, bind_ok, ep0, ep1, ep2, ep3, ep4, eq0, eq1, eq2, eq3, eq4, five]
-  · simp only [absG10, abs_five, rp0, rp1, rp2, rp3, rp4, rq0, rq1, rq2, rq3, rq4,
-      eval5_sub, rl, rh, rm, ru, rv]
+  · simp only [decic.Decic.mul, eh, el, eu, ev, em, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      q5_make0, q5_make1, q5_make2, q5_make3, q5_make4,
+      off3_mul, cn_add64, cn_sub64, bind_lift, bind_ok,
+      ep0, ep1, ep2, ep3, ep4, eq0, eq1, eq2, eq3, eq4, five]
+  · have rh' : eval5 (absM31 (q5Limb h 0)) (absM31 (q5Limb h 1)) (absM31 (q5Limb h 2))
+        (absM31 (q5Limb h 3)) (absM31 (q5Limb h 4)) = absF5 x.hi * absF5 y.hi := rh
+    have rlo : absF5 (five p0 p1 p2 p3 p4) = absF5 x.lo * absF5 y.lo - absF5 x.hi * absF5 y.hi := by
+      rw [abs_five, rp0, rp1, rp2, rp3, rp4, eval5_sub, rl, rh']
+    have rhi : absF5 (five q0 q1 q2 q3 q4) =
+        (absF5 x.lo + absF5 x.hi) * (absF5 y.lo + absF5 y.hi) -
+          (absF5 x.lo * absF5 y.lo - absF5 x.hi * absF5 y.hi) -
+          (absF5 x.hi * absF5 y.hi + absF5 x.hi * absF5 y.hi) := by
+      rw [abs_five, rq0, rq1, rq2, rq3, rq4, eval5_sub, eval5_sub, eval5_add, rm, ru, rv,
+        ← abs_five, rlo, rh']
+    simp only [absG10, rlo, rhi]
     exact karatsuba_identity _ _ _ _
 
 /-- **`Decic::mul_add`** computes `x * y + w` in `G10 = F5[Y] / (Y^2 + 1)`. -/
 theorem decic_mul_add_correct (x y w : decic.Decic) (hx : Canon10 x) (hy : Canon10 y) (hw : Canon10 w) :
     ∃ z, decic.Decic.mul_add x y w = Result.ok z ∧ Canon10 z ∧ absG10 z = absG10 x * absG10 y + absG10 w := by
-  obtain ⟨u, eu, cu, ru⟩ := quintic_add_correct x.lo x.hi hx.1 hx.2
-  obtain ⟨v, ev, cv, rv⟩ := quintic_add_correct y.lo y.hi hy.1 hy.2
-  obtain ⟨l, el, a0, a1, a2, a3, a4, l0, l1, l2, l3, l4, rl⟩ := quintic_mul_raw_correct x.lo y.lo hx.1 hy.1
-  obtain ⟨h, eh, b0, b1, b2, b3, b4, h0, h1, h2, h3, h4, rh⟩ := quintic_mul_raw_correct x.hi y.hi hx.2 hy.2
-  obtain ⟨m, em, d0, d1, d2, d3, d4, m0, m1, m2, m3, m4, rm⟩ := quintic_mul_raw_correct u v cu cv
+  obtain ⟨h, eh, ch, rh⟩ := quintic_mul_correct x.hi y.hi hx.2 hy.2
+  obtain ⟨ch0, ch1, ch2, ch3, ch4⟩ := ch
+  obtain ⟨l, el, a0, a1, a2, a3, a4, l0, l1, l2, l3, l4, rl⟩ := quintic_mul_lazy_correct x.lo y.lo hx.1 hy.1
   obtain ⟨wl0, wl1, wl2, wl3, wl4⟩ := hw.1
   obtain ⟨wh0, wh1, wh2, wh3, wh4⟩ := hw.2
-  obtain ⟨p0, ep0, cp0, rp0⟩ := reduce_fit (sum_fit (low_fit l0 h0) (limb_fit wl0) (by decide))
-  obtain ⟨p1, ep1, cp1, rp1⟩ := reduce_fit (sum_fit (low_fit l1 h1) (limb_fit wl1) (by decide))
-  obtain ⟨p2, ep2, cp2, rp2⟩ := reduce_fit (sum_fit (low_fit l2 h2) (limb_fit wl2) (by decide))
-  obtain ⟨p3, ep3, cp3, rp3⟩ := reduce_fit (sum_fit (low_fit l3 h3) (limb_fit wl3) (by decide))
-  obtain ⟨p4, ep4, cp4, rp4⟩ := reduce_fit (sum_fit (low_fit l4 h4) (limb_fit wl4) (by decide))
-  obtain ⟨q0, eq0, cq0, rq0⟩ := reduce_fit (sum_fit (high_fit m0 l0 h0) (limb_fit wh0) (by decide))
-  obtain ⟨q1, eq1, cq1, rq1⟩ := reduce_fit (sum_fit (high_fit m1 l1 h1) (limb_fit wh1) (by decide))
-  obtain ⟨q2, eq2, cq2, rq2⟩ := reduce_fit (sum_fit (high_fit m2 l2 h2) (limb_fit wh2) (by decide))
-  obtain ⟨q3, eq3, cq3, rq3⟩ := reduce_fit (sum_fit (high_fit m3 l3 h3) (limb_fit wh3) (by decide))
-  obtain ⟨q4, eq4, cq4, rq4⟩ := reduce_fit (sum_fit (high_fit m4 l4 h4) (limb_fit wh4) (by decide))
+  obtain ⟨p0, ep0, cp0, rp0⟩ := reduce_fit (sum_fit (decic_lo_fit l0 ch0) (limb_fit wl0) (by decide))
+  obtain ⟨p1, ep1, cp1, rp1⟩ := reduce_fit (sum_fit (decic_lo_fit l1 ch1) (limb_fit wl1) (by decide))
+  obtain ⟨p2, ep2, cp2, rp2⟩ := reduce_fit (sum_fit (decic_lo_fit l2 ch2) (limb_fit wl2) (by decide))
+  obtain ⟨p3, ep3, cp3, rp3⟩ := reduce_fit (sum_fit (decic_lo_fit l3 ch3) (limb_fit wl3) (by decide))
+  obtain ⟨p4, ep4, cp4, rp4⟩ := reduce_fit (sum_fit (decic_lo_fit l4 ch4) (limb_fit wl4) (by decide))
+  obtain ⟨s0, es0, cs0, rs0⟩ := reduce_fit (decic_s_fit cp0 ch0 wl0)
+  obtain ⟨s1, es1, cs1, rs1⟩ := reduce_fit (decic_s_fit cp1 ch1 wl1)
+  obtain ⟨s2, es2, cs2, rs2⟩ := reduce_fit (decic_s_fit cp2 ch2 wl2)
+  obtain ⟨s3, es3, cs3, rs3⟩ := reduce_fit (decic_s_fit cp3 ch3 wl3)
+  obtain ⟨s4, es4, cs4, rs4⟩ := reduce_fit (decic_s_fit cp4 ch4 wl4)
+  obtain ⟨u, eu, cu, ru⟩ := quintic_add_correct x.lo x.hi hx.1 hx.2
+  obtain ⟨v, ev, cv, rv⟩ := quintic_add_correct y.lo y.hi hy.1 hy.2
+  obtain ⟨m, em, d0, d1, d2, d3, d4, m0, m1, m2, m3, m4, rm⟩ := quintic_mul_lazy_correct u v cu cv
+  obtain ⟨q0, eq0, cq0, rq0⟩ := reduce_fit (sum_fit (decic_lo_fit m0 cs0) (limb_fit wh0) (by decide))
+  obtain ⟨q1, eq1, cq1, rq1⟩ := reduce_fit (sum_fit (decic_lo_fit m1 cs1) (limb_fit wh1) (by decide))
+  obtain ⟨q2, eq2, cq2, rq2⟩ := reduce_fit (sum_fit (decic_lo_fit m2 cs2) (limb_fit wh2) (by decide))
+  obtain ⟨q3, eq3, cq3, rq3⟩ := reduce_fit (sum_fit (decic_lo_fit m3 cs3) (limb_fit wh3) (by decide))
+  obtain ⟨q4, eq4, cq4, rq4⟩ := reduce_fit (sum_fit (decic_lo_fit m4 cs4) (limb_fit wh4) (by decide))
   refine ⟨⟨five p0 p1 p2 p3 p4, five q0 q1 q2 q3 q4⟩, ?_,
     ⟨⟨cp0, cp1, cp2, cp3, cp4⟩, ⟨cq0, cq1, cq2, cq3, cq4⟩⟩, ?_⟩
-  · simp only [decic.Decic.mul_add, el, eh, eu, ev, em, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
-      off64_mul_add, off128_mul_add, bind_lift, bind_ok,
-      ep0, ep1, ep2, ep3, ep4, eq0, eq1, eq2, eq3, eq4, five]
-  · simp only [absG10, abs_five, rp0, rp1, rp2, rp3, rp4, rq0, rq1, rq2, rq3, rq4,
-      eval5_add, eval5_sub, rl, rh, rm, ru, rv, map_add]
-    have hk := karatsuba_identity (absF5 x.lo) (absF5 x.hi) (absF5 y.lo) (absF5 y.hi)
-    dsimp only at hk
-    change algebraMap F5 G10 (absF5 x.lo * absF5 y.lo - absF5 x.hi * absF5 y.hi) +
-        algebraMap F5 G10 (absF5 w.lo) +
-        yG10 * (algebraMap F5 G10 ((absF5 x.lo + absF5 x.hi) * (absF5 y.lo + absF5 y.hi) -
-          absF5 x.lo * absF5 y.lo - absF5 x.hi * absF5 y.hi) + algebraMap F5 G10 (absF5 w.hi)) = _
-    linear_combination hk
+  · simp only [decic.Decic.mul_add, eh, el, eu, ev, em, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      q5_make0, q5_make1, q5_make2, q5_make3, q5_make4,
+      cn_add64, cn_sub64, bind_lift, bind_ok,
+      ep0, ep1, ep2, ep3, ep4, es0, es1, es2, es3, es4, eq0, eq1, eq2, eq3, eq4, five]
+  · have rh' : eval5 (absM31 (q5Limb h 0)) (absM31 (q5Limb h 1)) (absM31 (q5Limb h 2))
+        (absM31 (q5Limb h 3)) (absM31 (q5Limb h 4)) = absF5 x.hi * absF5 y.hi := rh
+    have rlo : absF5 (five p0 p1 p2 p3 p4) = absF5 x.lo * absF5 y.lo - absF5 x.hi * absF5 y.hi + absF5 w.lo := by
+      rw [abs_five, rp0, rp1, rp2, rp3, rp4, eval5_add, eval5_sub, rl, rh']; rfl
+    have rs_eq : absF5 (five s0 s1 s2 s3 s4) = absF5 x.lo * absF5 y.lo + absF5 x.hi * absF5 y.hi := by
+      rw [abs_five, rs0, rs1, rs2, rs3, rs4, rp0, rp1, rp2, rp3, rp4]
+      have hsub2 (a b c : F) : a - b + c + 2 * b - c = a + b := by ring
+      simp only [hsub2, eval5_add, rl, rh']
+    have rhi : absF5 (five q0 q1 q2 q3 q4) =
+        (absF5 x.lo + absF5 x.hi) * (absF5 y.lo + absF5 y.hi) -
+          (absF5 x.lo * absF5 y.lo + absF5 x.hi * absF5 y.hi) + absF5 w.hi := by
+      rw [abs_five, rq0, rq1, rq2, rq3, rq4, eval5_add, eval5_sub, rm, ru, rv, ← abs_five, rs_eq]; rfl
+    simp only [absG10, rlo, rhi, map_add, map_sub, map_mul]
+    linear_combination -(algebraMap F5 G10 (absF5 x.hi) * algebraMap F5 G10 (absF5 y.hi)) * yG10_sq
 
 /-- **`Decic::square`** computes `x^2` in `G10 = F5[Y] / (Y^2 + 1)`. -/
 theorem decic_square_correct (x : decic.Decic) (hx : Canon10 x) :
     ∃ z, decic.Decic.square x = Result.ok z ∧ Canon10 z ∧ absG10 z = absG10 x ^ 2 := by
-  obtain ⟨d, ed, cd, rd⟩ := quintic_sub_correct x.lo x.hi hx.1 hx.2
-  obtain ⟨s, es, cs, rs⟩ := quintic_add_correct x.lo x.hi hx.1 hx.2
-  obtain ⟨lo, elo, clo, rlo⟩ := quintic_mul_correct d s cd cs
-  obtain ⟨r, er, a0, a1, a2, a3, a4, h0, h1, h2, h3, h4, hr⟩ := quintic_mul_raw_correct x.lo x.hi hx.1 hx.2
-  obtain ⟨q0, eq0, cq0, rq0⟩ := reduce_fit (twice_fit h0 (by decide))
-  obtain ⟨q1, eq1, cq1, rq1⟩ := reduce_fit (twice_fit h1 (by decide))
-  obtain ⟨q2, eq2, cq2, rq2⟩ := reduce_fit (twice_fit h2 (by decide))
-  obtain ⟨q3, eq3, cq3, rq3⟩ := reduce_fit (twice_fit h3 (by decide))
-  obtain ⟨q4, eq4, cq4, rq4⟩ := reduce_fit (twice_fit h4 (by decide))
-  refine ⟨⟨lo, five q0 q1 q2 q3 q4⟩, ?_, ⟨clo, cq0, cq1, cq2, cq3, cq4⟩, ?_⟩
-  · simp only [decic.Decic.square, ed, es, elo, er, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
-      bind_lift, bind_ok, eq0, eq1, eq2, eq3, eq4, five]
-  · have h2 : eval5 (2 * a0) (2 * a1) (2 * a2) (2 * a3) (2 * a4) = 2 * eval5 a0 a1 a2 a3 a4 := by
-      simp only [eval5, map_mul, map_ofNat]; ring
-    simp only [absG10, abs_five, rlo, rd, rs, rq0, rq1, rq2, rq3, rq4, h2, hr,
-      map_mul, map_sub, map_add, map_ofNat]
+  obtain ⟨a0, a1, a2, a3, a4⟩ := hx.1
+  obtain ⟨b0, b1, b2, b3, b4⟩ := hx.2
+  obtain ⟨d0, ed0, cd0, rd0⟩ := reduce_fit (decic_diff_fit a0 b0)
+  obtain ⟨d1, ed1, cd1, rd1⟩ := reduce_fit (decic_diff_fit a1 b1)
+  obtain ⟨d2, ed2, cd2, rd2⟩ := reduce_fit (decic_diff_fit a2 b2)
+  obtain ⟨d3, ed3, cd3, rd3⟩ := reduce_fit (decic_diff_fit a3 b3)
+  obtain ⟨d4, ed4, cd4, rd4⟩ := reduce_fit (decic_diff_fit a4 b4)
+  obtain ⟨s0, es0, cs0, rs0⟩ := reduce_fit (sum_fit (limb_fit a0) (limb_fit b0) (by decide))
+  obtain ⟨s1, es1, cs1, rs1⟩ := reduce_fit (sum_fit (limb_fit a1) (limb_fit b1) (by decide))
+  obtain ⟨s2, es2, cs2, rs2⟩ := reduce_fit (sum_fit (limb_fit a2) (limb_fit b2) (by decide))
+  obtain ⟨s3, es3, cs3, rs3⟩ := reduce_fit (sum_fit (limb_fit a3) (limb_fit b3) (by decide))
+  obtain ⟨s4, es4, cs4, rs4⟩ := reduce_fit (sum_fit (limb_fit a4) (limb_fit b4) (by decide))
+  let diff := five d0 d1 d2 d3 d4
+  let sum := five s0 s1 s2 s3 s4
+  have cdiff : Canon5 diff := ⟨cd0, cd1, cd2, cd3, cd4⟩
+  have csum : Canon5 sum := ⟨cs0, cs1, cs2, cs3, cs4⟩
+  obtain ⟨lo, elo, clo, rlo⟩ := quintic_mul_correct diff sum cdiff csum
+  obtain ⟨hi, ehi, chi, rhi⟩ := quintic_mul_double_correct x.lo x.hi hx.1 hx.2
+  refine ⟨⟨lo, hi⟩, ?_, ⟨clo, chi⟩, ?_⟩
+  · dsimp only [diff, sum, five] at elo
+    simp only [decic.Decic.square, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      cn_add64, cn_sub64, bind_lift, bind_ok,
+      ed0, ed1, ed2, ed3, ed4, es0, es1, es2, es3, es4, elo, ehi]
+  · have rdiff : absF5 diff = absF5 x.lo - absF5 x.hi := by
+      rw [abs_five, rd0, rd1, rd2, rd3, rd4, eval5_sub]; rfl
+    have rsum : absF5 sum = absF5 x.lo + absF5 x.hi := by
+      rw [abs_five, rs0, rs1, rs2, rs3, rs4, eval5_add]; rfl
+    simp only [absG10, rlo, rdiff, rsum, rhi, map_mul, map_sub, map_add, map_ofNat]
     linear_combination -(algebraMap F5 G10 (absF5 x.hi) ^ 2) * yG10_sq
 
 private theorem f5_sum_sq_eq_zero {a b : F5} (h : a ^ 2 + b ^ 2 = 0) : a = 0 ∧ b = 0 := by
@@ -340,42 +421,81 @@ private theorem norm_g10_zero_iff (x : decic.Decic) :
     rw [h, zero_mul] at hprod
     exact (algebraMap F5 G10).injective (hprod.trans (map_zero _).symm)
 
+private theorem six_fit_2p {x : U64} {a : F} (hx : Fits5 x 4294967292 a) :
+    Fits5 (U64.wrapping_mul 6#u64 x) 25769803752 (6 * a) := by
+  have h := hx.1
+  have e : (6#u64).val = 6 := rfl
+  rw [Fits5, mul64s (by rw [e]; omega), e, Nat.cast_mul, hx.2, Nat.cast_ofNat]
+  exact ⟨by omega, rfl⟩
+
+/-- **`sum_of_squares`** computes `a^2 + b^2` in `F5 = F[X] / (X^5 - X - 6)`. -/
+theorem sum_of_squares_correct (a b : quintic.Quintic) (ha : Canon5 a) (hb : Canon5 b) :
+    ∃ z, decic.sum_of_squares a b = Result.ok z ∧ Canon5 z ∧ absF5 z = absF5 a ^ 2 + absF5 b ^ 2 := by
+  obtain ⟨a0, a1, a2, a3, a4⟩ := ha
+  obtain ⟨b0, b1, b2, b3, b4⟩ := hb
+  have t5a := sum_fit (product_fit a1 a4) (product_fit a2 a3) (by decide)
+  have t5b := sum_fit (product_fit b1 b4) (product_fit b2 b3) (by decide)
+  have c5 := sum_fit (fold_fit_p (self_add_fit t5a (by decide))) (fold_fit_p (self_add_fit t5b (by decide))) (by decide)
+  have c6 := sum_fit
+    (fold_fit_p (sum_fit (self_add_fit (product_fit a2 a4) (by decide)) (product_fit a3 a3) (by decide)))
+    (fold_fit_p (sum_fit (self_add_fit (product_fit b2 b4) (by decide)) (product_fit b3 b3) (by decide)))
+    (by decide)
+  have c7 := fold_fit_p (self_add_fit (sum_fit (product_fit a3 a4) (product_fit b3 b4) (by decide)) (by decide))
+  have c8 := fold_fit_p (sum_fit (product_fit a4 a4) (product_fit b4 b4) (by decide))
+  obtain ⟨r0, er0, cr0, vr0⟩ := reduce_fit (sum_fit (sum_fit (product_fit a0 a0) (product_fit b0 b0) (by decide))
+    (six_fit_2p c5) (by decide))
+  have t1 := sum_fit (product_fit a0 a1) (product_fit b0 b1) (by decide)
+  obtain ⟨r1, er1, cr1, vr1⟩ := reduce_fit (sum_fit (sum_fit (self_add_fit t1 (by decide)) c5 (by decide))
+    (six_fit_2p c6) (by decide))
+  have t2a := fold_fit_p (sum_fit (self_add_fit (product_fit a0 a2) (by decide)) (product_fit a1 a1) (by decide))
+  obtain ⟨r2, er2, cr2, vr2⟩ := reduce_fit (sum_fit (sum_fit (sum_fit (sum_fit t2a
+    (self_add_fit (product_fit b0 b2) (by decide)) (by decide)) (product_fit b1 b1) (by decide))
+    c6 (by decide)) (six_fit_p c7) (by decide))
+  have t3a := fold_fit_p (self_add_fit (sum_fit (product_fit a0 a3) (product_fit a1 a2) (by decide)) (by decide))
+  have t3b := self_add_fit (sum_fit (product_fit b0 b3) (product_fit b1 b2) (by decide)) (by decide)
+  obtain ⟨r3, er3, cr3, vr3⟩ := reduce_fit (sum_fit (sum_fit (sum_fit t3a t3b (by decide)) c7 (by decide))
+    (six_fit_p c8) (by decide))
+  have t4a := fold_fit_p (self_add_fit (sum_fit (product_fit a0 a4) (product_fit a1 a3) (by decide)) (by decide))
+  have t4b := fold_fit_p (self_add_fit (sum_fit (product_fit b0 b4) (product_fit b1 b3) (by decide)) (by decide))
+  obtain ⟨r4, er4, cr4, vr4⟩ := reduce_fit (sum_fit (sum_fit (sum_fit (sum_fit t4a t4b (by decide))
+    (product_fit a2 a2) (by decide)) (product_fit b2 b2) (by decide)) c8 (by decide))
+  refine ⟨five r0 r1 r2 r3 r4, ?_, ⟨cr0, cr1, cr2, cr3, cr4⟩, ?_⟩
+  · simp only [wide5] at er0 er1 er2 er3 er4
+    simp only [decic.sum_of_squares, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      bind_ok, bind_lift, cn_add64, cn_mul64, rem_p_eq, er0, er1, er2, er3, er4, five]
+  · rw [abs_five, vr0, vr1, vr2, vr3, vr4, absF5, absF5, ← eval5_square, ← eval5_square, ← eval5_add]
+    congr 1 <;> ring
+
 /-- **`Decic::try_inv`** computes the exact multiplicative inverse in `G10 = F5[Y] / (Y^2 + 1)`. -/
 theorem decic_try_inv_correct (x : decic.Decic) (hx : Canon10 x) :
     ∃ r, decic.Decic.try_inv x = Result.ok r ∧
       (r = none ↔ absG10 x = 0) ∧
       (∀ z, r = some z → Canon10 z ∧ absG10 z = (absG10 x)⁻¹) := by
-  obtain ⟨s0, es0, cs0, rs0⟩ := quintic_square_correct x.lo hx.1
-  obtain ⟨s1, es1, cs1, rs1⟩ := quintic_square_correct x.hi hx.2
-  obtain ⟨norm, enorm, cnorm, rnorm⟩ := quintic_add_correct s0 s1 cs0 cs1
-  rw [rs0, rs1] at rnorm
+  obtain ⟨norm, enorm, cnorm, rnorm⟩ := sum_of_squares_correct x.lo x.hi hx.1 hx.2
   obtain ⟨oi, eoi, hnone, hsome⟩ := inv_f_correct norm cnorm
   cases oi with
   | none =>
     have hn0 : absF5 x.lo ^ 2 + absF5 x.hi ^ 2 = 0 := rnorm ▸ hnone.mp rfl
     have hx0 : absG10 x = 0 := (norm_g10_zero_iff x).mp hn0
     refine ⟨none, ?_, by simp [hx0], by simp⟩
-    simp only [decic.Decic.try_inv, es0, es1, enorm, eoi, bind_ok,
-      core.option.Option.Insts.CoreOpsTry_traitTry.branch,
-      core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual]
+    simp only [decic.Decic.try_inv, enorm, eoi, bind_ok]
   | some invNorm =>
     have hnnz : absF5 norm ≠ 0 := fun h => by
       have := hnone.mpr h; contradiction
     have hxnz : absG10 x ≠ 0 := fun h => hnnz (rnorm.trans ((norm_g10_zero_iff x).mpr h))
     obtain ⟨cinv, rinv⟩ := hsome invNorm rfl
     obtain ⟨lo, elo, clo, rlo⟩ := quintic_mul_correct x.lo invNorm hx.1 cinv
-    obtain ⟨nhi, enhi, cnhi, rnhi⟩ := quintic_neg_correct x.hi hx.2
-    obtain ⟨hi, ehi, chi, rhi⟩ := quintic_mul_correct nhi invNorm cnhi cinv
+    obtain ⟨hi0, ehi0, chi0, rhi0⟩ := quintic_mul_correct x.hi invNorm hx.2 cinv
+    obtain ⟨hi, ehi, chi, rhi⟩ := quintic_neg_correct hi0 chi0
     refine ⟨some ⟨lo, hi⟩, ?_, by simp [hxnz], ?_⟩
-    · simp only [decic.Decic.try_inv, es0, es1, enorm, eoi, bind_ok,
-        core.option.Option.Insts.CoreOpsTry_traitTry.branch, elo, enhi, ehi]
+    · simp only [decic.Decic.try_inv, enorm, eoi, bind_ok, elo, ehi0, ehi]
     · intro z hz
       cases hz
       refine ⟨⟨clo, chi⟩, ?_⟩
       apply eq_inv_of_mul_eq_one_right
       have hmul : absG10 x * absG10 ⟨lo, hi⟩ =
           algebraMap F5 G10 ((absF5 x.lo ^ 2 + absF5 x.hi ^ 2) * (absF5 norm)⁻¹) := by
-        simp only [absG10, rlo, rhi, rnhi, rinv, map_mul, map_neg, map_add, map_pow]
+        simp only [absG10, rlo, rhi, rhi0, rinv, map_mul, map_neg, map_add, map_pow]
         linear_combination -(algebraMap F5 G10 (absF5 x.hi) ^ 2 * algebraMap F5 G10 (absF5 norm)⁻¹) * yG10_sq
       rw [hmul, ← rnorm, mul_inv_cancel₀ hnnz, map_one]
 
@@ -687,6 +807,7 @@ theorem gamma_sample_g_correct (block0 block1 : Array U8 32#usize) :
 #print axioms decic_mul_correct
 #print axioms decic_mul_add_correct
 #print axioms decic_square_correct
+#print axioms sum_of_squares_correct
 #print axioms decic_try_inv_correct
 #print axioms dense_dot_gf_new_correct
 #print axioms dense_dot_gf_push_correct
