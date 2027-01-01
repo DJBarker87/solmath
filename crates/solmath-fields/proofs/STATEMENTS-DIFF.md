@@ -1,6 +1,6 @@
 # Lean theorem statement audit (`ff2d420` to `solmath-fields-final`)
 
-This file compares every `theorem` and `lemma` statement across the 14 proof files in `proofs/lean/` (excluding generated files under `SolmathFields/`) between commit `ff2d420` (679 declarations) and the merged release tree (985 declarations). Across the common declarations, 9 internal helper statements changed, 75 internal helper declarations were removed, and 381 declarations were added. Every public-API theorem listed in `proofs/coverage.tsv` at `ff2d420` remains present with a byte-identical statement.
+This file compares every `theorem` and `lemma` statement across the 14 proof files in `proofs/lean/` (excluding generated files under `SolmathFields/`) between commit `ff2d420` (679 declarations) and the merged release tree (983 declarations). Across the common declarations, 9 internal helper statements changed, 77 declarations were removed, and 381 declarations were added. Every theorem listed in `proofs/coverage.tsv` at `ff2d420` for functions that remain in the crate remains present with a byte-identical statement; `SolmathFields.Correct.m31_inv_correct` (together with `SolmathFields.Correct.m31_inv_pow`) was removed with the dead `quintic::m31_inv` helper, which `quintic::m31_inv_chain` (`SolmathFields.Correct.m31_inv_chain_correct`) replaced.
 
 ## M31 width-24 Poseidon2 headline statements
 
@@ -26,9 +26,9 @@ Every changed statement is an internal helper lemma whose wording shifted becaus
 | `Quintic.lean` | `SolmathFields.Correct.limb_fit` | <code>theorem limb_fit {x : U32} (h : CanonM31 x) :<br>    Fits5 (UScalar.cast .U64 x) 2147483647 (absM31 x)</code> | <code>theorem limb_fit {x : U32} (h : CanonM31 x) :<br>    Fits5 (UScalar.cast .U64 x) 2147483646 (absM31 x)</code> |
 | `Quintic.lean` | `SolmathFields.Correct.norm_limb5` | <code>private theorem norm_limb5 (x y : quintic.Quintic) (hx : Canon5 x) (hy : Canon5 y)<br>    (h : absF5 y = adjoint5 (absF5 x)) :<br>    let w := fun i j =&gt; wide5 (q5Limb x i) (q5Limb y j)<br>    let add := U64.wrapping_add<br>    let v := fold64 (add (add (add (w 1 4) (w 2 3)) (w 3 2)) (w 4 1))<br>    ∃ z, quintic.red1 (add (fold64 (w 0 0)) (U64.wrapping_mul 6#u64 v)) = Result.ok z ∧<br>      CanonM31 z ∧ algebraMap F F5 (absM31 z) = absF5 x * adjoint5 (absF5 x)</code> | <code>private theorem norm_limb5 (x y : quintic.Quintic) (hx : Canon5 x) (hy : Canon5 y)<br>    (h : absF5 y = adjoint5 (absF5 x)) :<br>    let w := fun i j =&gt; wide5 (q5Limb x i) (q5Limb y j)<br>    let add := U64.wrapping_add<br>    let v := fold64 (add (add (add (w 1 4) (w 2 3)) (w 3 2)) (w 4 1))<br>    ∃ z, quintic.red1 (add (w 0 0) (U64.wrapping_mul 6#u64 v)) = Result.ok z ∧<br>      CanonM31 z ∧ algebraMap F F5 (absM31 z) = absF5 x * adjoint5 (absF5 x)</code> |
 
-## Removed declarations (75)
+## Removed declarations (77)
 
-All removed declarations are internal helper lemmas replaced when Poseidon2 rounds were fused and when quintic/decic arithmetic switched from wide-offset staging to direct modular reduction.
+The removed declarations comprise 75 internal helper lemmas replaced when Poseidon2 rounds were fused and when quintic/decic arithmetic switched from wide-offset staging to direct modular reduction, plus the two theorems (`m31_inv_pow` and `m31_inv_correct`) for the deleted dead helper `quintic::m31_inv`.
 
 ### `BabyBearPoseidon2.lean` (28)
 
@@ -69,6 +69,10 @@ All removed declarations are internal helper lemmas replaced when Poseidon2 roun
 - `SolmathFields.Correct.off128_mul_add`
 - `SolmathFields.Correct.off64_mul`
 - `SolmathFields.Correct.off64_mul_add`
+
+### `Inv.lean` (1)
+
+- `SolmathFields.Correct.m31_inv_pow`
 
 ### `KoalaBearPoseidon.lean` (28)
 
@@ -116,9 +120,10 @@ All removed declarations are internal helper lemmas replaced when Poseidon2 roun
 - `SolmathFields.Correct.reduce_lanes_ok`
 - `SolmathFields.Correct.rounds_loop`
 
-### `Quintic.lean` (1)
+### `Quintic.lean` (2)
 
 - `SolmathFields.Correct.m31_dot_loop_correct`
+- `SolmathFields.Correct.m31_inv_correct`
 
 ## Added declarations (381)
 
