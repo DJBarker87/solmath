@@ -4,14 +4,14 @@ I measured compute units (CU) in Mollusk 0.17.1 on sBPF v3 with Anza platform-to
 
 ## Standings against the fastest comparator
 
-For each of the 141 operation keys shared with an external library, I compared the measured CU per operation at the precision of the runner (two decimal places). The packed column refers to the ordinary public types. Where a wide implementation exists, the second comparison takes the lower of the two SolMath costs. Reference kernels measure overhead and do not enter the comparison. The fixed-chain Goldilocks inverses (`gl.inv`, `gl2.inv`, `gl5.inv`) and public-input variable-time Goldilocks inverses (`gl.inv_vartime`, `gl2.inv_vartime`, `gl5.inv_vartime`) each sit alongside Plonky3 0.8.0's variable-time `try_inverse` on separate keys. Run `python3 bench/standings.py` to reproduce the counts.
+For each of the 142 operation keys shared with an external library, I compared the measured CU per operation at the precision of the runner (two decimal places). The packed column refers to the ordinary public types. Where a wide implementation exists, the second comparison takes the lower of the two SolMath costs. Reference kernels measure overhead and do not enter the comparison. The fixed-chain Goldilocks inverses (`gl.inv`, `gl2.inv`, `gl5.inv`) and public-input variable-time Goldilocks inverses (`gl.inv_vartime`, `gl2.inv_vartime`, `gl5.inv_vartime`) each sit alongside Plonky3 0.8.0's variable-time `try_inverse` on separate keys. For `dot.bb` and `dot.kb`, Plonky3 0.8.0 is measured with `p3-monty-31`'s fixed-array delayed-reduction `dot_product::<1000>` at the same 1,000-term length as `BabyBear::dot_product` and `KoalaBear::dot_product`. Run `python3 bench/standings.py` to reproduce the counts.
 
 | SolMath representation | Overflow checks | Ahead | Tied | Behind |
 |:--|:--|--:|--:|--:|
-| Packed | off | 126 | 9 | 6 |
-| Packed | on | 129 | 9 | 3 |
-| Best of packed and wide | off | 128 | 10 | 3 |
-| Best of packed and wide | on | 131 | 10 | 0 |
+| Packed | off | 127 | 8 | 7 |
+| Packed | on | 130 | 9 | 3 |
+| Best of packed and wide | off | 129 | 9 | 4 |
+| Best of packed and wide | on | 132 | 10 | 0 |
 
 ### Operations with a faster comparator
 
@@ -22,6 +22,7 @@ For each of the 141 operation keys shared with an external library, I compared t
 | `kb.mul` | off | 2.88 | 2.62 | 2.62 | zqash-core (ad3ab6f2) |
 | `kb4.mul` | off | 68.50 | 67.50 | 67.50 | ed25519-pokos (7dfab6fd) |
 | `kb4.mul_base` | off | 9.62 | 8.62 | 8.88 | ed25519-pokos (7dfab6fd) |
+| `kb5.mul_base` | off | 12.12 | 12.12 | 11.88 | zqash-core (ad3ab6f2) |
 | `m31.neg` | off | 6.62 | 6.62 | 5.62 | Plonky3 0.8.0 |
 | `kb.mul` | on | 2.88 | 2.62 | 2.62 | zqash-core (ad3ab6f2) |
 | `kb4.mul_base` | on | 9.62 | 8.62 | 8.62 | ed25519-pokos (7dfab6fd) |
@@ -58,13 +59,13 @@ In a separate comparison I changed only the Poseidon2 implementation, keeping th
 
 Each program runs the kernel at two step counts. The CU difference divided by the step difference and operations per step gives the reported average. Setup cancels. Arithmetic chains run eight dependent operations per step including loads, stores and loop overhead. Negation passes its operand through `black_box` to prevent constant folding. Scalar and extension inverse chains (`*.inv` and `*.inv_vartime`) feed each output back into the next call, so they alternate between a value `x` and `1/x`; for Goldilocks, `gl.inv_fresh` and `gl.inv_vartime_fresh` additionally mix the output with `reduce(x ^ k)` to supply a fresh input on every call. The VM compute limit was 40,000,000 CU.
 
-An inner product (`ip.*`) iterates over pairs of inputs and adds their products. The dedicated slice rows call the corresponding public functions. A hash of two 32-byte values includes the cost of splitting 64 bytes into field elements. The raw Merkle rows recompute a depth-20 root with compression. The `merkle20_verify` rows include the depth and index checks. The two builds differ in the release overflow setting. Changes to program layout can alter CU counts.
+An inner product (`ip.*`) iterates over pairs of inputs and adds their products. The dedicated slice rows (`dot.*`, `*.sum`, `*.eval_poly`, `*.batch_inv*`) call the corresponding public functions; for `dot.bb` and `dot.kb`, Plonky3 0.8.0 calls its fixed-array `dot_product::<1000>` (`p3-monty-31/src/monty_31.rs`). A hash of two 32-byte values includes the cost of splitting 64 bytes into field elements. The raw Merkle rows recompute a depth-20 root with compression. The `merkle20_verify` rows include the depth and index checks. The two builds differ in the release overflow setting. Changes to program layout can alter CU counts.
 
 ### Revisions
 
 | item | revision |
 |:--|:--|
-| solmath-fields `src/` | unreleased `0.2.0` at `7070474` (translation `Funs.lean` sha256 `1af7d5c9fdd2`, `Types.lean` `e383162864d0`) |
+| solmath-fields `src/` | `0.2.0` at `464781d` (translation `Funs.lean` sha256 `6b2d7a2c1067`, `SolmathFieldsChecked/Funs.lean` `2f37939db5cb`, `Types.lean` `1f2cb8df982b`) |
 | Plonky3 | `p3-baby-bear`, `p3-goldilocks`, `p3-koala-bear`, `p3-mersenne-31`, `p3-field`, `p3-poseidon2`, `p3-symmetric` 0.8.0 (crates.io; `bench/program/Cargo.lock`) |
 | Starkraft | `stark-field` from github.com/blueshift-gg/starkraft rev `447769e3bcf8faa72374bd6f17f6032a1df48454`, MIT licence; dependency of the bench program only, nothing copied into the crate |
 | sbpf-stark-preview | `sbpf-stark-preview` from github.com/Impius-Lab/sbpf-zk-bilinear rev `8a8839bb91c61b7afa2a813e6a27468b867ce688`, MIT OR Apache-2.0 licence; dependency of the bench program and runner only, nothing copied into the crate |
@@ -81,7 +82,7 @@ An inner product (`ip.*`) iterates over pairs of inputs and adds their products.
 ### Reproduction
 
 ```sh
-SOURCE_REVISION=7070474230a15e6bf975a71fa85084f597c13346 RUNNER_TOOLCHAIN=nightly RUNNER_FLAGS=--ignore-rust-version bench/run.sh PLATFORM_TOOLS_DIR
+SOURCE_REVISION=464781d906e0bcf6cc6d63fa3459b8907ce9a823 RUNNER_TOOLCHAIN=nightly RUNNER_FLAGS=--ignore-rust-version bench/run.sh PLATFORM_TOOLS_DIR
 python3 bench/standings.py
 ```
 
@@ -115,7 +116,7 @@ I counted instructions by class in [Mollusk traces](out/profile.txt) with overfl
 | Features | ELF bytes | Text bytes | Read-only data bytes |
 | :-- | --: | --: | --: |
 | none | 800 | 16 | 8 |
-| m31 | 2936 | 2072 | 8 |
+| m31 | 2944 | 2072 | 8 |
 | m31 poseidon2 | 17560 | 14800 | 864 |
 | baby-bear | 3560 | 2776 | 8 |
 | baby-bear poseidon2 | 59408 | 55000 | 8 |
@@ -157,27 +158,27 @@ The [generated tables](out/TABLES.md) below use rounded figures. Each pair lists
 | `m31.bytes` | M31 to/from_le_bytes round trip | 5.62 |  |  |  |  |  |  |  |  |  |  |  |
 | `m31.u32` | M31 get/new round trip | 5.62 |  | 18.6 |  |  |  |  |  |  |  |  |  |
 | `qm31.add` | QM31 add | 16.1 |  | 33.8 / 37.2 |  | 55.0 / 54.5 |  |  |  | 29.1 / 41.9 |  |  |  |
-| `qm31.sub` | QM31 sub | 14.9 / 15.0 |  | 44.7 / 52.9 |  |  |  |  |  | 26.2 / 51.0 |  |  |  |
-| `qm31.neg` | QM31 neg incl. black_box | 18.6 / 18.9 |  |  |  |  |  |  |  | 27.0 / 38.5 |  |  |  |
-| `qm31.mul` | QM31 mul | 79.4 / 78.9 |  | 314 / 378 |  | 605 |  |  |  | 281 / 379 |  |  |  |
+| `qm31.sub` | QM31 sub | 15.0 |  | 44.7 / 52.9 |  |  |  |  |  | 26.2 / 51.0 |  |  |  |
+| `qm31.neg` | QM31 neg incl. black_box | 18.6 |  |  |  |  |  |  |  | 27.0 / 38.5 |  |  |  |
+| `qm31.mul` | QM31 mul | 78.5 / 78.0 |  | 314 / 378 |  | 605 |  |  |  | 281 / 379 |  |  |  |
 | `qm31.square` | QM31 square | 44.0 |  | 241 / 273 |  |  |  |  |  | 244 / 347 |  |  |  |
 | `qm31.mul_base` | QM31 mul by M31 | 9.62 |  |  |  |  |  |  |  |  |  |  |  |
 | `qm31.inv` | QM31 inverse | 190 |  | 1,386 / 1,856 |  |  |  |  |  | 1,294 / 1,376 |  |  |  |
-| `qm31.bytes` | QM31 to/from_le_bytes round trip | 139 / 140 |  |  |  |  |  |  |  |  |  |  |  |
+| `qm31.bytes` | QM31 to/from_le_bytes round trip | 137 |  |  |  |  |  |  |  |  |  |  |  |
 | `qm31.mul_karatsuba9` | QM31 mul (mul_karatsuba9) |  |  |  |  | 461 |  |  |  |  |  |  |  |
-| `quintic.add` | Quintic add | 18.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.add` | Quintic add | 18.8 / 18.9 |  |  |  |  |  |  |  |  |  |  |  |
 | `quintic.sub` | Quintic sub | 23.8 |  |  |  |  |  |  |  |  |  |  |  |
-| `quintic.mul` | Quintic mul | 124 / 126 |  |  |  |  |  |  |  |  |  |  |  |
-| `quintic.square` | Quintic square | 66.6 / 68.1 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.mul` | Quintic mul | 126 / 126 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.square` | Quintic square | 66.1 / 66.6 |  |  |  |  |  |  |  |  |  |  |  |
 | `quintic.mul_base` | Quintic mul by M31 | 11.9 |  |  |  |  |  |  |  |  |  |  |  |
-| `quintic.inv` | Quintic inverse | 589 |  |  |  |  |  |  |  |  |  |  |  |
-| `quintic.bytes` | Quintic to/from_le_bytes round trip | 30.9 / 30.6 |  |  |  |  |  |  |  |  |  |  |  |
-| `decic.add` | Decic add | 40.0 / 40.2 |  |  |  |  |  |  |  |  |  |  |  |
-| `decic.sub` | Decic sub | 49.8 |  |  |  |  |  |  |  |  |  |  |  |
-| `decic.mul` | Decic mul | 508 |  |  |  |  |  |  |  |  |  |  |  |
-| `decic.square` | Decic square | 329 / 325 |  |  |  |  |  |  |  |  |  |  |  |
-| `decic.inv` | Decic inverse | 1,046 |  |  |  |  |  |  |  |  |  |  |  |
-| `decic.bytes` | Decic to/from_le_bytes round trip | 65.2 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.inv` | Quintic inverse | 587 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.bytes` | Quintic to/from_le_bytes round trip | 29.4 / 30.0 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.add` | Decic add | 40.0 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.sub` | Decic sub | 49.9 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.mul` | Decic mul | 510 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.square` | Decic square | 326 / 341 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.inv` | Decic inverse | 1,044 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.bytes` | Decic to/from_le_bytes round trip | 64.2 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb.add` | BabyBear add | 3.12 |  | 6.36 / 9.36 | 5.88 / 6.88 |  | 6.36 |  |  |  |  |  | 5.88 |
 | `bb.sub` | BabyBear sub | 3.88 |  | 8.02 | 6 / 7 |  |  |  |  |  |  |  | 5.88 |
 | `bb.neg` | BabyBear neg incl. black_box | 7.62 |  | 8.75 | 8.75 |  |  |  |  |  |  |  | 8.75 / 9.5 |
@@ -252,8 +253,8 @@ The [generated tables](out/TABLES.md) below use rounded figures. Each pair lists
 | `ip.bb` | BabyBear 1,000-term inner product | 11,030 |  | 24,139 / 27,144 | 14,019 |  |  |  |  |  |  |  |  |
 | `ip.kb` | KoalaBear 1,000-term inner product | 11,030 |  | 24,173 / 27,178 |  |  |  |  |  |  |  |  |  |
 | `dot.m31` | M31 dot_product, 1,000 terms | 4,905 |  |  |  |  |  |  |  |  |  |  |  |
-| `dot.bb` | BabyBear dot_product, 1,000 terms | 4,905 |  |  |  |  |  |  |  |  |  |  |  |
-| `dot.kb` | KoalaBear dot_product, 1,000 terms | 4,905 |  |  |  |  |  |  |  |  |  | 5,772 |  |
+| `dot.bb` | BabyBear dot_product, 1,000 terms | 4,905 |  | 6,964 / 23,860 |  |  |  |  |  |  |  |  |  |
+| `dot.kb` | KoalaBear dot_product, 1,000 terms | 4,905 |  | 6,922 / 23,884 |  |  |  |  |  |  |  | 5,772 |  |
 | `m31.sum` | M31 sum, 1,000 terms | 2,281 |  |  |  |  |  |  |  |  |  |  |  |
 | `m31.eval_poly` | M31 eval_poly, 1,000 terms | 4,788 |  |  |  |  |  |  |  |  |  |  |  |
 | `m31.batch_inv_into` | M31 batch_inv_into, 64 elements | 1,079 |  |  |  |  |  |  |  |  |  |  |  |
@@ -275,9 +276,9 @@ The [generated tables](out/TABLES.md) below use rounded figures. Each pair lists
 | `kb4.rawext_neg` | KoalaBear Ext4 neg incl. black_box (RawExt) |  |  |  |  |  |  |  | 27.1 / 33.6 |  |  |  |  |
 | `kb4.rawext_mul` | KoalaBear Ext4 mul (RawExt [u32; 4]) |  |  |  |  |  |  |  | 70.2 / 77.2 |  |  |  |  |
 | `kb5.add` | KoalaBear Ext5 add | 20.4 |  | 37.2 / 61.6 |  |  |  |  |  |  | 34.5 |  |  |
-| `kb5.sub` | KoalaBear Ext5 sub | 24.1 |  | 58.9 / 59.4 |  |  |  |  |  |  | 39.5 / 47.5 |  |  |
-| `kb5.mul` | KoalaBear Ext5 mul | 128 |  | 324 / 443 |  |  |  |  |  |  | 144 / 248 |  |  |
-| `kb5.mul_base` | KoalaBear Ext5 mul by base | 11.9 |  |  |  |  |  |  |  |  | 11.9 |  |  |
+| `kb5.sub` | KoalaBear Ext5 sub | 24.6 / 23.8 |  | 58.9 / 59.4 |  |  |  |  |  |  | 39.5 / 47.5 |  |  |
+| `kb5.mul` | KoalaBear Ext5 mul | 134 / 133 |  | 324 / 443 |  |  |  |  |  |  | 144 / 248 |  |  |
+| `kb5.mul_base` | KoalaBear Ext5 mul by base | 12.1 / 11.9 |  |  |  |  |  |  |  |  | 11.9 |  |  |
 | `kb5.inv` | KoalaBear Ext5 inverse | 605 |  | 2,444 / 3,128 |  |  |  |  |  |  | 4,955 / 27,109 |  |  |
 | `kb5.dot_base` | KoalaBear Ext5 dot_base, 256 terms | 6,141 |  |  |  |  |  |  |  |  | 7,853 / 13,423 |  |  |
 | `kb5.horner_base` | KoalaBear Ext5 horner_base, 64 terms |  |  |  |  |  |  |  |  |  | 1,612 / 20,942 |  |  |
@@ -311,10 +312,10 @@ The [generated tables](out/TABLES.md) below use rounded figures. Each pair lists
 | `p2.kbw16.merkle20_verify` | KoalaBear width 16 merkle::verify_path depth 20 | 97,172 |  |  |  |  |  |  |  |  |  |  |  |
 | `p2.kbw24.merkle20_verify` | KoalaBear width 24 merkle::verify_path depth 20 | 154,459 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb5.add` | BabyBear Ext5 add | 20.4 |  | 36.5 / 61.3 |  |  |  |  |  |  |  |  |  |
-| `bb5.sub` | BabyBear Ext5 sub | 22.1 |  | 59.4 |  |  |  |  |  |  |  |  |  |
+| `bb5.sub` | BabyBear Ext5 sub | 23.5 |  | 59.4 |  |  |  |  |  |  |  |  |  |
 | `bb5.neg` | BabyBear Ext5 neg incl. black_box | 32.8 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb5.mul` | BabyBear Ext5 mul | 118 |  | 295 / 376 |  |  |  |  |  |  |  |  |  |
-| `bb5.square` | BabyBear Ext5 square | 61.2 |  | 216 / 242 |  |  |  |  |  |  |  |  |  |
+| `bb5.mul` | BabyBear Ext5 mul | 119 |  | 295 / 376 |  |  |  |  |  |  |  |  |  |
+| `bb5.square` | BabyBear Ext5 square | 62.4 |  | 216 / 242 |  |  |  |  |  |  |  |  |  |
 | `bb5.mul_base` | BabyBear Ext5 mul by base | 11.9 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb5.frobenius` | BabyBear Ext5 frobenius | 9.62 |  | 85.8 |  |  |  |  |  |  |  |  |  |
 | `bb5.inv` | BabyBear Ext5 inverse | 374 |  | 1,976 / 2,573 |  |  |  |  |  |  |  |  |  |
@@ -323,38 +324,38 @@ The [generated tables](out/TABLES.md) below use rounded figures. Each pair lists
 | `bb5.dot_product` | BabyBear Ext5 dot_product, 256 terms | 35,305 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb5.batch_inv` | BabyBear Ext5 batch_inv, 64 elements | 20,930 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb5.eval_poly` | BabyBear Ext5 eval_poly, 64 terms | 8,646 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb5.mul_add` | BabyBear Ext5 mul_add | 130 / 129 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb5.mul_double` | BabyBear Ext5 mul_double | 125 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb10.add` | BabyBear Ext10 add | 43.8 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb10.sub` | BabyBear Ext10 sub | 71.4 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.mul_add` | BabyBear Ext5 mul_add | 128 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.mul_double` | BabyBear Ext5 mul_double | 129 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.add` | BabyBear Ext10 add | 43.4 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.sub` | BabyBear Ext10 sub | 72.1 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb10.neg` | BabyBear Ext10 neg incl. black_box | 53.9 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb10.mul` | BabyBear Ext10 mul | 507 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb10.square` | BabyBear Ext10 square | 351 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb10.mul_base` | BabyBear Ext10 mul by base | 27.1 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb10.mul_f` | BabyBear Ext10 mul by Ext5 | 270 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb10.inv` | BabyBear Ext10 inverse | 858 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb10.bytes` | BabyBear Ext10 to/from_le_bytes round trip | 51.6 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.mul` | BabyBear Ext10 mul | 515 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.square` | BabyBear Ext10 square | 342 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.mul_base` | BabyBear Ext10 mul by base | 26.6 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.mul_f` | BabyBear Ext10 mul by Ext5 | 271 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.inv` | BabyBear Ext10 inverse | 860 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.bytes` | BabyBear Ext10 to/from_le_bytes round trip | 52.6 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb10.dot_f` | BabyBear Ext10 dot_f, 64 terms | 18,742 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb10.dot_product` | BabyBear Ext10 dot_product, 64 terms | 31,044 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb10.batch_inv` | BabyBear Ext10 batch_inv, 64 elements | 49,210 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb10.dot_base` | BabyBear Ext10 dot_base, 64 terms | 4,995 |  |  |  |  |  |  |  |  |  |  |  |
-| `bb10.mul_add` | BabyBear Ext10 mul_add | 532 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.mul_add` | BabyBear Ext10 mul_add | 534 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb5.neg` | KoalaBear Ext5 neg incl. black_box | 32.8 |  |  |  |  |  |  |  |  |  |  |  |
-| `kb5.square` | KoalaBear Ext5 square | 71.2 |  | 272 / 338 |  |  |  |  |  |  |  |  |  |
-| `kb5.frobenius` | KoalaBear Ext5 frobenius | 65.1 |  | 143 / 156 |  |  |  |  |  |  |  |  |  |
+| `kb5.square` | KoalaBear Ext5 square | 72.2 / 71.9 |  | 272 / 338 |  |  |  |  |  |  |  |  |  |
+| `kb5.frobenius` | KoalaBear Ext5 frobenius | 67.2 / 66.8 |  | 143 / 156 |  |  |  |  |  |  |  |  |  |
 | `kb5.bytes` | KoalaBear Ext5 to/from_le_bytes round trip | 27.8 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb5.dot_product` | KoalaBear Ext5 dot_product, 256 terms | 35,318 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb5.batch_inv` | KoalaBear Ext5 batch_inv, 64 elements | 30,217 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb5.eval_poly` | KoalaBear Ext5 eval_poly, 64 terms | 8,461 |  |  |  |  |  |  |  |  |  |  |  |
-| `kb5.mul_add` | KoalaBear Ext5 mul_add | 134 |  |  |  |  |  |  |  |  |  |  |  |
-| `kb5.mul_double` | KoalaBear Ext5 mul_double | 136 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.mul_add` | KoalaBear Ext5 mul_add | 134 / 135 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.mul_double` | KoalaBear Ext5 mul_double | 137 / 136 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb10.add` | KoalaBear Ext10 add | 43.4 |  |  |  |  |  |  |  |  |  |  |  |
-| `kb10.sub` | KoalaBear Ext10 sub | 71.6 |  |  |  |  |  |  |  |  |  |  |  |
-| `kb10.neg` | KoalaBear Ext10 neg incl. black_box | 53.9 |  |  |  |  |  |  |  |  |  |  |  |
-| `kb10.mul` | KoalaBear Ext10 mul | 543 |  |  |  |  |  |  |  |  |  |  |  |
-| `kb10.square` | KoalaBear Ext10 square | 380 |  |  |  |  |  |  |  |  |  |  |  |
-| `kb10.mul_base` | KoalaBear Ext10 mul by base | 27.2 |  |  |  |  |  |  |  |  |  |  |  |
-| `kb10.mul_f` | KoalaBear Ext10 mul by Ext5 | 294 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.sub` | KoalaBear Ext10 sub | 72.1 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.neg` | KoalaBear Ext10 neg incl. black_box | 53.6 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.mul` | KoalaBear Ext10 mul | 536 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.square` | KoalaBear Ext10 square | 379 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.mul_base` | KoalaBear Ext10 mul by base | 26.9 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.mul_f` | KoalaBear Ext10 mul by Ext5 | 296 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb10.inv` | KoalaBear Ext10 inverse | 1,136 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb10.bytes` | KoalaBear Ext10 to/from_le_bytes round trip | 51.5 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb10.dot_f` | KoalaBear Ext10 dot_f, 64 terms | 20,529 |  |  |  |  |  |  |  |  |  |  |  |
@@ -458,7 +459,7 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 |:--|:--|--:|
 | `m31.neg` | solmath-fields | 2.00 / 2.00 |
 | `m31.neg` | Plonky3 0.8.0 | 1.00 / 4.00 |
-| `qm31.neg` | solmath-fields | 11.50 / 11.76 |
+| `qm31.neg` | solmath-fields | 11.50 / 11.50 |
 | `qm31.neg` | aten-constraints (a9401253) | 19.88 / 31.38 |
 | `bb.neg` | solmath-fields | 3.00 / 3.00 |
 | `bb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
@@ -470,7 +471,7 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | `kb4.rawext_neg` | ed25519-pokos (7dfab6fd) | 20.00 / 26.50 |
 | `kb4.neg` | audren-stark-core (9192e4a0) | 23.63 / 23.63 |
 | `bb10.neg` | solmath-fields | 41.26 / 41.26 |
-| `kb10.neg` | solmath-fields | 41.26 / 41.26 |
+| `kb10.neg` | solmath-fields | 41.00 / 41.00 |
 | `gl.neg` | solmath-fields | 3.00 / 3.00 |
 | `gl.neg` | Plonky3 0.8.0 | 3.00 / 3.00 |
 | `gl2.neg` | solmath-fields | 5.50 / 5.50 |
@@ -481,7 +482,7 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | features | ELF bytes | .text bytes | .rodata bytes |
 |:--|--:|--:|--:|
 | none | 800 | 16 | 8 |
-| m31 | 2,936 | 2,072 | 8 |
+| m31 | 2,944 | 2,072 | 8 |
 | m31 poseidon2 | 17,560 | 14,800 | 864 |
 | baby-bear | 3,560 | 2,776 | 8 |
 | baby-bear poseidon2 | 59,408 | 55,000 | 8 |
@@ -544,11 +545,11 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | p2_goldilocks_w12_merkle_verify | 152 |
 | p2_koalabear_w24_compress | 152 |
 | (own frame) koala_bear::quintic::7Q::eval_poly | 144 |
-| kb5_pow | 144 |
 | (own frame) baby_bear::quintic::7Q::eval_poly | 136 |
 | (own frame) koala_bear::quintic::inv_f | 136 |
 | decic_mul | 136 |
 | goldilocks_dot_product | 136 |
+| kb5_pow | 136 |
 | p2_goldilocks_w12_permute | 136 |
 | p2_goldilocks_w16_compress | 136 |
 | (own frame) goldilocks::ext5_dot_chunk | 128 |
@@ -605,19 +606,19 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | (own frame) goldilocks::poseidon2::w16::partial_step | 56 |
 | (own frame) poseidon2::full_round_carry | 48 |
 | (own frame) poseidon2::partial_k2_last | 48 |
+| kb5_mul | 48 |
 | bb5_try_inv | 44 |
 | kb5_try_inv | 44 |
 | quintic_try_inv | 44 |
 | (own frame) goldilocks::poseidon2::w8::partial_step | 40 |
 | babybear_batch_inv | 40 |
 | decic_square | 40 |
-| kb10_mul_f | 40 |
 | kb10_square | 40 |
-| kb5_mul | 40 |
 | koalabear_batch_inv | 40 |
 | m31_batch_inv | 40 |
 | (own frame) goldilocks::10::try_inv | 32 |
 | babybear_batch_inv_into | 32 |
+| kb10_mul_f | 32 |
 | koalabear_batch_inv_into | 32 |
 | m31_batch_inv_into | 32 |
 | (own frame) baby_bear::poseidon2::w24::permute_lanes | 24 |
@@ -631,13 +632,13 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | (own frame) goldilocks::ext2_dot_chunk | 16 |
 | (own frame) koala_bear::poseidon2::w24::permute_lanes | 16 |
 | bb10_square | 16 |
-| bb5_mul | 16 |
 | goldilocks_pow | 16 |
 | goldilocksext2_mul | 16 |
 | goldilocksext2_square | 16 |
 | goldilocksext2_try_inv | 16 |
 | (own frame) koala_bear::poseidon2::w16::mix_all_cols | 8 |
 | babybearext4wide_mul | 8 |
+| bb5_mul | 8 |
 | goldilocksext2_mul_base | 8 |
 | goldilocksext2_try_inv_vartime | 8 |
 | goldilocksext5_from_le_bytes | 8 |

@@ -50,11 +50,11 @@
 152		p2_goldilocks_w12_merkle_verify
 152		p2_koalabear_w24_compress
 144		(own frame) koala_bear::quintic::7Q::eval_poly
-144		kb5_pow
 136		(own frame) baby_bear::quintic::7Q::eval_poly
 136		(own frame) koala_bear::quintic::inv_f
 136		decic_mul
 136		goldilocks_dot_product
+136		kb5_pow
 136		p2_goldilocks_w12_permute
 136		p2_goldilocks_w16_compress
 128	128	(own frame) goldilocks::ext5_dot_chunk
@@ -111,19 +111,19 @@
 56	64	(own frame) goldilocks::poseidon2::w16::partial_step
 48	64	(own frame) poseidon2::full_round_carry
 48	64	(own frame) poseidon2::partial_k2_last
+48	64	kb5_mul
 44	64	bb5_try_inv
 44	64	kb5_try_inv
 44	64	quintic_try_inv
 40	64	(own frame) goldilocks::poseidon2::w8::partial_step
 40	64	babybear_batch_inv
 40	64	decic_square
-40	64	kb10_mul_f
 40	64	kb10_square
-40	64	kb5_mul
 40	64	koalabear_batch_inv
 40	64	m31_batch_inv
 32	64	(own frame) goldilocks::10::try_inv
 32	64	babybear_batch_inv_into
+32	64	kb10_mul_f
 32	64	koalabear_batch_inv_into
 32	64	m31_batch_inv_into
 24	64	(own frame) baby_bear::poseidon2::w24::permute_lanes
@@ -137,13 +137,13 @@
 16	64	(own frame) goldilocks::ext2_dot_chunk
 16	64	(own frame) koala_bear::poseidon2::w24::permute_lanes
 16	64	bb10_square
-16	64	bb5_mul
 16	64	goldilocks_pow
 16	64	goldilocksext2_mul
 16	64	goldilocksext2_square
 16	64	goldilocksext2_try_inv
 8	64	(own frame) koala_bear::poseidon2::w16::mix_all_cols
 8	64	babybearext4wide_mul
+8	64	bb5_mul
 8	64	goldilocksext2_mul_base
 8	64	goldilocksext2_try_inv_vartime
 8	64	goldilocksext5_from_le_bytes
