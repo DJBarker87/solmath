@@ -4174,7 +4174,7 @@ def decic.Decic.Insts.CoreMarkerCopy : core.marker.Copy decic.Decic := {
 }
 
 /-- [solmath_fields::quintic::{impl core::fmt::Debug for solmath_fields::quintic::Quintic}::fmt]:
-    Source: 'src/quintic.rs', lines 31:22-31:27
+    Source: 'src/quintic.rs', lines 77:22-77:27
     Visibility: public -/
 def quintic.Quintic.Insts.CoreFmtDebug.fmt
   (self : quintic.Quintic) (f : core.fmt.Formatter) :
@@ -4186,7 +4186,7 @@ def quintic.Quintic.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "Quintic") dyn
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::fmt::Debug for solmath_fields::quintic::Quintic}]
-    Source: 'src/quintic.rs', lines 31:22-31:27 -/
+    Source: 'src/quintic.rs', lines 77:22-77:27 -/
 @[reducible]
 def quintic.Quintic.Insts.CoreFmtDebug : core.fmt.Debug quintic.Quintic := {
   fmt := quintic.Quintic.Insts.CoreFmtDebug.fmt
@@ -4213,7 +4213,7 @@ def decic.Decic.Insts.CoreFmtDebug : core.fmt.Debug decic.Decic := {
 }
 
 /-- [solmath_fields::quintic::{impl core::default::Default for solmath_fields::quintic::Quintic}::default]:
-    Source: 'src/quintic.rs', lines 31:29-31:36
+    Source: 'src/quintic.rs', lines 77:29-77:36
     Visibility: public -/
 def quintic.Quintic.Insts.CoreDefaultDefault.default
   : Result quintic.Quintic := do
@@ -4243,7 +4243,7 @@ def decic.Decic.Insts.CoreMarkerStructuralPartialEq :
 }
 
 /-- [solmath_fields::quintic::{impl core::cmp::PartialEq<solmath_fields::quintic::Quintic> for solmath_fields::quintic::Quintic}::eq]:
-    Source: 'src/quintic.rs', lines 31:38-31:47
+    Source: 'src/quintic.rs', lines 77:38-77:47
     Visibility: public -/
 def quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq
   (self : quintic.Quintic) (other : quintic.Quintic) : Result Bool := do
@@ -4283,7 +4283,7 @@ def decic.Decic.Insts.CoreCmpEq : core.cmp.Eq decic.Decic := {
 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::ZERO]
-    Source: 'src/quintic.rs', lines 36:4-36:40
+    Source: 'src/quintic.rs', lines 82:4-82:40
     Visibility: public -/
 @[global_simps, irreducible]
 def quintic.Quintic.ZERO : quintic.Quintic :=
@@ -4298,7 +4298,7 @@ def decic.Decic.ZERO : decic.Decic :=
   { lo := quintic.Quintic.ZERO, hi := quintic.Quintic.ZERO }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::ONE]
-    Source: 'src/quintic.rs', lines 38:4-38:48
+    Source: 'src/quintic.rs', lines 84:4-84:48
     Visibility: public -/
 @[global_simps, irreducible]
 def quintic.Quintic.ONE : quintic.Quintic :=
@@ -4332,7 +4332,7 @@ def decic.Decic.from_f (lo : quintic.Quintic) : Result decic.Decic := do
   ok { lo, hi := quintic.Quintic.ZERO }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::from_m31]:
-    Source: 'src/quintic.rs', lines 44:4-46:5
+    Source: 'src/quintic.rs', lines 90:4-92:5
     Visibility: public -/
 def quintic.Quintic.from_m31 (v : m31.M31) : Result quintic.Quintic := do
   ok (Array.make 5#usize [ v, 0#u32, 0#u32, 0#u32, 0#u32 ])
@@ -4345,11 +4345,12 @@ def decic.Decic.from_m31 (v : m31.M31) : Result decic.Decic := do
   ok { lo := q, hi := quintic.Quintic.ZERO }
 
 /-- [solmath_fields::quintic::P_U32]
-    Source: 'src/quintic.rs', lines 11:0-11:33 -/
+    Source: 'src/quintic.rs', lines 32:0-32:37
+    Visibility: public -/
 @[global_simps, irreducible] def quintic.P_U32 : Std.U32 := 2147483647#u32
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::from_limbs]:
-    Source: 'src/quintic.rs', lines 50:4-61:5
+    Source: 'src/quintic.rs', lines 96:4-107:5
     Visibility: public -/
 def quintic.Quintic.from_limbs
   (limbs : Array Std.U32 5#usize) : Result (Option quintic.Quintic) := do
@@ -4375,7 +4376,7 @@ def quintic.Quintic.from_limbs
   else ok none
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::from_le_bytes]:
-    Source: 'src/quintic.rs', lines 71:4-81:5
+    Source: 'src/quintic.rs', lines 117:4-127:5
     Visibility: public -/
 def quintic.Quintic.from_le_bytes
   (b : Slice Std.U8) : Result (Option quintic.Quintic) := do
@@ -4452,7 +4453,7 @@ def decic.Decic.from_le_bytes
         decic.Decic residual
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::write_le_bytes]:
-    Source: 'src/quintic.rs', lines 93:4-99:5
+    Source: 'src/quintic.rs', lines 139:4-145:5
     Visibility: public -/
 def quintic.Quintic.write_le_bytes
   (self : quintic.Quintic) (out : Array Std.U8 20#usize) :
@@ -4505,7 +4506,7 @@ def quintic.Quintic.write_le_bytes
   ok (index_mut_back4 s14)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::to_le_bytes]:
-    Source: 'src/quintic.rs', lines 85:4-89:5
+    Source: 'src/quintic.rs', lines 131:4-135:5
     Visibility: public -/
 def quintic.Quintic.to_le_bytes
   (self : quintic.Quintic) : Result (Array Std.U8 20#usize) := do
@@ -4536,11 +4537,12 @@ def decic.Decic.to_le_bytes
   ok (index_mut_back1 s5)
 
 /-- [solmath_fields::quintic::P_U64]
-    Source: 'src/quintic.rs', lines 10:0-10:44 -/
+    Source: 'src/quintic.rs', lines 29:0-29:37
+    Visibility: public -/
 @[global_simps, irreducible] def quintic.P_U64 : Std.U64 := 2147483647#u64
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::add]: loop body 0:
-    Source: 'src/quintic.rs', lines 106:8-112:9
+    Source: 'src/quintic.rs', lines 152:8-158:9
     Visibility: public -/
 @[rust_loop_body]
 def quintic.Quintic.add_loop.body
@@ -4565,7 +4567,7 @@ def quintic.Quintic.add_loop.body
   else ok (done out)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::add]: loop 0:
-    Source: 'src/quintic.rs', lines 106:8-112:9
+    Source: 'src/quintic.rs', lines 152:8-158:9
     Visibility: public -/
 @[rust_loop]
 def quintic.Quintic.add_loop
@@ -4579,7 +4581,7 @@ def quintic.Quintic.add_loop
     (self, rhs, out, i)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::add]:
-    Source: 'src/quintic.rs', lines 103:4-114:5
+    Source: 'src/quintic.rs', lines 149:4-160:5
     Visibility: public -/
 def quintic.Quintic.add
   (self : quintic.Quintic) (rhs : quintic.Quintic) :
@@ -4607,7 +4609,7 @@ def decic.Decic.add_f
   ok { self with lo := q }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::sub]: loop body 0:
-    Source: 'src/quintic.rs', lines 121:8-127:9
+    Source: 'src/quintic.rs', lines 167:8-173:9
     Visibility: public -/
 @[rust_loop_body]
 def quintic.Quintic.sub_loop.body
@@ -4633,7 +4635,7 @@ def quintic.Quintic.sub_loop.body
   else ok (done out)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::sub]: loop 0:
-    Source: 'src/quintic.rs', lines 121:8-127:9
+    Source: 'src/quintic.rs', lines 167:8-173:9
     Visibility: public -/
 @[rust_loop]
 def quintic.Quintic.sub_loop
@@ -4647,7 +4649,7 @@ def quintic.Quintic.sub_loop
     (self, rhs, out, i)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::sub]:
-    Source: 'src/quintic.rs', lines 118:4-129:5
+    Source: 'src/quintic.rs', lines 164:4-175:5
     Visibility: public -/
 def quintic.Quintic.sub
   (self : quintic.Quintic) (rhs : quintic.Quintic) :
@@ -4675,7 +4677,7 @@ def decic.Decic.sub_f
   ok { self with lo := q }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::neg]: loop body 0:
-    Source: 'src/quintic.rs', lines 136:8-139:9
+    Source: 'src/quintic.rs', lines 182:8-185:9
     Visibility: public -/
 @[rust_loop_body]
 def quintic.Quintic.neg_loop.body
@@ -4696,7 +4698,7 @@ def quintic.Quintic.neg_loop.body
   else ok (done out)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::neg]: loop 0:
-    Source: 'src/quintic.rs', lines 136:8-139:9
+    Source: 'src/quintic.rs', lines 182:8-185:9
     Visibility: public -/
 @[rust_loop]
 def quintic.Quintic.neg_loop
@@ -4708,7 +4710,7 @@ def quintic.Quintic.neg_loop
     (self, out, i)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::neg]:
-    Source: 'src/quintic.rs', lines 133:4-141:5
+    Source: 'src/quintic.rs', lines 179:4-187:5
     Visibility: public -/
 def quintic.Quintic.neg (self : quintic.Quintic) : Result quintic.Quintic := do
   let out := Array.repeat 5#usize 0#u32
@@ -4724,7 +4726,7 @@ def decic.Decic.neg (self : decic.Decic) : Result decic.Decic := do
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::double]:
-    Source: 'src/quintic.rs', lines 145:4-147:5
+    Source: 'src/quintic.rs', lines 191:4-193:5
     Visibility: public -/
 def quintic.Quintic.double
   (self : quintic.Quintic) : Result quintic.Quintic := do
@@ -4739,13 +4741,14 @@ def decic.Decic.double (self : decic.Decic) : Result decic.Decic := do
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::quintic::red1]:
-    Source: 'src/quintic.rs', lines 20:0-22:1 -/
+    Source: 'src/quintic.rs', lines 58:0-60:1
+    Visibility: public -/
 def quintic.red1 (x : Std.U64) : Result Std.U32 := do
   let i ← x % quintic.P_U64
   ok (UScalar.cast .U32 i)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::mul_m31]:
-    Source: 'src/quintic.rs', lines 151:4-160:5
+    Source: 'src/quintic.rs', lines 197:4-206:5
     Visibility: public -/
 def quintic.Quintic.mul_m31
   (self : quintic.Quintic) (rhs : m31.M31) : Result quintic.Quintic := do
@@ -4782,7 +4785,8 @@ def decic.Decic.mul_m31
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::mul_lazy]:
-    Source: 'src/quintic.rs', lines 227:4-276:5 -/
+    Source: 'src/quintic.rs', lines 309:4-358:5
+    Visibility: public -/
 def quintic.Quintic.mul_lazy
   (self : quintic.Quintic) (rhs : quintic.Quintic) :
   Result (Array Std.U64 5#usize)
@@ -4868,7 +4872,7 @@ def quintic.Quintic.mul_lazy
   ok (Array.make 5#usize [ i28, i34, i42, i52, i63 ])
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::mul]:
-    Source: 'src/quintic.rs', lines 344:4-347:5
+    Source: 'src/quintic.rs', lines 438:4-441:5
     Visibility: public -/
 def quintic.Quintic.mul
   (self : quintic.Quintic) (rhs : quintic.Quintic) :
@@ -4897,7 +4901,7 @@ def decic.Decic.mul_f
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::mul_add]:
-    Source: 'src/quintic.rs', lines 351:4-360:5
+    Source: 'src/quintic.rs', lines 445:4-454:5
     Visibility: public -/
 def quintic.Quintic.mul_add
   (self : quintic.Quintic) (rhs : quintic.Quintic) (add : quintic.Quintic) :
@@ -5205,7 +5209,8 @@ def decic.Decic.mul_add
     }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::mul_double]:
-    Source: 'src/quintic.rs', lines 280:4-340:5 -/
+    Source: 'src/quintic.rs', lines 374:4-434:5
+    Visibility: public -/
 def quintic.Quintic.mul_double
   (self : quintic.Quintic) (rhs : quintic.Quintic) :
   Result quintic.Quintic
@@ -5370,7 +5375,7 @@ def decic.Decic.square (self : decic.Decic) : Result decic.Decic := do
   ok { lo, hi }
 
 /-- [solmath_fields::quintic::m31_mul_fast]:
-    Source: 'src/quintic.rs', lines 877:0-879:1 -/
+    Source: 'src/quintic.rs', lines 991:0-993:1 -/
 def quintic.m31_mul_fast (a : m31.M31) (b : m31.M31) : Result m31.M31 := do
   let i ← lift (UScalar.cast .U64 a)
   let i1 ← lift (UScalar.cast .U64 b)
@@ -5379,7 +5384,7 @@ def quintic.m31_mul_fast (a : m31.M31) (b : m31.M31) : Result m31.M31 := do
   ok i3
 
 /-- [solmath_fields::quintic::m31_sqn]: loop body 0:
-    Source: 'src/quintic.rs', lines 884:4-887:5 -/
+    Source: 'src/quintic.rs', lines 998:4-1001:5 -/
 @[rust_loop_body]
 def quintic.m31_sqn_loop.body
   (n : Std.Usize) (a : m31.M31) (i : Std.Usize) :
@@ -5393,7 +5398,7 @@ def quintic.m31_sqn_loop.body
   else ok (done a)
 
 /-- [solmath_fields::quintic::m31_sqn]: loop 0:
-    Source: 'src/quintic.rs', lines 884:4-887:5 -/
+    Source: 'src/quintic.rs', lines 998:4-1001:5 -/
 @[rust_loop]
 def quintic.m31_sqn_loop
   (a : m31.M31) (n : Std.Usize) (i : Std.Usize) : Result m31.M31 := do
@@ -5402,13 +5407,13 @@ def quintic.m31_sqn_loop
     (a, i)
 
 /-- [solmath_fields::quintic::m31_sqn]:
-    Source: 'src/quintic.rs', lines 882:0-889:1 -/
+    Source: 'src/quintic.rs', lines 996:0-1003:1 -/
 @[reducible]
 def quintic.m31_sqn (a : m31.M31) (n : Std.Usize) : Result m31.M31 := do
   quintic.m31_sqn_loop a n 0#usize
 
 /-- [solmath_fields::quintic::m31_inv_chain]:
-    Source: 'src/quintic.rs', lines 893:0-902:1 -/
+    Source: 'src/quintic.rs', lines 1007:0-1016:1 -/
 def quintic.m31_inv_chain (x : m31.M31) : Result m31.M31 := do
   let m ← quintic.m31_mul_fast x x
   let u2 ← quintic.m31_mul_fast m x
@@ -5428,7 +5433,8 @@ def quintic.m31_inv_chain (x : m31.M31) : Result m31.M31 := do
   quintic.m31_mul_fast m7 x
 
 /-- [solmath_fields::quintic::frob_apply]:
-    Source: 'src/quintic.rs', lines 837:0-874:1 -/
+    Source: 'src/quintic.rs', lines 951:0-988:1
+    Visibility: public -/
 def quintic.frob_apply
   (a : quintic.Quintic) (mat : Array (Array Std.U64 5#usize) 4#usize) :
   Result quintic.Quintic
@@ -5511,7 +5517,8 @@ def quintic.frob_apply
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::quintic::FROB2]
-    Source: 'src/quintic.rs', lines 829:0-834:2 -/
+    Source: 'src/quintic.rs', lines 926:0-931:2
+    Visibility: public -/
 @[global_simps, irreducible]
 def quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
   Array.make 4#usize [
@@ -5532,7 +5539,8 @@ def quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::quintic::FROB1]
-    Source: 'src/quintic.rs', lines 821:0-826:2 -/
+    Source: 'src/quintic.rs', lines 917:0-922:2
+    Visibility: public -/
 @[global_simps, irreducible]
 def quintic.FROB1 : Array (Array Std.U64 5#usize) 4#usize :=
   Array.make 4#usize [
@@ -5554,7 +5562,8 @@ def quintic.FROB1 : Array (Array Std.U64 5#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::quintic::inv_f]:
-    Source: 'src/quintic.rs', lines 908:0-930:1 -/
+    Source: 'src/quintic.rs', lines 1038:0-1060:1
+    Visibility: public -/
 def quintic.inv_f (x : quintic.Quintic) : Result (Option quintic.Quintic) := do
   let b ←
     quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq x quintic.Quintic.ZERO
@@ -5734,7 +5743,7 @@ def decic.Decic.try_inv
     ok (some { lo := q, hi := q2 })
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::DenseDot}::new]:
-    Source: 'src/quintic.rs', lines 642:4-644:5
+    Source: 'src/quintic.rs', lines 736:4-738:5
     Visibility: public -/
 def quintic.DenseDot.new : Result quintic.DenseDot := do
   let a := Array.repeat 5#usize 0#u64
@@ -5748,12 +5757,14 @@ def decic.DenseDotGF.new : Result decic.DenseDotGF := do
   ok { lo := dd, hi := dd }
 
 /-- [solmath_fields::quintic::fold_m31]:
-    Source: 'src/quintic.rs', lines 14:0-16:1 -/
+    Source: 'src/quintic.rs', lines 44:0-46:1
+    Visibility: public -/
 def quintic.fold_m31 (x : Std.U64) : Result Std.U64 := do
   x % quintic.P_U64
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::mul_raw]:
-    Source: 'src/quintic.rs', lines 165:4-221:5 -/
+    Source: 'src/quintic.rs', lines 230:4-286:5
+    Visibility: public -/
 def quintic.Quintic.mul_raw
   (self : quintic.Quintic) (rhs : quintic.Quintic) :
   Result (Array Std.U64 5#usize)
@@ -5844,7 +5855,7 @@ def quintic.Quintic.mul_raw
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::DenseDot}::push]:
-    Source: 'src/quintic.rs', lines 648:4-655:5
+    Source: 'src/quintic.rs', lines 742:4-749:5
     Visibility: public -/
 def quintic.DenseDot.push
   (self : quintic.DenseDot) (x : quintic.Quintic) (y : quintic.Quintic) :
@@ -5885,13 +5896,14 @@ def decic.DenseDotGF.push
   ok { lo := dd, hi := dd1 }
 
 /-- [solmath_fields::quintic::red_u64]:
-    Source: 'src/quintic.rs', lines 26:0-28:1 -/
+    Source: 'src/quintic.rs', lines 72:0-74:1
+    Visibility: public -/
 def quintic.red_u64 (x : Std.U64) : Result Std.U32 := do
   let i ← x % quintic.P_U64
   ok (UScalar.cast .U32 i)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::DenseDot}::finish]:
-    Source: 'src/quintic.rs', lines 659:4-667:5
+    Source: 'src/quintic.rs', lines 753:4-761:5
     Visibility: public -/
 def quintic.DenseDot.finish
   (self : quintic.DenseDot) : Result quintic.Quintic := do
@@ -5932,12 +5944,12 @@ def decic.DenseDotGF.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::quintic::ordinary_sample_f::M]
-    Source: 'src/quintic.rs', lines 970:4-970:25 -/
+    Source: 'src/quintic.rs', lines 1100:4-1100:25 -/
 @[global_simps, irreducible]
 def quintic.ordinary_sample_f.M : Std.U64 := quintic.P_U64
 
 /-- [solmath_fields::quintic::ordinary_sample_f]:
-    Source: 'src/quintic.rs', lines 969:0-1038:1
+    Source: 'src/quintic.rs', lines 1099:0-1168:1
     Visibility: public -/
 def quintic.ordinary_sample_f
   (block : Array Std.U8 32#usize) : Result quintic.Quintic := do
@@ -6129,12 +6141,12 @@ def decic.ordinary_sample_g
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::quintic::gamma_sample_f::M]
-    Source: 'src/quintic.rs', lines 1046:4-1046:25 -/
+    Source: 'src/quintic.rs', lines 1176:4-1176:25 -/
 @[global_simps, irreducible]
 def quintic.gamma_sample_f.M : Std.U64 := quintic.P_U64
 
 /-- [solmath_fields::quintic::gamma_sample_f]: loop body 0:
-    Source: 'src/quintic.rs', lines 1143:4-1156:5
+    Source: 'src/quintic.rs', lines 1273:4-1286:5
     Visibility: public -/
 @[rust_loop_body]
 def quintic.gamma_sample_f_loop0.body
@@ -6179,7 +6191,7 @@ def quintic.gamma_sample_f_loop0.body
   else ok (done (out, c))
 
 /-- [solmath_fields::quintic::gamma_sample_f]: loop 0:
-    Source: 'src/quintic.rs', lines 1143:4-1156:5
+    Source: 'src/quintic.rs', lines 1273:4-1286:5
     Visibility: public -/
 @[rust_loop]
 def quintic.gamma_sample_f_loop0
@@ -6192,7 +6204,7 @@ def quintic.gamma_sample_f_loop0
     (out, c, i)
 
 /-- [solmath_fields::quintic::gamma_sample_f]: loop body 1:
-    Source: 'src/quintic.rs', lines 1159:8-1169:9
+    Source: 'src/quintic.rs', lines 1289:8-1299:9
     Visibility: public -/
 @[rust_loop_body]
 def quintic.gamma_sample_f_loop1.body
@@ -6227,7 +6239,7 @@ def quintic.gamma_sample_f_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::quintic::gamma_sample_f]: loop 1:
-    Source: 'src/quintic.rs', lines 1159:8-1169:9
+    Source: 'src/quintic.rs', lines 1289:8-1299:9
     Visibility: public -/
 @[rust_loop]
 def quintic.gamma_sample_f_loop1
@@ -6239,7 +6251,7 @@ def quintic.gamma_sample_f_loop1
     (out, c, i)
 
 /-- [solmath_fields::quintic::gamma_sample_f]:
-    Source: 'src/quintic.rs', lines 1045:0-1172:1
+    Source: 'src/quintic.rs', lines 1175:0-1302:1
     Visibility: public -/
 def quintic.gamma_sample_f
   (block : Array Std.U8 32#usize) : Result quintic.Quintic := do
@@ -10788,8 +10800,14 @@ def m31.M31.mul (self : m31.M31) (rhs : m31.M31) : Result m31.M31 := do
 def m31.M31.square (self : m31.M31) : Result m31.M31 := do
   m31.M31.mul self self
 
+/-- [solmath_fields::m31::{solmath_fields::m31::M31}::double]:
+    Source: 'src/m31.rs', lines 82:4-84:5
+    Visibility: public -/
+def m31.M31.double (self : m31.M31) : Result m31.M31 := do
+  m31.M31.add self self
+
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]: loop body 0:
-    Source: 'src/m31.rs', lines 88:8-103:9
+    Source: 'src/m31.rs', lines 101:8-116:9
     Visibility: public -/
 @[rust_loop_body]
 def m31.M31.dot_product_loop0.body
@@ -10867,7 +10885,7 @@ def m31.M31.dot_product_loop0.body
   else ok (done (a, b, acc))
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]: loop 0:
-    Source: 'src/m31.rs', lines 88:8-103:9
+    Source: 'src/m31.rs', lines 101:8-116:9
     Visibility: public -/
 @[rust_loop]
 def m31.M31.dot_product_loop0
@@ -10879,7 +10897,7 @@ def m31.M31.dot_product_loop0
     (a, b, acc)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]: loop body 1:
-    Source: 'src/m31.rs', lines 105:8-108:9
+    Source: 'src/m31.rs', lines 118:8-121:9
     Visibility: public -/
 @[rust_loop_body]
 def m31.M31.dot_product_loop1.body
@@ -10906,7 +10924,7 @@ def m31.M31.dot_product_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]: loop 1:
-    Source: 'src/m31.rs', lines 105:8-108:9
+    Source: 'src/m31.rs', lines 118:8-121:9
     Visibility: public -/
 @[rust_loop]
 def m31.M31.dot_product_loop1
@@ -10918,7 +10936,7 @@ def m31.M31.dot_product_loop1
     (acc, i)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::dot_product]:
-    Source: 'src/m31.rs', lines 83:4-110:5
+    Source: 'src/m31.rs', lines 96:4-123:5
     Visibility: public -/
 def m31.M31.dot_product
   (a : Slice m31.M31) (b : Slice m31.M31) : Result m31.M31 := do
@@ -10939,7 +10957,7 @@ def m31.M31.dot_product
   ok i2
 
 /-- [solmath_fields::m31::sum16]:
-    Source: 'src/m31.rs', lines 305:0-322:1 -/
+    Source: 'src/m31.rs', lines 318:0-335:1 -/
 def m31.sum16 (acc : Std.U64) (s : Slice m31.M31) : Result Std.U64 := do
   let m ← Slice.index_usize s 0#usize
   let i ← lift (UScalar.cast .U64 m)
@@ -10991,7 +11009,7 @@ def m31.sum16 (acc : Std.U64) (s : Slice m31.M31) : Result Std.U64 := do
   ok (core.num.U64.wrapping_add i29 i30)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop body 1:
-    Source: 'src/m31.rs', lines 130:12-134:13
+    Source: 'src/m31.rs', lines 143:12-147:13
     Visibility: public -/
 @[rust_loop_body]
 def m31.M31.sum_loop0_loop0.body
@@ -11016,7 +11034,7 @@ def m31.M31.sum_loop0_loop0.body
   else ok (done (acc, s))
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop 1:
-    Source: 'src/m31.rs', lines 130:12-134:13
+    Source: 'src/m31.rs', lines 143:12-147:13
     Visibility: public -/
 @[rust_loop]
 def m31.M31.sum_loop0_loop0
@@ -11028,7 +11046,7 @@ def m31.M31.sum_loop0_loop0
     (acc, s)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop body 2:
-    Source: 'src/m31.rs', lines 136:12-139:13
+    Source: 'src/m31.rs', lines 149:12-152:13
     Visibility: public -/
 @[rust_loop_body]
 def m31.M31.sum_loop0_loop1.body
@@ -11046,7 +11064,7 @@ def m31.M31.sum_loop0_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop 2:
-    Source: 'src/m31.rs', lines 136:12-139:13
+    Source: 'src/m31.rs', lines 149:12-152:13
     Visibility: public -/
 @[rust_loop]
 def m31.M31.sum_loop0_loop1
@@ -11056,7 +11074,7 @@ def m31.M31.sum_loop0_loop1
     (acc, i)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop body 0:
-    Source: 'src/m31.rs', lines 123:8-142:9
+    Source: 'src/m31.rs', lines 136:8-155:9
     Visibility: public -/
 @[rust_loop_body]
 def m31.M31.sum_loop0.body
@@ -11087,7 +11105,7 @@ def m31.M31.sum_loop0.body
     ok (cont (xs1, acc3))
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]: loop 0:
-    Source: 'src/m31.rs', lines 123:8-142:9
+    Source: 'src/m31.rs', lines 136:8-155:9
     Visibility: public -/
 @[rust_loop]
 def m31.M31.sum_loop0
@@ -11097,7 +11115,7 @@ def m31.M31.sum_loop0
     (xs, acc)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::sum]:
-    Source: 'src/m31.rs', lines 121:4-144:5
+    Source: 'src/m31.rs', lines 134:4-157:5
     Visibility: public -/
 def m31.M31.sum (xs : Slice m31.M31) : Result m31.M31 := do
   let acc ← m31.M31.sum_loop0 xs 0#u64
@@ -11105,7 +11123,7 @@ def m31.M31.sum (xs : Slice m31.M31) : Result m31.M31 := do
   ok i
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]: loop body 0:
-    Source: 'src/m31.rs', lines 164:8-175:9
+    Source: 'src/m31.rs', lines 177:8-188:9
     Visibility: public -/
 @[rust_loop_body]
 def m31.M31.eval_poly_loop0.body
@@ -11148,7 +11166,7 @@ def m31.M31.eval_poly_loop0.body
   else ok (done (coeffs, acc))
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]: loop 0:
-    Source: 'src/m31.rs', lines 164:8-175:9
+    Source: 'src/m31.rs', lines 177:8-188:9
     Visibility: public -/
 @[rust_loop]
 def m31.M31.eval_poly_loop0
@@ -11162,7 +11180,7 @@ def m31.M31.eval_poly_loop0
     (coeffs, acc)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]: loop body 1:
-    Source: 'src/m31.rs', lines 177:8-180:9
+    Source: 'src/m31.rs', lines 190:8-193:9
     Visibility: public -/
 @[rust_loop_body]
 def m31.M31.eval_poly_loop1.body
@@ -11182,7 +11200,7 @@ def m31.M31.eval_poly_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]: loop 1:
-    Source: 'src/m31.rs', lines 177:8-180:9
+    Source: 'src/m31.rs', lines 190:8-193:9
     Visibility: public -/
 @[rust_loop]
 def m31.M31.eval_poly_loop1
@@ -11195,7 +11213,7 @@ def m31.M31.eval_poly_loop1
     (acc, i1)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::eval_poly]:
-    Source: 'src/m31.rs', lines 155:4-182:5
+    Source: 'src/m31.rs', lines 168:4-195:5
     Visibility: public -/
 def m31.M31.eval_poly
   (coeffs : Slice m31.M31) (x : m31.M31) : Result m31.M31 := do
@@ -11218,7 +11236,7 @@ def m31.M31.eval_poly
     ok i5
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop body 0:
-    Source: 'src/m31.rs', lines 332:8-346:9 -/
+    Source: 'src/m31.rs', lines 345:8-359:9 -/
 @[rust_loop_body]
 def m31.batch_inv_prefixes_loop0.body
   (xs : Slice m31.M31) (limit : Std.Usize) (prefixes : Slice m31.M31)
@@ -11264,7 +11282,7 @@ def m31.batch_inv_prefixes_loop0.body
   else ok (done (prefixes, acc, i))
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop 0:
-    Source: 'src/m31.rs', lines 332:8-346:9 -/
+    Source: 'src/m31.rs', lines 345:8-359:9 -/
 @[rust_loop]
 def m31.batch_inv_prefixes_loop0
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (acc : Std.U64)
@@ -11277,7 +11295,7 @@ def m31.batch_inv_prefixes_loop0
     (prefixes, acc, i)
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop body 1:
-    Source: 'src/m31.rs', lines 348:4-352:5 -/
+    Source: 'src/m31.rs', lines 361:4-365:5 -/
 @[rust_loop_body]
 def m31.batch_inv_prefixes_loop1.body
   (xs : Slice m31.M31) (n : Std.Usize) (prefixes : Slice m31.M31)
@@ -11299,7 +11317,7 @@ def m31.batch_inv_prefixes_loop1.body
   else ok (done (prefixes, acc))
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop 1:
-    Source: 'src/m31.rs', lines 348:4-352:5 -/
+    Source: 'src/m31.rs', lines 361:4-365:5 -/
 @[rust_loop]
 def m31.batch_inv_prefixes_loop1
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
@@ -11312,7 +11330,7 @@ def m31.batch_inv_prefixes_loop1
     (prefixes, acc, i)
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop body 2:
-    Source: 'src/m31.rs', lines 348:4-352:5 -/
+    Source: 'src/m31.rs', lines 361:4-365:5 -/
 @[rust_loop_body]
 def m31.batch_inv_prefixes_loop2.body
   (xs : Slice m31.M31) (n : Std.Usize) (prefixes : Slice m31.M31)
@@ -11334,7 +11352,7 @@ def m31.batch_inv_prefixes_loop2.body
   else ok (done (prefixes, acc))
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop 2:
-    Source: 'src/m31.rs', lines 348:4-352:5 -/
+    Source: 'src/m31.rs', lines 361:4-365:5 -/
 @[rust_loop]
 def m31.batch_inv_prefixes_loop2
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
@@ -11347,7 +11365,7 @@ def m31.batch_inv_prefixes_loop2
     (prefixes, acc, i)
 
 /-- [solmath_fields::m31::batch_inv_prefixes]:
-    Source: 'src/m31.rs', lines 325:0-354:1 -/
+    Source: 'src/m31.rs', lines 338:0-367:1 -/
 def m31.batch_inv_prefixes
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) :
   Result (Std.U32 × (Slice m31.M31))
@@ -11373,7 +11391,7 @@ def m31.batch_inv_prefixes
     ok (i, prefixes1)
 
 /-- [solmath_fields::m31::pow2]: loop body 0:
-    Source: 'src/m31.rs', lines 391:4-394:5 -/
+    Source: 'src/m31.rs', lines 404:4-407:5 -/
 @[rust_loop_body]
 def m31.pow2_loop.body
   (x : m31.M31) (k : Std.U32) :
@@ -11387,7 +11405,7 @@ def m31.pow2_loop.body
   else ok (done x)
 
 /-- [solmath_fields::m31::pow2]: loop 0:
-    Source: 'src/m31.rs', lines 391:4-394:5 -/
+    Source: 'src/m31.rs', lines 404:4-407:5 -/
 @[rust_loop]
 def m31.pow2_loop (x : m31.M31) (k : Std.U32) : Result m31.M31 := do
   loop
@@ -11395,13 +11413,13 @@ def m31.pow2_loop (x : m31.M31) (k : Std.U32) : Result m31.M31 := do
     (x, k)
 
 /-- [solmath_fields::m31::pow2]:
-    Source: 'src/m31.rs', lines 390:0-396:1 -/
+    Source: 'src/m31.rs', lines 403:0-409:1 -/
 @[reducible]
 def m31.pow2 (x : m31.M31) (k : Std.U32) : Result m31.M31 := do
   m31.pow2_loop x k
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::try_inv]:
-    Source: 'src/m31.rs', lines 276:4-289:5
+    Source: 'src/m31.rs', lines 289:4-302:5
     Visibility: public -/
 def m31.M31.try_inv (self : m31.M31) : Result (Option m31.M31) := do
   if self = 0#u32
@@ -11425,7 +11443,7 @@ def m31.M31.try_inv (self : m31.M31) : Result (Option m31.M31) := do
     ok (some m6)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]: loop body 0:
-    Source: 'src/m31.rs', lines 212:8-230:9
+    Source: 'src/m31.rs', lines 225:8-243:9
     Visibility: public -/
 @[rust_loop_body]
 def m31.M31.batch_inv_loop0.body
@@ -11497,7 +11515,7 @@ def m31.M31.batch_inv_loop0.body
   else ok (done (out, inv_acc, j))
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]: loop 0:
-    Source: 'src/m31.rs', lines 212:8-230:9
+    Source: 'src/m31.rs', lines 225:8-243:9
     Visibility: public -/
 @[rust_loop]
 def m31.M31.batch_inv_loop0
@@ -11511,7 +11529,7 @@ def m31.M31.batch_inv_loop0
     (out, inv_acc, j)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]: loop body 1:
-    Source: 'src/m31.rs', lines 231:8-236:9
+    Source: 'src/m31.rs', lines 244:8-249:9
     Visibility: public -/
 @[rust_loop_body]
 def m31.M31.batch_inv_loop1.body
@@ -11544,7 +11562,7 @@ def m31.M31.batch_inv_loop1.body
   else ok (done (out, inv_acc))
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]: loop 1:
-    Source: 'src/m31.rs', lines 231:8-236:9
+    Source: 'src/m31.rs', lines 244:8-249:9
     Visibility: public -/
 @[rust_loop]
 def m31.M31.batch_inv_loop1
@@ -11558,7 +11576,7 @@ def m31.M31.batch_inv_loop1
     (out, inv_acc, j)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]:
-    Source: 'src/m31.rs', lines 197:4-239:5
+    Source: 'src/m31.rs', lines 210:4-252:5
     Visibility: public -/
 def m31.M31.batch_inv
   (xs : Slice m31.M31) (out : Slice m31.M31) :
@@ -11585,7 +11603,7 @@ def m31.M31.batch_inv
         ok (true, out4)
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]: loop body 0:
-    Source: 'src/m31.rs', lines 361:4-379:5 -/
+    Source: 'src/m31.rs', lines 374:4-392:5 -/
 @[rust_loop_body]
 def m31.batch_inv_finish_in_place_loop0.body
   (prefixes : Slice m31.M31) (n : Std.Usize) (xs : Slice m31.M31)
@@ -11656,7 +11674,7 @@ def m31.batch_inv_finish_in_place_loop0.body
   else ok (done (xs, inv_acc, j))
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]: loop 0:
-    Source: 'src/m31.rs', lines 361:4-379:5 -/
+    Source: 'src/m31.rs', lines 374:4-392:5 -/
 @[rust_loop]
 def m31.batch_inv_finish_in_place_loop0
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
@@ -11669,7 +11687,7 @@ def m31.batch_inv_finish_in_place_loop0
     (xs, inv_acc, j)
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]: loop body 1:
-    Source: 'src/m31.rs', lines 380:4-385:5 -/
+    Source: 'src/m31.rs', lines 393:4-398:5 -/
 @[rust_loop_body]
 def m31.batch_inv_finish_in_place_loop1.body
   (prefixes : Slice m31.M31) (n : Std.Usize) (xs : Slice m31.M31)
@@ -11701,7 +11719,7 @@ def m31.batch_inv_finish_in_place_loop1.body
   else ok (done (xs, inv_acc))
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]: loop 1:
-    Source: 'src/m31.rs', lines 380:4-385:5 -/
+    Source: 'src/m31.rs', lines 393:4-398:5 -/
 @[rust_loop]
 def m31.batch_inv_finish_in_place_loop1
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
@@ -11714,7 +11732,7 @@ def m31.batch_inv_finish_in_place_loop1
     (xs, inv_acc, j)
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]:
-    Source: 'src/m31.rs', lines 357:0-387:1 -/
+    Source: 'src/m31.rs', lines 370:0-400:1 -/
 def m31.batch_inv_finish_in_place
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (inv_all : m31.M31) :
   Result (Slice m31.M31)
@@ -11729,7 +11747,7 @@ def m31.batch_inv_finish_in_place
   Slice.update xs2 0#usize i
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv_in_place]:
-    Source: 'src/m31.rs', lines 255:4-270:5
+    Source: 'src/m31.rs', lines 268:4-283:5
     Visibility: public -/
 def m31.M31.batch_inv_in_place
   (xs : Slice m31.M31) (scratch : Slice m31.M31) :
@@ -11752,7 +11770,7 @@ def m31.M31.batch_inv_in_place
         ok (true, xs1, scratch1)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::from_le_bytes]:
-    Source: 'src/m31.rs', lines 293:4-295:5
+    Source: 'src/m31.rs', lines 306:4-308:5
     Visibility: public -/
 def m31.M31.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option m31.M31) := do
@@ -11760,7 +11778,7 @@ def m31.M31.from_le_bytes
   m31.M31.new i
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::to_le_bytes]:
-    Source: 'src/m31.rs', lines 299:4-301:5
+    Source: 'src/m31.rs', lines 312:4-314:5
     Visibility: public -/
 def m31.M31.to_le_bytes (self : m31.M31) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
@@ -13500,14 +13518,14 @@ def qm31.Qm31.to_le_bytes
       ])
 
 /-- [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::Quintic}::clone]:
-    Source: 'src/quintic.rs', lines 31:9-31:14
+    Source: 'src/quintic.rs', lines 77:9-77:14
     Visibility: public -/
 def quintic.Quintic.Insts.CoreCloneClone.clone
   (self : quintic.Quintic) : Result quintic.Quintic := do
   ok self
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::Quintic}]
-    Source: 'src/quintic.rs', lines 31:9-31:14 -/
+    Source: 'src/quintic.rs', lines 77:9-77:14 -/
 @[reducible]
 def quintic.Quintic.Insts.CoreCloneClone : core.clone.Clone quintic.Quintic
   := {
@@ -13515,7 +13533,7 @@ def quintic.Quintic.Insts.CoreCloneClone : core.clone.Clone quintic.Quintic
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::Copy for solmath_fields::quintic::Quintic}]
-    Source: 'src/quintic.rs', lines 31:16-31:20 -/
+    Source: 'src/quintic.rs', lines 77:16-77:20 -/
 @[reducible]
 def quintic.Quintic.Insts.CoreMarkerCopy : core.marker.Copy quintic.Quintic
   := {
@@ -13523,7 +13541,7 @@ def quintic.Quintic.Insts.CoreMarkerCopy : core.marker.Copy quintic.Quintic
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::default::Default for solmath_fields::quintic::Quintic}]
-    Source: 'src/quintic.rs', lines 31:29-31:36 -/
+    Source: 'src/quintic.rs', lines 77:29-77:36 -/
 @[reducible]
 def quintic.Quintic.Insts.CoreDefaultDefault : core.default.Default
   quintic.Quintic := {
@@ -13531,14 +13549,14 @@ def quintic.Quintic.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::StructuralPartialEq for solmath_fields::quintic::Quintic}]
-    Source: 'src/quintic.rs', lines 31:38-31:47 -/
+    Source: 'src/quintic.rs', lines 77:38-77:47 -/
 @[reducible]
 def quintic.Quintic.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq quintic.Quintic := {
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::cmp::PartialEq<solmath_fields::quintic::Quintic> for solmath_fields::quintic::Quintic}]
-    Source: 'src/quintic.rs', lines 31:38-31:47 -/
+    Source: 'src/quintic.rs', lines 77:38-77:47 -/
 @[reducible]
 def quintic.Quintic.Insts.CoreCmpPartialEqQuintic : core.cmp.PartialEq
   quintic.Quintic quintic.Quintic := {
@@ -13546,14 +13564,14 @@ def quintic.Quintic.Insts.CoreCmpPartialEqQuintic : core.cmp.PartialEq
 }
 
 /-- [solmath_fields::quintic::{impl core::cmp::Eq for solmath_fields::quintic::Quintic}::assert_fields_are_eq]:
-    Source: 'src/quintic.rs', lines 31:49-31:51
+    Source: 'src/quintic.rs', lines 77:49-77:51
     Visibility: public -/
 def quintic.Quintic.Insts.CoreCmpEq.assert_fields_are_eq
   (self : quintic.Quintic) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::cmp::Eq for solmath_fields::quintic::Quintic}]
-    Source: 'src/quintic.rs', lines 31:49-31:51 -/
+    Source: 'src/quintic.rs', lines 77:49-77:51 -/
 @[reducible]
 def quintic.Quintic.Insts.CoreCmpEq : core.cmp.Eq quintic.Quintic := {
   partialEqInst := quintic.Quintic.Insts.CoreCmpPartialEqQuintic
@@ -13561,21 +13579,21 @@ def quintic.Quintic.Insts.CoreCmpEq : core.cmp.Eq quintic.Quintic := {
 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::X]
-    Source: 'src/quintic.rs', lines 40:4-40:46
+    Source: 'src/quintic.rs', lines 86:4-86:46
     Visibility: public -/
 @[global_simps, irreducible]
 def quintic.Quintic.X : quintic.Quintic :=
   Array.make 5#usize [ 0#u32, 1#u32, 0#u32, 0#u32, 0#u32 ]
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::to_limbs]:
-    Source: 'src/quintic.rs', lines 65:4-67:5
+    Source: 'src/quintic.rs', lines 111:4-113:5
     Visibility: public -/
 def quintic.Quintic.to_limbs
   (self : quintic.Quintic) : Result (Array Std.U32 5#usize) := do
   ok self
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::square]:
-    Source: 'src/quintic.rs', lines 365:4-407:5
+    Source: 'src/quintic.rs', lines 459:4-501:5
     Visibility: public -/
 def quintic.Quintic.square
   (self : quintic.Quintic) : Result quintic.Quintic := do
@@ -13642,7 +13660,7 @@ def quintic.Quintic.square
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::pow5]:
-    Source: 'src/quintic.rs', lines 411:4-414:5
+    Source: 'src/quintic.rs', lines 505:4-508:5
     Visibility: public -/
 def quintic.Quintic.pow5
   (self : quintic.Quintic) : Result quintic.Quintic := do
@@ -13651,7 +13669,7 @@ def quintic.Quintic.pow5
   quintic.Quintic.mul q self
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::pow]: loop body 0:
-    Source: 'src/quintic.rs', lines 421:8-429:9
+    Source: 'src/quintic.rs', lines 515:8-523:9
     Visibility: public -/
 @[rust_loop_body]
 def quintic.Quintic.pow_loop.body
@@ -13674,7 +13692,7 @@ def quintic.Quintic.pow_loop.body
   else ok (done acc)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::pow]: loop 0:
-    Source: 'src/quintic.rs', lines 421:8-429:9
+    Source: 'src/quintic.rs', lines 515:8-523:9
     Visibility: public -/
 @[rust_loop]
 def quintic.Quintic.pow_loop
@@ -13686,7 +13704,7 @@ def quintic.Quintic.pow_loop
     (exp, base, acc)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::pow]:
-    Source: 'src/quintic.rs', lines 418:4-431:5
+    Source: 'src/quintic.rs', lines 512:4-525:5
     Visibility: public -/
 @[reducible]
 def quintic.Quintic.pow
@@ -13694,7 +13712,7 @@ def quintic.Quintic.pow
   quintic.Quintic.pow_loop exp self quintic.Quintic.ONE
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::add_m31]:
-    Source: 'src/quintic.rs', lines 435:4-438:5
+    Source: 'src/quintic.rs', lines 529:4-532:5
     Visibility: public -/
 def quintic.Quintic.add_m31
   (self : quintic.Quintic) (c : Std.U32) : Result quintic.Quintic := do
@@ -13712,21 +13730,21 @@ def quintic.Quintic.add_m31
   ok (Array.make 5#usize [ l0, i6, i7, i8, i9 ])
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Quintic}::try_inv]:
-    Source: 'src/quintic.rs', lines 442:4-444:5
+    Source: 'src/quintic.rs', lines 536:4-538:5
     Visibility: public -/
 def quintic.Quintic.try_inv
   (self : quintic.Quintic) : Result (Option quintic.Quintic) := do
   quintic.inv_f self
 
 /-- [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::Prepared}::clone]:
-    Source: 'src/quintic.rs', lines 450:9-450:14
+    Source: 'src/quintic.rs', lines 544:9-544:14
     Visibility: public -/
 def quintic.Prepared.Insts.CoreCloneClone.clone
   (self : quintic.Prepared) : Result quintic.Prepared := do
   ok self
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::Prepared}]
-    Source: 'src/quintic.rs', lines 450:9-450:14 -/
+    Source: 'src/quintic.rs', lines 544:9-544:14 -/
 @[reducible]
 def quintic.Prepared.Insts.CoreCloneClone : core.clone.Clone quintic.Prepared
   := {
@@ -13734,7 +13752,7 @@ def quintic.Prepared.Insts.CoreCloneClone : core.clone.Clone quintic.Prepared
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::Copy for solmath_fields::quintic::Prepared}]
-    Source: 'src/quintic.rs', lines 450:16-450:20 -/
+    Source: 'src/quintic.rs', lines 544:16-544:20 -/
 @[reducible]
 def quintic.Prepared.Insts.CoreMarkerCopy : core.marker.Copy quintic.Prepared
   := {
@@ -13742,7 +13760,7 @@ def quintic.Prepared.Insts.CoreMarkerCopy : core.marker.Copy quintic.Prepared
 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Prepared}::new]:
-    Source: 'src/quintic.rs', lines 467:4-478:5
+    Source: 'src/quintic.rs', lines 561:4-572:5
     Visibility: public -/
 def quintic.Prepared.new
   (value : quintic.Quintic) : Result quintic.Prepared := do
@@ -13782,7 +13800,7 @@ def quintic.Prepared.new
   ok { value := value, m1, m2, m3, m4, s0, s1, s2, s3 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Prepared}::mul_add]:
-    Source: 'src/quintic.rs', lines 482:4-535:5
+    Source: 'src/quintic.rs', lines 576:4-629:5
     Visibility: public -/
 def quintic.Prepared.mul_add
   (self : quintic.Prepared) (x : quintic.Quintic) (add : quintic.Quintic) :
@@ -13902,7 +13920,7 @@ def quintic.Prepared.mul_add
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Prepared}::mul]:
-    Source: 'src/quintic.rs', lines 539:4-587:5
+    Source: 'src/quintic.rs', lines 633:4-681:5
     Visibility: public -/
 def quintic.Prepared.mul
   (self : quintic.Prepared) (x : quintic.Quintic) :
@@ -14007,7 +14025,7 @@ def quintic.Prepared.mul
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::quintic::pack_base4]:
-    Source: 'src/quintic.rs', lines 592:0-630:1
+    Source: 'src/quintic.rs', lines 686:0-724:1
     Visibility: public -/
 def quintic.pack_base4
   (x : Slice quintic.Quintic) : Result quintic.Quintic := do
@@ -14085,14 +14103,14 @@ def quintic.pack_base4
   ok (Array.make 5#usize [ i15, i24, i38, i52, i64 ])
 
 /-- [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::DenseDot}::clone]:
-    Source: 'src/quintic.rs', lines 634:9-634:14
+    Source: 'src/quintic.rs', lines 728:9-728:14
     Visibility: public -/
 def quintic.DenseDot.Insts.CoreCloneClone.clone
   (self : quintic.DenseDot) : Result quintic.DenseDot := do
   ok self
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::DenseDot}]
-    Source: 'src/quintic.rs', lines 634:9-634:14 -/
+    Source: 'src/quintic.rs', lines 728:9-728:14 -/
 @[reducible]
 def quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone quintic.DenseDot
   := {
@@ -14100,7 +14118,7 @@ def quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone quintic.DenseDot
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::Copy for solmath_fields::quintic::DenseDot}]
-    Source: 'src/quintic.rs', lines 634:16-634:20 -/
+    Source: 'src/quintic.rs', lines 728:16-728:20 -/
 @[reducible]
 def quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy quintic.DenseDot
   := {
@@ -14108,14 +14126,14 @@ def quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy quintic.DenseDot
 }
 
 /-- [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::ScalarDot}::clone]:
-    Source: 'src/quintic.rs', lines 671:9-671:14
+    Source: 'src/quintic.rs', lines 765:9-765:14
     Visibility: public -/
 def quintic.ScalarDot.Insts.CoreCloneClone.clone
   (self : quintic.ScalarDot) : Result quintic.ScalarDot := do
   ok self
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::ScalarDot}]
-    Source: 'src/quintic.rs', lines 671:9-671:14 -/
+    Source: 'src/quintic.rs', lines 765:9-765:14 -/
 @[reducible]
 def quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone quintic.ScalarDot
   := {
@@ -14123,7 +14141,7 @@ def quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone quintic.ScalarDot
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::Copy for solmath_fields::quintic::ScalarDot}]
-    Source: 'src/quintic.rs', lines 671:16-671:20 -/
+    Source: 'src/quintic.rs', lines 765:16-765:20 -/
 @[reducible]
 def quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy quintic.ScalarDot
   := {
@@ -14131,14 +14149,14 @@ def quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy quintic.ScalarDot
 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::ScalarDot}::new]:
-    Source: 'src/quintic.rs', lines 680:4-685:5
+    Source: 'src/quintic.rs', lines 774:4-779:5
     Visibility: public -/
 def quintic.ScalarDot.new : Result quintic.ScalarDot := do
   let a := Array.repeat 5#usize 0#u64
   ok { sums := a, count := 0#usize }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::ScalarDot}::push]:
-    Source: 'src/quintic.rs', lines 689:4-704:5
+    Source: 'src/quintic.rs', lines 783:4-798:5
     Visibility: public -/
 def quintic.ScalarDot.push
   (self : quintic.ScalarDot) (x : quintic.Quintic) (y : m31.M31) :
@@ -14200,7 +14218,7 @@ def quintic.ScalarDot.push
        ok { sums := a4, count := i25 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::ScalarDot}::finish]:
-    Source: 'src/quintic.rs', lines 708:4-716:5
+    Source: 'src/quintic.rs', lines 802:4-810:5
     Visibility: public -/
 def quintic.ScalarDot.finish
   (self : quintic.ScalarDot) : Result quintic.Quintic := do
@@ -14217,7 +14235,7 @@ def quintic.ScalarDot.finish
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::quintic::m31_dot]: loop body 0:
-    Source: 'src/quintic.rs', lines 728:4-765:5
+    Source: 'src/quintic.rs', lines 822:4-859:5
     Visibility: public -/
 @[rust_loop_body]
 def quintic.m31_dot_loop0.body
@@ -14343,7 +14361,7 @@ def quintic.m31_dot_loop0.body
   else ok (done (x, w, s0, s1, s2, s3, s4))
 
 /-- [solmath_fields::quintic::m31_dot]: loop 0:
-    Source: 'src/quintic.rs', lines 728:4-765:5
+    Source: 'src/quintic.rs', lines 822:4-859:5
     Visibility: public -/
 @[rust_loop]
 def quintic.m31_dot_loop0
@@ -14358,7 +14376,7 @@ def quintic.m31_dot_loop0
     (x, w, s0, s1, s2, s3, s4)
 
 /-- [solmath_fields::quintic::m31_dot]: loop body 1:
-    Source: 'src/quintic.rs', lines 767:4-775:5
+    Source: 'src/quintic.rs', lines 861:4-869:5
     Visibility: public -/
 @[rust_loop_body]
 def quintic.m31_dot_loop1.body
@@ -14398,7 +14416,7 @@ def quintic.m31_dot_loop1.body
   else ok (done (s0, s1, s2, s3, s4))
 
 /-- [solmath_fields::quintic::m31_dot]: loop 1:
-    Source: 'src/quintic.rs', lines 767:4-775:5
+    Source: 'src/quintic.rs', lines 861:4-869:5
     Visibility: public -/
 @[rust_loop]
 def quintic.m31_dot_loop1
@@ -14412,7 +14430,7 @@ def quintic.m31_dot_loop1
     (s0, s1, s2, s3, s4, i)
 
 /-- [solmath_fields::quintic::m31_dot]:
-    Source: 'src/quintic.rs', lines 722:0-777:1
+    Source: 'src/quintic.rs', lines 816:0-871:1
     Visibility: public -/
 def quintic.m31_dot
   (x : Slice quintic.Quintic) (w : Slice m31.M31) :
@@ -14430,7 +14448,7 @@ def quintic.m31_dot
   ok (Array.make 5#usize [ i, i1, i2, i3, i4 ])
 
 /-- [solmath_fields::quintic::sum_products3_prepared]:
-    Source: 'src/quintic.rs', lines 781:0-787:1
+    Source: 'src/quintic.rs', lines 875:0-881:1
     Visibility: public -/
 def quintic.sum_products3_prepared
   (x : Array quintic.Prepared 3#usize) (y : Array quintic.Quintic 3#usize) :
@@ -14449,7 +14467,7 @@ def quintic.sum_products3_prepared
   quintic.DenseDot.finish dot3
 
 /-- [solmath_fields::quintic::sum_products2]:
-    Source: 'src/quintic.rs', lines 791:0-796:1
+    Source: 'src/quintic.rs', lines 885:0-890:1
     Visibility: public -/
 def quintic.sum_products2
   (x : Array quintic.Quintic 2#usize) (y : Array quintic.Quintic 2#usize) :
@@ -14465,7 +14483,7 @@ def quintic.sum_products2
   quintic.DenseDot.finish dot2
 
 /-- [solmath_fields::quintic::sum_products3]:
-    Source: 'src/quintic.rs', lines 800:0-806:1
+    Source: 'src/quintic.rs', lines 894:0-900:1
     Visibility: public -/
 def quintic.sum_products3
   (x : Array quintic.Quintic 3#usize) (y : Array quintic.Quintic 3#usize) :
@@ -14484,7 +14502,7 @@ def quintic.sum_products3
   quintic.DenseDot.finish dot3
 
 /-- [solmath_fields::quintic::sum_products4]:
-    Source: 'src/quintic.rs', lines 810:0-817:1
+    Source: 'src/quintic.rs', lines 904:0-911:1
     Visibility: public -/
 def quintic.sum_products4
   (x : Array quintic.Quintic 4#usize) (y : Array quintic.Quintic 4#usize) :
@@ -14506,14 +14524,14 @@ def quintic.sum_products4
   quintic.DenseDot.finish dot4
 
 /-- [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::QuinticCirclePoint}::clone]:
-    Source: 'src/quintic.rs', lines 933:9-933:14
+    Source: 'src/quintic.rs', lines 1063:9-1063:14
     Visibility: public -/
 def quintic.QuinticCirclePoint.Insts.CoreCloneClone.clone
   (self : quintic.QuinticCirclePoint) : Result quintic.QuinticCirclePoint := do
   ok self
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 933:9-933:14 -/
+    Source: 'src/quintic.rs', lines 1063:9-1063:14 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreCloneClone : core.clone.Clone
   quintic.QuinticCirclePoint := {
@@ -14521,7 +14539,7 @@ def quintic.QuinticCirclePoint.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::Copy for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 933:16-933:20 -/
+    Source: 'src/quintic.rs', lines 1063:16-1063:20 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreMarkerCopy : core.marker.Copy
   quintic.QuinticCirclePoint := {
@@ -14529,7 +14547,7 @@ def quintic.QuinticCirclePoint.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [solmath_fields::quintic::{impl core::fmt::Debug for solmath_fields::quintic::QuinticCirclePoint}::fmt]:
-    Source: 'src/quintic.rs', lines 933:22-933:27
+    Source: 'src/quintic.rs', lines 1063:22-1063:27
     Visibility: public -/
 def quintic.QuinticCirclePoint.Insts.CoreFmtDebug.fmt
   (self : quintic.QuinticCirclePoint) (f : core.fmt.Formatter) :
@@ -14542,7 +14560,7 @@ def quintic.QuinticCirclePoint.Insts.CoreFmtDebug.fmt
     (toStr "x") dyn (toStr "y") dyn1
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::fmt::Debug for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 933:22-933:27 -/
+    Source: 'src/quintic.rs', lines 1063:22-1063:27 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreFmtDebug : core.fmt.Debug
   quintic.QuinticCirclePoint := {
@@ -14550,7 +14568,7 @@ def quintic.QuinticCirclePoint.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::quintic::{impl core::default::Default for solmath_fields::quintic::QuinticCirclePoint}::default]:
-    Source: 'src/quintic.rs', lines 933:29-933:36
+    Source: 'src/quintic.rs', lines 1063:29-1063:36
     Visibility: public -/
 def quintic.QuinticCirclePoint.Insts.CoreDefaultDefault.default
   : Result quintic.QuinticCirclePoint := do
@@ -14558,7 +14576,7 @@ def quintic.QuinticCirclePoint.Insts.CoreDefaultDefault.default
   ok { x := q, y := q }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::default::Default for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 933:29-933:36 -/
+    Source: 'src/quintic.rs', lines 1063:29-1063:36 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreDefaultDefault : core.default.Default
   quintic.QuinticCirclePoint := {
@@ -14566,14 +14584,14 @@ def quintic.QuinticCirclePoint.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::StructuralPartialEq for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 933:38-933:47 -/
+    Source: 'src/quintic.rs', lines 1063:38-1063:47 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq quintic.QuinticCirclePoint := {
 }
 
 /-- [solmath_fields::quintic::{impl core::cmp::PartialEq<solmath_fields::quintic::QuinticCirclePoint> for solmath_fields::quintic::QuinticCirclePoint}::eq]:
-    Source: 'src/quintic.rs', lines 933:38-933:47
+    Source: 'src/quintic.rs', lines 1063:38-1063:47
     Visibility: public -/
 def quintic.QuinticCirclePoint.Insts.CoreCmpPartialEqQuinticCirclePoint.eq
   (self : quintic.QuinticCirclePoint) (other : quintic.QuinticCirclePoint) :
@@ -14585,7 +14603,7 @@ def quintic.QuinticCirclePoint.Insts.CoreCmpPartialEqQuinticCirclePoint.eq
   else ok false
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::cmp::PartialEq<solmath_fields::quintic::QuinticCirclePoint> for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 933:38-933:47 -/
+    Source: 'src/quintic.rs', lines 1063:38-1063:47 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreCmpPartialEqQuinticCirclePoint :
   core.cmp.PartialEq quintic.QuinticCirclePoint quintic.QuinticCirclePoint := {
@@ -14593,14 +14611,14 @@ def quintic.QuinticCirclePoint.Insts.CoreCmpPartialEqQuinticCirclePoint :
 }
 
 /-- [solmath_fields::quintic::{impl core::cmp::Eq for solmath_fields::quintic::QuinticCirclePoint}::assert_fields_are_eq]:
-    Source: 'src/quintic.rs', lines 933:49-933:51
+    Source: 'src/quintic.rs', lines 1063:49-1063:51
     Visibility: public -/
 def quintic.QuinticCirclePoint.Insts.CoreCmpEq.assert_fields_are_eq
   (self : quintic.QuinticCirclePoint) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::cmp::Eq for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 933:49-933:51 -/
+    Source: 'src/quintic.rs', lines 1063:49-1063:51 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreCmpEq : core.cmp.Eq
   quintic.QuinticCirclePoint := {
@@ -14611,7 +14629,7 @@ def quintic.QuinticCirclePoint.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [solmath_fields::quintic::double_x_f]:
-    Source: 'src/quintic.rs', lines 943:0-946:1
+    Source: 'src/quintic.rs', lines 1073:0-1076:1
     Visibility: public -/
 def quintic.double_x_f (x : quintic.Quintic) : Result quintic.Quintic := do
   let s ← quintic.Quintic.square x
@@ -14619,7 +14637,7 @@ def quintic.double_x_f (x : quintic.Quintic) : Result quintic.Quintic := do
   quintic.Quintic.sub q quintic.Quintic.ONE
 
 /-- [solmath_fields::quintic::circle_point_from_param_f]:
-    Source: 'src/quintic.rs', lines 952:0-965:1
+    Source: 'src/quintic.rs', lines 1082:0-1095:1
     Visibility: public -/
 def quintic.circle_point_from_param_f
   (t : quintic.Quintic) : Result (Option quintic.QuinticCirclePoint) := do

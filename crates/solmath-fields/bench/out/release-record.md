@@ -5,9 +5,8 @@ All checks and builds below ran on `BUILD_HOST` in memory-capped scopes (`Memory
 ## Revisions
 
 - Branch: `solmath-fields-final`
-- Frozen crate source (`src/`, `tests/`): `e11a7678fdc35089ca9c0eac5a056f4d89a207f3`
-- Regenerated Lean translation and proof records: `1088f1d92f77db9fc19d03b6c4544f14dd45b139`
-- Packaged release commit (frozen crate, proofs, and regenerated benchmarks): `fd16e4f5096e882be644c9e3b1aadcb3e6ef013d` (this record file is committed immediately on top of `fd16e4f` and is excluded from the `.crate` archive by `Cargo.toml`)
+- Previous comparator baseline: `203f1cf5a25b78bc85b4c470b1a9cf3a47760542`
+- Packaged release commit (frozen crate, regenerated Lean translation, proofs, axioms, coverage, and verifier API inventory): `b30728d66811d7ac65cdd8e78da6c7b79857bce0` (this record file and the updated `bench/out/final-facts.md` are committed immediately on top of `b30728d` and are excluded from the `.crate` archive by `Cargo.toml`)
 
 ## Toolchains
 
@@ -22,42 +21,43 @@ All checks and builds below ran on `BUILD_HOST` in memory-capped scopes (`Memory
 
 | gate | command | exit | wall | peak RSS | swap |
 |:--|:--|--:|--:|--:|--:|
-| format | `cargo fmt --check` | 0 | 0.12 s | 46,464 KiB | 0 |
-| clippy (all targets) | `cargo clippy --all-targets -j2 -- -D warnings` | 0 | 7.11 s | 341,792 KiB | 0 |
-| clippy (CI lint set) | `cargo clippy --lib -j2 -- -A warnings -D clippy::correctness -D clippy::suspicious -D clippy::perf -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic -D clippy::unreachable` | 0 | 0.48 s | 140,020 KiB | 0 |
-| tests (`overflow-checks=on`) | `RUSTFLAGS="-C overflow-checks=on" cargo test --release -j2` | 0 | 13.51 s | 339,888 KiB | 0 |
-| tests (`overflow-checks=off`) | `RUSTFLAGS="-C overflow-checks=off" cargo test --release -j2` | 0 | 13.76 s | 338,220 KiB | 0 |
-| `no_std` check | `cargo check --lib --target thumbv7em-none-eabihf -j2` | 0 | 0.36 s | 122,780 KiB | 0 |
-| docs | `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -j2` | 0 | 0.27 s | 179,144 KiB | 0 |
-| package (clean git checkout `fd16e4f`) | `cargo package -j2` | 0 | 0.83 s | 167,124 KiB | 0 |
+| format | `cargo fmt --check` | 0 | 0.09 s | 46,816 KiB | 0 |
+| clippy (all targets) | `cargo clippy --all-targets -j2 -- -D warnings` | 0 | 6.05 s | 341,924 KiB | 0 |
+| clippy (CI lint set) | `cargo clippy --lib -j2 -- -A warnings -D clippy::correctness -D clippy::suspicious -D clippy::perf -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic -D clippy::unreachable` | 0 | 0.42 s | 139,812 KiB | 0 |
+| tests (`overflow-checks=on`) | `RUSTFLAGS="-C overflow-checks=on" cargo test --release -j2` | 0 | 11.32 s | 338,488 KiB | 0 |
+| tests (`overflow-checks=off`) | `RUSTFLAGS="-C overflow-checks=off" cargo test --release -j2` | 0 | 11.28 s | 339,104 KiB | 0 |
+| `no_std` check | `cargo check --lib --target thumbv7em-none-eabihf -j2` | 0 | 0.27 s | 121,484 KiB | 0 |
+| docs | `RUSTDOCFLAGS="-D warnings -D missing-docs" cargo doc --no-deps -j2` | 0 | 0.17 s | 178,528 KiB | 0 |
+| package (clean git checkout `b30728d`) | `cargo package -j2 --offline` | 0 | 0.45 s | 166,552 KiB | 0 |
 
-Both release test runs passed 15 differential tests (`tests/differential.rs`), 3 optimisation/stress tests (`tests/m31_opt.rs`), and 20 doctests.
+Both release test runs passed 15 differential tests (`tests/differential.rs`), 3 optimisation/stress tests (`tests/m31_opt.rs`), and 29 doctests.
 
 ## Lean translation and proof verification
 
-- Translation (`proofs/translate.sh`): exit `0`, wall `99.32 s`, peak RSS `1,276,660 KiB`, swap `0`.
-  - `proofs/lean/SolmathFields/Types.lean` sha256: `d019585798e766f5952499f44ee7c1fb6f33e4a4ace4cb35d1d4cbdb591d42e6`
-  - `proofs/lean/SolmathFields/Funs.lean` sha256: `04156584c50ac6b1d60d10aa3d887cfb143051d3aa2a433bc2a6017e1aed8506`
+- Translation (`proofs/translate.sh`): exit `0`, wall `91.49 s`, peak RSS `1,491,964 KiB`, swap `0`.
+  - `proofs/lean/SolmathFields/Types.lean` sha256: `d5abb45ee01cab6423f8dcf787f49e27bae00e6f44f7ee99f7cc2c7078505490`
+  - `proofs/lean/SolmathFields/Funs.lean` sha256: `ee236ff4b1458355fbd677b5298f6c95f88af08ada7dc20b11f14153a1c5c77f`
   - `proofs/lean/SolmathFields/FunsExternal.lean` sha256: `df057687415ebcab088479eb4fb4e51ae348ffb6d4e8f5ac268910e811604889`
-  - Diff against `e911618`: `Types.lean` differs only in 9 `Source:` line comments; `Funs.lean` differs only in `Source:` line comments and the removal of `quintic.m31_inv` (19 non-comment lines); `FunsExternal.lean` and `FunsExternal_Template.lean` are unchanged.
-- Empty-object replay (`proofs/check.sh`): exit `0`, wall `357.52 s`, peak RSS `7,058,512 KiB`, swap `0`, output ending `all proofs checked`.
+  - `proofs/lean/SolmathFields/FunsExternal_Template.lean` sha256: `7215998d120153b805768334b343ed06cef7c847314ad7c5ced8eaadda61990e`
+  - Diff against `203f1cf`: `Types.lean` differs only in 5 `Source:` line comments; `Funs.lean` differs only in `Source:` line comments, 12 added `Visibility: public` doc comments (for the 4 constants and 8 functions made public in `quintic`), and the 2-line definition `m31.M31.double`; `FunsExternal.lean` and `FunsExternal_Template.lean` are byte-identical. No existing function body changed.
+- Empty-object replay (`proofs/check.sh`): exit `0`, wall `285.39 s`, peak RSS `7,053,792 KiB`, swap `0`, output ending `all proofs checked`.
 - Coverage (`proofs/coverage.sh`):
-  `coverage OK: 167/167 public functions covered, 177 theorem references verified, 14 Lean proof files free of sorry/axiom/native_decide/admit`
-- Axioms (`proofs/AXIOMS.txt`): `198` `#print axioms` lines (down from `200` after removing `m31_inv_pow` and `m31_inv_correct`); every line is within `[propext, Classical.choice, Quot.sound]` with zero `sorryAx` and zero custom axioms.
-- Theorem statement diff (`proofs/STATEMENTS-DIFF.md`): `983` declarations across 14 proof files (against `679` at `ff2d420`: `9` internal helper statements changed, `77` removed, `381` added).
+  `coverage OK: 176/176 public functions covered, 189 theorem references verified, 14 Lean proof files free of sorry/axiom/native_decide/admit`
+- Axioms (`proofs/AXIOMS.txt`): `201` `#print axioms` lines (up from `198` at `203f1cf` after adding `m31_double_correct`, `fold_m31_canonical`, and `frob_apply_correct`); every line is within `[propext, Classical.choice, Quot.sound]` with zero `sorryAx` and zero custom axioms.
+- Theorem declarations across the 14 proof files: `986` (`983` audited against `ff2d420` in `proofs/STATEMENTS-DIFF.md`, plus `3` added in `b30728d`).
 
 ## Benchmarks
 
-- Full run (`bench/run.sh`, both `overflow-checks=false` and `overflow-checks=true`): exit `0`, wall `217.48 s`, peak RSS `516,956 KiB`, swap `0`.
-- Comparison against `e911618`: zero CU movement across all 223 measured rows in both overflow-check settings, identical ELF sizes across all 7 feature sets, and identical stack frames across all 109 probes.
+- Full run (`bench/run.sh`, both `overflow-checks=false` and `overflow-checks=true`): exit `0`, wall `179.28 s`, peak RSS `514,008 KiB`, swap `0`.
+- Comparison against `203f1cf`: zero CU movement across all 230 measured rows in `cu-overflow-off.tsv` and all 230 rows in `cu-overflow-on.tsv`, identical stack frames across all 109 probes (`stack.tsv` byte-identical, deepest frame 288 B), and identical `.text` and `.rodata` sizes across all 7 feature sets in `size.tsv`.
 
 ## Crate package
 
-- Packaged from clean git checkout of `fd16e4f5096e882be644c9e3b1aadcb3e6ef013d` (no publish).
+- Packaged from clean git checkout of `b30728d66811d7ac65cdd8e78da6c7b79857bce0` (no publish).
 - Archive: `solmath-fields-0.1.0.crate`
-- Size: `19` files, `309.5 KiB` (`316,940` bytes) unpacked, `60.1 KiB` (`61,522` bytes) compressed.
-- SHA-256 (git checkout at `fd16e4f`): `e5c72446599da0889a177f31514d1ec624fa8617949b7224e461c2d5bcf6be7b`
-- SHA-256 (non-VCS tree, 18 files, `61,413` bytes): `858fa2fee2a167b5804b8752bea48380ac57a7ff67dba7673f3edcfa6ad91258`
+- Size: `19` files, `315.3 KiB` (`322,858` bytes) unpacked, `61.5 KiB` (`62,983` bytes) compressed.
+- SHA-256 (git checkout at `b30728d`): `54701a435cfd92304465e25195c01d2a0e0cc53cfc1bfae5d30afcd0b713066f`
+- SHA-256 (non-VCS tree, 18 files, `62,868` bytes): `54c0e702c55485b32f6595af960e08823c57d176ab2ea01f627ec0984ed1c702`
 - Unpacked path/privacy audit: 0 matches for host login, IP address, home or scratch paths, or personal email strings.
 - Packaged files (`cargo package --list`):
   - `.cargo_vcs_info.json`
