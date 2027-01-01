@@ -9,7 +9,7 @@ use mollusk_svm::Mollusk;
 use solana_instruction::Instruction;
 
 /// (key, library, operation, opcode, operations per step, low and high step counts)
-type Row = (&'static str, &'static str, &'static str, u8, u64, u8, u8);
+type Row = (&'static str, &'static str, &'static str, u16, u64, u8, u8);
 
 const C: (u64, u8, u8) = (8, 20, 120); // cheap chained op
 const I: (u64, u8, u8) = (8, 1, 3); // inversion
@@ -85,12 +85,12 @@ fn rows() -> Vec<Row> {
     ];
     // BabyBear and KoalaBear share layouts.
     for (f, ob, oe, pb, pe, name) in [
-        ("bb", 30u8, 40u8, 120u8, 127u8, "BabyBear"),
+        ("bb", 30u16, 40u16, 120u16, 127u16, "BabyBear"),
         ("kb", 50, 60, 132, 139, "KoalaBear"),
     ] {
         let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
         let base = [
-            ("add", "add", 0u8, C),
+            ("add", "add", 0u16, C),
             ("sub", "sub", 1, C),
             ("neg", "neg incl. black_box", 2, C),
             ("mul", "mul", 3, C),
@@ -104,14 +104,14 @@ fn rows() -> Vec<Row> {
         for (k, o, d, c) in base {
             v.push(r!(leak(format!("{f}.{k}")), OURS, leak(format!("{name} {o}")), ob + d, c));
         }
-        let p3base = [("add", 0u8), ("sub", 1), ("neg", 2), ("mul", 3), ("square", 4), ("inv", 5), ("u32", 6)];
+        let p3base = [("add", 0u16), ("sub", 1), ("neg", 2), ("mul", 3), ("square", 4), ("inv", 5), ("u32", 6)];
         for (k, d) in p3base {
             let c = if k == "inv" { I } else { C };
             let o = if k == "u32" { "as_canonical_u32/from_u32 round trip".to_string() } else if k == "inv" { "inverse".into() } else if k == "neg" { "neg incl. black_box".into() } else { k.into() };
             v.push(r!(leak(format!("{f}.{k}")), P3, leak(format!("{name} {o}")), pb + d, c));
         }
         let ext = [
-            ("add", "add", 0u8, C),
+            ("add", "add", 0u16, C),
             ("sub", "sub", 1, C),
             ("mul", "mul", 2, C),
             ("square", "square", 3, C),
@@ -122,7 +122,7 @@ fn rows() -> Vec<Row> {
         for (k, o, d, c) in ext {
             v.push(r!(leak(format!("{f}4.{k}")), OURS, leak(format!("{name} Ext4 {o}")), oe + d, c));
         }
-        for (k, d, c) in [("add", 0u8, C), ("mul", 1, C), ("square", 2, C), ("inv", 3, I), ("sub", 4, C)] {
+        for (k, d, c) in [("add", 0u16, C), ("mul", 1, C), ("square", 2, C), ("inv", 3, I), ("sub", 4, C)] {
             let o = if k == "inv" { "inverse" } else { k };
             v.push(r!(leak(format!("{f}4.{k}")), P3, leak(format!("{name} Ext4 {o}")), pe + d, c));
         }
@@ -178,8 +178,8 @@ fn rows() -> Vec<Row> {
     ];
     for (fi, (fk, fname)) in fams.iter().enumerate() {
         for (ki, (kk, kname, c)) in kinds.iter().enumerate() {
-            let ours = if ki < 5 { 70 + 5 * ki + fi } else { 95 + 5 * (ki - 5) + fi } as u8;
-            let p3 = (145 + 5 * ki + fi) as u8;
+            let ours = if ki < 5 { 70 + 5 * ki + fi } else { 95 + 5 * (ki - 5) + fi } as u16;
+            let p3 = (145 + 5 * ki + fi) as u16;
             let key = leak(format!("p2.{fk}.{kk}"));
             let name = leak(format!("{fname} {kname}"));
             v.push(r!(key, OURS, name, ours, *c));
@@ -217,11 +217,65 @@ fn rows() -> Vec<Row> {
         r!("kb4.batch_inv", OURS, "KoalaBear Ext4 batch_inv, 64 elements", 239, P),
         r!("kb4.eval_poly", OURS, "KoalaBear Ext4 eval_poly, 64 terms", 240, P),
     ]);
+    // BabyBear and KoalaBear Ext5 / Ext10 (0.2.0)
+    for (f, o5, p5, o10, name) in [
+        ("bb", 256u16, 272u16, 280u16, "BabyBear"),
+        ("kb", 300u16, 316u16, 324u16, "KoalaBear"),
+    ] {
+        let e5 = [
+            ("add", "add", 0u16, C),
+            ("sub", "sub", 1, C),
+            ("neg", "neg incl. black_box", 2, C),
+            ("mul", "mul", 3, C),
+            ("square", "square", 4, C),
+            ("mul_base", "mul by base", 5, C),
+            ("frobenius", "frobenius", 6, C),
+            ("inv", "inverse", 7, I),
+            ("bytes", "to/from_le_bytes round trip", 8, C),
+            ("dot_base", "dot_base, 256 terms", 9, P),
+            ("dot_product", "dot_product, 256 terms", 10, P),
+            ("batch_inv", "batch_inv, 64 elements", 11, P),
+            ("eval_poly", "eval_poly, 64 terms", 12, P),
+            ("mul_add", "mul_add", 13, C),
+            ("mul_double", "mul_double", 14, C),
+        ];
+        for (k, o, d, c) in e5 {
+            v.push(r!(leak(format!("{f}5.{k}")), OURS, leak(format!("{name} Ext5 {o}")), o5 + d, c));
+        }
+        let p3e5 = [
+            ("add", "add", 0u16, C),
+            ("sub", "sub", 1, C),
+            ("mul", "mul", 2, C),
+            ("square", "square", 3, C),
+            ("inv", "inverse", 4, I),
+            ("frobenius", "frobenius", 5, C),
+        ];
+        for (k, o, d, c) in p3e5 {
+            v.push(r!(leak(format!("{f}5.{k}")), P3, leak(format!("{name} Ext5 {o}")), p5 + d, c));
+        }
+        let e10 = [
+            ("add", "add", 0u16, C),
+            ("sub", "sub", 1, C),
+            ("neg", "neg incl. black_box", 2, C),
+            ("mul", "mul", 3, C),
+            ("square", "square", 4, C),
+            ("mul_base", "mul by base", 5, C),
+            ("mul_f", "mul by Ext5", 6, C),
+            ("inv", "inverse", 7, I),
+            ("bytes", "to/from_le_bytes round trip", 8, C),
+            ("dot_f", "dot_f, 64 terms", 9, P),
+            ("dot_product", "dot_product, 64 terms", 10, P),
+            ("batch_inv", "batch_inv, 64 elements", 11, P),
+        ];
+        for (k, o, d, c) in e10 {
+            v.push(r!(leak(format!("{f}10.{k}")), OURS, leak(format!("{name} Ext10 {o}")), o10 + d, c));
+        }
+    }
     v
 }
 
-fn data(op: u8, n: u8) -> Vec<u8> {
-    let mut d = vec![op, n, 0, 0, 0, 0, 0, 0];
+fn data(op: u16, n: u8) -> Vec<u8> {
+    let mut d = vec![(op & 0xff) as u8, n, (op >> 8) as u8, 0, 0, 0, 0, 0];
     for i in 0..24u32 {
         d.extend((((i as u64 + 1) * 1_234_567_891) % 2_013_265_921).to_le_bytes()[..4].iter());
     }
@@ -453,7 +507,7 @@ fn main() {
     m.add_program_with_loader_and_elf(&id, &mollusk_svm::program::loader_keys::LOADER_V3, &elf);
     // Above the 1.4M transaction limit so that multi-path runs fit; per-op figures are differences.
     m.compute_budget.compute_unit_limit = 40_000_000;
-    let run = |m: &Mollusk, op: u8, n: u8| {
+    let run = |m: &Mollusk, op: u16, n: u8| {
         let r = m.process_instruction(
             &Instruction { program_id: id, accounts: vec![], data: data(op, n) },
             &[],
@@ -470,7 +524,7 @@ fn main() {
             }
         }
         "one" | "profile" => {
-            let (op, n) = (a[3].parse().unwrap(), a[4].parse().unwrap());
+            let (op, n) = (a[3].parse::<u16>().unwrap(), a[4].parse::<u8>().unwrap());
             let x = run(&m, op, n);
             assert!(x.0, "op {op} failed: {:?}", x.2);
             println!("{}", x.1);
