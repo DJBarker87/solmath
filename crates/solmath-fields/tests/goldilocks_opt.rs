@@ -359,7 +359,7 @@ fn poseidon2_linear_layers_match_model() {
         2,
         P - 1,
         P - 2,
-        (P + 1) / 2,
+        P.div_ceil(2),
         (P - 1) / 2,
         1 << 32,
         (1 << 32) - 1,
