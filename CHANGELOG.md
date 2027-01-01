@@ -25,16 +25,17 @@
   `batch_inv`; 4,624 to 8,575 CU Poseidon2 permutations across all five
   instances; and a 288-byte maximum stack frame.
 - Added Charon and Aeneas Lean 4 proofs (`proofs/lean/`, `proofs/translate.sh`,
-  `proofs/check.sh`) for all 167 public functions (985 theorems and lemmas
+  `proofs/check.sh`) for all 167 public functions (983 theorems and lemmas
   across 14 Lean proof files), enforced by `proofs/coverage.tsv` (177 theorem
-  references) and `proofs/coverage.sh` with 200 `#print axioms` checks recorded
+  references) and `proofs/coverage.sh` with 198 `#print axioms` checks recorded
   in `proofs/AXIOMS.txt` (`propext`, `Classical.choice`, and `Quot.sound` only;
   no `sorry`, custom axioms, `native_decide`, or `admit`).
 - Added an sBPF v3 Mollusk 0.17.1 benchmark harness (`bench/run.sh`,
   `bench/RESULTS.md`, `bench/results.json`) for compute units, ELF sizes,
   instruction profiles, and stack frames against Plonky3 0.6.1, Starkraft
-  `stark-field` (`447769e3`), `risc0-core` 3.0.2, and the vendored Aspis Pool
-  width-24 baseline under both `overflow-checks` settings.
+  `stark-field` (`447769e3`), `sbpf-stark-preview` (`8a8839bb`), `risc0-core`
+  3.0.2, and the vendored Aspis Pool width-24 baseline under both
+  `overflow-checks` settings.
 
 ## 0.2.0 - 2026-07-14
 
