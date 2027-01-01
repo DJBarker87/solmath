@@ -1,0 +1,46 @@
+diff --git a/crates/solmath-fields/src/baby_bear/mod.rs b/crates/solmath-fields/src/baby_bear/mod.rs
+index 603e165..c20816d 100644
+--- a/crates/solmath-fields/src/baby_bear/mod.rs
++++ b/crates/solmath-fields/src/baby_bear/mod.rs
+@@ -44,14 +44,16 @@ impl BabyBear {
+         self.0
+     }
+ 
++    /// The sum is offset by `P` so that it may reach `3 P`: with a bound
++    /// below `2 P` LLVM replaces the 1-CU `mod64` by a compare and branch.
+     #[inline(always)]
+     pub const fn add(self, rhs: Self) -> Self {
+-        Self::reduce((self.0 as u64).wrapping_add(rhs.0 as u64))
++        Self::reduce((self.0 as u64).wrapping_add(rhs.0 as u64).wrapping_add(P64))
+     }
+ 
+     #[inline(always)]
+     pub const fn sub(self, rhs: Self) -> Self {
+-        Self::reduce((self.0 as u64).wrapping_add(P64).wrapping_sub(rhs.0 as u64))
++        Self::reduce((self.0 as u64).wrapping_add(2 * P64).wrapping_sub(rhs.0 as u64))
+     }
+ 
+     #[inline(always)]
+diff --git a/crates/solmath-fields/src/koala_bear/mod.rs b/crates/solmath-fields/src/koala_bear/mod.rs
+index a0284fc..a000607 100644
+--- a/crates/solmath-fields/src/koala_bear/mod.rs
++++ b/crates/solmath-fields/src/koala_bear/mod.rs
+@@ -44,14 +44,16 @@ impl KoalaBear {
+         self.0
+     }
+ 
++    /// The sum is offset by `P` so that it may reach `3 P`: with a bound
++    /// below `2 P` LLVM replaces the 1-CU `mod64` by a compare and branch.
+     #[inline(always)]
+     pub const fn add(self, rhs: Self) -> Self {
+-        Self::reduce((self.0 as u64).wrapping_add(rhs.0 as u64))
++        Self::reduce((self.0 as u64).wrapping_add(rhs.0 as u64).wrapping_add(P64))
+     }
+ 
+     #[inline(always)]
+     pub const fn sub(self, rhs: Self) -> Self {
+-        Self::reduce((self.0 as u64).wrapping_add(P64).wrapping_sub(rhs.0 as u64))
++        Self::reduce((self.0 as u64).wrapping_add(2 * P64).wrapping_sub(rhs.0 as u64))
+     }
+ 
+     #[inline(always)]

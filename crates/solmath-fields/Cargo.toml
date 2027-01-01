@@ -1,0 +1,30 @@
+[package]
+name = "solmath-fields"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.79"
+license = "MIT OR Apache-2.0"
+description = "Fast Mersenne-31, BabyBear and KoalaBear field arithmetic for zero-knowledge proof systems on Solana, including STARK and other proof verifiers, Merkle trees and Poseidon2 hashing on-chain, with Lean 4 proofs for all 176 public functions."
+repository = "https://github.com/DJBarker87/solmath"
+documentation = "https://docs.rs/solmath-fields"
+readme = "README.md"
+keywords = ["solana", "zk", "stark", "poseidon2", "finite-fields"]
+categories = ["cryptography", "no-std::no-alloc", "mathematics"]
+include = ["src/**", "tests/**", "README.md", "LICENSE-*"]
+
+[features]
+default = ["m31", "baby-bear", "koala-bear", "poseidon2"]
+m31 = []
+baby-bear = []
+koala-bear = []
+poseidon2 = []
+
+[dependencies]
+
+[dev-dependencies]
+p3-baby-bear = "=0.8.0"
+p3-field = "=0.8.0"
+p3-koala-bear = "=0.8.0"
+p3-mersenne-31 = "=0.8.0"
+p3-poseidon2 = "=0.8.0"
+p3-symmetric = "=0.8.0"

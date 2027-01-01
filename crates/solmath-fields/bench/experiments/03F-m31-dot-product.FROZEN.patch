@@ -1,0 +1,39 @@
+diff --git a/crates/solmath-fields/src/m31.rs b/crates/solmath-fields/src/m31.rs
+index 11ebf74..9387619 100644
+--- a/crates/solmath-fields/src/m31.rs
++++ b/crates/solmath-fields/src/m31.rs
+@@ -59,6 +59,34 @@ impl M31 {
+         self.mul(self)
+     }
+ 
++    /// Inner product over the common length of `a` and `b`. Three products
++    /// and the running residue are summed before each reduction, which keeps
++    /// the sum below `3 (P - 1)^2 + P < 2^64`.
++    pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
++        let mut acc = 0u64;
++        let mut ca = a.chunks_exact(3);
++        let mut cb = b.chunks_exact(3);
++        loop {
++            match (ca.next(), cb.next()) {
++                (Some(&[x0, x1, x2]), Some(&[y0, y1, y2])) => {
++                    acc = acc
++                        .wrapping_add((x0.0 as u64).wrapping_mul(y0.0 as u64))
++                        .wrapping_add((x1.0 as u64).wrapping_mul(y1.0 as u64))
++                        .wrapping_add((x2.0 as u64).wrapping_mul(y2.0 as u64))
++                        % P64;
++                }
++                _ => break,
++            }
++        }
++        let n = if a.len() < b.len() { a.len() } else { b.len() };
++        let mut i = n - n % 3;
++        while i < n {
++            acc = acc.wrapping_add((a[i].0 as u64).wrapping_mul(b[i].0 as u64)) % P64;
++            i += 1;
++        }
++        Self(acc as u32)
++    }
++
+     /// Multiplicative inverse, or `None` for zero.
+     pub fn try_inv(self) -> Option<Self> {
+         if self.0 == 0 {

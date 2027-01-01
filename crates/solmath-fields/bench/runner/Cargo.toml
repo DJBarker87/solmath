@@ -1,0 +1,15 @@
+[workspace]
+[package]
+name = "runner"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[features]
+# Instruction traces for bench/profile.py (`runner profile`).
+trace = ["mollusk-svm/register-tracing"]
+[dependencies]
+mollusk-svm = "=0.17.1"
+solana-instruction = "3"
+solana-pubkey = "4"
+solmath-fields = { path = "../.." }
+sbpf-stark-preview = { git = "https://github.com/Impius-Lab/sbpf-zk-bilinear", rev = "8a8839bb91c61b7afa2a813e6a27468b867ce688" }

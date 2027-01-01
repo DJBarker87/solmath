@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+# Check that every public function in src/ has a row in proofs/coverage.tsv,
+# every named theorem exists in its Lean file, and no proof file outside
+# SolmathFields/ contains sorry, axiom, native_decide, or admit.
+set -euo pipefail
+
+proofs_dir=$(cd "$(dirname "$0")" && pwd)
+crate_dir=$(cd "$proofs_dir/.." && pwd)
+
+python3 - "$crate_dir" "$proofs_dir" <<'PY'
+import os
+import re
+import sys
+
+crate_dir, proofs_dir = sys.argv[1], sys.argv[2]
+src_dir = os.path.join(crate_dir, "src")
+lean_dir = os.path.join(proofs_dir, "lean")
+tsv_path = os.path.join(proofs_dir, "coverage.tsv")
+
+errors = []
+
+# (a) Extract every `pub fn` / `pub const fn` from src/, tracking nested pub mod and impl blocks.
+def extract_rust_pub_fns(root):
+    items = []
+    for dirpath, _, filenames in sorted(os.walk(root)):
+        for fn in sorted(filenames):
+            if not fn.endswith(".rs"):
+                continue
+            path = os.path.join(dirpath, fn)
+            rel = os.path.relpath(path, root)
+            mod_base = rel[:-3]
+            if mod_base.endswith("/mod"):
+                mod_base = mod_base[:-4]
+            mod_base = mod_base.replace("/", "::")
+            if mod_base == "lib":
+                mod_base = ""
+            with open(path, encoding="utf-8") as f:
+                lines = f.readlines()
+            depth = 0
+            stack = []  # (kind, name, open_depth)
+            in_block_comment = False
+            for idx, raw in enumerate(lines, 1):
+                # Strip block and line comments for brace/item tracking.
+                line = raw
+                out = []
+                i = 0
+                while i < len(line):
+                    if in_block_comment:
+                        if line[i:i+2] == "*/":
+                            in_block_comment = False
+                            i += 2
+                        else:
+                            i += 1
+                    else:
+                        if line[i:i+2] == "/*":
+                            in_block_comment = True
+                            i += 2
+                        elif line[i:i+2] == "//":
+                            break
+                        else:
+                            out.append(line[i])
+                            i += 1
+                code = "".join(out)
+                s = code.strip()
+                m_mod = re.match(r"^pub\s+mod\s+([A-Za-z0-9_]+)\s*\{", s)
+                if m_mod:
+                    stack.append(("mod", m_mod.group(1), depth))
+                m_impl = re.match(
+                    r"^impl(?:<[^>]*>)?\s+(?:[A-Za-z0-9_:<>]+\s+for\s+)?([A-Za-z0-9_]+)",
+                    s,
+                )
+                if m_impl and "{" in s:
+                    stack.append(("impl", m_impl.group(1), depth))
+                m_fn = re.match(r"^pub\s+(?:const\s+)?fn\s+([A-Za-z0-9_]+)\b", s)
+                if m_fn:
+                    mods = [mod_base] if mod_base else []
+                    impls = []
+                    for k, n, _ in stack:
+                        if k == "mod":
+                            mods.append(n)
+                        elif k == "impl":
+                            impls.append(n)
+                    mod_str = "::".join(mods)
+                    item = ("::".join(impls) + "::" if impls else "") + m_fn.group(1)
+                    items.append((mod_str, item, f"{rel}:{idx}"))
+                depth += code.count("{") - code.count("}")
+                while stack and depth <= stack[-1][2]:
+                    stack.pop()
+    return items
+
+rust_items = extract_rust_pub_fns(src_dir)
+rust_keys = [(m, it) for m, it, _ in rust_items]
+
+# Load coverage.tsv
+if not os.path.isfile(tsv_path):
+    sys.exit(f"missing {tsv_path}")
+
+rows = []
+seen = set()
+with open(tsv_path, encoding="utf-8") as f:
+    for lineno, line in enumerate(f, 1):
+        line = line.rstrip("\n")
+        if not line:
+            continue
+        parts = line.split("\t")
+        if lineno == 1 and parts == ["module", "item", "theorem", "file"]:
+            continue
+        if len(parts) != 4:
+            errors.append(f"coverage.tsv:{lineno}: expected 4 tab-separated columns, got {len(parts)}")
+            continue
+        mod, item, thm, lean_file = parts
+        key = (mod, item)
+        if key in seen:
+            errors.append(f"coverage.tsv:{lineno}: duplicate row for {mod}::{item}")
+        seen.add(key)
+        rows.append((lineno, mod, item, thm, lean_file))
+
+# (b) Every public function must have a row, and every row must match an existing public function.
+rust_key_set = set(rust_keys)
+for mod, item, loc in rust_items:
+    if (mod, item) not in seen:
+        errors.append(f"uncovered public function: {mod}::{item} ({loc})")
+for lineno, mod, item, _, _ in rows:
+    if (mod, item) not in rust_key_set:
+        errors.append(f"coverage.tsv:{lineno}: no matching pub fn for {mod}::{item}")
+
+# (c) Index theorems (with namespace qualification) per Lean file and verify every row.
+def index_lean_theorems(path):
+    thms = set()
+    ns_stack = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            s = line.strip()
+            m_ns = re.match(r"^namespace\s+([A-Za-z0-9_.]+)\b", s)
+            if m_ns:
+                ns_stack.append(m_ns.group(1))
+                continue
+            m_end = re.match(r"^end\s+([A-Za-z0-9_.]+)\b", s)
+            if m_end:
+                if ns_stack and ns_stack[-1] == m_end.group(1):
+                    ns_stack.pop()
+                continue
+            m_thm = re.match(r"^(?:@\[[^\]]*\]\s+)?(?:theorem|lemma)\s+([A-Za-z0-9_']+)", s)
+            if m_thm:
+                name = m_thm.group(1)
+                full = ".".join(ns_stack + [name]) if ns_stack else name
+                thms.add(full)
+    return thms
+
+lean_index = {}
+for lineno, mod, item, thm_field, lean_file in rows:
+    fpath = os.path.join(lean_dir, lean_file)
+    if not os.path.isfile(fpath):
+        errors.append(f"coverage.tsv:{lineno}: Lean file not found: {lean_file}")
+        continue
+    if lean_file not in lean_index:
+        lean_index[lean_file] = index_lean_theorems(fpath)
+    for thm in [t.strip() for t in thm_field.split(",") if t.strip()]:
+        if thm not in lean_index[lean_file]:
+            errors.append(f"coverage.tsv:{lineno}: theorem {thm} not found in {lean_file}")
+
+# (d) Fail on any sorry, axiom, native_decide, or admit in proofs/lean outside SolmathFields/.
+forbidden_re = re.compile(r"\b(sorry|axiom|native_decide|admit)\b")
+checked_lean_files = 0
+for dirpath, dirnames, filenames in sorted(os.walk(lean_dir)):
+    rel_dir = os.path.relpath(dirpath, lean_dir)
+    if rel_dir == "SolmathFields" or rel_dir.startswith("SolmathFields" + os.sep):
+        continue
+    dirnames[:] = [d for d in dirnames if not (rel_dir == "." and d == "SolmathFields")]
+    for fn in sorted(filenames):
+        if not fn.endswith(".lean"):
+            continue
+        checked_lean_files += 1
+        fpath = os.path.join(dirpath, fn)
+        rel_p = os.path.relpath(fpath, lean_dir)
+        with open(fpath, encoding="utf-8") as f:
+            for lineno, line in enumerate(f, 1):
+                m = forbidden_re.search(line)
+                if m:
+                    errors.append(f"{rel_p}:{lineno}: forbidden token '{m.group(1)}'")
+
+if errors:
+    for e in errors:
+        print(f"FAIL: {e}", file=sys.stderr)
+    sys.exit(1)
+
+print(
+    f"coverage OK: {len(rust_items)}/{len(rust_items)} public functions covered, "
+    f"{sum(len([t for t in r[3].split(',') if t.strip()]) for r in rows)} theorem references verified, "
+    f"{checked_lean_files} Lean proof files free of sorry/axiom/native_decide/admit"
+)
+PY

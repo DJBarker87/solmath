@@ -1,0 +1,34 @@
+[workspace]
+
+[package]
+name = "bench-program"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# Kernels for functions that exist only in bench/experiments patches.
+exp-dot = []
+
+[dependencies]
+solmath-fields = { path = "../.." }
+p3-baby-bear = { version = "=0.8.0", default-features = false }
+p3-field = { version = "=0.8.0", default-features = false }
+p3-koala-bear = { version = "=0.8.0", default-features = false }
+p3-mersenne-31 = { version = "=0.8.0", default-features = false }
+p3-poseidon2 = { version = "=0.8.0", default-features = false }
+p3-symmetric = { version = "=0.8.0", default-features = false }
+risc0-core = { version = "=3.0.2", default-features = false }
+# Blueshift Starkraft's BabyBear field crate (public repository, MIT), master at 9 Dec 2026.
+stark-field = { git = "https://github.com/blueshift-gg/starkraft", rev = "447769e3bcf8faa72374bd6f17f6032a1df48454" }
+# Impius-Lab's sbpf-stark-preview crate (public repository, MIT OR Apache-2.0).
+sbpf-stark-preview = { git = "https://github.com/Impius-Lab/sbpf-zk-bilinear", rev = "8a8839bb91c61b7afa2a813e6a27468b867ce688" }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+panic = "abort"

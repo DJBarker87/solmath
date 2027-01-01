@@ -1,0 +1,802 @@
+//! BabyBear prime field (`p = 15 * 2^27 + 1`), its Plonky3 degree-4 binomial
+//! extension `F[X] / (X^4 - 11)`, and Poseidon2 at widths 16 and 24.
+
+#[cfg(feature = "poseidon2")]
+pub mod poseidon2;
+
+/// The BabyBear prime `15 * 2^27 + 1 = 2013265921`.
+pub const P: u32 = 0x7800_0001;
+pub(crate) const P64: u64 = P as u64;
+
+/// Non-residue `W = 11` for the quartic extension `BabyBear[X] / (X^4 - 11)`.
+pub const W: BabyBear = BabyBear(11);
+const W64: u64 = 11;
+
+/// An element of BabyBear, always stored canonically in `[0, P)`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[repr(transparent)]
+pub struct BabyBear(pub(crate) u32);
+
+#[allow(clippy::should_implement_trait)]
+impl BabyBear {
+    /// Additive identity (`0`).
+    pub const ZERO: Self = Self(0);
+    /// Multiplicative identity (`1`).
+    pub const ONE: Self = Self(1);
+
+    /// Accept an integer already below `P`; `None` otherwise.
+    #[inline(always)]
+    pub const fn new(x: u32) -> Option<Self> {
+        if x < P {
+            Some(Self(x))
+        } else {
+            None
+        }
+    }
+
+    /// Reduce any `u64`. One `mod64` instruction on sBPF.
+    #[inline(always)]
+    pub const fn reduce(x: u64) -> Self {
+        Self((x % P64) as u32)
+    }
+
+    /// The canonical integer, below `P`.
+    #[inline(always)]
+    pub const fn get(self) -> u32 {
+        self.0
+    }
+
+    /// The sum is offset by `P` so that it may reach `3 P`: with a bound
+    /// below `2 P` LLVM replaces the 1-CU `mod64` by a compare and branch.
+    #[inline(always)]
+    pub const fn add(self, rhs: Self) -> Self {
+        Self::reduce((self.0 as u64).wrapping_add(rhs.0 as u64).wrapping_add(P64))
+    }
+
+    /// Field subtraction `(self - rhs) mod P`.
+    #[inline(always)]
+    pub const fn sub(self, rhs: Self) -> Self {
+        Self::reduce(
+            (self.0 as u64)
+                .wrapping_add(2 * P64)
+                .wrapping_sub(rhs.0 as u64),
+        )
+    }
+
+    /// Extension-field additive inverse.
+    #[inline(always)]
+    pub const fn neg(self) -> Self {
+        Self::reduce(P64.wrapping_sub(self.0 as u64))
+    }
+
+    /// Field multiplication `(self * rhs) mod P`.
+    #[inline(always)]
+    pub const fn mul(self, rhs: Self) -> Self {
+        Self::reduce((self.0 as u64).wrapping_mul(rhs.0 as u64))
+    }
+
+    /// Field squaring `self^2 mod P`.
+    #[inline(always)]
+    pub const fn square(self) -> Self {
+        self.mul(self)
+    }
+
+    /// Inner product over the common length of `a` and `b`. Four products
+    /// and the running residue are summed before each reduction, which keeps
+    /// the sum below `4 (P - 1)^2 + (P - 1) < 2^64`; unrolled to eight terms
+    /// per iteration on equal-length slices so one length counter suffices.
+    pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
+        let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut a = &a[..n];
+        let mut b = &b[..n];
+        let mut acc = 0u64;
+        while a.len() >= 8 && b.len() >= 8 {
+            acc = acc
+                .wrapping_add((a[0].0 as u64).wrapping_mul(b[0].0 as u64))
+                .wrapping_add((a[1].0 as u64).wrapping_mul(b[1].0 as u64))
+                .wrapping_add((a[2].0 as u64).wrapping_mul(b[2].0 as u64))
+                .wrapping_add((a[3].0 as u64).wrapping_mul(b[3].0 as u64))
+                % P64;
+            acc = acc
+                .wrapping_add((a[4].0 as u64).wrapping_mul(b[4].0 as u64))
+                .wrapping_add((a[5].0 as u64).wrapping_mul(b[5].0 as u64))
+                .wrapping_add((a[6].0 as u64).wrapping_mul(b[6].0 as u64))
+                .wrapping_add((a[7].0 as u64).wrapping_mul(b[7].0 as u64))
+                % P64;
+            a = &a[8..];
+            b = &b[8..];
+        }
+        let rem = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut i = 0usize;
+        while i < rem {
+            acc = acc.wrapping_add((a[i].0 as u64).wrapping_mul(b[i].0 as u64)) % P64;
+            i = i.wrapping_add(1);
+        }
+        Self(acc as u32)
+    }
+
+    /// Multiplicative inverse, or `None` for zero.
+    pub fn try_inv(self) -> Option<Self> {
+        if self.0 == 0 {
+            return None;
+        }
+        // P - 2 = 0x77ff_ffff = 17 * (7 * 2^24 + 15 * 2^16 + 15 * 2^8 + 15).
+        // 30 squarings + 7 multiplications = 37 field operations.
+        let y = pow2(self, 4).mul(self); // x^17
+        let y3 = y.square().mul(y); // y^3
+        let y7 = y3.square().mul(y); // y^7
+        let y14 = y7.square(); // y^14
+        let y15 = y14.mul(y); // y^15
+        let t1 = pow2(y14, 7).mul(y15);
+        let t2 = pow2(t1, 8).mul(y15);
+        Some(pow2(t2, 8).mul(y15))
+    }
+
+    /// Invert every element of `vals` in place using Montgomery's trick and
+    /// caller-provided `scratch` (which must have length at least `vals.len()`).
+    ///
+    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
+    /// or if any entry of `vals` is zero.
+    ///
+    /// ```
+    /// use solmath_fields::BabyBear;
+    /// let orig = [BabyBear::reduce(3), BabyBear::reduce(7)];
+    /// let mut vals = orig;
+    /// let mut scratch = [BabyBear::ZERO; 2];
+    /// assert!(BabyBear::batch_inv(&mut vals, &mut scratch));
+    /// assert_eq!(orig[0].mul(vals[0]), BabyBear::ONE);
+    /// assert_eq!(orig[1].mul(vals[1]), BabyBear::ONE);
+    /// ```
+    pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
+        let n = vals.len();
+        if n == 0 {
+            return true;
+        }
+        if scratch.len() < n {
+            return false;
+        }
+        let scratch = &mut scratch[..n];
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            scratch[i] = Self(acc as u32);
+            acc = acc.wrapping_mul(vals[i].0 as u64) % P64;
+            i = i.wrapping_add(1);
+        }
+        let mut inv = match Self(acc as u32).try_inv() {
+            Some(v) => v.0 as u64,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let cur = vals[j].0 as u64;
+            vals[j] = Self(((scratch[j].0 as u64).wrapping_mul(inv) % P64) as u32);
+            inv = inv.wrapping_mul(cur) % P64;
+        }
+        true
+    }
+
+    /// Evaluate `coeffs[0] + coeffs[1] * x + ... + coeffs[n - 1] * x^(n - 1)`
+    /// via 4-step Horner accumulation (four products plus the constant term
+    /// stay below `4 (P - 1)^2 + (P - 1) < 2^64`). Returns `ZERO` for an
+    /// empty slice.
+    ///
+    /// ```
+    /// use solmath_fields::BabyBear;
+    /// let coeffs = [BabyBear::reduce(1), BabyBear::reduce(2), BabyBear::reduce(3)];
+    /// assert_eq!(BabyBear::eval_poly(&coeffs, BabyBear::reduce(5)).get(), 86);
+    /// ```
+    pub fn eval_poly(mut coeffs: &[Self], x: Self) -> Self {
+        let x1 = x.0 as u64;
+        let mut acc = 0u64;
+        if coeffs.len() >= 4 {
+            let x2 = x1.wrapping_mul(x1) % P64;
+            let x3 = x2.wrapping_mul(x1) % P64;
+            let x4 = x2.wrapping_mul(x2) % P64;
+            while coeffs.len() >= 4 {
+                let k = coeffs.len().wrapping_sub(4);
+                let tail = &coeffs[k..];
+                acc = acc
+                    .wrapping_mul(x4)
+                    .wrapping_add((tail[3].0 as u64).wrapping_mul(x3))
+                    .wrapping_add((tail[2].0 as u64).wrapping_mul(x2))
+                    .wrapping_add((tail[1].0 as u64).wrapping_mul(x1))
+                    .wrapping_add(tail[0].0 as u64)
+                    % P64;
+                coeffs = &coeffs[..k];
+            }
+        }
+        let mut i = coeffs.len();
+        while i > 0 {
+            i = i.wrapping_sub(1);
+            acc = acc.wrapping_mul(x1).wrapping_add(coeffs[i].0 as u64) % P64;
+        }
+        Self(acc as u32)
+    }
+
+    /// Decode four little-endian bytes, rejecting values that are not below `P`.
+    #[inline(always)]
+    pub const fn from_le_bytes(b: [u8; 4]) -> Option<Self> {
+        Self::new(u32::from_le_bytes(b))
+    }
+
+    /// Encode the canonical residue as four little-endian bytes.
+    #[inline(always)]
+    pub const fn to_le_bytes(self) -> [u8; 4] {
+        self.0.to_le_bytes()
+    }
+
+    /// Plonky3's Montgomery representation `x 2^32 mod P` (the integer that
+    /// Plonky3 stores and hashes).
+    #[inline(always)]
+    pub const fn to_monty(self) -> u32 {
+        (((self.0 as u64) << 32u32) % P64) as u32
+    }
+
+    /// Decode Plonky3's Montgomery representation, rejecting `m >= P`.
+    #[inline(always)]
+    pub const fn from_monty(m: u32) -> Option<Self> {
+        if m < P {
+            Some(Self(((m as u64).wrapping_mul(R_INV as u64) % P64) as u32))
+        } else {
+            None
+        }
+    }
+}
+
+/// `2^-32 mod P`, so that `to_monty` and `from_monty` are inverse.
+pub const R_INV: u32 = 0x3840_0000;
+
+#[inline(always)]
+fn pow2(mut x: BabyBear, mut k: u32) -> BabyBear {
+    while k > 0 {
+        x = x.square();
+        k = k.wrapping_sub(1);
+    }
+    x
+}
+
+/// Degree-4 binomial extension `BabyBear[X] / (X^4 - 11)`, matching Plonky3's
+/// `BinomialExtensionField<BabyBear, 4>`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[repr(transparent)]
+pub struct BabyBearExt4(pub(crate) [u32; 4]);
+
+/// Alias for [`BabyBearExt4`].
+pub type Ext4 = BabyBearExt4;
+
+#[allow(clippy::should_implement_trait)]
+impl BabyBearExt4 {
+    /// Additive identity (`0`).
+    pub const ZERO: Self = Self([0; 4]);
+    /// Multiplicative identity (`1`).
+    pub const ONE: Self = Self([1, 0, 0, 0]);
+
+    /// Build from the coordinates of `1, X, X^2, X^3`.
+    #[inline(always)]
+    pub const fn new(a: BabyBear, b: BabyBear, c: BabyBear, d: BabyBear) -> Self {
+        Self([a.0, b.0, c.0, d.0])
+    }
+
+    /// The coordinates of `1, X, X^2, X^3`.
+    #[inline(always)]
+    pub const fn coords(self) -> [BabyBear; 4] {
+        [
+            BabyBear(self.0[0]),
+            BabyBear(self.0[1]),
+            BabyBear(self.0[2]),
+            BabyBear(self.0[3]),
+        ]
+    }
+
+    /// Embed a base-field `BabyBear` element into `BabyBearExt4`.
+    #[inline(always)]
+    pub const fn from_base(v: BabyBear) -> Self {
+        Self([v.0, 0, 0, 0])
+    }
+
+    /// Extension-field addition.
+    #[inline(always)]
+    pub const fn add(self, r: Self) -> Self {
+        let (a, b) = (self.0, r.0);
+        Self([
+            BabyBear(a[0]).add(BabyBear(b[0])).0,
+            BabyBear(a[1]).add(BabyBear(b[1])).0,
+            BabyBear(a[2]).add(BabyBear(b[2])).0,
+            BabyBear(a[3]).add(BabyBear(b[3])).0,
+        ])
+    }
+
+    /// Extension-field subtraction.
+    #[inline(always)]
+    pub const fn sub(self, r: Self) -> Self {
+        let (a, b) = (self.0, r.0);
+        Self([
+            BabyBear(a[0]).sub(BabyBear(b[0])).0,
+            BabyBear(a[1]).sub(BabyBear(b[1])).0,
+            BabyBear(a[2]).sub(BabyBear(b[2])).0,
+            BabyBear(a[3]).sub(BabyBear(b[3])).0,
+        ])
+    }
+
+    /// Extension-field additive inverse.
+    #[inline(always)]
+    pub const fn neg(self) -> Self {
+        let a = self.0;
+        Self([
+            BabyBear(a[0]).neg().0,
+            BabyBear(a[1]).neg().0,
+            BabyBear(a[2]).neg().0,
+            BabyBear(a[3]).neg().0,
+        ])
+    }
+
+    /// Multiplication in `BabyBear[X] / (X^4 - 11)`. The products that wrap
+    /// past `X^3` are summed (at most `3 (P - 1)^2`) and reduced before the
+    /// multiplication by `W = 11`, so every intermediate stays below
+    /// `4 (P - 1)^2 < 2^64`.
+    #[inline(always)]
+    pub const fn mul(self, r: Self) -> Self {
+        let a0 = self.0[0] as u64;
+        let a1 = self.0[1] as u64;
+        let a2 = self.0[2] as u64;
+        let a3 = self.0[3] as u64;
+        let b0 = r.0[0] as u64;
+        let b1 = r.0[1] as u64;
+        let b2 = r.0[2] as u64;
+        let b3 = r.0[3] as u64;
+        let t0 = a1
+            .wrapping_mul(b3)
+            .wrapping_add(a2.wrapping_mul(b2))
+            .wrapping_add(a3.wrapping_mul(b1))
+            % P64;
+        let c0 = a0.wrapping_mul(b0).wrapping_add(W64.wrapping_mul(t0)) % P64;
+        let t1 = a2.wrapping_mul(b3).wrapping_add(a3.wrapping_mul(b2)) % P64;
+        let c1 = a0
+            .wrapping_mul(b1)
+            .wrapping_add(a1.wrapping_mul(b0))
+            .wrapping_add(W64.wrapping_mul(t1))
+            % P64;
+        let t2 = a3.wrapping_mul(b3) % P64;
+        let c2 = a0
+            .wrapping_mul(b2)
+            .wrapping_add(a1.wrapping_mul(b1))
+            .wrapping_add(a2.wrapping_mul(b0))
+            .wrapping_add(W64.wrapping_mul(t2))
+            % P64;
+        let c3 = a0
+            .wrapping_mul(b3)
+            .wrapping_add(a1.wrapping_mul(b2))
+            .wrapping_add(a2.wrapping_mul(b1))
+            .wrapping_add(a3.wrapping_mul(b0))
+            % P64;
+        Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32])
+    }
+
+    /// Squaring with twelve products and six reductions. With `wa2 = W a2`
+    /// and `wa3 = W a3` reduced, every output is a sum bounded by
+    /// `4 (P - 1)^2 < 2^64`.
+    #[inline(always)]
+    pub const fn square(self) -> Self {
+        let a0 = self.0[0] as u64;
+        let a1 = self.0[1] as u64;
+        let a2 = self.0[2] as u64;
+        let a3 = self.0[3] as u64;
+        let wa2 = W64.wrapping_mul(a2) % P64;
+        let wa3 = W64.wrapping_mul(a3) % P64;
+        let c0 = a0
+            .wrapping_mul(a0)
+            .wrapping_add(a1.wrapping_add(a1).wrapping_mul(wa3))
+            .wrapping_add(a2.wrapping_mul(wa2))
+            % P64;
+        let c1 = a0.wrapping_mul(a1).wrapping_add(wa2.wrapping_mul(a3));
+        let c1 = c1.wrapping_add(c1) % P64;
+        let c2 = a0
+            .wrapping_add(a0)
+            .wrapping_mul(a2)
+            .wrapping_add(a1.wrapping_mul(a1))
+            .wrapping_add(wa3.wrapping_mul(a3))
+            % P64;
+        let c3 = a0.wrapping_mul(a3).wrapping_add(a1.wrapping_mul(a2));
+        let c3 = c3.wrapping_add(c3) % P64;
+        Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32])
+    }
+
+    /// Multiply each coordinate by a base-field `BabyBear` scalar.
+    #[inline(always)]
+    pub const fn mul_base(self, r: BabyBear) -> Self {
+        let a = self.0;
+        Self([
+            BabyBear(a[0]).mul(r).0,
+            BabyBear(a[1]).mul(r).0,
+            BabyBear(a[2]).mul(r).0,
+            BabyBear(a[3]).mul(r).0,
+        ])
+    }
+
+    /// Multiplicative inverse, or `None` for zero.
+    ///
+    /// Computes the norm into `F[Y] / (Y^2 - W)` and then into `F` in `u64`
+    /// with branchless `P - x` negations; every accumulated sum stays below
+    /// `4 P^2 < 2^64`.
+    pub fn try_inv(self) -> Option<Self> {
+        let a0 = self.0[0] as u64;
+        let a1 = self.0[1] as u64;
+        let a2 = self.0[2] as u64;
+        let a3 = self.0[3] as u64;
+        let wa2 = W64.wrapping_mul(a2) % P64;
+        let wa3 = W64.wrapping_mul(a3) % P64;
+        let na1 = P64.wrapping_sub(a1);
+        let na3 = P64.wrapping_sub(a3);
+        let n0 = a0
+            .wrapping_mul(a0)
+            .wrapping_add(a2.wrapping_mul(wa2))
+            .wrapping_add((na1 << 1u32).wrapping_mul(wa3))
+            % P64;
+        let n1 = (a0 << 1u32)
+            .wrapping_mul(a2)
+            .wrapping_add(na1.wrapping_mul(a1))
+            .wrapping_add(na3.wrapping_mul(wa3))
+            % P64;
+        let nn1 = P64.wrapping_sub(n1);
+        let norm = n0
+            .wrapping_mul(n0)
+            .wrapping_add(W64.wrapping_mul(nn1.wrapping_mul(n1)))
+            % P64;
+        let inv = match BabyBear(norm as u32).try_inv() {
+            Some(v) => v.0 as u64,
+            None => return None,
+        };
+        let d0 = n0.wrapping_mul(inv) % P64;
+        let d1 = nn1.wrapping_mul(inv) % P64;
+        let wd1 = W64.wrapping_mul(d1) % P64;
+        let c0 = a0.wrapping_mul(d0).wrapping_add(a2.wrapping_mul(wd1)) % P64;
+        let c1 = na1.wrapping_mul(d0).wrapping_add(na3.wrapping_mul(wd1)) % P64;
+        let c2 = a0.wrapping_mul(d1).wrapping_add(a2.wrapping_mul(d0)) % P64;
+        let c3 = na1.wrapping_mul(d1).wrapping_add(na3.wrapping_mul(d0)) % P64;
+        Some(Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32]))
+    }
+
+    /// Inner product of an extension slice with a base-field slice over their
+    /// common length. Four products per coordinate plus the running residue
+    /// stay below `4 (P - 1)^2 + (P - 1) < 2^64`.
+    ///
+    /// ```
+    /// use solmath_fields::{BabyBear, BabyBearExt4};
+    /// let e = BabyBearExt4::new(BabyBear::reduce(1), BabyBear::reduce(2), BabyBear::reduce(3), BabyBear::reduce(4));
+    /// let res = BabyBearExt4::dot_base(&[e], &[BabyBear::reduce(5)]);
+    /// assert_eq!(res, e.mul_base(BabyBear::reduce(5)));
+    /// ```
+    pub fn dot_base(a: &[Self], b: &[BabyBear]) -> Self {
+        let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut a = &a[..n];
+        let mut b = &b[..n];
+        let mut c0 = 0u64;
+        let mut c1 = 0u64;
+        let mut c2 = 0u64;
+        let mut c3 = 0u64;
+        while a.len() >= 4 && b.len() >= 4 {
+            let y0 = b[0].0 as u64;
+            c0 = c0.wrapping_add((a[0].0[0] as u64).wrapping_mul(y0));
+            c1 = c1.wrapping_add((a[0].0[1] as u64).wrapping_mul(y0));
+            c2 = c2.wrapping_add((a[0].0[2] as u64).wrapping_mul(y0));
+            c3 = c3.wrapping_add((a[0].0[3] as u64).wrapping_mul(y0));
+            let y1 = b[1].0 as u64;
+            c0 = c0.wrapping_add((a[1].0[0] as u64).wrapping_mul(y1));
+            c1 = c1.wrapping_add((a[1].0[1] as u64).wrapping_mul(y1));
+            c2 = c2.wrapping_add((a[1].0[2] as u64).wrapping_mul(y1));
+            c3 = c3.wrapping_add((a[1].0[3] as u64).wrapping_mul(y1));
+            let y2 = b[2].0 as u64;
+            c0 = c0.wrapping_add((a[2].0[0] as u64).wrapping_mul(y2));
+            c1 = c1.wrapping_add((a[2].0[1] as u64).wrapping_mul(y2));
+            c2 = c2.wrapping_add((a[2].0[2] as u64).wrapping_mul(y2));
+            c3 = c3.wrapping_add((a[2].0[3] as u64).wrapping_mul(y2));
+            let y3 = b[3].0 as u64;
+            c0 = c0.wrapping_add((a[3].0[0] as u64).wrapping_mul(y3)) % P64;
+            c1 = c1.wrapping_add((a[3].0[1] as u64).wrapping_mul(y3)) % P64;
+            c2 = c2.wrapping_add((a[3].0[2] as u64).wrapping_mul(y3)) % P64;
+            c3 = c3.wrapping_add((a[3].0[3] as u64).wrapping_mul(y3)) % P64;
+            a = &a[4..];
+            b = &b[4..];
+        }
+        let rem = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut i = 0usize;
+        while i < rem {
+            let y = b[i].0 as u64;
+            c0 = c0.wrapping_add((a[i].0[0] as u64).wrapping_mul(y)) % P64;
+            c1 = c1.wrapping_add((a[i].0[1] as u64).wrapping_mul(y)) % P64;
+            c2 = c2.wrapping_add((a[i].0[2] as u64).wrapping_mul(y)) % P64;
+            c3 = c3.wrapping_add((a[i].0[3] as u64).wrapping_mul(y)) % P64;
+            i = i.wrapping_add(1);
+        }
+        Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32])
+    }
+
+    /// Inner product of two extension slices over their common length.
+    ///
+    /// Accumulates the seven unreduced degree coefficients across two low-register
+    /// passes (deferring multiplication by `W` to a single final reduction mod
+    /// `X^4 - W`), keeping every `u64` sum below `4 (P - 1)^2 + (P - 1) < 2^64`.
+    ///
+    /// ```
+    /// use solmath_fields::{BabyBear, BabyBearExt4};
+    /// let x = BabyBearExt4::new(BabyBear::reduce(1), BabyBear::reduce(2), BabyBear::reduce(3), BabyBear::reduce(4));
+    /// let y = BabyBearExt4::new(BabyBear::reduce(5), BabyBear::reduce(6), BabyBear::reduce(7), BabyBear::reduce(8));
+    /// assert_eq!(BabyBearExt4::dot_product(&[x], &[y]), x.mul(y));
+    /// ```
+    pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
+        let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let a_eq = &a[..n];
+        let b_eq = &b[..n];
+        // Pass 1: degree-0, 1, 5, 6 coefficients (4 accumulators, 2 terms/mod).
+        let mut d0 = 0u64;
+        let mut d1 = 0u64;
+        let mut d5 = 0u64;
+        let mut d6 = 0u64;
+        let mut pa = a_eq;
+        let mut pb = b_eq;
+        while pa.len() >= 2 && pb.len() >= 2 {
+            let a0 = pa[0].0[0] as u64;
+            let a1 = pa[0].0[1] as u64;
+            let b0 = pb[0].0[0] as u64;
+            let b1 = pb[0].0[1] as u64;
+            d0 = d0.wrapping_add(a0.wrapping_mul(b0));
+            d1 = d1
+                .wrapping_add(a0.wrapping_mul(b1))
+                .wrapping_add(a1.wrapping_mul(b0));
+            let a0 = pa[1].0[0] as u64;
+            let a1 = pa[1].0[1] as u64;
+            let b0 = pb[1].0[0] as u64;
+            let b1 = pb[1].0[1] as u64;
+            d0 = d0.wrapping_add(a0.wrapping_mul(b0)) % P64;
+            d1 = d1
+                .wrapping_add(a0.wrapping_mul(b1))
+                .wrapping_add(a1.wrapping_mul(b0))
+                % P64;
+            let a2 = pa[0].0[2] as u64;
+            let a3 = pa[0].0[3] as u64;
+            let b2 = pb[0].0[2] as u64;
+            let b3 = pb[0].0[3] as u64;
+            d5 = d5
+                .wrapping_add(a2.wrapping_mul(b3))
+                .wrapping_add(a3.wrapping_mul(b2));
+            d6 = d6.wrapping_add(a3.wrapping_mul(b3));
+            let a2 = pa[1].0[2] as u64;
+            let a3 = pa[1].0[3] as u64;
+            let b2 = pb[1].0[2] as u64;
+            let b3 = pb[1].0[3] as u64;
+            d5 = d5
+                .wrapping_add(a2.wrapping_mul(b3))
+                .wrapping_add(a3.wrapping_mul(b2))
+                % P64;
+            d6 = d6.wrapping_add(a3.wrapping_mul(b3)) % P64;
+            pa = &pa[2..];
+            pb = &pb[2..];
+        }
+        if !pa.is_empty() && !pb.is_empty() {
+            let a0 = pa[0].0[0] as u64;
+            let a1 = pa[0].0[1] as u64;
+            let a2 = pa[0].0[2] as u64;
+            let a3 = pa[0].0[3] as u64;
+            let b0 = pb[0].0[0] as u64;
+            let b1 = pb[0].0[1] as u64;
+            let b2 = pb[0].0[2] as u64;
+            let b3 = pb[0].0[3] as u64;
+            d0 = d0.wrapping_add(a0.wrapping_mul(b0)) % P64;
+            d1 = d1
+                .wrapping_add(a0.wrapping_mul(b1))
+                .wrapping_add(a1.wrapping_mul(b0))
+                % P64;
+            d5 = d5
+                .wrapping_add(a2.wrapping_mul(b3))
+                .wrapping_add(a3.wrapping_mul(b2))
+                % P64;
+            d6 = d6.wrapping_add(a3.wrapping_mul(b3)) % P64;
+        }
+        // Pass 2: degree-2, 3, 4 coefficients (3 accumulators).
+        let mut d2 = 0u64;
+        let mut d3 = 0u64;
+        let mut d4 = 0u64;
+        let mut pa = a_eq;
+        let mut pb = b_eq;
+        while !pa.is_empty() && !pb.is_empty() {
+            d2 = d2
+                .wrapping_add((pa[0].0[0] as u64).wrapping_mul(pb[0].0[2] as u64))
+                .wrapping_add((pa[0].0[1] as u64).wrapping_mul(pb[0].0[1] as u64))
+                .wrapping_add((pa[0].0[2] as u64).wrapping_mul(pb[0].0[0] as u64))
+                % P64;
+            d3 = d3
+                .wrapping_add((pa[0].0[0] as u64).wrapping_mul(pb[0].0[3] as u64))
+                .wrapping_add((pa[0].0[1] as u64).wrapping_mul(pb[0].0[2] as u64))
+                .wrapping_add((pa[0].0[2] as u64).wrapping_mul(pb[0].0[1] as u64))
+                .wrapping_add((pa[0].0[3] as u64).wrapping_mul(pb[0].0[0] as u64))
+                % P64;
+            d4 = d4
+                .wrapping_add((pa[0].0[1] as u64).wrapping_mul(pb[0].0[3] as u64))
+                .wrapping_add((pa[0].0[2] as u64).wrapping_mul(pb[0].0[2] as u64))
+                .wrapping_add((pa[0].0[3] as u64).wrapping_mul(pb[0].0[1] as u64))
+                % P64;
+            pa = &pa[1..];
+            pb = &pb[1..];
+        }
+        // Single final reduction mod X^4 - W.
+        let c0 = d0.wrapping_add(W64.wrapping_mul(d4)) % P64;
+        let c1 = d1.wrapping_add(W64.wrapping_mul(d5)) % P64;
+        let c2 = d2.wrapping_add(W64.wrapping_mul(d6)) % P64;
+        Self([c0 as u32, c1 as u32, c2 as u32, d3 as u32])
+    }
+
+    /// Invert every element of `vals` in place using norm-based Montgomery
+    /// batch inversion and caller-provided `scratch` (length at least
+    /// `vals.len()`).
+    ///
+    /// Reduces all inversions to a single base-field `try_inv` on the product
+    /// of the base-field norms, storing `(n0, n1, prefix, norm)` in
+    /// `scratch[i]`. Returns `false` (leaving `vals` unchanged) if
+    /// `scratch.len() < vals.len()` or if any entry of `vals` is zero.
+    ///
+    /// ```
+    /// use solmath_fields::{BabyBear, BabyBearExt4};
+    /// let e = BabyBearExt4::new(BabyBear::reduce(1), BabyBear::reduce(2), BabyBear::reduce(3), BabyBear::reduce(4));
+    /// let mut vals = [e];
+    /// let mut scratch = [BabyBearExt4::ZERO; 1];
+    /// assert!(BabyBearExt4::batch_inv(&mut vals, &mut scratch));
+    /// assert_eq!(e.mul(vals[0]), BabyBearExt4::ONE);
+    /// ```
+    pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
+        let n = vals.len();
+        if n == 0 {
+            return true;
+        }
+        if scratch.len() < n {
+            return false;
+        }
+        let scratch = &mut scratch[..n];
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            let a0 = vals[i].0[0] as u64;
+            let a1 = vals[i].0[1] as u64;
+            let a2 = vals[i].0[2] as u64;
+            let a3 = vals[i].0[3] as u64;
+            let wa2 = W64.wrapping_mul(a2) % P64;
+            let wa3 = W64.wrapping_mul(a3) % P64;
+            let na1 = P64.wrapping_sub(a1);
+            let na3 = P64.wrapping_sub(a3);
+            let n0 = a0
+                .wrapping_mul(a0)
+                .wrapping_add(a2.wrapping_mul(wa2))
+                .wrapping_add((na1 << 1u32).wrapping_mul(wa3))
+                % P64;
+            let n1 = (a0 << 1u32)
+                .wrapping_mul(a2)
+                .wrapping_add(na1.wrapping_mul(a1))
+                .wrapping_add(na3.wrapping_mul(wa3))
+                % P64;
+            let norm = n0
+                .wrapping_mul(n0)
+                .wrapping_add(W64.wrapping_mul(P64.wrapping_sub(n1).wrapping_mul(n1)))
+                % P64;
+            scratch[i] = Self([n0 as u32, n1 as u32, acc as u32, norm as u32]);
+            acc = acc.wrapping_mul(norm) % P64;
+            i = i.wrapping_add(1);
+        }
+        let mut inv_acc = match BabyBear(acc as u32).try_inv() {
+            Some(v) => v.0 as u64,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let n0 = scratch[j].0[0] as u64;
+            let n1 = scratch[j].0[1] as u64;
+            let prefix = scratch[j].0[2] as u64;
+            let norm = scratch[j].0[3] as u64;
+            let inv = prefix.wrapping_mul(inv_acc) % P64;
+            inv_acc = inv_acc.wrapping_mul(norm) % P64;
+            let d0 = n0.wrapping_mul(inv) % P64;
+            let d1 = P64.wrapping_sub(n1).wrapping_mul(inv) % P64;
+            let wd1 = W64.wrapping_mul(d1) % P64;
+            let a0 = vals[j].0[0] as u64;
+            let na1 = P64.wrapping_sub(vals[j].0[1] as u64);
+            let a2 = vals[j].0[2] as u64;
+            let na3 = P64.wrapping_sub(vals[j].0[3] as u64);
+            let c0 = a0.wrapping_mul(d0).wrapping_add(a2.wrapping_mul(wd1)) % P64;
+            let c1 = na1.wrapping_mul(d0).wrapping_add(na3.wrapping_mul(wd1)) % P64;
+            let c2 = a0.wrapping_mul(d1).wrapping_add(a2.wrapping_mul(d0)) % P64;
+            let c3 = na1.wrapping_mul(d1).wrapping_add(na3.wrapping_mul(d0)) % P64;
+            vals[j] = Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32]);
+        }
+        true
+    }
+
+    /// Evaluate `coeffs[0] + coeffs[1] * x + ... + coeffs[n - 1] * x^(n - 1)`
+    /// via Horner's method with pre-scaled `W * x` coordinates and fused
+    /// addition. Returns `ZERO` for an empty slice.
+    ///
+    /// ```
+    /// use solmath_fields::{BabyBear, BabyBearExt4};
+    /// let c0 = BabyBearExt4::from_base(BabyBear::reduce(1));
+    /// let c1 = BabyBearExt4::from_base(BabyBear::reduce(2));
+    /// let x = BabyBearExt4::from_base(BabyBear::reduce(5));
+    /// assert_eq!(BabyBearExt4::eval_poly(&[c0, c1], x), BabyBearExt4::from_base(BabyBear::reduce(11)));
+    /// ```
+    #[inline(never)]
+    pub fn eval_poly(coeffs: &[Self], x: Self) -> Self {
+        let b0 = x.0[0] as u64;
+        let b1 = x.0[1] as u64;
+        let b2 = x.0[2] as u64;
+        let b3 = x.0[3] as u64;
+        let wb1 = W64.wrapping_mul(b1) % P64;
+        let wb2 = W64.wrapping_mul(b2) % P64;
+        let wb3 = W64.wrapping_mul(b3) % P64;
+        let mut a0 = 0u64;
+        let mut a1 = 0u64;
+        let mut a2 = 0u64;
+        let mut a3 = 0u64;
+        let mut i = coeffs.len();
+        while i > 0 {
+            i = i.wrapping_sub(1);
+            let d = coeffs[i].0;
+            let c0 = a0
+                .wrapping_mul(b0)
+                .wrapping_add(a1.wrapping_mul(wb3))
+                .wrapping_add(a2.wrapping_mul(wb2))
+                .wrapping_add(a3.wrapping_mul(wb1))
+                .wrapping_add(d[0] as u64)
+                % P64;
+            let c1 = a0
+                .wrapping_mul(b1)
+                .wrapping_add(a1.wrapping_mul(b0))
+                .wrapping_add(a2.wrapping_mul(wb3))
+                .wrapping_add(a3.wrapping_mul(wb2))
+                .wrapping_add(d[1] as u64)
+                % P64;
+            let c2 = a0
+                .wrapping_mul(b2)
+                .wrapping_add(a1.wrapping_mul(b1))
+                .wrapping_add(a2.wrapping_mul(b0))
+                .wrapping_add(a3.wrapping_mul(wb3))
+                .wrapping_add(d[2] as u64)
+                % P64;
+            let c3 = a0
+                .wrapping_mul(b3)
+                .wrapping_add(a1.wrapping_mul(b2))
+                .wrapping_add(a2.wrapping_mul(b1))
+                .wrapping_add(a3.wrapping_mul(b0))
+                .wrapping_add(d[3] as u64)
+                % P64;
+            a0 = c0;
+            a1 = c1;
+            a2 = c2;
+            a3 = c3;
+        }
+        Self([a0 as u32, a1 as u32, a2 as u32, a3 as u32])
+    }
+
+    /// Decode 16 little-endian bytes, rejecting non-canonical limbs.
+    #[inline(always)]
+    pub const fn from_le_bytes(b: &[u8; 16]) -> Option<Self> {
+        let a = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
+        let c = u32::from_le_bytes([b[4], b[5], b[6], b[7]]);
+        let d = u32::from_le_bytes([b[8], b[9], b[10], b[11]]);
+        let e = u32::from_le_bytes([b[12], b[13], b[14], b[15]]);
+        if a < P && c < P && d < P && e < P {
+            Some(Self([a, c, d, e]))
+        } else {
+            None
+        }
+    }
+
+    /// Encode the four canonical coordinates as 16 little-endian bytes.
+    #[inline(always)]
+    pub fn to_le_bytes(self) -> [u8; 16] {
+        let mut out = [0u8; 16];
+        out[0..4].copy_from_slice(&self.0[0].to_le_bytes());
+        out[4..8].copy_from_slice(&self.0[1].to_le_bytes());
+        out[8..12].copy_from_slice(&self.0[2].to_le_bytes());
+        out[12..16].copy_from_slice(&self.0[3].to_le_bytes());
+        out
+    }
+}
