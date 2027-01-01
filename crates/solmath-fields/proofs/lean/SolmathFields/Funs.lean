@@ -220,8 +220,22 @@ def baby_bear.decic.Decic.new
   := do
   ok { lo, hi }
 
-/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::from_f]:
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::lo]:
     Source: 'src/baby_bear/decic.rs', lines 51:4-53:5
+    Visibility: public -/
+def baby_bear.decic.Decic.impl.lo
+  (self : baby_bear.decic.Decic) : Result baby_bear.quintic.Quintic := do
+  ok self.lo
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::hi]:
+    Source: 'src/baby_bear/decic.rs', lines 57:4-59:5
+    Visibility: public -/
+def baby_bear.decic.Decic.impl.hi
+  (self : baby_bear.decic.Decic) : Result baby_bear.quintic.Quintic := do
+  ok self.hi
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::from_f]:
+    Source: 'src/baby_bear/decic.rs', lines 63:4-65:5
     Visibility: public -/
 def baby_bear.decic.Decic.from_f
   (lo : baby_bear.quintic.Quintic) : Result baby_bear.decic.Decic := do
@@ -235,7 +249,7 @@ def baby_bear.quintic.Quintic.from_base
   ok (Array.make 5#usize [ v, 0#u32, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::from_base]:
-    Source: 'src/baby_bear/decic.rs', lines 57:4-62:5
+    Source: 'src/baby_bear/decic.rs', lines 69:4-74:5
     Visibility: public -/
 def baby_bear.decic.Decic.from_base
   (v : baby_bear.BabyBear) : Result baby_bear.decic.Decic := do
@@ -322,7 +336,7 @@ def baby_bear.quintic.Quintic.from_le_bytes
       (Array.make 5#usize [ l0, l1, l2, l3, l4 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::from_le_bytes]:
-    Source: 'src/baby_bear/decic.rs', lines 66:4-79:5
+    Source: 'src/baby_bear/decic.rs', lines 78:4-91:5
     Visibility: public -/
 def baby_bear.decic.Decic.from_le_bytes
   (b : Slice Std.U8) : Result (Option baby_bear.decic.Decic) := do
@@ -409,7 +423,7 @@ def baby_bear.quintic.Quintic.to_le_bytes
   baby_bear.quintic.Quintic.write_le_bytes self out
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::to_le_bytes]:
-    Source: 'src/baby_bear/decic.rs', lines 83:4-88:5
+    Source: 'src/baby_bear/decic.rs', lines 95:4-100:5
     Visibility: public -/
 def baby_bear.decic.Decic.to_le_bytes
   (self : baby_bear.decic.Decic) : Result (Array Std.U8 40#usize) := do
@@ -489,7 +503,7 @@ def baby_bear.quintic.Quintic.add
   ok (Array.make 5#usize [ i6, i13, i20, i27, i34 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::add]:
-    Source: 'src/baby_bear/decic.rs', lines 92:4-97:5
+    Source: 'src/baby_bear/decic.rs', lines 104:4-109:5
     Visibility: public -/
 def baby_bear.decic.Decic.add
   (self : baby_bear.decic.Decic) (rhs : baby_bear.decic.Decic) :
@@ -500,7 +514,7 @@ def baby_bear.decic.Decic.add
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::add_f]:
-    Source: 'src/baby_bear/decic.rs', lines 101:4-106:5
+    Source: 'src/baby_bear/decic.rs', lines 113:4-118:5
     Visibility: public -/
 def baby_bear.decic.Decic.add_f
   (self : baby_bear.decic.Decic) (rhs : baby_bear.quintic.Quintic) :
@@ -561,7 +575,7 @@ def baby_bear.quintic.Quintic.sub
   ok (Array.make 5#usize [ i7, i14, i21, i28, i35 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::sub]:
-    Source: 'src/baby_bear/decic.rs', lines 110:4-115:5
+    Source: 'src/baby_bear/decic.rs', lines 122:4-127:5
     Visibility: public -/
 def baby_bear.decic.Decic.sub
   (self : baby_bear.decic.Decic) (rhs : baby_bear.decic.Decic) :
@@ -572,7 +586,7 @@ def baby_bear.decic.Decic.sub
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::sub_f]:
-    Source: 'src/baby_bear/decic.rs', lines 119:4-124:5
+    Source: 'src/baby_bear/decic.rs', lines 131:4-136:5
     Visibility: public -/
 def baby_bear.decic.Decic.sub_f
   (self : baby_bear.decic.Decic) (rhs : baby_bear.quintic.Quintic) :
@@ -609,7 +623,7 @@ def baby_bear.quintic.Quintic.neg
   ok (Array.make 5#usize [ i3, i7, i11, i15, i19 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::neg]:
-    Source: 'src/baby_bear/decic.rs', lines 128:4-133:5
+    Source: 'src/baby_bear/decic.rs', lines 140:4-145:5
     Visibility: public -/
 def baby_bear.decic.Decic.neg
   (self : baby_bear.decic.Decic) : Result baby_bear.decic.Decic := do
@@ -625,7 +639,7 @@ def baby_bear.quintic.Quintic.double
   baby_bear.quintic.Quintic.add self self
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::double]:
-    Source: 'src/baby_bear/decic.rs', lines 137:4-142:5
+    Source: 'src/baby_bear/decic.rs', lines 149:4-154:5
     Visibility: public -/
 def baby_bear.decic.Decic.double
   (self : baby_bear.decic.Decic) : Result baby_bear.decic.Decic := do
@@ -664,7 +678,7 @@ def baby_bear.quintic.Quintic.mul_base
   ok (Array.make 5#usize [ i3, i7, i11, i15, i19 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_base]:
-    Source: 'src/baby_bear/decic.rs', lines 146:4-151:5
+    Source: 'src/baby_bear/decic.rs', lines 158:4-163:5
     Visibility: public -/
 def baby_bear.decic.Decic.mul_base
   (self : baby_bear.decic.Decic) (rhs : baby_bear.BabyBear) :
@@ -778,7 +792,7 @@ def baby_bear.quintic.Quintic.mul
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_f]:
-    Source: 'src/baby_bear/decic.rs', lines 155:4-160:5
+    Source: 'src/baby_bear/decic.rs', lines 167:4-172:5
     Visibility: public -/
 def baby_bear.decic.Decic.mul_f
   (self : baby_bear.decic.Decic) (rhs : baby_bear.quintic.Quintic) :
@@ -825,7 +839,7 @@ def baby_bear.quintic.Quintic.mul_add
   ok (Array.make 5#usize [ i4, i9, i14, i19, i24 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_f_add]:
-    Source: 'src/baby_bear/decic.rs', lines 164:4-169:5
+    Source: 'src/baby_bear/decic.rs', lines 176:4-181:5
     Visibility: public -/
 def baby_bear.decic.Decic.mul_f_add
   (self : baby_bear.decic.Decic) (rhs : baby_bear.quintic.Quintic)
@@ -837,13 +851,13 @@ def baby_bear.decic.Decic.mul_f_add
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul::WM1]
-    Source: 'src/baby_bear/decic.rs', lines 191:8-191:35 -/
+    Source: 'src/baby_bear/decic.rs', lines 203:8-203:35 -/
 @[global_simps, irreducible]
 def baby_bear.decic.Decic.mul.WM1 : Result Std.U64 :=
   baby_bear.decic.W_U64 - 1#u64
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul]:
-    Source: 'src/baby_bear/decic.rs', lines 178:4-225:5
+    Source: 'src/baby_bear/decic.rs', lines 190:4-237:5
     Visibility: public -/
 def baby_bear.decic.Decic.mul
   (self : baby_bear.decic.Decic) (rhs : baby_bear.decic.Decic) :
@@ -942,13 +956,13 @@ def baby_bear.decic.Decic.mul
     }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_add::WM1]
-    Source: 'src/baby_bear/decic.rs', lines 265:8-265:35 -/
+    Source: 'src/baby_bear/decic.rs', lines 277:8-277:35 -/
 @[global_simps, irreducible]
 def baby_bear.decic.Decic.mul_add.WM1 : Result Std.U64 :=
   baby_bear.decic.W_U64 - 1#u64
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_add]:
-    Source: 'src/baby_bear/decic.rs', lines 232:4-309:5
+    Source: 'src/baby_bear/decic.rs', lines 244:4-321:5
     Visibility: public -/
 def baby_bear.decic.Decic.mul_add
   (self : baby_bear.decic.Decic) (rhs : baby_bear.decic.Decic)
@@ -1243,7 +1257,7 @@ def baby_bear.quintic.Quintic.mul_double
   ok (Array.make 5#usize [ i58, i60, i62, i64, i66 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::square]:
-    Source: 'src/baby_bear/decic.rs', lines 313:4-325:5
+    Source: 'src/baby_bear/decic.rs', lines 325:4-337:5
     Visibility: public -/
 def baby_bear.decic.Decic.square
   (self : baby_bear.decic.Decic) : Result baby_bear.decic.Decic := do
@@ -1357,7 +1371,7 @@ def baby_bear.quintic.Quintic.frobenius
   ok (Array.make 5#usize [ i, i4, i8, i12, i16 ])
 
 /-- [solmath_fields::baby_bear::quintic::adj_norm]:
-    Source: 'src/baby_bear/quintic.rs', lines 1291:0-1309:1 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1317:0-1335:1 -/
 def baby_bear.quintic.adj_norm
   (x : baby_bear.quintic.Quintic) :
   Result (baby_bear.quintic.Quintic × Std.U32)
@@ -1440,7 +1454,7 @@ def baby_bear.BabyBear.square
   baby_bear.BabyBear.mul self self
 
 /-- [solmath_fields::baby_bear::pow2]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 414:4-417:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 418:4-421:5 -/
 @[rust_loop_body]
 def baby_bear.pow2_loop.body
   (x : baby_bear.BabyBear) (k : Std.U32) :
@@ -1454,7 +1468,7 @@ def baby_bear.pow2_loop.body
   else ok (done x)
 
 /-- [solmath_fields::baby_bear::pow2]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 414:4-417:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 418:4-421:5 -/
 @[rust_loop]
 def baby_bear.pow2_loop
   (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
@@ -1463,14 +1477,14 @@ def baby_bear.pow2_loop
     (x, k)
 
 /-- [solmath_fields::baby_bear::pow2]:
-    Source: 'src/baby_bear/mod.rs', lines 413:0-419:1 -/
+    Source: 'src/baby_bear/mod.rs', lines 417:0-423:1 -/
 @[reducible]
 def baby_bear.pow2
   (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
   baby_bear.pow2_loop x k
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::try_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 163:4-177:5
+    Source: 'src/baby_bear/mod.rs', lines 166:4-180:5
     Visibility: public -/
 def baby_bear.BabyBear.try_inv
   (self : baby_bear.BabyBear) : Result (Option baby_bear.BabyBear) := do
@@ -1494,7 +1508,7 @@ def baby_bear.BabyBear.try_inv
     ok (some bb6)
 
 /-- [solmath_fields::baby_bear::quintic::inv_f]:
-    Source: 'src/baby_bear/quintic.rs', lines 1277:0-1284:1
+    Source: 'src/baby_bear/quintic.rs', lines 1303:0-1310:1
     Visibility: public -/
 def baby_bear.quintic.inv_f
   (x : baby_bear.quintic.Quintic) :
@@ -1508,13 +1522,13 @@ def baby_bear.quintic.inv_f
               ok (some q)
 
 /-- [solmath_fields::baby_bear::decic::norm_sq_diff::WP]
-    Source: 'src/baby_bear/decic.rs', lines 523:4-523:34 -/
+    Source: 'src/baby_bear/decic.rs', lines 542:4-542:34 -/
 @[global_simps, irreducible]
 def baby_bear.decic.norm_sq_diff.WP : Result Std.U64 :=
   baby_bear.decic.W_U64 * baby_bear.quintic.P_U64
 
 /-- [solmath_fields::baby_bear::decic::norm_sq_diff]:
-    Source: 'src/baby_bear/decic.rs', lines 522:0-553:1 -/
+    Source: 'src/baby_bear/decic.rs', lines 541:0-572:1 -/
 def baby_bear.decic.norm_sq_diff
   (a : baby_bear.quintic.Quintic) (b : baby_bear.quintic.Quintic) :
   Result baby_bear.quintic.Quintic
@@ -1565,7 +1579,7 @@ def baby_bear.decic.norm_sq_diff
   ok (Array.make 5#usize [ i8, i16, i24, i32, i40 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::try_inv]:
-    Source: 'src/baby_bear/decic.rs', lines 330:4-340:5
+    Source: 'src/baby_bear/decic.rs', lines 342:4-352:5
     Visibility: public -/
 def baby_bear.decic.Decic.try_inv
   (self : baby_bear.decic.Decic) : Result (Option baby_bear.decic.Decic) := do
@@ -1587,7 +1601,7 @@ def baby_bear.quintic.red_u64 (x : Std.U64) : Result Std.U32 := do
   ok (UScalar.cast .U32 i)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::ScalarDot}::finish]:
-    Source: 'src/baby_bear/quintic.rs', lines 1148:4-1156:5
+    Source: 'src/baby_bear/quintic.rs', lines 1174:4-1182:5
     Visibility: public -/
 def baby_bear.quintic.ScalarDot.finish
   (self : baby_bear.quintic.ScalarDot) : Result baby_bear.quintic.Quintic := do
@@ -1610,7 +1624,7 @@ def baby_bear.quintic.fold_u64 (x : Std.U64) : Result Std.U64 := do
   x % baby_bear.quintic.P_U64
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::ScalarDot}::push]:
-    Source: 'src/baby_bear/quintic.rs', lines 1129:4-1144:5
+    Source: 'src/baby_bear/quintic.rs', lines 1155:4-1170:5
     Visibility: public -/
 def baby_bear.quintic.ScalarDot.push
   (self : baby_bear.quintic.ScalarDot) (x : baby_bear.quintic.Quintic)
@@ -1673,14 +1687,14 @@ def baby_bear.quintic.ScalarDot.push
        ok { sums := a4, count := i25 }
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::ScalarDot}::new]:
-    Source: 'src/baby_bear/quintic.rs', lines 1120:4-1125:5
+    Source: 'src/baby_bear/quintic.rs', lines 1142:4-1147:5
     Visibility: public -/
 def baby_bear.quintic.ScalarDot.new : Result baby_bear.quintic.ScalarDot := do
   let a := Array.repeat 5#usize 0#u64
   ok { sums := a, count := 0#usize }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]: loop body 0:
-    Source: 'src/baby_bear/decic.rs', lines 347:8-350:9
+    Source: 'src/baby_bear/decic.rs', lines 359:8-362:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.dot_base_loop0.body
@@ -1699,7 +1713,7 @@ def baby_bear.decic.Decic.dot_base_loop0.body
   else ok (done lo)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]: loop 0:
-    Source: 'src/baby_bear/decic.rs', lines 347:8-350:9
+    Source: 'src/baby_bear/decic.rs', lines 359:8-362:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.dot_base_loop0
@@ -1712,7 +1726,7 @@ def baby_bear.decic.Decic.dot_base_loop0
     (lo, i)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]: loop body 1:
-    Source: 'src/baby_bear/decic.rs', lines 353:8-356:9
+    Source: 'src/baby_bear/decic.rs', lines 365:8-368:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.dot_base_loop1.body
@@ -1731,7 +1745,7 @@ def baby_bear.decic.Decic.dot_base_loop1.body
   else ok (done hi)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]: loop 1:
-    Source: 'src/baby_bear/decic.rs', lines 353:8-356:9
+    Source: 'src/baby_bear/decic.rs', lines 365:8-368:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.dot_base_loop1
@@ -1744,7 +1758,7 @@ def baby_bear.decic.Decic.dot_base_loop1
     (hi, i)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]:
-    Source: 'src/baby_bear/decic.rs', lines 343:4-361:5
+    Source: 'src/baby_bear/decic.rs', lines 355:4-373:5
     Visibility: public -/
 def baby_bear.decic.Decic.dot_base
   (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.BabyBear) :
@@ -1763,7 +1777,7 @@ def baby_bear.decic.Decic.dot_base
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]: loop body 0:
-    Source: 'src/baby_bear/decic.rs', lines 368:8-371:9
+    Source: 'src/baby_bear/decic.rs', lines 380:8-383:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.dot_f_loop0.body
@@ -1782,7 +1796,7 @@ def baby_bear.decic.Decic.dot_f_loop0.body
   else ok (done lo)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]: loop 0:
-    Source: 'src/baby_bear/decic.rs', lines 368:8-371:9
+    Source: 'src/baby_bear/decic.rs', lines 380:8-383:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.dot_f_loop0
@@ -1795,7 +1809,7 @@ def baby_bear.decic.Decic.dot_f_loop0
     (lo, i)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]: loop body 1:
-    Source: 'src/baby_bear/decic.rs', lines 374:8-377:9
+    Source: 'src/baby_bear/decic.rs', lines 386:8-389:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.dot_f_loop1.body
@@ -1814,7 +1828,7 @@ def baby_bear.decic.Decic.dot_f_loop1.body
   else ok (done hi)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]: loop 1:
-    Source: 'src/baby_bear/decic.rs', lines 374:8-377:9
+    Source: 'src/baby_bear/decic.rs', lines 386:8-389:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.dot_f_loop1
@@ -1827,7 +1841,7 @@ def baby_bear.decic.Decic.dot_f_loop1
     (hi, i)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]:
-    Source: 'src/baby_bear/decic.rs', lines 364:4-379:5
+    Source: 'src/baby_bear/decic.rs', lines 376:4-391:5
     Visibility: public -/
 def baby_bear.decic.Decic.dot_f
   (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.quintic.Quintic) :
@@ -1847,7 +1861,7 @@ def baby_bear.decic.Decic.dot_f
   ok { lo, hi }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop body 0:
-    Source: 'src/baby_bear/decic.rs', lines 386:8-389:9
+    Source: 'src/baby_bear/decic.rs', lines 398:8-401:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.dot_product_loop0.body
@@ -1866,7 +1880,7 @@ def baby_bear.decic.Decic.dot_product_loop0.body
   else ok (done s0)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop 0:
-    Source: 'src/baby_bear/decic.rs', lines 386:8-389:9
+    Source: 'src/baby_bear/decic.rs', lines 398:8-401:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.dot_product_loop0
@@ -1880,7 +1894,7 @@ def baby_bear.decic.Decic.dot_product_loop0
     (s0, i)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop body 1:
-    Source: 'src/baby_bear/decic.rs', lines 392:8-395:9
+    Source: 'src/baby_bear/decic.rs', lines 404:8-407:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.dot_product_loop1.body
@@ -1899,7 +1913,7 @@ def baby_bear.decic.Decic.dot_product_loop1.body
   else ok (done s1)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop 1:
-    Source: 'src/baby_bear/decic.rs', lines 392:8-395:9
+    Source: 'src/baby_bear/decic.rs', lines 404:8-407:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.dot_product_loop1
@@ -1913,7 +1927,7 @@ def baby_bear.decic.Decic.dot_product_loop1
     (s1, i)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop body 2:
-    Source: 'src/baby_bear/decic.rs', lines 398:8-401:9
+    Source: 'src/baby_bear/decic.rs', lines 410:8-413:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.dot_product_loop2.body
@@ -1934,7 +1948,7 @@ def baby_bear.decic.Decic.dot_product_loop2.body
   else ok (done s2)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop 2:
-    Source: 'src/baby_bear/decic.rs', lines 398:8-401:9
+    Source: 'src/baby_bear/decic.rs', lines 410:8-413:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.dot_product_loop2
@@ -1948,7 +1962,7 @@ def baby_bear.decic.Decic.dot_product_loop2
     (s2, i)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]:
-    Source: 'src/baby_bear/decic.rs', lines 382:4-411:5
+    Source: 'src/baby_bear/decic.rs', lines 394:4-423:5
     Visibility: public -/
 def baby_bear.decic.Decic.dot_product
   (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.decic.Decic) :
@@ -2008,7 +2022,7 @@ def baby_bear.decic.Decic.dot_product
   ok { lo := (Array.make 5#usize [ i8, i15, i22, i29, i36 ]), hi }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]: loop body 0:
-    Source: 'src/baby_bear/decic.rs', lines 435:8-443:9
+    Source: 'src/baby_bear/decic.rs', lines 450:8-458:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.batch_inv_loop0.body
@@ -2037,7 +2051,7 @@ def baby_bear.decic.Decic.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]: loop 0:
-    Source: 'src/baby_bear/decic.rs', lines 435:8-443:9
+    Source: 'src/baby_bear/decic.rs', lines 450:8-458:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.batch_inv_loop0
@@ -2051,7 +2065,7 @@ def baby_bear.decic.Decic.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]: loop body 1:
-    Source: 'src/baby_bear/decic.rs', lines 449:8-458:9
+    Source: 'src/baby_bear/decic.rs', lines 464:8-473:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.batch_inv_loop1.body
@@ -2086,7 +2100,7 @@ def baby_bear.decic.Decic.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]: loop 1:
-    Source: 'src/baby_bear/decic.rs', lines 449:8-458:9
+    Source: 'src/baby_bear/decic.rs', lines 464:8-473:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.batch_inv_loop1
@@ -2100,7 +2114,7 @@ def baby_bear.decic.Decic.batch_inv_loop1
     (vals, inv, j)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]:
-    Source: 'src/baby_bear/decic.rs', lines 424:4-460:5
+    Source: 'src/baby_bear/decic.rs', lines 439:4-475:5
     Visibility: public -/
 def baby_bear.decic.Decic.batch_inv
   (vals : Slice baby_bear.decic.Decic) (scratch : Slice baby_bear.decic.Decic)
@@ -2135,7 +2149,7 @@ def baby_bear.decic.Decic.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv_into]: loop body 0:
-    Source: 'src/baby_bear/decic.rs', lines 489:8-497:9
+    Source: 'src/baby_bear/decic.rs', lines 508:8-516:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.batch_inv_into_loop0.body
@@ -2164,7 +2178,7 @@ def baby_bear.decic.Decic.batch_inv_into_loop0.body
   else ok (done (out, acc))
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv_into]: loop 0:
-    Source: 'src/baby_bear/decic.rs', lines 489:8-497:9
+    Source: 'src/baby_bear/decic.rs', lines 508:8-516:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.batch_inv_into_loop0
@@ -2178,7 +2192,7 @@ def baby_bear.decic.Decic.batch_inv_into_loop0
     (out, acc, i)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv_into]: loop body 1:
-    Source: 'src/baby_bear/decic.rs', lines 503:8-512:9
+    Source: 'src/baby_bear/decic.rs', lines 522:8-531:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.decic.Decic.batch_inv_into_loop1.body
@@ -2213,7 +2227,7 @@ def baby_bear.decic.Decic.batch_inv_into_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv_into]: loop 1:
-    Source: 'src/baby_bear/decic.rs', lines 503:8-512:9
+    Source: 'src/baby_bear/decic.rs', lines 522:8-531:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.decic.Decic.batch_inv_into_loop1
@@ -2227,7 +2241,7 @@ def baby_bear.decic.Decic.batch_inv_into_loop1
     (out, inv, j)
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv_into]:
-    Source: 'src/baby_bear/decic.rs', lines 479:4-514:5
+    Source: 'src/baby_bear/decic.rs', lines 498:4-533:5
     Visibility: public -/
 def baby_bear.decic.Decic.batch_inv_into
   (xs : Slice baby_bear.decic.Decic) (out : Slice baby_bear.decic.Decic) :
@@ -2253,14 +2267,14 @@ def baby_bear.decic.Decic.batch_inv_into
         ok (true, out2)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::DenseDot}::new]:
-    Source: 'src/baby_bear/quintic.rs', lines 1082:4-1084:5
+    Source: 'src/baby_bear/quintic.rs', lines 1101:4-1103:5
     Visibility: public -/
 def baby_bear.quintic.DenseDot.new : Result baby_bear.quintic.DenseDot := do
   let a := Array.repeat 5#usize 0#u64
   ok { sums := a }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::DenseDotGF}::new]:
-    Source: 'src/baby_bear/decic.rs', lines 564:4-569:5
+    Source: 'src/baby_bear/decic.rs', lines 583:4-588:5
     Visibility: public -/
 def baby_bear.decic.DenseDotGF.new : Result baby_bear.decic.DenseDotGF := do
   let dd ← baby_bear.quintic.DenseDot.new
@@ -2355,7 +2369,7 @@ def baby_bear.quintic.Quintic.mul_raw
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::DenseDot}::push]:
-    Source: 'src/baby_bear/quintic.rs', lines 1088:4-1095:5
+    Source: 'src/baby_bear/quintic.rs', lines 1110:4-1117:5
     Visibility: public -/
 def baby_bear.quintic.DenseDot.push
   (self : baby_bear.quintic.DenseDot) (x : baby_bear.quintic.Quintic)
@@ -2386,7 +2400,7 @@ def baby_bear.quintic.DenseDot.push
   ok { sums := a4 }
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::DenseDotGF}::push]:
-    Source: 'src/baby_bear/decic.rs', lines 573:4-576:5
+    Source: 'src/baby_bear/decic.rs', lines 596:4-599:5
     Visibility: public -/
 def baby_bear.decic.DenseDotGF.push
   (self : baby_bear.decic.DenseDotGF) (g : baby_bear.decic.Decic)
@@ -2398,7 +2412,7 @@ def baby_bear.decic.DenseDotGF.push
   ok { lo := dd, hi := dd1 }
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::DenseDot}::finish]:
-    Source: 'src/baby_bear/quintic.rs', lines 1099:4-1107:5
+    Source: 'src/baby_bear/quintic.rs', lines 1121:4-1129:5
     Visibility: public -/
 def baby_bear.quintic.DenseDot.finish
   (self : baby_bear.quintic.DenseDot) : Result baby_bear.quintic.Quintic := do
@@ -2415,7 +2429,7 @@ def baby_bear.quintic.DenseDot.finish
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::DenseDotGF}::finish]:
-    Source: 'src/baby_bear/decic.rs', lines 580:4-585:5
+    Source: 'src/baby_bear/decic.rs', lines 603:4-608:5
     Visibility: public -/
 def baby_bear.decic.DenseDotGF.finish
   (self : baby_bear.decic.DenseDotGF) : Result baby_bear.decic.Decic := do
@@ -2424,14 +2438,14 @@ def baby_bear.decic.DenseDotGF.finish
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::baby_bear::decic::{impl core::default::Default for solmath_fields::baby_bear::decic::DenseDotGF}::default]:
-    Source: 'src/baby_bear/decic.rs', lines 589:4-591:5
+    Source: 'src/baby_bear/decic.rs', lines 612:4-614:5
     Visibility: public -/
 def baby_bear.decic.DenseDotGF.Insts.CoreDefaultDefault.default
   : Result baby_bear.decic.DenseDotGF := do
   baby_bear.decic.DenseDotGF.new
 
 /-- Trait implementation: [solmath_fields::baby_bear::decic::{impl core::default::Default for solmath_fields::baby_bear::decic::DenseDotGF}]
-    Source: 'src/baby_bear/decic.rs', lines 588:0-592:1 -/
+    Source: 'src/baby_bear/decic.rs', lines 611:0-615:1 -/
 @[reducible]
 def baby_bear.decic.DenseDotGF.Insts.CoreDefaultDefault : core.default.Default
   baby_bear.decic.DenseDotGF := {
@@ -2439,7 +2453,7 @@ def baby_bear.decic.DenseDotGF.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::baby_bear::quintic::block_to_u32_limbs]:
-    Source: 'src/baby_bear/quintic.rs', lines 1373:0-1384:1 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1399:0-1410:1 -/
 def baby_bear.quintic.block_to_u32_limbs
   (block : Array Std.U8 32#usize) : Result (Array Std.U32 8#usize) := do
   let i ← Array.index_usize block 0#usize
@@ -2499,7 +2513,7 @@ def baby_bear.quintic.block_to_u32_limbs
   ok (Array.make 8#usize [ i4, i9, i14, i19, i24, i29, i34, i39 ])
 
 /-- [solmath_fields::baby_bear::quintic::div_mod_p_limbs]: loop body 0:
-    Source: 'src/baby_bear/quintic.rs', lines 1362:4-1367:5 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1388:4-1393:5 -/
 @[rust_loop_body]
 def baby_bear.quintic.div_mod_p_limbs_loop.body
   (u : Array Std.U32 8#usize) (rem : Std.U64) (k : Std.Usize) :
@@ -2521,7 +2535,7 @@ def baby_bear.quintic.div_mod_p_limbs_loop.body
   else ok (done (u, rem))
 
 /-- [solmath_fields::baby_bear::quintic::div_mod_p_limbs]: loop 0:
-    Source: 'src/baby_bear/quintic.rs', lines 1362:4-1367:5 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1388:4-1393:5 -/
 @[rust_loop]
 def baby_bear.quintic.div_mod_p_limbs_loop
   (u : Array Std.U32 8#usize) (rem : Std.U64) (k : Std.Usize) :
@@ -2533,7 +2547,7 @@ def baby_bear.quintic.div_mod_p_limbs_loop
     (u, rem, k)
 
 /-- [solmath_fields::baby_bear::quintic::div_mod_p_limbs]:
-    Source: 'src/baby_bear/quintic.rs', lines 1359:0-1369:1 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1385:0-1395:1 -/
 def baby_bear.quintic.div_mod_p_limbs
   (u : Array Std.U32 8#usize) :
   Result (Std.U32 × (Array Std.U32 8#usize))
@@ -2543,7 +2557,7 @@ def baby_bear.quintic.div_mod_p_limbs
   ok (i, u1)
 
 /-- [solmath_fields::baby_bear::quintic::ordinary_sample_f]:
-    Source: 'src/baby_bear/quintic.rs', lines 1388:0-1396:1
+    Source: 'src/baby_bear/quintic.rs', lines 1414:0-1422:1
     Visibility: public -/
 def baby_bear.quintic.ordinary_sample_f
   (block : Array Std.U8 32#usize) : Result baby_bear.quintic.Quintic := do
@@ -2556,7 +2570,7 @@ def baby_bear.quintic.ordinary_sample_f
   ok (Array.make 5#usize [ d0, d1, d2, d3, d4 ])
 
 /-- [solmath_fields::baby_bear::decic::ordinary_sample_g]:
-    Source: 'src/baby_bear/decic.rs', lines 596:0-601:1
+    Source: 'src/baby_bear/decic.rs', lines 619:0-624:1
     Visibility: public -/
 def baby_bear.decic.ordinary_sample_g
   (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
@@ -2567,7 +2581,7 @@ def baby_bear.decic.ordinary_sample_g
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::baby_bear::quintic::gamma_sample_f]: loop body 0:
-    Source: 'src/baby_bear/quintic.rs', lines 1420:4-1433:5
+    Source: 'src/baby_bear/quintic.rs', lines 1446:4-1459:5
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.quintic.gamma_sample_f_loop0.body
@@ -2611,7 +2625,7 @@ def baby_bear.quintic.gamma_sample_f_loop0.body
   else ok (done (out, c))
 
 /-- [solmath_fields::baby_bear::quintic::gamma_sample_f]: loop 0:
-    Source: 'src/baby_bear/quintic.rs', lines 1420:4-1433:5
+    Source: 'src/baby_bear/quintic.rs', lines 1446:4-1459:5
     Visibility: public -/
 @[rust_loop]
 def baby_bear.quintic.gamma_sample_f_loop0
@@ -2625,7 +2639,7 @@ def baby_bear.quintic.gamma_sample_f_loop0
     (out, c, i)
 
 /-- [solmath_fields::baby_bear::quintic::gamma_sample_f]: loop body 1:
-    Source: 'src/baby_bear/quintic.rs', lines 1436:8-1446:9
+    Source: 'src/baby_bear/quintic.rs', lines 1462:8-1472:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.quintic.gamma_sample_f_loop1.body
@@ -2659,7 +2673,7 @@ def baby_bear.quintic.gamma_sample_f_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::baby_bear::quintic::gamma_sample_f]: loop 1:
-    Source: 'src/baby_bear/quintic.rs', lines 1436:8-1446:9
+    Source: 'src/baby_bear/quintic.rs', lines 1462:8-1472:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.quintic.gamma_sample_f_loop1
@@ -2672,7 +2686,7 @@ def baby_bear.quintic.gamma_sample_f_loop1
     (out, c, i)
 
 /-- [solmath_fields::baby_bear::quintic::gamma_sample_f]:
-    Source: 'src/baby_bear/quintic.rs', lines 1403:0-1449:1
+    Source: 'src/baby_bear/quintic.rs', lines 1429:0-1475:1
     Visibility: public -/
 def baby_bear.quintic.gamma_sample_f
   (block : Array Std.U8 32#usize) : Result baby_bear.quintic.Quintic := do
@@ -2707,7 +2721,7 @@ def baby_bear.quintic.gamma_sample_f
   else ok out1
 
 /-- [solmath_fields::baby_bear::decic::gamma_sample_g]:
-    Source: 'src/baby_bear/decic.rs', lines 605:0-610:1
+    Source: 'src/baby_bear/decic.rs', lines 628:0-633:1
     Visibility: public -/
 def baby_bear.decic.gamma_sample_g
   (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
@@ -3076,7 +3090,7 @@ def baby_bear.BabyBear.dot_product
   ok i4
 
 /-- [solmath_fields::baby_bear::batch_inv_finish_in_place]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 384:4-402:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 388:4-406:5 -/
 @[rust_loop_body]
 def baby_bear.batch_inv_finish_in_place_loop0.body
   (prefixes : Slice baby_bear.BabyBear) (n : Std.Usize)
@@ -3147,7 +3161,7 @@ def baby_bear.batch_inv_finish_in_place_loop0.body
   else ok (done (xs, inv_acc, j))
 
 /-- [solmath_fields::baby_bear::batch_inv_finish_in_place]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 384:4-402:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 388:4-406:5 -/
 @[rust_loop]
 def baby_bear.batch_inv_finish_in_place_loop0
   (xs : Slice baby_bear.BabyBear) (prefixes : Slice baby_bear.BabyBear)
@@ -3160,7 +3174,7 @@ def baby_bear.batch_inv_finish_in_place_loop0
     (xs, inv_acc, j)
 
 /-- [solmath_fields::baby_bear::batch_inv_finish_in_place]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 403:4-408:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 407:4-412:5 -/
 @[rust_loop_body]
 def baby_bear.batch_inv_finish_in_place_loop1.body
   (prefixes : Slice baby_bear.BabyBear) (n : Std.Usize)
@@ -3192,7 +3206,7 @@ def baby_bear.batch_inv_finish_in_place_loop1.body
   else ok (done (xs, inv_acc))
 
 /-- [solmath_fields::baby_bear::batch_inv_finish_in_place]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 403:4-408:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 407:4-412:5 -/
 @[rust_loop]
 def baby_bear.batch_inv_finish_in_place_loop1
   (xs : Slice baby_bear.BabyBear) (prefixes : Slice baby_bear.BabyBear)
@@ -3205,7 +3219,7 @@ def baby_bear.batch_inv_finish_in_place_loop1
     (xs, inv_acc, j)
 
 /-- [solmath_fields::baby_bear::batch_inv_finish_in_place]:
-    Source: 'src/baby_bear/mod.rs', lines 380:0-410:1 -/
+    Source: 'src/baby_bear/mod.rs', lines 384:0-414:1 -/
 def baby_bear.batch_inv_finish_in_place
   (xs : Slice baby_bear.BabyBear) (prefixes : Slice baby_bear.BabyBear)
   (inv_all : baby_bear.BabyBear) :
@@ -3221,7 +3235,7 @@ def baby_bear.batch_inv_finish_in_place
   Slice.update xs2 0#usize i
 
 /-- [solmath_fields::baby_bear::batch_inv_prefixes]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 355:8-369:9 -/
+    Source: 'src/baby_bear/mod.rs', lines 359:8-373:9 -/
 @[rust_loop_body]
 def baby_bear.batch_inv_prefixes_loop0.body
   (xs : Slice baby_bear.BabyBear) (limit : Std.Usize)
@@ -3267,7 +3281,7 @@ def baby_bear.batch_inv_prefixes_loop0.body
   else ok (done (prefixes, acc, i))
 
 /-- [solmath_fields::baby_bear::batch_inv_prefixes]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 355:8-369:9 -/
+    Source: 'src/baby_bear/mod.rs', lines 359:8-373:9 -/
 @[rust_loop]
 def baby_bear.batch_inv_prefixes_loop0
   (xs : Slice baby_bear.BabyBear) (prefixes : Slice baby_bear.BabyBear)
@@ -3280,7 +3294,7 @@ def baby_bear.batch_inv_prefixes_loop0
     (prefixes, acc, i)
 
 /-- [solmath_fields::baby_bear::batch_inv_prefixes]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 371:4-375:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 375:4-379:5 -/
 @[rust_loop_body]
 def baby_bear.batch_inv_prefixes_loop1.body
   (xs : Slice baby_bear.BabyBear) (n : Std.Usize)
@@ -3302,7 +3316,7 @@ def baby_bear.batch_inv_prefixes_loop1.body
   else ok (done (prefixes, acc))
 
 /-- [solmath_fields::baby_bear::batch_inv_prefixes]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 371:4-375:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 375:4-379:5 -/
 @[rust_loop]
 def baby_bear.batch_inv_prefixes_loop1
   (xs : Slice baby_bear.BabyBear) (prefixes : Slice baby_bear.BabyBear)
@@ -3315,7 +3329,7 @@ def baby_bear.batch_inv_prefixes_loop1
     (prefixes, acc, i)
 
 /-- [solmath_fields::baby_bear::batch_inv_prefixes]: loop body 2:
-    Source: 'src/baby_bear/mod.rs', lines 371:4-375:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 375:4-379:5 -/
 @[rust_loop_body]
 def baby_bear.batch_inv_prefixes_loop2.body
   (xs : Slice baby_bear.BabyBear) (n : Std.Usize)
@@ -3337,7 +3351,7 @@ def baby_bear.batch_inv_prefixes_loop2.body
   else ok (done (prefixes, acc))
 
 /-- [solmath_fields::baby_bear::batch_inv_prefixes]: loop 2:
-    Source: 'src/baby_bear/mod.rs', lines 371:4-375:5 -/
+    Source: 'src/baby_bear/mod.rs', lines 375:4-379:5 -/
 @[rust_loop]
 def baby_bear.batch_inv_prefixes_loop2
   (xs : Slice baby_bear.BabyBear) (prefixes : Slice baby_bear.BabyBear)
@@ -3350,7 +3364,7 @@ def baby_bear.batch_inv_prefixes_loop2
     (prefixes, acc, i)
 
 /-- [solmath_fields::baby_bear::batch_inv_prefixes]:
-    Source: 'src/baby_bear/mod.rs', lines 348:0-377:1 -/
+    Source: 'src/baby_bear/mod.rs', lines 352:0-381:1 -/
 def baby_bear.batch_inv_prefixes
   (xs : Slice baby_bear.BabyBear) (prefixes : Slice baby_bear.BabyBear) :
   Result (Std.U32 × (Slice baby_bear.BabyBear))
@@ -3377,7 +3391,7 @@ def baby_bear.batch_inv_prefixes
     ok (i, prefixes1)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 198:4-213:5
+    Source: 'src/baby_bear/mod.rs', lines 201:4-216:5
     Visibility: public -/
 def baby_bear.BabyBear.batch_inv
   (vals : Slice baby_bear.BabyBear) (scratch : Slice baby_bear.BabyBear) :
@@ -3400,7 +3414,7 @@ def baby_bear.BabyBear.batch_inv
         ok (true, vals1, scratch1)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv_into]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 247:8-265:9
+    Source: 'src/baby_bear/mod.rs', lines 251:8-269:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.batch_inv_into_loop0.body
@@ -3472,7 +3486,7 @@ def baby_bear.BabyBear.batch_inv_into_loop0.body
   else ok (done (out, inv_acc, j))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv_into]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 247:8-265:9
+    Source: 'src/baby_bear/mod.rs', lines 251:8-269:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.batch_inv_into_loop0
@@ -3486,7 +3500,7 @@ def baby_bear.BabyBear.batch_inv_into_loop0
     (out, inv_acc, j)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv_into]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 266:8-271:9
+    Source: 'src/baby_bear/mod.rs', lines 270:8-275:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.batch_inv_into_loop1.body
@@ -3519,7 +3533,7 @@ def baby_bear.BabyBear.batch_inv_into_loop1.body
   else ok (done (out, inv_acc))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv_into]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 266:8-271:9
+    Source: 'src/baby_bear/mod.rs', lines 270:8-275:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.batch_inv_into_loop1
@@ -3533,7 +3547,7 @@ def baby_bear.BabyBear.batch_inv_into_loop1
     (out, inv_acc, j)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv_into]:
-    Source: 'src/baby_bear/mod.rs', lines 232:4-274:5
+    Source: 'src/baby_bear/mod.rs', lines 236:4-278:5
     Visibility: public -/
 def baby_bear.BabyBear.batch_inv_into
   (xs : Slice baby_bear.BabyBear) (out : Slice baby_bear.BabyBear) :
@@ -3562,7 +3576,7 @@ def baby_bear.BabyBear.batch_inv_into
         ok (true, out4)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 293:12-304:13
+    Source: 'src/baby_bear/mod.rs', lines 297:12-308:13
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.eval_poly_loop0.body
@@ -3605,7 +3619,7 @@ def baby_bear.BabyBear.eval_poly_loop0.body
   else ok (done (coeffs, acc))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 293:12-304:13
+    Source: 'src/baby_bear/mod.rs', lines 297:12-308:13
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.eval_poly_loop0
@@ -3619,7 +3633,7 @@ def baby_bear.BabyBear.eval_poly_loop0
     (coeffs, acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 307:8-310:9
+    Source: 'src/baby_bear/mod.rs', lines 311:8-314:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.eval_poly_loop1.body
@@ -3639,7 +3653,7 @@ def baby_bear.BabyBear.eval_poly_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 307:8-310:9
+    Source: 'src/baby_bear/mod.rs', lines 311:8-314:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.eval_poly_loop1
@@ -3653,7 +3667,7 @@ def baby_bear.BabyBear.eval_poly_loop1
     (acc, i1)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop body 2:
-    Source: 'src/baby_bear/mod.rs', lines 307:8-310:9
+    Source: 'src/baby_bear/mod.rs', lines 311:8-314:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.eval_poly_loop2.body
@@ -3674,7 +3688,7 @@ def baby_bear.BabyBear.eval_poly_loop2.body
   else ok (done acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop 2:
-    Source: 'src/baby_bear/mod.rs', lines 307:8-310:9
+    Source: 'src/baby_bear/mod.rs', lines 311:8-314:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.eval_poly_loop2
@@ -3688,7 +3702,7 @@ def baby_bear.BabyBear.eval_poly_loop2
     (acc, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]:
-    Source: 'src/baby_bear/mod.rs', lines 286:4-312:5
+    Source: 'src/baby_bear/mod.rs', lines 290:4-316:5
     Visibility: public -/
 def baby_bear.BabyBear.eval_poly
   (coeffs : Slice baby_bear.BabyBear) (x : baby_bear.BabyBear) :
@@ -3718,7 +3732,7 @@ def baby_bear.BabyBear.eval_poly
     ok i2
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::from_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 316:4-318:5
+    Source: 'src/baby_bear/mod.rs', lines 320:4-322:5
     Visibility: public -/
 def baby_bear.BabyBear.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option baby_bear.BabyBear) := do
@@ -3726,14 +3740,14 @@ def baby_bear.BabyBear.from_le_bytes
   baby_bear.BabyBear.new i
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::to_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 322:4-324:5
+    Source: 'src/baby_bear/mod.rs', lines 326:4-328:5
     Visibility: public -/
 def baby_bear.BabyBear.to_le_bytes
   (self : baby_bear.BabyBear) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::to_monty]:
-    Source: 'src/baby_bear/mod.rs', lines 329:4-331:5
+    Source: 'src/baby_bear/mod.rs', lines 333:4-335:5
     Visibility: public -/
 def baby_bear.BabyBear.to_monty
   (self : baby_bear.BabyBear) : Result Std.U32 := do
@@ -3744,12 +3758,12 @@ def baby_bear.BabyBear.to_monty
   ok (UScalar.cast .U32 i3)
 
 /-- [solmath_fields::baby_bear::R_INV]
-    Source: 'src/baby_bear/mod.rs', lines 345:0-345:35
+    Source: 'src/baby_bear/mod.rs', lines 349:0-349:35
     Visibility: public -/
 @[global_simps, irreducible] def baby_bear.R_INV : Std.U32 := 943718400#u32
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::from_monty]:
-    Source: 'src/baby_bear/mod.rs', lines 335:4-341:5
+    Source: 'src/baby_bear/mod.rs', lines 339:4-345:5
     Visibility: public -/
 def baby_bear.BabyBear.from_monty
   (m : Std.U32) : Result (Option baby_bear.BabyBear) := do
@@ -3765,14 +3779,14 @@ def baby_bear.BabyBear.from_monty
   else ok none
 
 /-- [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4}::clone]:
-    Source: 'src/baby_bear/mod.rs', lines 423:9-423:14
+    Source: 'src/baby_bear/mod.rs', lines 427:9-427:14
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCloneClone.clone
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 423:9-423:14 -/
+    Source: 'src/baby_bear/mod.rs', lines 427:9-427:14 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCloneClone : core.clone.Clone
   baby_bear.BabyBearExt4 := {
@@ -3780,7 +3794,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::Copy for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 423:16-423:20 -/
+    Source: 'src/baby_bear/mod.rs', lines 427:16-427:20 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
   baby_bear.BabyBearExt4 := {
@@ -3788,14 +3802,14 @@ def baby_bear.BabyBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::StructuralPartialEq for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 423:22-423:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 427:22-427:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq baby_bear.BabyBearExt4 := {
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4> for solmath_fields::baby_bear::BabyBearExt4}::eq]:
-    Source: 'src/baby_bear/mod.rs', lines 423:22-423:31
+    Source: 'src/baby_bear/mod.rs', lines 427:22-427:31
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4.eq
   (self : baby_bear.BabyBearExt4) (other : baby_bear.BabyBearExt4) :
@@ -3804,7 +3818,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4> for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 423:22-423:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 427:22-427:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4 :
   core.cmp.PartialEq baby_bear.BabyBearExt4 baby_bear.BabyBearExt4 := {
@@ -3812,14 +3826,14 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4 :
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4}::assert_fields_are_eq]:
-    Source: 'src/baby_bear/mod.rs', lines 423:33-423:35
+    Source: 'src/baby_bear/mod.rs', lines 427:33-427:35
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCmpEq.assert_fields_are_eq
   (self : baby_bear.BabyBearExt4) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 423:33-423:35 -/
+    Source: 'src/baby_bear/mod.rs', lines 427:33-427:35 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBearExt4
   := {
@@ -3829,7 +3843,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBearExt4
 }
 
 /-- [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4}::fmt]:
-    Source: 'src/baby_bear/mod.rs', lines 423:37-423:42
+    Source: 'src/baby_bear/mod.rs', lines 427:37-427:42
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreFmtDebug.fmt
   (self : baby_bear.BabyBearExt4) (f : core.fmt.Formatter) :
@@ -3841,7 +3855,7 @@ def baby_bear.BabyBearExt4.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "BabyBearExt4") dyn
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 423:37-423:42 -/
+    Source: 'src/baby_bear/mod.rs', lines 427:37-427:42 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
   baby_bear.BabyBearExt4 := {
@@ -3849,7 +3863,7 @@ def baby_bear.BabyBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4}::default]:
-    Source: 'src/baby_bear/mod.rs', lines 423:44-423:51
+    Source: 'src/baby_bear/mod.rs', lines 427:44-427:51
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault.default
   : Result baby_bear.BabyBearExt4 := do
@@ -3857,7 +3871,7 @@ def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 423:44-423:51 -/
+    Source: 'src/baby_bear/mod.rs', lines 427:44-427:51 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault : core.default.Default
   baby_bear.BabyBearExt4 := {
@@ -3865,7 +3879,7 @@ def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::ZERO]
-    Source: 'src/baby_bear/mod.rs', lines 433:4-433:40
+    Source: 'src/baby_bear/mod.rs', lines 437:4-437:40
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4.ZERO : baby_bear.BabyBearExt4 :=
@@ -3873,14 +3887,14 @@ def baby_bear.BabyBearExt4.ZERO : baby_bear.BabyBearExt4 :=
   a
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::ONE]
-    Source: 'src/baby_bear/mod.rs', lines 435:4-435:45
+    Source: 'src/baby_bear/mod.rs', lines 439:4-439:45
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4.ONE : baby_bear.BabyBearExt4 :=
   Array.make 4#usize [ 1#u32, 0#u32, 0#u32, 0#u32 ]
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::new]:
-    Source: 'src/baby_bear/mod.rs', lines 439:4-441:5
+    Source: 'src/baby_bear/mod.rs', lines 443:4-445:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.new
   (a : baby_bear.BabyBear) (b : baby_bear.BabyBear) (c : baby_bear.BabyBear)
@@ -3890,7 +3904,7 @@ def baby_bear.BabyBearExt4.new
   ok (Array.make 4#usize [ a, b, c, d ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::coords]:
-    Source: 'src/baby_bear/mod.rs', lines 445:4-452:5
+    Source: 'src/baby_bear/mod.rs', lines 449:4-456:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.coords
   (self : baby_bear.BabyBearExt4) :
@@ -3903,14 +3917,14 @@ def baby_bear.BabyBearExt4.coords
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::from_base]:
-    Source: 'src/baby_bear/mod.rs', lines 456:4-458:5
+    Source: 'src/baby_bear/mod.rs', lines 460:4-462:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.from_base
   (v : baby_bear.BabyBear) : Result baby_bear.BabyBearExt4 := do
   ok (Array.make 4#usize [ v, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::add]:
-    Source: 'src/baby_bear/mod.rs', lines 462:4-470:5
+    Source: 'src/baby_bear/mod.rs', lines 466:4-474:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.add
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -3931,7 +3945,7 @@ def baby_bear.BabyBearExt4.add
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::sub]:
-    Source: 'src/baby_bear/mod.rs', lines 474:4-482:5
+    Source: 'src/baby_bear/mod.rs', lines 478:4-486:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.sub
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -3952,7 +3966,7 @@ def baby_bear.BabyBearExt4.sub
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::neg]:
-    Source: 'src/baby_bear/mod.rs', lines 486:4-494:5
+    Source: 'src/baby_bear/mod.rs', lines 490:4-498:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.neg
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
@@ -3967,7 +3981,7 @@ def baby_bear.BabyBearExt4.neg
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::mul]:
-    Source: 'src/baby_bear/mod.rs', lines 501:4-536:5
+    Source: 'src/baby_bear/mod.rs', lines 505:4-540:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.mul
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -4035,7 +4049,7 @@ def baby_bear.BabyBearExt4.mul
   ok (Array.make 4#usize [ i40, i41, i42, i43 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::square]:
-    Source: 'src/baby_bear/mod.rs', lines 542:4-565:5
+    Source: 'src/baby_bear/mod.rs', lines 546:4-569:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.square
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
@@ -4083,7 +4097,7 @@ def baby_bear.BabyBearExt4.square
   ok (Array.make 4#usize [ i25, i26, i27, i28 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::mul_base]:
-    Source: 'src/baby_bear/mod.rs', lines 569:4-577:5
+    Source: 'src/baby_bear/mod.rs', lines 573:4-581:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.mul_base
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBear) :
@@ -4100,7 +4114,7 @@ def baby_bear.BabyBearExt4.mul_base
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::try_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 584:4-620:5
+    Source: 'src/baby_bear/mod.rs', lines 588:4-624:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.try_inv
   (self : baby_bear.BabyBearExt4) :
@@ -4176,7 +4190,7 @@ def baby_bear.BabyBearExt4.try_inv
     ok (some (Array.make 4#usize [ i39, i40, i41, i42 ]))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 640:8-663:9
+    Source: 'src/baby_bear/mod.rs', lines 644:8-667:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.dot_base_loop0.body
@@ -4287,7 +4301,7 @@ def baby_bear.BabyBearExt4.dot_base_loop0.body
   else ok (done (a, b, c0, c1, c2, c3))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 640:8-663:9
+    Source: 'src/baby_bear/mod.rs', lines 644:8-667:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.dot_base_loop0
@@ -4302,7 +4316,7 @@ def baby_bear.BabyBearExt4.dot_base_loop0
     (a, b, c0, c1, c2, c3)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 666:8-673:9
+    Source: 'src/baby_bear/mod.rs', lines 670:8-677:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.dot_base_loop1.body
@@ -4343,7 +4357,7 @@ def baby_bear.BabyBearExt4.dot_base_loop1.body
   else ok (done (c0, c1, c2, c3))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 666:8-673:9
+    Source: 'src/baby_bear/mod.rs', lines 670:8-677:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.dot_base_loop1
@@ -4358,7 +4372,7 @@ def baby_bear.BabyBearExt4.dot_base_loop1
     (c0, c1, c2, c3, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]:
-    Source: 'src/baby_bear/mod.rs', lines 632:4-675:5
+    Source: 'src/baby_bear/mod.rs', lines 636:4-679:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.dot_base
   (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBear) :
@@ -4391,7 +4405,7 @@ def baby_bear.BabyBearExt4.dot_base
   ok (Array.make 4#usize [ i4, i5, i6, i7 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 700:8-737:9
+    Source: 'src/baby_bear/mod.rs', lines 704:8-741:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.dot_product_loop0.body
@@ -4486,7 +4500,7 @@ def baby_bear.BabyBearExt4.dot_product_loop0.body
   else ok (done (d0, d1, d5, d6, pa, pb))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 700:8-737:9
+    Source: 'src/baby_bear/mod.rs', lines 704:8-741:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.dot_product_loop0
@@ -4501,7 +4515,7 @@ def baby_bear.BabyBearExt4.dot_product_loop0
     (d0, d1, d5, d6, pa, pb)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 764:8-783:9
+    Source: 'src/baby_bear/mod.rs', lines 768:8-787:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.dot_product_loop1.body
@@ -4596,7 +4610,7 @@ def baby_bear.BabyBearExt4.dot_product_loop1.body
       ok (cont (d21, d31, d41, pa1, pb1))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 764:8-783:9
+    Source: 'src/baby_bear/mod.rs', lines 768:8-787:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.dot_product_loop1
@@ -4610,7 +4624,7 @@ def baby_bear.BabyBearExt4.dot_product_loop1
     (d2, d3, d4, pa, pb)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]:
-    Source: 'src/baby_bear/mod.rs', lines 689:4-789:5
+    Source: 'src/baby_bear/mod.rs', lines 693:4-793:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.dot_product
   (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBearExt4) :
@@ -4694,7 +4708,7 @@ def baby_bear.BabyBearExt4.dot_product
   ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 823:8-849:9
+    Source: 'src/baby_bear/mod.rs', lines 827:8-853:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.batch_inv_loop0.body
@@ -4755,7 +4769,7 @@ def baby_bear.BabyBearExt4.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 823:8-849:9
+    Source: 'src/baby_bear/mod.rs', lines 827:8-853:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.batch_inv_loop0
@@ -4769,7 +4783,7 @@ def baby_bear.BabyBearExt4.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 855:8-875:9
+    Source: 'src/baby_bear/mod.rs', lines 859:8-879:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.batch_inv_loop1.body
@@ -4840,7 +4854,7 @@ def baby_bear.BabyBearExt4.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 855:8-875:9
+    Source: 'src/baby_bear/mod.rs', lines 859:8-879:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.batch_inv_loop1
@@ -4855,7 +4869,7 @@ def baby_bear.BabyBearExt4.batch_inv_loop1
     (vals, inv_acc, j)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 812:4-877:5
+    Source: 'src/baby_bear/mod.rs', lines 816:4-881:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.batch_inv
   (vals : Slice baby_bear.BabyBearExt4)
@@ -4891,7 +4905,7 @@ def baby_bear.BabyBearExt4.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv_into]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 906:8-932:9
+    Source: 'src/baby_bear/mod.rs', lines 911:8-937:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.batch_inv_into_loop0.body
@@ -4952,7 +4966,7 @@ def baby_bear.BabyBearExt4.batch_inv_into_loop0.body
   else ok (done (out, acc))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv_into]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 906:8-932:9
+    Source: 'src/baby_bear/mod.rs', lines 911:8-937:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.batch_inv_into_loop0
@@ -4966,7 +4980,7 @@ def baby_bear.BabyBearExt4.batch_inv_into_loop0
     (out, acc, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv_into]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 938:8-958:9
+    Source: 'src/baby_bear/mod.rs', lines 943:8-963:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.batch_inv_into_loop1.body
@@ -5037,7 +5051,7 @@ def baby_bear.BabyBearExt4.batch_inv_into_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv_into]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 938:8-958:9
+    Source: 'src/baby_bear/mod.rs', lines 943:8-963:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.batch_inv_into_loop1
@@ -5051,7 +5065,7 @@ def baby_bear.BabyBearExt4.batch_inv_into_loop1
     (out, inv_acc, j)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv_into]:
-    Source: 'src/baby_bear/mod.rs', lines 896:4-960:5
+    Source: 'src/baby_bear/mod.rs', lines 901:4-965:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.batch_inv_into
   (xs : Slice baby_bear.BabyBearExt4) (out : Slice baby_bear.BabyBearExt4) :
@@ -5078,7 +5092,7 @@ def baby_bear.BabyBearExt4.batch_inv_into
         ok (true, out2)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::eval_poly]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 987:8-1022:9
+    Source: 'src/baby_bear/mod.rs', lines 992:8-1027:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.eval_poly_loop.body
@@ -5141,7 +5155,7 @@ def baby_bear.BabyBearExt4.eval_poly_loop.body
   else ok (done (a0, a1, a2, a3))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::eval_poly]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 987:8-1022:9
+    Source: 'src/baby_bear/mod.rs', lines 992:8-1027:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.eval_poly_loop
@@ -5157,7 +5171,7 @@ def baby_bear.BabyBearExt4.eval_poly_loop
     (a0, a1, a2, a3, i1)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::eval_poly]:
-    Source: 'src/baby_bear/mod.rs', lines 974:4-1024:5
+    Source: 'src/baby_bear/mod.rs', lines 979:4-1029:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.eval_poly
   (coeffs : Slice baby_bear.BabyBearExt4) (x : baby_bear.BabyBearExt4) :
@@ -5189,7 +5203,7 @@ def baby_bear.BabyBearExt4.eval_poly
   ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::from_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 1028:4-1038:5
+    Source: 'src/baby_bear/mod.rs', lines 1033:4-1043:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option baby_bear.BabyBearExt4) := do
@@ -5232,7 +5246,7 @@ def baby_bear.BabyBearExt4.from_le_bytes
   else ok none
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::to_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 1042:4-1049:5
+    Source: 'src/baby_bear/mod.rs', lines 1047:4-1054:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.to_le_bytes
   (self : baby_bear.BabyBearExt4) : Result (Array Std.U8 16#usize) := do
@@ -5275,14 +5289,14 @@ def baby_bear.BabyBearExt4.to_le_bytes
   ok (index_mut_back3 s11)
 
 /-- [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4Wide}::clone]:
-    Source: 'src/baby_bear/mod.rs', lines 1059:9-1059:14
+    Source: 'src/baby_bear/mod.rs', lines 1064:9-1064:14
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.Insts.CoreCloneClone.clone
   (self : baby_bear.BabyBearExt4Wide) : Result baby_bear.BabyBearExt4Wide := do
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4Wide}]
-    Source: 'src/baby_bear/mod.rs', lines 1059:9-1059:14 -/
+    Source: 'src/baby_bear/mod.rs', lines 1064:9-1064:14 -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide.Insts.CoreCloneClone : core.clone.Clone
   baby_bear.BabyBearExt4Wide := {
@@ -5290,7 +5304,7 @@ def baby_bear.BabyBearExt4Wide.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::Copy for solmath_fields::baby_bear::BabyBearExt4Wide}]
-    Source: 'src/baby_bear/mod.rs', lines 1059:16-1059:20 -/
+    Source: 'src/baby_bear/mod.rs', lines 1064:16-1064:20 -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide.Insts.CoreMarkerCopy : core.marker.Copy
   baby_bear.BabyBearExt4Wide := {
@@ -5298,14 +5312,14 @@ def baby_bear.BabyBearExt4Wide.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::StructuralPartialEq for solmath_fields::baby_bear::BabyBearExt4Wide}]
-    Source: 'src/baby_bear/mod.rs', lines 1059:22-1059:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 1064:22-1064:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq baby_bear.BabyBearExt4Wide := {
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4Wide> for solmath_fields::baby_bear::BabyBearExt4Wide}::eq]:
-    Source: 'src/baby_bear/mod.rs', lines 1059:22-1059:31
+    Source: 'src/baby_bear/mod.rs', lines 1064:22-1064:31
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.Insts.CoreCmpPartialEqBabyBearExt4Wide.eq
   (self : baby_bear.BabyBearExt4Wide) (other : baby_bear.BabyBearExt4Wide) :
@@ -5314,7 +5328,7 @@ def baby_bear.BabyBearExt4Wide.Insts.CoreCmpPartialEqBabyBearExt4Wide.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 self other
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4Wide> for solmath_fields::baby_bear::BabyBearExt4Wide}]
-    Source: 'src/baby_bear/mod.rs', lines 1059:22-1059:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 1064:22-1064:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide.Insts.CoreCmpPartialEqBabyBearExt4Wide :
   core.cmp.PartialEq baby_bear.BabyBearExt4Wide baby_bear.BabyBearExt4Wide := {
@@ -5322,14 +5336,14 @@ def baby_bear.BabyBearExt4Wide.Insts.CoreCmpPartialEqBabyBearExt4Wide :
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4Wide}::assert_fields_are_eq]:
-    Source: 'src/baby_bear/mod.rs', lines 1059:33-1059:35
+    Source: 'src/baby_bear/mod.rs', lines 1064:33-1064:35
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.Insts.CoreCmpEq.assert_fields_are_eq
   (self : baby_bear.BabyBearExt4Wide) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4Wide}]
-    Source: 'src/baby_bear/mod.rs', lines 1059:33-1059:35 -/
+    Source: 'src/baby_bear/mod.rs', lines 1064:33-1064:35 -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide.Insts.CoreCmpEq : core.cmp.Eq
   baby_bear.BabyBearExt4Wide := {
@@ -5340,7 +5354,7 @@ def baby_bear.BabyBearExt4Wide.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4Wide}::fmt]:
-    Source: 'src/baby_bear/mod.rs', lines 1059:37-1059:42
+    Source: 'src/baby_bear/mod.rs', lines 1064:37-1064:42
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.Insts.CoreFmtDebug.fmt
   (self : baby_bear.BabyBearExt4Wide) (f : core.fmt.Formatter) :
@@ -5352,7 +5366,7 @@ def baby_bear.BabyBearExt4Wide.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "BabyBearExt4Wide") dyn
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4Wide}]
-    Source: 'src/baby_bear/mod.rs', lines 1059:37-1059:42 -/
+    Source: 'src/baby_bear/mod.rs', lines 1064:37-1064:42 -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide.Insts.CoreFmtDebug : core.fmt.Debug
   baby_bear.BabyBearExt4Wide := {
@@ -5360,7 +5374,7 @@ def baby_bear.BabyBearExt4Wide.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4Wide}::default]:
-    Source: 'src/baby_bear/mod.rs', lines 1059:44-1059:51
+    Source: 'src/baby_bear/mod.rs', lines 1064:44-1064:51
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.Insts.CoreDefaultDefault.default
   : Result baby_bear.BabyBearExt4Wide := do
@@ -5368,7 +5382,7 @@ def baby_bear.BabyBearExt4Wide.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4Wide}]
-    Source: 'src/baby_bear/mod.rs', lines 1059:44-1059:51 -/
+    Source: 'src/baby_bear/mod.rs', lines 1064:44-1064:51 -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide.Insts.CoreDefaultDefault : core.default.Default
   baby_bear.BabyBearExt4Wide := {
@@ -5376,7 +5390,7 @@ def baby_bear.BabyBearExt4Wide.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::ZERO]
-    Source: 'src/baby_bear/mod.rs', lines 1069:4-1069:40
+    Source: 'src/baby_bear/mod.rs', lines 1074:4-1074:40
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4Wide.ZERO : baby_bear.BabyBearExt4Wide :=
@@ -5384,14 +5398,14 @@ def baby_bear.BabyBearExt4Wide.ZERO : baby_bear.BabyBearExt4Wide :=
   a
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::ONE]
-    Source: 'src/baby_bear/mod.rs', lines 1071:4-1071:45
+    Source: 'src/baby_bear/mod.rs', lines 1076:4-1076:45
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4Wide.ONE : baby_bear.BabyBearExt4Wide :=
   Array.make 4#usize [ 1#u64, 0#u64, 0#u64, 0#u64 ]
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::new]:
-    Source: 'src/baby_bear/mod.rs', lines 1076:4-1082:5
+    Source: 'src/baby_bear/mod.rs', lines 1081:4-1087:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.new
   (a : Std.U64) (b : Std.U64) (c : Std.U64) (d : Std.U64) :
@@ -5412,14 +5426,14 @@ def baby_bear.BabyBearExt4Wide.new
   else ok none
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::coords]:
-    Source: 'src/baby_bear/mod.rs', lines 1086:4-1088:5
+    Source: 'src/baby_bear/mod.rs', lines 1091:4-1093:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.coords
   (self : baby_bear.BabyBearExt4Wide) : Result (Array Std.U64 4#usize) := do
   ok self
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::from_ext4]:
-    Source: 'src/baby_bear/mod.rs', lines 1092:4-1094:5
+    Source: 'src/baby_bear/mod.rs', lines 1097:4-1099:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.from_ext4
   (x : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4Wide := do
@@ -5434,7 +5448,7 @@ def baby_bear.BabyBearExt4Wide.from_ext4
   ok (Array.make 4#usize [ i1, i3, i5, i7 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::to_ext4]:
-    Source: 'src/baby_bear/mod.rs', lines 1098:4-1105:5
+    Source: 'src/baby_bear/mod.rs', lines 1103:4-1110:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.to_ext4
   (self : baby_bear.BabyBearExt4Wide) : Result baby_bear.BabyBearExt4 := do
@@ -5449,7 +5463,7 @@ def baby_bear.BabyBearExt4Wide.to_ext4
   ok (Array.make 4#usize [ i1, i3, i5, i7 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::from_base]:
-    Source: 'src/baby_bear/mod.rs', lines 1109:4-1111:5
+    Source: 'src/baby_bear/mod.rs', lines 1114:4-1116:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.from_base
   (v : baby_bear.BabyBear) : Result baby_bear.BabyBearExt4Wide := do
@@ -5457,7 +5471,7 @@ def baby_bear.BabyBearExt4Wide.from_base
   ok (Array.make 4#usize [ i, 0#u64, 0#u64, 0#u64 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::add]:
-    Source: 'src/baby_bear/mod.rs', lines 1115:4-1123:5
+    Source: 'src/baby_bear/mod.rs', lines 1120:4-1128:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.add
   (self : baby_bear.BabyBearExt4Wide) (r : baby_bear.BabyBearExt4Wide) :
@@ -5487,7 +5501,7 @@ def baby_bear.BabyBearExt4Wide.add
   ok (Array.make 4#usize [ i5, i10, i15, i20 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::sub]:
-    Source: 'src/baby_bear/mod.rs', lines 1127:4-1135:5
+    Source: 'src/baby_bear/mod.rs', lines 1132:4-1140:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.sub
   (self : baby_bear.BabyBearExt4Wide) (r : baby_bear.BabyBearExt4Wide) :
@@ -5521,7 +5535,7 @@ def baby_bear.BabyBearExt4Wide.sub
   ok (Array.make 4#usize [ i6, i12, i18, i24 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::neg]:
-    Source: 'src/baby_bear/mod.rs', lines 1139:4-1147:5
+    Source: 'src/baby_bear/mod.rs', lines 1144:4-1152:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.neg
   (self : baby_bear.BabyBearExt4Wide) : Result baby_bear.BabyBearExt4Wide := do
@@ -5541,7 +5555,7 @@ def baby_bear.BabyBearExt4Wide.neg
   ok (Array.make 4#usize [ i3, i6, i9, i12 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::mul]:
-    Source: 'src/baby_bear/mod.rs', lines 1151:4-1186:5
+    Source: 'src/baby_bear/mod.rs', lines 1156:4-1191:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.mul
   (self : baby_bear.BabyBearExt4Wide) (r : baby_bear.BabyBearExt4Wide) :
@@ -5597,7 +5611,7 @@ def baby_bear.BabyBearExt4Wide.mul
   ok (Array.make 4#usize [ c0, c1, c2, c3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::square]:
-    Source: 'src/baby_bear/mod.rs', lines 1190:4-1213:5
+    Source: 'src/baby_bear/mod.rs', lines 1195:4-1218:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.square
   (self : baby_bear.BabyBearExt4Wide) : Result baby_bear.BabyBearExt4Wide := do
@@ -5637,7 +5651,7 @@ def baby_bear.BabyBearExt4Wide.square
   ok (Array.make 4#usize [ c0, c11, c2, c31 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4Wide}::mul_base]:
-    Source: 'src/baby_bear/mod.rs', lines 1219:4-1227:5
+    Source: 'src/baby_bear/mod.rs', lines 1224:4-1232:5
     Visibility: public -/
 def baby_bear.BabyBearExt4Wide.mul_base
   (self : baby_bear.BabyBearExt4Wide) (r : Std.U64) :
@@ -6429,7 +6443,7 @@ def baby_bear.poseidon2.w16.digest
   ok (Array.make 8#usize [ bb, bb1, bb2, bb3, bb4, bb5, bb6, bb7 ])
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::compress]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 435:8-439:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 439:8-443:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w16.compress_loop.body
@@ -6452,7 +6466,7 @@ def baby_bear.poseidon2.w16.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::compress]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 435:8-439:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 439:8-443:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w16.compress_loop
@@ -6467,7 +6481,7 @@ def baby_bear.poseidon2.w16.compress_loop
     (st, i)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::compress]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 432:4-442:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 436:4-446:5
     Visibility: public -/
 def baby_bear.poseidon2.w16.compress
   (left : Array baby_bear.BabyBear 8#usize)
@@ -6480,7 +6494,7 @@ def baby_bear.poseidon2.w16.compress
   baby_bear.poseidon2.w16.digest st2
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 465:12-469:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 470:12-474:13
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w16.hash_loop0_loop0.body
@@ -6505,7 +6519,7 @@ def baby_bear.poseidon2.w16.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 465:12-469:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 470:12-474:13
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w16.hash_loop0_loop0
@@ -6519,7 +6533,7 @@ def baby_bear.poseidon2.w16.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 463:8-471:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 468:8-476:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w16.hash_loop0.body
@@ -6538,7 +6552,7 @@ def baby_bear.poseidon2.w16.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 463:8-471:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 468:8-476:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w16.hash_loop0
@@ -6551,7 +6565,7 @@ def baby_bear.poseidon2.w16.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::hash]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 455:4-473:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 460:4-478:5
     Visibility: public -/
 def baby_bear.poseidon2.w16.hash
   (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) :
@@ -6574,7 +6588,7 @@ def baby_bear.poseidon2.w16.hash
   baby_bear.poseidon2.w16.digest st3
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::leaf]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 486:8-488:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 497:8-499:9
     Visibility: public -/
 def baby_bear.poseidon2.w16.merkle.leaf
   (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) :
@@ -6583,7 +6597,7 @@ def baby_bear.poseidon2.w16.merkle.leaf
   baby_bear.poseidon2.w16.hash domain input
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::node]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 491:8-493:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 502:8-504:9
     Visibility: public -/
 def baby_bear.poseidon2.w16.merkle.node
   (left : Array baby_bear.BabyBear 8#usize)
@@ -6593,7 +6607,7 @@ def baby_bear.poseidon2.w16.merkle.node
   baby_bear.poseidon2.w16.compress left right
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::root_from_path]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 501:12-509:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 512:12-520:13
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w16.merkle.root_from_path_loop.body
@@ -6622,7 +6636,7 @@ def baby_bear.poseidon2.w16.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::root_from_path]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 501:12-509:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 512:12-520:13
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w16.merkle.root_from_path_loop
@@ -6637,7 +6651,7 @@ def baby_bear.poseidon2.w16.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::root_from_path]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 497:8-511:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 508:8-522:9
     Visibility: public -/
 @[reducible]
 def baby_bear.poseidon2.w16.merkle.root_from_path
@@ -6649,7 +6663,7 @@ def baby_bear.poseidon2.w16.merkle.root_from_path
     0#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::verify_path]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 533:12-540:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 544:12-551:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w16.merkle.verify_path_loop0.body
@@ -6668,7 +6682,7 @@ def baby_bear.poseidon2.w16.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::verify_path]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 533:12-540:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 544:12-551:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w16.merkle.verify_path_loop0
@@ -6682,7 +6696,7 @@ def baby_bear.poseidon2.w16.merkle.verify_path_loop0
     i
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::verify_path]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 533:12-540:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 544:12-551:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w16.merkle.verify_path_loop1.body
@@ -6701,7 +6715,7 @@ def baby_bear.poseidon2.w16.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::verify_path]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 533:12-540:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 544:12-551:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w16.merkle.verify_path_loop1
@@ -6715,7 +6729,7 @@ def baby_bear.poseidon2.w16.merkle.verify_path_loop1
     i
 
 /-- [solmath_fields::baby_bear::poseidon2::w16::merkle::verify_path]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 518:8-540:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 529:8-551:9
     Visibility: public -/
 def baby_bear.poseidon2.w16.merkle.verify_path
   (root : Array baby_bear.BabyBear 8#usize)
@@ -6743,25 +6757,25 @@ def baby_bear.poseidon2.w16.merkle.verify_path
       baby_bear.poseidon2.w16.merkle.verify_path_loop1 root computed 0#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::WIDTH]
-    Source: 'src/baby_bear/poseidon2.rs', lines 551:4-551:32
+    Source: 'src/baby_bear/poseidon2.rs', lines 562:4-562:32
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.WIDTH : Std.Usize := 24#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::RATE]
-    Source: 'src/baby_bear/poseidon2.rs', lines 553:4-553:31
+    Source: 'src/baby_bear/poseidon2.rs', lines 564:4-564:31
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.RATE : Std.Usize := 16#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::DIGEST]
-    Source: 'src/baby_bear/poseidon2.rs', lines 555:4-555:32
+    Source: 'src/baby_bear/poseidon2.rs', lines 566:4-566:32
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.DIGEST : Std.Usize := 8#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::INITIAL]
-    Source: 'src/baby_bear/poseidon2.rs', lines 559:4-584:6 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 570:4-595:6 -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.INITIAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -6800,7 +6814,7 @@ def baby_bear.poseidon2.w24.INITIAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::FINAL]
-    Source: 'src/baby_bear/poseidon2.rs', lines 586:4-611:6 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 597:4-622:6 -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -6839,7 +6853,7 @@ def baby_bear.poseidon2.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::INTERNAL]
-    Source: 'src/baby_bear/poseidon2.rs', lines 613:4-617:6 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 624:4-628:6 -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.INTERNAL : Array Std.U32 21#usize :=
   Array.make 21#usize [
@@ -6852,7 +6866,7 @@ def baby_bear.poseidon2.w24.INTERNAL : Array Std.U32 21#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::DIAG]
-    Source: 'src/baby_bear/poseidon2.rs', lines 620:4-625:6 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 631:4-636:6 -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.DIAG : Array Std.U32 24#usize :=
   Array.make 24#usize [
@@ -6864,7 +6878,7 @@ def baby_bear.poseidon2.w24.DIAG : Array Std.U32 24#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::sbox]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 628:4-633:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 639:4-644:5 -/
 def baby_bear.poseidon2.w24.sbox (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
   let i1 ← baby_bear.P64
@@ -6877,7 +6891,7 @@ def baby_bear.poseidon2.w24.sbox (x : Std.U64) : Result Std.U64 := do
   i4 % i1
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::block4_inline]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 638:4-648:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 649:4-659:5 -/
 def baby_bear.poseidon2.w24.block4_inline
   (s : Array Std.U64 24#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
   (c : Std.U64) (d : Std.U64) :
@@ -6903,7 +6917,7 @@ def baby_bear.poseidon2.w24.block4_inline
   Array.update s3 i8 i7
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::block4_0]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 651:4-653:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 662:4-664:5 -/
 def baby_bear.poseidon2.w24.block4_0
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6912,7 +6926,7 @@ def baby_bear.poseidon2.w24.block4_0
   baby_bear.poseidon2.w24.block4_inline s 0#usize a b c d
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::block4_4]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 656:4-658:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 667:4-669:5 -/
 def baby_bear.poseidon2.w24.block4_4
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6921,7 +6935,7 @@ def baby_bear.poseidon2.w24.block4_4
   baby_bear.poseidon2.w24.block4_inline s 4#usize a b c d
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::block4_8]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 661:4-663:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 672:4-674:5 -/
 def baby_bear.poseidon2.w24.block4_8
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6930,7 +6944,7 @@ def baby_bear.poseidon2.w24.block4_8
   baby_bear.poseidon2.w24.block4_inline s 8#usize a b c d
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::block4_12]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 666:4-668:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 677:4-679:5 -/
 def baby_bear.poseidon2.w24.block4_12
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6939,7 +6953,7 @@ def baby_bear.poseidon2.w24.block4_12
   baby_bear.poseidon2.w24.block4_inline s 12#usize a b c d
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::block4_16]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 671:4-673:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 682:4-684:5 -/
 def baby_bear.poseidon2.w24.block4_16
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6948,7 +6962,7 @@ def baby_bear.poseidon2.w24.block4_16
   baby_bear.poseidon2.w24.block4_inline s 16#usize a b c d
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::block4_20]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 676:4-678:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 687:4-689:5 -/
 def baby_bear.poseidon2.w24.block4_20
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6957,7 +6971,7 @@ def baby_bear.poseidon2.w24.block4_20
   baby_bear.poseidon2.w24.block4_inline s 20#usize a b c d
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::mix_col]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 681:4-700:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 692:4-711:5 -/
 def baby_bear.poseidon2.w24.mix_col
   (s : Array Std.U64 24#usize) (c : Std.Usize) :
   Result (Array Std.U64 24#usize)
@@ -6997,7 +7011,7 @@ def baby_bear.poseidon2.w24.mix_col
   Array.update s5 i19 i18
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::mix_all_cols]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 703:4-708:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 714:4-719:5 -/
 def baby_bear.poseidon2.w24.mix_all_cols
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
   let s1 ← baby_bear.poseidon2.w24.mix_col s 0#usize
@@ -7006,7 +7020,7 @@ def baby_bear.poseidon2.w24.mix_all_cols
   baby_bear.poseidon2.w24.mix_col s3 3#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::full_sbox_blocks]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 711:4-742:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 722:4-753:5 -/
 def baby_bear.poseidon2.w24.full_sbox_blocks
   (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
   Result (Array Std.U64 24#usize)
@@ -7164,7 +7178,7 @@ def baby_bear.poseidon2.w24.full_sbox_blocks
   baby_bear.poseidon2.w24.block4_20 s5 a5 b5 c5 d5
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::init_blocks]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 746:4-795:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 757:4-806:5 -/
 def baby_bear.poseidon2.w24.init_blocks
   (state : Array baby_bear.BabyBear 24#usize) (s : Array Std.U64 24#usize) :
   Result (Array Std.U64 24#usize)
@@ -7225,7 +7239,7 @@ def baby_bear.poseidon2.w24.init_blocks
   baby_bear.poseidon2.w24.block4_inline s5 20#usize i20 i21 i22 i23
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::col_to_partial_1]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 798:4-828:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 809:4-839:5 -/
 def baby_bear.poseidon2.w24.col_to_partial_1
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7268,7 +7282,7 @@ def baby_bear.poseidon2.w24.col_to_partial_1
   ok (i15, s6)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::col_to_partial_2]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 831:4-861:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 842:4-872:5 -/
 def baby_bear.poseidon2.w24.col_to_partial_2
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7311,7 +7325,7 @@ def baby_bear.poseidon2.w24.col_to_partial_2
   ok (i15, s6)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::col_to_partial_3]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 864:4-894:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 875:4-905:5 -/
 def baby_bear.poseidon2.w24.col_to_partial_3
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7354,7 +7368,7 @@ def baby_bear.poseidon2.w24.col_to_partial_3
   ok (i15, s6)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::cols_to_partial]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 899:4-933:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 910:4-944:5 -/
 def baby_bear.poseidon2.w24.cols_to_partial
   (s : Array Std.U64 24#usize) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -7400,7 +7414,7 @@ def baby_bear.poseidon2.w24.cols_to_partial
   ok ((s0, rest), s8)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::partial_lane]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 936:4-940:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 947:4-951:5 -/
 def baby_bear.poseidon2.w24.partial_lane
   (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
   :
@@ -7418,7 +7432,7 @@ def baby_bear.poseidon2.w24.partial_lane
   ok (i7, s1)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::partial_lanes_lo]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 943:4-954:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 954:4-965:5 -/
 def baby_bear.poseidon2.w24.partial_lanes_lo
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7433,7 +7447,7 @@ def baby_bear.poseidon2.w24.partial_lanes_lo
   baby_bear.poseidon2.w24.partial_lane s7 8#usize sum acc6
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::partial_lanes_mid]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 957:4-968:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 968:4-979:5 -/
 def baby_bear.poseidon2.w24.partial_lanes_mid
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7448,7 +7462,7 @@ def baby_bear.poseidon2.w24.partial_lanes_mid
   baby_bear.poseidon2.w24.partial_lane s7 16#usize sum acc6
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::partial_lanes_hi]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 971:4-981:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 982:4-992:5 -/
 def baby_bear.poseidon2.w24.partial_lanes_hi
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7462,7 +7476,7 @@ def baby_bear.poseidon2.w24.partial_lanes_hi
   baby_bear.poseidon2.w24.partial_lane s6 23#usize sum acc5
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::partial_step]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 985:4-993:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 996:4-1004:5 -/
 def baby_bear.poseidon2.w24.partial_step
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -7483,7 +7497,7 @@ def baby_bear.poseidon2.w24.partial_step
   ok ((next_s0, next_rest), s3)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::last_partial_sbox]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 996:4-1002:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 1007:4-1013:5 -/
 def baby_bear.poseidon2.w24.last_partial_sbox
   (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) :
   Result Std.U64
@@ -7502,7 +7516,7 @@ def baby_bear.poseidon2.w24.last_partial_sbox
   baby_bear.poseidon2.w24.sbox i10
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::last_partial_and_final0_blocks]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1006:4-1040:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 1017:4-1051:5 -/
 def baby_bear.poseidon2.w24.last_partial_and_final0_blocks
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) :
   Result (Array Std.U64 24#usize)
@@ -7553,7 +7567,7 @@ def baby_bear.poseidon2.w24.last_partial_and_final0_blocks
   baby_bear.poseidon2.w24.block4_20 s5 a6 b5 c5 d5
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::cols_to_state]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1046:8-1066:9 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 1057:8-1077:9 -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.cols_to_state_loop.body
   (s : Array Std.U64 24#usize) (state : Array baby_bear.BabyBear 24#usize)
@@ -7614,7 +7628,7 @@ def baby_bear.poseidon2.w24.cols_to_state_loop.body
   else ok (done state)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::cols_to_state]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1046:8-1066:9 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 1057:8-1077:9 -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.cols_to_state_loop
   (s : Array Std.U64 24#usize) (state : Array baby_bear.BabyBear 24#usize)
@@ -7627,7 +7641,7 @@ def baby_bear.poseidon2.w24.cols_to_state_loop
     (state, c)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::cols_to_state]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1044:4-1067:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 1055:4-1078:5 -/
 @[reducible]
 def baby_bear.poseidon2.w24.cols_to_state
   (s : Array Std.U64 24#usize) (state : Array baby_bear.BabyBear 24#usize) :
@@ -7636,7 +7650,7 @@ def baby_bear.poseidon2.w24.cols_to_state
   baby_bear.poseidon2.w24.cols_to_state_loop s state 0#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::permute_lanes]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1071:4-1108:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 1082:4-1119:5 -/
 def baby_bear.poseidon2.w24.permute_lanes
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
   let s1 ← baby_bear.poseidon2.w24.mix_all_cols s
@@ -7724,7 +7738,7 @@ def baby_bear.poseidon2.w24.permute_lanes
   baby_bear.poseidon2.w24.full_sbox_blocks s35 a6
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::permute]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1112:4-1117:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 1123:4-1128:5
     Visibility: public -/
 def baby_bear.poseidon2.w24.permute
   (state : Array baby_bear.BabyBear 24#usize) :
@@ -7736,7 +7750,7 @@ def baby_bear.poseidon2.w24.permute
   baby_bear.poseidon2.w24.cols_to_state s2 state
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::digest]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1119:4-1121:5 -/
+    Source: 'src/baby_bear/poseidon2.rs', lines 1130:4-1132:5 -/
 def baby_bear.poseidon2.w24.digest
   (st : Array baby_bear.BabyBear 24#usize) :
   Result (Array baby_bear.BabyBear 8#usize)
@@ -7752,7 +7766,7 @@ def baby_bear.poseidon2.w24.digest
   ok (Array.make 8#usize [ bb, bb1, bb2, bb3, bb4, bb5, bb6, bb7 ])
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::compress]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1141:8-1145:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1156:8-1160:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.compress_loop.body
@@ -7775,7 +7789,7 @@ def baby_bear.poseidon2.w24.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::compress]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1141:8-1145:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1156:8-1160:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.compress_loop
@@ -7790,7 +7804,7 @@ def baby_bear.poseidon2.w24.compress_loop
     (st, i)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::compress]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1138:4-1149:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 1153:4-1164:5
     Visibility: public -/
 def baby_bear.poseidon2.w24.compress
   (domain : baby_bear.BabyBear) (left : Array baby_bear.BabyBear 8#usize)
@@ -7804,7 +7818,7 @@ def baby_bear.poseidon2.w24.compress
   baby_bear.poseidon2.w24.digest st3
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1173:12-1177:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 1190:12-1194:13
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.hash_loop0_loop0.body
@@ -7829,7 +7843,7 @@ def baby_bear.poseidon2.w24.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1173:12-1177:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 1190:12-1194:13
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.hash_loop0_loop0
@@ -7843,7 +7857,7 @@ def baby_bear.poseidon2.w24.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1171:8-1179:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1188:8-1196:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.hash_loop0.body
@@ -7862,7 +7876,7 @@ def baby_bear.poseidon2.w24.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1171:8-1179:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1188:8-1196:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.hash_loop0
@@ -7875,7 +7889,7 @@ def baby_bear.poseidon2.w24.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::hash]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1163:4-1181:5
+    Source: 'src/baby_bear/poseidon2.rs', lines 1180:4-1198:5
     Visibility: public -/
 def baby_bear.poseidon2.w24.hash
   (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) :
@@ -7898,19 +7912,19 @@ def baby_bear.poseidon2.w24.hash
   baby_bear.poseidon2.w24.digest st3
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN]
-    Source: 'src/baby_bear/poseidon2.rs', lines 1193:8-1193:54
+    Source: 'src/baby_bear/poseidon2.rs', lines 1210:8-1210:54
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.merkle.LEAF_DOMAIN : baby_bear.BabyBear := 1#u32
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::NODE_DOMAIN]
-    Source: 'src/baby_bear/poseidon2.rs', lines 1195:8-1195:54
+    Source: 'src/baby_bear/poseidon2.rs', lines 1212:8-1212:54
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.poseidon2.w24.merkle.NODE_DOMAIN : baby_bear.BabyBear := 2#u32
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::leaf]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1198:8-1200:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1219:8-1221:9
     Visibility: public -/
 def baby_bear.poseidon2.w24.merkle.leaf
   (domain : baby_bear.BabyBear) (input : Slice baby_bear.BabyBear) :
@@ -7919,7 +7933,7 @@ def baby_bear.poseidon2.w24.merkle.leaf
   baby_bear.poseidon2.w24.hash domain input
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::node]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1203:8-1205:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1224:8-1226:9
     Visibility: public -/
 def baby_bear.poseidon2.w24.merkle.node
   (left : Array baby_bear.BabyBear 8#usize)
@@ -7930,7 +7944,7 @@ def baby_bear.poseidon2.w24.merkle.node
     left right
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::root_from_path]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1213:12-1221:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 1234:12-1242:13
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.merkle.root_from_path_loop.body
@@ -7959,7 +7973,7 @@ def baby_bear.poseidon2.w24.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::root_from_path]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1213:12-1221:13
+    Source: 'src/baby_bear/poseidon2.rs', lines 1234:12-1242:13
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.merkle.root_from_path_loop
@@ -7974,7 +7988,7 @@ def baby_bear.poseidon2.w24.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::root_from_path]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1209:8-1223:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1230:8-1244:9
     Visibility: public -/
 @[reducible]
 def baby_bear.poseidon2.w24.merkle.root_from_path
@@ -7986,7 +8000,7 @@ def baby_bear.poseidon2.w24.merkle.root_from_path
     0#usize
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::verify_path]: loop body 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1244:12-1251:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1265:12-1272:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.merkle.verify_path_loop0.body
@@ -8005,7 +8019,7 @@ def baby_bear.poseidon2.w24.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::verify_path]: loop 0:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1244:12-1251:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1265:12-1272:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.merkle.verify_path_loop0
@@ -8019,7 +8033,7 @@ def baby_bear.poseidon2.w24.merkle.verify_path_loop0
     i
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::verify_path]: loop body 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1244:12-1251:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1265:12-1272:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.poseidon2.w24.merkle.verify_path_loop1.body
@@ -8038,7 +8052,7 @@ def baby_bear.poseidon2.w24.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::verify_path]: loop 1:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1244:12-1251:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1265:12-1272:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.poseidon2.w24.merkle.verify_path_loop1
@@ -8052,7 +8066,7 @@ def baby_bear.poseidon2.w24.merkle.verify_path_loop1
     i
 
 /-- [solmath_fields::baby_bear::poseidon2::w24::merkle::verify_path]:
-    Source: 'src/baby_bear/poseidon2.rs', lines 1229:8-1251:9
+    Source: 'src/baby_bear/poseidon2.rs', lines 1250:8-1272:9
     Visibility: public -/
 def baby_bear.poseidon2.w24.merkle.verify_path
   (root : Array baby_bear.BabyBear 8#usize)
@@ -8888,7 +8902,7 @@ def baby_bear.quintic.Quintic.dot_product
   ok (Array.make 5#usize [ i4, i7, i10, i13, i14 ])
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop body 0:
-    Source: 'src/baby_bear/quintic.rs', lines 804:8-810:9
+    Source: 'src/baby_bear/quintic.rs', lines 806:8-812:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.quintic.Quintic.batch_inv_loop0.body
@@ -8916,7 +8930,7 @@ def baby_bear.quintic.Quintic.batch_inv_loop0.body
   else ok (done nonzero)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop 0:
-    Source: 'src/baby_bear/quintic.rs', lines 804:8-810:9
+    Source: 'src/baby_bear/quintic.rs', lines 806:8-812:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.quintic.Quintic.batch_inv_loop0
@@ -8930,7 +8944,7 @@ def baby_bear.quintic.Quintic.batch_inv_loop0
     (nonzero, i)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop body 1:
-    Source: 'src/baby_bear/quintic.rs', lines 816:8-822:9
+    Source: 'src/baby_bear/quintic.rs', lines 818:8-824:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.quintic.Quintic.batch_inv_loop1.body
@@ -8959,7 +8973,7 @@ def baby_bear.quintic.Quintic.batch_inv_loop1.body
   else ok (done (vals, scratch, acc))
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop 1:
-    Source: 'src/baby_bear/quintic.rs', lines 816:8-822:9
+    Source: 'src/baby_bear/quintic.rs', lines 818:8-824:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.quintic.Quintic.batch_inv_loop1
@@ -8974,7 +8988,7 @@ def baby_bear.quintic.Quintic.batch_inv_loop1
     (vals, scratch, acc, i)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop body 2:
-    Source: 'src/baby_bear/quintic.rs', lines 828:8-833:9
+    Source: 'src/baby_bear/quintic.rs', lines 830:8-835:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.quintic.Quintic.batch_inv_loop2.body
@@ -9003,7 +9017,7 @@ def baby_bear.quintic.Quintic.batch_inv_loop2.body
   else ok (done vals)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop 2:
-    Source: 'src/baby_bear/quintic.rs', lines 828:8-833:9
+    Source: 'src/baby_bear/quintic.rs', lines 830:8-835:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.quintic.Quintic.batch_inv_loop2
@@ -9017,7 +9031,7 @@ def baby_bear.quintic.Quintic.batch_inv_loop2
     (vals, inv, j)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]:
-    Source: 'src/baby_bear/quintic.rs', lines 792:4-835:5
+    Source: 'src/baby_bear/quintic.rs', lines 794:4-837:5
     Visibility: public -/
 def baby_bear.quintic.Quintic.batch_inv
   (vals : Slice baby_bear.quintic.Quintic)
@@ -9060,7 +9074,7 @@ def baby_bear.quintic.Quintic.batch_inv
            ok (false, vals, scratch2)
 
 /-- [solmath_fields::baby_bear::quintic::batch_inv_chunk]: loop body 0:
-    Source: 'src/baby_bear/quintic.rs', lines 1328:4-1336:5 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1354:4-1362:5 -/
 @[rust_loop_body]
 def baby_bear.quintic.batch_inv_chunk_loop0.body
   (xs : Slice baby_bear.quintic.Quintic) (base : Std.Usize) (c : Std.Usize)
@@ -9088,7 +9102,7 @@ def baby_bear.quintic.batch_inv_chunk_loop0.body
   else ok (done (out, pre, nrm, acc))
 
 /-- [solmath_fields::baby_bear::quintic::batch_inv_chunk]: loop 0:
-    Source: 'src/baby_bear/quintic.rs', lines 1328:4-1336:5 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1354:4-1362:5 -/
 @[rust_loop]
 def baby_bear.quintic.batch_inv_chunk_loop0
   (xs : Slice baby_bear.quintic.Quintic)
@@ -9105,7 +9119,7 @@ def baby_bear.quintic.batch_inv_chunk_loop0
     (out, pre, nrm, acc, i)
 
 /-- [solmath_fields::baby_bear::quintic::batch_inv_chunk]: loop body 1:
-    Source: 'src/baby_bear/quintic.rs', lines 1342:4-1348:5 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1368:4-1374:5 -/
 @[rust_loop_body]
 def baby_bear.quintic.batch_inv_chunk_loop1.body
   (base : Std.Usize) (pre : Array Std.U32 64#usize)
@@ -9134,7 +9148,7 @@ def baby_bear.quintic.batch_inv_chunk_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::baby_bear::quintic::batch_inv_chunk]: loop 1:
-    Source: 'src/baby_bear/quintic.rs', lines 1342:4-1348:5 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1368:4-1374:5 -/
 @[rust_loop]
 def baby_bear.quintic.batch_inv_chunk_loop1
   (out : Slice baby_bear.quintic.Quintic) (base : Std.Usize)
@@ -9148,7 +9162,7 @@ def baby_bear.quintic.batch_inv_chunk_loop1
     (out, inv, j)
 
 /-- [solmath_fields::baby_bear::quintic::batch_inv_chunk]:
-    Source: 'src/baby_bear/quintic.rs', lines 1318:0-1350:1 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1344:0-1376:1 -/
 def baby_bear.quintic.batch_inv_chunk
   (xs : Slice baby_bear.quintic.Quintic)
   (out : Slice baby_bear.quintic.Quintic) (base : Std.Usize) (c : Std.Usize)
@@ -9169,12 +9183,12 @@ def baby_bear.quintic.batch_inv_chunk
     ok (true, out2, pre1, nrm1)
 
 /-- [solmath_fields::baby_bear::quintic::BATCH_CHUNK]
-    Source: 'src/baby_bear/quintic.rs', lines 1312:0-1312:30 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1338:0-1338:30 -/
 @[global_simps, irreducible]
 def baby_bear.quintic.BATCH_CHUNK : Std.Usize := 64#usize
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv_into]: loop body 0:
-    Source: 'src/baby_bear/quintic.rs', lines 865:8-874:5
+    Source: 'src/baby_bear/quintic.rs', lines 871:8-880:5
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.quintic.Quintic.batch_inv_into_loop.body
@@ -9202,7 +9216,7 @@ def baby_bear.quintic.Quintic.batch_inv_into_loop.body
   else ok (done (true, out))
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv_into]: loop 0:
-    Source: 'src/baby_bear/quintic.rs', lines 865:8-874:5
+    Source: 'src/baby_bear/quintic.rs', lines 871:8-880:5
     Visibility: public -/
 @[rust_loop]
 def baby_bear.quintic.Quintic.batch_inv_into_loop
@@ -9219,7 +9233,7 @@ def baby_bear.quintic.Quintic.batch_inv_into_loop
     (out, pre, nrm, base)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv_into]:
-    Source: 'src/baby_bear/quintic.rs', lines 857:4-874:5
+    Source: 'src/baby_bear/quintic.rs', lines 863:4-880:5
     Visibility: public -/
 def baby_bear.quintic.Quintic.batch_inv_into
   (xs : Slice baby_bear.quintic.Quintic)
@@ -9236,7 +9250,7 @@ def baby_bear.quintic.Quintic.batch_inv_into
     baby_bear.quintic.Quintic.batch_inv_into_loop xs out n pre nrm 0#usize
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Prepared}::mul_add]:
-    Source: 'src/baby_bear/quintic.rs', lines 924:4-977:5
+    Source: 'src/baby_bear/quintic.rs', lines 936:4-989:5
     Visibility: public -/
 def baby_bear.quintic.Prepared.mul_add
   (self : baby_bear.quintic.Prepared) (x : baby_bear.quintic.Quintic)
@@ -9357,7 +9371,7 @@ def baby_bear.quintic.Prepared.mul_add
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Prepared}::new]:
-    Source: 'src/baby_bear/quintic.rs', lines 907:4-920:5
+    Source: 'src/baby_bear/quintic.rs', lines 913:4-926:5
     Visibility: public -/
 def baby_bear.quintic.Prepared.new
   (value : baby_bear.quintic.Quintic) : Result baby_bear.quintic.Prepared := do
@@ -9380,7 +9394,7 @@ def baby_bear.quintic.Prepared.new
   ok { value := value, m1, m2, m3, m4 }
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::eval_poly]: loop body 0:
-    Source: 'src/baby_bear/quintic.rs', lines 884:8-887:9
+    Source: 'src/baby_bear/quintic.rs', lines 890:8-893:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.quintic.Quintic.eval_poly_loop.body
@@ -9398,7 +9412,7 @@ def baby_bear.quintic.Quintic.eval_poly_loop.body
   else ok (done acc)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::eval_poly]: loop 0:
-    Source: 'src/baby_bear/quintic.rs', lines 884:8-887:9
+    Source: 'src/baby_bear/quintic.rs', lines 890:8-893:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.quintic.Quintic.eval_poly_loop
@@ -9412,7 +9426,7 @@ def baby_bear.quintic.Quintic.eval_poly_loop
     (acc, i)
 
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::eval_poly]:
-    Source: 'src/baby_bear/quintic.rs', lines 880:4-889:5
+    Source: 'src/baby_bear/quintic.rs', lines 886:4-895:5
     Visibility: public -/
 def baby_bear.quintic.Quintic.eval_poly
   (coeffs : Slice baby_bear.quintic.Quintic) (x : baby_bear.quintic.Quintic) :
@@ -9424,14 +9438,14 @@ def baby_bear.quintic.Quintic.eval_poly
     baby_bear.quintic.Quintic.ZERO i
 
 /-- [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::Prepared}::clone]:
-    Source: 'src/baby_bear/quintic.rs', lines 894:9-894:14
+    Source: 'src/baby_bear/quintic.rs', lines 900:9-900:14
     Visibility: public -/
 def baby_bear.quintic.Prepared.Insts.CoreCloneClone.clone
   (self : baby_bear.quintic.Prepared) : Result baby_bear.quintic.Prepared := do
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::Prepared}]
-    Source: 'src/baby_bear/quintic.rs', lines 894:9-894:14 -/
+    Source: 'src/baby_bear/quintic.rs', lines 900:9-900:14 -/
 @[reducible]
 def baby_bear.quintic.Prepared.Insts.CoreCloneClone : core.clone.Clone
   baby_bear.quintic.Prepared := {
@@ -9439,15 +9453,22 @@ def baby_bear.quintic.Prepared.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::marker::Copy for solmath_fields::baby_bear::quintic::Prepared}]
-    Source: 'src/baby_bear/quintic.rs', lines 894:16-894:20 -/
+    Source: 'src/baby_bear/quintic.rs', lines 900:16-900:20 -/
 @[reducible]
 def baby_bear.quintic.Prepared.Insts.CoreMarkerCopy : core.marker.Copy
   baby_bear.quintic.Prepared := {
   cloneInst := baby_bear.quintic.Prepared.Insts.CoreCloneClone
 }
 
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Prepared}::value]:
+    Source: 'src/baby_bear/quintic.rs', lines 930:4-932:5
+    Visibility: public -/
+def baby_bear.quintic.Prepared.impl.value
+  (self : baby_bear.quintic.Prepared) : Result baby_bear.quintic.Quintic := do
+  ok self.value
+
 /-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Prepared}::mul]:
-    Source: 'src/baby_bear/quintic.rs', lines 981:4-1029:5
+    Source: 'src/baby_bear/quintic.rs', lines 993:4-1041:5
     Visibility: public -/
 def baby_bear.quintic.Prepared.mul
   (self : baby_bear.quintic.Prepared) (x : baby_bear.quintic.Quintic) :
@@ -9552,16 +9573,16 @@ def baby_bear.quintic.Prepared.mul
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::baby_bear::quintic::pack_base4]:
-    Source: 'src/baby_bear/quintic.rs', lines 1034:0-1070:1
+    Source: 'src/baby_bear/quintic.rs', lines 1050:0-1086:1
     Visibility: public -/
 def baby_bear.quintic.pack_base4
-  (x : Slice baby_bear.quintic.Quintic) :
+  (x : Array baby_bear.quintic.Quintic 4#usize) :
   Result baby_bear.quintic.Quintic
   := do
-  let q ← Slice.index_usize x 0#usize
-  let q1 ← Slice.index_usize x 1#usize
-  let q2 ← Slice.index_usize x 2#usize
-  let q3 ← Slice.index_usize x 3#usize
+  let q ← Array.index_usize x 0#usize
+  let q1 ← Array.index_usize x 1#usize
+  let q2 ← Array.index_usize x 2#usize
+  let q3 ← Array.index_usize x 3#usize
   let i ← Array.index_usize q1 4#usize
   let i1 ← lift (UScalar.cast .U64 i)
   let i2 ← Array.index_usize q2 3#usize
@@ -9628,14 +9649,14 @@ def baby_bear.quintic.pack_base4
   ok (Array.make 5#usize [ i16, i24, i35, i47, i59 ])
 
 /-- [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::DenseDot}::clone]:
-    Source: 'src/baby_bear/quintic.rs', lines 1074:9-1074:14
+    Source: 'src/baby_bear/quintic.rs', lines 1093:9-1093:14
     Visibility: public -/
 def baby_bear.quintic.DenseDot.Insts.CoreCloneClone.clone
   (self : baby_bear.quintic.DenseDot) : Result baby_bear.quintic.DenseDot := do
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::DenseDot}]
-    Source: 'src/baby_bear/quintic.rs', lines 1074:9-1074:14 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1093:9-1093:14 -/
 @[reducible]
 def baby_bear.quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone
   baby_bear.quintic.DenseDot := {
@@ -9643,7 +9664,7 @@ def baby_bear.quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::marker::Copy for solmath_fields::baby_bear::quintic::DenseDot}]
-    Source: 'src/baby_bear/quintic.rs', lines 1074:16-1074:20 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1093:16-1093:20 -/
 @[reducible]
 def baby_bear.quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy
   baby_bear.quintic.DenseDot := {
@@ -9651,7 +9672,7 @@ def baby_bear.quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::ScalarDot}::clone]:
-    Source: 'src/baby_bear/quintic.rs', lines 1111:9-1111:14
+    Source: 'src/baby_bear/quintic.rs', lines 1133:9-1133:14
     Visibility: public -/
 def baby_bear.quintic.ScalarDot.Insts.CoreCloneClone.clone
   (self : baby_bear.quintic.ScalarDot) :
@@ -9660,7 +9681,7 @@ def baby_bear.quintic.ScalarDot.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::ScalarDot}]
-    Source: 'src/baby_bear/quintic.rs', lines 1111:9-1111:14 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1133:9-1133:14 -/
 @[reducible]
 def baby_bear.quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone
   baby_bear.quintic.ScalarDot := {
@@ -9668,7 +9689,7 @@ def baby_bear.quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::marker::Copy for solmath_fields::baby_bear::quintic::ScalarDot}]
-    Source: 'src/baby_bear/quintic.rs', lines 1111:16-1111:20 -/
+    Source: 'src/baby_bear/quintic.rs', lines 1133:16-1133:20 -/
 @[reducible]
 def baby_bear.quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy
   baby_bear.quintic.ScalarDot := {
@@ -9676,7 +9697,7 @@ def baby_bear.quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [solmath_fields::baby_bear::quintic::base_dot]:
-    Source: 'src/baby_bear/quintic.rs', lines 1161:0-1163:1
+    Source: 'src/baby_bear/quintic.rs', lines 1187:0-1189:1
     Visibility: public -/
 def baby_bear.quintic.base_dot
   (x : Slice baby_bear.quintic.Quintic) (w : Slice baby_bear.BabyBear) :
@@ -9685,7 +9706,7 @@ def baby_bear.quintic.base_dot
   baby_bear.quintic.Quintic.dot_base x w
 
 /-- [solmath_fields::baby_bear::quintic::sum_products3_prepared]:
-    Source: 'src/baby_bear/quintic.rs', lines 1167:0-1173:1
+    Source: 'src/baby_bear/quintic.rs', lines 1193:0-1199:1
     Visibility: public -/
 def baby_bear.quintic.sum_products3_prepared
   (x : Array baby_bear.quintic.Prepared 3#usize)
@@ -9705,7 +9726,7 @@ def baby_bear.quintic.sum_products3_prepared
   baby_bear.quintic.DenseDot.finish dot3
 
 /-- [solmath_fields::baby_bear::quintic::sum_products2]:
-    Source: 'src/baby_bear/quintic.rs', lines 1177:0-1182:1
+    Source: 'src/baby_bear/quintic.rs', lines 1203:0-1208:1
     Visibility: public -/
 def baby_bear.quintic.sum_products2
   (x : Array baby_bear.quintic.Quintic 2#usize)
@@ -9722,7 +9743,7 @@ def baby_bear.quintic.sum_products2
   baby_bear.quintic.DenseDot.finish dot2
 
 /-- [solmath_fields::baby_bear::quintic::sum_products3]:
-    Source: 'src/baby_bear/quintic.rs', lines 1186:0-1192:1
+    Source: 'src/baby_bear/quintic.rs', lines 1212:0-1218:1
     Visibility: public -/
 def baby_bear.quintic.sum_products3
   (x : Array baby_bear.quintic.Quintic 3#usize)
@@ -9742,7 +9763,7 @@ def baby_bear.quintic.sum_products3
   baby_bear.quintic.DenseDot.finish dot3
 
 /-- [solmath_fields::baby_bear::quintic::sum_products4]:
-    Source: 'src/baby_bear/quintic.rs', lines 1196:0-1203:1
+    Source: 'src/baby_bear/quintic.rs', lines 1222:0-1229:1
     Visibility: public -/
 def baby_bear.quintic.sum_products4
   (x : Array baby_bear.quintic.Quintic 4#usize)
@@ -9765,7 +9786,7 @@ def baby_bear.quintic.sum_products4
   baby_bear.quintic.DenseDot.finish dot4
 
 /-- [solmath_fields::baby_bear::quintic::FROB1]
-    Source: 'src/baby_bear/quintic.rs', lines 1209:0-1214:2
+    Source: 'src/baby_bear/quintic.rs', lines 1235:0-1240:2
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.quintic.FROB1 : Array (Array Std.U64 5#usize) 4#usize :=
@@ -9785,7 +9806,7 @@ def baby_bear.quintic.FROB1 : Array (Array Std.U64 5#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::quintic::FROB2]
-    Source: 'src/baby_bear/quintic.rs', lines 1218:0-1223:2
+    Source: 'src/baby_bear/quintic.rs', lines 1244:0-1249:2
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
@@ -9805,7 +9826,7 @@ def baby_bear.quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::baby_bear::quintic::frob_apply]:
-    Source: 'src/baby_bear/quintic.rs', lines 1230:0-1267:1
+    Source: 'src/baby_bear/quintic.rs', lines 1256:0-1293:1
     Visibility: public -/
 def baby_bear.quintic.frob_apply
   (a : baby_bear.quintic.Quintic) (mat : Array (Array Std.U64 5#usize) 4#usize)
@@ -10062,8 +10083,20 @@ def decic.Decic.new
   (lo : quintic.Quintic) (hi : quintic.Quintic) : Result decic.Decic := do
   ok { lo, hi }
 
-/-- [solmath_fields::decic::{solmath_fields::decic::Decic}::from_f]:
+/-- [solmath_fields::decic::{solmath_fields::decic::Decic}::lo]:
     Source: 'src/decic.rs', lines 37:4-39:5
+    Visibility: public -/
+def decic.Decic.impl.lo (self : decic.Decic) : Result quintic.Quintic := do
+  ok self.lo
+
+/-- [solmath_fields::decic::{solmath_fields::decic::Decic}::hi]:
+    Source: 'src/decic.rs', lines 43:4-45:5
+    Visibility: public -/
+def decic.Decic.impl.hi (self : decic.Decic) : Result quintic.Quintic := do
+  ok self.hi
+
+/-- [solmath_fields::decic::{solmath_fields::decic::Decic}::from_f]:
+    Source: 'src/decic.rs', lines 49:4-51:5
     Visibility: public -/
 def decic.Decic.from_f (lo : quintic.Quintic) : Result decic.Decic := do
   ok { lo, hi := quintic.Quintic.ZERO }
@@ -10075,7 +10108,7 @@ def quintic.Quintic.from_m31 (v : m31.M31) : Result quintic.Quintic := do
   ok (Array.make 5#usize [ v, 0#u32, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::from_m31]:
-    Source: 'src/decic.rs', lines 43:4-45:5
+    Source: 'src/decic.rs', lines 55:4-57:5
     Visibility: public -/
 def decic.Decic.from_m31 (v : m31.M31) : Result decic.Decic := do
   let q ← quintic.Quintic.from_m31 v
@@ -10157,7 +10190,7 @@ def quintic.Quintic.from_le_bytes
     quintic.Quintic.from_limbs (Array.make 5#usize [ l0, l1, l2, l3, l4 ])
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::from_le_bytes]:
-    Source: 'src/decic.rs', lines 49:4-56:5
+    Source: 'src/decic.rs', lines 61:4-68:5
     Visibility: public -/
 def decic.Decic.from_le_bytes
   (b : Slice Std.U8) : Result (Option decic.Decic) := do
@@ -10251,7 +10284,7 @@ def quintic.Quintic.to_le_bytes
   quintic.Quintic.write_le_bytes self out
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::to_le_bytes]:
-    Source: 'src/decic.rs', lines 60:4-65:5
+    Source: 'src/decic.rs', lines 72:4-77:5
     Visibility: public -/
 def decic.Decic.to_le_bytes
   (self : decic.Decic) : Result (Array Std.U8 40#usize) := do
@@ -10329,7 +10362,7 @@ def quintic.Quintic.add
   ok out1
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::add]:
-    Source: 'src/decic.rs', lines 69:4-71:5
+    Source: 'src/decic.rs', lines 81:4-83:5
     Visibility: public -/
 def decic.Decic.add
   (self : decic.Decic) (rhs : decic.Decic) : Result decic.Decic := do
@@ -10338,7 +10371,7 @@ def decic.Decic.add
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::add_f]:
-    Source: 'src/decic.rs', lines 75:4-77:5
+    Source: 'src/decic.rs', lines 87:4-89:5
     Visibility: public -/
 def decic.Decic.add_f
   (self : decic.Decic) (rhs : quintic.Quintic) : Result decic.Decic := do
@@ -10397,7 +10430,7 @@ def quintic.Quintic.sub
   ok out1
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::sub]:
-    Source: 'src/decic.rs', lines 81:4-83:5
+    Source: 'src/decic.rs', lines 93:4-95:5
     Visibility: public -/
 def decic.Decic.sub
   (self : decic.Decic) (rhs : decic.Decic) : Result decic.Decic := do
@@ -10406,7 +10439,7 @@ def decic.Decic.sub
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::sub_f]:
-    Source: 'src/decic.rs', lines 87:4-89:5
+    Source: 'src/decic.rs', lines 99:4-101:5
     Visibility: public -/
 def decic.Decic.sub_f
   (self : decic.Decic) (rhs : quintic.Quintic) : Result decic.Decic := do
@@ -10455,7 +10488,7 @@ def quintic.Quintic.neg (self : quintic.Quintic) : Result quintic.Quintic := do
   ok out1
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::neg]:
-    Source: 'src/decic.rs', lines 93:4-95:5
+    Source: 'src/decic.rs', lines 105:4-107:5
     Visibility: public -/
 def decic.Decic.neg (self : decic.Decic) : Result decic.Decic := do
   let q ← quintic.Quintic.neg self.lo
@@ -10470,7 +10503,7 @@ def quintic.Quintic.double
   quintic.Quintic.add self self
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::double]:
-    Source: 'src/decic.rs', lines 99:4-101:5
+    Source: 'src/decic.rs', lines 111:4-113:5
     Visibility: public -/
 def decic.Decic.double (self : decic.Decic) : Result decic.Decic := do
   let q ← quintic.Quintic.double self.lo
@@ -10513,7 +10546,7 @@ def quintic.Quintic.mul_m31
   ok (Array.make 5#usize [ i3, i7, i11, i15, i19 ])
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::mul_m31]:
-    Source: 'src/decic.rs', lines 105:4-107:5
+    Source: 'src/decic.rs', lines 117:4-119:5
     Visibility: public -/
 def decic.Decic.mul_m31
   (self : decic.Decic) (rhs : m31.M31) : Result decic.Decic := do
@@ -10629,7 +10662,7 @@ def quintic.Quintic.mul
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::mul_f]:
-    Source: 'src/decic.rs', lines 111:4-113:5
+    Source: 'src/decic.rs', lines 123:4-125:5
     Visibility: public -/
 def decic.Decic.mul_f
   (self : decic.Decic) (rhs : quintic.Quintic) : Result decic.Decic := do
@@ -10673,7 +10706,7 @@ def quintic.Quintic.mul_add
   ok (Array.make 5#usize [ i4, i9, i14, i19, i24 ])
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::mul_f_add]:
-    Source: 'src/decic.rs', lines 117:4-122:5
+    Source: 'src/decic.rs', lines 129:4-134:5
     Visibility: public -/
 def decic.Decic.mul_f_add
   (self : decic.Decic) (rhs : quintic.Quintic) (add : decic.Decic) :
@@ -10684,12 +10717,12 @@ def decic.Decic.mul_f_add
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::mul::OFF3]
-    Source: 'src/decic.rs', lines 142:8-142:36 -/
+    Source: 'src/decic.rs', lines 154:8-154:36 -/
 @[global_simps, irreducible]
 def decic.Decic.mul.OFF3 : Result Std.U64 := 3#u64 * quintic.P_U64
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::mul]:
-    Source: 'src/decic.rs', lines 129:4-176:5
+    Source: 'src/decic.rs', lines 141:4-188:5
     Visibility: public -/
 def decic.Decic.mul
   (self : decic.Decic) (rhs : decic.Decic) : Result decic.Decic := do
@@ -10791,7 +10824,7 @@ def decic.Decic.mul
     }
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::mul_add]:
-    Source: 'src/decic.rs', lines 180:4-256:5
+    Source: 'src/decic.rs', lines 192:4-268:5
     Visibility: public -/
 def decic.Decic.mul_add
   (self : decic.Decic) (rhs : decic.Decic) (add : decic.Decic) :
@@ -11045,7 +11078,7 @@ def quintic.Quintic.mul_double
   ok (Array.make 5#usize [ i62, i64, i66, i68, i70 ])
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::square]:
-    Source: 'src/decic.rs', lines 262:4-280:5
+    Source: 'src/decic.rs', lines 274:4-292:5
     Visibility: public -/
 def decic.Decic.square (self : decic.Decic) : Result decic.Decic := do
   let a := self.lo
@@ -11112,7 +11145,7 @@ def decic.Decic.square (self : decic.Decic) : Result decic.Decic := do
   ok { lo, hi }
 
 /-- [solmath_fields::quintic::m31_mul_fast]:
-    Source: 'src/quintic.rs', lines 991:0-993:1 -/
+    Source: 'src/quintic.rs', lines 1013:0-1015:1 -/
 def quintic.m31_mul_fast (a : m31.M31) (b : m31.M31) : Result m31.M31 := do
   let i ← lift (UScalar.cast .U64 a)
   let i1 ← lift (UScalar.cast .U64 b)
@@ -11121,7 +11154,7 @@ def quintic.m31_mul_fast (a : m31.M31) (b : m31.M31) : Result m31.M31 := do
   ok i3
 
 /-- [solmath_fields::quintic::m31_sqn]: loop body 0:
-    Source: 'src/quintic.rs', lines 998:4-1001:5 -/
+    Source: 'src/quintic.rs', lines 1020:4-1023:5 -/
 @[rust_loop_body]
 def quintic.m31_sqn_loop.body
   (n : Std.Usize) (a : m31.M31) (i : Std.Usize) :
@@ -11135,7 +11168,7 @@ def quintic.m31_sqn_loop.body
   else ok (done a)
 
 /-- [solmath_fields::quintic::m31_sqn]: loop 0:
-    Source: 'src/quintic.rs', lines 998:4-1001:5 -/
+    Source: 'src/quintic.rs', lines 1020:4-1023:5 -/
 @[rust_loop]
 def quintic.m31_sqn_loop
   (a : m31.M31) (n : Std.Usize) (i : Std.Usize) : Result m31.M31 := do
@@ -11144,13 +11177,13 @@ def quintic.m31_sqn_loop
     (a, i)
 
 /-- [solmath_fields::quintic::m31_sqn]:
-    Source: 'src/quintic.rs', lines 996:0-1003:1 -/
+    Source: 'src/quintic.rs', lines 1018:0-1025:1 -/
 @[reducible]
 def quintic.m31_sqn (a : m31.M31) (n : Std.Usize) : Result m31.M31 := do
   quintic.m31_sqn_loop a n 0#usize
 
 /-- [solmath_fields::quintic::m31_inv_chain]:
-    Source: 'src/quintic.rs', lines 1007:0-1016:1 -/
+    Source: 'src/quintic.rs', lines 1029:0-1038:1 -/
 def quintic.m31_inv_chain (x : m31.M31) : Result m31.M31 := do
   let m ← quintic.m31_mul_fast x x
   let u2 ← quintic.m31_mul_fast m x
@@ -11170,7 +11203,7 @@ def quintic.m31_inv_chain (x : m31.M31) : Result m31.M31 := do
   quintic.m31_mul_fast m7 x
 
 /-- [solmath_fields::quintic::frob_apply]:
-    Source: 'src/quintic.rs', lines 951:0-988:1
+    Source: 'src/quintic.rs', lines 973:0-1010:1
     Visibility: public -/
 def quintic.frob_apply
   (a : quintic.Quintic) (mat : Array (Array Std.U64 5#usize) 4#usize) :
@@ -11254,7 +11287,7 @@ def quintic.frob_apply
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::quintic::FROB2]
-    Source: 'src/quintic.rs', lines 926:0-931:2
+    Source: 'src/quintic.rs', lines 948:0-953:2
     Visibility: public -/
 @[global_simps, irreducible]
 def quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
@@ -11276,7 +11309,7 @@ def quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::quintic::FROB1]
-    Source: 'src/quintic.rs', lines 917:0-922:2
+    Source: 'src/quintic.rs', lines 939:0-944:2
     Visibility: public -/
 @[global_simps, irreducible]
 def quintic.FROB1 : Array (Array Std.U64 5#usize) 4#usize :=
@@ -11299,7 +11332,7 @@ def quintic.FROB1 : Array (Array Std.U64 5#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::quintic::inv_f]:
-    Source: 'src/quintic.rs', lines 1038:0-1060:1
+    Source: 'src/quintic.rs', lines 1060:0-1082:1
     Visibility: public -/
 def quintic.inv_f (x : quintic.Quintic) : Result (Option quintic.Quintic) := do
   let b ←
@@ -11349,7 +11382,7 @@ def quintic.inv_f (x : quintic.Quintic) : Result (Option quintic.Quintic) := do
     ok (some q)
 
 /-- [solmath_fields::decic::sum_of_squares]:
-    Source: 'src/decic.rs', lines 300:0-363:1 -/
+    Source: 'src/decic.rs', lines 312:0-375:1 -/
 def decic.sum_of_squares
   (a : quintic.Quintic) (b : quintic.Quintic) : Result quintic.Quintic := do
   let i ← Array.index_usize a 0#usize
@@ -11465,7 +11498,7 @@ def decic.sum_of_squares
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::decic::{solmath_fields::decic::Decic}::try_inv]:
-    Source: 'src/decic.rs', lines 284:4-294:5
+    Source: 'src/decic.rs', lines 296:4-306:5
     Visibility: public -/
 def decic.Decic.try_inv
   (self : decic.Decic) : Result (Option decic.Decic) := do
@@ -11480,14 +11513,14 @@ def decic.Decic.try_inv
     ok (some { lo := q, hi := q2 })
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::DenseDot}::new]:
-    Source: 'src/quintic.rs', lines 736:4-738:5
+    Source: 'src/quintic.rs', lines 749:4-751:5
     Visibility: public -/
 def quintic.DenseDot.new : Result quintic.DenseDot := do
   let a := Array.repeat 5#usize 0#u64
   ok { sums := a }
 
 /-- [solmath_fields::decic::{solmath_fields::decic::DenseDotGF}::new]:
-    Source: 'src/decic.rs', lines 374:4-376:5
+    Source: 'src/decic.rs', lines 386:4-388:5
     Visibility: public -/
 def decic.DenseDotGF.new : Result decic.DenseDotGF := do
   let dd ← quintic.DenseDot.new
@@ -11592,7 +11625,7 @@ def quintic.Quintic.mul_raw
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::DenseDot}::push]:
-    Source: 'src/quintic.rs', lines 742:4-749:5
+    Source: 'src/quintic.rs', lines 759:4-766:5
     Visibility: public -/
 def quintic.DenseDot.push
   (self : quintic.DenseDot) (x : quintic.Quintic) (y : quintic.Quintic) :
@@ -11622,7 +11655,7 @@ def quintic.DenseDot.push
   ok { sums := a4 }
 
 /-- [solmath_fields::decic::{solmath_fields::decic::DenseDotGF}::push]:
-    Source: 'src/decic.rs', lines 380:4-383:5
+    Source: 'src/decic.rs', lines 396:4-399:5
     Visibility: public -/
 def decic.DenseDotGF.push
   (self : decic.DenseDotGF) (g : decic.Decic) (f : quintic.Quintic) :
@@ -11640,7 +11673,7 @@ def quintic.red_u64 (x : Std.U64) : Result Std.U32 := do
   ok (UScalar.cast .U32 i)
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::DenseDot}::finish]:
-    Source: 'src/quintic.rs', lines 753:4-761:5
+    Source: 'src/quintic.rs', lines 770:4-778:5
     Visibility: public -/
 def quintic.DenseDot.finish
   (self : quintic.DenseDot) : Result quintic.Quintic := do
@@ -11657,7 +11690,7 @@ def quintic.DenseDot.finish
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::decic::{solmath_fields::decic::DenseDotGF}::finish]:
-    Source: 'src/decic.rs', lines 387:4-389:5
+    Source: 'src/decic.rs', lines 403:4-405:5
     Visibility: public -/
 def decic.DenseDotGF.finish
   (self : decic.DenseDotGF) : Result decic.Decic := do
@@ -11666,14 +11699,14 @@ def decic.DenseDotGF.finish
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::decic::{impl core::default::Default for solmath_fields::decic::DenseDotGF}::default]:
-    Source: 'src/decic.rs', lines 393:4-395:5
+    Source: 'src/decic.rs', lines 409:4-411:5
     Visibility: public -/
 def decic.DenseDotGF.Insts.CoreDefaultDefault.default
   : Result decic.DenseDotGF := do
   decic.DenseDotGF.new
 
 /-- Trait implementation: [solmath_fields::decic::{impl core::default::Default for solmath_fields::decic::DenseDotGF}]
-    Source: 'src/decic.rs', lines 392:0-396:1 -/
+    Source: 'src/decic.rs', lines 408:0-412:1 -/
 @[reducible]
 def decic.DenseDotGF.Insts.CoreDefaultDefault : core.default.Default
   decic.DenseDotGF := {
@@ -11681,12 +11714,12 @@ def decic.DenseDotGF.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::quintic::ordinary_sample_f::M]
-    Source: 'src/quintic.rs', lines 1100:4-1100:25 -/
+    Source: 'src/quintic.rs', lines 1155:4-1155:25 -/
 @[global_simps, irreducible]
 def quintic.ordinary_sample_f.M : Std.U64 := quintic.P_U64
 
 /-- [solmath_fields::quintic::ordinary_sample_f]:
-    Source: 'src/quintic.rs', lines 1099:0-1168:1
+    Source: 'src/quintic.rs', lines 1154:0-1223:1
     Visibility: public -/
 def quintic.ordinary_sample_f
   (block : Array Std.U8 32#usize) : Result quintic.Quintic := do
@@ -11867,7 +11900,7 @@ def quintic.ordinary_sample_f
   ok (Array.make 5#usize [ d0, d1, d2, d3, d4 ])
 
 /-- [solmath_fields::decic::ordinary_sample_g]:
-    Source: 'src/decic.rs', lines 401:0-406:1
+    Source: 'src/decic.rs', lines 417:0-422:1
     Visibility: public -/
 def decic.ordinary_sample_g
   (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
@@ -11878,12 +11911,12 @@ def decic.ordinary_sample_g
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::quintic::gamma_sample_f::M]
-    Source: 'src/quintic.rs', lines 1176:4-1176:25 -/
+    Source: 'src/quintic.rs', lines 1231:4-1231:25 -/
 @[global_simps, irreducible]
 def quintic.gamma_sample_f.M : Std.U64 := quintic.P_U64
 
 /-- [solmath_fields::quintic::gamma_sample_f]: loop body 0:
-    Source: 'src/quintic.rs', lines 1273:4-1286:5
+    Source: 'src/quintic.rs', lines 1328:4-1341:5
     Visibility: public -/
 @[rust_loop_body]
 def quintic.gamma_sample_f_loop0.body
@@ -11928,7 +11961,7 @@ def quintic.gamma_sample_f_loop0.body
   else ok (done (out, c))
 
 /-- [solmath_fields::quintic::gamma_sample_f]: loop 0:
-    Source: 'src/quintic.rs', lines 1273:4-1286:5
+    Source: 'src/quintic.rs', lines 1328:4-1341:5
     Visibility: public -/
 @[rust_loop]
 def quintic.gamma_sample_f_loop0
@@ -11941,7 +11974,7 @@ def quintic.gamma_sample_f_loop0
     (out, c, i)
 
 /-- [solmath_fields::quintic::gamma_sample_f]: loop body 1:
-    Source: 'src/quintic.rs', lines 1289:8-1299:9
+    Source: 'src/quintic.rs', lines 1344:8-1354:9
     Visibility: public -/
 @[rust_loop_body]
 def quintic.gamma_sample_f_loop1.body
@@ -11976,7 +12009,7 @@ def quintic.gamma_sample_f_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::quintic::gamma_sample_f]: loop 1:
-    Source: 'src/quintic.rs', lines 1289:8-1299:9
+    Source: 'src/quintic.rs', lines 1344:8-1354:9
     Visibility: public -/
 @[rust_loop]
 def quintic.gamma_sample_f_loop1
@@ -11988,7 +12021,7 @@ def quintic.gamma_sample_f_loop1
     (out, c, i)
 
 /-- [solmath_fields::quintic::gamma_sample_f]:
-    Source: 'src/quintic.rs', lines 1175:0-1302:1
+    Source: 'src/quintic.rs', lines 1230:0-1357:1
     Visibility: public -/
 def quintic.gamma_sample_f
   (block : Array Std.U8 32#usize) : Result quintic.Quintic := do
@@ -12208,7 +12241,7 @@ def quintic.gamma_sample_f
   else ok out1
 
 /-- [solmath_fields::decic::gamma_sample_g]:
-    Source: 'src/decic.rs', lines 411:0-416:1
+    Source: 'src/decic.rs', lines 427:0-432:1
     Visibility: public -/
 def decic.gamma_sample_g
   (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
@@ -13395,7 +13428,7 @@ def goldilocks.Goldilocks.pow
   ok acc
 
 /-- [solmath_fields::goldilocks::pow2_raw]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 983:4-987:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 993:4-997:5 -/
 @[rust_loop_body]
 def goldilocks.pow2_raw_loop.body
   (x : Std.U64) (k : Std.Usize) :
@@ -13410,7 +13443,7 @@ def goldilocks.pow2_raw_loop.body
   else ok (done (x, k))
 
 /-- [solmath_fields::goldilocks::pow2_raw]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 983:4-987:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 993:4-997:5 -/
 @[rust_loop]
 def goldilocks.pow2_raw_loop
   (x : Std.U64) (k : Std.Usize) : Result (Std.U64 × Std.Usize) := do
@@ -13419,7 +13452,7 @@ def goldilocks.pow2_raw_loop
     (x, k)
 
 /-- [solmath_fields::goldilocks::pow2_raw]:
-    Source: 'src/goldilocks/mod.rs', lines 982:0-992:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 992:0-1002:1 -/
 def goldilocks.pow2_raw (x : Std.U64) (k : Std.Usize) : Result Std.U64 := do
   let (x1, k1) ← goldilocks.pow2_raw_loop x k
   if k1 != 0#usize
@@ -13455,7 +13488,7 @@ def goldilocks.Goldilocks.try_inv
     ok (some i9)
 
 /-- [solmath_fields::goldilocks::inv_vartime_raw]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 970:4-978:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 980:4-988:1 -/
 @[rust_loop_body]
 def goldilocks.inv_vartime_raw_loop.body
   (r0 : Std.U64) (r1 : Std.U64) (t0 : Std.U64) (t1 : Std.U64) :
@@ -13518,7 +13551,7 @@ def goldilocks.inv_vartime_raw_loop.body
               ok (cont (r5, r6, t03, t13))
 
 /-- [solmath_fields::goldilocks::inv_vartime_raw]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 970:4-978:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 980:4-988:1 -/
 @[rust_loop]
 def goldilocks.inv_vartime_raw_loop
   (r0 : Std.U64) (r1 : Std.U64) (t0 : Std.U64) (t1 : Std.U64) :
@@ -13530,7 +13563,7 @@ def goldilocks.inv_vartime_raw_loop
     (r0, r1, t0, t1)
 
 /-- [solmath_fields::goldilocks::inv_vartime_raw]:
-    Source: 'src/goldilocks/mod.rs', lines 965:0-978:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 975:0-988:1 -/
 @[reducible]
 def goldilocks.inv_vartime_raw (a : Std.U64) : Result Std.U64 := do
   goldilocks.inv_vartime_raw_loop goldilocks.P a 0#u64 1#u64
@@ -13888,7 +13921,7 @@ def goldilocks.Goldilocks.eval_poly
   ok acc1
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 817:8-821:9
+    Source: 'src/goldilocks/mod.rs', lines 821:8-825:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.Goldilocks.batch_inv_loop0.body
@@ -13907,7 +13940,7 @@ def goldilocks.Goldilocks.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 817:8-821:9
+    Source: 'src/goldilocks/mod.rs', lines 821:8-825:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.Goldilocks.batch_inv_loop0
@@ -13921,7 +13954,7 @@ def goldilocks.Goldilocks.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 827:8-832:9
+    Source: 'src/goldilocks/mod.rs', lines 831:8-836:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.Goldilocks.batch_inv_loop1.body
@@ -13942,7 +13975,7 @@ def goldilocks.Goldilocks.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 827:8-832:9
+    Source: 'src/goldilocks/mod.rs', lines 831:8-836:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.Goldilocks.batch_inv_loop1
@@ -13956,7 +13989,7 @@ def goldilocks.Goldilocks.batch_inv_loop1
     (vals, inv, j)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]:
-    Source: 'src/goldilocks/mod.rs', lines 806:4-834:5
+    Source: 'src/goldilocks/mod.rs', lines 810:4-838:5
     Visibility: public -/
 def goldilocks.Goldilocks.batch_inv
   (vals : Slice goldilocks.Goldilocks) (scratch : Slice goldilocks.Goldilocks)
@@ -13989,7 +14022,7 @@ def goldilocks.Goldilocks.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_vartime]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 849:8-853:9
+    Source: 'src/goldilocks/mod.rs', lines 858:8-862:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.Goldilocks.batch_inv_vartime_loop0.body
@@ -14008,7 +14041,7 @@ def goldilocks.Goldilocks.batch_inv_vartime_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_vartime]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 849:8-853:9
+    Source: 'src/goldilocks/mod.rs', lines 858:8-862:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.Goldilocks.batch_inv_vartime_loop0
@@ -14023,7 +14056,7 @@ def goldilocks.Goldilocks.batch_inv_vartime_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_vartime]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 859:8-864:9
+    Source: 'src/goldilocks/mod.rs', lines 868:8-873:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.Goldilocks.batch_inv_vartime_loop1.body
@@ -14044,7 +14077,7 @@ def goldilocks.Goldilocks.batch_inv_vartime_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_vartime]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 859:8-864:9
+    Source: 'src/goldilocks/mod.rs', lines 868:8-873:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.Goldilocks.batch_inv_vartime_loop1
@@ -14058,7 +14091,7 @@ def goldilocks.Goldilocks.batch_inv_vartime_loop1
     (vals, inv, j)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_vartime]:
-    Source: 'src/goldilocks/mod.rs', lines 838:4-866:5
+    Source: 'src/goldilocks/mod.rs', lines 847:4-875:5
     Visibility: public -/
 def goldilocks.Goldilocks.batch_inv_vartime
   (vals : Slice goldilocks.Goldilocks) (scratch : Slice goldilocks.Goldilocks)
@@ -14093,7 +14126,7 @@ def goldilocks.Goldilocks.batch_inv_vartime
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::from_le_bytes]:
-    Source: 'src/goldilocks/mod.rs', lines 870:4-872:5
+    Source: 'src/goldilocks/mod.rs', lines 879:4-881:5
     Visibility: public -/
 def goldilocks.Goldilocks.from_le_bytes
   (b : Array Std.U8 8#usize) : Result (Option goldilocks.Goldilocks) := do
@@ -14101,14 +14134,14 @@ def goldilocks.Goldilocks.from_le_bytes
   goldilocks.Goldilocks.new i
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::to_le_bytes]:
-    Source: 'src/goldilocks/mod.rs', lines 876:4-878:5
+    Source: 'src/goldilocks/mod.rs', lines 885:4-887:5
     Visibility: public -/
 def goldilocks.Goldilocks.to_le_bytes
   (self : goldilocks.Goldilocks) : Result (Array Std.U8 8#usize) := do
   ok (core.num.U64.to_le_bytes self)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_into]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 910:8-914:9
+    Source: 'src/goldilocks/mod.rs', lines 920:8-924:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.Goldilocks.batch_inv_into_loop0.body
@@ -14127,7 +14160,7 @@ def goldilocks.Goldilocks.batch_inv_into_loop0.body
   else ok (done (out, acc))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_into]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 910:8-914:9
+    Source: 'src/goldilocks/mod.rs', lines 920:8-924:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.Goldilocks.batch_inv_into_loop0
@@ -14141,7 +14174,7 @@ def goldilocks.Goldilocks.batch_inv_into_loop0
     (out, acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_into]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 920:8-924:9
+    Source: 'src/goldilocks/mod.rs', lines 930:8-934:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.Goldilocks.batch_inv_into_loop1.body
@@ -14162,7 +14195,7 @@ def goldilocks.Goldilocks.batch_inv_into_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_into]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 920:8-924:9
+    Source: 'src/goldilocks/mod.rs', lines 930:8-934:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.Goldilocks.batch_inv_into_loop1
@@ -14176,7 +14209,7 @@ def goldilocks.Goldilocks.batch_inv_into_loop1
     (out, inv, j)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv_into]:
-    Source: 'src/goldilocks/mod.rs', lines 900:4-926:5
+    Source: 'src/goldilocks/mod.rs', lines 910:4-936:5
     Visibility: public -/
 def goldilocks.Goldilocks.batch_inv_into
   (xs : Slice goldilocks.Goldilocks) (out : Slice goldilocks.Goldilocks) :
@@ -14200,14 +14233,14 @@ def goldilocks.Goldilocks.batch_inv_into
         ok (true, out2)
 
 /-- [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::GoldilocksExt2}::clone]:
-    Source: 'src/goldilocks/mod.rs', lines 996:9-996:14
+    Source: 'src/goldilocks/mod.rs', lines 1006:9-1006:14
     Visibility: public -/
 def goldilocks.GoldilocksExt2.Insts.CoreCloneClone.clone
   (self : goldilocks.GoldilocksExt2) : Result goldilocks.GoldilocksExt2 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::GoldilocksExt2}]
-    Source: 'src/goldilocks/mod.rs', lines 996:9-996:14 -/
+    Source: 'src/goldilocks/mod.rs', lines 1006:9-1006:14 -/
 @[reducible]
 def goldilocks.GoldilocksExt2.Insts.CoreCloneClone : core.clone.Clone
   goldilocks.GoldilocksExt2 := {
@@ -14215,7 +14248,7 @@ def goldilocks.GoldilocksExt2.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::Copy for solmath_fields::goldilocks::GoldilocksExt2}]
-    Source: 'src/goldilocks/mod.rs', lines 996:16-996:20 -/
+    Source: 'src/goldilocks/mod.rs', lines 1006:16-1006:20 -/
 @[reducible]
 def goldilocks.GoldilocksExt2.Insts.CoreMarkerCopy : core.marker.Copy
   goldilocks.GoldilocksExt2 := {
@@ -14223,14 +14256,14 @@ def goldilocks.GoldilocksExt2.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::StructuralPartialEq for solmath_fields::goldilocks::GoldilocksExt2}]
-    Source: 'src/goldilocks/mod.rs', lines 996:22-996:31 -/
+    Source: 'src/goldilocks/mod.rs', lines 1006:22-1006:31 -/
 @[reducible]
 def goldilocks.GoldilocksExt2.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq goldilocks.GoldilocksExt2 := {
 }
 
 /-- [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::GoldilocksExt2> for solmath_fields::goldilocks::GoldilocksExt2}::eq]:
-    Source: 'src/goldilocks/mod.rs', lines 996:22-996:31
+    Source: 'src/goldilocks/mod.rs', lines 1006:22-1006:31
     Visibility: public -/
 def goldilocks.GoldilocksExt2.Insts.CoreCmpPartialEqGoldilocksExt2.eq
   (self : goldilocks.GoldilocksExt2) (other : goldilocks.GoldilocksExt2) :
@@ -14239,7 +14272,7 @@ def goldilocks.GoldilocksExt2.Insts.CoreCmpPartialEqGoldilocksExt2.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 self other
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::GoldilocksExt2> for solmath_fields::goldilocks::GoldilocksExt2}]
-    Source: 'src/goldilocks/mod.rs', lines 996:22-996:31 -/
+    Source: 'src/goldilocks/mod.rs', lines 1006:22-1006:31 -/
 @[reducible]
 def goldilocks.GoldilocksExt2.Insts.CoreCmpPartialEqGoldilocksExt2 :
   core.cmp.PartialEq goldilocks.GoldilocksExt2 goldilocks.GoldilocksExt2 := {
@@ -14247,14 +14280,14 @@ def goldilocks.GoldilocksExt2.Insts.CoreCmpPartialEqGoldilocksExt2 :
 }
 
 /-- [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::GoldilocksExt2}::assert_fields_are_eq]:
-    Source: 'src/goldilocks/mod.rs', lines 996:33-996:35
+    Source: 'src/goldilocks/mod.rs', lines 1006:33-1006:35
     Visibility: public -/
 def goldilocks.GoldilocksExt2.Insts.CoreCmpEq.assert_fields_are_eq
   (self : goldilocks.GoldilocksExt2) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::GoldilocksExt2}]
-    Source: 'src/goldilocks/mod.rs', lines 996:33-996:35 -/
+    Source: 'src/goldilocks/mod.rs', lines 1006:33-1006:35 -/
 @[reducible]
 def goldilocks.GoldilocksExt2.Insts.CoreCmpEq : core.cmp.Eq
   goldilocks.GoldilocksExt2 := {
@@ -14265,7 +14298,7 @@ def goldilocks.GoldilocksExt2.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::GoldilocksExt2}::fmt]:
-    Source: 'src/goldilocks/mod.rs', lines 996:37-996:42
+    Source: 'src/goldilocks/mod.rs', lines 1006:37-1006:42
     Visibility: public -/
 def goldilocks.GoldilocksExt2.Insts.CoreFmtDebug.fmt
   (self : goldilocks.GoldilocksExt2) (f : core.fmt.Formatter) :
@@ -14277,7 +14310,7 @@ def goldilocks.GoldilocksExt2.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "GoldilocksExt2") dyn
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::GoldilocksExt2}]
-    Source: 'src/goldilocks/mod.rs', lines 996:37-996:42 -/
+    Source: 'src/goldilocks/mod.rs', lines 1006:37-1006:42 -/
 @[reducible]
 def goldilocks.GoldilocksExt2.Insts.CoreFmtDebug : core.fmt.Debug
   goldilocks.GoldilocksExt2 := {
@@ -14285,7 +14318,7 @@ def goldilocks.GoldilocksExt2.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::GoldilocksExt2}::default]:
-    Source: 'src/goldilocks/mod.rs', lines 996:44-996:51
+    Source: 'src/goldilocks/mod.rs', lines 1006:44-1006:51
     Visibility: public -/
 def goldilocks.GoldilocksExt2.Insts.CoreDefaultDefault.default
   : Result goldilocks.GoldilocksExt2 := do
@@ -14293,7 +14326,7 @@ def goldilocks.GoldilocksExt2.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::GoldilocksExt2}]
-    Source: 'src/goldilocks/mod.rs', lines 996:44-996:51 -/
+    Source: 'src/goldilocks/mod.rs', lines 1006:44-1006:51 -/
 @[reducible]
 def goldilocks.GoldilocksExt2.Insts.CoreDefaultDefault : core.default.Default
   goldilocks.GoldilocksExt2 := {
@@ -14301,7 +14334,7 @@ def goldilocks.GoldilocksExt2.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::ZERO]
-    Source: 'src/goldilocks/mod.rs', lines 1006:4-1006:40
+    Source: 'src/goldilocks/mod.rs', lines 1016:4-1016:40
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.GoldilocksExt2.ZERO : goldilocks.GoldilocksExt2 :=
@@ -14309,14 +14342,14 @@ def goldilocks.GoldilocksExt2.ZERO : goldilocks.GoldilocksExt2 :=
   a
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::ONE]
-    Source: 'src/goldilocks/mod.rs', lines 1008:4-1008:39
+    Source: 'src/goldilocks/mod.rs', lines 1018:4-1018:39
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.GoldilocksExt2.ONE : goldilocks.GoldilocksExt2 :=
   Array.make 2#usize [ 1#u64, 0#u64 ]
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::new]:
-    Source: 'src/goldilocks/mod.rs', lines 1012:4-1014:5
+    Source: 'src/goldilocks/mod.rs', lines 1022:4-1024:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.new
   (a : goldilocks.Goldilocks) (b : goldilocks.Goldilocks) :
@@ -14325,7 +14358,7 @@ def goldilocks.GoldilocksExt2.new
   ok (Array.make 2#usize [ a, b ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::coords]:
-    Source: 'src/goldilocks/mod.rs', lines 1018:4-1020:5
+    Source: 'src/goldilocks/mod.rs', lines 1028:4-1030:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.coords
   (self : goldilocks.GoldilocksExt2) :
@@ -14336,14 +14369,14 @@ def goldilocks.GoldilocksExt2.coords
   ok (Array.make 2#usize [ i, i1 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::from_base]:
-    Source: 'src/goldilocks/mod.rs', lines 1024:4-1026:5
+    Source: 'src/goldilocks/mod.rs', lines 1034:4-1036:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.from_base
   (v : goldilocks.Goldilocks) : Result goldilocks.GoldilocksExt2 := do
   ok (Array.make 2#usize [ v, 0#u64 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::add]:
-    Source: 'src/goldilocks/mod.rs', lines 1030:4-1032:5
+    Source: 'src/goldilocks/mod.rs', lines 1040:4-1042:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.add
   (self : goldilocks.GoldilocksExt2) (r : goldilocks.GoldilocksExt2) :
@@ -14358,7 +14391,7 @@ def goldilocks.GoldilocksExt2.add
   ok (Array.make 2#usize [ i2, i5 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::sub]:
-    Source: 'src/goldilocks/mod.rs', lines 1036:4-1038:5
+    Source: 'src/goldilocks/mod.rs', lines 1046:4-1048:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.sub
   (self : goldilocks.GoldilocksExt2) (r : goldilocks.GoldilocksExt2) :
@@ -14373,7 +14406,7 @@ def goldilocks.GoldilocksExt2.sub
   ok (Array.make 2#usize [ i2, i5 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::neg]:
-    Source: 'src/goldilocks/mod.rs', lines 1042:4-1044:5
+    Source: 'src/goldilocks/mod.rs', lines 1052:4-1054:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.neg
   (self : goldilocks.GoldilocksExt2) : Result goldilocks.GoldilocksExt2 := do
@@ -14384,7 +14417,7 @@ def goldilocks.GoldilocksExt2.neg
   ok (Array.make 2#usize [ i1, i3 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::mul]:
-    Source: 'src/goldilocks/mod.rs', lines 1049:4-1062:5
+    Source: 'src/goldilocks/mod.rs', lines 1059:4-1072:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.mul
   (self : goldilocks.GoldilocksExt2) (r : goldilocks.GoldilocksExt2) :
@@ -14406,7 +14439,7 @@ def goldilocks.GoldilocksExt2.mul
   ok (Array.make 2#usize [ c0, c1 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::square]:
-    Source: 'src/goldilocks/mod.rs', lines 1066:4-1075:5
+    Source: 'src/goldilocks/mod.rs', lines 1076:4-1085:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.square
   (self : goldilocks.GoldilocksExt2) : Result goldilocks.GoldilocksExt2 := do
@@ -14421,7 +14454,7 @@ def goldilocks.GoldilocksExt2.square
   ok (Array.make 2#usize [ c0, c1 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::mul_base]:
-    Source: 'src/goldilocks/mod.rs', lines 1079:4-1081:5
+    Source: 'src/goldilocks/mod.rs', lines 1089:4-1091:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.mul_base
   (self : goldilocks.GoldilocksExt2) (r : goldilocks.Goldilocks) :
@@ -14434,7 +14467,7 @@ def goldilocks.GoldilocksExt2.mul_base
   ok (Array.make 2#usize [ i1, i3 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::try_inv]:
-    Source: 'src/goldilocks/mod.rs', lines 1090:4-1101:5
+    Source: 'src/goldilocks/mod.rs', lines 1100:4-1111:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.try_inv
   (self : goldilocks.GoldilocksExt2) :
@@ -14456,7 +14489,7 @@ def goldilocks.GoldilocksExt2.try_inv
     ok (some (Array.make 2#usize [ c0, c1 ]))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::try_inv_vartime]:
-    Source: 'src/goldilocks/mod.rs', lines 1105:4-1116:5
+    Source: 'src/goldilocks/mod.rs', lines 1115:4-1126:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.try_inv_vartime
   (self : goldilocks.GoldilocksExt2) :
@@ -14478,7 +14511,7 @@ def goldilocks.GoldilocksExt2.try_inv_vartime
     ok (some (Array.make 2#usize [ c0, c1 ]))
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1379:4-1402:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1399:4-1422:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_coord_base_loop0.body
   (k : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -14558,7 +14591,7 @@ def goldilocks.ext2_dot_coord_base_loop0.body
   else ok (done (n0, k0, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1379:4-1402:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1399:4-1422:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_coord_base_loop0
   (k : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -14572,7 +14605,7 @@ def goldilocks.ext2_dot_coord_base_loop0
     (n0, k0, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 1403:4-1411:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1423:4-1431:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_coord_base_loop1.body
   (k : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -14612,7 +14645,7 @@ def goldilocks.ext2_dot_coord_base_loop1.body
       ok (cont (n01, k01, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 1403:4-1411:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1423:4-1431:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_coord_base_loop1
   (k : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -14625,7 +14658,7 @@ def goldilocks.ext2_dot_coord_base_loop1
     (n0, k0, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 2:
-    Source: 'src/goldilocks/mod.rs', lines 1416:4-1439:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1436:4-1459:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_coord_base_loop2.body
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -14701,7 +14734,7 @@ def goldilocks.ext2_dot_coord_base_loop2.body
   else ok (done (n1, k1, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 2:
-    Source: 'src/goldilocks/mod.rs', lines 1416:4-1439:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1436:4-1459:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_coord_base_loop2
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -14715,7 +14748,7 @@ def goldilocks.ext2_dot_coord_base_loop2
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 3:
-    Source: 'src/goldilocks/mod.rs', lines 1440:4-1448:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1460:4-1468:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_coord_base_loop3.body
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -14754,7 +14787,7 @@ def goldilocks.ext2_dot_coord_base_loop3.body
       ok (cont (n11, k11, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 3:
-    Source: 'src/goldilocks/mod.rs', lines 1440:4-1448:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1460:4-1468:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_coord_base_loop3
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -14767,7 +14800,7 @@ def goldilocks.ext2_dot_coord_base_loop3
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 4:
-    Source: 'src/goldilocks/mod.rs', lines 1451:4-1474:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1471:4-1494:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_coord_base_loop4.body
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -14843,7 +14876,7 @@ def goldilocks.ext2_dot_coord_base_loop4.body
   else ok (done (n1, k1, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 4:
-    Source: 'src/goldilocks/mod.rs', lines 1451:4-1474:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1471:4-1494:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_coord_base_loop4
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -14857,7 +14890,7 @@ def goldilocks.ext2_dot_coord_base_loop4
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 5:
-    Source: 'src/goldilocks/mod.rs', lines 1475:4-1483:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1495:4-1503:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_coord_base_loop5.body
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -14896,7 +14929,7 @@ def goldilocks.ext2_dot_coord_base_loop5.body
       ok (cont (n11, k11, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 5:
-    Source: 'src/goldilocks/mod.rs', lines 1475:4-1483:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1495:4-1503:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_coord_base_loop5
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -14909,7 +14942,7 @@ def goldilocks.ext2_dot_coord_base_loop5
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 6:
-    Source: 'src/goldilocks/mod.rs', lines 1488:4-1511:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1508:4-1531:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_coord_base_loop6.body
   (k : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -14981,7 +15014,7 @@ def goldilocks.ext2_dot_coord_base_loop6.body
   else ok (done (n2, k2, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 6:
-    Source: 'src/goldilocks/mod.rs', lines 1488:4-1511:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1508:4-1531:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_coord_base_loop6
   (k : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -14995,7 +15028,7 @@ def goldilocks.ext2_dot_coord_base_loop6
     (n2, k2, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 7:
-    Source: 'src/goldilocks/mod.rs', lines 1512:4-1520:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1532:4-1540:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_coord_base_loop7.body
   (k : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -15033,7 +15066,7 @@ def goldilocks.ext2_dot_coord_base_loop7.body
       ok (cont (n21, k21, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 7:
-    Source: 'src/goldilocks/mod.rs', lines 1512:4-1520:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1532:4-1540:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_coord_base_loop7
   (k : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -15046,7 +15079,7 @@ def goldilocks.ext2_dot_coord_base_loop7
     (n2, k2, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_coord_base]:
-    Source: 'src/goldilocks/mod.rs', lines 1371:0-1522:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 1391:0-1542:1 -/
 def goldilocks.ext2_dot_coord_base
   (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.Goldilocks)
   (k : Std.Usize) :
@@ -15070,7 +15103,7 @@ def goldilocks.ext2_dot_coord_base
     goldilocks.finish_borrow n01 k01 n13 k13 n21 k21
 
 /-- [solmath_fields::goldilocks::ext2_dot_base_chunk]:
-    Source: 'src/goldilocks/mod.rs', lines 1525:0-1527:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 1545:0-1547:1 -/
 def goldilocks.ext2_dot_base_chunk
   (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.Goldilocks) :
   Result (Std.U64 × Std.U64)
@@ -15080,7 +15113,7 @@ def goldilocks.ext2_dot_base_chunk
   ok (i, i1)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_base]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1132:8-1143:9
+    Source: 'src/goldilocks/mod.rs', lines 1142:8-1153:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt2.dot_base_loop.body
@@ -15124,7 +15157,7 @@ def goldilocks.GoldilocksExt2.dot_base_loop.body
       ok (cont (a1, b3, c01, c11))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_base]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1132:8-1143:9
+    Source: 'src/goldilocks/mod.rs', lines 1142:8-1153:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt2.dot_base_loop
@@ -15138,7 +15171,7 @@ def goldilocks.GoldilocksExt2.dot_base_loop
     (a, b, c0, c1)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_base]:
-    Source: 'src/goldilocks/mod.rs', lines 1126:4-1145:5
+    Source: 'src/goldilocks/mod.rs', lines 1136:4-1155:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.dot_base
   (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.Goldilocks) :
@@ -15159,7 +15192,7 @@ def goldilocks.GoldilocksExt2.dot_base
   ok (Array.make 2#usize [ c0, c1 ])
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1539:4-1562:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1559:4-1582:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_pair_loop0.body
   (ka : Std.Usize) (kb : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -15244,7 +15277,7 @@ def goldilocks.ext2_dot_pair_loop0.body
   else ok (done (n0, k0, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1539:4-1562:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1559:4-1582:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_pair_loop0
   (ka : Std.Usize) (kb : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -15259,7 +15292,7 @@ def goldilocks.ext2_dot_pair_loop0
     (n0, k0, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 1563:4-1571:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1583:4-1591:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_pair_loop1.body
   (ka : Std.Usize) (kb : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -15301,7 +15334,7 @@ def goldilocks.ext2_dot_pair_loop1.body
       ok (cont (n01, k01, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 1563:4-1571:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1583:4-1591:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_pair_loop1
   (ka : Std.Usize) (kb : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -15315,7 +15348,7 @@ def goldilocks.ext2_dot_pair_loop1
     (n0, k0, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 2:
-    Source: 'src/goldilocks/mod.rs', lines 1576:4-1599:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1596:4-1619:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_pair_loop2.body
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -15396,7 +15429,7 @@ def goldilocks.ext2_dot_pair_loop2.body
   else ok (done (n1, k1, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 2:
-    Source: 'src/goldilocks/mod.rs', lines 1576:4-1599:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1596:4-1619:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_pair_loop2
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -15411,7 +15444,7 @@ def goldilocks.ext2_dot_pair_loop2
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 3:
-    Source: 'src/goldilocks/mod.rs', lines 1600:4-1608:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1620:4-1628:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_pair_loop3.body
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -15452,7 +15485,7 @@ def goldilocks.ext2_dot_pair_loop3.body
       ok (cont (n11, k11, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 3:
-    Source: 'src/goldilocks/mod.rs', lines 1600:4-1608:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1620:4-1628:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_pair_loop3
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -15466,7 +15499,7 @@ def goldilocks.ext2_dot_pair_loop3
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 4:
-    Source: 'src/goldilocks/mod.rs', lines 1611:4-1634:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1631:4-1654:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_pair_loop4.body
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -15547,7 +15580,7 @@ def goldilocks.ext2_dot_pair_loop4.body
   else ok (done (n1, k1, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 4:
-    Source: 'src/goldilocks/mod.rs', lines 1611:4-1634:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1631:4-1654:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_pair_loop4
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -15562,7 +15595,7 @@ def goldilocks.ext2_dot_pair_loop4
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 5:
-    Source: 'src/goldilocks/mod.rs', lines 1635:4-1643:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1655:4-1663:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_pair_loop5.body
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -15603,7 +15636,7 @@ def goldilocks.ext2_dot_pair_loop5.body
       ok (cont (n11, k11, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 5:
-    Source: 'src/goldilocks/mod.rs', lines 1635:4-1643:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1655:4-1663:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_pair_loop5
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -15617,7 +15650,7 @@ def goldilocks.ext2_dot_pair_loop5
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 6:
-    Source: 'src/goldilocks/mod.rs', lines 1648:4-1671:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1668:4-1691:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_pair_loop6.body
   (ka : Std.Usize) (kb : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -15694,7 +15727,7 @@ def goldilocks.ext2_dot_pair_loop6.body
   else ok (done (n2, k2, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 6:
-    Source: 'src/goldilocks/mod.rs', lines 1648:4-1671:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1668:4-1691:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_pair_loop6
   (ka : Std.Usize) (kb : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -15709,7 +15742,7 @@ def goldilocks.ext2_dot_pair_loop6
     (n2, k2, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 7:
-    Source: 'src/goldilocks/mod.rs', lines 1672:4-1680:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1692:4-1700:5 -/
 @[rust_loop_body]
 def goldilocks.ext2_dot_pair_loop7.body
   (ka : Std.Usize) (kb : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -15749,7 +15782,7 @@ def goldilocks.ext2_dot_pair_loop7.body
       ok (cont (n21, k21, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 7:
-    Source: 'src/goldilocks/mod.rs', lines 1672:4-1680:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 1692:4-1700:5 -/
 @[rust_loop]
 def goldilocks.ext2_dot_pair_loop7
   (ka : Std.Usize) (kb : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -15763,7 +15796,7 @@ def goldilocks.ext2_dot_pair_loop7
     (n2, k2, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext2_dot_pair]:
-    Source: 'src/goldilocks/mod.rs', lines 1531:0-1682:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 1551:0-1702:1 -/
 def goldilocks.ext2_dot_pair
   (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.GoldilocksExt2)
   (ka : Std.Usize) (kb : Std.Usize) :
@@ -15790,7 +15823,7 @@ def goldilocks.ext2_dot_pair
       goldilocks.finish_borrow n01 k01 n13 k13 n21 k21
 
 /-- [solmath_fields::goldilocks::ext2_dot_chunk]:
-    Source: 'src/goldilocks/mod.rs', lines 1685:0-1691:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 1705:0-1711:1 -/
 def goldilocks.ext2_dot_chunk
   (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.GoldilocksExt2) :
   Result (Std.U64 × Std.U64)
@@ -15805,7 +15838,7 @@ def goldilocks.ext2_dot_chunk
   ok (i1, i2)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_product]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1163:8-1170:9
+    Source: 'src/goldilocks/mod.rs', lines 1173:8-1180:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt2.dot_product_loop.body
@@ -15849,7 +15882,7 @@ def goldilocks.GoldilocksExt2.dot_product_loop.body
       ok (cont (a1, b3, c01, c11))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_product]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1163:8-1170:9
+    Source: 'src/goldilocks/mod.rs', lines 1173:8-1180:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt2.dot_product_loop
@@ -15863,7 +15896,7 @@ def goldilocks.GoldilocksExt2.dot_product_loop
     (a, b, c0, c1)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_product]:
-    Source: 'src/goldilocks/mod.rs', lines 1157:4-1172:5
+    Source: 'src/goldilocks/mod.rs', lines 1167:4-1182:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.dot_product
   (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.GoldilocksExt2) :
@@ -15884,7 +15917,7 @@ def goldilocks.GoldilocksExt2.dot_product
   ok (Array.make 2#usize [ c0, c1 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1205:8-1212:9
+    Source: 'src/goldilocks/mod.rs', lines 1219:8-1226:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt2.batch_inv_loop0.body
@@ -15911,7 +15944,7 @@ def goldilocks.GoldilocksExt2.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1205:8-1212:9
+    Source: 'src/goldilocks/mod.rs', lines 1219:8-1226:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt2.batch_inv_loop0
@@ -15925,7 +15958,7 @@ def goldilocks.GoldilocksExt2.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 1218:8-1227:9
+    Source: 'src/goldilocks/mod.rs', lines 1232:8-1241:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt2.batch_inv_loop1.body
@@ -15956,7 +15989,7 @@ def goldilocks.GoldilocksExt2.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 1218:8-1227:9
+    Source: 'src/goldilocks/mod.rs', lines 1232:8-1241:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt2.batch_inv_loop1
@@ -15971,7 +16004,7 @@ def goldilocks.GoldilocksExt2.batch_inv_loop1
     (vals, inv_acc, j)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]:
-    Source: 'src/goldilocks/mod.rs', lines 1194:4-1229:5
+    Source: 'src/goldilocks/mod.rs', lines 1208:4-1243:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.batch_inv
   (vals : Slice goldilocks.GoldilocksExt2)
@@ -16005,7 +16038,7 @@ def goldilocks.GoldilocksExt2.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_vartime]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1244:8-1251:9
+    Source: 'src/goldilocks/mod.rs', lines 1263:8-1270:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body
@@ -16032,7 +16065,7 @@ def goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_vartime]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1244:8-1251:9
+    Source: 'src/goldilocks/mod.rs', lines 1263:8-1270:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt2.batch_inv_vartime_loop0
@@ -16047,7 +16080,7 @@ def goldilocks.GoldilocksExt2.batch_inv_vartime_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_vartime]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 1257:8-1266:9
+    Source: 'src/goldilocks/mod.rs', lines 1276:8-1285:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body
@@ -16078,7 +16111,7 @@ def goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_vartime]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 1257:8-1266:9
+    Source: 'src/goldilocks/mod.rs', lines 1276:8-1285:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt2.batch_inv_vartime_loop1
@@ -16094,7 +16127,7 @@ def goldilocks.GoldilocksExt2.batch_inv_vartime_loop1
     (vals, inv_acc, j)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_vartime]:
-    Source: 'src/goldilocks/mod.rs', lines 1233:4-1268:5
+    Source: 'src/goldilocks/mod.rs', lines 1252:4-1287:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.batch_inv_vartime
   (vals : Slice goldilocks.GoldilocksExt2)
@@ -16129,7 +16162,7 @@ def goldilocks.GoldilocksExt2.batch_inv_vartime
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::eval_poly]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1284:8-1287:9
+    Source: 'src/goldilocks/mod.rs', lines 1303:8-1306:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt2.eval_poly_loop.body
@@ -16148,7 +16181,7 @@ def goldilocks.GoldilocksExt2.eval_poly_loop.body
   else ok (done acc)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::eval_poly]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1284:8-1287:9
+    Source: 'src/goldilocks/mod.rs', lines 1303:8-1306:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt2.eval_poly_loop
@@ -16162,7 +16195,7 @@ def goldilocks.GoldilocksExt2.eval_poly_loop
     (acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::eval_poly]:
-    Source: 'src/goldilocks/mod.rs', lines 1281:4-1289:5
+    Source: 'src/goldilocks/mod.rs', lines 1300:4-1308:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.eval_poly
   (coeffs : Slice goldilocks.GoldilocksExt2) (x : goldilocks.GoldilocksExt2) :
@@ -16173,7 +16206,7 @@ def goldilocks.GoldilocksExt2.eval_poly
     goldilocks.GoldilocksExt2.ZERO i
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::from_le_bytes]:
-    Source: 'src/goldilocks/mod.rs', lines 1293:4-1301:5
+    Source: 'src/goldilocks/mod.rs', lines 1312:4-1320:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option goldilocks.GoldilocksExt2) := do
@@ -16207,7 +16240,7 @@ def goldilocks.GoldilocksExt2.from_le_bytes
   else ok none
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::to_le_bytes]:
-    Source: 'src/goldilocks/mod.rs', lines 1305:4-1310:5
+    Source: 'src/goldilocks/mod.rs', lines 1324:4-1329:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.to_le_bytes
   (self : goldilocks.GoldilocksExt2) : Result (Array Std.U8 16#usize) := do
@@ -16232,7 +16265,7 @@ def goldilocks.GoldilocksExt2.to_le_bytes
   ok (index_mut_back1 s5)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_into]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1342:8-1349:9
+    Source: 'src/goldilocks/mod.rs', lines 1362:8-1369:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt2.batch_inv_into_loop0.body
@@ -16259,7 +16292,7 @@ def goldilocks.GoldilocksExt2.batch_inv_into_loop0.body
   else ok (done (out, acc))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_into]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1342:8-1349:9
+    Source: 'src/goldilocks/mod.rs', lines 1362:8-1369:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt2.batch_inv_into_loop0
@@ -16274,7 +16307,7 @@ def goldilocks.GoldilocksExt2.batch_inv_into_loop0
     (out, acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_into]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 1355:8-1364:9
+    Source: 'src/goldilocks/mod.rs', lines 1375:8-1384:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt2.batch_inv_into_loop1.body
@@ -16304,7 +16337,7 @@ def goldilocks.GoldilocksExt2.batch_inv_into_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_into]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 1355:8-1364:9
+    Source: 'src/goldilocks/mod.rs', lines 1375:8-1384:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt2.batch_inv_into_loop1
@@ -16318,7 +16351,7 @@ def goldilocks.GoldilocksExt2.batch_inv_into_loop1
     (out, inv_acc, j)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv_into]:
-    Source: 'src/goldilocks/mod.rs', lines 1332:4-1366:5
+    Source: 'src/goldilocks/mod.rs', lines 1352:4-1386:5
     Visibility: public -/
 def goldilocks.GoldilocksExt2.batch_inv_into
   (xs : Slice goldilocks.GoldilocksExt2)
@@ -16343,14 +16376,14 @@ def goldilocks.GoldilocksExt2.batch_inv_into
         ok (true, out2)
 
 /-- [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::GoldilocksExt5}::clone]:
-    Source: 'src/goldilocks/mod.rs', lines 1695:9-1695:14
+    Source: 'src/goldilocks/mod.rs', lines 1715:9-1715:14
     Visibility: public -/
 def goldilocks.GoldilocksExt5.Insts.CoreCloneClone.clone
   (self : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::GoldilocksExt5}]
-    Source: 'src/goldilocks/mod.rs', lines 1695:9-1695:14 -/
+    Source: 'src/goldilocks/mod.rs', lines 1715:9-1715:14 -/
 @[reducible]
 def goldilocks.GoldilocksExt5.Insts.CoreCloneClone : core.clone.Clone
   goldilocks.GoldilocksExt5 := {
@@ -16358,7 +16391,7 @@ def goldilocks.GoldilocksExt5.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::Copy for solmath_fields::goldilocks::GoldilocksExt5}]
-    Source: 'src/goldilocks/mod.rs', lines 1695:16-1695:20 -/
+    Source: 'src/goldilocks/mod.rs', lines 1715:16-1715:20 -/
 @[reducible]
 def goldilocks.GoldilocksExt5.Insts.CoreMarkerCopy : core.marker.Copy
   goldilocks.GoldilocksExt5 := {
@@ -16366,14 +16399,14 @@ def goldilocks.GoldilocksExt5.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::StructuralPartialEq for solmath_fields::goldilocks::GoldilocksExt5}]
-    Source: 'src/goldilocks/mod.rs', lines 1695:22-1695:31 -/
+    Source: 'src/goldilocks/mod.rs', lines 1715:22-1715:31 -/
 @[reducible]
 def goldilocks.GoldilocksExt5.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq goldilocks.GoldilocksExt5 := {
 }
 
 /-- [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::GoldilocksExt5> for solmath_fields::goldilocks::GoldilocksExt5}::eq]:
-    Source: 'src/goldilocks/mod.rs', lines 1695:22-1695:31
+    Source: 'src/goldilocks/mod.rs', lines 1715:22-1715:31
     Visibility: public -/
 def goldilocks.GoldilocksExt5.Insts.CoreCmpPartialEqGoldilocksExt5.eq
   (self : goldilocks.GoldilocksExt5) (other : goldilocks.GoldilocksExt5) :
@@ -16382,7 +16415,7 @@ def goldilocks.GoldilocksExt5.Insts.CoreCmpPartialEqGoldilocksExt5.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 self other
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::GoldilocksExt5> for solmath_fields::goldilocks::GoldilocksExt5}]
-    Source: 'src/goldilocks/mod.rs', lines 1695:22-1695:31 -/
+    Source: 'src/goldilocks/mod.rs', lines 1715:22-1715:31 -/
 @[reducible]
 def goldilocks.GoldilocksExt5.Insts.CoreCmpPartialEqGoldilocksExt5 :
   core.cmp.PartialEq goldilocks.GoldilocksExt5 goldilocks.GoldilocksExt5 := {
@@ -16390,14 +16423,14 @@ def goldilocks.GoldilocksExt5.Insts.CoreCmpPartialEqGoldilocksExt5 :
 }
 
 /-- [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::GoldilocksExt5}::assert_fields_are_eq]:
-    Source: 'src/goldilocks/mod.rs', lines 1695:33-1695:35
+    Source: 'src/goldilocks/mod.rs', lines 1715:33-1715:35
     Visibility: public -/
 def goldilocks.GoldilocksExt5.Insts.CoreCmpEq.assert_fields_are_eq
   (self : goldilocks.GoldilocksExt5) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::GoldilocksExt5}]
-    Source: 'src/goldilocks/mod.rs', lines 1695:33-1695:35 -/
+    Source: 'src/goldilocks/mod.rs', lines 1715:33-1715:35 -/
 @[reducible]
 def goldilocks.GoldilocksExt5.Insts.CoreCmpEq : core.cmp.Eq
   goldilocks.GoldilocksExt5 := {
@@ -16408,7 +16441,7 @@ def goldilocks.GoldilocksExt5.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::GoldilocksExt5}::fmt]:
-    Source: 'src/goldilocks/mod.rs', lines 1695:37-1695:42
+    Source: 'src/goldilocks/mod.rs', lines 1715:37-1715:42
     Visibility: public -/
 def goldilocks.GoldilocksExt5.Insts.CoreFmtDebug.fmt
   (self : goldilocks.GoldilocksExt5) (f : core.fmt.Formatter) :
@@ -16420,7 +16453,7 @@ def goldilocks.GoldilocksExt5.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "GoldilocksExt5") dyn
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::GoldilocksExt5}]
-    Source: 'src/goldilocks/mod.rs', lines 1695:37-1695:42 -/
+    Source: 'src/goldilocks/mod.rs', lines 1715:37-1715:42 -/
 @[reducible]
 def goldilocks.GoldilocksExt5.Insts.CoreFmtDebug : core.fmt.Debug
   goldilocks.GoldilocksExt5 := {
@@ -16428,7 +16461,7 @@ def goldilocks.GoldilocksExt5.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::GoldilocksExt5}::default]:
-    Source: 'src/goldilocks/mod.rs', lines 1695:44-1695:51
+    Source: 'src/goldilocks/mod.rs', lines 1715:44-1715:51
     Visibility: public -/
 def goldilocks.GoldilocksExt5.Insts.CoreDefaultDefault.default
   : Result goldilocks.GoldilocksExt5 := do
@@ -16436,7 +16469,7 @@ def goldilocks.GoldilocksExt5.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::GoldilocksExt5}]
-    Source: 'src/goldilocks/mod.rs', lines 1695:44-1695:51 -/
+    Source: 'src/goldilocks/mod.rs', lines 1715:44-1715:51 -/
 @[reducible]
 def goldilocks.GoldilocksExt5.Insts.CoreDefaultDefault : core.default.Default
   goldilocks.GoldilocksExt5 := {
@@ -16444,7 +16477,7 @@ def goldilocks.GoldilocksExt5.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::ZERO]
-    Source: 'src/goldilocks/mod.rs', lines 1705:4-1705:40
+    Source: 'src/goldilocks/mod.rs', lines 1725:4-1725:40
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.GoldilocksExt5.ZERO : goldilocks.GoldilocksExt5 :=
@@ -16452,14 +16485,14 @@ def goldilocks.GoldilocksExt5.ZERO : goldilocks.GoldilocksExt5 :=
   a
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::ONE]
-    Source: 'src/goldilocks/mod.rs', lines 1707:4-1707:48
+    Source: 'src/goldilocks/mod.rs', lines 1727:4-1727:48
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.GoldilocksExt5.ONE : goldilocks.GoldilocksExt5 :=
   Array.make 5#usize [ 1#u64, 0#u64, 0#u64, 0#u64, 0#u64 ]
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::new]:
-    Source: 'src/goldilocks/mod.rs', lines 1711:4-1719:5
+    Source: 'src/goldilocks/mod.rs', lines 1731:4-1739:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.new
   (a : goldilocks.Goldilocks) (b : goldilocks.Goldilocks)
@@ -16470,7 +16503,7 @@ def goldilocks.GoldilocksExt5.new
   ok (Array.make 5#usize [ a, b, c, d, e ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::coords]:
-    Source: 'src/goldilocks/mod.rs', lines 1723:4-1731:5
+    Source: 'src/goldilocks/mod.rs', lines 1743:4-1751:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.coords
   (self : goldilocks.GoldilocksExt5) :
@@ -16484,14 +16517,14 @@ def goldilocks.GoldilocksExt5.coords
   ok (Array.make 5#usize [ i, i1, i2, i3, i4 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::from_base]:
-    Source: 'src/goldilocks/mod.rs', lines 1735:4-1737:5
+    Source: 'src/goldilocks/mod.rs', lines 1755:4-1757:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.from_base
   (v : goldilocks.Goldilocks) : Result goldilocks.GoldilocksExt5 := do
   ok (Array.make 5#usize [ v, 0#u64, 0#u64, 0#u64, 0#u64 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::add]:
-    Source: 'src/goldilocks/mod.rs', lines 1741:4-1749:5
+    Source: 'src/goldilocks/mod.rs', lines 1761:4-1769:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.add
   (self : goldilocks.GoldilocksExt5) (r : goldilocks.GoldilocksExt5) :
@@ -16515,7 +16548,7 @@ def goldilocks.GoldilocksExt5.add
   ok (Array.make 5#usize [ i2, i5, i8, i11, i14 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::sub]:
-    Source: 'src/goldilocks/mod.rs', lines 1753:4-1761:5
+    Source: 'src/goldilocks/mod.rs', lines 1773:4-1781:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.sub
   (self : goldilocks.GoldilocksExt5) (r : goldilocks.GoldilocksExt5) :
@@ -16539,7 +16572,7 @@ def goldilocks.GoldilocksExt5.sub
   ok (Array.make 5#usize [ i2, i5, i8, i11, i14 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::neg]:
-    Source: 'src/goldilocks/mod.rs', lines 1765:4-1773:5
+    Source: 'src/goldilocks/mod.rs', lines 1785:4-1793:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.neg
   (self : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
@@ -16556,7 +16589,7 @@ def goldilocks.GoldilocksExt5.neg
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::mul]:
-    Source: 'src/goldilocks/mod.rs', lines 1778:4-1795:5
+    Source: 'src/goldilocks/mod.rs', lines 1798:4-1815:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.mul
   (self : goldilocks.GoldilocksExt5) (r : goldilocks.GoldilocksExt5) :
@@ -16584,7 +16617,7 @@ def goldilocks.GoldilocksExt5.mul
   ok (Array.make 5#usize [ c0, c1, c2, c3, c4 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::square]:
-    Source: 'src/goldilocks/mod.rs', lines 1799:4-1817:5
+    Source: 'src/goldilocks/mod.rs', lines 1819:4-1837:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.square
   (self : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
@@ -16617,7 +16650,7 @@ def goldilocks.GoldilocksExt5.square
   ok (Array.make 5#usize [ c0, c1, c2, c3, c4 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::mul_base]:
-    Source: 'src/goldilocks/mod.rs', lines 1821:4-1829:5
+    Source: 'src/goldilocks/mod.rs', lines 1841:4-1849:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.mul_base
   (self : goldilocks.GoldilocksExt5) (r : goldilocks.Goldilocks) :
@@ -16636,7 +16669,7 @@ def goldilocks.GoldilocksExt5.mul_base
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::goldilocks::frob2]:
-    Source: 'src/goldilocks/mod.rs', lines 2166:0-2174:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 2196:0-2204:1 -/
 def goldilocks.frob2
   (a : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
   let i ← Array.index_usize a 0#usize
@@ -16651,7 +16684,7 @@ def goldilocks.frob2
   ok (Array.make 5#usize [ i, i2, i4, i6, i8 ])
 
 /-- [solmath_fields::goldilocks::frob1]:
-    Source: 'src/goldilocks/mod.rs', lines 2154:0-2162:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 2184:0-2192:1 -/
 def goldilocks.frob1
   (a : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
   let i ← Array.index_usize a 0#usize
@@ -16666,7 +16699,7 @@ def goldilocks.frob1
   ok (Array.make 5#usize [ i, i2, i4, i6, i8 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::try_inv]:
-    Source: 'src/goldilocks/mod.rs', lines 1840:4-1861:5
+    Source: 'src/goldilocks/mod.rs', lines 1860:4-1881:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.try_inv
   (self : goldilocks.GoldilocksExt5) :
@@ -16695,7 +16728,7 @@ def goldilocks.GoldilocksExt5.try_inv
               ok (some ge)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::try_inv_vartime]:
-    Source: 'src/goldilocks/mod.rs', lines 1865:4-1886:5
+    Source: 'src/goldilocks/mod.rs', lines 1885:4-1906:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.try_inv_vartime
   (self : goldilocks.GoldilocksExt5) :
@@ -16724,7 +16757,7 @@ def goldilocks.GoldilocksExt5.try_inv_vartime
               ok (some ge)
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 2186:4-2209:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2216:4-2239:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_coord_base_loop0.body
   (k : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -16804,7 +16837,7 @@ def goldilocks.ext5_dot_coord_base_loop0.body
   else ok (done (n0, k0, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 2186:4-2209:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2216:4-2239:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_coord_base_loop0
   (k : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -16818,7 +16851,7 @@ def goldilocks.ext5_dot_coord_base_loop0
     (n0, k0, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 2210:4-2218:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2240:4-2248:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_coord_base_loop1.body
   (k : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -16858,7 +16891,7 @@ def goldilocks.ext5_dot_coord_base_loop1.body
       ok (cont (n01, k01, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 2210:4-2218:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2240:4-2248:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_coord_base_loop1
   (k : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -16871,7 +16904,7 @@ def goldilocks.ext5_dot_coord_base_loop1
     (n0, k0, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 2:
-    Source: 'src/goldilocks/mod.rs', lines 2223:4-2246:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2253:4-2276:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_coord_base_loop2.body
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -16947,7 +16980,7 @@ def goldilocks.ext5_dot_coord_base_loop2.body
   else ok (done (n1, k1, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 2:
-    Source: 'src/goldilocks/mod.rs', lines 2223:4-2246:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2253:4-2276:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_coord_base_loop2
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -16961,7 +16994,7 @@ def goldilocks.ext5_dot_coord_base_loop2
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 3:
-    Source: 'src/goldilocks/mod.rs', lines 2247:4-2255:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2277:4-2285:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_coord_base_loop3.body
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17000,7 +17033,7 @@ def goldilocks.ext5_dot_coord_base_loop3.body
       ok (cont (n11, k11, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 3:
-    Source: 'src/goldilocks/mod.rs', lines 2247:4-2255:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2277:4-2285:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_coord_base_loop3
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17013,7 +17046,7 @@ def goldilocks.ext5_dot_coord_base_loop3
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 4:
-    Source: 'src/goldilocks/mod.rs', lines 2258:4-2281:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2288:4-2311:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_coord_base_loop4.body
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17089,7 +17122,7 @@ def goldilocks.ext5_dot_coord_base_loop4.body
   else ok (done (n1, k1, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 4:
-    Source: 'src/goldilocks/mod.rs', lines 2258:4-2281:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2288:4-2311:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_coord_base_loop4
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17103,7 +17136,7 @@ def goldilocks.ext5_dot_coord_base_loop4
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 5:
-    Source: 'src/goldilocks/mod.rs', lines 2282:4-2290:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2312:4-2320:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_coord_base_loop5.body
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17142,7 +17175,7 @@ def goldilocks.ext5_dot_coord_base_loop5.body
       ok (cont (n11, k11, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 5:
-    Source: 'src/goldilocks/mod.rs', lines 2282:4-2290:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2312:4-2320:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_coord_base_loop5
   (k : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17155,7 +17188,7 @@ def goldilocks.ext5_dot_coord_base_loop5
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 6:
-    Source: 'src/goldilocks/mod.rs', lines 2295:4-2318:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2325:4-2348:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_coord_base_loop6.body
   (k : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -17227,7 +17260,7 @@ def goldilocks.ext5_dot_coord_base_loop6.body
   else ok (done (n2, k2, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 6:
-    Source: 'src/goldilocks/mod.rs', lines 2295:4-2318:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2325:4-2348:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_coord_base_loop6
   (k : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -17241,7 +17274,7 @@ def goldilocks.ext5_dot_coord_base_loop6
     (n2, k2, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 7:
-    Source: 'src/goldilocks/mod.rs', lines 2319:4-2327:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2349:4-2357:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_coord_base_loop7.body
   (k : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -17279,7 +17312,7 @@ def goldilocks.ext5_dot_coord_base_loop7.body
       ok (cont (n21, k21, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 7:
-    Source: 'src/goldilocks/mod.rs', lines 2319:4-2327:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2349:4-2357:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_coord_base_loop7
   (k : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -17292,7 +17325,7 @@ def goldilocks.ext5_dot_coord_base_loop7
     (n2, k2, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_coord_base]:
-    Source: 'src/goldilocks/mod.rs', lines 2178:0-2329:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 2208:0-2359:1 -/
 def goldilocks.ext5_dot_coord_base
   (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.Goldilocks)
   (k : Std.Usize) :
@@ -17316,7 +17349,7 @@ def goldilocks.ext5_dot_coord_base
     goldilocks.finish_borrow n01 k01 n13 k13 n21 k21
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 1911:12-1915:13
+    Source: 'src/goldilocks/mod.rs', lines 1931:12-1935:13
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.dot_base_loop0_loop0.body
@@ -17344,7 +17377,7 @@ def goldilocks.GoldilocksExt5.dot_base_loop0_loop0.body
   else ok (done acc)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 1911:12-1915:13
+    Source: 'src/goldilocks/mod.rs', lines 1931:12-1935:13
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.dot_base_loop0_loop0
@@ -17358,7 +17391,7 @@ def goldilocks.GoldilocksExt5.dot_base_loop0_loop0
     (acc, k)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1904:8-1918:9
+    Source: 'src/goldilocks/mod.rs', lines 1924:8-1938:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.dot_base_loop0.body
@@ -17393,7 +17426,7 @@ def goldilocks.GoldilocksExt5.dot_base_loop0.body
       ok (cont (a1, b3, acc1))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1904:8-1918:9
+    Source: 'src/goldilocks/mod.rs', lines 1924:8-1938:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.dot_base_loop0
@@ -17407,7 +17440,7 @@ def goldilocks.GoldilocksExt5.dot_base_loop0
     (a, b, acc)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]:
-    Source: 'src/goldilocks/mod.rs', lines 1899:4-1920:5
+    Source: 'src/goldilocks/mod.rs', lines 1919:4-1940:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.dot_base
   (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.Goldilocks) :
@@ -17429,7 +17462,7 @@ def goldilocks.GoldilocksExt5.dot_base
   ok acc1
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 2341:4-2364:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2371:4-2394:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_pair_loop0.body
   (ka : Std.Usize) (kb : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -17514,7 +17547,7 @@ def goldilocks.ext5_dot_pair_loop0.body
   else ok (done (n0, k0, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 2341:4-2364:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2371:4-2394:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_pair_loop0
   (ka : Std.Usize) (kb : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -17529,7 +17562,7 @@ def goldilocks.ext5_dot_pair_loop0
     (n0, k0, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 2365:4-2373:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2395:4-2403:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_pair_loop1.body
   (ka : Std.Usize) (kb : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -17571,7 +17604,7 @@ def goldilocks.ext5_dot_pair_loop1.body
       ok (cont (n01, k01, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 2365:4-2373:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2395:4-2403:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_pair_loop1
   (ka : Std.Usize) (kb : Std.Usize) (n0 : Std.U64) (k0 : Std.U64)
@@ -17585,7 +17618,7 @@ def goldilocks.ext5_dot_pair_loop1
     (n0, k0, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 2:
-    Source: 'src/goldilocks/mod.rs', lines 2378:4-2401:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2408:4-2431:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_pair_loop2.body
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17666,7 +17699,7 @@ def goldilocks.ext5_dot_pair_loop2.body
   else ok (done (n1, k1, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 2:
-    Source: 'src/goldilocks/mod.rs', lines 2378:4-2401:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2408:4-2431:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_pair_loop2
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17681,7 +17714,7 @@ def goldilocks.ext5_dot_pair_loop2
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 3:
-    Source: 'src/goldilocks/mod.rs', lines 2402:4-2410:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2432:4-2440:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_pair_loop3.body
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17722,7 +17755,7 @@ def goldilocks.ext5_dot_pair_loop3.body
       ok (cont (n11, k11, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 3:
-    Source: 'src/goldilocks/mod.rs', lines 2402:4-2410:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2432:4-2440:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_pair_loop3
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17736,7 +17769,7 @@ def goldilocks.ext5_dot_pair_loop3
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 4:
-    Source: 'src/goldilocks/mod.rs', lines 2413:4-2436:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2443:4-2466:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_pair_loop4.body
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17817,7 +17850,7 @@ def goldilocks.ext5_dot_pair_loop4.body
   else ok (done (n1, k1, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 4:
-    Source: 'src/goldilocks/mod.rs', lines 2413:4-2436:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2443:4-2466:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_pair_loop4
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17832,7 +17865,7 @@ def goldilocks.ext5_dot_pair_loop4
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 5:
-    Source: 'src/goldilocks/mod.rs', lines 2437:4-2445:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2467:4-2475:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_pair_loop5.body
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17873,7 +17906,7 @@ def goldilocks.ext5_dot_pair_loop5.body
       ok (cont (n11, k11, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 5:
-    Source: 'src/goldilocks/mod.rs', lines 2437:4-2445:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2467:4-2475:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_pair_loop5
   (ka : Std.Usize) (kb : Std.Usize) (n1 : Std.U64) (k1 : Std.U64)
@@ -17887,7 +17920,7 @@ def goldilocks.ext5_dot_pair_loop5
     (n1, k1, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 6:
-    Source: 'src/goldilocks/mod.rs', lines 2450:4-2473:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2480:4-2503:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_pair_loop6.body
   (ka : Std.Usize) (kb : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -17964,7 +17997,7 @@ def goldilocks.ext5_dot_pair_loop6.body
   else ok (done (n2, k2, pa, pb))
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 6:
-    Source: 'src/goldilocks/mod.rs', lines 2450:4-2473:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2480:4-2503:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_pair_loop6
   (ka : Std.Usize) (kb : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -17979,7 +18012,7 @@ def goldilocks.ext5_dot_pair_loop6
     (n2, k2, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 7:
-    Source: 'src/goldilocks/mod.rs', lines 2474:4-2482:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2504:4-2512:5 -/
 @[rust_loop_body]
 def goldilocks.ext5_dot_pair_loop7.body
   (ka : Std.Usize) (kb : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -18019,7 +18052,7 @@ def goldilocks.ext5_dot_pair_loop7.body
       ok (cont (n21, k21, pa1, pb1))
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 7:
-    Source: 'src/goldilocks/mod.rs', lines 2474:4-2482:5 -/
+    Source: 'src/goldilocks/mod.rs', lines 2504:4-2512:5 -/
 @[rust_loop]
 def goldilocks.ext5_dot_pair_loop7
   (ka : Std.Usize) (kb : Std.Usize) (n2 : Std.U64) (k2 : Std.U64)
@@ -18033,7 +18066,7 @@ def goldilocks.ext5_dot_pair_loop7
     (n2, k2, pa, pb)
 
 /-- [solmath_fields::goldilocks::ext5_dot_pair]:
-    Source: 'src/goldilocks/mod.rs', lines 2333:0-2484:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 2363:0-2514:1 -/
 def goldilocks.ext5_dot_pair
   (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.GoldilocksExt5)
   (ka : Std.Usize) (kb : Std.Usize) :
@@ -18060,7 +18093,7 @@ def goldilocks.ext5_dot_pair
       goldilocks.finish_borrow n01 k01 n13 k13 n21 k21
 
 /-- [solmath_fields::goldilocks::ext5_dot_chunk]:
-    Source: 'src/goldilocks/mod.rs', lines 2487:0-2522:1 -/
+    Source: 'src/goldilocks/mod.rs', lines 2517:0-2552:1 -/
 def goldilocks.ext5_dot_chunk
   (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.GoldilocksExt5) :
   Result goldilocks.GoldilocksExt5
@@ -18117,7 +18150,7 @@ def goldilocks.ext5_dot_chunk
   ok (Array.make 5#usize [ i33, i35, i37, i39, d4 ])
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_product]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1943:8-1949:9
+    Source: 'src/goldilocks/mod.rs', lines 1963:8-1969:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.dot_product_loop.body
@@ -18161,7 +18194,7 @@ def goldilocks.GoldilocksExt5.dot_product_loop.body
       ok (cont (a1, b3, acc1))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_product]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1943:8-1949:9
+    Source: 'src/goldilocks/mod.rs', lines 1963:8-1969:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.dot_product_loop
@@ -18175,7 +18208,7 @@ def goldilocks.GoldilocksExt5.dot_product_loop
     (a, b, acc)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_product]:
-    Source: 'src/goldilocks/mod.rs', lines 1938:4-1951:5
+    Source: 'src/goldilocks/mod.rs', lines 1958:4-1971:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.dot_product
   (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.GoldilocksExt5) :
@@ -18196,7 +18229,7 @@ def goldilocks.GoldilocksExt5.dot_product
     goldilocks.GoldilocksExt5.ZERO
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 1985:8-1989:9
+    Source: 'src/goldilocks/mod.rs', lines 2009:8-2013:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.batch_inv_loop0.body
@@ -18217,7 +18250,7 @@ def goldilocks.GoldilocksExt5.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 1985:8-1989:9
+    Source: 'src/goldilocks/mod.rs', lines 2009:8-2013:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.batch_inv_loop0
@@ -18232,7 +18265,7 @@ def goldilocks.GoldilocksExt5.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 1995:8-2000:9
+    Source: 'src/goldilocks/mod.rs', lines 2019:8-2024:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.batch_inv_loop1.body
@@ -18254,7 +18287,7 @@ def goldilocks.GoldilocksExt5.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 1995:8-2000:9
+    Source: 'src/goldilocks/mod.rs', lines 2019:8-2024:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.batch_inv_loop1
@@ -18269,7 +18302,7 @@ def goldilocks.GoldilocksExt5.batch_inv_loop1
     (vals, inv, j)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]:
-    Source: 'src/goldilocks/mod.rs', lines 1974:4-2002:5
+    Source: 'src/goldilocks/mod.rs', lines 1998:4-2026:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.batch_inv
   (vals : Slice goldilocks.GoldilocksExt5)
@@ -18304,7 +18337,7 @@ def goldilocks.GoldilocksExt5.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_vartime]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 2017:8-2021:9
+    Source: 'src/goldilocks/mod.rs', lines 2046:8-2050:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.batch_inv_vartime_loop0.body
@@ -18325,7 +18358,7 @@ def goldilocks.GoldilocksExt5.batch_inv_vartime_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_vartime]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 2017:8-2021:9
+    Source: 'src/goldilocks/mod.rs', lines 2046:8-2050:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.batch_inv_vartime_loop0
@@ -18341,7 +18374,7 @@ def goldilocks.GoldilocksExt5.batch_inv_vartime_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_vartime]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 2027:8-2032:9
+    Source: 'src/goldilocks/mod.rs', lines 2056:8-2061:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.batch_inv_vartime_loop1.body
@@ -18363,7 +18396,7 @@ def goldilocks.GoldilocksExt5.batch_inv_vartime_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_vartime]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 2027:8-2032:9
+    Source: 'src/goldilocks/mod.rs', lines 2056:8-2061:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.batch_inv_vartime_loop1
@@ -18379,7 +18412,7 @@ def goldilocks.GoldilocksExt5.batch_inv_vartime_loop1
     (vals, inv, j)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_vartime]:
-    Source: 'src/goldilocks/mod.rs', lines 2006:4-2034:5
+    Source: 'src/goldilocks/mod.rs', lines 2035:4-2063:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.batch_inv_vartime
   (vals : Slice goldilocks.GoldilocksExt5)
@@ -18414,7 +18447,7 @@ def goldilocks.GoldilocksExt5.batch_inv_vartime
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::eval_poly]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 2060:8-2069:9
+    Source: 'src/goldilocks/mod.rs', lines 2089:8-2098:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.eval_poly_loop.body
@@ -18452,7 +18485,7 @@ def goldilocks.GoldilocksExt5.eval_poly_loop.body
   else ok (done a)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::eval_poly]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 2060:8-2069:9
+    Source: 'src/goldilocks/mod.rs', lines 2089:8-2098:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.eval_poly_loop
@@ -18467,7 +18500,7 @@ def goldilocks.GoldilocksExt5.eval_poly_loop
     (a, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::eval_poly]:
-    Source: 'src/goldilocks/mod.rs', lines 2048:4-2071:5
+    Source: 'src/goldilocks/mod.rs', lines 2077:4-2100:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.eval_poly
   (coeffs : Slice goldilocks.GoldilocksExt5) (x : goldilocks.GoldilocksExt5) :
@@ -18490,7 +18523,7 @@ def goldilocks.GoldilocksExt5.eval_poly
   ok a1
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::from_le_bytes]:
-    Source: 'src/goldilocks/mod.rs', lines 2075:4-2086:5
+    Source: 'src/goldilocks/mod.rs', lines 2104:4-2115:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.from_le_bytes
   (b : Array Std.U8 40#usize) : Result (Option goldilocks.GoldilocksExt5) := do
@@ -18566,7 +18599,7 @@ def goldilocks.GoldilocksExt5.from_le_bytes
   else ok none
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::to_le_bytes]:
-    Source: 'src/goldilocks/mod.rs', lines 2090:4-2098:5
+    Source: 'src/goldilocks/mod.rs', lines 2119:4-2127:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.to_le_bytes
   (self : goldilocks.GoldilocksExt5) : Result (Array Std.U8 40#usize) := do
@@ -18618,7 +18651,7 @@ def goldilocks.GoldilocksExt5.to_le_bytes
   ok (index_mut_back4 s14)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_into]: loop body 0:
-    Source: 'src/goldilocks/mod.rs', lines 2133:8-2137:9
+    Source: 'src/goldilocks/mod.rs', lines 2163:8-2167:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.batch_inv_into_loop0.body
@@ -18639,7 +18672,7 @@ def goldilocks.GoldilocksExt5.batch_inv_into_loop0.body
   else ok (done (out, acc))
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_into]: loop 0:
-    Source: 'src/goldilocks/mod.rs', lines 2133:8-2137:9
+    Source: 'src/goldilocks/mod.rs', lines 2163:8-2167:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.batch_inv_into_loop0
@@ -18654,7 +18687,7 @@ def goldilocks.GoldilocksExt5.batch_inv_into_loop0
     (out, acc, i)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_into]: loop body 1:
-    Source: 'src/goldilocks/mod.rs', lines 2143:8-2147:9
+    Source: 'src/goldilocks/mod.rs', lines 2173:8-2177:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.GoldilocksExt5.batch_inv_into_loop1.body
@@ -18676,7 +18709,7 @@ def goldilocks.GoldilocksExt5.batch_inv_into_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_into]: loop 1:
-    Source: 'src/goldilocks/mod.rs', lines 2143:8-2147:9
+    Source: 'src/goldilocks/mod.rs', lines 2173:8-2177:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.GoldilocksExt5.batch_inv_into_loop1
@@ -18691,7 +18724,7 @@ def goldilocks.GoldilocksExt5.batch_inv_into_loop1
     (out, inv, j)
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv_into]:
-    Source: 'src/goldilocks/mod.rs', lines 2123:4-2149:5
+    Source: 'src/goldilocks/mod.rs', lines 2153:4-2179:5
     Visibility: public -/
 def goldilocks.GoldilocksExt5.batch_inv_into
   (xs : Slice goldilocks.GoldilocksExt5)
@@ -18851,25 +18884,25 @@ def goldilocks.poseidon2.block4
   ok (Array.make 4#usize [ i3, i4, i5, i6 ])
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::WIDTH]
-    Source: 'src/goldilocks/poseidon2.rs', lines 112:4-112:31
+    Source: 'src/goldilocks/poseidon2.rs', lines 122:4-122:31
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w8.WIDTH : Std.Usize := 8#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::RATE]
-    Source: 'src/goldilocks/poseidon2.rs', lines 114:4-114:30
+    Source: 'src/goldilocks/poseidon2.rs', lines 124:4-124:30
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w8.RATE : Std.Usize := 4#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::DIGEST]
-    Source: 'src/goldilocks/poseidon2.rs', lines 116:4-116:32
+    Source: 'src/goldilocks/poseidon2.rs', lines 126:4-126:32
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w8.DIGEST : Std.Usize := 4#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::INITIAL]
-    Source: 'src/goldilocks/poseidon2.rs', lines 120:4-161:6 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 130:4-171:6 -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w8.INITIAL : Array (Array Std.U64 8#usize) 4#usize :=
   Array.make 4#usize [
@@ -18900,7 +18933,7 @@ def goldilocks.poseidon2.w8.INITIAL : Array (Array Std.U64 8#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::FINAL]
-    Source: 'src/goldilocks/poseidon2.rs', lines 163:4-204:6 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 173:4-214:6 -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w8.FINAL : Array (Array Std.U64 8#usize) 4#usize :=
   Array.make 4#usize [
@@ -18931,7 +18964,7 @@ def goldilocks.poseidon2.w8.FINAL : Array (Array Std.U64 8#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::INTERNAL]
-    Source: 'src/goldilocks/poseidon2.rs', lines 206:4-229:6 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 216:4-239:6 -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w8.INTERNAL : Array Std.U64 22#usize :=
   Array.make 22#usize [
@@ -18947,7 +18980,7 @@ def goldilocks.poseidon2.w8.INTERNAL : Array Std.U64 22#usize :=
     ]
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::ext_linear]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 232:4-247:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 242:4-257:5 -/
 def goldilocks.poseidon2.w8.ext_linear
   (s : Array Std.U64 8#usize) : Result (Array Std.U64 8#usize) := do
   let i ← Array.index_usize s 0#usize
@@ -18994,7 +19027,7 @@ def goldilocks.poseidon2.w8.ext_linear
   Array.update s7 7#usize i27
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::full_round]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 252:8-255:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 262:8-265:9 -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.full_round_loop.body
   (rc : Array Std.U64 8#usize) (s : Array Std.U64 8#usize) (i : Std.Usize) :
@@ -19013,7 +19046,7 @@ def goldilocks.poseidon2.w8.full_round_loop.body
   else ok (done s)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::full_round]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 252:8-255:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 262:8-265:9 -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.full_round_loop
   (s : Array Std.U64 8#usize) (rc : Array Std.U64 8#usize) (i : Std.Usize) :
@@ -19024,7 +19057,7 @@ def goldilocks.poseidon2.w8.full_round_loop
     (s, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::full_round]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 250:4-257:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 260:4-267:5 -/
 def goldilocks.poseidon2.w8.full_round
   (s : Array Std.U64 8#usize) (rc : Array Std.U64 8#usize) :
   Result (Array Std.U64 8#usize)
@@ -19033,7 +19066,7 @@ def goldilocks.poseidon2.w8.full_round
   goldilocks.poseidon2.w8.ext_linear s1
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::partial_step]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 267:4-306:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 277:4-316:5 -/
 def goldilocks.poseidon2.w8.partial_step
   (s : Array Std.U64 8#usize) (nrest : Std.U64) (rc : Std.U64) :
   Result (Std.U64 × (Array Std.U64 8#usize))
@@ -19087,7 +19120,7 @@ def goldilocks.poseidon2.w8.partial_step
   ok (i17, s8)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::neg_sum_rest]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 313:8-316:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 323:8-326:9 -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.neg_sum_rest_loop.body
   (s : Array Std.U64 8#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -19102,7 +19135,7 @@ def goldilocks.poseidon2.w8.neg_sum_rest_loop.body
   else ok (done nr)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::neg_sum_rest]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 313:8-316:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 323:8-326:9 -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.neg_sum_rest_loop
   (s : Array Std.U64 8#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -19113,14 +19146,14 @@ def goldilocks.poseidon2.w8.neg_sum_rest_loop
     (nr, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::neg_sum_rest]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 310:4-318:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 320:4-328:5 -/
 @[reducible]
 def goldilocks.poseidon2.w8.neg_sum_rest
   (s : Array Std.U64 8#usize) : Result Std.U64 := do
   goldilocks.poseidon2.w8.neg_sum_rest_loop s 0#u64 1#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 325:8-328:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 335:8-338:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.permute_loop0.body
@@ -19138,7 +19171,7 @@ def goldilocks.poseidon2.w8.permute_loop0.body
   else ok (done s)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 325:8-328:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 335:8-338:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.permute_loop0
@@ -19151,7 +19184,7 @@ def goldilocks.poseidon2.w8.permute_loop0
     (s, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop body 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 336:8-339:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 346:8-349:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.permute_loop1.body
@@ -19168,7 +19201,7 @@ def goldilocks.poseidon2.w8.permute_loop1.body
   else ok (done s)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 336:8-339:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 346:8-349:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.permute_loop1
@@ -19181,7 +19214,7 @@ def goldilocks.poseidon2.w8.permute_loop1
     (s, nrest, r)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop body 2:
-    Source: 'src/goldilocks/poseidon2.rs', lines 345:8-348:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 355:8-358:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.permute_loop2.body
@@ -19199,7 +19232,7 @@ def goldilocks.poseidon2.w8.permute_loop2.body
   else ok (done state)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop 2:
-    Source: 'src/goldilocks/poseidon2.rs', lines 345:8-348:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 355:8-358:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.permute_loop2
@@ -19213,7 +19246,7 @@ def goldilocks.poseidon2.w8.permute_loop2
     (state, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::permute]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 322:4-349:5
+    Source: 'src/goldilocks/poseidon2.rs', lines 332:4-359:5
     Visibility: public -/
 def goldilocks.poseidon2.w8.permute
   (state : Array goldilocks.Goldilocks 8#usize) :
@@ -19243,7 +19276,7 @@ def goldilocks.poseidon2.w8.permute
   goldilocks.poseidon2.w8.permute_loop2 state s11 0#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::digest]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 351:4-353:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 361:4-363:5 -/
 def goldilocks.poseidon2.w8.digest
   (st : Array goldilocks.Goldilocks 8#usize) :
   Result (Array goldilocks.Goldilocks 4#usize)
@@ -19255,7 +19288,7 @@ def goldilocks.poseidon2.w8.digest
   ok (Array.make 4#usize [ g, g1, g2, g3 ])
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::compress]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 366:8-370:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 381:8-385:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.compress_loop.body
@@ -19278,7 +19311,7 @@ def goldilocks.poseidon2.w8.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::compress]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 366:8-370:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 381:8-385:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.compress_loop
@@ -19293,7 +19326,7 @@ def goldilocks.poseidon2.w8.compress_loop
     (st, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::compress]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 363:4-373:5
+    Source: 'src/goldilocks/poseidon2.rs', lines 378:4-388:5
     Visibility: public -/
 def goldilocks.poseidon2.w8.compress
   (left : Array goldilocks.Goldilocks 4#usize)
@@ -19306,7 +19339,7 @@ def goldilocks.poseidon2.w8.compress
   goldilocks.poseidon2.w8.digest st2
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::hash]: loop body 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 386:12-390:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 412:12-416:13
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.hash_loop0_loop0.body
@@ -19332,7 +19365,7 @@ def goldilocks.poseidon2.w8.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::hash]: loop 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 386:12-390:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 412:12-416:13
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.hash_loop0_loop0
@@ -19347,7 +19380,7 @@ def goldilocks.poseidon2.w8.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::hash]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 384:8-392:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 410:8-418:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.hash_loop0.body
@@ -19366,7 +19399,7 @@ def goldilocks.poseidon2.w8.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::hash]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 384:8-392:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 410:8-418:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.hash_loop0
@@ -19379,7 +19412,7 @@ def goldilocks.poseidon2.w8.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::hash]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 376:4-394:5
+    Source: 'src/goldilocks/poseidon2.rs', lines 402:4-420:5
     Visibility: public -/
 def goldilocks.poseidon2.w8.hash
   (domain : goldilocks.Goldilocks) (input : Slice goldilocks.Goldilocks) :
@@ -19402,7 +19435,7 @@ def goldilocks.poseidon2.w8.hash
   goldilocks.poseidon2.w8.digest st3
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::leaf]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 407:8-409:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 439:8-441:9
     Visibility: public -/
 def goldilocks.poseidon2.w8.merkle.leaf
   (domain : goldilocks.Goldilocks) (input : Slice goldilocks.Goldilocks) :
@@ -19411,7 +19444,7 @@ def goldilocks.poseidon2.w8.merkle.leaf
   goldilocks.poseidon2.w8.hash domain input
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::node]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 412:8-414:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 444:8-446:9
     Visibility: public -/
 def goldilocks.poseidon2.w8.merkle.node
   (left : Array goldilocks.Goldilocks 4#usize)
@@ -19421,7 +19454,7 @@ def goldilocks.poseidon2.w8.merkle.node
   goldilocks.poseidon2.w8.compress left right
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::root_from_path]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 422:12-430:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 454:12-462:13
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.merkle.root_from_path_loop.body
@@ -19450,7 +19483,7 @@ def goldilocks.poseidon2.w8.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::root_from_path]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 422:12-430:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 454:12-462:13
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.merkle.root_from_path_loop
@@ -19465,7 +19498,7 @@ def goldilocks.poseidon2.w8.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::root_from_path]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 418:8-432:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 450:8-464:9
     Visibility: public -/
 @[reducible]
 def goldilocks.poseidon2.w8.merkle.root_from_path
@@ -19477,7 +19510,7 @@ def goldilocks.poseidon2.w8.merkle.root_from_path
     0#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::verify_path]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 454:12-461:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 486:12-493:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.merkle.verify_path_loop0.body
@@ -19496,7 +19529,7 @@ def goldilocks.poseidon2.w8.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::verify_path]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 454:12-461:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 486:12-493:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.merkle.verify_path_loop0
@@ -19510,7 +19543,7 @@ def goldilocks.poseidon2.w8.merkle.verify_path_loop0
     i
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::verify_path]: loop body 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 454:12-461:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 486:12-493:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w8.merkle.verify_path_loop1.body
@@ -19529,7 +19562,7 @@ def goldilocks.poseidon2.w8.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::verify_path]: loop 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 454:12-461:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 486:12-493:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w8.merkle.verify_path_loop1
@@ -19543,7 +19576,7 @@ def goldilocks.poseidon2.w8.merkle.verify_path_loop1
     i
 
 /-- [solmath_fields::goldilocks::poseidon2::w8::merkle::verify_path]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 439:8-461:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 471:8-493:9
     Visibility: public -/
 def goldilocks.poseidon2.w8.merkle.verify_path
   (root : Array goldilocks.Goldilocks 4#usize)
@@ -19571,25 +19604,25 @@ def goldilocks.poseidon2.w8.merkle.verify_path
       goldilocks.poseidon2.w8.merkle.verify_path_loop1 root computed 0#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::WIDTH]
-    Source: 'src/goldilocks/poseidon2.rs', lines 473:4-473:32
+    Source: 'src/goldilocks/poseidon2.rs', lines 505:4-505:32
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w12.WIDTH : Std.Usize := 12#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::RATE]
-    Source: 'src/goldilocks/poseidon2.rs', lines 475:4-475:30
+    Source: 'src/goldilocks/poseidon2.rs', lines 507:4-507:30
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w12.RATE : Std.Usize := 8#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::DIGEST]
-    Source: 'src/goldilocks/poseidon2.rs', lines 477:4-477:32
+    Source: 'src/goldilocks/poseidon2.rs', lines 509:4-509:32
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w12.DIGEST : Std.Usize := 4#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::INITIAL]
-    Source: 'src/goldilocks/poseidon2.rs', lines 481:4-538:6 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 513:4-570:6 -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w12.INITIAL
   : Array (Array Std.U64 12#usize) 4#usize :=
@@ -19629,7 +19662,7 @@ def goldilocks.poseidon2.w12.INITIAL
     ]
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::FINAL]
-    Source: 'src/goldilocks/poseidon2.rs', lines 540:4-597:6 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 572:4-629:6 -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w12.FINAL : Array (Array Std.U64 12#usize) 4#usize :=
   Array.make 4#usize [
@@ -19667,7 +19700,7 @@ def goldilocks.poseidon2.w12.FINAL : Array (Array Std.U64 12#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::INTERNAL]
-    Source: 'src/goldilocks/poseidon2.rs', lines 599:4-622:6 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 631:4-654:6 -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w12.INTERNAL : Array Std.U64 22#usize :=
   Array.make 22#usize [
@@ -19682,7 +19715,7 @@ def goldilocks.poseidon2.w12.INTERNAL : Array Std.U64 22#usize :=
     ]
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::ext_linear]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 625:4-645:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 657:4-677:5 -/
 def goldilocks.poseidon2.w12.ext_linear
   (s : Array Std.U64 12#usize) : Result (Array Std.U64 12#usize) := do
   let i ← Array.index_usize s 0#usize
@@ -19750,7 +19783,7 @@ def goldilocks.poseidon2.w12.ext_linear
   Array.update s11 11#usize i43
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::full_round]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 650:8-653:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 682:8-685:9 -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.full_round_loop.body
   (rc : Array Std.U64 12#usize) (s : Array Std.U64 12#usize) (i : Std.Usize) :
@@ -19769,7 +19802,7 @@ def goldilocks.poseidon2.w12.full_round_loop.body
   else ok (done s)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::full_round]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 650:8-653:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 682:8-685:9 -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.full_round_loop
   (s : Array Std.U64 12#usize) (rc : Array Std.U64 12#usize) (i : Std.Usize) :
@@ -19780,7 +19813,7 @@ def goldilocks.poseidon2.w12.full_round_loop
     (s, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::full_round]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 648:4-655:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 680:4-687:5 -/
 def goldilocks.poseidon2.w12.full_round
   (s : Array Std.U64 12#usize) (rc : Array Std.U64 12#usize) :
   Result (Array Std.U64 12#usize)
@@ -19789,7 +19822,7 @@ def goldilocks.poseidon2.w12.full_round
   goldilocks.poseidon2.w12.ext_linear s1
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::partial_step]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 665:4-721:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 697:4-753:5 -/
 def goldilocks.poseidon2.w12.partial_step
   (s : Array Std.U64 12#usize) (nrest : Std.U64) (rc : Std.U64) :
   Result (Std.U64 × (Array Std.U64 12#usize))
@@ -19865,7 +19898,7 @@ def goldilocks.poseidon2.w12.partial_step
   ok (i26, s12)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::neg_sum_rest]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 728:8-731:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 760:8-763:9 -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.neg_sum_rest_loop.body
   (s : Array Std.U64 12#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -19880,7 +19913,7 @@ def goldilocks.poseidon2.w12.neg_sum_rest_loop.body
   else ok (done nr)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::neg_sum_rest]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 728:8-731:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 760:8-763:9 -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.neg_sum_rest_loop
   (s : Array Std.U64 12#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -19891,14 +19924,14 @@ def goldilocks.poseidon2.w12.neg_sum_rest_loop
     (nr, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::neg_sum_rest]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 725:4-733:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 757:4-765:5 -/
 @[reducible]
 def goldilocks.poseidon2.w12.neg_sum_rest
   (s : Array Std.U64 12#usize) : Result Std.U64 := do
   goldilocks.poseidon2.w12.neg_sum_rest_loop s 0#u64 1#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 740:8-743:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 772:8-775:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.permute_loop0.body
@@ -19916,7 +19949,7 @@ def goldilocks.poseidon2.w12.permute_loop0.body
   else ok (done s)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 740:8-743:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 772:8-775:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.permute_loop0
@@ -19929,7 +19962,7 @@ def goldilocks.poseidon2.w12.permute_loop0
     (s, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop body 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 751:8-754:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 783:8-786:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.permute_loop1.body
@@ -19946,7 +19979,7 @@ def goldilocks.poseidon2.w12.permute_loop1.body
   else ok (done s)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 751:8-754:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 783:8-786:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.permute_loop1
@@ -19959,7 +19992,7 @@ def goldilocks.poseidon2.w12.permute_loop1
     (s, nrest, r)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop body 2:
-    Source: 'src/goldilocks/poseidon2.rs', lines 760:8-763:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 792:8-795:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.permute_loop2.body
@@ -19977,7 +20010,7 @@ def goldilocks.poseidon2.w12.permute_loop2.body
   else ok (done state)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop 2:
-    Source: 'src/goldilocks/poseidon2.rs', lines 760:8-763:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 792:8-795:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.permute_loop2
@@ -19991,7 +20024,7 @@ def goldilocks.poseidon2.w12.permute_loop2
     (state, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::permute]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 737:4-764:5
+    Source: 'src/goldilocks/poseidon2.rs', lines 769:4-796:5
     Visibility: public -/
 def goldilocks.poseidon2.w12.permute
   (state : Array goldilocks.Goldilocks 12#usize) :
@@ -20021,7 +20054,7 @@ def goldilocks.poseidon2.w12.permute
   goldilocks.poseidon2.w12.permute_loop2 state s11 0#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::digest]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 766:4-768:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 798:4-800:5 -/
 def goldilocks.poseidon2.w12.digest
   (st : Array goldilocks.Goldilocks 12#usize) :
   Result (Array goldilocks.Goldilocks 4#usize)
@@ -20033,7 +20066,7 @@ def goldilocks.poseidon2.w12.digest
   ok (Array.make 4#usize [ g, g1, g2, g3 ])
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::compress]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 782:8-786:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 818:8-822:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.compress_loop.body
@@ -20056,7 +20089,7 @@ def goldilocks.poseidon2.w12.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::compress]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 782:8-786:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 818:8-822:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.compress_loop
@@ -20071,7 +20104,7 @@ def goldilocks.poseidon2.w12.compress_loop
     (st, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::compress]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 779:4-790:5
+    Source: 'src/goldilocks/poseidon2.rs', lines 815:4-826:5
     Visibility: public -/
 def goldilocks.poseidon2.w12.compress
   (domain : goldilocks.Goldilocks) (left : Array goldilocks.Goldilocks 4#usize)
@@ -20085,7 +20118,7 @@ def goldilocks.poseidon2.w12.compress
   goldilocks.poseidon2.w12.digest st3
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::hash]: loop body 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 803:12-807:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 841:12-845:13
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.hash_loop0_loop0.body
@@ -20111,7 +20144,7 @@ def goldilocks.poseidon2.w12.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::hash]: loop 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 803:12-807:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 841:12-845:13
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.hash_loop0_loop0
@@ -20126,7 +20159,7 @@ def goldilocks.poseidon2.w12.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::hash]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 801:8-809:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 839:8-847:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.hash_loop0.body
@@ -20145,7 +20178,7 @@ def goldilocks.poseidon2.w12.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::hash]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 801:8-809:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 839:8-847:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.hash_loop0
@@ -20158,7 +20191,7 @@ def goldilocks.poseidon2.w12.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::hash]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 793:4-811:5
+    Source: 'src/goldilocks/poseidon2.rs', lines 831:4-849:5
     Visibility: public -/
 def goldilocks.poseidon2.w12.hash
   (domain : goldilocks.Goldilocks) (input : Slice goldilocks.Goldilocks) :
@@ -20182,21 +20215,21 @@ def goldilocks.poseidon2.w12.hash
   goldilocks.poseidon2.w12.digest st3
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::LEAF_DOMAIN]
-    Source: 'src/goldilocks/poseidon2.rs', lines 823:8-823:58
+    Source: 'src/goldilocks/poseidon2.rs', lines 861:8-861:58
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w12.merkle.LEAF_DOMAIN : goldilocks.Goldilocks :=
   1#u64
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::NODE_DOMAIN]
-    Source: 'src/goldilocks/poseidon2.rs', lines 825:8-825:58
+    Source: 'src/goldilocks/poseidon2.rs', lines 863:8-863:58
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w12.merkle.NODE_DOMAIN : goldilocks.Goldilocks :=
   2#u64
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::leaf]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 828:8-830:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 870:8-872:9
     Visibility: public -/
 def goldilocks.poseidon2.w12.merkle.leaf
   (domain : goldilocks.Goldilocks) (input : Slice goldilocks.Goldilocks) :
@@ -20205,7 +20238,7 @@ def goldilocks.poseidon2.w12.merkle.leaf
   goldilocks.poseidon2.w12.hash domain input
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::node]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 833:8-835:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 875:8-877:9
     Visibility: public -/
 def goldilocks.poseidon2.w12.merkle.node
   (left : Array goldilocks.Goldilocks 4#usize)
@@ -20216,7 +20249,7 @@ def goldilocks.poseidon2.w12.merkle.node
     left right
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::root_from_path]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 843:12-851:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 885:12-893:13
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.merkle.root_from_path_loop.body
@@ -20245,7 +20278,7 @@ def goldilocks.poseidon2.w12.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::root_from_path]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 843:12-851:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 885:12-893:13
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.merkle.root_from_path_loop
@@ -20260,7 +20293,7 @@ def goldilocks.poseidon2.w12.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::root_from_path]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 839:8-853:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 881:8-895:9
     Visibility: public -/
 @[reducible]
 def goldilocks.poseidon2.w12.merkle.root_from_path
@@ -20272,7 +20305,7 @@ def goldilocks.poseidon2.w12.merkle.root_from_path
     0#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::verify_path]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 874:12-881:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 916:12-923:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.merkle.verify_path_loop0.body
@@ -20291,7 +20324,7 @@ def goldilocks.poseidon2.w12.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::verify_path]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 874:12-881:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 916:12-923:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.merkle.verify_path_loop0
@@ -20305,7 +20338,7 @@ def goldilocks.poseidon2.w12.merkle.verify_path_loop0
     i
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::verify_path]: loop body 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 874:12-881:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 916:12-923:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w12.merkle.verify_path_loop1.body
@@ -20324,7 +20357,7 @@ def goldilocks.poseidon2.w12.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::verify_path]: loop 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 874:12-881:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 916:12-923:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w12.merkle.verify_path_loop1
@@ -20338,7 +20371,7 @@ def goldilocks.poseidon2.w12.merkle.verify_path_loop1
     i
 
 /-- [solmath_fields::goldilocks::poseidon2::w12::merkle::verify_path]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 859:8-881:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 901:8-923:9
     Visibility: public -/
 def goldilocks.poseidon2.w12.merkle.verify_path
   (root : Array goldilocks.Goldilocks 4#usize)
@@ -20366,25 +20399,25 @@ def goldilocks.poseidon2.w12.merkle.verify_path
       goldilocks.poseidon2.w12.merkle.verify_path_loop1 root computed 0#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::WIDTH]
-    Source: 'src/goldilocks/poseidon2.rs', lines 893:4-893:32
+    Source: 'src/goldilocks/poseidon2.rs', lines 935:4-935:32
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w16.WIDTH : Std.Usize := 16#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::RATE]
-    Source: 'src/goldilocks/poseidon2.rs', lines 895:4-895:31
+    Source: 'src/goldilocks/poseidon2.rs', lines 937:4-937:31
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w16.RATE : Std.Usize := 12#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::DIGEST]
-    Source: 'src/goldilocks/poseidon2.rs', lines 897:4-897:32
+    Source: 'src/goldilocks/poseidon2.rs', lines 939:4-939:32
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w16.DIGEST : Std.Usize := 4#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::INITIAL]
-    Source: 'src/goldilocks/poseidon2.rs', lines 901:4-974:6 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 943:4-1016:6 -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w16.INITIAL
   : Array (Array Std.U64 16#usize) 4#usize :=
@@ -20432,7 +20465,7 @@ def goldilocks.poseidon2.w16.INITIAL
     ]
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::FINAL]
-    Source: 'src/goldilocks/poseidon2.rs', lines 976:4-1049:6 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1018:4-1091:6 -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w16.FINAL : Array (Array Std.U64 16#usize) 4#usize :=
   Array.make 4#usize [
@@ -20478,7 +20511,7 @@ def goldilocks.poseidon2.w16.FINAL : Array (Array Std.U64 16#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::INTERNAL]
-    Source: 'src/goldilocks/poseidon2.rs', lines 1051:4-1074:6 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1093:4-1116:6 -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w16.INTERNAL : Array Std.U64 22#usize :=
   Array.make 22#usize [
@@ -20494,7 +20527,7 @@ def goldilocks.poseidon2.w16.INTERNAL : Array Std.U64 22#usize :=
     ]
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::ext_linear]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1077:4-1102:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1119:4-1144:5 -/
 def goldilocks.poseidon2.w16.ext_linear
   (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
   let i ← Array.index_usize s 0#usize
@@ -20583,7 +20616,7 @@ def goldilocks.poseidon2.w16.ext_linear
   Array.update s15 15#usize i59
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::full_round]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1107:8-1110:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1149:8-1152:9 -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.full_round_loop.body
   (rc : Array Std.U64 16#usize) (s : Array Std.U64 16#usize) (i : Std.Usize) :
@@ -20602,7 +20635,7 @@ def goldilocks.poseidon2.w16.full_round_loop.body
   else ok (done s)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::full_round]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1107:8-1110:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1149:8-1152:9 -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.full_round_loop
   (s : Array Std.U64 16#usize) (rc : Array Std.U64 16#usize) (i : Std.Usize) :
@@ -20613,7 +20646,7 @@ def goldilocks.poseidon2.w16.full_round_loop
     (s, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::full_round]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1105:4-1112:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1147:4-1154:5 -/
 def goldilocks.poseidon2.w16.full_round
   (s : Array Std.U64 16#usize) (rc : Array Std.U64 16#usize) :
   Result (Array Std.U64 16#usize)
@@ -20622,7 +20655,7 @@ def goldilocks.poseidon2.w16.full_round
   goldilocks.poseidon2.w16.ext_linear s1
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::partial_step]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1122:4-1194:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1164:4-1236:5 -/
 def goldilocks.poseidon2.w16.partial_step
   (s : Array Std.U64 16#usize) (nrest : Std.U64) (rc : Std.U64) :
   Result (Std.U64 × (Array Std.U64 16#usize))
@@ -20718,7 +20751,7 @@ def goldilocks.poseidon2.w16.partial_step
   ok (i34, s16)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::neg_sum_rest]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1201:8-1204:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1243:8-1246:9 -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.neg_sum_rest_loop.body
   (s : Array Std.U64 16#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -20733,7 +20766,7 @@ def goldilocks.poseidon2.w16.neg_sum_rest_loop.body
   else ok (done nr)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::neg_sum_rest]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1201:8-1204:9 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1243:8-1246:9 -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.neg_sum_rest_loop
   (s : Array Std.U64 16#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -20744,14 +20777,14 @@ def goldilocks.poseidon2.w16.neg_sum_rest_loop
     (nr, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::neg_sum_rest]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1198:4-1206:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1240:4-1248:5 -/
 @[reducible]
 def goldilocks.poseidon2.w16.neg_sum_rest
   (s : Array Std.U64 16#usize) : Result Std.U64 := do
   goldilocks.poseidon2.w16.neg_sum_rest_loop s 0#u64 1#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1213:8-1216:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1255:8-1258:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.permute_loop0.body
@@ -20769,7 +20802,7 @@ def goldilocks.poseidon2.w16.permute_loop0.body
   else ok (done s)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1213:8-1216:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1255:8-1258:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.permute_loop0
@@ -20782,7 +20815,7 @@ def goldilocks.poseidon2.w16.permute_loop0
     (s, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop body 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1224:8-1227:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1266:8-1269:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.permute_loop1.body
@@ -20799,7 +20832,7 @@ def goldilocks.poseidon2.w16.permute_loop1.body
   else ok (done s)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1224:8-1227:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1266:8-1269:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.permute_loop1
@@ -20812,7 +20845,7 @@ def goldilocks.poseidon2.w16.permute_loop1
     (s, nrest, r)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop body 2:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1233:8-1236:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1275:8-1278:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.permute_loop2.body
@@ -20830,7 +20863,7 @@ def goldilocks.poseidon2.w16.permute_loop2.body
   else ok (done state)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop 2:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1233:8-1236:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1275:8-1278:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.permute_loop2
@@ -20844,7 +20877,7 @@ def goldilocks.poseidon2.w16.permute_loop2
     (state, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::permute]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1210:4-1237:5
+    Source: 'src/goldilocks/poseidon2.rs', lines 1252:4-1279:5
     Visibility: public -/
 def goldilocks.poseidon2.w16.permute
   (state : Array goldilocks.Goldilocks 16#usize) :
@@ -20874,7 +20907,7 @@ def goldilocks.poseidon2.w16.permute
   goldilocks.poseidon2.w16.permute_loop2 state s11 0#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::digest]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1239:4-1241:5 -/
+    Source: 'src/goldilocks/poseidon2.rs', lines 1281:4-1283:5 -/
 def goldilocks.poseidon2.w16.digest
   (st : Array goldilocks.Goldilocks 16#usize) :
   Result (Array goldilocks.Goldilocks 4#usize)
@@ -20886,7 +20919,7 @@ def goldilocks.poseidon2.w16.digest
   ok (Array.make 4#usize [ g, g1, g2, g3 ])
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::compress]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1255:8-1259:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1301:8-1305:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.compress_loop.body
@@ -20909,7 +20942,7 @@ def goldilocks.poseidon2.w16.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::compress]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1255:8-1259:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1301:8-1305:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.compress_loop
@@ -20924,7 +20957,7 @@ def goldilocks.poseidon2.w16.compress_loop
     (st, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::compress]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1252:4-1263:5
+    Source: 'src/goldilocks/poseidon2.rs', lines 1298:4-1309:5
     Visibility: public -/
 def goldilocks.poseidon2.w16.compress
   (domain : goldilocks.Goldilocks) (left : Array goldilocks.Goldilocks 4#usize)
@@ -20938,7 +20971,7 @@ def goldilocks.poseidon2.w16.compress
   goldilocks.poseidon2.w16.digest st3
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::hash]: loop body 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1276:12-1280:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 1324:12-1328:13
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.hash_loop0_loop0.body
@@ -20964,7 +20997,7 @@ def goldilocks.poseidon2.w16.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::hash]: loop 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1276:12-1280:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 1324:12-1328:13
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.hash_loop0_loop0
@@ -20979,7 +21012,7 @@ def goldilocks.poseidon2.w16.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::hash]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1274:8-1282:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1322:8-1330:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.hash_loop0.body
@@ -20998,7 +21031,7 @@ def goldilocks.poseidon2.w16.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::hash]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1274:8-1282:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1322:8-1330:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.hash_loop0
@@ -21011,7 +21044,7 @@ def goldilocks.poseidon2.w16.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::hash]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1266:4-1284:5
+    Source: 'src/goldilocks/poseidon2.rs', lines 1314:4-1332:5
     Visibility: public -/
 def goldilocks.poseidon2.w16.hash
   (domain : goldilocks.Goldilocks) (input : Slice goldilocks.Goldilocks) :
@@ -21035,21 +21068,21 @@ def goldilocks.poseidon2.w16.hash
   goldilocks.poseidon2.w16.digest st3
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::LEAF_DOMAIN]
-    Source: 'src/goldilocks/poseidon2.rs', lines 1296:8-1296:58
+    Source: 'src/goldilocks/poseidon2.rs', lines 1344:8-1344:58
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w16.merkle.LEAF_DOMAIN : goldilocks.Goldilocks :=
   1#u64
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::NODE_DOMAIN]
-    Source: 'src/goldilocks/poseidon2.rs', lines 1298:8-1298:58
+    Source: 'src/goldilocks/poseidon2.rs', lines 1346:8-1346:58
     Visibility: public -/
 @[global_simps, irreducible]
 def goldilocks.poseidon2.w16.merkle.NODE_DOMAIN : goldilocks.Goldilocks :=
   2#u64
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::leaf]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1301:8-1303:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1353:8-1355:9
     Visibility: public -/
 def goldilocks.poseidon2.w16.merkle.leaf
   (domain : goldilocks.Goldilocks) (input : Slice goldilocks.Goldilocks) :
@@ -21058,7 +21091,7 @@ def goldilocks.poseidon2.w16.merkle.leaf
   goldilocks.poseidon2.w16.hash domain input
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::node]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1306:8-1308:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1358:8-1360:9
     Visibility: public -/
 def goldilocks.poseidon2.w16.merkle.node
   (left : Array goldilocks.Goldilocks 4#usize)
@@ -21069,7 +21102,7 @@ def goldilocks.poseidon2.w16.merkle.node
     left right
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::root_from_path]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1316:12-1324:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 1368:12-1376:13
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.merkle.root_from_path_loop.body
@@ -21098,7 +21131,7 @@ def goldilocks.poseidon2.w16.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::root_from_path]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1316:12-1324:13
+    Source: 'src/goldilocks/poseidon2.rs', lines 1368:12-1376:13
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.merkle.root_from_path_loop
@@ -21113,7 +21146,7 @@ def goldilocks.poseidon2.w16.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::root_from_path]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1312:8-1326:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1364:8-1378:9
     Visibility: public -/
 @[reducible]
 def goldilocks.poseidon2.w16.merkle.root_from_path
@@ -21125,7 +21158,7 @@ def goldilocks.poseidon2.w16.merkle.root_from_path
     0#usize
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::verify_path]: loop body 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1347:12-1354:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1399:12-1406:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.merkle.verify_path_loop0.body
@@ -21144,7 +21177,7 @@ def goldilocks.poseidon2.w16.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::verify_path]: loop 0:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1347:12-1354:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1399:12-1406:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.merkle.verify_path_loop0
@@ -21158,7 +21191,7 @@ def goldilocks.poseidon2.w16.merkle.verify_path_loop0
     i
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::verify_path]: loop body 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1347:12-1354:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1399:12-1406:9
     Visibility: public -/
 @[rust_loop_body]
 def goldilocks.poseidon2.w16.merkle.verify_path_loop1.body
@@ -21177,7 +21210,7 @@ def goldilocks.poseidon2.w16.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::verify_path]: loop 1:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1347:12-1354:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1399:12-1406:9
     Visibility: public -/
 @[rust_loop]
 def goldilocks.poseidon2.w16.merkle.verify_path_loop1
@@ -21191,7 +21224,7 @@ def goldilocks.poseidon2.w16.merkle.verify_path_loop1
     i
 
 /-- [solmath_fields::goldilocks::poseidon2::w16::merkle::verify_path]:
-    Source: 'src/goldilocks/poseidon2.rs', lines 1332:8-1354:9
+    Source: 'src/goldilocks/poseidon2.rs', lines 1384:8-1406:9
     Visibility: public -/
 def goldilocks.poseidon2.w16.merkle.verify_path
   (root : Array goldilocks.Goldilocks 4#usize)
@@ -21419,8 +21452,22 @@ def koala_bear.decic.Decic.new
   := do
   ok { lo, hi }
 
-/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::from_f]:
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::lo]:
     Source: 'src/koala_bear/decic.rs', lines 51:4-53:5
+    Visibility: public -/
+def koala_bear.decic.Decic.impl.lo
+  (self : koala_bear.decic.Decic) : Result koala_bear.quintic.Quintic := do
+  ok self.lo
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::hi]:
+    Source: 'src/koala_bear/decic.rs', lines 57:4-59:5
+    Visibility: public -/
+def koala_bear.decic.Decic.impl.hi
+  (self : koala_bear.decic.Decic) : Result koala_bear.quintic.Quintic := do
+  ok self.hi
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::from_f]:
+    Source: 'src/koala_bear/decic.rs', lines 63:4-65:5
     Visibility: public -/
 def koala_bear.decic.Decic.from_f
   (lo : koala_bear.quintic.Quintic) : Result koala_bear.decic.Decic := do
@@ -21434,7 +21481,7 @@ def koala_bear.quintic.Quintic.from_base
   ok (Array.make 5#usize [ v, 0#u32, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::from_base]:
-    Source: 'src/koala_bear/decic.rs', lines 57:4-62:5
+    Source: 'src/koala_bear/decic.rs', lines 69:4-74:5
     Visibility: public -/
 def koala_bear.decic.Decic.from_base
   (v : koala_bear.KoalaBear) : Result koala_bear.decic.Decic := do
@@ -21521,7 +21568,7 @@ def koala_bear.quintic.Quintic.from_le_bytes
       (Array.make 5#usize [ l0, l1, l2, l3, l4 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::from_le_bytes]:
-    Source: 'src/koala_bear/decic.rs', lines 66:4-79:5
+    Source: 'src/koala_bear/decic.rs', lines 78:4-91:5
     Visibility: public -/
 def koala_bear.decic.Decic.from_le_bytes
   (b : Slice Std.U8) : Result (Option koala_bear.decic.Decic) := do
@@ -21608,7 +21655,7 @@ def koala_bear.quintic.Quintic.to_le_bytes
   koala_bear.quintic.Quintic.write_le_bytes self out
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::to_le_bytes]:
-    Source: 'src/koala_bear/decic.rs', lines 83:4-88:5
+    Source: 'src/koala_bear/decic.rs', lines 95:4-100:5
     Visibility: public -/
 def koala_bear.decic.Decic.to_le_bytes
   (self : koala_bear.decic.Decic) : Result (Array Std.U8 40#usize) := do
@@ -21688,7 +21735,7 @@ def koala_bear.quintic.Quintic.add
   ok (Array.make 5#usize [ i6, i13, i20, i27, i34 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::add]:
-    Source: 'src/koala_bear/decic.rs', lines 92:4-97:5
+    Source: 'src/koala_bear/decic.rs', lines 104:4-109:5
     Visibility: public -/
 def koala_bear.decic.Decic.add
   (self : koala_bear.decic.Decic) (rhs : koala_bear.decic.Decic) :
@@ -21699,7 +21746,7 @@ def koala_bear.decic.Decic.add
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::add_f]:
-    Source: 'src/koala_bear/decic.rs', lines 101:4-106:5
+    Source: 'src/koala_bear/decic.rs', lines 113:4-118:5
     Visibility: public -/
 def koala_bear.decic.Decic.add_f
   (self : koala_bear.decic.Decic) (rhs : koala_bear.quintic.Quintic) :
@@ -21760,7 +21807,7 @@ def koala_bear.quintic.Quintic.sub
   ok (Array.make 5#usize [ i7, i14, i21, i28, i35 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::sub]:
-    Source: 'src/koala_bear/decic.rs', lines 110:4-115:5
+    Source: 'src/koala_bear/decic.rs', lines 122:4-127:5
     Visibility: public -/
 def koala_bear.decic.Decic.sub
   (self : koala_bear.decic.Decic) (rhs : koala_bear.decic.Decic) :
@@ -21771,7 +21818,7 @@ def koala_bear.decic.Decic.sub
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::sub_f]:
-    Source: 'src/koala_bear/decic.rs', lines 119:4-124:5
+    Source: 'src/koala_bear/decic.rs', lines 131:4-136:5
     Visibility: public -/
 def koala_bear.decic.Decic.sub_f
   (self : koala_bear.decic.Decic) (rhs : koala_bear.quintic.Quintic) :
@@ -21808,7 +21855,7 @@ def koala_bear.quintic.Quintic.neg
   ok (Array.make 5#usize [ i3, i7, i11, i15, i19 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::neg]:
-    Source: 'src/koala_bear/decic.rs', lines 128:4-133:5
+    Source: 'src/koala_bear/decic.rs', lines 140:4-145:5
     Visibility: public -/
 def koala_bear.decic.Decic.neg
   (self : koala_bear.decic.Decic) : Result koala_bear.decic.Decic := do
@@ -21824,7 +21871,7 @@ def koala_bear.quintic.Quintic.double
   koala_bear.quintic.Quintic.add self self
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::double]:
-    Source: 'src/koala_bear/decic.rs', lines 137:4-142:5
+    Source: 'src/koala_bear/decic.rs', lines 149:4-154:5
     Visibility: public -/
 def koala_bear.decic.Decic.double
   (self : koala_bear.decic.Decic) : Result koala_bear.decic.Decic := do
@@ -21863,7 +21910,7 @@ def koala_bear.quintic.Quintic.mul_base
   ok (Array.make 5#usize [ i3, i7, i11, i15, i19 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul_base]:
-    Source: 'src/koala_bear/decic.rs', lines 146:4-151:5
+    Source: 'src/koala_bear/decic.rs', lines 158:4-163:5
     Visibility: public -/
 def koala_bear.decic.Decic.mul_base
   (self : koala_bear.decic.Decic) (rhs : koala_bear.KoalaBear) :
@@ -21982,7 +22029,7 @@ def koala_bear.quintic.Quintic.mul
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul_f]:
-    Source: 'src/koala_bear/decic.rs', lines 155:4-160:5
+    Source: 'src/koala_bear/decic.rs', lines 167:4-172:5
     Visibility: public -/
 def koala_bear.decic.Decic.mul_f
   (self : koala_bear.decic.Decic) (rhs : koala_bear.quintic.Quintic) :
@@ -22029,7 +22076,7 @@ def koala_bear.quintic.Quintic.mul_add
   ok (Array.make 5#usize [ i4, i9, i14, i19, i24 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul_f_add]:
-    Source: 'src/koala_bear/decic.rs', lines 164:4-169:5
+    Source: 'src/koala_bear/decic.rs', lines 176:4-181:5
     Visibility: public -/
 def koala_bear.decic.Decic.mul_f_add
   (self : koala_bear.decic.Decic) (rhs : koala_bear.quintic.Quintic)
@@ -22041,7 +22088,7 @@ def koala_bear.decic.Decic.mul_f_add
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul]:
-    Source: 'src/koala_bear/decic.rs', lines 178:4-224:5
+    Source: 'src/koala_bear/decic.rs', lines 190:4-236:5
     Visibility: public -/
 def koala_bear.decic.Decic.mul
   (self : koala_bear.decic.Decic) (rhs : koala_bear.decic.Decic) :
@@ -22139,7 +22186,7 @@ def koala_bear.decic.Decic.mul
     }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul_add]:
-    Source: 'src/koala_bear/decic.rs', lines 231:4-307:5
+    Source: 'src/koala_bear/decic.rs', lines 243:4-319:5
     Visibility: public -/
 def koala_bear.decic.Decic.mul_add
   (self : koala_bear.decic.Decic) (rhs : koala_bear.decic.Decic)
@@ -22448,7 +22495,7 @@ def koala_bear.quintic.Quintic.mul_double
   ok (Array.make 5#usize [ i63, i65, i67, i69, i71 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::square]:
-    Source: 'src/koala_bear/decic.rs', lines 311:4-323:5
+    Source: 'src/koala_bear/decic.rs', lines 323:4-335:5
     Visibility: public -/
 def koala_bear.decic.Decic.square
   (self : koala_bear.decic.Decic) : Result koala_bear.decic.Decic := do
@@ -22493,7 +22540,7 @@ def koala_bear.decic.Decic.square
   ok { lo := (Array.make 5#usize [ i6, i13, i20, i27, i34 ]), hi }
 
 /-- [solmath_fields::koala_bear::quintic::frob_apply]:
-    Source: 'src/koala_bear/quintic.rs', lines 1261:0-1298:1
+    Source: 'src/koala_bear/quintic.rs', lines 1287:0-1324:1
     Visibility: public -/
 def koala_bear.quintic.frob_apply
   (a : koala_bear.quintic.Quintic)
@@ -22578,7 +22625,7 @@ def koala_bear.quintic.frob_apply
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::koala_bear::quintic::FROB2]
-    Source: 'src/koala_bear/quintic.rs', lines 1231:0-1254:2
+    Source: 'src/koala_bear/quintic.rs', lines 1257:0-1280:2
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
@@ -22600,7 +22647,7 @@ def koala_bear.quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::koala_bear::quintic::FROB1]
-    Source: 'src/koala_bear/quintic.rs', lines 1198:0-1227:2
+    Source: 'src/koala_bear/quintic.rs', lines 1224:0-1253:2
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.quintic.FROB1 : Array (Array Std.U64 5#usize) 4#usize :=
@@ -22662,7 +22709,7 @@ def koala_bear.KoalaBear.square
   koala_bear.KoalaBear.mul self self
 
 /-- [solmath_fields::koala_bear::pow2]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 413:4-416:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 417:4-420:5 -/
 @[rust_loop_body]
 def koala_bear.pow2_loop.body
   (x : koala_bear.KoalaBear) (k : Std.U32) :
@@ -22676,7 +22723,7 @@ def koala_bear.pow2_loop.body
   else ok (done x)
 
 /-- [solmath_fields::koala_bear::pow2]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 413:4-416:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 417:4-420:5 -/
 @[rust_loop]
 def koala_bear.pow2_loop
   (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
@@ -22685,14 +22732,14 @@ def koala_bear.pow2_loop
     (x, k)
 
 /-- [solmath_fields::koala_bear::pow2]:
-    Source: 'src/koala_bear/mod.rs', lines 412:0-418:1 -/
+    Source: 'src/koala_bear/mod.rs', lines 416:0-422:1 -/
 @[reducible]
 def koala_bear.pow2
   (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
   koala_bear.pow2_loop x k
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::try_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 163:4-176:5
+    Source: 'src/koala_bear/mod.rs', lines 166:4-179:5
     Visibility: public -/
 def koala_bear.KoalaBear.try_inv
   (self : koala_bear.KoalaBear) : Result (Option koala_bear.KoalaBear) := do
@@ -22716,7 +22763,7 @@ def koala_bear.KoalaBear.try_inv
     ok (some kb7)
 
 /-- [solmath_fields::koala_bear::quintic::inv_f]:
-    Source: 'src/koala_bear/quintic.rs', lines 1307:0-1332:1
+    Source: 'src/koala_bear/quintic.rs', lines 1333:0-1358:1
     Visibility: public -/
 def koala_bear.quintic.inv_f
   (x : koala_bear.quintic.Quintic) :
@@ -22771,13 +22818,13 @@ def koala_bear.quintic.inv_f
               ok (some q)
 
 /-- [solmath_fields::koala_bear::decic::norm_sq_diff::WP]
-    Source: 'src/koala_bear/decic.rs', lines 512:4-512:34 -/
+    Source: 'src/koala_bear/decic.rs', lines 530:4-530:34 -/
 @[global_simps, irreducible]
 def koala_bear.decic.norm_sq_diff.WP : Result Std.U64 :=
   koala_bear.decic.W_U64 * koala_bear.quintic.P_U64
 
 /-- [solmath_fields::koala_bear::decic::norm_sq_diff]:
-    Source: 'src/koala_bear/decic.rs', lines 511:0-542:1 -/
+    Source: 'src/koala_bear/decic.rs', lines 529:0-560:1 -/
 def koala_bear.decic.norm_sq_diff
   (a : koala_bear.quintic.Quintic) (b : koala_bear.quintic.Quintic) :
   Result koala_bear.quintic.Quintic
@@ -22828,7 +22875,7 @@ def koala_bear.decic.norm_sq_diff
   ok (Array.make 5#usize [ i8, i16, i24, i32, i40 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::try_inv]:
-    Source: 'src/koala_bear/decic.rs', lines 328:4-338:5
+    Source: 'src/koala_bear/decic.rs', lines 340:4-350:5
     Visibility: public -/
 def koala_bear.decic.Decic.try_inv
   (self : koala_bear.decic.Decic) :
@@ -22852,7 +22899,7 @@ def koala_bear.quintic.red_u64 (x : Std.U64) : Result Std.U32 := do
   ok (UScalar.cast .U32 i)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::ScalarDot}::finish]:
-    Source: 'src/koala_bear/quintic.rs', lines 1136:4-1144:5
+    Source: 'src/koala_bear/quintic.rs', lines 1162:4-1170:5
     Visibility: public -/
 def koala_bear.quintic.ScalarDot.finish
   (self : koala_bear.quintic.ScalarDot) :
@@ -22877,7 +22924,7 @@ def koala_bear.quintic.fold_u64 (x : Std.U64) : Result Std.U64 := do
   x % koala_bear.quintic.P_U64
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::ScalarDot}::push]:
-    Source: 'src/koala_bear/quintic.rs', lines 1117:4-1132:5
+    Source: 'src/koala_bear/quintic.rs', lines 1143:4-1158:5
     Visibility: public -/
 def koala_bear.quintic.ScalarDot.push
   (self : koala_bear.quintic.ScalarDot) (x : koala_bear.quintic.Quintic)
@@ -22940,7 +22987,7 @@ def koala_bear.quintic.ScalarDot.push
        ok { sums := a4, count := i25 }
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::ScalarDot}::new]:
-    Source: 'src/koala_bear/quintic.rs', lines 1108:4-1113:5
+    Source: 'src/koala_bear/quintic.rs', lines 1130:4-1135:5
     Visibility: public -/
 def koala_bear.quintic.ScalarDot.new
   : Result koala_bear.quintic.ScalarDot := do
@@ -22948,7 +22995,7 @@ def koala_bear.quintic.ScalarDot.new
   ok { sums := a, count := 0#usize }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]: loop body 0:
-    Source: 'src/koala_bear/decic.rs', lines 345:8-348:9
+    Source: 'src/koala_bear/decic.rs', lines 357:8-360:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.dot_base_loop0.body
@@ -22967,7 +23014,7 @@ def koala_bear.decic.Decic.dot_base_loop0.body
   else ok (done lo)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]: loop 0:
-    Source: 'src/koala_bear/decic.rs', lines 345:8-348:9
+    Source: 'src/koala_bear/decic.rs', lines 357:8-360:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.dot_base_loop0
@@ -22980,7 +23027,7 @@ def koala_bear.decic.Decic.dot_base_loop0
     (lo, i)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]: loop body 1:
-    Source: 'src/koala_bear/decic.rs', lines 351:8-354:9
+    Source: 'src/koala_bear/decic.rs', lines 363:8-366:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.dot_base_loop1.body
@@ -22999,7 +23046,7 @@ def koala_bear.decic.Decic.dot_base_loop1.body
   else ok (done hi)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]: loop 1:
-    Source: 'src/koala_bear/decic.rs', lines 351:8-354:9
+    Source: 'src/koala_bear/decic.rs', lines 363:8-366:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.dot_base_loop1
@@ -23012,7 +23059,7 @@ def koala_bear.decic.Decic.dot_base_loop1
     (hi, i)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]:
-    Source: 'src/koala_bear/decic.rs', lines 341:4-359:5
+    Source: 'src/koala_bear/decic.rs', lines 353:4-371:5
     Visibility: public -/
 def koala_bear.decic.Decic.dot_base
   (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.KoalaBear) :
@@ -23031,7 +23078,7 @@ def koala_bear.decic.Decic.dot_base
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]: loop body 0:
-    Source: 'src/koala_bear/decic.rs', lines 366:8-369:9
+    Source: 'src/koala_bear/decic.rs', lines 378:8-381:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.dot_f_loop0.body
@@ -23050,7 +23097,7 @@ def koala_bear.decic.Decic.dot_f_loop0.body
   else ok (done lo)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]: loop 0:
-    Source: 'src/koala_bear/decic.rs', lines 366:8-369:9
+    Source: 'src/koala_bear/decic.rs', lines 378:8-381:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.dot_f_loop0
@@ -23063,7 +23110,7 @@ def koala_bear.decic.Decic.dot_f_loop0
     (lo, i)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]: loop body 1:
-    Source: 'src/koala_bear/decic.rs', lines 372:8-375:9
+    Source: 'src/koala_bear/decic.rs', lines 384:8-387:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.dot_f_loop1.body
@@ -23082,7 +23129,7 @@ def koala_bear.decic.Decic.dot_f_loop1.body
   else ok (done hi)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]: loop 1:
-    Source: 'src/koala_bear/decic.rs', lines 372:8-375:9
+    Source: 'src/koala_bear/decic.rs', lines 384:8-387:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.dot_f_loop1
@@ -23095,7 +23142,7 @@ def koala_bear.decic.Decic.dot_f_loop1
     (hi, i)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]:
-    Source: 'src/koala_bear/decic.rs', lines 362:4-377:5
+    Source: 'src/koala_bear/decic.rs', lines 374:4-389:5
     Visibility: public -/
 def koala_bear.decic.Decic.dot_f
   (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.quintic.Quintic) :
@@ -23115,7 +23162,7 @@ def koala_bear.decic.Decic.dot_f
   ok { lo, hi }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop body 0:
-    Source: 'src/koala_bear/decic.rs', lines 384:8-387:9
+    Source: 'src/koala_bear/decic.rs', lines 396:8-399:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.dot_product_loop0.body
@@ -23134,7 +23181,7 @@ def koala_bear.decic.Decic.dot_product_loop0.body
   else ok (done s0)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop 0:
-    Source: 'src/koala_bear/decic.rs', lines 384:8-387:9
+    Source: 'src/koala_bear/decic.rs', lines 396:8-399:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.dot_product_loop0
@@ -23148,7 +23195,7 @@ def koala_bear.decic.Decic.dot_product_loop0
     (s0, i)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop body 1:
-    Source: 'src/koala_bear/decic.rs', lines 390:8-393:9
+    Source: 'src/koala_bear/decic.rs', lines 402:8-405:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.dot_product_loop1.body
@@ -23167,7 +23214,7 @@ def koala_bear.decic.Decic.dot_product_loop1.body
   else ok (done s1)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop 1:
-    Source: 'src/koala_bear/decic.rs', lines 390:8-393:9
+    Source: 'src/koala_bear/decic.rs', lines 402:8-405:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.dot_product_loop1
@@ -23181,7 +23228,7 @@ def koala_bear.decic.Decic.dot_product_loop1
     (s1, i)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop body 2:
-    Source: 'src/koala_bear/decic.rs', lines 396:8-399:9
+    Source: 'src/koala_bear/decic.rs', lines 408:8-411:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.dot_product_loop2.body
@@ -23202,7 +23249,7 @@ def koala_bear.decic.Decic.dot_product_loop2.body
   else ok (done s2)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop 2:
-    Source: 'src/koala_bear/decic.rs', lines 396:8-399:9
+    Source: 'src/koala_bear/decic.rs', lines 408:8-411:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.dot_product_loop2
@@ -23216,7 +23263,7 @@ def koala_bear.decic.Decic.dot_product_loop2
     (s2, i)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]:
-    Source: 'src/koala_bear/decic.rs', lines 380:4-409:5
+    Source: 'src/koala_bear/decic.rs', lines 392:4-421:5
     Visibility: public -/
 def koala_bear.decic.Decic.dot_product
   (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.decic.Decic) :
@@ -23276,7 +23323,7 @@ def koala_bear.decic.Decic.dot_product
   ok { lo := (Array.make 5#usize [ i8, i15, i22, i29, i36 ]), hi }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]: loop body 0:
-    Source: 'src/koala_bear/decic.rs', lines 432:8-437:9
+    Source: 'src/koala_bear/decic.rs', lines 446:8-451:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.batch_inv_loop0.body
@@ -23300,7 +23347,7 @@ def koala_bear.decic.Decic.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]: loop 0:
-    Source: 'src/koala_bear/decic.rs', lines 432:8-437:9
+    Source: 'src/koala_bear/decic.rs', lines 446:8-451:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.batch_inv_loop0
@@ -23315,7 +23362,7 @@ def koala_bear.decic.Decic.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]: loop body 1:
-    Source: 'src/koala_bear/decic.rs', lines 443:8-451:9
+    Source: 'src/koala_bear/decic.rs', lines 457:8-465:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.batch_inv_loop1.body
@@ -23341,7 +23388,7 @@ def koala_bear.decic.Decic.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]: loop 1:
-    Source: 'src/koala_bear/decic.rs', lines 443:8-451:9
+    Source: 'src/koala_bear/decic.rs', lines 457:8-465:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.batch_inv_loop1
@@ -23356,7 +23403,7 @@ def koala_bear.decic.Decic.batch_inv_loop1
     (vals, inv_acc, j)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]:
-    Source: 'src/koala_bear/decic.rs', lines 421:4-453:5
+    Source: 'src/koala_bear/decic.rs', lines 435:4-467:5
     Visibility: public -/
 def koala_bear.decic.Decic.batch_inv
   (vals : Slice koala_bear.decic.Decic)
@@ -23390,7 +23437,7 @@ def koala_bear.decic.Decic.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv_into]: loop body 0:
-    Source: 'src/koala_bear/decic.rs', lines 482:8-487:9
+    Source: 'src/koala_bear/decic.rs', lines 500:8-505:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.batch_inv_into_loop0.body
@@ -23413,7 +23460,7 @@ def koala_bear.decic.Decic.batch_inv_into_loop0.body
   else ok (done (out, acc))
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv_into]: loop 0:
-    Source: 'src/koala_bear/decic.rs', lines 482:8-487:9
+    Source: 'src/koala_bear/decic.rs', lines 500:8-505:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.batch_inv_into_loop0
@@ -23427,7 +23474,7 @@ def koala_bear.decic.Decic.batch_inv_into_loop0
     (out, acc, i)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv_into]: loop body 1:
-    Source: 'src/koala_bear/decic.rs', lines 493:8-501:9
+    Source: 'src/koala_bear/decic.rs', lines 511:8-519:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.decic.Decic.batch_inv_into_loop1.body
@@ -23452,7 +23499,7 @@ def koala_bear.decic.Decic.batch_inv_into_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv_into]: loop 1:
-    Source: 'src/koala_bear/decic.rs', lines 493:8-501:9
+    Source: 'src/koala_bear/decic.rs', lines 511:8-519:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.decic.Decic.batch_inv_into_loop1
@@ -23466,7 +23513,7 @@ def koala_bear.decic.Decic.batch_inv_into_loop1
     (out, inv_acc, j)
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv_into]:
-    Source: 'src/koala_bear/decic.rs', lines 472:4-503:5
+    Source: 'src/koala_bear/decic.rs', lines 490:4-521:5
     Visibility: public -/
 def koala_bear.decic.Decic.batch_inv_into
   (xs : Slice koala_bear.decic.Decic) (out : Slice koala_bear.decic.Decic) :
@@ -23491,14 +23538,14 @@ def koala_bear.decic.Decic.batch_inv_into
         ok (true, out2)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::DenseDot}::new]:
-    Source: 'src/koala_bear/quintic.rs', lines 1070:4-1072:5
+    Source: 'src/koala_bear/quintic.rs', lines 1089:4-1091:5
     Visibility: public -/
 def koala_bear.quintic.DenseDot.new : Result koala_bear.quintic.DenseDot := do
   let a := Array.repeat 5#usize 0#u64
   ok { sums := a }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::DenseDotGF}::new]:
-    Source: 'src/koala_bear/decic.rs', lines 553:4-558:5
+    Source: 'src/koala_bear/decic.rs', lines 571:4-576:5
     Visibility: public -/
 def koala_bear.decic.DenseDotGF.new : Result koala_bear.decic.DenseDotGF := do
   let dd ← koala_bear.quintic.DenseDot.new
@@ -23598,7 +23645,7 @@ def koala_bear.quintic.Quintic.mul_raw
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::DenseDot}::push]:
-    Source: 'src/koala_bear/quintic.rs', lines 1076:4-1083:5
+    Source: 'src/koala_bear/quintic.rs', lines 1098:4-1105:5
     Visibility: public -/
 def koala_bear.quintic.DenseDot.push
   (self : koala_bear.quintic.DenseDot) (x : koala_bear.quintic.Quintic)
@@ -23629,7 +23676,7 @@ def koala_bear.quintic.DenseDot.push
   ok { sums := a4 }
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::DenseDotGF}::push]:
-    Source: 'src/koala_bear/decic.rs', lines 562:4-565:5
+    Source: 'src/koala_bear/decic.rs', lines 584:4-587:5
     Visibility: public -/
 def koala_bear.decic.DenseDotGF.push
   (self : koala_bear.decic.DenseDotGF) (g : koala_bear.decic.Decic)
@@ -23641,7 +23688,7 @@ def koala_bear.decic.DenseDotGF.push
   ok { lo := dd, hi := dd1 }
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::DenseDot}::finish]:
-    Source: 'src/koala_bear/quintic.rs', lines 1087:4-1095:5
+    Source: 'src/koala_bear/quintic.rs', lines 1109:4-1117:5
     Visibility: public -/
 def koala_bear.quintic.DenseDot.finish
   (self : koala_bear.quintic.DenseDot) :
@@ -23660,7 +23707,7 @@ def koala_bear.quintic.DenseDot.finish
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::DenseDotGF}::finish]:
-    Source: 'src/koala_bear/decic.rs', lines 569:4-574:5
+    Source: 'src/koala_bear/decic.rs', lines 591:4-596:5
     Visibility: public -/
 def koala_bear.decic.DenseDotGF.finish
   (self : koala_bear.decic.DenseDotGF) : Result koala_bear.decic.Decic := do
@@ -23669,14 +23716,14 @@ def koala_bear.decic.DenseDotGF.finish
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::koala_bear::decic::{impl core::default::Default for solmath_fields::koala_bear::decic::DenseDotGF}::default]:
-    Source: 'src/koala_bear/decic.rs', lines 578:4-580:5
+    Source: 'src/koala_bear/decic.rs', lines 600:4-602:5
     Visibility: public -/
 def koala_bear.decic.DenseDotGF.Insts.CoreDefaultDefault.default
   : Result koala_bear.decic.DenseDotGF := do
   koala_bear.decic.DenseDotGF.new
 
 /-- Trait implementation: [solmath_fields::koala_bear::decic::{impl core::default::Default for solmath_fields::koala_bear::decic::DenseDotGF}]
-    Source: 'src/koala_bear/decic.rs', lines 577:0-581:1 -/
+    Source: 'src/koala_bear/decic.rs', lines 599:0-603:1 -/
 @[reducible]
 def koala_bear.decic.DenseDotGF.Insts.CoreDefaultDefault : core.default.Default
   koala_bear.decic.DenseDotGF := {
@@ -23684,7 +23731,7 @@ def koala_bear.decic.DenseDotGF.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::koala_bear::quintic::block_to_u32_limbs]:
-    Source: 'src/koala_bear/quintic.rs', lines 1355:0-1366:1 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1381:0-1392:1 -/
 def koala_bear.quintic.block_to_u32_limbs
   (block : Array Std.U8 32#usize) : Result (Array Std.U32 8#usize) := do
   let i ← Array.index_usize block 0#usize
@@ -23744,7 +23791,7 @@ def koala_bear.quintic.block_to_u32_limbs
   ok (Array.make 8#usize [ i4, i9, i14, i19, i24, i29, i34, i39 ])
 
 /-- [solmath_fields::koala_bear::quintic::div_mod_p_limbs]: loop body 0:
-    Source: 'src/koala_bear/quintic.rs', lines 1344:4-1349:5 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1370:4-1375:5 -/
 @[rust_loop_body]
 def koala_bear.quintic.div_mod_p_limbs_loop.body
   (u : Array Std.U32 8#usize) (rem : Std.U64) (k : Std.Usize) :
@@ -23766,7 +23813,7 @@ def koala_bear.quintic.div_mod_p_limbs_loop.body
   else ok (done (u, rem))
 
 /-- [solmath_fields::koala_bear::quintic::div_mod_p_limbs]: loop 0:
-    Source: 'src/koala_bear/quintic.rs', lines 1344:4-1349:5 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1370:4-1375:5 -/
 @[rust_loop]
 def koala_bear.quintic.div_mod_p_limbs_loop
   (u : Array Std.U32 8#usize) (rem : Std.U64) (k : Std.Usize) :
@@ -23778,7 +23825,7 @@ def koala_bear.quintic.div_mod_p_limbs_loop
     (u, rem, k)
 
 /-- [solmath_fields::koala_bear::quintic::div_mod_p_limbs]:
-    Source: 'src/koala_bear/quintic.rs', lines 1341:0-1351:1 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1367:0-1377:1 -/
 def koala_bear.quintic.div_mod_p_limbs
   (u : Array Std.U32 8#usize) :
   Result (Std.U32 × (Array Std.U32 8#usize))
@@ -23788,7 +23835,7 @@ def koala_bear.quintic.div_mod_p_limbs
   ok (i, u1)
 
 /-- [solmath_fields::koala_bear::quintic::ordinary_sample_f]:
-    Source: 'src/koala_bear/quintic.rs', lines 1370:0-1378:1
+    Source: 'src/koala_bear/quintic.rs', lines 1396:0-1404:1
     Visibility: public -/
 def koala_bear.quintic.ordinary_sample_f
   (block : Array Std.U8 32#usize) : Result koala_bear.quintic.Quintic := do
@@ -23801,7 +23848,7 @@ def koala_bear.quintic.ordinary_sample_f
   ok (Array.make 5#usize [ d0, d1, d2, d3, d4 ])
 
 /-- [solmath_fields::koala_bear::decic::ordinary_sample_g]:
-    Source: 'src/koala_bear/decic.rs', lines 585:0-590:1
+    Source: 'src/koala_bear/decic.rs', lines 607:0-612:1
     Visibility: public -/
 def koala_bear.decic.ordinary_sample_g
   (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
@@ -23812,7 +23859,7 @@ def koala_bear.decic.ordinary_sample_g
   ok { lo := q, hi := q1 }
 
 /-- [solmath_fields::koala_bear::quintic::gamma_sample_f]: loop body 0:
-    Source: 'src/koala_bear/quintic.rs', lines 1402:4-1415:5
+    Source: 'src/koala_bear/quintic.rs', lines 1428:4-1441:5
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.quintic.gamma_sample_f_loop0.body
@@ -23857,7 +23904,7 @@ def koala_bear.quintic.gamma_sample_f_loop0.body
   else ok (done (out, c))
 
 /-- [solmath_fields::koala_bear::quintic::gamma_sample_f]: loop 0:
-    Source: 'src/koala_bear/quintic.rs', lines 1402:4-1415:5
+    Source: 'src/koala_bear/quintic.rs', lines 1428:4-1441:5
     Visibility: public -/
 @[rust_loop]
 def koala_bear.quintic.gamma_sample_f_loop0
@@ -23871,7 +23918,7 @@ def koala_bear.quintic.gamma_sample_f_loop0
     (out, c, i)
 
 /-- [solmath_fields::koala_bear::quintic::gamma_sample_f]: loop body 1:
-    Source: 'src/koala_bear/quintic.rs', lines 1418:8-1428:9
+    Source: 'src/koala_bear/quintic.rs', lines 1444:8-1454:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.quintic.gamma_sample_f_loop1.body
@@ -23906,7 +23953,7 @@ def koala_bear.quintic.gamma_sample_f_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::koala_bear::quintic::gamma_sample_f]: loop 1:
-    Source: 'src/koala_bear/quintic.rs', lines 1418:8-1428:9
+    Source: 'src/koala_bear/quintic.rs', lines 1444:8-1454:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.quintic.gamma_sample_f_loop1
@@ -23919,7 +23966,7 @@ def koala_bear.quintic.gamma_sample_f_loop1
     (out, c, i)
 
 /-- [solmath_fields::koala_bear::quintic::gamma_sample_f]:
-    Source: 'src/koala_bear/quintic.rs', lines 1385:0-1431:1
+    Source: 'src/koala_bear/quintic.rs', lines 1411:0-1457:1
     Visibility: public -/
 def koala_bear.quintic.gamma_sample_f
   (block : Array Std.U8 32#usize) : Result koala_bear.quintic.Quintic := do
@@ -23954,7 +24001,7 @@ def koala_bear.quintic.gamma_sample_f
   else ok out1
 
 /-- [solmath_fields::koala_bear::decic::gamma_sample_g]:
-    Source: 'src/koala_bear/decic.rs', lines 594:0-599:1
+    Source: 'src/koala_bear/decic.rs', lines 616:0-621:1
     Visibility: public -/
 def koala_bear.decic.gamma_sample_g
   (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
@@ -24328,7 +24375,7 @@ def koala_bear.KoalaBear.dot_product
   ok i4
 
 /-- [solmath_fields::koala_bear::batch_inv_finish_in_place]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 383:4-401:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 387:4-405:5 -/
 @[rust_loop_body]
 def koala_bear.batch_inv_finish_in_place_loop0.body
   (prefixes : Slice koala_bear.KoalaBear) (n : Std.Usize)
@@ -24399,7 +24446,7 @@ def koala_bear.batch_inv_finish_in_place_loop0.body
   else ok (done (xs, inv_acc, j))
 
 /-- [solmath_fields::koala_bear::batch_inv_finish_in_place]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 383:4-401:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 387:4-405:5 -/
 @[rust_loop]
 def koala_bear.batch_inv_finish_in_place_loop0
   (xs : Slice koala_bear.KoalaBear) (prefixes : Slice koala_bear.KoalaBear)
@@ -24412,7 +24459,7 @@ def koala_bear.batch_inv_finish_in_place_loop0
     (xs, inv_acc, j)
 
 /-- [solmath_fields::koala_bear::batch_inv_finish_in_place]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 402:4-407:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 406:4-411:5 -/
 @[rust_loop_body]
 def koala_bear.batch_inv_finish_in_place_loop1.body
   (prefixes : Slice koala_bear.KoalaBear) (n : Std.Usize)
@@ -24444,7 +24491,7 @@ def koala_bear.batch_inv_finish_in_place_loop1.body
   else ok (done (xs, inv_acc))
 
 /-- [solmath_fields::koala_bear::batch_inv_finish_in_place]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 402:4-407:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 406:4-411:5 -/
 @[rust_loop]
 def koala_bear.batch_inv_finish_in_place_loop1
   (xs : Slice koala_bear.KoalaBear) (prefixes : Slice koala_bear.KoalaBear)
@@ -24457,7 +24504,7 @@ def koala_bear.batch_inv_finish_in_place_loop1
     (xs, inv_acc, j)
 
 /-- [solmath_fields::koala_bear::batch_inv_finish_in_place]:
-    Source: 'src/koala_bear/mod.rs', lines 379:0-409:1 -/
+    Source: 'src/koala_bear/mod.rs', lines 383:0-413:1 -/
 def koala_bear.batch_inv_finish_in_place
   (xs : Slice koala_bear.KoalaBear) (prefixes : Slice koala_bear.KoalaBear)
   (inv_all : koala_bear.KoalaBear) :
@@ -24473,7 +24520,7 @@ def koala_bear.batch_inv_finish_in_place
   Slice.update xs2 0#usize i
 
 /-- [solmath_fields::koala_bear::batch_inv_prefixes]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 354:8-368:9 -/
+    Source: 'src/koala_bear/mod.rs', lines 358:8-372:9 -/
 @[rust_loop_body]
 def koala_bear.batch_inv_prefixes_loop0.body
   (xs : Slice koala_bear.KoalaBear) (limit : Std.Usize)
@@ -24519,7 +24566,7 @@ def koala_bear.batch_inv_prefixes_loop0.body
   else ok (done (prefixes, acc, i))
 
 /-- [solmath_fields::koala_bear::batch_inv_prefixes]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 354:8-368:9 -/
+    Source: 'src/koala_bear/mod.rs', lines 358:8-372:9 -/
 @[rust_loop]
 def koala_bear.batch_inv_prefixes_loop0
   (xs : Slice koala_bear.KoalaBear) (prefixes : Slice koala_bear.KoalaBear)
@@ -24532,7 +24579,7 @@ def koala_bear.batch_inv_prefixes_loop0
     (prefixes, acc, i)
 
 /-- [solmath_fields::koala_bear::batch_inv_prefixes]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 370:4-374:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 374:4-378:5 -/
 @[rust_loop_body]
 def koala_bear.batch_inv_prefixes_loop1.body
   (xs : Slice koala_bear.KoalaBear) (n : Std.Usize)
@@ -24554,7 +24601,7 @@ def koala_bear.batch_inv_prefixes_loop1.body
   else ok (done (prefixes, acc))
 
 /-- [solmath_fields::koala_bear::batch_inv_prefixes]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 370:4-374:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 374:4-378:5 -/
 @[rust_loop]
 def koala_bear.batch_inv_prefixes_loop1
   (xs : Slice koala_bear.KoalaBear) (prefixes : Slice koala_bear.KoalaBear)
@@ -24567,7 +24614,7 @@ def koala_bear.batch_inv_prefixes_loop1
     (prefixes, acc, i)
 
 /-- [solmath_fields::koala_bear::batch_inv_prefixes]: loop body 2:
-    Source: 'src/koala_bear/mod.rs', lines 370:4-374:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 374:4-378:5 -/
 @[rust_loop_body]
 def koala_bear.batch_inv_prefixes_loop2.body
   (xs : Slice koala_bear.KoalaBear) (n : Std.Usize)
@@ -24589,7 +24636,7 @@ def koala_bear.batch_inv_prefixes_loop2.body
   else ok (done (prefixes, acc))
 
 /-- [solmath_fields::koala_bear::batch_inv_prefixes]: loop 2:
-    Source: 'src/koala_bear/mod.rs', lines 370:4-374:5 -/
+    Source: 'src/koala_bear/mod.rs', lines 374:4-378:5 -/
 @[rust_loop]
 def koala_bear.batch_inv_prefixes_loop2
   (xs : Slice koala_bear.KoalaBear) (prefixes : Slice koala_bear.KoalaBear)
@@ -24602,7 +24649,7 @@ def koala_bear.batch_inv_prefixes_loop2
     (prefixes, acc, i)
 
 /-- [solmath_fields::koala_bear::batch_inv_prefixes]:
-    Source: 'src/koala_bear/mod.rs', lines 347:0-376:1 -/
+    Source: 'src/koala_bear/mod.rs', lines 351:0-380:1 -/
 def koala_bear.batch_inv_prefixes
   (xs : Slice koala_bear.KoalaBear) (prefixes : Slice koala_bear.KoalaBear) :
   Result (Std.U32 × (Slice koala_bear.KoalaBear))
@@ -24629,7 +24676,7 @@ def koala_bear.batch_inv_prefixes
     ok (i, prefixes1)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 197:4-212:5
+    Source: 'src/koala_bear/mod.rs', lines 200:4-215:5
     Visibility: public -/
 def koala_bear.KoalaBear.batch_inv
   (vals : Slice koala_bear.KoalaBear) (scratch : Slice koala_bear.KoalaBear) :
@@ -24652,7 +24699,7 @@ def koala_bear.KoalaBear.batch_inv
         ok (true, vals1, scratch1)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv_into]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 246:8-264:9
+    Source: 'src/koala_bear/mod.rs', lines 250:8-268:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.batch_inv_into_loop0.body
@@ -24724,7 +24771,7 @@ def koala_bear.KoalaBear.batch_inv_into_loop0.body
   else ok (done (out, inv_acc, j))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv_into]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 246:8-264:9
+    Source: 'src/koala_bear/mod.rs', lines 250:8-268:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.batch_inv_into_loop0
@@ -24738,7 +24785,7 @@ def koala_bear.KoalaBear.batch_inv_into_loop0
     (out, inv_acc, j)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv_into]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 265:8-270:9
+    Source: 'src/koala_bear/mod.rs', lines 269:8-274:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.batch_inv_into_loop1.body
@@ -24771,7 +24818,7 @@ def koala_bear.KoalaBear.batch_inv_into_loop1.body
   else ok (done (out, inv_acc))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv_into]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 265:8-270:9
+    Source: 'src/koala_bear/mod.rs', lines 269:8-274:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.batch_inv_into_loop1
@@ -24785,7 +24832,7 @@ def koala_bear.KoalaBear.batch_inv_into_loop1
     (out, inv_acc, j)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv_into]:
-    Source: 'src/koala_bear/mod.rs', lines 231:4-273:5
+    Source: 'src/koala_bear/mod.rs', lines 235:4-277:5
     Visibility: public -/
 def koala_bear.KoalaBear.batch_inv_into
   (xs : Slice koala_bear.KoalaBear) (out : Slice koala_bear.KoalaBear) :
@@ -24814,7 +24861,7 @@ def koala_bear.KoalaBear.batch_inv_into
         ok (true, out4)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 292:12-303:13
+    Source: 'src/koala_bear/mod.rs', lines 296:12-307:13
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.eval_poly_loop0.body
@@ -24857,7 +24904,7 @@ def koala_bear.KoalaBear.eval_poly_loop0.body
   else ok (done (coeffs, acc))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 292:12-303:13
+    Source: 'src/koala_bear/mod.rs', lines 296:12-307:13
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.eval_poly_loop0
@@ -24871,7 +24918,7 @@ def koala_bear.KoalaBear.eval_poly_loop0
     (coeffs, acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 306:8-309:9
+    Source: 'src/koala_bear/mod.rs', lines 310:8-313:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.eval_poly_loop1.body
@@ -24891,7 +24938,7 @@ def koala_bear.KoalaBear.eval_poly_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 306:8-309:9
+    Source: 'src/koala_bear/mod.rs', lines 310:8-313:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.eval_poly_loop1
@@ -24905,7 +24952,7 @@ def koala_bear.KoalaBear.eval_poly_loop1
     (acc, i1)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop body 2:
-    Source: 'src/koala_bear/mod.rs', lines 306:8-309:9
+    Source: 'src/koala_bear/mod.rs', lines 310:8-313:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.eval_poly_loop2.body
@@ -24926,7 +24973,7 @@ def koala_bear.KoalaBear.eval_poly_loop2.body
   else ok (done acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop 2:
-    Source: 'src/koala_bear/mod.rs', lines 306:8-309:9
+    Source: 'src/koala_bear/mod.rs', lines 310:8-313:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.eval_poly_loop2
@@ -24940,7 +24987,7 @@ def koala_bear.KoalaBear.eval_poly_loop2
     (acc, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]:
-    Source: 'src/koala_bear/mod.rs', lines 285:4-311:5
+    Source: 'src/koala_bear/mod.rs', lines 289:4-315:5
     Visibility: public -/
 def koala_bear.KoalaBear.eval_poly
   (coeffs : Slice koala_bear.KoalaBear) (x : koala_bear.KoalaBear) :
@@ -24970,7 +25017,7 @@ def koala_bear.KoalaBear.eval_poly
     ok i2
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::from_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 315:4-317:5
+    Source: 'src/koala_bear/mod.rs', lines 319:4-321:5
     Visibility: public -/
 def koala_bear.KoalaBear.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option koala_bear.KoalaBear) := do
@@ -24978,14 +25025,14 @@ def koala_bear.KoalaBear.from_le_bytes
   koala_bear.KoalaBear.new i
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::to_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 321:4-323:5
+    Source: 'src/koala_bear/mod.rs', lines 325:4-327:5
     Visibility: public -/
 def koala_bear.KoalaBear.to_le_bytes
   (self : koala_bear.KoalaBear) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::to_monty]:
-    Source: 'src/koala_bear/mod.rs', lines 328:4-330:5
+    Source: 'src/koala_bear/mod.rs', lines 332:4-334:5
     Visibility: public -/
 def koala_bear.KoalaBear.to_monty
   (self : koala_bear.KoalaBear) : Result Std.U32 := do
@@ -24996,12 +25043,12 @@ def koala_bear.KoalaBear.to_monty
   ok (UScalar.cast .U32 i3)
 
 /-- [solmath_fields::koala_bear::R_INV]
-    Source: 'src/koala_bear/mod.rs', lines 344:0-344:35
+    Source: 'src/koala_bear/mod.rs', lines 348:0-348:35
     Visibility: public -/
 @[global_simps, irreducible] def koala_bear.R_INV : Std.U32 := 1057030144#u32
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::from_monty]:
-    Source: 'src/koala_bear/mod.rs', lines 334:4-340:5
+    Source: 'src/koala_bear/mod.rs', lines 338:4-344:5
     Visibility: public -/
 def koala_bear.KoalaBear.from_monty
   (m : Std.U32) : Result (Option koala_bear.KoalaBear) := do
@@ -25017,14 +25064,14 @@ def koala_bear.KoalaBear.from_monty
   else ok none
 
 /-- [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4}::clone]:
-    Source: 'src/koala_bear/mod.rs', lines 422:9-422:14
+    Source: 'src/koala_bear/mod.rs', lines 426:9-426:14
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCloneClone.clone
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 422:9-422:14 -/
+    Source: 'src/koala_bear/mod.rs', lines 426:9-426:14 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCloneClone : core.clone.Clone
   koala_bear.KoalaBearExt4 := {
@@ -25032,7 +25079,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::Copy for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 422:16-422:20 -/
+    Source: 'src/koala_bear/mod.rs', lines 426:16-426:20 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
   koala_bear.KoalaBearExt4 := {
@@ -25040,14 +25087,14 @@ def koala_bear.KoalaBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::StructuralPartialEq for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 422:22-422:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 426:22-426:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq koala_bear.KoalaBearExt4 := {
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4> for solmath_fields::koala_bear::KoalaBearExt4}::eq]:
-    Source: 'src/koala_bear/mod.rs', lines 422:22-422:31
+    Source: 'src/koala_bear/mod.rs', lines 426:22-426:31
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4.eq
   (self : koala_bear.KoalaBearExt4) (other : koala_bear.KoalaBearExt4) :
@@ -25056,7 +25103,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4> for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 422:22-422:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 426:22-426:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4 :
   core.cmp.PartialEq koala_bear.KoalaBearExt4 koala_bear.KoalaBearExt4 := {
@@ -25064,14 +25111,14 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4 :
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4}::assert_fields_are_eq]:
-    Source: 'src/koala_bear/mod.rs', lines 422:33-422:35
+    Source: 'src/koala_bear/mod.rs', lines 426:33-426:35
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCmpEq.assert_fields_are_eq
   (self : koala_bear.KoalaBearExt4) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 422:33-422:35 -/
+    Source: 'src/koala_bear/mod.rs', lines 426:33-426:35 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCmpEq : core.cmp.Eq
   koala_bear.KoalaBearExt4 := {
@@ -25081,7 +25128,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4}::fmt]:
-    Source: 'src/koala_bear/mod.rs', lines 422:37-422:42
+    Source: 'src/koala_bear/mod.rs', lines 426:37-426:42
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug.fmt
   (self : koala_bear.KoalaBearExt4) (f : core.fmt.Formatter) :
@@ -25093,7 +25140,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "KoalaBearExt4") dyn
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 422:37-422:42 -/
+    Source: 'src/koala_bear/mod.rs', lines 426:37-426:42 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
   koala_bear.KoalaBearExt4 := {
@@ -25101,7 +25148,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4}::default]:
-    Source: 'src/koala_bear/mod.rs', lines 422:44-422:51
+    Source: 'src/koala_bear/mod.rs', lines 426:44-426:51
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault.default
   : Result koala_bear.KoalaBearExt4 := do
@@ -25109,7 +25156,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 422:44-422:51 -/
+    Source: 'src/koala_bear/mod.rs', lines 426:44-426:51 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault : core.default.Default
   koala_bear.KoalaBearExt4 := {
@@ -25117,7 +25164,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::ZERO]
-    Source: 'src/koala_bear/mod.rs', lines 432:4-432:40
+    Source: 'src/koala_bear/mod.rs', lines 436:4-436:40
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4.ZERO : koala_bear.KoalaBearExt4 :=
@@ -25125,14 +25172,14 @@ def koala_bear.KoalaBearExt4.ZERO : koala_bear.KoalaBearExt4 :=
   a
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::ONE]
-    Source: 'src/koala_bear/mod.rs', lines 434:4-434:45
+    Source: 'src/koala_bear/mod.rs', lines 438:4-438:45
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4.ONE : koala_bear.KoalaBearExt4 :=
   Array.make 4#usize [ 1#u32, 0#u32, 0#u32, 0#u32 ]
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::new]:
-    Source: 'src/koala_bear/mod.rs', lines 438:4-440:5
+    Source: 'src/koala_bear/mod.rs', lines 442:4-444:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.new
   (a : koala_bear.KoalaBear) (b : koala_bear.KoalaBear)
@@ -25142,7 +25189,7 @@ def koala_bear.KoalaBearExt4.new
   ok (Array.make 4#usize [ a, b, c, d ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::coords]:
-    Source: 'src/koala_bear/mod.rs', lines 444:4-451:5
+    Source: 'src/koala_bear/mod.rs', lines 448:4-455:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.coords
   (self : koala_bear.KoalaBearExt4) :
@@ -25155,14 +25202,14 @@ def koala_bear.KoalaBearExt4.coords
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::from_base]:
-    Source: 'src/koala_bear/mod.rs', lines 455:4-457:5
+    Source: 'src/koala_bear/mod.rs', lines 459:4-461:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.from_base
   (v : koala_bear.KoalaBear) : Result koala_bear.KoalaBearExt4 := do
   ok (Array.make 4#usize [ v, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::add]:
-    Source: 'src/koala_bear/mod.rs', lines 461:4-469:5
+    Source: 'src/koala_bear/mod.rs', lines 465:4-473:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.add
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -25183,7 +25230,7 @@ def koala_bear.KoalaBearExt4.add
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::sub]:
-    Source: 'src/koala_bear/mod.rs', lines 473:4-481:5
+    Source: 'src/koala_bear/mod.rs', lines 477:4-485:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.sub
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -25204,7 +25251,7 @@ def koala_bear.KoalaBearExt4.sub
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::neg]:
-    Source: 'src/koala_bear/mod.rs', lines 485:4-493:5
+    Source: 'src/koala_bear/mod.rs', lines 489:4-497:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.neg
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
@@ -25219,7 +25266,7 @@ def koala_bear.KoalaBearExt4.neg
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::mul]:
-    Source: 'src/koala_bear/mod.rs', lines 500:4-535:5
+    Source: 'src/koala_bear/mod.rs', lines 504:4-539:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.mul
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -25287,7 +25334,7 @@ def koala_bear.KoalaBearExt4.mul
   ok (Array.make 4#usize [ i40, i41, i42, i43 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::square]:
-    Source: 'src/koala_bear/mod.rs', lines 541:4-564:5
+    Source: 'src/koala_bear/mod.rs', lines 545:4-568:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.square
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
@@ -25335,7 +25382,7 @@ def koala_bear.KoalaBearExt4.square
   ok (Array.make 4#usize [ i25, i26, i27, i28 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::mul_base]:
-    Source: 'src/koala_bear/mod.rs', lines 568:4-576:5
+    Source: 'src/koala_bear/mod.rs', lines 572:4-580:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.mul_base
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBear) :
@@ -25352,7 +25399,7 @@ def koala_bear.KoalaBearExt4.mul_base
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::try_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 583:4-619:5
+    Source: 'src/koala_bear/mod.rs', lines 587:4-623:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.try_inv
   (self : koala_bear.KoalaBearExt4) :
@@ -25427,7 +25474,7 @@ def koala_bear.KoalaBearExt4.try_inv
     ok (some (Array.make 4#usize [ i38, i39, i40, i41 ]))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 639:8-662:9
+    Source: 'src/koala_bear/mod.rs', lines 643:8-666:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.dot_base_loop0.body
@@ -25538,7 +25585,7 @@ def koala_bear.KoalaBearExt4.dot_base_loop0.body
   else ok (done (a, b, c0, c1, c2, c3))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 639:8-662:9
+    Source: 'src/koala_bear/mod.rs', lines 643:8-666:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.dot_base_loop0
@@ -25553,7 +25600,7 @@ def koala_bear.KoalaBearExt4.dot_base_loop0
     (a, b, c0, c1, c2, c3)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 665:8-672:9
+    Source: 'src/koala_bear/mod.rs', lines 669:8-676:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.dot_base_loop1.body
@@ -25594,7 +25641,7 @@ def koala_bear.KoalaBearExt4.dot_base_loop1.body
   else ok (done (c0, c1, c2, c3))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 665:8-672:9
+    Source: 'src/koala_bear/mod.rs', lines 669:8-676:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.dot_base_loop1
@@ -25609,7 +25656,7 @@ def koala_bear.KoalaBearExt4.dot_base_loop1
     (c0, c1, c2, c3, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]:
-    Source: 'src/koala_bear/mod.rs', lines 631:4-674:5
+    Source: 'src/koala_bear/mod.rs', lines 635:4-678:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.dot_base
   (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBear) :
@@ -25642,7 +25689,7 @@ def koala_bear.KoalaBearExt4.dot_base
   ok (Array.make 4#usize [ i4, i5, i6, i7 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 699:8-736:9
+    Source: 'src/koala_bear/mod.rs', lines 703:8-740:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.dot_product_loop0.body
@@ -25737,7 +25784,7 @@ def koala_bear.KoalaBearExt4.dot_product_loop0.body
   else ok (done (d0, d1, d5, d6, pa, pb))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 699:8-736:9
+    Source: 'src/koala_bear/mod.rs', lines 703:8-740:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.dot_product_loop0
@@ -25752,7 +25799,7 @@ def koala_bear.KoalaBearExt4.dot_product_loop0
     (d0, d1, d5, d6, pa, pb)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 763:8-782:9
+    Source: 'src/koala_bear/mod.rs', lines 767:8-786:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.dot_product_loop1.body
@@ -25847,7 +25894,7 @@ def koala_bear.KoalaBearExt4.dot_product_loop1.body
       ok (cont (d21, d31, d41, pa1, pb1))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 763:8-782:9
+    Source: 'src/koala_bear/mod.rs', lines 767:8-786:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.dot_product_loop1
@@ -25861,7 +25908,7 @@ def koala_bear.KoalaBearExt4.dot_product_loop1
     (d2, d3, d4, pa, pb)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]:
-    Source: 'src/koala_bear/mod.rs', lines 688:4-788:5
+    Source: 'src/koala_bear/mod.rs', lines 692:4-792:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.dot_product
   (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBearExt4) :
@@ -25946,7 +25993,7 @@ def koala_bear.KoalaBearExt4.dot_product
   ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 822:8-848:9
+    Source: 'src/koala_bear/mod.rs', lines 826:8-852:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.batch_inv_loop0.body
@@ -26007,7 +26054,7 @@ def koala_bear.KoalaBearExt4.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 822:8-848:9
+    Source: 'src/koala_bear/mod.rs', lines 826:8-852:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.batch_inv_loop0
@@ -26021,7 +26068,7 @@ def koala_bear.KoalaBearExt4.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 854:8-874:9
+    Source: 'src/koala_bear/mod.rs', lines 858:8-878:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.batch_inv_loop1.body
@@ -26091,7 +26138,7 @@ def koala_bear.KoalaBearExt4.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 854:8-874:9
+    Source: 'src/koala_bear/mod.rs', lines 858:8-878:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.batch_inv_loop1
@@ -26106,7 +26153,7 @@ def koala_bear.KoalaBearExt4.batch_inv_loop1
     (vals, inv_acc, j)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 811:4-876:5
+    Source: 'src/koala_bear/mod.rs', lines 815:4-880:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.batch_inv
   (vals : Slice koala_bear.KoalaBearExt4)
@@ -26142,7 +26189,7 @@ def koala_bear.KoalaBearExt4.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv_into]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 905:8-931:9
+    Source: 'src/koala_bear/mod.rs', lines 910:8-936:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.batch_inv_into_loop0.body
@@ -26203,7 +26250,7 @@ def koala_bear.KoalaBearExt4.batch_inv_into_loop0.body
   else ok (done (out, acc))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv_into]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 905:8-931:9
+    Source: 'src/koala_bear/mod.rs', lines 910:8-936:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.batch_inv_into_loop0
@@ -26217,7 +26264,7 @@ def koala_bear.KoalaBearExt4.batch_inv_into_loop0
     (out, acc, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv_into]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 937:8-957:9
+    Source: 'src/koala_bear/mod.rs', lines 942:8-962:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.batch_inv_into_loop1.body
@@ -26287,7 +26334,7 @@ def koala_bear.KoalaBearExt4.batch_inv_into_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv_into]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 937:8-957:9
+    Source: 'src/koala_bear/mod.rs', lines 942:8-962:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.batch_inv_into_loop1
@@ -26301,7 +26348,7 @@ def koala_bear.KoalaBearExt4.batch_inv_into_loop1
     (out, inv_acc, j)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv_into]:
-    Source: 'src/koala_bear/mod.rs', lines 895:4-959:5
+    Source: 'src/koala_bear/mod.rs', lines 900:4-964:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.batch_inv_into
   (xs : Slice koala_bear.KoalaBearExt4) (out : Slice koala_bear.KoalaBearExt4)
@@ -26329,7 +26376,7 @@ def koala_bear.KoalaBearExt4.batch_inv_into
         ok (true, out2)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::eval_poly]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 986:8-1021:9
+    Source: 'src/koala_bear/mod.rs', lines 991:8-1026:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.eval_poly_loop.body
@@ -26392,7 +26439,7 @@ def koala_bear.KoalaBearExt4.eval_poly_loop.body
   else ok (done (a0, a1, a2, a3))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::eval_poly]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 986:8-1021:9
+    Source: 'src/koala_bear/mod.rs', lines 991:8-1026:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.eval_poly_loop
@@ -26409,7 +26456,7 @@ def koala_bear.KoalaBearExt4.eval_poly_loop
     (a0, a1, a2, a3, i1)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::eval_poly]:
-    Source: 'src/koala_bear/mod.rs', lines 973:4-1023:5
+    Source: 'src/koala_bear/mod.rs', lines 978:4-1028:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.eval_poly
   (coeffs : Slice koala_bear.KoalaBearExt4) (x : koala_bear.KoalaBearExt4) :
@@ -26441,7 +26488,7 @@ def koala_bear.KoalaBearExt4.eval_poly
   ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::from_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 1027:4-1037:5
+    Source: 'src/koala_bear/mod.rs', lines 1032:4-1042:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option koala_bear.KoalaBearExt4) := do
@@ -26484,7 +26531,7 @@ def koala_bear.KoalaBearExt4.from_le_bytes
   else ok none
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::to_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 1041:4-1048:5
+    Source: 'src/koala_bear/mod.rs', lines 1046:4-1053:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.to_le_bytes
   (self : koala_bear.KoalaBearExt4) : Result (Array Std.U8 16#usize) := do
@@ -26527,7 +26574,7 @@ def koala_bear.KoalaBearExt4.to_le_bytes
   ok (index_mut_back3 s11)
 
 /-- [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4Wide}::clone]:
-    Source: 'src/koala_bear/mod.rs', lines 1058:9-1058:14
+    Source: 'src/koala_bear/mod.rs', lines 1063:9-1063:14
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.Insts.CoreCloneClone.clone
   (self : koala_bear.KoalaBearExt4Wide) :
@@ -26536,7 +26583,7 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4Wide}]
-    Source: 'src/koala_bear/mod.rs', lines 1058:9-1058:14 -/
+    Source: 'src/koala_bear/mod.rs', lines 1063:9-1063:14 -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide.Insts.CoreCloneClone : core.clone.Clone
   koala_bear.KoalaBearExt4Wide := {
@@ -26544,7 +26591,7 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::Copy for solmath_fields::koala_bear::KoalaBearExt4Wide}]
-    Source: 'src/koala_bear/mod.rs', lines 1058:16-1058:20 -/
+    Source: 'src/koala_bear/mod.rs', lines 1063:16-1063:20 -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide.Insts.CoreMarkerCopy : core.marker.Copy
   koala_bear.KoalaBearExt4Wide := {
@@ -26552,14 +26599,14 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::StructuralPartialEq for solmath_fields::koala_bear::KoalaBearExt4Wide}]
-    Source: 'src/koala_bear/mod.rs', lines 1058:22-1058:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 1063:22-1063:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq koala_bear.KoalaBearExt4Wide := {
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4Wide> for solmath_fields::koala_bear::KoalaBearExt4Wide}::eq]:
-    Source: 'src/koala_bear/mod.rs', lines 1058:22-1058:31
+    Source: 'src/koala_bear/mod.rs', lines 1063:22-1063:31
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.Insts.CoreCmpPartialEqKoalaBearExt4Wide.eq
   (self : koala_bear.KoalaBearExt4Wide) (other : koala_bear.KoalaBearExt4Wide)
@@ -26569,7 +26616,7 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreCmpPartialEqKoalaBearExt4Wide.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 self other
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4Wide> for solmath_fields::koala_bear::KoalaBearExt4Wide}]
-    Source: 'src/koala_bear/mod.rs', lines 1058:22-1058:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 1063:22-1063:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide.Insts.CoreCmpPartialEqKoalaBearExt4Wide :
   core.cmp.PartialEq koala_bear.KoalaBearExt4Wide koala_bear.KoalaBearExt4Wide
@@ -26578,14 +26625,14 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreCmpPartialEqKoalaBearExt4Wide :
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4Wide}::assert_fields_are_eq]:
-    Source: 'src/koala_bear/mod.rs', lines 1058:33-1058:35
+    Source: 'src/koala_bear/mod.rs', lines 1063:33-1063:35
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.Insts.CoreCmpEq.assert_fields_are_eq
   (self : koala_bear.KoalaBearExt4Wide) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4Wide}]
-    Source: 'src/koala_bear/mod.rs', lines 1058:33-1058:35 -/
+    Source: 'src/koala_bear/mod.rs', lines 1063:33-1063:35 -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide.Insts.CoreCmpEq : core.cmp.Eq
   koala_bear.KoalaBearExt4Wide := {
@@ -26596,7 +26643,7 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4Wide}::fmt]:
-    Source: 'src/koala_bear/mod.rs', lines 1058:37-1058:42
+    Source: 'src/koala_bear/mod.rs', lines 1063:37-1063:42
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.Insts.CoreFmtDebug.fmt
   (self : koala_bear.KoalaBearExt4Wide) (f : core.fmt.Formatter) :
@@ -26609,7 +26656,7 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreFmtDebug.fmt
     dyn
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4Wide}]
-    Source: 'src/koala_bear/mod.rs', lines 1058:37-1058:42 -/
+    Source: 'src/koala_bear/mod.rs', lines 1063:37-1063:42 -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide.Insts.CoreFmtDebug : core.fmt.Debug
   koala_bear.KoalaBearExt4Wide := {
@@ -26617,7 +26664,7 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4Wide}::default]:
-    Source: 'src/koala_bear/mod.rs', lines 1058:44-1058:51
+    Source: 'src/koala_bear/mod.rs', lines 1063:44-1063:51
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.Insts.CoreDefaultDefault.default
   : Result koala_bear.KoalaBearExt4Wide := do
@@ -26625,7 +26672,7 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4Wide}]
-    Source: 'src/koala_bear/mod.rs', lines 1058:44-1058:51 -/
+    Source: 'src/koala_bear/mod.rs', lines 1063:44-1063:51 -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide.Insts.CoreDefaultDefault :
   core.default.Default koala_bear.KoalaBearExt4Wide := {
@@ -26633,7 +26680,7 @@ def koala_bear.KoalaBearExt4Wide.Insts.CoreDefaultDefault :
 }
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::ZERO]
-    Source: 'src/koala_bear/mod.rs', lines 1068:4-1068:40
+    Source: 'src/koala_bear/mod.rs', lines 1073:4-1073:40
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4Wide.ZERO : koala_bear.KoalaBearExt4Wide :=
@@ -26641,14 +26688,14 @@ def koala_bear.KoalaBearExt4Wide.ZERO : koala_bear.KoalaBearExt4Wide :=
   a
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::ONE]
-    Source: 'src/koala_bear/mod.rs', lines 1070:4-1070:45
+    Source: 'src/koala_bear/mod.rs', lines 1075:4-1075:45
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4Wide.ONE : koala_bear.KoalaBearExt4Wide :=
   Array.make 4#usize [ 1#u64, 0#u64, 0#u64, 0#u64 ]
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::new]:
-    Source: 'src/koala_bear/mod.rs', lines 1075:4-1081:5
+    Source: 'src/koala_bear/mod.rs', lines 1080:4-1086:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.new
   (a : Std.U64) (b : Std.U64) (c : Std.U64) (d : Std.U64) :
@@ -26669,14 +26716,14 @@ def koala_bear.KoalaBearExt4Wide.new
   else ok none
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::coords]:
-    Source: 'src/koala_bear/mod.rs', lines 1085:4-1087:5
+    Source: 'src/koala_bear/mod.rs', lines 1090:4-1092:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.coords
   (self : koala_bear.KoalaBearExt4Wide) : Result (Array Std.U64 4#usize) := do
   ok self
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::from_ext4]:
-    Source: 'src/koala_bear/mod.rs', lines 1091:4-1093:5
+    Source: 'src/koala_bear/mod.rs', lines 1096:4-1098:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.from_ext4
   (x : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4Wide := do
@@ -26691,7 +26738,7 @@ def koala_bear.KoalaBearExt4Wide.from_ext4
   ok (Array.make 4#usize [ i1, i3, i5, i7 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::to_ext4]:
-    Source: 'src/koala_bear/mod.rs', lines 1097:4-1104:5
+    Source: 'src/koala_bear/mod.rs', lines 1102:4-1109:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.to_ext4
   (self : koala_bear.KoalaBearExt4Wide) : Result koala_bear.KoalaBearExt4 := do
@@ -26706,7 +26753,7 @@ def koala_bear.KoalaBearExt4Wide.to_ext4
   ok (Array.make 4#usize [ i1, i3, i5, i7 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::from_base]:
-    Source: 'src/koala_bear/mod.rs', lines 1108:4-1110:5
+    Source: 'src/koala_bear/mod.rs', lines 1113:4-1115:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.from_base
   (v : koala_bear.KoalaBear) : Result koala_bear.KoalaBearExt4Wide := do
@@ -26714,7 +26761,7 @@ def koala_bear.KoalaBearExt4Wide.from_base
   ok (Array.make 4#usize [ i, 0#u64, 0#u64, 0#u64 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::add]:
-    Source: 'src/koala_bear/mod.rs', lines 1114:4-1122:5
+    Source: 'src/koala_bear/mod.rs', lines 1119:4-1127:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.add
   (self : koala_bear.KoalaBearExt4Wide) (r : koala_bear.KoalaBearExt4Wide) :
@@ -26744,7 +26791,7 @@ def koala_bear.KoalaBearExt4Wide.add
   ok (Array.make 4#usize [ i5, i10, i15, i20 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::sub]:
-    Source: 'src/koala_bear/mod.rs', lines 1126:4-1134:5
+    Source: 'src/koala_bear/mod.rs', lines 1131:4-1139:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.sub
   (self : koala_bear.KoalaBearExt4Wide) (r : koala_bear.KoalaBearExt4Wide) :
@@ -26778,7 +26825,7 @@ def koala_bear.KoalaBearExt4Wide.sub
   ok (Array.make 4#usize [ i6, i12, i18, i24 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::neg]:
-    Source: 'src/koala_bear/mod.rs', lines 1138:4-1146:5
+    Source: 'src/koala_bear/mod.rs', lines 1143:4-1151:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.neg
   (self : koala_bear.KoalaBearExt4Wide) :
@@ -26800,7 +26847,7 @@ def koala_bear.KoalaBearExt4Wide.neg
   ok (Array.make 4#usize [ i3, i6, i9, i12 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::mul]:
-    Source: 'src/koala_bear/mod.rs', lines 1150:4-1185:5
+    Source: 'src/koala_bear/mod.rs', lines 1155:4-1190:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.mul
   (self : koala_bear.KoalaBearExt4Wide) (r : koala_bear.KoalaBearExt4Wide) :
@@ -26856,7 +26903,7 @@ def koala_bear.KoalaBearExt4Wide.mul
   ok (Array.make 4#usize [ c0, c1, c2, c3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::square]:
-    Source: 'src/koala_bear/mod.rs', lines 1189:4-1212:5
+    Source: 'src/koala_bear/mod.rs', lines 1194:4-1217:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.square
   (self : koala_bear.KoalaBearExt4Wide) :
@@ -26898,7 +26945,7 @@ def koala_bear.KoalaBearExt4Wide.square
   ok (Array.make 4#usize [ c0, c11, c2, c31 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4Wide}::mul_base]:
-    Source: 'src/koala_bear/mod.rs', lines 1218:4-1226:5
+    Source: 'src/koala_bear/mod.rs', lines 1223:4-1231:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4Wide.mul_base
   (self : koala_bear.KoalaBearExt4Wide) (r : Std.U64) :
@@ -27690,7 +27737,7 @@ def koala_bear.poseidon2.w16.digest
   ok (Array.make 8#usize [ kb, kb1, kb2, kb3, kb4, kb5, kb6, kb7 ])
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::compress]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 434:8-438:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 438:8-442:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w16.compress_loop.body
@@ -27713,7 +27760,7 @@ def koala_bear.poseidon2.w16.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::compress]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 434:8-438:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 438:8-442:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w16.compress_loop
@@ -27728,7 +27775,7 @@ def koala_bear.poseidon2.w16.compress_loop
     (st, i)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::compress]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 431:4-441:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 435:4-445:5
     Visibility: public -/
 def koala_bear.poseidon2.w16.compress
   (left : Array koala_bear.KoalaBear 8#usize)
@@ -27741,7 +27788,7 @@ def koala_bear.poseidon2.w16.compress
   koala_bear.poseidon2.w16.digest st2
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 464:12-468:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 469:12-473:13
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w16.hash_loop0_loop0.body
@@ -27767,7 +27814,7 @@ def koala_bear.poseidon2.w16.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 464:12-468:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 469:12-473:13
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w16.hash_loop0_loop0
@@ -27782,7 +27829,7 @@ def koala_bear.poseidon2.w16.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 462:8-470:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 467:8-475:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w16.hash_loop0.body
@@ -27801,7 +27848,7 @@ def koala_bear.poseidon2.w16.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 462:8-470:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 467:8-475:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w16.hash_loop0
@@ -27814,7 +27861,7 @@ def koala_bear.poseidon2.w16.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::hash]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 454:4-472:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 459:4-477:5
     Visibility: public -/
 def koala_bear.poseidon2.w16.hash
   (domain : koala_bear.KoalaBear) (input : Slice koala_bear.KoalaBear) :
@@ -27838,7 +27885,7 @@ def koala_bear.poseidon2.w16.hash
   koala_bear.poseidon2.w16.digest st3
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::leaf]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 485:8-487:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 496:8-498:9
     Visibility: public -/
 def koala_bear.poseidon2.w16.merkle.leaf
   (domain : koala_bear.KoalaBear) (input : Slice koala_bear.KoalaBear) :
@@ -27847,7 +27894,7 @@ def koala_bear.poseidon2.w16.merkle.leaf
   koala_bear.poseidon2.w16.hash domain input
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::node]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 490:8-492:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 501:8-503:9
     Visibility: public -/
 def koala_bear.poseidon2.w16.merkle.node
   (left : Array koala_bear.KoalaBear 8#usize)
@@ -27857,7 +27904,7 @@ def koala_bear.poseidon2.w16.merkle.node
   koala_bear.poseidon2.w16.compress left right
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::root_from_path]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 500:12-508:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 511:12-519:13
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w16.merkle.root_from_path_loop.body
@@ -27886,7 +27933,7 @@ def koala_bear.poseidon2.w16.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::root_from_path]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 500:12-508:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 511:12-519:13
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w16.merkle.root_from_path_loop
@@ -27901,7 +27948,7 @@ def koala_bear.poseidon2.w16.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::root_from_path]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 496:8-510:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 507:8-521:9
     Visibility: public -/
 @[reducible]
 def koala_bear.poseidon2.w16.merkle.root_from_path
@@ -27913,7 +27960,7 @@ def koala_bear.poseidon2.w16.merkle.root_from_path
     0#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::verify_path]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 532:12-539:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 543:12-550:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w16.merkle.verify_path_loop0.body
@@ -27932,7 +27979,7 @@ def koala_bear.poseidon2.w16.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::verify_path]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 532:12-539:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 543:12-550:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w16.merkle.verify_path_loop0
@@ -27946,7 +27993,7 @@ def koala_bear.poseidon2.w16.merkle.verify_path_loop0
     i
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::verify_path]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 532:12-539:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 543:12-550:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w16.merkle.verify_path_loop1.body
@@ -27965,7 +28012,7 @@ def koala_bear.poseidon2.w16.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::verify_path]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 532:12-539:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 543:12-550:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w16.merkle.verify_path_loop1
@@ -27979,7 +28026,7 @@ def koala_bear.poseidon2.w16.merkle.verify_path_loop1
     i
 
 /-- [solmath_fields::koala_bear::poseidon2::w16::merkle::verify_path]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 517:8-539:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 528:8-550:9
     Visibility: public -/
 def koala_bear.poseidon2.w16.merkle.verify_path
   (root : Array koala_bear.KoalaBear 8#usize)
@@ -28007,25 +28054,25 @@ def koala_bear.poseidon2.w16.merkle.verify_path
       koala_bear.poseidon2.w16.merkle.verify_path_loop1 root computed 0#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::WIDTH]
-    Source: 'src/koala_bear/poseidon2.rs', lines 550:4-550:32
+    Source: 'src/koala_bear/poseidon2.rs', lines 561:4-561:32
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.WIDTH : Std.Usize := 24#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::RATE]
-    Source: 'src/koala_bear/poseidon2.rs', lines 552:4-552:31
+    Source: 'src/koala_bear/poseidon2.rs', lines 563:4-563:31
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.RATE : Std.Usize := 16#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::DIGEST]
-    Source: 'src/koala_bear/poseidon2.rs', lines 554:4-554:32
+    Source: 'src/koala_bear/poseidon2.rs', lines 565:4-565:32
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.DIGEST : Std.Usize := 8#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::INITIAL]
-    Source: 'src/koala_bear/poseidon2.rs', lines 558:4-583:6 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 569:4-594:6 -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.INITIAL
   : Array (Array Std.U32 24#usize) 4#usize :=
@@ -28065,7 +28112,7 @@ def koala_bear.poseidon2.w24.INITIAL
     ]
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::FINAL]
-    Source: 'src/koala_bear/poseidon2.rs', lines 585:4-610:6 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 596:4-621:6 -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -28104,7 +28151,7 @@ def koala_bear.poseidon2.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::INTERNAL]
-    Source: 'src/koala_bear/poseidon2.rs', lines 612:4-617:6 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 623:4-628:6 -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.INTERNAL : Array Std.U32 23#usize :=
   Array.make 23#usize [
@@ -28117,7 +28164,7 @@ def koala_bear.poseidon2.w24.INTERNAL : Array Std.U32 23#usize :=
     ]
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::DIAG]
-    Source: 'src/koala_bear/poseidon2.rs', lines 620:4-625:6 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 631:4-636:6 -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.DIAG : Array Std.U32 24#usize :=
   Array.make 24#usize [
@@ -28129,7 +28176,7 @@ def koala_bear.poseidon2.w24.DIAG : Array Std.U32 24#usize :=
     ]
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::sbox]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 628:4-631:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 639:4-642:5 -/
 def koala_bear.poseidon2.w24.sbox (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
   let i1 ← koala_bear.P64
@@ -28138,7 +28185,7 @@ def koala_bear.poseidon2.w24.sbox (x : Std.U64) : Result Std.U64 := do
   i2 % i1
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::block4_inline]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 636:4-646:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 647:4-657:5 -/
 def koala_bear.poseidon2.w24.block4_inline
   (s : Array Std.U64 24#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
   (c : Std.U64) (d : Std.U64) :
@@ -28164,7 +28211,7 @@ def koala_bear.poseidon2.w24.block4_inline
   Array.update s3 i8 i7
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::block4_0]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 649:4-651:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 660:4-662:5 -/
 def koala_bear.poseidon2.w24.block4_0
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -28173,7 +28220,7 @@ def koala_bear.poseidon2.w24.block4_0
   koala_bear.poseidon2.w24.block4_inline s 0#usize a b c d
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::block4_4]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 654:4-656:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 665:4-667:5 -/
 def koala_bear.poseidon2.w24.block4_4
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -28182,7 +28229,7 @@ def koala_bear.poseidon2.w24.block4_4
   koala_bear.poseidon2.w24.block4_inline s 4#usize a b c d
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::block4_8]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 659:4-661:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 670:4-672:5 -/
 def koala_bear.poseidon2.w24.block4_8
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -28191,7 +28238,7 @@ def koala_bear.poseidon2.w24.block4_8
   koala_bear.poseidon2.w24.block4_inline s 8#usize a b c d
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::block4_12]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 664:4-666:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 675:4-677:5 -/
 def koala_bear.poseidon2.w24.block4_12
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -28200,7 +28247,7 @@ def koala_bear.poseidon2.w24.block4_12
   koala_bear.poseidon2.w24.block4_inline s 12#usize a b c d
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::block4_16]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 669:4-671:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 680:4-682:5 -/
 def koala_bear.poseidon2.w24.block4_16
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -28209,7 +28256,7 @@ def koala_bear.poseidon2.w24.block4_16
   koala_bear.poseidon2.w24.block4_inline s 16#usize a b c d
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::block4_20]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 674:4-676:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 685:4-687:5 -/
 def koala_bear.poseidon2.w24.block4_20
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -28218,7 +28265,7 @@ def koala_bear.poseidon2.w24.block4_20
   koala_bear.poseidon2.w24.block4_inline s 20#usize a b c d
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::mix_col]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 679:4-698:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 690:4-709:5 -/
 def koala_bear.poseidon2.w24.mix_col
   (s : Array Std.U64 24#usize) (c : Std.Usize) :
   Result (Array Std.U64 24#usize)
@@ -28258,7 +28305,7 @@ def koala_bear.poseidon2.w24.mix_col
   Array.update s5 i19 i18
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::mix_all_cols]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 701:4-706:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 712:4-717:5 -/
 def koala_bear.poseidon2.w24.mix_all_cols
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
   let s1 ← koala_bear.poseidon2.w24.mix_col s 0#usize
@@ -28267,7 +28314,7 @@ def koala_bear.poseidon2.w24.mix_all_cols
   koala_bear.poseidon2.w24.mix_col s3 3#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::full_sbox_blocks]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 709:4-740:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 720:4-751:5 -/
 def koala_bear.poseidon2.w24.full_sbox_blocks
   (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
   Result (Array Std.U64 24#usize)
@@ -28425,7 +28472,7 @@ def koala_bear.poseidon2.w24.full_sbox_blocks
   koala_bear.poseidon2.w24.block4_20 s5 a5 b5 c5 d5
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::init_blocks]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 744:4-793:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 755:4-804:5 -/
 def koala_bear.poseidon2.w24.init_blocks
   (state : Array koala_bear.KoalaBear 24#usize) (s : Array Std.U64 24#usize) :
   Result (Array Std.U64 24#usize)
@@ -28486,7 +28533,7 @@ def koala_bear.poseidon2.w24.init_blocks
   koala_bear.poseidon2.w24.block4_inline s5 20#usize i20 i21 i22 i23
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::col_to_partial_1]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 796:4-826:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 807:4-837:5 -/
 def koala_bear.poseidon2.w24.col_to_partial_1
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -28529,7 +28576,7 @@ def koala_bear.poseidon2.w24.col_to_partial_1
   ok (i15, s6)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::col_to_partial_2]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 829:4-859:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 840:4-870:5 -/
 def koala_bear.poseidon2.w24.col_to_partial_2
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -28572,7 +28619,7 @@ def koala_bear.poseidon2.w24.col_to_partial_2
   ok (i15, s6)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::col_to_partial_3]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 862:4-892:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 873:4-903:5 -/
 def koala_bear.poseidon2.w24.col_to_partial_3
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -28615,7 +28662,7 @@ def koala_bear.poseidon2.w24.col_to_partial_3
   ok (i15, s6)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::cols_to_partial]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 897:4-931:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 908:4-942:5 -/
 def koala_bear.poseidon2.w24.cols_to_partial
   (s : Array Std.U64 24#usize) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -28661,7 +28708,7 @@ def koala_bear.poseidon2.w24.cols_to_partial
   ok ((s0, rest), s8)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::partial_lane]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 934:4-938:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 945:4-949:5 -/
 def koala_bear.poseidon2.w24.partial_lane
   (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
   :
@@ -28679,7 +28726,7 @@ def koala_bear.poseidon2.w24.partial_lane
   ok (i7, s1)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::partial_lanes_lo]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 941:4-952:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 952:4-963:5 -/
 def koala_bear.poseidon2.w24.partial_lanes_lo
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -28694,7 +28741,7 @@ def koala_bear.poseidon2.w24.partial_lanes_lo
   koala_bear.poseidon2.w24.partial_lane s7 8#usize sum acc6
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::partial_lanes_mid]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 955:4-966:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 966:4-977:5 -/
 def koala_bear.poseidon2.w24.partial_lanes_mid
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -28709,7 +28756,7 @@ def koala_bear.poseidon2.w24.partial_lanes_mid
   koala_bear.poseidon2.w24.partial_lane s7 16#usize sum acc6
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::partial_lanes_hi]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 969:4-979:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 980:4-990:5 -/
 def koala_bear.poseidon2.w24.partial_lanes_hi
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -28723,7 +28770,7 @@ def koala_bear.poseidon2.w24.partial_lanes_hi
   koala_bear.poseidon2.w24.partial_lane s6 23#usize sum acc5
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::partial_step]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 983:4-991:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 994:4-1002:5 -/
 def koala_bear.poseidon2.w24.partial_step
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -28744,7 +28791,7 @@ def koala_bear.poseidon2.w24.partial_step
   ok ((next_s0, next_rest), s3)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::last_partial_sbox]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 994:4-1000:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 1005:4-1011:5 -/
 def koala_bear.poseidon2.w24.last_partial_sbox
   (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) :
   Result Std.U64
@@ -28763,7 +28810,7 @@ def koala_bear.poseidon2.w24.last_partial_sbox
   koala_bear.poseidon2.w24.sbox i10
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::last_partial_and_final0_blocks]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1004:4-1038:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 1015:4-1049:5 -/
 def koala_bear.poseidon2.w24.last_partial_and_final0_blocks
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) :
   Result (Array Std.U64 24#usize)
@@ -28814,7 +28861,7 @@ def koala_bear.poseidon2.w24.last_partial_and_final0_blocks
   koala_bear.poseidon2.w24.block4_20 s5 a6 b5 c5 d5
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::cols_to_state]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1044:8-1064:9 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 1055:8-1075:9 -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.cols_to_state_loop.body
   (s : Array Std.U64 24#usize) (state : Array koala_bear.KoalaBear 24#usize)
@@ -28875,7 +28922,7 @@ def koala_bear.poseidon2.w24.cols_to_state_loop.body
   else ok (done state)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::cols_to_state]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1044:8-1064:9 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 1055:8-1075:9 -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.cols_to_state_loop
   (s : Array Std.U64 24#usize) (state : Array koala_bear.KoalaBear 24#usize)
@@ -28888,7 +28935,7 @@ def koala_bear.poseidon2.w24.cols_to_state_loop
     (state, c)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::cols_to_state]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1042:4-1065:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 1053:4-1076:5 -/
 @[reducible]
 def koala_bear.poseidon2.w24.cols_to_state
   (s : Array Std.U64 24#usize) (state : Array koala_bear.KoalaBear 24#usize) :
@@ -28897,7 +28944,7 @@ def koala_bear.poseidon2.w24.cols_to_state
   koala_bear.poseidon2.w24.cols_to_state_loop s state 0#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::permute_lanes]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1069:4-1108:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 1080:4-1119:5 -/
 def koala_bear.poseidon2.w24.permute_lanes
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
   let s1 ← koala_bear.poseidon2.w24.mix_all_cols s
@@ -28992,7 +29039,7 @@ def koala_bear.poseidon2.w24.permute_lanes
   koala_bear.poseidon2.w24.full_sbox_blocks s37 a6
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::permute]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1112:4-1117:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 1123:4-1128:5
     Visibility: public -/
 def koala_bear.poseidon2.w24.permute
   (state : Array koala_bear.KoalaBear 24#usize) :
@@ -29004,7 +29051,7 @@ def koala_bear.poseidon2.w24.permute
   koala_bear.poseidon2.w24.cols_to_state s2 state
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::digest]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1119:4-1121:5 -/
+    Source: 'src/koala_bear/poseidon2.rs', lines 1130:4-1132:5 -/
 def koala_bear.poseidon2.w24.digest
   (st : Array koala_bear.KoalaBear 24#usize) :
   Result (Array koala_bear.KoalaBear 8#usize)
@@ -29020,7 +29067,7 @@ def koala_bear.poseidon2.w24.digest
   ok (Array.make 8#usize [ kb, kb1, kb2, kb3, kb4, kb5, kb6, kb7 ])
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::compress]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1141:8-1145:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1156:8-1160:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.compress_loop.body
@@ -29043,7 +29090,7 @@ def koala_bear.poseidon2.w24.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::compress]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1141:8-1145:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1156:8-1160:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.compress_loop
@@ -29058,7 +29105,7 @@ def koala_bear.poseidon2.w24.compress_loop
     (st, i)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::compress]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1138:4-1149:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 1153:4-1164:5
     Visibility: public -/
 def koala_bear.poseidon2.w24.compress
   (domain : koala_bear.KoalaBear) (left : Array koala_bear.KoalaBear 8#usize)
@@ -29072,7 +29119,7 @@ def koala_bear.poseidon2.w24.compress
   koala_bear.poseidon2.w24.digest st3
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1173:12-1177:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 1190:12-1194:13
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.hash_loop0_loop0.body
@@ -29098,7 +29145,7 @@ def koala_bear.poseidon2.w24.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1173:12-1177:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 1190:12-1194:13
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.hash_loop0_loop0
@@ -29113,7 +29160,7 @@ def koala_bear.poseidon2.w24.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1171:8-1179:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1188:8-1196:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.hash_loop0.body
@@ -29132,7 +29179,7 @@ def koala_bear.poseidon2.w24.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1171:8-1179:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1188:8-1196:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.hash_loop0
@@ -29145,7 +29192,7 @@ def koala_bear.poseidon2.w24.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::hash]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1163:4-1181:5
+    Source: 'src/koala_bear/poseidon2.rs', lines 1180:4-1198:5
     Visibility: public -/
 def koala_bear.poseidon2.w24.hash
   (domain : koala_bear.KoalaBear) (input : Slice koala_bear.KoalaBear) :
@@ -29169,19 +29216,19 @@ def koala_bear.poseidon2.w24.hash
   koala_bear.poseidon2.w24.digest st3
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN]
-    Source: 'src/koala_bear/poseidon2.rs', lines 1193:8-1193:56
+    Source: 'src/koala_bear/poseidon2.rs', lines 1210:8-1210:56
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.merkle.LEAF_DOMAIN : koala_bear.KoalaBear := 1#u32
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::NODE_DOMAIN]
-    Source: 'src/koala_bear/poseidon2.rs', lines 1195:8-1195:56
+    Source: 'src/koala_bear/poseidon2.rs', lines 1212:8-1212:56
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.poseidon2.w24.merkle.NODE_DOMAIN : koala_bear.KoalaBear := 2#u32
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::leaf]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1198:8-1200:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1219:8-1221:9
     Visibility: public -/
 def koala_bear.poseidon2.w24.merkle.leaf
   (domain : koala_bear.KoalaBear) (input : Slice koala_bear.KoalaBear) :
@@ -29190,7 +29237,7 @@ def koala_bear.poseidon2.w24.merkle.leaf
   koala_bear.poseidon2.w24.hash domain input
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::node]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1203:8-1205:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1224:8-1226:9
     Visibility: public -/
 def koala_bear.poseidon2.w24.merkle.node
   (left : Array koala_bear.KoalaBear 8#usize)
@@ -29201,7 +29248,7 @@ def koala_bear.poseidon2.w24.merkle.node
     left right
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::root_from_path]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1213:12-1221:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 1234:12-1242:13
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.merkle.root_from_path_loop.body
@@ -29230,7 +29277,7 @@ def koala_bear.poseidon2.w24.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::root_from_path]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1213:12-1221:13
+    Source: 'src/koala_bear/poseidon2.rs', lines 1234:12-1242:13
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.merkle.root_from_path_loop
@@ -29245,7 +29292,7 @@ def koala_bear.poseidon2.w24.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::root_from_path]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1209:8-1223:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1230:8-1244:9
     Visibility: public -/
 @[reducible]
 def koala_bear.poseidon2.w24.merkle.root_from_path
@@ -29257,7 +29304,7 @@ def koala_bear.poseidon2.w24.merkle.root_from_path
     0#usize
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::verify_path]: loop body 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1244:12-1251:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1265:12-1272:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.merkle.verify_path_loop0.body
@@ -29276,7 +29323,7 @@ def koala_bear.poseidon2.w24.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::verify_path]: loop 0:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1244:12-1251:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1265:12-1272:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.merkle.verify_path_loop0
@@ -29290,7 +29337,7 @@ def koala_bear.poseidon2.w24.merkle.verify_path_loop0
     i
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::verify_path]: loop body 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1244:12-1251:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1265:12-1272:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.poseidon2.w24.merkle.verify_path_loop1.body
@@ -29309,7 +29356,7 @@ def koala_bear.poseidon2.w24.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::verify_path]: loop 1:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1244:12-1251:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1265:12-1272:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.poseidon2.w24.merkle.verify_path_loop1
@@ -29323,7 +29370,7 @@ def koala_bear.poseidon2.w24.merkle.verify_path_loop1
     i
 
 /-- [solmath_fields::koala_bear::poseidon2::w24::merkle::verify_path]:
-    Source: 'src/koala_bear/poseidon2.rs', lines 1229:8-1251:9
+    Source: 'src/koala_bear/poseidon2.rs', lines 1250:8-1272:9
     Visibility: public -/
 def koala_bear.poseidon2.w24.merkle.verify_path
   (root : Array koala_bear.KoalaBear 8#usize)
@@ -30176,7 +30223,7 @@ def koala_bear.quintic.Quintic.dot_product
   ok (Array.make 5#usize [ i5, i7, i12, i16, i19 ])
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]: loop body 0:
-    Source: 'src/koala_bear/quintic.rs', lines 797:8-801:9
+    Source: 'src/koala_bear/quintic.rs', lines 799:8-803:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.quintic.Quintic.batch_inv_loop0.body
@@ -30197,7 +30244,7 @@ def koala_bear.quintic.Quintic.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]: loop 0:
-    Source: 'src/koala_bear/quintic.rs', lines 797:8-801:9
+    Source: 'src/koala_bear/quintic.rs', lines 799:8-803:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.quintic.Quintic.batch_inv_loop0
@@ -30212,7 +30259,7 @@ def koala_bear.quintic.Quintic.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]: loop body 1:
-    Source: 'src/koala_bear/quintic.rs', lines 807:8-812:9
+    Source: 'src/koala_bear/quintic.rs', lines 809:8-814:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.quintic.Quintic.batch_inv_loop1.body
@@ -30235,7 +30282,7 @@ def koala_bear.quintic.Quintic.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]: loop 1:
-    Source: 'src/koala_bear/quintic.rs', lines 807:8-812:9
+    Source: 'src/koala_bear/quintic.rs', lines 809:8-814:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.quintic.Quintic.batch_inv_loop1
@@ -30250,7 +30297,7 @@ def koala_bear.quintic.Quintic.batch_inv_loop1
     (vals, inv, j)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]:
-    Source: 'src/koala_bear/quintic.rs', lines 786:4-814:5
+    Source: 'src/koala_bear/quintic.rs', lines 788:4-816:5
     Visibility: public -/
 def koala_bear.quintic.Quintic.batch_inv
   (vals : Slice koala_bear.quintic.Quintic)
@@ -30285,7 +30332,7 @@ def koala_bear.quintic.Quintic.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv_into]: loop body 0:
-    Source: 'src/koala_bear/quintic.rs', lines 842:8-846:9
+    Source: 'src/koala_bear/quintic.rs', lines 848:8-852:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.quintic.Quintic.batch_inv_into_loop0.body
@@ -30306,7 +30353,7 @@ def koala_bear.quintic.Quintic.batch_inv_into_loop0.body
   else ok (done (out, acc))
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv_into]: loop 0:
-    Source: 'src/koala_bear/quintic.rs', lines 842:8-846:9
+    Source: 'src/koala_bear/quintic.rs', lines 848:8-852:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.quintic.Quintic.batch_inv_into_loop0
@@ -30321,7 +30368,7 @@ def koala_bear.quintic.Quintic.batch_inv_into_loop0
     (out, acc, i)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv_into]: loop body 1:
-    Source: 'src/koala_bear/quintic.rs', lines 852:8-856:9
+    Source: 'src/koala_bear/quintic.rs', lines 858:8-862:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.quintic.Quintic.batch_inv_into_loop1.body
@@ -30344,7 +30391,7 @@ def koala_bear.quintic.Quintic.batch_inv_into_loop1.body
   else ok (done out)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv_into]: loop 1:
-    Source: 'src/koala_bear/quintic.rs', lines 852:8-856:9
+    Source: 'src/koala_bear/quintic.rs', lines 858:8-862:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.quintic.Quintic.batch_inv_into_loop1
@@ -30359,7 +30406,7 @@ def koala_bear.quintic.Quintic.batch_inv_into_loop1
     (out, inv, j)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv_into]:
-    Source: 'src/koala_bear/quintic.rs', lines 832:4-858:5
+    Source: 'src/koala_bear/quintic.rs', lines 838:4-864:5
     Visibility: public -/
 def koala_bear.quintic.Quintic.batch_inv_into
   (xs : Slice koala_bear.quintic.Quintic)
@@ -30386,7 +30433,7 @@ def koala_bear.quintic.Quintic.batch_inv_into
         ok (true, out2)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Prepared}::mul_add]:
-    Source: 'src/koala_bear/quintic.rs', lines 908:4-961:5
+    Source: 'src/koala_bear/quintic.rs', lines 920:4-973:5
     Visibility: public -/
 def koala_bear.quintic.Prepared.mul_add
   (self : koala_bear.quintic.Prepared) (x : koala_bear.quintic.Quintic)
@@ -30507,7 +30554,7 @@ def koala_bear.quintic.Prepared.mul_add
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Prepared}::new]:
-    Source: 'src/koala_bear/quintic.rs', lines 891:4-904:5
+    Source: 'src/koala_bear/quintic.rs', lines 897:4-910:5
     Visibility: public -/
 def koala_bear.quintic.Prepared.new
   (value : koala_bear.quintic.Quintic) :
@@ -30541,7 +30588,7 @@ def koala_bear.quintic.Prepared.new
   ok { value := value, d0, d1, d2, d3 }
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::eval_poly]: loop body 0:
-    Source: 'src/koala_bear/quintic.rs', lines 868:8-871:9
+    Source: 'src/koala_bear/quintic.rs', lines 874:8-877:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.quintic.Quintic.eval_poly_loop.body
@@ -30560,7 +30607,7 @@ def koala_bear.quintic.Quintic.eval_poly_loop.body
   else ok (done acc)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::eval_poly]: loop 0:
-    Source: 'src/koala_bear/quintic.rs', lines 868:8-871:9
+    Source: 'src/koala_bear/quintic.rs', lines 874:8-877:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.quintic.Quintic.eval_poly_loop
@@ -30575,7 +30622,7 @@ def koala_bear.quintic.Quintic.eval_poly_loop
     (acc, i)
 
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::eval_poly]:
-    Source: 'src/koala_bear/quintic.rs', lines 864:4-873:5
+    Source: 'src/koala_bear/quintic.rs', lines 870:4-879:5
     Visibility: public -/
 def koala_bear.quintic.Quintic.eval_poly
   (coeffs : Slice koala_bear.quintic.Quintic) (x : koala_bear.quintic.Quintic)
@@ -30588,7 +30635,7 @@ def koala_bear.quintic.Quintic.eval_poly
     koala_bear.quintic.Quintic.ZERO i
 
 /-- [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::Prepared}::clone]:
-    Source: 'src/koala_bear/quintic.rs', lines 878:9-878:14
+    Source: 'src/koala_bear/quintic.rs', lines 884:9-884:14
     Visibility: public -/
 def koala_bear.quintic.Prepared.Insts.CoreCloneClone.clone
   (self : koala_bear.quintic.Prepared) :
@@ -30597,7 +30644,7 @@ def koala_bear.quintic.Prepared.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::Prepared}]
-    Source: 'src/koala_bear/quintic.rs', lines 878:9-878:14 -/
+    Source: 'src/koala_bear/quintic.rs', lines 884:9-884:14 -/
 @[reducible]
 def koala_bear.quintic.Prepared.Insts.CoreCloneClone : core.clone.Clone
   koala_bear.quintic.Prepared := {
@@ -30605,15 +30652,24 @@ def koala_bear.quintic.Prepared.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::marker::Copy for solmath_fields::koala_bear::quintic::Prepared}]
-    Source: 'src/koala_bear/quintic.rs', lines 878:16-878:20 -/
+    Source: 'src/koala_bear/quintic.rs', lines 884:16-884:20 -/
 @[reducible]
 def koala_bear.quintic.Prepared.Insts.CoreMarkerCopy : core.marker.Copy
   koala_bear.quintic.Prepared := {
   cloneInst := koala_bear.quintic.Prepared.Insts.CoreCloneClone
 }
 
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Prepared}::value]:
+    Source: 'src/koala_bear/quintic.rs', lines 914:4-916:5
+    Visibility: public -/
+def koala_bear.quintic.Prepared.impl.value
+  (self : koala_bear.quintic.Prepared) :
+  Result koala_bear.quintic.Quintic
+  := do
+  ok self.value
+
 /-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Prepared}::mul]:
-    Source: 'src/koala_bear/quintic.rs', lines 965:4-1013:5
+    Source: 'src/koala_bear/quintic.rs', lines 977:4-1025:5
     Visibility: public -/
 def koala_bear.quintic.Prepared.mul
   (self : koala_bear.quintic.Prepared) (x : koala_bear.quintic.Quintic) :
@@ -30718,28 +30774,28 @@ def koala_bear.quintic.Prepared.mul
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::koala_bear::quintic::pack_base4::P3]
-    Source: 'src/koala_bear/quintic.rs', lines 1029:4-1029:30 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1045:4-1045:30 -/
 @[global_simps, irreducible]
 def koala_bear.quintic.pack_base4.P3 : Result Std.U64 :=
   3#u64 * koala_bear.quintic.P_U64
 
 /-- [solmath_fields::koala_bear::quintic::pack_base4::P2]
-    Source: 'src/koala_bear/quintic.rs', lines 1028:4-1028:30 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1044:4-1044:30 -/
 @[global_simps, irreducible]
 def koala_bear.quintic.pack_base4.P2 : Result Std.U64 :=
   2#u64 * koala_bear.quintic.P_U64
 
 /-- [solmath_fields::koala_bear::quintic::pack_base4]:
-    Source: 'src/koala_bear/quintic.rs', lines 1018:0-1058:1
+    Source: 'src/koala_bear/quintic.rs', lines 1034:0-1074:1
     Visibility: public -/
 def koala_bear.quintic.pack_base4
-  (x : Slice koala_bear.quintic.Quintic) :
+  (x : Array koala_bear.quintic.Quintic 4#usize) :
   Result koala_bear.quintic.Quintic
   := do
-  let q ← Slice.index_usize x 0#usize
-  let q1 ← Slice.index_usize x 1#usize
-  let q2 ← Slice.index_usize x 2#usize
-  let q3 ← Slice.index_usize x 3#usize
+  let q ← Array.index_usize x 0#usize
+  let q1 ← Array.index_usize x 1#usize
+  let q2 ← Array.index_usize x 2#usize
+  let q3 ← Array.index_usize x 3#usize
   let i ← Array.index_usize q1 4#usize
   let i1 ← lift (UScalar.cast .U64 i)
   let i2 ← Array.index_usize q2 3#usize
@@ -30811,7 +30867,7 @@ def koala_bear.quintic.pack_base4
   ok (Array.make 5#usize [ i15, i22, i35, i50, i64 ])
 
 /-- [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::DenseDot}::clone]:
-    Source: 'src/koala_bear/quintic.rs', lines 1062:9-1062:14
+    Source: 'src/koala_bear/quintic.rs', lines 1081:9-1081:14
     Visibility: public -/
 def koala_bear.quintic.DenseDot.Insts.CoreCloneClone.clone
   (self : koala_bear.quintic.DenseDot) :
@@ -30820,7 +30876,7 @@ def koala_bear.quintic.DenseDot.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::DenseDot}]
-    Source: 'src/koala_bear/quintic.rs', lines 1062:9-1062:14 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1081:9-1081:14 -/
 @[reducible]
 def koala_bear.quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone
   koala_bear.quintic.DenseDot := {
@@ -30828,7 +30884,7 @@ def koala_bear.quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::marker::Copy for solmath_fields::koala_bear::quintic::DenseDot}]
-    Source: 'src/koala_bear/quintic.rs', lines 1062:16-1062:20 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1081:16-1081:20 -/
 @[reducible]
 def koala_bear.quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy
   koala_bear.quintic.DenseDot := {
@@ -30836,7 +30892,7 @@ def koala_bear.quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::ScalarDot}::clone]:
-    Source: 'src/koala_bear/quintic.rs', lines 1099:9-1099:14
+    Source: 'src/koala_bear/quintic.rs', lines 1121:9-1121:14
     Visibility: public -/
 def koala_bear.quintic.ScalarDot.Insts.CoreCloneClone.clone
   (self : koala_bear.quintic.ScalarDot) :
@@ -30845,7 +30901,7 @@ def koala_bear.quintic.ScalarDot.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::ScalarDot}]
-    Source: 'src/koala_bear/quintic.rs', lines 1099:9-1099:14 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1121:9-1121:14 -/
 @[reducible]
 def koala_bear.quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone
   koala_bear.quintic.ScalarDot := {
@@ -30853,7 +30909,7 @@ def koala_bear.quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::marker::Copy for solmath_fields::koala_bear::quintic::ScalarDot}]
-    Source: 'src/koala_bear/quintic.rs', lines 1099:16-1099:20 -/
+    Source: 'src/koala_bear/quintic.rs', lines 1121:16-1121:20 -/
 @[reducible]
 def koala_bear.quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy
   koala_bear.quintic.ScalarDot := {
@@ -30861,7 +30917,7 @@ def koala_bear.quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [solmath_fields::koala_bear::quintic::base_dot]:
-    Source: 'src/koala_bear/quintic.rs', lines 1149:0-1151:1
+    Source: 'src/koala_bear/quintic.rs', lines 1175:0-1177:1
     Visibility: public -/
 def koala_bear.quintic.base_dot
   (x : Slice koala_bear.quintic.Quintic) (w : Slice koala_bear.KoalaBear) :
@@ -30870,7 +30926,7 @@ def koala_bear.quintic.base_dot
   koala_bear.quintic.Quintic.dot_base x w
 
 /-- [solmath_fields::koala_bear::quintic::sum_products3_prepared]:
-    Source: 'src/koala_bear/quintic.rs', lines 1155:0-1161:1
+    Source: 'src/koala_bear/quintic.rs', lines 1181:0-1187:1
     Visibility: public -/
 def koala_bear.quintic.sum_products3_prepared
   (x : Array koala_bear.quintic.Prepared 3#usize)
@@ -30890,7 +30946,7 @@ def koala_bear.quintic.sum_products3_prepared
   koala_bear.quintic.DenseDot.finish dot3
 
 /-- [solmath_fields::koala_bear::quintic::sum_products2]:
-    Source: 'src/koala_bear/quintic.rs', lines 1165:0-1170:1
+    Source: 'src/koala_bear/quintic.rs', lines 1191:0-1196:1
     Visibility: public -/
 def koala_bear.quintic.sum_products2
   (x : Array koala_bear.quintic.Quintic 2#usize)
@@ -30907,7 +30963,7 @@ def koala_bear.quintic.sum_products2
   koala_bear.quintic.DenseDot.finish dot2
 
 /-- [solmath_fields::koala_bear::quintic::sum_products3]:
-    Source: 'src/koala_bear/quintic.rs', lines 1174:0-1180:1
+    Source: 'src/koala_bear/quintic.rs', lines 1200:0-1206:1
     Visibility: public -/
 def koala_bear.quintic.sum_products3
   (x : Array koala_bear.quintic.Quintic 3#usize)
@@ -30927,7 +30983,7 @@ def koala_bear.quintic.sum_products3
   koala_bear.quintic.DenseDot.finish dot3
 
 /-- [solmath_fields::koala_bear::quintic::sum_products4]:
-    Source: 'src/koala_bear/quintic.rs', lines 1184:0-1191:1
+    Source: 'src/koala_bear/quintic.rs', lines 1210:0-1217:1
     Visibility: public -/
 def koala_bear.quintic.sum_products4
   (x : Array koala_bear.quintic.Quintic 4#usize)
@@ -31309,7 +31365,7 @@ def m31.M31.dot_product
   ok i2
 
 /-- [solmath_fields::m31::sum16]:
-    Source: 'src/m31.rs', lines 360:0-377:1 -/
+    Source: 'src/m31.rs', lines 362:0-379:1 -/
 def m31.sum16 (acc : Std.U64) (s : Slice m31.M31) : Result Std.U64 := do
   let m ← Slice.index_usize s 0#usize
   let i ← lift (UScalar.cast .U64 m)
@@ -31588,7 +31644,7 @@ def m31.M31.eval_poly
     ok i5
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop body 0:
-    Source: 'src/m31.rs', lines 387:8-401:9 -/
+    Source: 'src/m31.rs', lines 389:8-403:9 -/
 @[rust_loop_body]
 def m31.batch_inv_prefixes_loop0.body
   (xs : Slice m31.M31) (limit : Std.Usize) (prefixes : Slice m31.M31)
@@ -31634,7 +31690,7 @@ def m31.batch_inv_prefixes_loop0.body
   else ok (done (prefixes, acc, i))
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop 0:
-    Source: 'src/m31.rs', lines 387:8-401:9 -/
+    Source: 'src/m31.rs', lines 389:8-403:9 -/
 @[rust_loop]
 def m31.batch_inv_prefixes_loop0
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (acc : Std.U64)
@@ -31647,7 +31703,7 @@ def m31.batch_inv_prefixes_loop0
     (prefixes, acc, i)
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop body 1:
-    Source: 'src/m31.rs', lines 403:4-407:5 -/
+    Source: 'src/m31.rs', lines 405:4-409:5 -/
 @[rust_loop_body]
 def m31.batch_inv_prefixes_loop1.body
   (xs : Slice m31.M31) (n : Std.Usize) (prefixes : Slice m31.M31)
@@ -31669,7 +31725,7 @@ def m31.batch_inv_prefixes_loop1.body
   else ok (done (prefixes, acc))
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop 1:
-    Source: 'src/m31.rs', lines 403:4-407:5 -/
+    Source: 'src/m31.rs', lines 405:4-409:5 -/
 @[rust_loop]
 def m31.batch_inv_prefixes_loop1
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
@@ -31682,7 +31738,7 @@ def m31.batch_inv_prefixes_loop1
     (prefixes, acc, i)
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop body 2:
-    Source: 'src/m31.rs', lines 403:4-407:5 -/
+    Source: 'src/m31.rs', lines 405:4-409:5 -/
 @[rust_loop_body]
 def m31.batch_inv_prefixes_loop2.body
   (xs : Slice m31.M31) (n : Std.Usize) (prefixes : Slice m31.M31)
@@ -31704,7 +31760,7 @@ def m31.batch_inv_prefixes_loop2.body
   else ok (done (prefixes, acc))
 
 /-- [solmath_fields::m31::batch_inv_prefixes]: loop 2:
-    Source: 'src/m31.rs', lines 403:4-407:5 -/
+    Source: 'src/m31.rs', lines 405:4-409:5 -/
 @[rust_loop]
 def m31.batch_inv_prefixes_loop2
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
@@ -31717,7 +31773,7 @@ def m31.batch_inv_prefixes_loop2
     (prefixes, acc, i)
 
 /-- [solmath_fields::m31::batch_inv_prefixes]:
-    Source: 'src/m31.rs', lines 380:0-409:1 -/
+    Source: 'src/m31.rs', lines 382:0-411:1 -/
 def m31.batch_inv_prefixes
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) :
   Result (Std.U32 × (Slice m31.M31))
@@ -31743,7 +31799,7 @@ def m31.batch_inv_prefixes
     ok (i, prefixes1)
 
 /-- [solmath_fields::m31::pow2]: loop body 0:
-    Source: 'src/m31.rs', lines 446:4-449:5 -/
+    Source: 'src/m31.rs', lines 448:4-451:5 -/
 @[rust_loop_body]
 def m31.pow2_loop.body
   (x : m31.M31) (k : Std.U32) :
@@ -31757,7 +31813,7 @@ def m31.pow2_loop.body
   else ok (done x)
 
 /-- [solmath_fields::m31::pow2]: loop 0:
-    Source: 'src/m31.rs', lines 446:4-449:5 -/
+    Source: 'src/m31.rs', lines 448:4-451:5 -/
 @[rust_loop]
 def m31.pow2_loop (x : m31.M31) (k : Std.U32) : Result m31.M31 := do
   loop
@@ -31765,13 +31821,13 @@ def m31.pow2_loop (x : m31.M31) (k : Std.U32) : Result m31.M31 := do
     (x, k)
 
 /-- [solmath_fields::m31::pow2]:
-    Source: 'src/m31.rs', lines 445:0-451:1 -/
+    Source: 'src/m31.rs', lines 447:0-453:1 -/
 @[reducible]
 def m31.pow2 (x : m31.M31) (k : Std.U32) : Result m31.M31 := do
   m31.pow2_loop x k
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::try_inv]:
-    Source: 'src/m31.rs', lines 331:4-344:5
+    Source: 'src/m31.rs', lines 333:4-346:5
     Visibility: public -/
 def m31.M31.try_inv (self : m31.M31) : Result (Option m31.M31) := do
   if self = 0#u32
@@ -31957,7 +32013,7 @@ def m31.M31.batch_inv_into
         ok (true, out4)
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]: loop body 0:
-    Source: 'src/m31.rs', lines 416:4-434:5 -/
+    Source: 'src/m31.rs', lines 418:4-436:5 -/
 @[rust_loop_body]
 def m31.batch_inv_finish_in_place_loop0.body
   (prefixes : Slice m31.M31) (n : Std.Usize) (xs : Slice m31.M31)
@@ -32028,7 +32084,7 @@ def m31.batch_inv_finish_in_place_loop0.body
   else ok (done (xs, inv_acc, j))
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]: loop 0:
-    Source: 'src/m31.rs', lines 416:4-434:5 -/
+    Source: 'src/m31.rs', lines 418:4-436:5 -/
 @[rust_loop]
 def m31.batch_inv_finish_in_place_loop0
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
@@ -32041,7 +32097,7 @@ def m31.batch_inv_finish_in_place_loop0
     (xs, inv_acc, j)
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]: loop body 1:
-    Source: 'src/m31.rs', lines 435:4-440:5 -/
+    Source: 'src/m31.rs', lines 437:4-442:5 -/
 @[rust_loop_body]
 def m31.batch_inv_finish_in_place_loop1.body
   (prefixes : Slice m31.M31) (n : Std.Usize) (xs : Slice m31.M31)
@@ -32073,7 +32129,7 @@ def m31.batch_inv_finish_in_place_loop1.body
   else ok (done (xs, inv_acc))
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]: loop 1:
-    Source: 'src/m31.rs', lines 435:4-440:5 -/
+    Source: 'src/m31.rs', lines 437:4-442:5 -/
 @[rust_loop]
 def m31.batch_inv_finish_in_place_loop1
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (n : Std.Usize)
@@ -32086,7 +32142,7 @@ def m31.batch_inv_finish_in_place_loop1
     (xs, inv_acc, j)
 
 /-- [solmath_fields::m31::batch_inv_finish_in_place]:
-    Source: 'src/m31.rs', lines 412:0-442:1 -/
+    Source: 'src/m31.rs', lines 414:0-444:1 -/
 def m31.batch_inv_finish_in_place
   (xs : Slice m31.M31) (prefixes : Slice m31.M31) (inv_all : m31.M31) :
   Result (Slice m31.M31)
@@ -32101,7 +32157,7 @@ def m31.batch_inv_finish_in_place
   Slice.update xs2 0#usize i
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::batch_inv]:
-    Source: 'src/m31.rs', lines 310:4-325:5
+    Source: 'src/m31.rs', lines 311:4-326:5
     Visibility: public -/
 def m31.M31.batch_inv
   (vals : Slice m31.M31) (scratch : Slice m31.M31) :
@@ -32124,7 +32180,7 @@ def m31.M31.batch_inv
         ok (true, vals1, scratch1)
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::from_le_bytes]:
-    Source: 'src/m31.rs', lines 348:4-350:5
+    Source: 'src/m31.rs', lines 350:4-352:5
     Visibility: public -/
 def m31.M31.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option m31.M31) := do
@@ -32132,7 +32188,7 @@ def m31.M31.from_le_bytes
   m31.M31.new i
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::to_le_bytes]:
-    Source: 'src/m31.rs', lines 354:4-356:5
+    Source: 'src/m31.rs', lines 356:4-358:5
     Visibility: public -/
 def m31.M31.to_le_bytes (self : m31.M31) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
@@ -33262,7 +33318,7 @@ def poseidon2.digest
   ok (Array.make 10#usize [ m, m1, m2, m3, m4, m5, m6, m7, m8, m9 ])
 
 /-- [solmath_fields::poseidon2::compress]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 474:4-478:5
+    Source: 'src/poseidon2.rs', lines 478:4-482:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.compress_loop.body
@@ -33283,7 +33339,7 @@ def poseidon2.compress_loop.body
   else ok (done st)
 
 /-- [solmath_fields::poseidon2::compress]: loop 0:
-    Source: 'src/poseidon2.rs', lines 474:4-478:5
+    Source: 'src/poseidon2.rs', lines 478:4-482:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.compress_loop
@@ -33296,7 +33352,7 @@ def poseidon2.compress_loop
     (st, i)
 
 /-- [solmath_fields::poseidon2::compress]:
-    Source: 'src/poseidon2.rs', lines 471:0-482:1
+    Source: 'src/poseidon2.rs', lines 475:0-486:1
     Visibility: public -/
 def poseidon2.compress
   (domain : m31.M31) (left : Array m31.M31 10#usize)
@@ -33310,7 +33366,7 @@ def poseidon2.compress
   poseidon2.digest st3
 
 /-- [solmath_fields::poseidon2::hash]: loop body 1:
-    Source: 'src/poseidon2.rs', lines 503:8-507:9
+    Source: 'src/poseidon2.rs', lines 509:8-513:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.hash_loop0_loop0.body
@@ -33335,7 +33391,7 @@ def poseidon2.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_fields::poseidon2::hash]: loop 1:
-    Source: 'src/poseidon2.rs', lines 503:8-507:9
+    Source: 'src/poseidon2.rs', lines 509:8-513:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.hash_loop0_loop0
@@ -33349,7 +33405,7 @@ def poseidon2.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_fields::poseidon2::hash]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 501:4-509:5
+    Source: 'src/poseidon2.rs', lines 507:4-515:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.hash_loop0.body
@@ -33366,7 +33422,7 @@ def poseidon2.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_fields::poseidon2::hash]: loop 0:
-    Source: 'src/poseidon2.rs', lines 501:4-509:5
+    Source: 'src/poseidon2.rs', lines 507:4-515:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.hash_loop0
@@ -33378,7 +33434,7 @@ def poseidon2.hash_loop0
     (st, «at»)
 
 /-- [solmath_fields::poseidon2::hash]:
-    Source: 'src/poseidon2.rs', lines 493:0-511:1
+    Source: 'src/poseidon2.rs', lines 499:0-517:1
     Visibility: public -/
 def poseidon2.hash
   (domain : m31.M31) (input : Slice m31.M31) :
@@ -33401,19 +33457,19 @@ def poseidon2.hash
   poseidon2.digest st3
 
 /-- [solmath_fields::poseidon2::merkle::LEAF_DOMAIN]
-    Source: 'src/poseidon2.rs', lines 522:4-522:40
+    Source: 'src/poseidon2.rs', lines 528:4-528:40
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.merkle.LEAF_DOMAIN : m31.M31 := 1#u32
 
 /-- [solmath_fields::poseidon2::merkle::NODE_DOMAIN]
-    Source: 'src/poseidon2.rs', lines 524:4-524:40
+    Source: 'src/poseidon2.rs', lines 530:4-530:40
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.merkle.NODE_DOMAIN : m31.M31 := 2#u32
 
 /-- [solmath_fields::poseidon2::merkle::leaf]:
-    Source: 'src/poseidon2.rs', lines 527:4-529:5
+    Source: 'src/poseidon2.rs', lines 537:4-539:5
     Visibility: public -/
 def poseidon2.merkle.leaf
   (domain : m31.M31) (input : Slice m31.M31) :
@@ -33422,7 +33478,7 @@ def poseidon2.merkle.leaf
   poseidon2.hash domain input
 
 /-- [solmath_fields::poseidon2::merkle::node]:
-    Source: 'src/poseidon2.rs', lines 532:4-534:5
+    Source: 'src/poseidon2.rs', lines 542:4-544:5
     Visibility: public -/
 def poseidon2.merkle.node
   (left : Array m31.M31 10#usize) (right : Array m31.M31 10#usize) :
@@ -33431,7 +33487,7 @@ def poseidon2.merkle.node
   poseidon2.compress poseidon2.merkle.NODE_DOMAIN left right
 
 /-- [solmath_fields::poseidon2::merkle::root_from_path]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 542:8-550:9
+    Source: 'src/poseidon2.rs', lines 552:8-560:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.merkle.root_from_path_loop.body
@@ -33458,7 +33514,7 @@ def poseidon2.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_fields::poseidon2::merkle::root_from_path]: loop 0:
-    Source: 'src/poseidon2.rs', lines 542:8-550:9
+    Source: 'src/poseidon2.rs', lines 552:8-560:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.merkle.root_from_path_loop
@@ -33472,7 +33528,7 @@ def poseidon2.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_fields::poseidon2::merkle::root_from_path]:
-    Source: 'src/poseidon2.rs', lines 538:4-552:5
+    Source: 'src/poseidon2.rs', lines 548:4-562:5
     Visibility: public -/
 @[reducible]
 def poseidon2.merkle.root_from_path
@@ -33483,7 +33539,7 @@ def poseidon2.merkle.root_from_path
   poseidon2.merkle.root_from_path_loop path leaf_digest index 0#usize
 
 /-- [solmath_fields::poseidon2::merkle::verify_path]: loop body 0:
-    Source: 'src/poseidon2.rs', lines 573:8-580:5
+    Source: 'src/poseidon2.rs', lines 583:8-590:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.merkle.verify_path_loop0.body
@@ -33502,7 +33558,7 @@ def poseidon2.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_fields::poseidon2::merkle::verify_path]: loop 0:
-    Source: 'src/poseidon2.rs', lines 573:8-580:5
+    Source: 'src/poseidon2.rs', lines 583:8-590:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.merkle.verify_path_loop0
@@ -33515,7 +33571,7 @@ def poseidon2.merkle.verify_path_loop0
     i
 
 /-- [solmath_fields::poseidon2::merkle::verify_path]: loop body 1:
-    Source: 'src/poseidon2.rs', lines 573:8-580:5
+    Source: 'src/poseidon2.rs', lines 583:8-590:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.merkle.verify_path_loop1.body
@@ -33534,7 +33590,7 @@ def poseidon2.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_fields::poseidon2::merkle::verify_path]: loop 1:
-    Source: 'src/poseidon2.rs', lines 573:8-580:5
+    Source: 'src/poseidon2.rs', lines 583:8-590:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.merkle.verify_path_loop1
@@ -33547,7 +33603,7 @@ def poseidon2.merkle.verify_path_loop1
     i
 
 /-- [solmath_fields::poseidon2::merkle::verify_path]:
-    Source: 'src/poseidon2.rs', lines 558:4-580:5
+    Source: 'src/poseidon2.rs', lines 568:4-590:5
     Visibility: public -/
 def poseidon2.merkle.verify_path
   (root : Array m31.M31 10#usize) (leaf_digest : Array m31.M31 10#usize)
@@ -34325,8 +34381,15 @@ def quintic.Prepared.new
   let s3 ← quintic.red1 i19
   ok { value := value, m1, m2, m3, m4, s0, s1, s2, s3 }
 
+/-- [solmath_fields::quintic::{solmath_fields::quintic::Prepared}::value]:
+    Source: 'src/quintic.rs', lines 576:4-578:5
+    Visibility: public -/
+def quintic.Prepared.impl.value
+  (self : quintic.Prepared) : Result quintic.Quintic := do
+  ok self.value
+
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Prepared}::mul_add]:
-    Source: 'src/quintic.rs', lines 576:4-629:5
+    Source: 'src/quintic.rs', lines 582:4-635:5
     Visibility: public -/
 def quintic.Prepared.mul_add
   (self : quintic.Prepared) (x : quintic.Quintic) (add : quintic.Quintic) :
@@ -34446,7 +34509,7 @@ def quintic.Prepared.mul_add
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::Prepared}::mul]:
-    Source: 'src/quintic.rs', lines 633:4-681:5
+    Source: 'src/quintic.rs', lines 639:4-687:5
     Visibility: public -/
 def quintic.Prepared.mul
   (self : quintic.Prepared) (x : quintic.Quintic) :
@@ -34551,14 +34614,14 @@ def quintic.Prepared.mul
   ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::quintic::pack_base4]:
-    Source: 'src/quintic.rs', lines 686:0-724:1
+    Source: 'src/quintic.rs', lines 696:0-734:1
     Visibility: public -/
 def quintic.pack_base4
-  (x : Slice quintic.Quintic) : Result quintic.Quintic := do
-  let q ← Slice.index_usize x 0#usize
-  let q1 ← Slice.index_usize x 1#usize
-  let q2 ← Slice.index_usize x 2#usize
-  let q3 ← Slice.index_usize x 3#usize
+  (x : Array quintic.Quintic 4#usize) : Result quintic.Quintic := do
+  let q ← Array.index_usize x 0#usize
+  let q1 ← Array.index_usize x 1#usize
+  let q2 ← Array.index_usize x 2#usize
+  let q3 ← Array.index_usize x 3#usize
   let i ← Array.index_usize q1 4#usize
   let i1 ← lift (UScalar.cast .U64 i)
   let i2 ← Array.index_usize q2 3#usize
@@ -34629,14 +34692,14 @@ def quintic.pack_base4
   ok (Array.make 5#usize [ i15, i24, i38, i52, i64 ])
 
 /-- [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::DenseDot}::clone]:
-    Source: 'src/quintic.rs', lines 728:9-728:14
+    Source: 'src/quintic.rs', lines 741:9-741:14
     Visibility: public -/
 def quintic.DenseDot.Insts.CoreCloneClone.clone
   (self : quintic.DenseDot) : Result quintic.DenseDot := do
   ok self
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::DenseDot}]
-    Source: 'src/quintic.rs', lines 728:9-728:14 -/
+    Source: 'src/quintic.rs', lines 741:9-741:14 -/
 @[reducible]
 def quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone quintic.DenseDot
   := {
@@ -34644,7 +34707,7 @@ def quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone quintic.DenseDot
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::Copy for solmath_fields::quintic::DenseDot}]
-    Source: 'src/quintic.rs', lines 728:16-728:20 -/
+    Source: 'src/quintic.rs', lines 741:16-741:20 -/
 @[reducible]
 def quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy quintic.DenseDot
   := {
@@ -34652,14 +34715,14 @@ def quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy quintic.DenseDot
 }
 
 /-- [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::ScalarDot}::clone]:
-    Source: 'src/quintic.rs', lines 765:9-765:14
+    Source: 'src/quintic.rs', lines 782:9-782:14
     Visibility: public -/
 def quintic.ScalarDot.Insts.CoreCloneClone.clone
   (self : quintic.ScalarDot) : Result quintic.ScalarDot := do
   ok self
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::ScalarDot}]
-    Source: 'src/quintic.rs', lines 765:9-765:14 -/
+    Source: 'src/quintic.rs', lines 782:9-782:14 -/
 @[reducible]
 def quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone quintic.ScalarDot
   := {
@@ -34667,7 +34730,7 @@ def quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone quintic.ScalarDot
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::Copy for solmath_fields::quintic::ScalarDot}]
-    Source: 'src/quintic.rs', lines 765:16-765:20 -/
+    Source: 'src/quintic.rs', lines 782:16-782:20 -/
 @[reducible]
 def quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy quintic.ScalarDot
   := {
@@ -34675,14 +34738,14 @@ def quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy quintic.ScalarDot
 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::ScalarDot}::new]:
-    Source: 'src/quintic.rs', lines 774:4-779:5
+    Source: 'src/quintic.rs', lines 791:4-796:5
     Visibility: public -/
 def quintic.ScalarDot.new : Result quintic.ScalarDot := do
   let a := Array.repeat 5#usize 0#u64
   ok { sums := a, count := 0#usize }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::ScalarDot}::push]:
-    Source: 'src/quintic.rs', lines 783:4-798:5
+    Source: 'src/quintic.rs', lines 804:4-819:5
     Visibility: public -/
 def quintic.ScalarDot.push
   (self : quintic.ScalarDot) (x : quintic.Quintic) (y : m31.M31) :
@@ -34744,7 +34807,7 @@ def quintic.ScalarDot.push
        ok { sums := a4, count := i25 }
 
 /-- [solmath_fields::quintic::{solmath_fields::quintic::ScalarDot}::finish]:
-    Source: 'src/quintic.rs', lines 802:4-810:5
+    Source: 'src/quintic.rs', lines 823:4-831:5
     Visibility: public -/
 def quintic.ScalarDot.finish
   (self : quintic.ScalarDot) : Result quintic.Quintic := do
@@ -34761,7 +34824,7 @@ def quintic.ScalarDot.finish
   ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
 
 /-- [solmath_fields::quintic::m31_dot]: loop body 0:
-    Source: 'src/quintic.rs', lines 822:4-859:5
+    Source: 'src/quintic.rs', lines 844:4-881:5
     Visibility: public -/
 @[rust_loop_body]
 def quintic.m31_dot_loop0.body
@@ -34887,7 +34950,7 @@ def quintic.m31_dot_loop0.body
   else ok (done (x, w, s0, s1, s2, s3, s4))
 
 /-- [solmath_fields::quintic::m31_dot]: loop 0:
-    Source: 'src/quintic.rs', lines 822:4-859:5
+    Source: 'src/quintic.rs', lines 844:4-881:5
     Visibility: public -/
 @[rust_loop]
 def quintic.m31_dot_loop0
@@ -34902,7 +34965,7 @@ def quintic.m31_dot_loop0
     (x, w, s0, s1, s2, s3, s4)
 
 /-- [solmath_fields::quintic::m31_dot]: loop body 1:
-    Source: 'src/quintic.rs', lines 861:4-869:5
+    Source: 'src/quintic.rs', lines 883:4-891:5
     Visibility: public -/
 @[rust_loop_body]
 def quintic.m31_dot_loop1.body
@@ -34914,35 +34977,39 @@ def quintic.m31_dot_loop1.body
   let i1 := Slice.len x
   if i < i1
   then
-    let m ← Slice.index_usize w i
-    let wi ← lift (UScalar.cast .U64 m)
-    let q ← Slice.index_usize x i
-    let i2 ← Array.index_usize q 0#usize
-    let i3 ← lift (UScalar.cast .U64 i2)
-    let i4 ← lift (core.num.U64.wrapping_mul i3 wi)
-    let s01 ← lift (core.num.U64.wrapping_add s0 i4)
-    let i5 ← Array.index_usize q 1#usize
-    let i6 ← lift (UScalar.cast .U64 i5)
-    let i7 ← lift (core.num.U64.wrapping_mul i6 wi)
-    let s11 ← lift (core.num.U64.wrapping_add s1 i7)
-    let i8 ← Array.index_usize q 2#usize
-    let i9 ← lift (UScalar.cast .U64 i8)
-    let i10 ← lift (core.num.U64.wrapping_mul i9 wi)
-    let s21 ← lift (core.num.U64.wrapping_add s2 i10)
-    let i11 ← Array.index_usize q 3#usize
-    let i12 ← lift (UScalar.cast .U64 i11)
-    let i13 ← lift (core.num.U64.wrapping_mul i12 wi)
-    let s31 ← lift (core.num.U64.wrapping_add s3 i13)
-    let i14 ← Array.index_usize q 4#usize
-    let i15 ← lift (UScalar.cast .U64 i14)
-    let i16 ← lift (core.num.U64.wrapping_mul i15 wi)
-    let s41 ← lift (core.num.U64.wrapping_add s4 i16)
-    let i17 ← lift (core.num.Usize.wrapping_add i 1#usize)
-    ok (cont (s01, s11, s21, s31, s41, i17))
+    let i2 := Slice.len w
+    if i < i2
+    then
+      let m ← Slice.index_usize w i
+      let wi ← lift (UScalar.cast .U64 m)
+      let q ← Slice.index_usize x i
+      let i3 ← Array.index_usize q 0#usize
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let i5 ← lift (core.num.U64.wrapping_mul i4 wi)
+      let s01 ← lift (core.num.U64.wrapping_add s0 i5)
+      let i6 ← Array.index_usize q 1#usize
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let i8 ← lift (core.num.U64.wrapping_mul i7 wi)
+      let s11 ← lift (core.num.U64.wrapping_add s1 i8)
+      let i9 ← Array.index_usize q 2#usize
+      let i10 ← lift (UScalar.cast .U64 i9)
+      let i11 ← lift (core.num.U64.wrapping_mul i10 wi)
+      let s21 ← lift (core.num.U64.wrapping_add s2 i11)
+      let i12 ← Array.index_usize q 3#usize
+      let i13 ← lift (UScalar.cast .U64 i12)
+      let i14 ← lift (core.num.U64.wrapping_mul i13 wi)
+      let s31 ← lift (core.num.U64.wrapping_add s3 i14)
+      let i15 ← Array.index_usize q 4#usize
+      let i16 ← lift (UScalar.cast .U64 i15)
+      let i17 ← lift (core.num.U64.wrapping_mul i16 wi)
+      let s41 ← lift (core.num.U64.wrapping_add s4 i17)
+      let i18 ← lift (core.num.Usize.wrapping_add i 1#usize)
+      ok (cont (s01, s11, s21, s31, s41, i18))
+    else ok (done (s0, s1, s2, s3, s4))
   else ok (done (s0, s1, s2, s3, s4))
 
 /-- [solmath_fields::quintic::m31_dot]: loop 1:
-    Source: 'src/quintic.rs', lines 861:4-869:5
+    Source: 'src/quintic.rs', lines 883:4-891:5
     Visibility: public -/
 @[rust_loop]
 def quintic.m31_dot_loop1
@@ -34956,7 +35023,7 @@ def quintic.m31_dot_loop1
     (s0, s1, s2, s3, s4, i)
 
 /-- [solmath_fields::quintic::m31_dot]:
-    Source: 'src/quintic.rs', lines 816:0-871:1
+    Source: 'src/quintic.rs', lines 838:0-893:1
     Visibility: public -/
 def quintic.m31_dot
   (x : Slice quintic.Quintic) (w : Slice m31.M31) :
@@ -34974,7 +35041,7 @@ def quintic.m31_dot
   ok (Array.make 5#usize [ i, i1, i2, i3, i4 ])
 
 /-- [solmath_fields::quintic::sum_products3_prepared]:
-    Source: 'src/quintic.rs', lines 875:0-881:1
+    Source: 'src/quintic.rs', lines 897:0-903:1
     Visibility: public -/
 def quintic.sum_products3_prepared
   (x : Array quintic.Prepared 3#usize) (y : Array quintic.Quintic 3#usize) :
@@ -34993,7 +35060,7 @@ def quintic.sum_products3_prepared
   quintic.DenseDot.finish dot3
 
 /-- [solmath_fields::quintic::sum_products2]:
-    Source: 'src/quintic.rs', lines 885:0-890:1
+    Source: 'src/quintic.rs', lines 907:0-912:1
     Visibility: public -/
 def quintic.sum_products2
   (x : Array quintic.Quintic 2#usize) (y : Array quintic.Quintic 2#usize) :
@@ -35009,7 +35076,7 @@ def quintic.sum_products2
   quintic.DenseDot.finish dot2
 
 /-- [solmath_fields::quintic::sum_products3]:
-    Source: 'src/quintic.rs', lines 894:0-900:1
+    Source: 'src/quintic.rs', lines 916:0-922:1
     Visibility: public -/
 def quintic.sum_products3
   (x : Array quintic.Quintic 3#usize) (y : Array quintic.Quintic 3#usize) :
@@ -35028,7 +35095,7 @@ def quintic.sum_products3
   quintic.DenseDot.finish dot3
 
 /-- [solmath_fields::quintic::sum_products4]:
-    Source: 'src/quintic.rs', lines 904:0-911:1
+    Source: 'src/quintic.rs', lines 926:0-933:1
     Visibility: public -/
 def quintic.sum_products4
   (x : Array quintic.Quintic 4#usize) (y : Array quintic.Quintic 4#usize) :
@@ -35050,14 +35117,14 @@ def quintic.sum_products4
   quintic.DenseDot.finish dot4
 
 /-- [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::QuinticCirclePoint}::clone]:
-    Source: 'src/quintic.rs', lines 1063:9-1063:14
+    Source: 'src/quintic.rs', lines 1085:9-1085:14
     Visibility: public -/
 def quintic.QuinticCirclePoint.Insts.CoreCloneClone.clone
   (self : quintic.QuinticCirclePoint) : Result quintic.QuinticCirclePoint := do
   ok self
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::clone::Clone for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 1063:9-1063:14 -/
+    Source: 'src/quintic.rs', lines 1085:9-1085:14 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreCloneClone : core.clone.Clone
   quintic.QuinticCirclePoint := {
@@ -35065,7 +35132,7 @@ def quintic.QuinticCirclePoint.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::Copy for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 1063:16-1063:20 -/
+    Source: 'src/quintic.rs', lines 1085:16-1085:20 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreMarkerCopy : core.marker.Copy
   quintic.QuinticCirclePoint := {
@@ -35073,7 +35140,7 @@ def quintic.QuinticCirclePoint.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [solmath_fields::quintic::{impl core::fmt::Debug for solmath_fields::quintic::QuinticCirclePoint}::fmt]:
-    Source: 'src/quintic.rs', lines 1063:22-1063:27
+    Source: 'src/quintic.rs', lines 1085:22-1085:27
     Visibility: public -/
 def quintic.QuinticCirclePoint.Insts.CoreFmtDebug.fmt
   (self : quintic.QuinticCirclePoint) (f : core.fmt.Formatter) :
@@ -35086,38 +35153,22 @@ def quintic.QuinticCirclePoint.Insts.CoreFmtDebug.fmt
     (toStr "x") dyn (toStr "y") dyn1
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::fmt::Debug for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 1063:22-1063:27 -/
+    Source: 'src/quintic.rs', lines 1085:22-1085:27 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreFmtDebug : core.fmt.Debug
   quintic.QuinticCirclePoint := {
   fmt := quintic.QuinticCirclePoint.Insts.CoreFmtDebug.fmt
 }
 
-/-- [solmath_fields::quintic::{impl core::default::Default for solmath_fields::quintic::QuinticCirclePoint}::default]:
-    Source: 'src/quintic.rs', lines 1063:29-1063:36
-    Visibility: public -/
-def quintic.QuinticCirclePoint.Insts.CoreDefaultDefault.default
-  : Result quintic.QuinticCirclePoint := do
-  let q ← quintic.Quintic.Insts.CoreDefaultDefault.default
-  ok { x := q, y := q }
-
-/-- Trait implementation: [solmath_fields::quintic::{impl core::default::Default for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 1063:29-1063:36 -/
-@[reducible]
-def quintic.QuinticCirclePoint.Insts.CoreDefaultDefault : core.default.Default
-  quintic.QuinticCirclePoint := {
-  default := quintic.QuinticCirclePoint.Insts.CoreDefaultDefault.default
-}
-
 /-- Trait implementation: [solmath_fields::quintic::{impl core::marker::StructuralPartialEq for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 1063:38-1063:47 -/
+    Source: 'src/quintic.rs', lines 1085:29-1085:38 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq quintic.QuinticCirclePoint := {
 }
 
 /-- [solmath_fields::quintic::{impl core::cmp::PartialEq<solmath_fields::quintic::QuinticCirclePoint> for solmath_fields::quintic::QuinticCirclePoint}::eq]:
-    Source: 'src/quintic.rs', lines 1063:38-1063:47
+    Source: 'src/quintic.rs', lines 1085:29-1085:38
     Visibility: public -/
 def quintic.QuinticCirclePoint.Insts.CoreCmpPartialEqQuinticCirclePoint.eq
   (self : quintic.QuinticCirclePoint) (other : quintic.QuinticCirclePoint) :
@@ -35129,7 +35180,7 @@ def quintic.QuinticCirclePoint.Insts.CoreCmpPartialEqQuinticCirclePoint.eq
   else ok false
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::cmp::PartialEq<solmath_fields::quintic::QuinticCirclePoint> for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 1063:38-1063:47 -/
+    Source: 'src/quintic.rs', lines 1085:29-1085:38 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreCmpPartialEqQuinticCirclePoint :
   core.cmp.PartialEq quintic.QuinticCirclePoint quintic.QuinticCirclePoint := {
@@ -35137,14 +35188,14 @@ def quintic.QuinticCirclePoint.Insts.CoreCmpPartialEqQuinticCirclePoint :
 }
 
 /-- [solmath_fields::quintic::{impl core::cmp::Eq for solmath_fields::quintic::QuinticCirclePoint}::assert_fields_are_eq]:
-    Source: 'src/quintic.rs', lines 1063:49-1063:51
+    Source: 'src/quintic.rs', lines 1085:40-1085:42
     Visibility: public -/
 def quintic.QuinticCirclePoint.Insts.CoreCmpEq.assert_fields_are_eq
   (self : quintic.QuinticCirclePoint) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::quintic::{impl core::cmp::Eq for solmath_fields::quintic::QuinticCirclePoint}]
-    Source: 'src/quintic.rs', lines 1063:49-1063:51 -/
+    Source: 'src/quintic.rs', lines 1085:40-1085:42 -/
 @[reducible]
 def quintic.QuinticCirclePoint.Insts.CoreCmpEq : core.cmp.Eq
   quintic.QuinticCirclePoint := {
@@ -35154,8 +35205,53 @@ def quintic.QuinticCirclePoint.Insts.CoreCmpEq : core.cmp.Eq
     quintic.QuinticCirclePoint.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
+/-- [solmath_fields::quintic::{solmath_fields::quintic::QuinticCirclePoint}::new]:
+    Source: 'src/quintic.rs', lines 1096:4-1102:5
+    Visibility: public -/
+def quintic.QuinticCirclePoint.new
+  (x : quintic.Quintic) (y : quintic.Quintic) :
+  Result (Option quintic.QuinticCirclePoint)
+  := do
+  let q ← quintic.Quintic.square x
+  let q1 ← quintic.Quintic.square y
+  let q2 ← quintic.Quintic.add q q1
+  let b ←
+    quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq q2 quintic.Quintic.ONE
+  if b
+  then ok (some { x, y })
+  else ok none
+
+/-- [solmath_fields::quintic::{solmath_fields::quintic::QuinticCirclePoint}::x]:
+    Source: 'src/quintic.rs', lines 1106:4-1108:5
+    Visibility: public -/
+def quintic.QuinticCirclePoint.impl.x
+  (self : quintic.QuinticCirclePoint) : Result quintic.Quintic := do
+  ok self.x
+
+/-- [solmath_fields::quintic::{solmath_fields::quintic::QuinticCirclePoint}::y]:
+    Source: 'src/quintic.rs', lines 1112:4-1114:5
+    Visibility: public -/
+def quintic.QuinticCirclePoint.impl.y
+  (self : quintic.QuinticCirclePoint) : Result quintic.Quintic := do
+  ok self.y
+
+/-- [solmath_fields::quintic::{impl core::default::Default for solmath_fields::quintic::QuinticCirclePoint}::default]:
+    Source: 'src/quintic.rs', lines 1118:4-1123:5
+    Visibility: public -/
+def quintic.QuinticCirclePoint.Insts.CoreDefaultDefault.default
+  : Result quintic.QuinticCirclePoint := do
+  ok { x := quintic.Quintic.ONE, y := quintic.Quintic.ZERO }
+
+/-- Trait implementation: [solmath_fields::quintic::{impl core::default::Default for solmath_fields::quintic::QuinticCirclePoint}]
+    Source: 'src/quintic.rs', lines 1117:0-1124:1 -/
+@[reducible]
+def quintic.QuinticCirclePoint.Insts.CoreDefaultDefault : core.default.Default
+  quintic.QuinticCirclePoint := {
+  default := quintic.QuinticCirclePoint.Insts.CoreDefaultDefault.default
+}
+
 /-- [solmath_fields::quintic::double_x_f]:
-    Source: 'src/quintic.rs', lines 1073:0-1076:1
+    Source: 'src/quintic.rs', lines 1128:0-1131:1
     Visibility: public -/
 def quintic.double_x_f (x : quintic.Quintic) : Result quintic.Quintic := do
   let s ← quintic.Quintic.square x
@@ -35163,7 +35259,7 @@ def quintic.double_x_f (x : quintic.Quintic) : Result quintic.Quintic := do
   quintic.Quintic.sub q quintic.Quintic.ONE
 
 /-- [solmath_fields::quintic::circle_point_from_param_f]:
-    Source: 'src/quintic.rs', lines 1082:0-1095:1
+    Source: 'src/quintic.rs', lines 1137:0-1150:1
     Visibility: public -/
 def quintic.circle_point_from_param_f
   (t : quintic.Quintic) : Result (Option quintic.QuinticCirclePoint) := do

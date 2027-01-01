@@ -1311,6 +1311,9 @@ theorem prepared_new_correct (y : baby_bear.quintic.Quintic) (hy : Canon5 y) :
   unfold baby_bear.quintic.Prepared.new
   simp only [q5_idx1, q5_idx2, q5_idx3, q5_idx4, lift, bind_ok, e1, e2, e3, e4]
 
+theorem prepared_value_correct (b : baby_bear.quintic.Prepared) :
+    baby_bear.quintic.Prepared.impl.value b = .ok b.value := rfl
+
 private theorem prep_row_fit {a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : U32}
     (ha0 : a0.val < p) (ha1 : a1.val < p) (ha2 : a2.val < p) (ha3 : a3.val < p) (ha4 : a4.val < p)
     (hb0 : b0.val < p) (hb1 : b1.val < p) (hb2 : b2.val < p) (hb3 : b3.val < p) (hb4 : b4.val < p) :
@@ -1373,12 +1376,12 @@ theorem prepared_mul_add_correct (b : baby_bear.quintic.Prepared) (x w : baby_be
     congr 1
     rw [mul_comm, absF5, absF5, ← eval5_mul]; congr 1 <;> ring
 
-theorem pack_base4_correct (u : Slice baby_bear.quintic.Quintic)
+theorem pack_base4_correct (u : Array baby_bear.quintic.Quintic 4#usize)
     (a b c d : baby_bear.quintic.Quintic)
-    (ea : Slice.index_usize u 0#usize = .ok a)
-    (eb : Slice.index_usize u 1#usize = .ok b)
-    (ec : Slice.index_usize u 2#usize = .ok c)
-    (ed : Slice.index_usize u 3#usize = .ok d)
+    (ea : Array.index_usize u 0#usize = .ok a)
+    (eb : Array.index_usize u 1#usize = .ok b)
+    (ec : Array.index_usize u 2#usize = .ok c)
+    (ed : Array.index_usize u 3#usize = .ok d)
     (ha : Canon5 a) (hb : Canon5 b) (hc : Canon5 c) (hd : Canon5 d) :
     ∃ z, baby_bear.quintic.pack_base4 u = .ok z ∧ Canon5 z ∧
       absF5 z = absF5 a + xF5 * absF5 b + xF5 ^ 2 * absF5 c + xF5 ^ 3 * absF5 d := by
@@ -4545,6 +4548,7 @@ theorem gamma_sample_f_correct (block : Array U8 32#usize) :
 #print axioms batch_inv_into_correct
 #print axioms eval_poly_correct
 #print axioms prepared_new_correct
+#print axioms prepared_value_correct
 #print axioms prepared_mul_add_correct
 #print axioms prepared_mul_correct
 #print axioms pack_base4_correct

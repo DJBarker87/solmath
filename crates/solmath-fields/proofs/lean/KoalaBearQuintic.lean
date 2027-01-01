@@ -1551,6 +1551,9 @@ theorem prepared_new_correct (y : koala_bear.quintic.Quintic) (hy : Canon5 y) :
   unfold koala_bear.quintic.Prepared.new
   simp only [q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4, lift, bind_ok, ed0, ed1, ed2, ed3]
 
+theorem prepared_value_correct (b : koala_bear.quintic.Prepared) :
+    koala_bear.quintic.Prepared.impl.value b = .ok b.value := rfl
+
 theorem prepared_mul_correct (b : koala_bear.quintic.Prepared) (x : koala_bear.quintic.Quintic)
     (hb : PreparedInv b) (hx : Canon5 x) :
     ∃ z, koala_bear.quintic.Prepared.mul b x = .ok z ∧ Canon5 z ∧
@@ -1655,8 +1658,7 @@ private theorem pack_P2_ok : koala_bear.quintic.pack_base4.P2 = .ok (4261412866#
 private theorem pack_P3_ok : koala_bear.quintic.pack_base4.P3 = .ok (6392119299#u64) := by
   unfold koala_bear.quintic.pack_base4.P3 koala_bear.quintic.P_U64; rfl
 
-theorem pack_base4_correct (u : Slice koala_bear.quintic.Quintic)
-    (hlen : 4 ≤ u.val.length)
+theorem pack_base4_correct (u : Array koala_bear.quintic.Quintic 4#usize)
     (hu : ∀ i < 4, Canon5 (u.val.getD i default)) :
     ∃ z, koala_bear.quintic.pack_base4 u = .ok z ∧ Canon5 z ∧
       absF5 z = absF5 (u.val.getD 0 default) +
@@ -1685,18 +1687,18 @@ theorem pack_base4_correct (u : Slice koala_bear.quintic.Quintic)
   obtain ⟨r4, er4, cr4, vr4⟩ := fits_red1 (fits_sub_lt_p
     (fits_add (fits_add (fits_add (fits_cast a4) (fits_cast b3) (by decide)) (fits_cast c2) (by decide)) (fits_cast d1) (by decide))
     ft2 (by decide))
-  have hs0 : Slice.index_usize u 0#usize = .ok (u.val.getD 0 default) := by
-    simp [Slice.index_usize, List.getElem?_eq_getElem (by omega : 0 < u.val.length),
-      List.getD_eq_getElem _ _ (by omega : 0 < u.val.length)]
-  have hs1 : Slice.index_usize u 1#usize = .ok (u.val.getD 1 default) := by
-    simp [Slice.index_usize, List.getElem?_eq_getElem (by omega : 1 < u.val.length),
-      List.getD_eq_getElem _ _ (by omega : 1 < u.val.length)]
-  have hs2 : Slice.index_usize u 2#usize = .ok (u.val.getD 2 default) := by
-    simp [Slice.index_usize, List.getElem?_eq_getElem (by omega : 2 < u.val.length),
-      List.getD_eq_getElem _ _ (by omega : 2 < u.val.length)]
-  have hs3 : Slice.index_usize u 3#usize = .ok (u.val.getD 3 default) := by
-    simp [Slice.index_usize, List.getElem?_eq_getElem (by omega : 3 < u.val.length),
-      List.getD_eq_getElem _ _ (by omega : 3 < u.val.length)]
+  have hu4 : Array.make 4#usize [u.val.getD 0 default, u.val.getD 1 default,
+      u.val.getD 2 default, u.val.getD 3 default] = u := by
+    apply Aeneas.Std.Array.ext
+    have h : u.val.length = 4 := u.property
+    simp only [Array.make_val]
+    generalize u.val = l at h ⊢
+    match l with
+    | [_, _, _, _] => rfl
+  have hs0 : Array.index_usize u 0#usize = .ok (u.val.getD 0 default) := by rw [← hu4]; rfl
+  have hs1 : Array.index_usize u 1#usize = .ok (u.val.getD 1 default) := by rw [← hu4]; rfl
+  have hs2 : Array.index_usize u 2#usize = .ok (u.val.getD 2 default) := by rw [← hu4]; rfl
+  have hs3 : Array.index_usize u 3#usize = .ok (u.val.getD 3 default) := by rw [← hu4]; rfl
   refine ⟨five r0 r1 r2 r3 r4, ?_, ⟨cr0, cr1, cr2, cr3, cr4⟩, ?_⟩
   · unfold koala_bear.quintic.pack_base4
     simp only [hs0, hs1, hs2, hs3, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
@@ -4381,6 +4383,7 @@ theorem gamma_sample_f_correct (block : Array U8 32#usize) :
 #print axioms batch_inv_into_correct
 #print axioms eval_poly_correct
 #print axioms prepared_new_correct
+#print axioms prepared_value_correct
 #print axioms prepared_mul_add_correct
 #print axioms prepared_mul_correct
 #print axioms pack_base4_correct

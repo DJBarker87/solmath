@@ -87,6 +87,14 @@ theorem decic_new_correct (lo hi : quintic.Quintic) :
       (Canon5 lo → Canon5 hi → Canon10 r) :=
   ⟨⟨lo, hi⟩, rfl, rfl, fun hlo hhi => ⟨hlo, hhi⟩⟩
 
+/-- **`Decic::lo`** returns the constant (`1`) coordinate in `F5`. -/
+theorem decic_lo_correct (x : decic.Decic) :
+    decic.Decic.impl.lo x = Result.ok x.lo := rfl
+
+/-- **`Decic::hi`** returns the quadratic (`Y`) coordinate in `F5`. -/
+theorem decic_hi_correct (x : decic.Decic) :
+    decic.Decic.impl.hi x = Result.ok x.hi := rfl
+
 theorem decic_from_f_correct (lo : quintic.Quintic) :
     ∃ r, decic.Decic.from_f lo = Result.ok r ∧
       absG10 r = algebraMap F5 G10 (absF5 lo) ∧ (Canon5 lo → Canon10 r) := by
@@ -793,6 +801,8 @@ theorem gamma_sample_g_correct (block0 block1 : Array U8 32#usize) :
 #print axioms decic_one_correct
 #print axioms decic_y_correct
 #print axioms decic_new_correct
+#print axioms decic_lo_correct
+#print axioms decic_hi_correct
 #print axioms decic_from_f_correct
 #print axioms decic_from_m31_correct
 #print axioms decic_add_correct

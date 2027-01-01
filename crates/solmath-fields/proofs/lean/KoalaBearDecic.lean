@@ -127,6 +127,12 @@ theorem new_correct (lo hi : koala_bear.quintic.Quintic) :
       absG10 z = algebraMap F5 G10 (absF5 lo) + algebraMap F5 G10 (absF5 hi) * yG10 :=
   ⟨⟨lo, hi⟩, rfl, rfl, rfl, fun hlo hhi => ⟨hlo, hhi⟩, rfl⟩
 
+theorem lo_correct (x : koala_bear.decic.Decic) :
+    koala_bear.decic.Decic.impl.lo x = .ok x.lo := rfl
+
+theorem hi_correct (x : koala_bear.decic.Decic) :
+    koala_bear.decic.Decic.impl.hi x = .ok x.hi := rfl
+
 theorem from_f_correct (lo : koala_bear.quintic.Quintic) (hlo : Canon5 lo) :
     ∃ z, koala_bear.decic.Decic.from_f lo = .ok z ∧ Canon10 z ∧
       absG10 z = algebraMap F5 G10 (absF5 lo) := by
@@ -1699,6 +1705,8 @@ theorem gamma_sample_g_correct (block0 block1 : Array U8 32#usize) :
 #print axioms decic_one_correct
 #print axioms decic_y_correct
 #print axioms new_correct
+#print axioms lo_correct
+#print axioms hi_correct
 #print axioms from_f_correct
 #print axioms from_base_correct
 #print axioms add_correct

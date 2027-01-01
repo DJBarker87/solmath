@@ -21,7 +21,7 @@ set_option maxRecDepth 4096
 namespace SolmathFields
 
 /-- [solmath_fields::baby_bear::quintic::Quintic]
-    Source: 'src/baby_bear/quintic.rs', lines 63:0-63:33
+    Source: 'src/baby_bear/quintic.rs', lines 63:0-63:40
     Visibility: public -/
 @[reducible]
 def baby_bear.quintic.Quintic := Array Std.U32 5#usize
@@ -40,39 +40,39 @@ structure baby_bear.decic.Decic where
 def baby_bear.BabyBear := Std.U32
 
 /-- [solmath_fields::baby_bear::quintic::ScalarDot]
-    Source: 'src/baby_bear/quintic.rs', lines 1112:0-1115:1
+    Source: 'src/baby_bear/quintic.rs', lines 1134:0-1137:1
     Visibility: public -/
 structure baby_bear.quintic.ScalarDot where
   sums : Array Std.U64 5#usize
   count : Std.Usize
 
 /-- [solmath_fields::baby_bear::quintic::DenseDot]
-    Source: 'src/baby_bear/quintic.rs', lines 1075:0-1077:1
+    Source: 'src/baby_bear/quintic.rs', lines 1094:0-1096:1
     Visibility: public -/
 structure baby_bear.quintic.DenseDot where
   sums : Array Std.U64 5#usize
 
 /-- [solmath_fields::baby_bear::decic::DenseDotGF]
-    Source: 'src/baby_bear/decic.rs', lines 556:0-559:1
+    Source: 'src/baby_bear/decic.rs', lines 575:0-578:1
     Visibility: public -/
 structure baby_bear.decic.DenseDotGF where
   lo : baby_bear.quintic.DenseDot
   hi : baby_bear.quintic.DenseDot
 
 /-- [solmath_fields::baby_bear::BabyBearExt4]
-    Source: 'src/baby_bear/mod.rs', lines 425:0-425:45
+    Source: 'src/baby_bear/mod.rs', lines 429:0-429:45
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBearExt4 := Array Std.U32 4#usize
 
 /-- [solmath_fields::baby_bear::BabyBearExt4Wide]
-    Source: 'src/baby_bear/mod.rs', lines 1061:0-1061:49
+    Source: 'src/baby_bear/mod.rs', lines 1066:0-1066:49
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide := Array Std.U64 4#usize
 
 /-- [solmath_fields::baby_bear::quintic::Prepared]
-    Source: 'src/baby_bear/quintic.rs', lines 895:0-902:1
+    Source: 'src/baby_bear/quintic.rs', lines 901:0-908:1
     Visibility: public -/
 structure baby_bear.quintic.Prepared where
   value : baby_bear.quintic.Quintic
@@ -82,7 +82,7 @@ structure baby_bear.quintic.Prepared where
   m4 : Std.U32
 
 /-- [solmath_fields::quintic::Quintic]
-    Source: 'src/quintic.rs', lines 78:0-78:33
+    Source: 'src/quintic.rs', lines 78:0-78:40
     Visibility: public -/
 @[reducible]
 def quintic.Quintic := Array Std.U32 5#usize
@@ -101,13 +101,13 @@ structure decic.Decic where
 def m31.M31 := Std.U32
 
 /-- [solmath_fields::quintic::DenseDot]
-    Source: 'src/quintic.rs', lines 729:0-731:1
+    Source: 'src/quintic.rs', lines 742:0-744:1
     Visibility: public -/
 structure quintic.DenseDot where
   sums : Array Std.U64 5#usize
 
 /-- [solmath_fields::decic::DenseDotGF]
-    Source: 'src/decic.rs', lines 366:0-369:1
+    Source: 'src/decic.rs', lines 378:0-381:1
     Visibility: public -/
 structure decic.DenseDotGF where
   lo : quintic.DenseDot
@@ -120,19 +120,19 @@ structure decic.DenseDotGF where
 def goldilocks.Goldilocks := Std.U64
 
 /-- [solmath_fields::goldilocks::GoldilocksExt2]
-    Source: 'src/goldilocks/mod.rs', lines 998:0-998:47
+    Source: 'src/goldilocks/mod.rs', lines 1008:0-1008:47
     Visibility: public -/
 @[reducible]
 def goldilocks.GoldilocksExt2 := Array Std.U64 2#usize
 
 /-- [solmath_fields::goldilocks::GoldilocksExt5]
-    Source: 'src/goldilocks/mod.rs', lines 1697:0-1697:47
+    Source: 'src/goldilocks/mod.rs', lines 1717:0-1717:47
     Visibility: public -/
 @[reducible]
 def goldilocks.GoldilocksExt5 := Array Std.U64 5#usize
 
 /-- [solmath_fields::koala_bear::quintic::Quintic]
-    Source: 'src/koala_bear/quintic.rs', lines 49:0-49:33
+    Source: 'src/koala_bear/quintic.rs', lines 49:0-49:40
     Visibility: public -/
 @[reducible]
 def koala_bear.quintic.Quintic := Array Std.U32 5#usize
@@ -151,39 +151,39 @@ structure koala_bear.decic.Decic where
 def koala_bear.KoalaBear := Std.U32
 
 /-- [solmath_fields::koala_bear::quintic::ScalarDot]
-    Source: 'src/koala_bear/quintic.rs', lines 1100:0-1103:1
+    Source: 'src/koala_bear/quintic.rs', lines 1122:0-1125:1
     Visibility: public -/
 structure koala_bear.quintic.ScalarDot where
   sums : Array Std.U64 5#usize
   count : Std.Usize
 
 /-- [solmath_fields::koala_bear::quintic::DenseDot]
-    Source: 'src/koala_bear/quintic.rs', lines 1063:0-1065:1
+    Source: 'src/koala_bear/quintic.rs', lines 1082:0-1084:1
     Visibility: public -/
 structure koala_bear.quintic.DenseDot where
   sums : Array Std.U64 5#usize
 
 /-- [solmath_fields::koala_bear::decic::DenseDotGF]
-    Source: 'src/koala_bear/decic.rs', lines 545:0-548:1
+    Source: 'src/koala_bear/decic.rs', lines 563:0-566:1
     Visibility: public -/
 structure koala_bear.decic.DenseDotGF where
   lo : koala_bear.quintic.DenseDot
   hi : koala_bear.quintic.DenseDot
 
 /-- [solmath_fields::koala_bear::KoalaBearExt4]
-    Source: 'src/koala_bear/mod.rs', lines 424:0-424:46
+    Source: 'src/koala_bear/mod.rs', lines 428:0-428:46
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBearExt4 := Array Std.U32 4#usize
 
 /-- [solmath_fields::koala_bear::KoalaBearExt4Wide]
-    Source: 'src/koala_bear/mod.rs', lines 1060:0-1060:50
+    Source: 'src/koala_bear/mod.rs', lines 1065:0-1065:50
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide := Array Std.U64 4#usize
 
 /-- [solmath_fields::koala_bear::quintic::Prepared]
-    Source: 'src/koala_bear/quintic.rs', lines 879:0-886:1
+    Source: 'src/koala_bear/quintic.rs', lines 885:0-892:1
     Visibility: public -/
 structure koala_bear.quintic.Prepared where
   value : koala_bear.quintic.Quintic
@@ -213,14 +213,14 @@ structure quintic.Prepared where
   s3 : Std.U32
 
 /-- [solmath_fields::quintic::ScalarDot]
-    Source: 'src/quintic.rs', lines 766:0-769:1
+    Source: 'src/quintic.rs', lines 783:0-786:1
     Visibility: public -/
 structure quintic.ScalarDot where
   sums : Array Std.U64 5#usize
   count : Std.Usize
 
 /-- [solmath_fields::quintic::QuinticCirclePoint]
-    Source: 'src/quintic.rs', lines 1064:0-1069:1
+    Source: 'src/quintic.rs', lines 1086:0-1091:1
     Visibility: public -/
 structure quintic.QuinticCirclePoint where
   x : quintic.Quintic

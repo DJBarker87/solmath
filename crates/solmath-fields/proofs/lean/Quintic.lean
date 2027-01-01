@@ -1242,6 +1242,10 @@ theorem prepared_new_correct (y : quintic.Quintic) (hy : Canon5 y) :
   simp only [quintic.Prepared.new, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
     bind_ok, bind_lift, cn_add64, cn_mul64, h1, h2, h3, h4, g0, g1, g2, g3]
 
+/-- **`Prepared::value`** returns the underlying `Quintic` multiplier. -/
+theorem prepared_value_correct (b : quintic.Prepared) :
+    quintic.Prepared.impl.value b = Result.ok b.value := rfl
+
 private abbrev dotCap5 : ℕ := 9223372021822390278
 
 private def dotRaw (x : quintic.Quintic) (a b c d e : U32) : U64 :=
@@ -1687,6 +1691,37 @@ theorem quintic_zero_iff (x : quintic.Quintic) (hx : Canon5 x) :
   rw [← expand_five x, h0, h1, h2, h3, h4, quintic.Quintic.ZERO]
   rfl
 
+theorem quintic_one_iff (x : quintic.Quintic) (hx : Canon5 x) :
+    x.val = quintic.Quintic.ONE.val ↔ absF5 x = 1 := by
+  constructor
+  · intro h
+    rw [show x = quintic.Quintic.ONE from Aeneas.Std.Array.ext _ _ h, quintic_one_correct.2]
+  intro h
+  have l (i : Fin 5) (hi : CanonM31 (q5Limb x i.val)) :
+      q5Limb x i.val = q5Limb quintic.Quintic.ONE i.val := by
+    have e := congrFun ((quintic_coords x).symm.trans
+      ((congrArg quinticBasis (h.trans quintic_one_correct.2.symm)).trans
+        (quintic_coords quintic.Quintic.ONE))) i
+    have ho : CanonM31 (q5Limb quintic.Quintic.ONE i.val) := by
+      fin_cases i
+      · exact quintic_one_correct.1.1
+      · exact quintic_one_correct.1.2.1
+      · exact quintic_one_correct.1.2.2.1
+      · exact quintic_one_correct.1.2.2.2.1
+      · exact quintic_one_correct.1.2.2.2.2
+    apply UScalar.val_eq_imp
+    have u := congrArg ZMod.val e
+    rw [absM31, absM31, ZMod.val_natCast, ZMod.val_natCast,
+      Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt ho] at u
+    exact u
+  obtain ⟨a, b, c, d, e⟩ := hx
+  have h0 : q5Limb x 0 = q5Limb quintic.Quintic.ONE 0 := l 0 a
+  have h1 : q5Limb x 1 = q5Limb quintic.Quintic.ONE 1 := l 1 b
+  have h2 : q5Limb x 2 = q5Limb quintic.Quintic.ONE 2 := l 2 c
+  have h3 : q5Limb x 3 = q5Limb quintic.Quintic.ONE 3 := l 3 d
+  have h4 : q5Limb x 4 = q5Limb quintic.Quintic.ONE 4 := l 4 e
+  rw [← expand_five x, h0, h1, h2, h3, h4, expand_five]
+
 /-- **`inv_f`** computes the exact multiplicative inverse in `F5 = F[X] / (X^5 - X - 6)` via Itoh–Tsujii. -/
 theorem inv_f_correct (x : quintic.Quintic) (hx : Canon5 x) :
     ∃ r, quintic.inv_f x = Result.ok r ∧
@@ -1749,11 +1784,11 @@ private theorem pack_scale {x : U64} {a : F} {n : ℕ} (h : Fits5 x n a) (hn : n
   six_fit ⟨le_trans h.1 hn, h.2⟩
 
 /-- **`pack_base4`** packs four `Quintic` elements as `a + X*b + X^2*c + X^3*d` in `F5`. -/
-theorem pack_base4_correct (u : Slice quintic.Quintic) (a b c d : quintic.Quintic)
-    (ea : Slice.index_usize u 0#usize = Result.ok a)
-    (eb : Slice.index_usize u 1#usize = Result.ok b)
-    (ec : Slice.index_usize u 2#usize = Result.ok c)
-    (ed : Slice.index_usize u 3#usize = Result.ok d)
+theorem pack_base4_correct (u : Array quintic.Quintic 4#usize) (a b c d : quintic.Quintic)
+    (ea : Array.index_usize u 0#usize = Result.ok a)
+    (eb : Array.index_usize u 1#usize = Result.ok b)
+    (ec : Array.index_usize u 2#usize = Result.ok c)
+    (ed : Array.index_usize u 3#usize = Result.ok d)
     (ha : Canon5 a) (hb : Canon5 b) (hc : Canon5 c) (hd : Canon5 d) :
     ∃ z, quintic.pack_base4 u = Result.ok z ∧ Canon5 z ∧
       absF5 z = absF5 a + xF5 * absF5 b + xF5 ^ 2 * absF5 c + xF5 ^ 3 * absF5 d := by
@@ -2191,33 +2226,41 @@ private theorem eval5_m31_dot_step1 (s0 s1 s2 s3 s4 : F)
 private theorem m31_dot_loop0_correct :
     ∀ (n : ℕ) (x : Slice quintic.Quintic) (w : Slice m31.M31)
       (s0 s1 s2 s3 s4 : U64),
-      x.val.length = n → x.val.length ≤ w.val.length →
-      (∀ k < x.val.length, Canon5 (x.val.getD k quintic.Quintic.ZERO)) →
-      (∀ k < x.val.length, CanonM31 (w.val.getD k 0#u32)) →
+      min x.val.length w.val.length = n →
+      (∀ k < min x.val.length w.val.length, Canon5 (x.val.getD k quintic.Quintic.ZERO)) →
+      (∀ k < min x.val.length w.val.length, CanonM31 (w.val.getD k 0#u32)) →
       s0.val < p → s1.val < p → s2.val < p → s3.val < p → s4.val < p →
       ∃ x' w' t0 t1 t2 t3 t4,
         quintic.m31_dot_loop0 x w s0 s1 s2 s3 s4 = Result.ok (x', w', t0, t1, t2, t3, t4) ∧
-        x'.val.length < 4 ∧ x'.val.length ≤ w'.val.length ∧
-        (∀ k < x'.val.length, Canon5 (x'.val.getD k quintic.Quintic.ZERO)) ∧
-        (∀ k < x'.val.length, CanonM31 (w'.val.getD k 0#u32)) ∧
+        min x'.val.length w'.val.length < 4 ∧
+        (∀ k < min x'.val.length w'.val.length, Canon5 (x'.val.getD k quintic.Quintic.ZERO)) ∧
+        (∀ k < min x'.val.length w'.val.length, CanonM31 (w'.val.getD k 0#u32)) ∧
         t0.val < p ∧ t1.val < p ∧ t2.val < p ∧ t3.val < p ∧ t4.val < p ∧
         eval5 t0.val t1.val t2.val t3.val t4.val +
-          ∑ k ∈ Finset.range x'.val.length, m31DotTerm x' w' k =
+          ∑ k ∈ Finset.range (min x'.val.length w'.val.length), m31DotTerm x' w' k =
         eval5 s0.val s1.val s2.val s3.val s4.val +
-          ∑ k ∈ Finset.range x.val.length, m31DotTerm x w k := by
+          ∑ k ∈ Finset.range (min x.val.length w.val.length), m31DotTerm x w k := by
   intro n
   induction n using Nat.strongRecOn with
   | ind n ih =>
-    intro x w s0 s1 s2 s3 s4 hn hlen hx hw hs0 hs1 hs2 hs3 hs4
-    by_cases h4 : x.val.length < 4
-    · have hnge : ¬ Slice.len x >= 4#usize := by
-        change ¬ ((4#usize).val ≤ (Slice.len x).val)
-        rw [Slice.len_val, Slice.length]; simp only [UScalar.ofNatCore_val_eq]; omega
-      refine ⟨x, w, s0, s1, s2, s3, s4, ?_, h4, hlen, hx, hw, hs0, hs1, hs2, hs3, hs4, rfl⟩
+    intro x w s0 s1 s2 s3 s4 hn hx hw hs0 hs1 hs2 hs3 hs4
+    by_cases h4 : min x.val.length w.val.length < 4
+    · refine ⟨x, w, s0, s1, s2, s3, s4, ?_, h4, hx, hw, hs0, hs1, hs2, hs3, hs4, rfl⟩
       unfold quintic.m31_dot_loop0
       rw [loop]
-      simp only [quintic.m31_dot_loop0.body, hnge, ↓reduceIte, bind_ok]
-    · have hge4 : 4 ≤ x.val.length := by omega
+      by_cases hx4 : x.val.length < 4
+      · have hnge : ¬ Slice.len x >= 4#usize := by
+          change ¬ ((4#usize).val ≤ (Slice.len x).val)
+          rw [Slice.len_val, Slice.length]; simp only [UScalar.ofNatCore_val_eq]; omega
+        simp only [quintic.m31_dot_loop0.body, hnge, ↓reduceIte, bind_ok]
+      · have hge_x : Slice.len x >= 4#usize := by
+          change (4#usize).val ≤ (Slice.len x).val
+          rw [Slice.len_val, Slice.length]; simp only [UScalar.ofNatCore_val_eq]; omega
+        have hngw : ¬ Slice.len w >= 4#usize := by
+          change ¬ ((4#usize).val ≤ (Slice.len w).val)
+          rw [Slice.len_val, Slice.length]; simp only [UScalar.ofNatCore_val_eq]; omega
+        simp only [quintic.m31_dot_loop0.body, hge_x, hngw, ↓reduceIte, bind_ok]
+    · have hge4 : 4 ≤ min x.val.length w.val.length := by omega
       have hge_x : Slice.len x >= 4#usize := by
         change (4#usize).val ≤ (Slice.len x).val
         rw [Slice.len_val, Slice.length]; simp only [UScalar.ofNatCore_val_eq]; omega
@@ -2263,29 +2306,32 @@ private theorem m31_dot_loop0_correct :
         (wide5 (q5Limb q0 3) v0)) (wide5 (q5Limb q1 3) v1)) (wide5 (q5Limb q2 3) v2)) (wide5 (q5Limb q3 3) v3))
       set s4' := fold64 (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add (U64.wrapping_add s4
         (wide5 (q5Limb q0 4) v0)) (wide5 (q5Limb q1 4) v1)) (wide5 (q5Limb q2 4) v2)) (wide5 (q5Limb q3 4) v3))
-      have hdx := slice_drop_ok x 4#usize hge4
-      have hdw := slice_drop_ok w 4#usize (le_trans hge4 hlen)
+      have hdx := slice_drop_ok x 4#usize (by change 4 ≤ x.val.length; omega)
+      have hdw := slice_drop_ok w 4#usize (by change 4 ≤ w.val.length; omega)
       set x1 := x.drop 4#usize
       set w1 := w.drop 4#usize
       have hlx1 : x1.val.length = x.val.length - 4 := by
         rw [slice_drop_val, List.length_drop]; rfl
       have hlw1 : w1.val.length = w.val.length - 4 := by
         rw [slice_drop_val, List.length_drop]; rfl
-      have hgetx : ∀ k < x1.val.length, x1.val.getD k quintic.Quintic.ZERO = x.val.getD (4 + k) quintic.Quintic.ZERO := by
+      have hlmin1 : min x1.val.length w1.val.length = min x.val.length w.val.length - 4 := by
+        rw [hlx1, hlw1]; omega
+      have hgetx : ∀ k < min x1.val.length w1.val.length, x1.val.getD k quintic.Quintic.ZERO = x.val.getD (4 + k) quintic.Quintic.ZERO := by
         intro k hk
-        rw [List.getD_eq_getElem _ _ hk, List.getD_eq_getElem _ _ (by omega : 4 + k < x.val.length)]
+        rw [List.getD_eq_getElem _ _ (by omega : k < x1.val.length),
+            List.getD_eq_getElem _ _ (by omega : 4 + k < x.val.length)]
         simp only [x1, Slice.drop, Slice.from_val, List.getElem_drop, UScalar.ofNatCore_val_eq]
-      have hgetw : ∀ k < x1.val.length, w1.val.getD k 0#u32 = w.val.getD (4 + k) 0#u32 := by
+      have hgetw : ∀ k < min x1.val.length w1.val.length, w1.val.getD k 0#u32 = w.val.getD (4 + k) 0#u32 := by
         intro k hk
         rw [List.getD_eq_getElem _ _ (by omega : k < w1.val.length),
             List.getD_eq_getElem _ _ (by omega : 4 + k < w.val.length)]
         simp only [w1, Slice.drop, Slice.from_val, List.getElem_drop, UScalar.ofNatCore_val_eq]
-      have hx1 : ∀ k < x1.val.length, Canon5 (x1.val.getD k quintic.Quintic.ZERO) := by
+      have hx1 : ∀ k < min x1.val.length w1.val.length, Canon5 (x1.val.getD k quintic.Quintic.ZERO) := by
         intro k hk; rw [hgetx k hk]; exact hx (4 + k) (by omega)
-      have hw1 : ∀ k < x1.val.length, CanonM31 (w1.val.getD k 0#u32) := by
+      have hw1 : ∀ k < min x1.val.length w1.val.length, CanonM31 (w1.val.getD k 0#u32) := by
         intro k hk; rw [hgetw k hk]; exact hw (4 + k) (by omega)
-      obtain ⟨x', w', t0, t1, t2, t3, t4, er, hlt4, hlen', hx', hw', ht0, ht1, ht2, ht3, ht4, hsum⟩ :=
-        ih (x.val.length - 4) (by omega) x1 w1 s0' s1' s2' s3' s4' hlx1 (by omega) hx1 hw1 hb0 hb1 hb2 hb3 hb4
+      obtain ⟨x', w', t0, t1, t2, t3, t4, er, hlt4, hx', hw', ht0, ht1, ht2, ht3, ht4, hsum⟩ :=
+        ih (min x.val.length w.val.length - 4) (by omega) x1 w1 s0' s1' s2' s3' s4' hlmin1 hx1 hw1 hb0 hb1 hb2 hb3 hb4
       have hbody : quintic.m31_dot_loop0.body x w s0 s1 s2 s3 s4 =
           Result.ok (ControlFlow.cont (x1, w1, s0', s1', s2', s3', s4')) := by
         unfold quintic.m31_dot_loop0.body
@@ -2293,7 +2339,7 @@ private theorem m31_dot_loop0_correct :
           q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4, bind_ok, bind_lift,
           cn_add64, cn_mul64, rem_p_eq, hdx, hdw]
         rfl
-      refine ⟨x', w', t0, t1, t2, t3, t4, ?_, hlt4, hlen', hx', hw', ht0, ht1, ht2, ht3, ht4, ?_⟩
+      refine ⟨x', w', t0, t1, t2, t3, t4, ?_, hlt4, hx', hw', ht0, ht1, ht2, ht3, ht4, ?_⟩
       · unfold quintic.m31_dot_loop0 at er ⊢
         rw [loop]
         dsimp only
@@ -2308,23 +2354,24 @@ private theorem m31_dot_loop0_correct :
         have hsum4 : ∑ k ∈ Finset.range 4, m31DotTerm x w k =
             m31DotTerm x w 0 + m31DotTerm x w 1 + m31DotTerm x w 2 + m31DotTerm x w 3 := by
           simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
-        have hsum_tail : ∑ k ∈ Finset.range x1.val.length, m31DotTerm x w (4 + k) =
-            ∑ k ∈ Finset.range x1.val.length, m31DotTerm x1 w1 k := by
+        have hsum_tail : ∑ k ∈ Finset.range (min x1.val.length w1.val.length), m31DotTerm x w (4 + k) =
+            ∑ k ∈ Finset.range (min x1.val.length w1.val.length), m31DotTerm x1 w1 k := by
           apply Finset.sum_congr rfl
           intro k hk
           have hk' := Finset.mem_range.mp hk
           simp only [m31DotTerm, hgetx k hk', hgetw k hk']
-        have hsum_split : ∑ k ∈ Finset.range x.val.length, m31DotTerm x w k =
+        have hsum_split : ∑ k ∈ Finset.range (min x.val.length w.val.length), m31DotTerm x w k =
             (m31DotTerm x w 0 + m31DotTerm x w 1 + m31DotTerm x w 2 + m31DotTerm x w 3) +
-            ∑ k ∈ Finset.range x1.val.length, m31DotTerm x1 w1 k := by
-          rw [show x.val.length = 4 + x1.val.length by omega, Finset.sum_range_add, hsum4, hsum_tail]
+            ∑ k ∈ Finset.range (min x1.val.length w1.val.length), m31DotTerm x1 w1 k := by
+          rw [show min x.val.length w.val.length = 4 + min x1.val.length w1.val.length by omega,
+            Finset.sum_range_add, hsum4, hsum_tail]
         rw [hstep_eval, hsum_split]; ring
 
 private theorem m31_dot_loop1_correct (x : Slice quintic.Quintic) (w : Slice m31.M31)
-    (hlt4 : x.val.length < 4) (hlen : x.val.length ≤ w.val.length)
-    (hx : ∀ k < x.val.length, Canon5 (x.val.getD k quintic.Quintic.ZERO))
-    (hw : ∀ k < x.val.length, CanonM31 (w.val.getD k 0#u32))
-    (s0 s1 s2 s3 s4 : U64) (i : Usize) (hi : i.val ≤ x.val.length)
+    (hlt4 : min x.val.length w.val.length < 4)
+    (hx : ∀ k < min x.val.length w.val.length, Canon5 (x.val.getD k quintic.Quintic.ZERO))
+    (hw : ∀ k < min x.val.length w.val.length, CanonM31 (w.val.getD k 0#u32))
+    (s0 s1 s2 s3 s4 : U64) (i : Usize) (hi : i.val ≤ min x.val.length w.val.length)
     (hs0 : s0.val ≤ 2147483646 + i.val * productCap5)
     (hs1 : s1.val ≤ 2147483646 + i.val * productCap5)
     (hs2 : s2.val ≤ 2147483646 + i.val * productCap5)
@@ -2334,18 +2381,23 @@ private theorem m31_dot_loop1_correct (x : Slice quintic.Quintic) (w : Slice m31
       quintic.m31_dot_loop1 x w s0 s1 s2 s3 s4 i = Result.ok (t0, t1, t2, t3, t4) ∧
       eval5 t0.val t1.val t2.val t3.val t4.val =
         eval5 s0.val s1.val s2.val s3.val s4.val +
-          ∑ k ∈ Finset.range (x.val.length - i.val), m31DotTerm x w (i.val + k) := by
-  generalize hk : x.val.length - i.val = rem
+          ∑ k ∈ Finset.range (min x.val.length w.val.length - i.val), m31DotTerm x w (i.val + k) := by
+  generalize hk : min x.val.length w.val.length - i.val = rem
   induction rem generalizing s0 s1 s2 s3 s4 i with
   | zero =>
-    have hng : ¬ i < Slice.len x := by change ¬ (i.val < x.val.length); omega
     refine ⟨s0, s1, s2, s3, s4, ?_, by simp⟩
     unfold quintic.m31_dot_loop1
     rw [loop]
-    simp only [quintic.m31_dot_loop1.body, hng, ↓reduceIte, bind_ok]
+    by_cases hgx : i.val < x.val.length
+    · have hltx : i < Slice.len x := hgx
+      have hngw : ¬ i < Slice.len w := by change ¬ (i.val < w.val.length); omega
+      simp only [quintic.m31_dot_loop1.body, hltx, hngw, ↓reduceIte, bind_ok]
+    · have hngx : ¬ i < Slice.len x := by change ¬ (i.val < x.val.length); omega
+      simp only [quintic.m31_dot_loop1.body, hngx, ↓reduceIte, bind_ok]
   | succ rem ih =>
-    have hlt : i < Slice.len x := by change i.val < x.val.length; omega
-    have hilt : i.val < x.val.length := hlt
+    have hlt_x : i < Slice.len x := by change i.val < x.val.length; omega
+    have hlt_w : i < Slice.len w := by change i.val < w.val.length; omega
+    have hilt : i.val < min x.val.length w.val.length := by omega
     have hi2 : i.val ≤ 2 := by omega
     have hcnt : i.val + 1 < UScalar.size .Usize := by
       have hxlen : x.val.length < UScalar.size .Usize := by
@@ -2354,8 +2406,8 @@ private theorem m31_dot_loop1_correct (x : Slice quintic.Quintic) (w : Slice m31
     have hnext : (Usize.wrapping_add i 1#usize).val = i.val + 1 := by
       rw [Usize.wrapping_add_val_eq, UScalar.ofNatCore_val_eq]
       exact Nat.mod_eq_of_lt hcnt
-    have ex := slice_idxD x i quintic.Quintic.ZERO hilt
-    have ew := slice_idxD w i 0#u32 (lt_of_lt_of_le hilt hlen)
+    have ex := slice_idxD x i quintic.Quintic.ZERO (by omega)
+    have ew := slice_idxD w i 0#u32 (by omega)
     set qi := x.val.getD i.val quintic.Quintic.ZERO
     set wi := w.val.getD i.val 0#u32
     obtain ⟨c0, c1, c2, c3, c4⟩ := hx i.val hilt
@@ -2389,7 +2441,7 @@ private theorem m31_dot_loop1_correct (x : Slice quintic.Quintic) (w : Slice m31
           U64.wrapping_add s4 (wide5 (q5Limb qi 4) wi),
           Usize.wrapping_add i 1#usize)) := by
       unfold quintic.m31_dot_loop1.body
-      simp only [hlt, ↓reduceIte, ew, ex, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
+      simp only [hlt_x, hlt_w, ↓reduceIte, ew, ex, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
         bind_ok, bind_lift, cn_add64, cn_mul64, cn_add_usize]
     refine ⟨t0, t1, t2, t3, t4, ?_, ?_⟩
     · unfold quintic.m31_dot_loop1 at et ⊢
@@ -2415,21 +2467,20 @@ private theorem m31_dot_loop1_correct (x : Slice quintic.Quintic) (w : Slice m31
         rw [Finset.sum_range_succ', Nat.add_zero, hsum_shift, add_comm]
       rw [hstep, htail, add_assoc]
 
-/-- **`m31_dot`** computes `∑ k, x[k] * w[k]` in `F5` for canonical slices with `x.len ≤ w.len`. -/
+/-- **`m31_dot`** computes `∑ k < min x.len w.len, x[k] * w[k]` in `F5` for canonical slices. -/
 theorem m31_dot_correct (x : Slice quintic.Quintic) (w : Slice m31.M31)
-    (hlen : x.val.length ≤ w.val.length)
-    (hx : ∀ k < x.val.length, Canon5 (x.val.getD k quintic.Quintic.ZERO))
-    (hw : ∀ k < x.val.length, CanonM31 (w.val.getD k 0#u32)) :
+    (hx : ∀ k < min x.val.length w.val.length, Canon5 (x.val.getD k quintic.Quintic.ZERO))
+    (hw : ∀ k < min x.val.length w.val.length, CanonM31 (w.val.getD k 0#u32)) :
     ∃ z, quintic.m31_dot x w = Result.ok z ∧ Canon5 z ∧
-      absF5 z = ∑ k ∈ Finset.range x.val.length,
+      absF5 z = ∑ k ∈ Finset.range (min x.val.length w.val.length),
         absF5 (x.val.getD k quintic.Quintic.ZERO) * algebraMap F F5 (absM31 (w.val.getD k 0#u32)) := by
   have hz0 : (0#u64).val < p := by decide
-  obtain ⟨x', w', s0, s1, s2, s3, s4, el0, hlt4, hlen', hx', hw', hs0, hs1, hs2, hs3, hs4, hsum0⟩ :=
-    m31_dot_loop0_correct x.val.length x w 0#u64 0#u64 0#u64 0#u64 0#u64 rfl hlen hx hw hz0 hz0 hz0 hz0 hz0
+  obtain ⟨x', w', s0, s1, s2, s3, s4, el0, hlt4, hx', hw', hs0, hs1, hs2, hs3, hs4, hsum0⟩ :=
+    m31_dot_loop0_correct (min x.val.length w.val.length) x w 0#u64 0#u64 0#u64 0#u64 0#u64 rfl hx hw hz0 hz0 hz0 hz0 hz0
   have hle0 (u : U64) (hu : u.val < p) : u.val ≤ 2147483646 + (0#usize).val * productCap5 := by
     change u.val ≤ 2147483646 + 0 * productCap5; unfold p at hu; omega
   obtain ⟨t0, t1, t2, t3, t4, el1, hsum1⟩ :=
-    m31_dot_loop1_correct x' w' hlt4 hlen' hx' hw' s0 s1 s2 s3 s4 0#usize (Nat.zero_le _)
+    m31_dot_loop1_correct x' w' hlt4 hx' hw' s0 s1 s2 s3 s4 0#usize (Nat.zero_le _)
       (hle0 s0 hs0) (hle0 s1 hs1) (hle0 s2 hs2) (hle0 s3 hs3) (hle0 s4 hs4)
   obtain ⟨z0, ez0, cz0, rz0⟩ := red_u64_correct t0
   obtain ⟨z1, ez1, cz1, rz1⟩ := red_u64_correct t1
@@ -2464,7 +2515,34 @@ theorem m31_dot_correct (x : Slice quintic.Quintic) (w : Slice m31.M31)
     rw [hez, zero_add]
     rfl
 
-/-! ### Circle operations: `double_x_f` and `circle_point_from_param_f` -/
+/-! ### Circle operations: `QuinticCirclePoint`, `double_x_f`, and `circle_point_from_param_f` -/
+
+/-- **`QuinticCirclePoint::new`** accepts `(x, y)` iff `x^2 + y^2 = 1` in `F5`. -/
+theorem circle_point_new_correct (x y : quintic.Quintic) (hx : Canon5 x) (hy : Canon5 y) :
+    ∃ r, quintic.QuinticCirclePoint.new x y = Result.ok r ∧
+      (r = some ⟨x, y⟩ ↔ absF5 x ^ 2 + absF5 y ^ 2 = 1) ∧
+      (r = none ↔ absF5 x ^ 2 + absF5 y ^ 2 ≠ 1) := by
+  obtain ⟨qx, eqx, cqx, rqx⟩ := quintic_square_correct x hx
+  obtain ⟨qy, eqy, cqy, rqy⟩ := quintic_square_correct y hy
+  obtain ⟨s, es, cs, rs⟩ := quintic_add_correct qx qy cqx cqy
+  rw [rqx, rqy] at rs
+  have hiff : s.val = quintic.Quintic.ONE.val ↔ absF5 x ^ 2 + absF5 y ^ 2 = 1 := by
+    rw [quintic_one_iff s cs, rs]
+  by_cases h : absF5 x ^ 2 + absF5 y ^ 2 = 1
+  · refine ⟨some ⟨x, y⟩, ?_, by simp [h], by simp [h]⟩
+    simp only [quintic.QuinticCirclePoint.new, eqx, eqy, es, quintic_eq_val,
+      hiff.mpr h, decide_true, bind_ok, ↓reduceIte]
+  · refine ⟨none, ?_, by simp [h], by simp [h]⟩
+    simp only [quintic.QuinticCirclePoint.new, eqx, eqy, es, quintic_eq_val,
+      mt hiff.mp h, decide_false, bind_ok, Bool.false_eq_true, ↓reduceIte]
+
+/-- **`QuinticCirclePoint::x`** returns the first circle coordinate. -/
+theorem circle_point_x_correct (pt : quintic.QuinticCirclePoint) :
+    quintic.QuinticCirclePoint.impl.x pt = Result.ok pt.x := rfl
+
+/-- **`QuinticCirclePoint::y`** returns the second circle coordinate. -/
+theorem circle_point_y_correct (pt : quintic.QuinticCirclePoint) :
+    quintic.QuinticCirclePoint.impl.y pt = Result.ok pt.y := rfl
 
 /-- **`double_x_f`** computes the circle x-coordinate doubling map `2 x^2 - 1` in `F5`. -/
 theorem double_x_f_correct (x : quintic.Quintic) (hx : Canon5 x) :
@@ -3932,6 +4010,7 @@ theorem gamma_sample_f_correct (block : Array U8 32#usize) :
 #print axioms quintic_pow5_correct
 #print axioms quintic_pow_correct
 #print axioms prepared_new_correct
+#print axioms prepared_value_correct
 #print axioms prepared_mul_correct
 #print axioms prepared_mul_add_correct
 #print axioms m31_inv_chain_correct
@@ -3952,6 +4031,9 @@ theorem gamma_sample_f_correct (block : Array U8 32#usize) :
 #print axioms scalar_dot_push_correct
 #print axioms scalar_dot_finish_correct
 #print axioms m31_dot_correct
+#print axioms circle_point_new_correct
+#print axioms circle_point_x_correct
+#print axioms circle_point_y_correct
 #print axioms double_x_f_correct
 #print axioms circle_point_from_param_f_correct
 #print axioms quintic_from_le_bytes_correct
