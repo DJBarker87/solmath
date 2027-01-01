@@ -45,3 +45,28 @@ s-02	sbox	new kernels, canonical, inlined	114.33	114.33	superseded
 s-03	sbox	x2, x3, x6, x7 with unreduced intermediates, inlined	111.46	111.46	KEPT (sbox)
 s-04	sbox	x2, x3, x4, x7 with unreduced intermediates, inlined	112.39	112.39	rejected
 s-05	sbox	s-03 as a call / s-04 as a call	120.49 / 123.42	120.49 / 123.42	rejected
+d-00	dot_product	baseline: four ldxw passes, r += p, h += p >> 32, finish_4pass	35.66	35.66	baseline	bench program dot.gl, per term over 1,000 terms
+d-01	dot_product	four passes, each column as n = -(sum) mod 2^64 with twice the borrow count (jge, add 2, sub)	29.10	29.10	KEPT (dot_chunk, finish_borrow)	bench program dot.gl
+d-02	dot_product	single pass, three columns, unit carry counters	70.78	70.78	rejected	glx op 71, 64-term calls incl. finish; the shipped four-pass kernel measures 37.24 in the same loop
+d-03	dot_product	single pass, one packed carry counter	66.24	66.24	rejected	glx op 72
+d-04	dot_product	two passes (low and high multiplier half), unit counters	78.05	78.05	rejected	glx op 73
+d-05	dot_product	two passes, packed counter	80.38	80.38	rejected	glx op 74
+d-06	dot_product	single pass, run-time increments	77.11	77.11	rejected	glx op 75
+d-07	sum	baseline: two-register carry-save pass, 5.07 per term	5.07	5.07	baseline	bench program gl.sum, per term over 1,000 terms
+d-08	sum	borrow-counting pass unrolled by 4	4.51	4.51	superseded	bench program gl.sum
+d-09	sum	borrow-counting pass unrolled by 8	4.02	4.03	KEPT (sum)	bench program gl.sum
+e-00	ext5 mul / square	baseline dot5_raw (carry-save columns, finish_4pass)	970.2 / 645.0	970.2 / 645.0	baseline	bench program gl5.mul / gl5.square
+e-01	ext5 mul / square	new mul kernels only	973.8 / 645.2	973.8 / 645.2	superseded	bench program
+e-02	ext5 mul / square	columns accumulated modulo P in positive form (acc_add: add, test for wrap)	1083.6 / 707.5	1083.6 / 707.5	rejected	glx ops 80, 81; the add-and-compare compiles to six instructions
+e-03	ext5 mul / square	columns accumulated negated modulo P (acc_sub: sub, jge, add P), finish_neg_cols	896.9 / 640.0	896.9 / 640.0	KEPT (dot3_raw, dot5_raw)	glx ops 80, 81; bench program 902.4 / 631.3
+e-04	ext5 mul / square	exact borrow counting with one packed counter	895.6 / 669.7	895.6 / 669.7	rejected	glx ops 80, 81
+e-05	ext2/ext5 dot_base, dot_product	baseline helpers (carry-save columns)	20531 / 41743 / 51273 / 260641	20531 / 41743 / 51282 / 260643	baseline	bench program gl2.dot_base, gl2.dot_product, gl5.dot_base, gl5.dot_product
+e-06	ext2/ext5 dot_base, dot_product	helpers with borrow-counting columns and finish_borrow	17471 / 36364 / 43615 / 227574	17471 / 36364 / 43624 / 227576	KEPT	bench program, same rows
+p-00	eval_poly	baseline degree-4 Horner, carry-save columns	40031	40031	baseline	bench program gl.eval_poly, 1,024 coefficients
+p-01	eval_poly	same code with the new multiply kernels inlined for the powers of x	41008	41008	superseded	five more mov64 per step from register assignment
+p-02	eval_poly	borrow-counting columns (six accumulators)	43783	43783	rejected	more live registers than the step has
+p-03	eval_poly	p-02 with the powers of x computed out of line	43899	43899	rejected
+p-04	eval_poly	plain Horner with mul_lazy and acc_sub	43347	43347	rejected	42.3 per coefficient
+p-05	eval_poly	p-01 with the three power multiplications as calls	40309	40309	superseded
+p-06	eval_poly	degree-4 Horner step as dot4_add_raw (three negated columns modulo P, finish_neg_cols), power multiplications as calls	36253	36253	superseded
+p-07	eval_poly	p-06 with the power multiplications inlined	36205	36205	KEPT (eval_poly, dot4_add_raw)

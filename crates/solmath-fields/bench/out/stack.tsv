@@ -1,23 +1,31 @@
-728	768	goldilocksext5_batch_inv
+672	2	goldilocksext5_batch_inv
+672	2	goldilocksext5_batch_inv_vartime
 648	2	p2_goldilocks_w16_hash64
 616	640	p2_goldilocks_w12_hash64
+488	512	(own frame) goldilocks::dot_chunk
 368	384	goldilocksext5_dot_product
-344	384	(own frame) goldilocks::14Gol::try_inv
-320	320	(own frame) goldilocks::14Gol::eval_poly
+304	320	(own frame) goldilocks::14Gol::eval_poly
 288	320	(own frame) poseidon2::permute
-280	320	(own frame) goldilocks::dot_chunk
 248	256	goldilocksext5_eval_poly
-232	256	goldilocks_batch_inv
+216	256	(own frame) goldilocks::ext2_dot_pair
+216	256	(own frame) goldilocks::ext5_dot_pair
+216	256	goldilocksext5_mul
 216	256	p2_babybear_w24_permute
 216	256	p2_koalabear_w24_permute
 216	256	p2_m31_w24_permute
+200	256	(own frame) goldilocks::ext2_dot_coord_base
+200	256	(own frame) goldilocks::ext5_dot_coord_base
 200	256	goldilocksext5_dot_base
 200	256	p2_goldilocks_w16_permute
 184		(own frame) decic::5D::try_inv
-184		goldilocksext2_batch_inv
+184		(own frame) goldilocks::14Gol::try_inv
+184		(own frame) goldilocks::14Gol::try_inv_vartime
 184		p2_m31_w24_compress
-176		goldilocksext5_mul
+168		goldilocksext2_batch_inv
+168		goldilocksext2_batch_inv_vartime
 160		(own frame) poseidon2::add_col_reduce_init_partial
+152		goldilocks_batch_inv
+152		goldilocks_batch_inv_vartime
 152		p2_babybear_w24_compress
 152		p2_koalabear_w24_compress
 144		(own frame) goldilocks::poseidon2::w16::ext_linear
@@ -30,21 +38,18 @@
 128	128	goldilocksext2_dot_product
 128	128	quintic_pow
 120	128	(own frame) quintic::inv_f
+120	128	goldilocksext5_square
 120	128	p2_babybear_w16_compress
 120	128	p2_babybear_w16_permute
 120	128	p2_koalabear_w16_compress
 120	128	p2_koalabear_w16_permute
-112	128	(own frame) goldilocks::ext2_dot_coord_base
-112	128	(own frame) goldilocks::ext2_dot_pair
-112	128	(own frame) goldilocks::ext5_dot_coord_base
-112	128	(own frame) goldilocks::ext5_dot_pair
 112	128	babybearext4_batch_inv
 112	128	koalabearext4_batch_inv
-104	128	(own frame) goldilocks::10::eval_poly
 104	128	p2_goldilocks_w12_compress
 96	128	(own frame) baby_bear::12Ba::eval_poly
 96	128	(own frame) goldilocks::14Go::eval_poly
 96	128	(own frame) goldilocks::poseidon2::w12::ext_linear
+96	128	(own frame) goldilocks::poseidon2::w12::partial_step
 96	128	(own frame) koala_bear::13Ko::eval_poly
 96	128	babybearext4_eval_poly
 96	128	decic_try_inv
@@ -52,48 +57,51 @@
 96	128	koalabearext4_eval_poly
 88	128	babybearext4_dot_product
 88	128	goldilocksext5_try_inv
+88	128	goldilocksext5_try_inv_vartime
 88	128	koalabearext4_dot_product
-80	128	(own frame) goldilocks::poseidon2::w12::partial_step
 80	128	goldilocksext2_eval_poly
-80	128	goldilocksext5_square
+72	128	(own frame) goldilocks::10::eval_poly
 72	128	goldilocks_eval_poly
 72	384	p2_babybear_w24_hash64
 72	128	p2_goldilocks_w8_compress
 72	128	p2_goldilocks_w8_permute
 72	384	p2_koalabear_w24_hash64
 64	64	(own frame) goldilocks::poseidon2::w8::ext_linear
-64	64	(own frame) goldilocks::poseidon2::w8::partial_step
 64	320	p2_babybear_w16_hash64
 64	576	p2_goldilocks_w8_hash64
 64	320	p2_koalabear_w16_hash64
 64	384	p2_m31_w24_hash64
+56	64	(own frame) goldilocks::poseidon2::w8::partial_step
 48	64	(own frame) poseidon2::full_round_carry
 48	64	(own frame) poseidon2::partial_k2_last
-48	64	goldilocks_sum
 44	64	quintic_try_inv
 40	64	babybear_batch_inv
 40	64	decic_square
-40	64	goldilocksext2_mul
 40	64	koalabear_batch_inv
 40	64	m31_batch_inv_in_place
 32	64	(own frame) goldilocks::10::try_inv
 32	64	(own frame) goldilocks::poseidon2::block4
-32	64	goldilocksext2_square
-32	64	goldilocksext2_try_inv
 32	64	m31_batch_inv
 24	64	(own frame) baby_bear::poseidon2::w24::permute_lanes
+24	64	(own frame) goldilocks::poseidon2::w12::full_round
+24	64	(own frame) goldilocks::poseidon2::w16::full_round
+24	64	(own frame) goldilocks::poseidon2::w8::full_round
 24	64	babybearext4_try_inv
-24	64	goldilocks_pow
 24	64	koalabearext4_try_inv
 24	64	qm31_mul
 24	64	qm31_try_inv
 16	64	(own frame) goldilocks::ext2_dot_chunk
 16	64	(own frame) koala_bear::poseidon2::w24::permute_lanes
-16	64	goldilocksext2_mul_base
-16	64	goldilocksext5_mul_base
+16	64	goldilocks_pow
+16	64	goldilocksext2_mul
+16	64	goldilocksext2_square
+16	64	goldilocksext2_try_inv
 8	64	(own frame) koala_bear::poseidon2::w16::mix_all_cols
 8	64	babybearext4_mul
+8	64	goldilocksext2_mul_base
+8	64	goldilocksext2_try_inv_vartime
 8	64	goldilocksext5_from_le_bytes
+8	64	goldilocksext5_mul_base
 8	64	koalabearext4_mul
 8	64	quintic_mul
 0	0	(own frame) baby_bear::8B::try_inv
@@ -127,14 +135,11 @@
 0	0	(own frame) baby_bear::poseidon2::w24::partial_lanes_mid
 0		(own frame) baby_bear::poseidon2::w24::permute
 0	0	(own frame) goldilocks::ext2_dot_base_chunk
-0	0	(own frame) goldilocks::poseidon2::sbox
-0	0	(own frame) goldilocks::poseidon2::w12::full_round
+0	0	(own frame) goldilocks::inv_vartime_raw
 0	128	(own frame) goldilocks::poseidon2::w12::permute
 0	0	(own frame) goldilocks::poseidon2::w12::sum_rest
-0	0	(own frame) goldilocks::poseidon2::w16::full_round
 0	128	(own frame) goldilocks::poseidon2::w16::permute
 0	0	(own frame) goldilocks::poseidon2::w16::sum_rest
-0	0	(own frame) goldilocks::poseidon2::w8::full_round
 0	64	(own frame) goldilocks::poseidon2::w8::permute
 0	0	(own frame) goldilocks::poseidon2::w8::sum_rest
 0	0	(own frame) goldilocks::pow2_raw
@@ -207,8 +212,10 @@
 0	0	goldilocks_new
 0	0	goldilocks_square
 0	0	goldilocks_sub
+0	0	goldilocks_sum
 0	0	goldilocks_to_le_bytes
 0	0	goldilocks_try_inv
+0	0	goldilocks_try_inv_vartime
 0	0	goldilocksext2_add
 0	0	goldilocksext2_from_le_bytes
 0	0	goldilocksext2_neg

@@ -5151,21 +5151,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks mul",
    "opcode": 253,
-   "cu_overflow_checks_off": 41.29,
-   "cu_overflow_checks_on": 41.29,
+   "cu_overflow_checks_off": 35.87,
+   "cu_overflow_checks_on": 35.87,
    "raw_off": [
     20,
     120,
     8,
-    6716,
-    39751
+    5880,
+    34578
    ],
    "raw_on": [
     20,
     120,
     8,
-    6716,
-    39751
+    5880,
+    34578
    ]
   },
   {
@@ -5173,21 +5173,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks square",
    "opcode": 254,
-   "cu_overflow_checks_off": 33.41,
-   "cu_overflow_checks_on": 33.41,
+   "cu_overflow_checks_off": 24.09,
+   "cu_overflow_checks_on": 24.09,
    "raw_off": [
     20,
     120,
     8,
-    5479,
-    32204
+    3989,
+    23264
    ],
    "raw_on": [
     20,
     120,
     8,
-    5479,
-    32204
+    3989,
+    23264
    ]
   },
   {
@@ -5217,21 +5217,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks inverse",
    "opcode": 256,
-   "cu_overflow_checks_off": 2566.62,
-   "cu_overflow_checks_on": 2566.62,
+   "cu_overflow_checks_off": 1878.75,
+   "cu_overflow_checks_on": 1878.75,
    "raw_off": [
     1,
     3,
     8,
-    20662,
-    61728
+    15160,
+    45220
    ],
    "raw_on": [
     1,
     3,
     8,
-    20662,
-    61728
+    15160,
+    45220
    ]
   },
   {
@@ -5239,21 +5239,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks pow(64-bit exp)",
    "opcode": 257,
-   "cu_overflow_checks_off": 3935.62,
-   "cu_overflow_checks_on": 3935.62,
+   "cu_overflow_checks_off": 2963.19,
+   "cu_overflow_checks_on": 2963.19,
    "raw_off": [
     1,
     3,
     8,
-    31610,
-    94580
+    23818,
+    71229
    ],
    "raw_on": [
     1,
     3,
     8,
-    31610,
-    94580
+    23818,
+    71229
    ]
   },
   {
@@ -5481,21 +5481,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 add",
    "opcode": 260,
-   "cu_overflow_checks_off": 13.06,
-   "cu_overflow_checks_on": 13.06,
+   "cu_overflow_checks_off": 12.81,
+   "cu_overflow_checks_on": 12.81,
    "raw_off": [
     20,
     120,
     8,
-    2281,
-    12729
+    2239,
+    12487
    ],
    "raw_on": [
     20,
     120,
     8,
-    2281,
-    12729
+    2239,
+    12487
    ]
   },
   {
@@ -5503,21 +5503,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 sub",
    "opcode": 261,
-   "cu_overflow_checks_off": 7.74,
-   "cu_overflow_checks_on": 7.74,
+   "cu_overflow_checks_off": 8.11,
+   "cu_overflow_checks_on": 8.11,
    "raw_off": [
     20,
     120,
     8,
-    1420,
-    7610
+    1480,
+    7970
    ],
    "raw_on": [
     20,
     120,
     8,
-    1420,
-    7610
+    1480,
+    7970
    ]
   },
   {
@@ -5531,15 +5531,15 @@
     20,
     120,
     8,
-    2203,
-    12303
+    2202,
+    12302
    ],
    "raw_on": [
     20,
     120,
     8,
-    2203,
-    12303
+    2202,
+    12302
    ]
   },
   {
@@ -5547,21 +5547,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 mul",
    "opcode": 263,
-   "cu_overflow_checks_off": 169.42,
-   "cu_overflow_checks_on": 169.42,
+   "cu_overflow_checks_off": 156.91,
+   "cu_overflow_checks_on": 156.91,
    "raw_off": [
     20,
     120,
     8,
-    27303,
-    162836
+    25325,
+    150853
    ],
    "raw_on": [
     20,
     120,
     8,
-    27303,
-    162836
+    25325,
+    150853
    ]
   },
   {
@@ -5569,21 +5569,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 square",
    "opcode": 264,
-   "cu_overflow_checks_off": 132.5,
-   "cu_overflow_checks_on": 132.5,
+   "cu_overflow_checks_off": 109.98,
+   "cu_overflow_checks_on": 109.98,
    "raw_off": [
     20,
     120,
     8,
-    21397,
-    127398
+    17768,
+    105752
    ],
    "raw_on": [
     20,
     120,
     8,
-    21397,
-    127398
+    17768,
+    105752
    ]
   },
   {
@@ -5591,21 +5591,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 mul by base",
    "opcode": 265,
-   "cu_overflow_checks_off": 79.84,
-   "cu_overflow_checks_on": 79.84,
+   "cu_overflow_checks_off": 68.86,
+   "cu_overflow_checks_on": 68.86,
    "raw_off": [
     20,
     120,
     8,
-    12976,
-    76852
+    11216,
+    66300
    ],
    "raw_on": [
     20,
     120,
     8,
-    12976,
-    76852
+    11216,
+    66300
    ]
   },
   {
@@ -5613,21 +5613,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 inverse",
    "opcode": 266,
-   "cu_overflow_checks_off": 2758.25,
-   "cu_overflow_checks_on": 2758.25,
+   "cu_overflow_checks_off": 2041.25,
+   "cu_overflow_checks_on": 2041.25,
    "raw_off": [
     1,
     3,
     8,
-    22248,
-    66380
+    16511,
+    49171
    ],
    "raw_on": [
     1,
     3,
     8,
-    22248,
-    66380
+    16511,
+    49171
    ]
   },
   {
@@ -5635,21 +5635,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 to/from_le_bytes round trip",
    "opcode": 267,
-   "cu_overflow_checks_off": 13.62,
-   "cu_overflow_checks_on": 13.62,
+   "cu_overflow_checks_off": 13.75,
+   "cu_overflow_checks_on": 13.75,
    "raw_off": [
     20,
     120,
     8,
-    2363,
-    13263
+    2382,
+    13382
    ],
    "raw_on": [
     20,
     120,
     8,
-    2363,
-    13263
+    2382,
+    13382
    ]
   },
   {
@@ -5789,21 +5789,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 add",
    "opcode": 268,
-   "cu_overflow_checks_off": 42.44,
-   "cu_overflow_checks_on": 42.44,
+   "cu_overflow_checks_off": 43.32,
+   "cu_overflow_checks_on": 43.32,
    "raw_off": [
     20,
     120,
     8,
-    7221,
-    41170
+    7360,
+    42014
    ],
    "raw_on": [
     20,
     120,
     8,
-    7221,
-    41170
+    7360,
+    42014
    ]
   },
   {
@@ -5811,21 +5811,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 sub",
    "opcode": 269,
-   "cu_overflow_checks_off": 26.5,
-   "cu_overflow_checks_on": 26.5,
+   "cu_overflow_checks_off": 25.87,
+   "cu_overflow_checks_on": 25.87,
    "raw_off": [
     20,
     120,
     8,
-    4559,
-    25760
+    4457,
+    25155
    ],
    "raw_on": [
     20,
     120,
     8,
-    4559,
-    25760
+    4457,
+    25155
    ]
   },
   {
@@ -5833,21 +5833,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 neg incl. black_box",
    "opcode": 270,
-   "cu_overflow_checks_off": 27.75,
-   "cu_overflow_checks_on": 27.75,
+   "cu_overflow_checks_off": 27.88,
+   "cu_overflow_checks_on": 27.88,
    "raw_off": [
     20,
     120,
     8,
-    4764,
-    26964
+    4779,
+    27079
    ],
    "raw_on": [
     20,
     120,
     8,
-    4764,
-    26964
+    4779,
+    27079
    ]
   },
   {
@@ -5855,21 +5855,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 mul",
    "opcode": 271,
-   "cu_overflow_checks_off": 970.16,
-   "cu_overflow_checks_on": 970.16,
+   "cu_overflow_checks_off": 902.4,
+   "cu_overflow_checks_on": 902.4,
    "raw_off": [
     20,
     120,
     8,
-    155533,
-    931660
+    144663,
+    866584
    ],
    "raw_on": [
     20,
     120,
     8,
-    155533,
-    931660
+    144663,
+    866584
    ]
   },
   {
@@ -5877,21 +5877,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 square",
    "opcode": 272,
-   "cu_overflow_checks_off": 645.03,
-   "cu_overflow_checks_on": 645.03,
+   "cu_overflow_checks_off": 631.28,
+   "cu_overflow_checks_on": 631.28,
    "raw_off": [
     20,
     120,
     8,
-    103513,
-    619538
+    101415,
+    606436
    ],
    "raw_on": [
     20,
     120,
     8,
-    103513,
-    619538
+    101415,
+    606436
    ]
   },
   {
@@ -5899,21 +5899,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 mul by base",
    "opcode": 273,
-   "cu_overflow_checks_off": 226.47,
-   "cu_overflow_checks_on": 226.47,
+   "cu_overflow_checks_off": 184.83,
+   "cu_overflow_checks_on": 184.83,
    "raw_off": [
     20,
     120,
     8,
-    36566,
-    217743
+    29895,
+    177761
    ],
    "raw_on": [
     20,
     120,
     8,
-    36566,
-    217743
+    29895,
+    177761
    ]
   },
   {
@@ -5921,21 +5921,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 inverse",
    "opcode": 274,
-   "cu_overflow_checks_off": 5563.12,
-   "cu_overflow_checks_on": 5563.12,
+   "cu_overflow_checks_off": 4555.38,
+   "cu_overflow_checks_on": 4555.38,
    "raw_off": [
     1,
     3,
     8,
-    44828,
-    133838
+    36761,
+    109647
    ],
    "raw_on": [
     1,
     3,
     8,
-    44828,
-    133838
+    36761,
+    109647
    ]
   },
   {
@@ -5943,21 +5943,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 to/from_le_bytes round trip",
    "opcode": 275,
-   "cu_overflow_checks_off": 26.62,
-   "cu_overflow_checks_on": 26.62,
+   "cu_overflow_checks_off": 27.62,
+   "cu_overflow_checks_on": 27.62,
    "raw_off": [
     20,
     120,
     8,
-    4584,
-    25884
+    4741,
+    26841
    ],
    "raw_on": [
     20,
     120,
     8,
-    4584,
-    25884
+    4741,
+    26841
    ]
   },
   {
@@ -6097,21 +6097,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks 1,000-term inner product",
    "opcode": 276,
-   "cu_overflow_checks_off": 64198.0,
-   "cu_overflow_checks_on": 67130.0,
+   "cu_overflow_checks_off": 53664.0,
+   "cu_overflow_checks_on": 53665.0,
    "raw_off": [
     1,
     9,
     1,
-    117381,
-    630965
+    106846,
+    536158
    ],
    "raw_on": [
     1,
     9,
     1,
-    146367,
-    683407
+    132902,
+    562222
    ]
   },
   {
@@ -6141,21 +6141,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks dot_product, 1,000 terms",
    "opcode": 277,
-   "cu_overflow_checks_off": 35655.0,
-   "cu_overflow_checks_on": 35656.0,
+   "cu_overflow_checks_off": 29101.0,
+   "cu_overflow_checks_on": 29102.0,
    "raw_off": [
     1,
     9,
     1,
-    88835,
-    374075
+    82281,
+    315089
    ],
    "raw_on": [
     1,
     9,
     1,
-    114891,
-    400139
+    108337,
+    341153
    ]
   },
   {
@@ -6163,21 +6163,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks sum, 1,000 terms",
    "opcode": 278,
-   "cu_overflow_checks_off": 5070.0,
-   "cu_overflow_checks_on": 5071.0,
+   "cu_overflow_checks_off": 4024.0,
+   "cu_overflow_checks_on": 4025.0,
    "raw_off": [
     1,
     9,
     1,
-    28231,
-    68791
+    27185,
+    59377
    ],
    "raw_on": [
     1,
     9,
     1,
-    54286,
-    94854
+    53240,
+    85440
    ]
   },
   {
@@ -6185,21 +6185,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks eval_poly, 1,000 terms",
    "opcode": 279,
-   "cu_overflow_checks_off": 40031.25,
-   "cu_overflow_checks_on": 40031.25,
+   "cu_overflow_checks_off": 36205.25,
+   "cu_overflow_checks_on": 36205.25,
    "raw_off": [
     1,
     9,
     1,
-    63160,
-    383410
+    60350,
+    349992
    ],
    "raw_on": [
     1,
     9,
     1,
-    89216,
-    409466
+    86406,
+    376048
    ]
   },
   {
@@ -6207,21 +6207,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks batch_inv, 64 elements",
    "opcode": 280,
-   "cu_overflow_checks_off": 12274.5,
-   "cu_overflow_checks_on": 12274.5,
+   "cu_overflow_checks_off": 10373.0,
+   "cu_overflow_checks_on": 10373.0,
    "raw_off": [
     1,
     9,
     1,
-    14417,
-    112613
+    12491,
+    95475
    ],
    "raw_on": [
     1,
     9,
     1,
-    14417,
-    112613
+    12491,
+    95475
    ]
   },
   {
@@ -6229,21 +6229,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 dot_base, 256 terms",
    "opcode": 281,
-   "cu_overflow_checks_off": 20531.38,
-   "cu_overflow_checks_on": 20531.38,
+   "cu_overflow_checks_off": 17471.38,
+   "cu_overflow_checks_on": 17471.38,
    "raw_off": [
     1,
     9,
     1,
-    50479,
-    214730
+    47419,
+    187190
    ],
    "raw_on": [
     1,
     9,
     1,
-    54069,
-    218320
+    51009,
+    190780
    ]
   },
   {
@@ -6251,21 +6251,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 dot_product, 256 terms",
    "opcode": 282,
-   "cu_overflow_checks_off": 41743.25,
-   "cu_overflow_checks_on": 41743.25,
+   "cu_overflow_checks_off": 36364.25,
+   "cu_overflow_checks_on": 36364.25,
    "raw_off": [
     1,
     9,
     1,
-    79113,
-    413059
+    73734,
+    364648
    ],
    "raw_on": [
     1,
     9,
     1,
-    83473,
-    417419
+    78094,
+    369008
    ]
   },
   {
@@ -6273,21 +6273,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 batch_inv, 64 elements",
    "opcode": 283,
-   "cu_overflow_checks_off": 23922.0,
-   "cu_overflow_checks_on": 23858.0,
+   "cu_overflow_checks_off": 19556.0,
+   "cu_overflow_checks_on": 19556.0,
    "raw_off": [
     1,
     9,
     1,
-    28228,
-    219604
+    23872,
+    180320
    ],
    "raw_on": [
     1,
     9,
     1,
-    28164,
-    219028
+    23872,
+    180320
    ]
   },
   {
@@ -6295,21 +6295,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext2 eval_poly, 64 terms",
    "opcode": 284,
-   "cu_overflow_checks_off": 10759.88,
-   "cu_overflow_checks_on": 10759.88,
+   "cu_overflow_checks_off": 9794.12,
+   "cu_overflow_checks_on": 9794.12,
    "raw_off": [
     1,
     9,
     1,
-    16506,
-    102585
+    15559,
+    93912
    ],
    "raw_on": [
     1,
     9,
     1,
-    17408,
-    103487
+    16461,
+    94814
    ]
   },
   {
@@ -6317,21 +6317,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 dot_base, 256 terms",
    "opcode": 285,
-   "cu_overflow_checks_off": 51273.25,
-   "cu_overflow_checks_on": 51282.0,
+   "cu_overflow_checks_off": 43615.25,
+   "cu_overflow_checks_on": 43624.0,
    "raw_off": [
     1,
     9,
     1,
-    103950,
-    514136
+    96292,
+    445214
    ],
    "raw_on": [
     1,
     9,
     1,
-    118277,
-    528533
+    110619,
+    459611
    ]
   },
   {
@@ -6339,21 +6339,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 dot_product, 256 terms",
    "opcode": 286,
-   "cu_overflow_checks_off": 260640.75,
-   "cu_overflow_checks_on": 260642.5,
+   "cu_overflow_checks_off": 227573.75,
+   "cu_overflow_checks_on": 227575.5,
    "raw_off": [
     1,
     9,
     1,
-    350455,
-    2435581
+    317388,
+    2137978
    ],
    "raw_on": [
     1,
     9,
     1,
-    379092,
-    2464232
+    346025,
+    2166629
    ]
   },
   {
@@ -6361,21 +6361,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 batch_inv, 64 elements",
    "opcode": 287,
-   "cu_overflow_checks_off": 200810.5,
-   "cu_overflow_checks_on": 200810.5,
+   "cu_overflow_checks_off": 186812.5,
+   "cu_overflow_checks_on": 186812.5,
    "raw_off": [
     1,
     9,
     1,
-    211319,
-    1817803
+    197259,
+    1691759
    ],
    "raw_on": [
     1,
     9,
     1,
-    211320,
-    1817804
+    197260,
+    1691760
    ]
   },
   {
@@ -6383,21 +6383,197 @@
    "library": "solmath-fields",
    "operation": "Goldilocks Ext5 eval_poly, 64 terms",
    "opcode": 288,
-   "cu_overflow_checks_off": 62349.75,
-   "cu_overflow_checks_on": 62349.75,
+   "cu_overflow_checks_off": 55052.5,
+   "cu_overflow_checks_on": 55052.5,
    "raw_off": [
     1,
     9,
     1,
-    73805,
-    572603
+    66645,
+    507065
    ],
    "raw_on": [
     1,
     9,
     1,
-    77371,
-    576169
+    70211,
+    510631
+   ]
+  },
+  {
+   "key": "gl.inv_vartime",
+   "library": "solmath-fields",
+   "operation": "Goldilocks variable-time inverse (same chain as gl.inv)",
+   "opcode": 354,
+   "cu_overflow_checks_off": 245.0,
+   "cu_overflow_checks_on": 245.0,
+   "raw_off": [
+    1,
+    3,
+    8,
+    2117,
+    6037
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    2117,
+    6037
+   ]
+  },
+  {
+   "key": "gl.inv_vartime_fresh",
+   "library": "solmath-fields",
+   "operation": "Goldilocks variable-time inverse, fresh input each time, incl. one reduce(x ^ k)",
+   "opcode": 355,
+   "cu_overflow_checks_off": 260.81,
+   "cu_overflow_checks_on": 260.81,
+   "raw_off": [
+    1,
+    3,
+    8,
+    2434,
+    6607
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    2434,
+    6607
+   ]
+  },
+  {
+   "key": "gl.inv_fresh",
+   "library": "solmath-fields",
+   "operation": "Goldilocks inverse, fresh input each time, incl. one reduce(x ^ k)",
+   "opcode": 361,
+   "cu_overflow_checks_off": 1881.5,
+   "cu_overflow_checks_on": 1881.5,
+   "raw_off": [
+    1,
+    3,
+    8,
+    15212,
+    45316
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    15212,
+    45316
+   ]
+  },
+  {
+   "key": "gl2.inv_vartime",
+   "library": "solmath-fields",
+   "operation": "Goldilocks Ext2 variable-time inverse",
+   "opcode": 356,
+   "cu_overflow_checks_off": 489.25,
+   "cu_overflow_checks_on": 489.25,
+   "raw_off": [
+    1,
+    3,
+    8,
+    4086,
+    11914
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    4086,
+    11914
+   ]
+  },
+  {
+   "key": "gl5.inv_vartime",
+   "library": "solmath-fields",
+   "operation": "Goldilocks Ext5 variable-time inverse",
+   "opcode": 357,
+   "cu_overflow_checks_off": 2911.12,
+   "cu_overflow_checks_on": 2911.12,
+   "raw_off": [
+    1,
+    3,
+    8,
+    23501,
+    70079
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    23501,
+    70079
+   ]
+  },
+  {
+   "key": "gl.batch_inv_vartime",
+   "library": "solmath-fields",
+   "operation": "Goldilocks batch_inv_vartime, 64 elements",
+   "opcode": 358,
+   "cu_overflow_checks_off": 8688.0,
+   "cu_overflow_checks_on": 8688.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    10833,
+    80337
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    10833,
+    80337
+   ]
+  },
+  {
+   "key": "gl2.batch_inv_vartime",
+   "library": "solmath-fields",
+   "operation": "Goldilocks Ext2 batch_inv_vartime, 64 elements",
+   "opcode": 359,
+   "cu_overflow_checks_off": 18317.0,
+   "cu_overflow_checks_on": 18317.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    22602,
+    169138
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    22602,
+    169138
+   ]
+  },
+  {
+   "key": "gl5.batch_inv_vartime",
+   "library": "solmath-fields",
+   "operation": "Goldilocks Ext5 batch_inv_vartime, 64 elements",
+   "opcode": 360,
+   "cu_overflow_checks_off": 185187.0,
+   "cu_overflow_checks_on": 185187.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    195914,
+    1677410
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    195785,
+    1677281
    ]
   },
   {
@@ -6449,21 +6625,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 8 Poseidon2 permutation",
    "opcode": 289,
-   "cu_overflow_checks_off": 19606.12,
-   "cu_overflow_checks_on": 19606.12,
+   "cu_overflow_checks_off": 16980.62,
+   "cu_overflow_checks_on": 16980.62,
    "raw_off": [
     1,
     9,
     1,
-    19914,
-    176763
+    17299,
+    153144
    ],
    "raw_on": [
     1,
     9,
     1,
-    19914,
-    176763
+    17299,
+    153144
    ]
   },
   {
@@ -6493,21 +6669,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 8 hash of 8 elements",
    "opcode": 290,
-   "cu_overflow_checks_off": 39356.38,
-   "cu_overflow_checks_on": 39356.38,
+   "cu_overflow_checks_off": 34111.0,
+   "cu_overflow_checks_on": 34111.0,
    "raw_off": [
     1,
     9,
     1,
-    39753,
-    354604
+    34533,
+    307421
    ],
    "raw_on": [
     1,
     9,
     1,
-    39769,
-    354620
+    34549,
+    307437
    ]
   },
   {
@@ -6537,21 +6713,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 8 hash of 16 elements",
    "opcode": 291,
-   "cu_overflow_checks_off": 78706.75,
-   "cu_overflow_checks_on": 78706.75,
+   "cu_overflow_checks_off": 68226.12,
+   "cu_overflow_checks_on": 68226.12,
    "raw_off": [
     1,
     9,
     1,
-    79345,
-    708999
+    68863,
+    614672
    ],
    "raw_on": [
     1,
     9,
     1,
-    79377,
-    709031
+    68895,
+    614704
    ]
   },
   {
@@ -6581,21 +6757,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 8 hash of 64 elements",
    "opcode": 292,
-   "cu_overflow_checks_off": 314683.75,
-   "cu_overflow_checks_on": 314683.75,
+   "cu_overflow_checks_off": 272782.25,
+   "cu_overflow_checks_on": 272782.25,
    "raw_off": [
     1,
     5,
     1,
-    316729,
-    1575464
+    274845,
+    1365974
    ],
    "raw_on": [
     1,
     5,
     1,
-    316857,
-    1575592
+    274973,
+    1366102
    ]
   },
   {
@@ -6625,21 +6801,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 8 2-to-1 compress",
    "opcode": 293,
-   "cu_overflow_checks_off": 19632.5,
-   "cu_overflow_checks_on": 19632.5,
+   "cu_overflow_checks_off": 17014.12,
+   "cu_overflow_checks_on": 17014.12,
    "raw_off": [
     1,
     9,
     1,
-    19903,
-    176963
+    17273,
+    153386
    ],
    "raw_on": [
     1,
     9,
     1,
-    19903,
-    176963
+    17273,
+    153386
    ]
   },
   {
@@ -6669,21 +6845,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 8 depth-20 Merkle path",
    "opcode": 294,
-   "cu_overflow_checks_off": 392442.0,
-   "cu_overflow_checks_on": 392442.0,
+   "cu_overflow_checks_off": 340064.0,
+   "cu_overflow_checks_on": 340064.0,
    "raw_off": [
     1,
     3,
     1,
-    787534,
-    1572418
+    682778,
+    1362906
    ],
    "raw_on": [
     1,
     3,
     1,
-    787534,
-    1572418
+    682778,
+    1362906
    ]
   },
   {
@@ -6713,21 +6889,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 8 hash of two 32-byte values",
    "opcode": 295,
-   "cu_overflow_checks_off": 59081.0,
-   "cu_overflow_checks_on": 59081.0,
+   "cu_overflow_checks_off": 51222.0,
+   "cu_overflow_checks_on": 51222.0,
    "raw_off": [
     1,
     9,
     1,
-    59811,
-    532459
+    51952,
+    461728
    ],
    "raw_on": [
     1,
     9,
     1,
-    59811,
-    532459
+    51952,
+    461728
    ]
   },
   {
@@ -6757,21 +6933,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 12 Poseidon2 permutation",
    "opcode": 296,
-   "cu_overflow_checks_off": 27767.62,
-   "cu_overflow_checks_on": 27767.62,
+   "cu_overflow_checks_off": 24355.75,
+   "cu_overflow_checks_on": 24355.75,
    "raw_off": [
     1,
     9,
     1,
-    28119,
-    250260
+    24716,
+    219562
    ],
    "raw_on": [
     1,
     9,
     1,
-    28120,
-    250261
+    24717,
+    219563
    ]
   },
   {
@@ -6801,21 +6977,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 12 hash of 8 elements",
    "opcode": 297,
-   "cu_overflow_checks_off": 27940.5,
-   "cu_overflow_checks_on": 27940.5,
+   "cu_overflow_checks_off": 24534.25,
+   "cu_overflow_checks_on": 24534.25,
    "raw_off": [
     1,
     9,
     1,
-    28402,
-    251926
+    24997,
+    221271
    ],
    "raw_on": [
     1,
     9,
     1,
-    28404,
-    251928
+    24999,
+    221273
    ]
   },
   {
@@ -6845,21 +7021,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 12 hash of 16 elements",
    "opcode": 298,
-   "cu_overflow_checks_off": 55862.62,
-   "cu_overflow_checks_on": 55862.62,
+   "cu_overflow_checks_off": 49028.38,
+   "cu_overflow_checks_on": 49028.38,
    "raw_off": [
     1,
     9,
     1,
-    56512,
-    503413
+    49735,
+    441962
    ],
    "raw_on": [
     1,
     9,
     1,
-    56514,
-    503415
+    49737,
+    441964
    ]
   },
   {
@@ -6889,21 +7065,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 12 hash of 64 elements",
    "opcode": 299,
-   "cu_overflow_checks_off": 223322.75,
-   "cu_overflow_checks_on": 223322.75,
+   "cu_overflow_checks_off": 195993.75,
+   "cu_overflow_checks_on": 195993.75,
    "raw_off": [
     1,
     5,
     1,
-    225587,
-    1118878
+    198276,
+    982251
    ],
    "raw_on": [
     1,
     5,
     1,
-    225589,
-    1118880
+    198278,
+    982253
    ]
   },
   {
@@ -6933,21 +7109,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 12 2-to-1 compress",
    "opcode": 300,
-   "cu_overflow_checks_off": 27794.75,
-   "cu_overflow_checks_on": 27794.75,
+   "cu_overflow_checks_off": 24383.75,
+   "cu_overflow_checks_on": 24383.75,
    "raw_off": [
     1,
     9,
     1,
-    28042,
-    250400
+    24642,
+    219712
    ],
    "raw_on": [
     1,
     9,
     1,
-    28044,
-    250402
+    24644,
+    219714
    ]
   },
   {
@@ -6977,21 +7153,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 12 depth-20 Merkle path",
    "opcode": 301,
-   "cu_overflow_checks_off": 555765.0,
-   "cu_overflow_checks_on": 555765.0,
+   "cu_overflow_checks_off": 487487.0,
+   "cu_overflow_checks_on": 487487.0,
    "raw_off": [
     1,
     3,
     1,
-    1114176,
-    2225706
+    977620,
+    1952594
    ],
    "raw_on": [
     1,
     3,
     1,
-    1114177,
-    2225707
+    977621,
+    1952595
    ]
   },
   {
@@ -7021,21 +7197,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 12 hash of two 32-byte values",
    "opcode": 302,
-   "cu_overflow_checks_off": 55773.0,
-   "cu_overflow_checks_on": 55773.0,
+   "cu_overflow_checks_off": 48956.0,
+   "cu_overflow_checks_on": 48956.0,
    "raw_off": [
     1,
     9,
     1,
-    56501,
-    502685
+    49684,
+    441332
    ],
    "raw_on": [
     1,
     9,
     1,
-    56502,
-    502686
+    49685,
+    441333
    ]
   },
   {
@@ -7065,21 +7241,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 16 Poseidon2 permutation",
    "opcode": 303,
-   "cu_overflow_checks_off": 36336.0,
-   "cu_overflow_checks_on": 36336.0,
+   "cu_overflow_checks_off": 31755.0,
+   "cu_overflow_checks_on": 31755.0,
    "raw_off": [
     1,
     9,
     1,
-    37006,
-    327694
+    32397,
+    286437
    ],
    "raw_on": [
     1,
     9,
     1,
-    37007,
-    327695
+    32398,
+    286438
    ]
   },
   {
@@ -7109,21 +7285,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 16 hash of 8 elements",
    "opcode": 304,
-   "cu_overflow_checks_off": 36516.88,
-   "cu_overflow_checks_on": 36516.88,
+   "cu_overflow_checks_off": 31939.0,
+   "cu_overflow_checks_on": 31939.0,
    "raw_off": [
     1,
     9,
     1,
-    36943,
-    329078
+    32362,
+    287874
    ],
    "raw_on": [
     1,
     9,
     1,
-    36945,
-    329080
+    32364,
+    287876
    ]
   },
   {
@@ -7153,21 +7329,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 16 hash of 16 elements",
    "opcode": 305,
-   "cu_overflow_checks_off": 73016.25,
-   "cu_overflow_checks_on": 73016.25,
+   "cu_overflow_checks_off": 63848.12,
+   "cu_overflow_checks_on": 63848.12,
    "raw_off": [
     1,
     9,
     1,
-    73764,
-    657894
+    64559,
+    575344
    ],
    "raw_on": [
     1,
     9,
     1,
-    73766,
-    657896
+    64561,
+    575346
    ]
   },
   {
@@ -7197,21 +7373,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 16 hash of 64 elements",
    "opcode": 306,
-   "cu_overflow_checks_off": 219329.75,
-   "cu_overflow_checks_on": 219329.75,
+   "cu_overflow_checks_off": 191803.0,
+   "cu_overflow_checks_on": 191803.0,
    "raw_off": [
     1,
     5,
     1,
-    221616,
-    1098935
+    194041,
+    961253
    ],
    "raw_on": [
     1,
     5,
     1,
-    221618,
-    1098937
+    194043,
+    961255
    ]
   },
   {
@@ -7241,21 +7417,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 16 2-to-1 compress",
    "opcode": 307,
-   "cu_overflow_checks_off": 36366.0,
-   "cu_overflow_checks_on": 36366.0,
+   "cu_overflow_checks_off": 31787.62,
+   "cu_overflow_checks_on": 31787.62,
    "raw_off": [
     1,
     9,
     1,
-    36632,
-    327560
+    32054,
+    286355
    ],
    "raw_on": [
     1,
     9,
     1,
-    36634,
-    327562
+    32056,
+    286357
    ]
   },
   {
@@ -7285,21 +7461,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 16 depth-20 Merkle path",
    "opcode": 308,
-   "cu_overflow_checks_off": 727549.0,
-   "cu_overflow_checks_on": 727549.0,
+   "cu_overflow_checks_off": 635869.0,
+   "cu_overflow_checks_on": 635869.0,
    "raw_off": [
     1,
     3,
     1,
-    1457743,
-    2912841
+    1274383,
+    2546121
    ],
    "raw_on": [
     1,
     3,
     1,
-    1457744,
-    2912842
+    1274384,
+    2546122
    ]
   },
   {
@@ -7329,21 +7505,21 @@
    "library": "solmath-fields",
    "operation": "Goldilocks width 16 hash of two 32-byte values",
    "opcode": 309,
-   "cu_overflow_checks_off": 36639.0,
-   "cu_overflow_checks_on": 36639.0,
+   "cu_overflow_checks_off": 32078.0,
+   "cu_overflow_checks_on": 32078.0,
    "raw_off": [
     1,
     9,
     1,
-    37366,
-    330478
+    32805,
+    289429
    ],
    "raw_on": [
     1,
     9,
     1,
-    37367,
-    330479
+    32806,
+    289430
    ]
   },
   {
@@ -7414,22 +7590,27 @@
   },
   {
    "features": "goldilocks",
-   "elf_bytes": 39312,
-   "text_bytes": 38344,
+   "elf_bytes": 42088,
+   "text_bytes": 41120,
    "rodata_bytes": 8
   },
   {
    "features": "goldilocks poseidon2",
-   "elf_bytes": 70904,
-   "text_bytes": 65400,
+   "elf_bytes": 77592,
+   "text_bytes": 72176,
    "rodata_bytes": 2312
   }
  ],
  "stack_frames": [
   {
    "function": "goldilocksext5_batch_inv",
-   "frame_bytes": 728,
-   "llvm_stack_sizes": 768
+   "frame_bytes": 672,
+   "llvm_stack_sizes": 2
+  },
+  {
+   "function": "goldilocksext5_batch_inv_vartime",
+   "frame_bytes": 672,
+   "llvm_stack_sizes": 2
   },
   {
    "function": "p2_goldilocks_w16_hash64",
@@ -7442,18 +7623,18 @@
    "llvm_stack_sizes": 640
   },
   {
+   "function": "(own frame) goldilocks::dot_chunk",
+   "frame_bytes": 488,
+   "llvm_stack_sizes": 512
+  },
+  {
    "function": "goldilocksext5_dot_product",
    "frame_bytes": 368,
    "llvm_stack_sizes": 384
   },
   {
-   "function": "(own frame) goldilocks::14Gol::try_inv",
-   "frame_bytes": 344,
-   "llvm_stack_sizes": 384
-  },
-  {
    "function": "(own frame) goldilocks::14Gol::eval_poly",
-   "frame_bytes": 320,
+   "frame_bytes": 304,
    "llvm_stack_sizes": 320
   },
   {
@@ -7462,18 +7643,23 @@
    "llvm_stack_sizes": 320
   },
   {
-   "function": "(own frame) goldilocks::dot_chunk",
-   "frame_bytes": 280,
-   "llvm_stack_sizes": 320
-  },
-  {
    "function": "goldilocksext5_eval_poly",
    "frame_bytes": 248,
    "llvm_stack_sizes": 256
   },
   {
-   "function": "goldilocks_batch_inv",
-   "frame_bytes": 232,
+   "function": "(own frame) goldilocks::ext2_dot_pair",
+   "frame_bytes": 216,
+   "llvm_stack_sizes": 256
+  },
+  {
+   "function": "(own frame) goldilocks::ext5_dot_pair",
+   "frame_bytes": 216,
+   "llvm_stack_sizes": 256
+  },
+  {
+   "function": "goldilocksext5_mul",
+   "frame_bytes": 216,
    "llvm_stack_sizes": 256
   },
   {
@@ -7492,6 +7678,16 @@
    "llvm_stack_sizes": 256
   },
   {
+   "function": "(own frame) goldilocks::ext2_dot_coord_base",
+   "frame_bytes": 200,
+   "llvm_stack_sizes": 256
+  },
+  {
+   "function": "(own frame) goldilocks::ext5_dot_coord_base",
+   "frame_bytes": 200,
+   "llvm_stack_sizes": 256
+  },
+  {
    "function": "goldilocksext5_dot_base",
    "frame_bytes": 200,
    "llvm_stack_sizes": 256
@@ -7507,7 +7703,12 @@
    "llvm_stack_sizes": null
   },
   {
-   "function": "goldilocksext2_batch_inv",
+   "function": "(own frame) goldilocks::14Gol::try_inv",
+   "frame_bytes": 184,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "(own frame) goldilocks::14Gol::try_inv_vartime",
    "frame_bytes": 184,
    "llvm_stack_sizes": null
   },
@@ -7517,13 +7718,28 @@
    "llvm_stack_sizes": null
   },
   {
-   "function": "goldilocksext5_mul",
-   "frame_bytes": 176,
+   "function": "goldilocksext2_batch_inv",
+   "frame_bytes": 168,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "goldilocksext2_batch_inv_vartime",
+   "frame_bytes": 168,
    "llvm_stack_sizes": null
   },
   {
    "function": "(own frame) poseidon2::add_col_reduce_init_partial",
    "frame_bytes": 160,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "goldilocks_batch_inv",
+   "frame_bytes": 152,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "goldilocks_batch_inv_vartime",
+   "frame_bytes": 152,
    "llvm_stack_sizes": null
   },
   {
@@ -7587,6 +7803,11 @@
    "llvm_stack_sizes": 128
   },
   {
+   "function": "goldilocksext5_square",
+   "frame_bytes": 120,
+   "llvm_stack_sizes": 128
+  },
+  {
    "function": "p2_babybear_w16_compress",
    "frame_bytes": 120,
    "llvm_stack_sizes": 128
@@ -7607,26 +7828,6 @@
    "llvm_stack_sizes": 128
   },
   {
-   "function": "(own frame) goldilocks::ext2_dot_coord_base",
-   "frame_bytes": 112,
-   "llvm_stack_sizes": 128
-  },
-  {
-   "function": "(own frame) goldilocks::ext2_dot_pair",
-   "frame_bytes": 112,
-   "llvm_stack_sizes": 128
-  },
-  {
-   "function": "(own frame) goldilocks::ext5_dot_coord_base",
-   "frame_bytes": 112,
-   "llvm_stack_sizes": 128
-  },
-  {
-   "function": "(own frame) goldilocks::ext5_dot_pair",
-   "frame_bytes": 112,
-   "llvm_stack_sizes": 128
-  },
-  {
    "function": "babybearext4_batch_inv",
    "frame_bytes": 112,
    "llvm_stack_sizes": 128
@@ -7634,11 +7835,6 @@
   {
    "function": "koalabearext4_batch_inv",
    "frame_bytes": 112,
-   "llvm_stack_sizes": 128
-  },
-  {
-   "function": "(own frame) goldilocks::10::eval_poly",
-   "frame_bytes": 104,
    "llvm_stack_sizes": 128
   },
   {
@@ -7658,6 +7854,11 @@
   },
   {
    "function": "(own frame) goldilocks::poseidon2::w12::ext_linear",
+   "frame_bytes": 96,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "(own frame) goldilocks::poseidon2::w12::partial_step",
    "frame_bytes": 96,
    "llvm_stack_sizes": 128
   },
@@ -7697,13 +7898,13 @@
    "llvm_stack_sizes": 128
   },
   {
-   "function": "koalabearext4_dot_product",
+   "function": "goldilocksext5_try_inv_vartime",
    "frame_bytes": 88,
    "llvm_stack_sizes": 128
   },
   {
-   "function": "(own frame) goldilocks::poseidon2::w12::partial_step",
-   "frame_bytes": 80,
+   "function": "koalabearext4_dot_product",
+   "frame_bytes": 88,
    "llvm_stack_sizes": 128
   },
   {
@@ -7712,8 +7913,8 @@
    "llvm_stack_sizes": 128
   },
   {
-   "function": "goldilocksext5_square",
-   "frame_bytes": 80,
+   "function": "(own frame) goldilocks::10::eval_poly",
+   "frame_bytes": 72,
    "llvm_stack_sizes": 128
   },
   {
@@ -7747,11 +7948,6 @@
    "llvm_stack_sizes": 64
   },
   {
-   "function": "(own frame) goldilocks::poseidon2::w8::partial_step",
-   "frame_bytes": 64,
-   "llvm_stack_sizes": 64
-  },
-  {
    "function": "p2_babybear_w16_hash64",
    "frame_bytes": 64,
    "llvm_stack_sizes": 320
@@ -7772,17 +7968,17 @@
    "llvm_stack_sizes": 384
   },
   {
+   "function": "(own frame) goldilocks::poseidon2::w8::partial_step",
+   "frame_bytes": 56,
+   "llvm_stack_sizes": 64
+  },
+  {
    "function": "(own frame) poseidon2::full_round_carry",
    "frame_bytes": 48,
    "llvm_stack_sizes": 64
   },
   {
    "function": "(own frame) poseidon2::partial_k2_last",
-   "frame_bytes": 48,
-   "llvm_stack_sizes": 64
-  },
-  {
-   "function": "goldilocks_sum",
    "frame_bytes": 48,
    "llvm_stack_sizes": 64
   },
@@ -7798,11 +7994,6 @@
   },
   {
    "function": "decic_square",
-   "frame_bytes": 40,
-   "llvm_stack_sizes": 64
-  },
-  {
-   "function": "goldilocksext2_mul",
    "frame_bytes": 40,
    "llvm_stack_sizes": 64
   },
@@ -7827,16 +8018,6 @@
    "llvm_stack_sizes": 64
   },
   {
-   "function": "goldilocksext2_square",
-   "frame_bytes": 32,
-   "llvm_stack_sizes": 64
-  },
-  {
-   "function": "goldilocksext2_try_inv",
-   "frame_bytes": 32,
-   "llvm_stack_sizes": 64
-  },
-  {
    "function": "m31_batch_inv",
    "frame_bytes": 32,
    "llvm_stack_sizes": 64
@@ -7847,12 +8028,22 @@
    "llvm_stack_sizes": 64
   },
   {
-   "function": "babybearext4_try_inv",
+   "function": "(own frame) goldilocks::poseidon2::w12::full_round",
    "frame_bytes": 24,
    "llvm_stack_sizes": 64
   },
   {
-   "function": "goldilocks_pow",
+   "function": "(own frame) goldilocks::poseidon2::w16::full_round",
+   "frame_bytes": 24,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "(own frame) goldilocks::poseidon2::w8::full_round",
+   "frame_bytes": 24,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "babybearext4_try_inv",
    "frame_bytes": 24,
    "llvm_stack_sizes": 64
   },
@@ -7882,12 +8073,22 @@
    "llvm_stack_sizes": 64
   },
   {
-   "function": "goldilocksext2_mul_base",
+   "function": "goldilocks_pow",
    "frame_bytes": 16,
    "llvm_stack_sizes": 64
   },
   {
-   "function": "goldilocksext5_mul_base",
+   "function": "goldilocksext2_mul",
+   "frame_bytes": 16,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "goldilocksext2_square",
+   "frame_bytes": 16,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "goldilocksext2_try_inv",
    "frame_bytes": 16,
    "llvm_stack_sizes": 64
   },
@@ -7902,7 +8103,22 @@
    "llvm_stack_sizes": 64
   },
   {
+   "function": "goldilocksext2_mul_base",
+   "frame_bytes": 8,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "goldilocksext2_try_inv_vartime",
+   "frame_bytes": 8,
+   "llvm_stack_sizes": 64
+  },
+  {
    "function": "goldilocksext5_from_le_bytes",
+   "frame_bytes": 8,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "goldilocksext5_mul_base",
    "frame_bytes": 8,
    "llvm_stack_sizes": 64
   },
@@ -8072,12 +8288,7 @@
    "llvm_stack_sizes": 0
   },
   {
-   "function": "(own frame) goldilocks::poseidon2::sbox",
-   "frame_bytes": 0,
-   "llvm_stack_sizes": 0
-  },
-  {
-   "function": "(own frame) goldilocks::poseidon2::w12::full_round",
+   "function": "(own frame) goldilocks::inv_vartime_raw",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },
@@ -8092,22 +8303,12 @@
    "llvm_stack_sizes": 0
   },
   {
-   "function": "(own frame) goldilocks::poseidon2::w16::full_round",
-   "frame_bytes": 0,
-   "llvm_stack_sizes": 0
-  },
-  {
    "function": "(own frame) goldilocks::poseidon2::w16::permute",
    "frame_bytes": 0,
    "llvm_stack_sizes": 128
   },
   {
    "function": "(own frame) goldilocks::poseidon2::w16::sum_rest",
-   "frame_bytes": 0,
-   "llvm_stack_sizes": 0
-  },
-  {
-   "function": "(own frame) goldilocks::poseidon2::w8::full_round",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },
@@ -8472,12 +8673,22 @@
    "llvm_stack_sizes": 0
   },
   {
+   "function": "goldilocks_sum",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
    "function": "goldilocks_to_le_bytes",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },
   {
    "function": "goldilocks_try_inv",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "goldilocks_try_inv_vartime",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },

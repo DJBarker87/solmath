@@ -749,3 +749,216 @@ pub fn sbox4(x: u64) -> u64 {
 pub fn sbox5(x: u64) -> u64 {
     sbox3(x)
 }
+
+// ---------------------------------------------------------------------------
+// Inner-product candidates over u64 slices of canonical values.
+// ---------------------------------------------------------------------------
+#[inline(always)]
+const fn reduce_lo_hi(lo: u64, hi: u64) -> u64 {
+    let t1 = hi.wrapping_mul(EPS);
+    let c = P.wrapping_sub(t1);
+    if lo >= c {
+        lo.wrapping_sub(c)
+    } else {
+        lo.wrapping_add(t1)
+    }
+}
+#[inline(always)]
+const fn sub0(a: u64, b: u64) -> u64 {
+    let d = a.wrapping_sub(b);
+    if a < b {
+        d.wrapping_add(P)
+    } else {
+        d
+    }
+}
+#[inline(always)]
+const fn reduce_4limb(s0: u64, s1: u64, s2: u64, s3: u64) -> u64 {
+    let m1 = s1.wrapping_add(s0 >> 32u32);
+    let lo = (s0 & EPS) | (m1 << 32u32);
+    let m2 = s2.wrapping_add(m1 >> 32u32);
+    let hi_lo = m2 & EPS;
+    let hi_hi = s3.wrapping_add(m2 >> 32u32);
+    let r = reduce_lo_hi(lo, hi_lo);
+    sub0(r, hi_hi % P)
+}
+#[inline(always)]
+const fn finish_4pass(r0: u64, h1: u64, r1: u64, h2: u64, r2: u64, h3: u64) -> u64 {
+    let s0 = r0.wrapping_sub(h1 << 32u32);
+    let s1 = h1.wrapping_add(r1.wrapping_sub(h2 << 32u32));
+    let s2 = h2.wrapping_add(r2.wrapping_sub(h3 << 32u32));
+    reduce_4limb(s0, s1, s2, h3)
+}
+macro_rules! pass4 {
+    ($a:ident, $b:ident, $r:ident, $h:ident, $fa:expr, $fb:expr) => {{
+        let mut pa = $a;
+        let mut pb = $b;
+        while pa.len() >= 4 && pb.len() >= 4 {
+            let p = $fa(pa[0]).wrapping_mul($fb(pb[0]));
+            $r = $r.wrapping_add(p);
+            $h = $h.wrapping_add(p >> 32u32);
+            let p = $fa(pa[1]).wrapping_mul($fb(pb[1]));
+            $r = $r.wrapping_add(p);
+            $h = $h.wrapping_add(p >> 32u32);
+            let p = $fa(pa[2]).wrapping_mul($fb(pb[2]));
+            $r = $r.wrapping_add(p);
+            $h = $h.wrapping_add(p >> 32u32);
+            let p = $fa(pa[3]).wrapping_mul($fb(pb[3]));
+            $r = $r.wrapping_add(p);
+            $h = $h.wrapping_add(p >> 32u32);
+            pa = &pa[4..];
+            pb = &pb[4..];
+        }
+        while !pa.is_empty() && !pb.is_empty() {
+            let p = $fa(pa[0]).wrapping_mul($fb(pb[0]));
+            $r = $r.wrapping_add(p);
+            $h = $h.wrapping_add(p >> 32u32);
+            pa = &pa[1..];
+            pb = &pb[1..];
+        }
+    }};
+}
+#[inline(always)]
+fn lo32(x: u64) -> u64 {
+    x as u32 as u64
+}
+#[inline(always)]
+fn hi32(x: u64) -> u64 {
+    x >> 32u32
+}
+/// D0: the shipped four-pass kernel.
+#[inline(never)]
+pub fn dot_d0(a: &[u64], b: &[u64]) -> u64 {
+    let (mut r0, mut h1, mut r1, mut h2, mut r2, mut h3) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    pass4!(a, b, r0, h1, lo32, lo32);
+    pass4!(a, b, r1, h2, lo32, hi32);
+    pass4!(a, b, r1, h2, hi32, lo32);
+    pass4!(a, b, r2, h3, hi32, hi32);
+    finish_4pass(r0, h1, r1, h2, r2, h3)
+}
+/// `c0 + c1 * 2^32 + c2 * 2^64 + k0 * 2^64 + k1 * 2^96 + k2 * 2^128 (mod P)`.
+#[inline(always)]
+fn finish3(c0: u64, c1: u64, c2: u64, k0: u64, k1: u64, k2: u64) -> u64 {
+    let r1 = red_k(c0, c2);
+    let r2 = reduce_lo_hi(c1 << 32u32, c1 >> 32u32);
+    let pos = k0.wrapping_mul(EPS);
+    let neg = k1.wrapping_add(k2 << 32u32);
+    add0(add0(r1, r2), sub0(pos, neg))
+}
+macro_rules! acc {
+    ($c:ident, $k:ident, $p:expr, $inc:expr) => {
+        let p = $p;
+        $c = $c.wrapping_add(p);
+        if $c < p {
+            $k = $k.wrapping_add($inc);
+        }
+    };
+}
+macro_rules! term1 {
+    ($x:expr, $y:expr, $c0:ident, $c1:ident, $c2:ident, $k0:ident, $k1:ident, $k2:ident, $i0:expr, $i1:expr, $i2:expr) => {
+        let a0 = lo32($x);
+        let a1 = hi32($x);
+        let b0 = lo32($y);
+        let b1 = hi32($y);
+        acc!($c0, $k0, a0.wrapping_mul(b0), $i0);
+        acc!($c1, $k1, a0.wrapping_mul(b1), $i1);
+        acc!($c1, $k1, a1.wrapping_mul(b0), $i1);
+        acc!($c2, $k2, a1.wrapping_mul(b1), $i2);
+    };
+}
+/// D1: one pass, three column accumulators, three unit wrap counters.
+#[inline(never)]
+pub fn dot_d1(a: &[u64], b: &[u64]) -> u64 {
+    let (mut c0, mut c1, mut c2, mut k0, mut k1, mut k2) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut pa = a;
+    let mut pb = b;
+    while !pa.is_empty() && !pb.is_empty() {
+        term1!(pa[0], pb[0], c0, c1, c2, k0, k1, k2, 1, 1, 1);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    finish3(c0, c1, c2, k0, k1, k2)
+}
+/// D2: one pass, one packed wrap counter with increments 2, 2^22, 2^44.
+#[inline(never)]
+pub fn dot_d2(a: &[u64], b: &[u64]) -> u64 {
+    let (mut c0, mut c1, mut c2, mut k) = (0u64, 0u64, 0u64, 0u64);
+    let mut pa = a;
+    let mut pb = b;
+    while !pa.is_empty() && !pb.is_empty() {
+        term1!(pa[0], pb[0], c0, c1, c2, k, k, k, 1u64 << 44, 1u64 << 22, 2);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    finish3(c0, c1, c2, k >> 44u32, (k >> 22u32) & 0x3f_ffff, (k >> 1u32) & 0x1f_ffff)
+}
+/// D3: two passes (p00 and p11, then p01 and p10), unit counters.
+#[inline(never)]
+pub fn dot_d3(a: &[u64], b: &[u64]) -> u64 {
+    let (mut c0, mut c1, mut c2, mut k0, mut k1, mut k2) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut pa = a;
+    let mut pb = b;
+    while !pa.is_empty() && !pb.is_empty() {
+        acc!(c0, k0, lo32(pa[0]).wrapping_mul(lo32(pb[0])), 1);
+        acc!(c2, k2, hi32(pa[0]).wrapping_mul(hi32(pb[0])), 1);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut pa = a;
+    let mut pb = b;
+    while !pa.is_empty() && !pb.is_empty() {
+        acc!(c1, k1, lo32(pa[0]).wrapping_mul(hi32(pb[0])), 1);
+        acc!(c1, k1, hi32(pa[0]).wrapping_mul(lo32(pb[0])), 1);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    finish3(c0, c1, c2, k0, k1, k2)
+}
+/// D4: two passes, packed counters with non-unit increments.
+#[inline(never)]
+pub fn dot_d4(a: &[u64], b: &[u64]) -> u64 {
+    let (mut c0, mut c1, mut c2, mut k, mut k1) = (0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut pa = a;
+    let mut pb = b;
+    while !pa.is_empty() && !pb.is_empty() {
+        acc!(c0, k, lo32(pa[0]).wrapping_mul(lo32(pb[0])), 1u64 << 32);
+        acc!(c2, k, hi32(pa[0]).wrapping_mul(hi32(pb[0])), 2);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut pa = a;
+    let mut pb = b;
+    while !pa.is_empty() && !pb.is_empty() {
+        acc!(c1, k1, lo32(pa[0]).wrapping_mul(hi32(pb[0])), 2);
+        acc!(c1, k1, hi32(pa[0]).wrapping_mul(lo32(pb[0])), 2);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    finish3(c0, c1, c2, k >> 32u32, k1 >> 1u32, (k & EPS) >> 1u32)
+}
+/// D5: one pass; the wrap increments are run-time values (always 1).
+#[inline(never)]
+pub fn dot_d5(a: &[u64], b: &[u64], one: u64) -> u64 {
+    let (mut c0, mut c1, mut c2, mut k0, mut k1, mut k2) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut pa = a;
+    let mut pb = b;
+    while !pa.is_empty() && !pb.is_empty() {
+        term1!(pa[0], pb[0], c0, c1, c2, k0, k1, k2, one, one, one);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    finish3(c0, c1, c2, k0, k1, k2)
+}
+
+// ---------------------------------------------------------------------------
+// The crate's Ext5 operations, each in its own function for disassembly.
+// ---------------------------------------------------------------------------
+use solmath_fields::GoldilocksExt5;
+#[inline(always)]
+pub fn e5_mul(a: GoldilocksExt5, b: GoldilocksExt5) -> GoldilocksExt5 {
+    a.mul(b)
+}
+#[inline(always)]
+pub fn e5_square(a: GoldilocksExt5, _b: GoldilocksExt5) -> GoldilocksExt5 {
+    a.square()
+}

@@ -23,28 +23,10 @@ const ZETA2: u64 = 0xdb8e_dc80_2dc0_b266;
 const ZETA3: u64 = 0x02ef_b5c2_a6f3_5241;
 const ZETA4: u64 = 0x130e_0794_8a9d_41d6;
 
-/// Reduce `lo + hi_lo * 2^64 + hi_hi * 2^96` modulo `P`, given `hi_lo < 2^32`
-/// and `hi_hi < 2^32`.
-///
-/// Uses `2^64 = EPS (mod P)` and `2^96 = -1 (mod P)`. Because
-/// `t1 = hi_lo * EPS <= (2^32 - 1)^2 = P - 2^32`, `c = P - t1 >= 2^32`, so a
-/// single comparison `t0 >= c` produces a canonical residue below `P`.
-#[inline(always)]
-pub(crate) const fn reduce_parts(lo: u64, hi_lo: u64, hi_hi: u64) -> u64 {
-    let mut t0 = lo.wrapping_sub(hi_hi);
-    if lo < hi_hi {
-        t0 = t0.wrapping_sub(EPS);
-    }
-    let t1 = hi_lo.wrapping_mul(EPS);
-    let c = P.wrapping_sub(t1);
-    if t0 >= c {
-        t0.wrapping_sub(c)
-    } else {
-        t0.wrapping_add(t1)
-    }
-}
-
 /// Reduce `lo + hi * 2^64` modulo `P` when `hi < 2^32`.
+///
+/// `t1 = hi * EPS <= (2^32 - 1)^2 = P - 2^32`, so `c = P - t1 >= 2^32` and a
+/// single comparison `lo >= c` produces a canonical residue below `P`.
 #[inline(always)]
 pub(crate) const fn reduce_lo_hi(lo: u64, hi: u64) -> u64 {
     let t1 = hi.wrapping_mul(EPS);
@@ -243,85 +225,101 @@ const fn mul7_raw(x: u64) -> u64 {
     reduce_lo_hi(lo, hi)
 }
 
-/// Reduce `s0 + s1 * 2^32 + s2 * 2^64 + s3 * 2^96` modulo `P`, given
-/// `s0, s1, s2, s3 < 2^56`.
+/// Canonical `b0 * 2^64 + b1 * 2^96 + b2 * 2^128 - (n0 + n1 * 2^32 + n2 * 2^64)
+/// (mod P)` for three columns kept as `n = -(sum) mod 2^64` with twice the
+/// number of borrows in `k` (`k0, k2 <= 2^21`, `k1 <= 2^22`).
 #[inline(always)]
-const fn reduce_4limb(s0: u64, s1: u64, s2: u64, s3: u64) -> u64 {
-    let m1 = s1.wrapping_add(s0 >> 32u32);
-    let lo = (s0 & EPS) | (m1 << 32u32);
-    let m2 = s2.wrapping_add(m1 >> 32u32);
-    let hi_lo = m2 & EPS;
-    let hi_hi = s3.wrapping_add(m2 >> 32u32);
-    let r = reduce_lo_hi(lo, hi_lo);
-    sub_raw(r, hi_hi % P)
-}
-
-/// Reduce a 4-pass unwrapped accumulator `(r0, h1, r1, h2, r2, h3)` representing
-/// `s0 + s1 * 2^32 + s2 * 2^64 + s3 * 2^96` for up to `1_048_576` products.
-#[inline(always)]
-const fn finish_4pass(r0: u64, h1: u64, r1: u64, h2: u64, r2: u64, h3: u64) -> u64 {
-    let s0 = r0.wrapping_sub(h1 << 32u32);
-    let s1 = h1.wrapping_add(r1.wrapping_sub(h2 << 32u32));
-    let s2 = h2.wrapping_add(r2.wrapping_sub(h3 << 32u32));
-    reduce_4limb(s0, s1, s2, h3)
+const fn finish_borrow(n0: u64, k0: u64, n1: u64, k1: u64, n2: u64, k2: u64) -> u64 {
+    // n1 * 2^32 = (n1 mod 2^32) * 2^32 + (n1 >> 32) * 2^64.
+    let mid = reduce_lo_hi(n1 << 32u32, n1 >> 32u32);
+    let neg = add_raw(reduce_wide(n0, n2), mid);
+    // 2^64 = EPS, 2^96 = -1, 2^128 = -2^32 (mod P); both sides are below 2^54.
+    let pos = (k0 >> 1u32).wrapping_mul(EPS);
+    let corr = sub_raw(pos, (k1 >> 1u32).wrapping_add((k2 >> 1u32) << 32u32));
+    sub_raw(corr, neg)
 }
 
 /// Inner product of a chunk of up to `1_048_576` canonical `Goldilocks` pairs
-/// using four zero-carry 32-bit `ldxw` passes and a single final reduction.
+/// in four 32-bit `ldxw` passes and a single final reduction.
+///
+/// Each column of 32x32 products is kept as `n = -(sum) mod 2^64` with twice
+/// its number of borrows in `k`, so that `sum = (k / 2) * 2^64 - n` exactly.
+/// A product step is `jge n, p; add k, 2; sub n, p`: two and a half
+/// instructions on average.
 #[inline(never)]
 fn dot_chunk(a: &[Goldilocks], b: &[Goldilocks]) -> u64 {
-    let mut r0 = 0u64;
-    let mut h1 = 0u64;
+    let mut n0 = 0u64;
+    let mut k0 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0 as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[1].0 as u32 as u64).wrapping_mul(pb[1].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[2].0 as u32 as u64).wrapping_mul(pb[2].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[3].0 as u32 as u64).wrapping_mul(pb[3].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0 as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
 
-    let mut r1 = 0u64;
-    let mut h2 = 0u64;
+    let mut n1 = 0u64;
+    let mut k1 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0 as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0 as u32 as u64).wrapping_mul(pb[1].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0 as u32 as u64).wrapping_mul(pb[2].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0 as u32 as u64).wrapping_mul(pb[3].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0 as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
@@ -330,117 +328,175 @@ fn dot_chunk(a: &[Goldilocks], b: &[Goldilocks]) -> u64 {
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0 >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0 >> 32u32).wrapping_mul(pb[1].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0 >> 32u32).wrapping_mul(pb[2].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0 >> 32u32).wrapping_mul(pb[3].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0 >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
 
-    let mut r2 = 0u64;
-    let mut h3 = 0u64;
+    let mut n2 = 0u64;
+    let mut k2 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0 >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[1].0 >> 32u32).wrapping_mul(pb[1].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[2].0 >> 32u32).wrapping_mul(pb[2].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[3].0 >> 32u32).wrapping_mul(pb[3].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0 >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
 
-    finish_4pass(r0, h1, r1, h2, r2, h3)
+    finish_borrow(n0, k0, n1, k1, n2, k2)
+}
+
+/// `acc - p (mod P)` as an unreduced representative in `[0, 2^64)`, for any
+/// `acc` and any `p <= 2^64 - 2^32` (in particular a product of two 32-bit
+/// halves, at most `(2^32 - 1)^2`, or a canonical value).
+///
+/// A borrow leaves `acc - p + 2^64`, which is `EPS` too large modulo `P`;
+/// adding `P` modulo `2^64` subtracts `EPS`, and cannot borrow a second time
+/// because `acc - p + 2^64 >= 2^32 > EPS`.
+///
+/// Column sums are accumulated negated with this step because the
+/// subtract-and-compare compiles to three instructions on sBPF, where the
+/// add-and-compare of the positive form compiles to six.
+#[inline(always)]
+pub(crate) const fn acc_sub(acc: u64, p: u64) -> u64 {
+    let d = acc.wrapping_sub(p);
+    if acc < p {
+        d.wrapping_add(P)
+    } else {
+        d
+    }
+}
+
+/// Canonical `-(n0 + n1 * 2^32 + n2 * 2^64) (mod P)` for any three `u64`
+/// negated column sums.
+#[inline(always)]
+const fn finish_neg_cols(n0: u64, n1: u64, n2: u64) -> u64 {
+    // n1 * 2^32 = (n1 mod 2^32) * 2^32 + (n1 >> 32) * 2^64.
+    let mid = reduce_lo_hi(n1 << 32u32, n1 >> 32u32);
+    neg_raw(add_raw(reduce_wide(n0, n2), mid))
 }
 
 /// Fixed 3-term inner product with one final reduction.
+///
+/// The three columns of 32x32 products (weights `1`, `2^32`, `2^64`) are
+/// accumulated negated, modulo `P`, as unreduced `u64` values by [`acc_sub`].
 #[inline(always)]
 const fn dot3_raw(a: [u64; 3], b: [u64; 3]) -> u64 {
-    let mut r0 = 0u64;
-    let mut h1 = 0u64;
-    let mut r1 = 0u64;
-    let mut h2 = 0u64;
-    let mut r2 = 0u64;
-    let mut h3 = 0u64;
+    let mut n0 = 0u64;
+    let mut n1 = 0u64;
+    let mut n2 = 0u64;
     let mut i = 0usize;
     while i < 3 {
         let a0 = a[i] & EPS;
         let a1 = a[i] >> 32u32;
         let b0 = b[i] & EPS;
         let b1 = b[i] >> 32u32;
-        let p00 = a0.wrapping_mul(b0);
-        let p01 = a0.wrapping_mul(b1);
-        let p10 = a1.wrapping_mul(b0);
-        let p11 = a1.wrapping_mul(b1);
-        r0 = r0.wrapping_add(p00);
-        h1 = h1.wrapping_add(p00 >> 32u32);
-        r1 = r1.wrapping_add(p01).wrapping_add(p10);
-        h2 = h2.wrapping_add(p01 >> 32u32).wrapping_add(p10 >> 32u32);
-        r2 = r2.wrapping_add(p11);
-        h3 = h3.wrapping_add(p11 >> 32u32);
+        n0 = acc_sub(n0, a0.wrapping_mul(b0));
+        n1 = acc_sub(n1, a0.wrapping_mul(b1));
+        n1 = acc_sub(n1, a1.wrapping_mul(b0));
+        n2 = acc_sub(n2, a1.wrapping_mul(b1));
         i = i.wrapping_add(1);
     }
-    finish_4pass(r0, h1, r1, h2, r2, h3)
+    finish_neg_cols(n0, n1, n2)
 }
 
-/// Fixed 5-term inner product with one final reduction.
+/// Fixed 5-term inner product with one final reduction (see [`dot3_raw`]).
 #[inline(always)]
 const fn dot5_raw(a: [u64; 5], b: [u64; 5]) -> u64 {
-    let mut r0 = 0u64;
-    let mut h1 = 0u64;
-    let mut r1 = 0u64;
-    let mut h2 = 0u64;
-    let mut r2 = 0u64;
-    let mut h3 = 0u64;
+    let mut n0 = 0u64;
+    let mut n1 = 0u64;
+    let mut n2 = 0u64;
     let mut i = 0usize;
     while i < 5 {
         let a0 = a[i] & EPS;
         let a1 = a[i] >> 32u32;
         let b0 = b[i] & EPS;
         let b1 = b[i] >> 32u32;
-        let p00 = a0.wrapping_mul(b0);
-        let p01 = a0.wrapping_mul(b1);
-        let p10 = a1.wrapping_mul(b0);
-        let p11 = a1.wrapping_mul(b1);
-        r0 = r0.wrapping_add(p00);
-        h1 = h1.wrapping_add(p00 >> 32u32);
-        r1 = r1.wrapping_add(p01).wrapping_add(p10);
-        h2 = h2.wrapping_add(p01 >> 32u32).wrapping_add(p10 >> 32u32);
-        r2 = r2.wrapping_add(p11);
-        h3 = h3.wrapping_add(p11 >> 32u32);
+        n0 = acc_sub(n0, a0.wrapping_mul(b0));
+        n1 = acc_sub(n1, a0.wrapping_mul(b1));
+        n1 = acc_sub(n1, a1.wrapping_mul(b0));
+        n2 = acc_sub(n2, a1.wrapping_mul(b1));
         i = i.wrapping_add(1);
     }
-    finish_4pass(r0, h1, r1, h2, r2, h3)
+    finish_neg_cols(n0, n1, n2)
+}
+
+/// `a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] + c (mod P)`,
+/// canonical, for any `u64` factors and `c <= P` (see [`dot3_raw`]).
+#[inline(always)]
+const fn dot4_add_raw(a: [u64; 4], b: [u64; 4], c: u64) -> u64 {
+    // -c modulo P, in [0, P].
+    let mut n0 = P.wrapping_sub(c);
+    let mut n1 = 0u64;
+    let mut n2 = 0u64;
+    let mut i = 0usize;
+    while i < 4 {
+        let a0 = a[i] & EPS;
+        let a1 = a[i] >> 32u32;
+        let b0 = b[i] & EPS;
+        let b1 = b[i] >> 32u32;
+        n0 = acc_sub(n0, a0.wrapping_mul(b0));
+        n1 = acc_sub(n1, a0.wrapping_mul(b1));
+        n1 = acc_sub(n1, a1.wrapping_mul(b0));
+        n2 = acc_sub(n2, a1.wrapping_mul(b1));
+        i = i.wrapping_add(1);
+    }
+    finish_neg_cols(n0, n1, n2)
 }
 
 /// An element of Goldilocks, always stored canonically in `[0, P)`.
@@ -605,8 +661,9 @@ impl Goldilocks {
 
     /// Sum of a slice with one modular reduction per `1_048_576` terms.
     ///
-    /// Accumulates low and high 32-bit halves in two zero-carry passes; within
-    /// each chunk both accumulators stay below `2^52 < 2^64`.
+    /// One pass per chunk: the running sum is kept negated modulo `2^64`
+    /// together with a count of the borrows (three instructions per term and
+    /// one more on a borrow).
     ///
     /// ```
     /// use solmath_fields::Goldilocks;
@@ -622,43 +679,64 @@ impl Goldilocks {
                 xs.len()
             };
             let chunk = &xs[..chunk_len];
-            let mut s_lo = 0u64;
+            // n = -(sum of the chunk) mod 2^64 and k = twice the number of
+            // borrows: sum = (k / 2) * 2^64 - n exactly, with k <= 2^21.
+            let mut n = 0u64;
+            let mut k = 0u64;
             let mut s = chunk;
             while s.len() >= 8 {
-                s_lo = s_lo
-                    .wrapping_add(s[0].0 as u32 as u64)
-                    .wrapping_add(s[1].0 as u32 as u64)
-                    .wrapping_add(s[2].0 as u32 as u64)
-                    .wrapping_add(s[3].0 as u32 as u64)
-                    .wrapping_add(s[4].0 as u32 as u64)
-                    .wrapping_add(s[5].0 as u32 as u64)
-                    .wrapping_add(s[6].0 as u32 as u64)
-                    .wrapping_add(s[7].0 as u32 as u64);
+                let v = s[0].0;
+                if n < v {
+                    k = k.wrapping_add(2);
+                }
+                n = n.wrapping_sub(v);
+                let v = s[1].0;
+                if n < v {
+                    k = k.wrapping_add(2);
+                }
+                n = n.wrapping_sub(v);
+                let v = s[2].0;
+                if n < v {
+                    k = k.wrapping_add(2);
+                }
+                n = n.wrapping_sub(v);
+                let v = s[3].0;
+                if n < v {
+                    k = k.wrapping_add(2);
+                }
+                n = n.wrapping_sub(v);
+                let v = s[4].0;
+                if n < v {
+                    k = k.wrapping_add(2);
+                }
+                n = n.wrapping_sub(v);
+                let v = s[5].0;
+                if n < v {
+                    k = k.wrapping_add(2);
+                }
+                n = n.wrapping_sub(v);
+                let v = s[6].0;
+                if n < v {
+                    k = k.wrapping_add(2);
+                }
+                n = n.wrapping_sub(v);
+                let v = s[7].0;
+                if n < v {
+                    k = k.wrapping_add(2);
+                }
+                n = n.wrapping_sub(v);
                 s = &s[8..];
             }
             while !s.is_empty() {
-                s_lo = s_lo.wrapping_add(s[0].0 as u32 as u64);
+                let v = s[0].0;
+                if n < v {
+                    k = k.wrapping_add(2);
+                }
+                n = n.wrapping_sub(v);
                 s = &s[1..];
             }
-            let mut s_hi = 0u64;
-            let mut s = chunk;
-            while s.len() >= 8 {
-                s_hi = s_hi
-                    .wrapping_add(s[0].0 >> 32u32)
-                    .wrapping_add(s[1].0 >> 32u32)
-                    .wrapping_add(s[2].0 >> 32u32)
-                    .wrapping_add(s[3].0 >> 32u32)
-                    .wrapping_add(s[4].0 >> 32u32)
-                    .wrapping_add(s[5].0 >> 32u32)
-                    .wrapping_add(s[6].0 >> 32u32)
-                    .wrapping_add(s[7].0 >> 32u32);
-                s = &s[8..];
-            }
-            while !s.is_empty() {
-                s_hi = s_hi.wrapping_add(s[0].0 >> 32u32);
-                s = &s[1..];
-            }
-            let part = reduce_4limb(s_lo, s_hi, 0, 0);
+            // 2^64 = EPS (mod P), and (k / 2) * EPS < 2^52 is canonical.
+            let part = sub_raw((k >> 1u32).wrapping_mul(EPS), n % P);
             acc = add_raw(acc, part);
             xs = &xs[chunk_len..];
         }
@@ -666,8 +744,9 @@ impl Goldilocks {
     }
 
     /// Evaluate `coeffs[0] + coeffs[1] * x + ... + coeffs[n - 1] * x^(n - 1)`
-    /// via degree-4 Horner with 4-pass `ldxw` accumulation. Returns `ZERO` for
-    /// an empty slice.
+    /// via degree-4 Horner: each step folds four coefficients with sixteen
+    /// 32x32 products in three negated columns and one reduction. Returns `ZERO`
+    /// for an empty slice.
     ///
     /// ```
     /// use solmath_fields::Goldilocks;
@@ -680,63 +759,13 @@ impl Goldilocks {
         let x2 = square_raw(xv);
         let x3 = mul_raw(x2, xv);
         let x4 = square_raw(x2);
-        let xs = [xv, x2, x3, x4];
+        let xs = [x4, x3, x2, xv];
         let mut acc = 0u64;
         let mut rem = coeffs;
         while rem.len() >= 4 {
             let base = rem.len().wrapping_sub(4);
             let ch = &rem[base..];
-            let al = acc & EPS;
-            let ah = acc >> 32u32;
-
-            let p0 = al.wrapping_mul(xs[3] as u32 as u64);
-            let p1 = (ch[3].0 as u32 as u64).wrapping_mul(xs[2] as u32 as u64);
-            let p2 = (ch[2].0 as u32 as u64).wrapping_mul(xs[1] as u32 as u64);
-            let p3 = (ch[1].0 as u32 as u64).wrapping_mul(xs[0] as u32 as u64);
-            let r0 = p0.wrapping_add(p1).wrapping_add(p2).wrapping_add(p3);
-            let h1 = (p0 >> 32u32)
-                .wrapping_add(p1 >> 32u32)
-                .wrapping_add(p2 >> 32u32)
-                .wrapping_add(p3 >> 32u32);
-
-            let mut r1 = 0u64;
-            let mut h2 = 0u64;
-            let q = al.wrapping_mul(xs[3] >> 32u32);
-            r1 = r1.wrapping_add(q);
-            h2 = h2.wrapping_add(q >> 32u32);
-            let q = ah.wrapping_mul(xs[3] as u32 as u64);
-            r1 = r1.wrapping_add(q);
-            h2 = h2.wrapping_add(q >> 32u32);
-            let q = (ch[3].0 as u32 as u64).wrapping_mul(xs[2] >> 32u32);
-            r1 = r1.wrapping_add(q);
-            h2 = h2.wrapping_add(q >> 32u32);
-            let q = (ch[3].0 >> 32u32).wrapping_mul(xs[2] as u32 as u64);
-            r1 = r1.wrapping_add(q);
-            h2 = h2.wrapping_add(q >> 32u32);
-            let q = (ch[2].0 as u32 as u64).wrapping_mul(xs[1] >> 32u32);
-            r1 = r1.wrapping_add(q);
-            h2 = h2.wrapping_add(q >> 32u32);
-            let q = (ch[2].0 >> 32u32).wrapping_mul(xs[1] as u32 as u64);
-            r1 = r1.wrapping_add(q);
-            h2 = h2.wrapping_add(q >> 32u32);
-            let q = (ch[1].0 as u32 as u64).wrapping_mul(xs[0] >> 32u32);
-            r1 = r1.wrapping_add(q);
-            h2 = h2.wrapping_add(q >> 32u32);
-            let q = (ch[1].0 >> 32u32).wrapping_mul(xs[0] as u32 as u64);
-            r1 = r1.wrapping_add(q);
-            h2 = h2.wrapping_add(q >> 32u32);
-
-            let u0 = ah.wrapping_mul(xs[3] >> 32u32);
-            let u1 = (ch[3].0 >> 32u32).wrapping_mul(xs[2] >> 32u32);
-            let u2 = (ch[2].0 >> 32u32).wrapping_mul(xs[1] >> 32u32);
-            let u3 = (ch[1].0 >> 32u32).wrapping_mul(xs[0] >> 32u32);
-            let r2 = u0.wrapping_add(u1).wrapping_add(u2).wrapping_add(u3);
-            let h3 = (u0 >> 32u32)
-                .wrapping_add(u1 >> 32u32)
-                .wrapping_add(u2 >> 32u32)
-                .wrapping_add(u3 >> 32u32);
-
-            acc = add_raw(finish_4pass(r0, h1, r1, h2, r2, h3), ch[0].0);
+            acc = dot4_add_raw([acc, ch[3].0, ch[2].0, ch[1].0], xs, ch[0].0);
             rem = &rem[..base];
         }
         while !rem.is_empty() {
@@ -1219,57 +1248,77 @@ fn ext2_dot_coord_base(a: &[GoldilocksExt2], b: &[Goldilocks], k: usize) -> u64 
     if k >= 2 {
         return 0;
     }
-    let mut r0 = 0u64;
-    let mut h1 = 0u64;
+    let mut n0 = 0u64;
+    let mut k0 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[1].0[k] as u32 as u64).wrapping_mul(pb[1].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[2].0[k] as u32 as u64).wrapping_mul(pb[2].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[3].0[k] as u32 as u64).wrapping_mul(pb[3].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    let mut r1 = 0u64;
-    let mut h2 = 0u64;
+    let mut n1 = 0u64;
+    let mut k1 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0[k] as u32 as u64).wrapping_mul(pb[1].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0[k] as u32 as u64).wrapping_mul(pb[2].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0[k] as u32 as u64).wrapping_mul(pb[3].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
@@ -1277,55 +1326,75 @@ fn ext2_dot_coord_base(a: &[GoldilocksExt2], b: &[Goldilocks], k: usize) -> u64 
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0[k] >> 32u32).wrapping_mul(pb[1].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0[k] >> 32u32).wrapping_mul(pb[2].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0[k] >> 32u32).wrapping_mul(pb[3].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    let mut r2 = 0u64;
-    let mut h3 = 0u64;
+    let mut n2 = 0u64;
+    let mut k2 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[1].0[k] >> 32u32).wrapping_mul(pb[1].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[2].0[k] >> 32u32).wrapping_mul(pb[2].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[3].0[k] >> 32u32).wrapping_mul(pb[3].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    finish_4pass(r0, h1, r1, h2, r2, h3)
+    finish_borrow(n0, k0, n1, k1, n2, k2)
 }
 
 #[inline(never)]
@@ -1339,57 +1408,77 @@ fn ext2_dot_pair(a: &[GoldilocksExt2], b: &[GoldilocksExt2], ka: usize, kb: usiz
     if ka >= 2 || kb >= 2 {
         return 0;
     }
-    let mut r0 = 0u64;
-    let mut h1 = 0u64;
+    let mut n0 = 0u64;
+    let mut k0 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[1].0[ka] as u32 as u64).wrapping_mul(pb[1].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[2].0[ka] as u32 as u64).wrapping_mul(pb[2].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[3].0[ka] as u32 as u64).wrapping_mul(pb[3].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    let mut r1 = 0u64;
-    let mut h2 = 0u64;
+    let mut n1 = 0u64;
+    let mut k1 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0[ka] as u32 as u64).wrapping_mul(pb[1].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0[ka] as u32 as u64).wrapping_mul(pb[2].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0[ka] as u32 as u64).wrapping_mul(pb[3].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
@@ -1397,55 +1486,75 @@ fn ext2_dot_pair(a: &[GoldilocksExt2], b: &[GoldilocksExt2], ka: usize, kb: usiz
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0[ka] >> 32u32).wrapping_mul(pb[1].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0[ka] >> 32u32).wrapping_mul(pb[2].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0[ka] >> 32u32).wrapping_mul(pb[3].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    let mut r2 = 0u64;
-    let mut h3 = 0u64;
+    let mut n2 = 0u64;
+    let mut k2 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[1].0[ka] >> 32u32).wrapping_mul(pb[1].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[2].0[ka] >> 32u32).wrapping_mul(pb[2].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[3].0[ka] >> 32u32).wrapping_mul(pb[3].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    finish_4pass(r0, h1, r1, h2, r2, h3)
+    finish_borrow(n0, k0, n1, k1, n2, k2)
 }
 
 #[inline(never)]
@@ -1887,57 +1996,77 @@ fn ext5_dot_coord_base(a: &[GoldilocksExt5], b: &[Goldilocks], k: usize) -> u64 
     if k >= 5 {
         return 0;
     }
-    let mut r0 = 0u64;
-    let mut h1 = 0u64;
+    let mut n0 = 0u64;
+    let mut k0 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[1].0[k] as u32 as u64).wrapping_mul(pb[1].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[2].0[k] as u32 as u64).wrapping_mul(pb[2].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[3].0[k] as u32 as u64).wrapping_mul(pb[3].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    let mut r1 = 0u64;
-    let mut h2 = 0u64;
+    let mut n1 = 0u64;
+    let mut k1 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0[k] as u32 as u64).wrapping_mul(pb[1].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0[k] as u32 as u64).wrapping_mul(pb[2].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0[k] as u32 as u64).wrapping_mul(pb[3].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
@@ -1945,55 +2074,75 @@ fn ext5_dot_coord_base(a: &[GoldilocksExt5], b: &[Goldilocks], k: usize) -> u64 
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0[k] >> 32u32).wrapping_mul(pb[1].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0[k] >> 32u32).wrapping_mul(pb[2].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0[k] >> 32u32).wrapping_mul(pb[3].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    let mut r2 = 0u64;
-    let mut h3 = 0u64;
+    let mut n2 = 0u64;
+    let mut k2 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[1].0[k] >> 32u32).wrapping_mul(pb[1].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[2].0[k] >> 32u32).wrapping_mul(pb[2].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[3].0[k] >> 32u32).wrapping_mul(pb[3].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    finish_4pass(r0, h1, r1, h2, r2, h3)
+    finish_borrow(n0, k0, n1, k1, n2, k2)
 }
 
 /// Accumulate `sum(a[i].0[ka] * b[i].0[kb])` over a chunk of `Ext5` pairs.
@@ -2002,57 +2151,77 @@ fn ext5_dot_pair(a: &[GoldilocksExt5], b: &[GoldilocksExt5], ka: usize, kb: usiz
     if ka >= 5 || kb >= 5 {
         return 0;
     }
-    let mut r0 = 0u64;
-    let mut h1 = 0u64;
+    let mut n0 = 0u64;
+    let mut k0 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[1].0[ka] as u32 as u64).wrapping_mul(pb[1].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[2].0[ka] as u32 as u64).wrapping_mul(pb[2].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         let p = (pa[3].0[ka] as u32 as u64).wrapping_mul(pb[3].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] as u32 as u64);
-        r0 = r0.wrapping_add(p);
-        h1 = h1.wrapping_add(p >> 32u32);
+        if n0 < p {
+            k0 = k0.wrapping_add(2);
+        }
+        n0 = n0.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    let mut r1 = 0u64;
-    let mut h2 = 0u64;
+    let mut n1 = 0u64;
+    let mut k1 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0[ka] as u32 as u64).wrapping_mul(pb[1].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0[ka] as u32 as u64).wrapping_mul(pb[2].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0[ka] as u32 as u64).wrapping_mul(pb[3].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] >> 32u32);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
@@ -2060,55 +2229,75 @@ fn ext5_dot_pair(a: &[GoldilocksExt5], b: &[GoldilocksExt5], ka: usize, kb: usiz
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[1].0[ka] >> 32u32).wrapping_mul(pb[1].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[2].0[ka] >> 32u32).wrapping_mul(pb[2].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         let p = (pa[3].0[ka] >> 32u32).wrapping_mul(pb[3].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] as u32 as u64);
-        r1 = r1.wrapping_add(p);
-        h2 = h2.wrapping_add(p >> 32u32);
+        if n1 < p {
+            k1 = k1.wrapping_add(2);
+        }
+        n1 = n1.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    let mut r2 = 0u64;
-    let mut h3 = 0u64;
+    let mut n2 = 0u64;
+    let mut k2 = 0u64;
     let mut pa = a;
     let mut pb = b;
     while pa.len() >= 4 && pb.len() >= 4 {
         let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[1].0[ka] >> 32u32).wrapping_mul(pb[1].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[2].0[ka] >> 32u32).wrapping_mul(pb[2].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         let p = (pa[3].0[ka] >> 32u32).wrapping_mul(pb[3].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[4..];
         pb = &pb[4..];
     }
     while !pa.is_empty() && !pb.is_empty() {
         let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] >> 32u32);
-        r2 = r2.wrapping_add(p);
-        h3 = h3.wrapping_add(p >> 32u32);
+        if n2 < p {
+            k2 = k2.wrapping_add(2);
+        }
+        n2 = n2.wrapping_sub(p);
         pa = &pa[1..];
         pb = &pb[1..];
     }
-    finish_4pass(r0, h1, r1, h2, r2, h3)
+    finish_borrow(n0, k0, n1, k1, n2, k2)
 }
 
 #[inline(never)]
