@@ -1,11 +1,14 @@
-//! Every kernel against an independent implementation: Plonky3 0.6.1 for M31,
-//! BabyBear, KoalaBear, their quartic binomial extensions, and Poseidon2;
-//! naive polynomial arithmetic for the M31 extensions.
+//! Every kernel against an independent implementation: Plonky3 0.8.0 for M31,
+//! QM31, BabyBear, KoalaBear, Goldilocks, their binomial extensions, and
+//! Poseidon2; naive polynomial arithmetic for the M31 extensions.
 use p3_baby_bear::{
     default_babybear_poseidon2_16, default_babybear_poseidon2_24, BabyBear as P3BabyBear,
 };
-use p3_field::extension::BinomialExtensionField;
-use p3_field::{BasedVectorSpace, Field, PrimeCharacteristicRing, PrimeField32, PrimeField64};
+use p3_field::extension::{BinomialExtensionField, BinomiallyExtendable};
+use p3_field::{
+    BasedVectorSpace, Field, PrimeCharacteristicRing, PrimeField32, PrimeField64,
+    RawDataSerializable,
+};
 use p3_goldilocks::{
     default_goldilocks_poseidon2_12, default_goldilocks_poseidon2_16,
     default_goldilocks_poseidon2_8, Goldilocks as P3Goldilocks,
@@ -13,8 +16,8 @@ use p3_goldilocks::{
 use p3_koala_bear::{
     default_koalabear_poseidon2_16, default_koalabear_poseidon2_24, KoalaBear as P3KoalaBear,
 };
-use p3_mersenne_31::{default_mersenne31_poseidon2_24, Mersenne31};
-use p3_symmetric::Permutation;
+use p3_mersenne_31::{default_mersenne31_poseidon2_24, Mersenne31, QM31 as P3Qm31};
+use p3_symmetric::{Permutation, PseudoCompressionFunction, TruncatedPermutation};
 use solmath_fields::{
     baby_bear, goldilocks, koala_bear, poseidon2, quintic, BabyBear, BabyBearExt4, Decic,
     Goldilocks, GoldilocksExt2, GoldilocksExt5, KoalaBear, KoalaBearExt4, Qm31, Quintic, M31, P,
@@ -164,6 +167,53 @@ fn qm31_matches_schoolbook() {
     }
     let top = [P - 1; 4];
     assert_eq!(q(top).mul(q(top)), q(naive_qm31(top, top)));
+}
+
+#[test]
+fn qm31_matches_plonky3() {
+    let mut r = Rng(20);
+    let to_p3 = |a: [u32; 4]| P3Qm31::from_basis_coefficients_fn(|i| Mersenne31::from_u32(a[i]));
+    let from_p3 = |e: P3Qm31| -> [u32; 4] {
+        let c: &[Mersenne31] = e.as_basis_coefficients_slice();
+        [
+            c[0].as_canonical_u32(),
+            c[1].as_canonical_u32(),
+            c[2].as_canonical_u32(),
+            c[3].as_canonical_u32(),
+        ]
+    };
+    for k in 0..N {
+        let (a, b): ([u32; 4], [u32; 4]) = match k {
+            0 => ([0; 4], [0; 4]),
+            1 => ([P - 1; 4], [P - 1; 4]),
+            2 => ([0, 1, 0, 0], [0, 1, 0, 0]),
+            3 => ([0, 0, 1, 0], [0, 0, 1, 0]),
+            _ => (r.limbs(), r.limbs()),
+        };
+        let s = r.limb();
+        let (x, y) = (to_p3(a), to_p3(b));
+        assert_eq!(q(a).add(q(b)).coords().map(|v| v.get()), from_p3(x + y));
+        assert_eq!(q(a).sub(q(b)).coords().map(|v| v.get()), from_p3(x - y));
+        assert_eq!(q(a).neg().coords().map(|v| v.get()), from_p3(-x));
+        assert_eq!(q(a).mul(q(b)).coords().map(|v| v.get()), from_p3(x * y));
+        assert_eq!(q(a).square().coords().map(|v| v.get()), from_p3(x * x));
+        assert_eq!(
+            q(a).mul_m31(m(s)).coords().map(|v| v.get()),
+            from_p3(x * Mersenne31::from_u32(s))
+        );
+        if k < 5_000 {
+            match q(a).try_inv() {
+                Some(inv) => {
+                    assert_eq!(inv.mul(q(a)), Qm31::ONE);
+                    assert_eq!(
+                        inv.coords().map(|v| v.get()),
+                        from_p3(x.try_inverse().unwrap())
+                    );
+                }
+                None => assert_eq!(a, [0; 4]),
+            }
+        }
+    }
 }
 
 #[test]
@@ -1137,6 +1187,7 @@ impl Rng {
 fn goldilocks_matches_plonky3() {
     let mut r = Rng(101);
     let p = goldilocks::P;
+    assert_eq!(p, P3Goldilocks::ORDER_U64);
     let edges = [
         0u64,
         1,
@@ -1161,6 +1212,8 @@ fn goldilocks_matches_plonky3() {
         let x = P3Goldilocks::new(a);
         assert_eq!(gl(a).square().get(), (x * x).as_canonical_u64());
         assert_eq!(gl(a).neg().get(), (-x).as_canonical_u64());
+        let p3_bytes: Vec<u8> = x.into_bytes().into_iter().collect();
+        assert_eq!(gl(a).to_le_bytes().as_slice(), p3_bytes.as_slice());
         assert_eq!(Goldilocks::from_le_bytes(gl(a).to_le_bytes()), Some(gl(a)));
         match gl(a).try_inv() {
             Some(inv) => {
@@ -1327,6 +1380,10 @@ fn goldilocks_matches_plonky3() {
 #[test]
 fn goldilocks_ext2_matches_plonky3() {
     type P3Ext2 = BinomialExtensionField<P3Goldilocks, 2>;
+    assert_eq!(
+        goldilocks::W2.get(),
+        <P3Goldilocks as BinomiallyExtendable<2>>::W.as_canonical_u64()
+    );
     let to_p3 = |a: [u64; 2]| P3Ext2::new(a.map(P3Goldilocks::new));
     let from_p3 = |x: P3Ext2| -> [u64; 2] {
         let s: &[P3Goldilocks] = x.as_basis_coefficients_slice();
@@ -1335,7 +1392,7 @@ fn goldilocks_ext2_matches_plonky3() {
     let mut r = Rng(102);
     let p = goldilocks::P;
 
-    for _ in 0..N {
+    for k_idx in 0..N {
         let (a, b) = (r.limbs_gl::<2>(), r.limbs_gl::<2>());
         let k = r.limb_gl();
         let (x, y) = (to_p3(a), to_p3(b));
@@ -1360,7 +1417,17 @@ fn goldilocks_ext2_matches_plonky3() {
             gl2(a).mul_base(gl(k)).coords().map(Goldilocks::get),
             from_p3(x * P3Goldilocks::new(k))
         );
+        assert_eq!(
+            GoldilocksExt2::from_base(gl(k))
+                .coords()
+                .map(Goldilocks::get),
+            from_p3(P3Ext2::from(P3Goldilocks::new(k)))
+        );
         let bytes = gl2(a).to_le_bytes();
+        if k_idx < 1_000 {
+            let p3_bytes: Vec<u8> = x.into_bytes().into_iter().collect();
+            assert_eq!(bytes.as_slice(), p3_bytes.as_slice());
+        }
         assert_eq!(GoldilocksExt2::from_le_bytes(&bytes), Some(gl2(a)));
         match gl2(a).try_inv() {
             Some(inv) => {
@@ -1469,6 +1536,10 @@ fn goldilocks_ext2_matches_plonky3() {
 #[test]
 fn goldilocks_ext5_matches_plonky3() {
     type P3Ext5 = BinomialExtensionField<P3Goldilocks, 5>;
+    assert_eq!(
+        goldilocks::W5.get(),
+        <P3Goldilocks as BinomiallyExtendable<5>>::W.as_canonical_u64()
+    );
     let to_p3 = |a: [u64; 5]| P3Ext5::new(a.map(P3Goldilocks::new));
     let from_p3 = |x: P3Ext5| -> [u64; 5] {
         let s: &[P3Goldilocks] = x.as_basis_coefficients_slice();
@@ -1483,7 +1554,7 @@ fn goldilocks_ext5_matches_plonky3() {
     let mut r = Rng(103);
     let p = goldilocks::P;
 
-    for _ in 0..N {
+    for k_idx in 0..N {
         let (a, b) = (r.limbs_gl::<5>(), r.limbs_gl::<5>());
         let k = r.limb_gl();
         let (x, y) = (to_p3(a), to_p3(b));
@@ -1508,7 +1579,17 @@ fn goldilocks_ext5_matches_plonky3() {
             gl5(a).mul_base(gl(k)).coords().map(Goldilocks::get),
             from_p3(x * P3Goldilocks::new(k))
         );
+        assert_eq!(
+            GoldilocksExt5::from_base(gl(k))
+                .coords()
+                .map(Goldilocks::get),
+            from_p3(P3Ext5::from(P3Goldilocks::new(k)))
+        );
         let bytes = gl5(a).to_le_bytes();
+        if k_idx < 1_000 {
+            let p3_bytes: Vec<u8> = x.into_bytes().into_iter().collect();
+            assert_eq!(bytes.as_slice(), p3_bytes.as_slice());
+        }
         assert_eq!(GoldilocksExt5::from_le_bytes(&bytes), Some(gl5(a)));
         match gl5(a).try_inv() {
             Some(inv) => {
@@ -1661,11 +1742,20 @@ fn goldilocks_poseidon2_matches_plonky3() {
         assert_eq!(got.map(Goldilocks::get), want.map(|x| x.as_canonical_u64()));
     }
 
-    // Verify compress and hash against direct permute definitions
+    // Verify compress against Plonky3 TruncatedPermutation (w8) and direct permute definitions (w8/w12/w16)
     let l: [Goldilocks; 4] = r.limbs_gl::<4>().map(gl);
     let ri: [Goldilocks; 4] = r.limbs_gl::<4>().map(gl);
     let dom = gl(r.limb_gl());
     {
+        let p3_comp8 = TruncatedPermutation::<_, 2, 4, 8>::new(p8.clone());
+        let want_p3 = p3_comp8.compress([
+            l.map(|v| P3Goldilocks::new(v.get())),
+            ri.map(|v| P3Goldilocks::new(v.get())),
+        ]);
+        assert_eq!(
+            goldilocks::poseidon2::w8::compress(&l, &ri).map(Goldilocks::get),
+            want_p3.map(|x| x.as_canonical_u64())
+        );
         let mut st = [l[0], l[1], l[2], l[3], ri[0], ri[1], ri[2], ri[3]];
         goldilocks::poseidon2::w8::permute(&mut st);
         assert_eq!(
@@ -1674,25 +1764,39 @@ fn goldilocks_poseidon2_matches_plonky3() {
         );
     }
     {
-        let mut st = [Goldilocks::ZERO; 12];
-        st[0..4].copy_from_slice(&l);
-        st[4..8].copy_from_slice(&ri);
-        st[11] = dom;
-        goldilocks::poseidon2::w12::permute(&mut st);
+        let mut st_p3 = [P3Goldilocks::ZERO; 12];
+        for j in 0..4 {
+            st_p3[j] = P3Goldilocks::new(l[j].get());
+            st_p3[4 + j] = P3Goldilocks::new(ri[j].get());
+        }
+        st_p3[11] = P3Goldilocks::new(dom.get());
+        let want_p3 = p12.permute(st_p3);
         assert_eq!(
-            goldilocks::poseidon2::w12::compress(dom, &l, &ri),
-            [st[0], st[1], st[2], st[3]]
+            goldilocks::poseidon2::w12::compress(dom, &l, &ri).map(Goldilocks::get),
+            [
+                want_p3[0].as_canonical_u64(),
+                want_p3[1].as_canonical_u64(),
+                want_p3[2].as_canonical_u64(),
+                want_p3[3].as_canonical_u64(),
+            ]
         );
     }
     {
-        let mut st = [Goldilocks::ZERO; 16];
-        st[0..4].copy_from_slice(&l);
-        st[4..8].copy_from_slice(&ri);
-        st[15] = dom;
-        goldilocks::poseidon2::w16::permute(&mut st);
+        let mut st_p3 = [P3Goldilocks::ZERO; 16];
+        for j in 0..4 {
+            st_p3[j] = P3Goldilocks::new(l[j].get());
+            st_p3[4 + j] = P3Goldilocks::new(ri[j].get());
+        }
+        st_p3[15] = P3Goldilocks::new(dom.get());
+        let want_p3 = p16.permute(st_p3);
         assert_eq!(
-            goldilocks::poseidon2::w16::compress(dom, &l, &ri),
-            [st[0], st[1], st[2], st[3]]
+            goldilocks::poseidon2::w16::compress(dom, &l, &ri).map(Goldilocks::get),
+            [
+                want_p3[0].as_canonical_u64(),
+                want_p3[1].as_canonical_u64(),
+                want_p3[2].as_canonical_u64(),
+                want_p3[3].as_canonical_u64(),
+            ]
         );
     }
     for len in [0usize, 1, 3, 4, 5, 8, 9, 12, 13, 25] {

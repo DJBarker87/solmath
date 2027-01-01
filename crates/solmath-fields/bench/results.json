@@ -2,7 +2,7 @@
  "meta": {
   "measured": "all figures are measured compute units from Mollusk; none are estimated",
   "method": "CU(high step count) - CU(low step count), divided by (steps difference x operations per step); setup cancels",
-  "source_revision": "",
+  "source_revision": "ed968ae",
   "translation_funs_sha256": "18cbf8e4956f38e2a08d1133196ce78b801ab7d154e99cf1b5b9879c3d1755db",
   "translation_types_sha256": "67a665cbee3e7b34ea113cd53ffb2b0bca0730e5938a6d4a3a60078ab220f59c",
   "src_dirty": false,
@@ -12,7 +12,7 @@
   "profile": "opt-level 3, lto fat, codegen-units 1, panic abort",
   "mollusk": "mollusk-svm 0.17.1, loader v3, compute_unit_limit 40,000,000 (per-op figures are differences)",
   "competitors": {
-   "Plonky3": "p3-* 0.6.1 from crates.io (p3-baby-bear, p3-goldilocks, p3-koala-bear, p3-mersenne-31, p3-field, p3-poseidon2, p3-symmetric)",
+   "Plonky3": "p3-* 0.8.0 from crates.io (p3-baby-bear, p3-goldilocks, p3-koala-bear, p3-mersenne-31, p3-field, p3-poseidon2, p3-symmetric)",
    "Starkraft": "stark-field, github.com/blueshift-gg/starkraft rev 447769e3bcf8faa72374bd6f17f6032a1df48454 (MIT), used as a dependency, nothing copied",
    "sbpf-stark-preview": "sbpf-stark-preview, github.com/Impius-Lab/sbpf-zk-bilinear rev 8a8839bb91c61b7afa2a813e6a27468b867ce688 (MIT OR Apache-2.0), used as a dependency, nothing copied",
    "risc0-core": "3.0.2 from crates.io",
@@ -220,7 +220,7 @@
   },
   {
    "key": "m31.add",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 add",
    "opcode": 110,
    "cu_overflow_checks_off": 7.86,
@@ -242,7 +242,7 @@
   },
   {
    "key": "m31.sub",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 sub",
    "opcode": 111,
    "cu_overflow_checks_off": 7.76,
@@ -264,7 +264,7 @@
   },
   {
    "key": "m31.neg",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 neg incl. black_box",
    "opcode": 112,
    "cu_overflow_checks_off": 5.62,
@@ -286,7 +286,7 @@
   },
   {
    "key": "m31.mul",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 mul",
    "opcode": 113,
    "cu_overflow_checks_off": 12.75,
@@ -308,7 +308,7 @@
   },
   {
    "key": "m31.square",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 square",
    "opcode": 114,
    "cu_overflow_checks_off": 13.07,
@@ -330,7 +330,7 @@
   },
   {
    "key": "m31.inv",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 inverse",
    "opcode": 115,
    "cu_overflow_checks_off": 1026.75,
@@ -352,7 +352,7 @@
   },
   {
    "key": "m31.u32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 as_canonical_u32/from_u32 round trip",
    "opcode": 116,
    "cu_overflow_checks_off": 18.62,
@@ -550,7 +550,7 @@
   },
   {
    "key": "qm31.add",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "QM31 add",
    "opcode": 117,
    "cu_overflow_checks_off": 33.78,
@@ -572,7 +572,7 @@
   },
   {
    "key": "qm31.sub",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "QM31 sub",
    "opcode": 242,
    "cu_overflow_checks_off": 44.74,
@@ -594,11 +594,11 @@
   },
   {
    "key": "qm31.mul",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "QM31 mul",
    "opcode": 118,
    "cu_overflow_checks_off": 314.49,
-   "cu_overflow_checks_on": 374.12,
+   "cu_overflow_checks_on": 378.12,
    "raw_off": [
     20,
     120,
@@ -610,39 +610,39 @@
     20,
     120,
     8,
-    60023,
-    359316
+    60663,
+    363156
    ]
   },
   {
    "key": "qm31.square",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "QM31 square",
    "opcode": 119,
-   "cu_overflow_checks_off": 255.07,
-   "cu_overflow_checks_on": 301.7,
+   "cu_overflow_checks_off": 241.11,
+   "cu_overflow_checks_on": 272.73,
    "raw_off": [
     20,
     120,
     8,
-    40909,
-    244969
+    38708,
+    231594
    ],
    "raw_on": [
     20,
     120,
     8,
-    48372,
-    289732
+    43771,
+    261957
    ]
   },
   {
    "key": "qm31.inv",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "QM31 inverse",
    "opcode": 241,
    "cu_overflow_checks_off": 1385.75,
-   "cu_overflow_checks_on": 1854.25,
+   "cu_overflow_checks_on": 1856.25,
    "raw_off": [
     1,
     3,
@@ -654,8 +654,8 @@
     1,
     3,
     8,
-    14984,
-    44652
+    15000,
+    44700
    ]
   },
   {
@@ -1254,7 +1254,7 @@
   },
   {
    "key": "bb.add",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear add",
    "opcode": 120,
    "cu_overflow_checks_off": 6.36,
@@ -1276,7 +1276,7 @@
   },
   {
    "key": "bb.sub",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear sub",
    "opcode": 121,
    "cu_overflow_checks_off": 8.02,
@@ -1298,7 +1298,7 @@
   },
   {
    "key": "bb.neg",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear neg incl. black_box",
    "opcode": 122,
    "cu_overflow_checks_off": 8.75,
@@ -1320,7 +1320,7 @@
   },
   {
    "key": "bb.mul",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear mul",
    "opcode": 123,
    "cu_overflow_checks_off": 13.91,
@@ -1342,7 +1342,7 @@
   },
   {
    "key": "bb.square",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear square",
    "opcode": 124,
    "cu_overflow_checks_off": 13.75,
@@ -1364,7 +1364,7 @@
   },
   {
    "key": "bb.inv",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear inverse",
    "opcode": 125,
    "cu_overflow_checks_off": 970.5,
@@ -1386,7 +1386,7 @@
   },
   {
    "key": "bb.u32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear as_canonical_u32/from_u32 round trip",
    "opcode": 126,
    "cu_overflow_checks_off": 16.62,
@@ -1562,7 +1562,7 @@
   },
   {
    "key": "bb4.add",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear Ext4 add",
    "opcode": 127,
    "cu_overflow_checks_off": 28.04,
@@ -1584,7 +1584,7 @@
   },
   {
    "key": "bb4.mul",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear Ext4 mul",
    "opcode": 128,
    "cu_overflow_checks_off": 182.11,
@@ -1606,7 +1606,7 @@
   },
   {
    "key": "bb4.square",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear Ext4 square",
    "opcode": 129,
    "cu_overflow_checks_off": 144.31,
@@ -1628,7 +1628,7 @@
   },
   {
    "key": "bb4.inv",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear Ext4 inverse",
    "opcode": 130,
    "cu_overflow_checks_off": 1358.25,
@@ -1650,7 +1650,7 @@
   },
   {
    "key": "bb4.sub",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear Ext4 sub",
    "opcode": 131,
    "cu_overflow_checks_off": 44.69,
@@ -1958,7 +1958,7 @@
   },
   {
    "key": "kb.add",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear add",
    "opcode": 132,
    "cu_overflow_checks_off": 6.2,
@@ -1980,7 +1980,7 @@
   },
   {
    "key": "kb.sub",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear sub",
    "opcode": 133,
    "cu_overflow_checks_off": 8.18,
@@ -2002,7 +2002,7 @@
   },
   {
    "key": "kb.neg",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear neg incl. black_box",
    "opcode": 134,
    "cu_overflow_checks_off": 8.75,
@@ -2024,7 +2024,7 @@
   },
   {
    "key": "kb.mul",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear mul",
    "opcode": 135,
    "cu_overflow_checks_off": 13.9,
@@ -2046,7 +2046,7 @@
   },
   {
    "key": "kb.square",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear square",
    "opcode": 136,
    "cu_overflow_checks_off": 13.75,
@@ -2068,7 +2068,7 @@
   },
   {
    "key": "kb.inv",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear inverse",
    "opcode": 137,
    "cu_overflow_checks_off": 1038.5,
@@ -2090,7 +2090,7 @@
   },
   {
    "key": "kb.u32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear as_canonical_u32/from_u32 round trip",
    "opcode": 138,
    "cu_overflow_checks_off": 16.62,
@@ -2266,7 +2266,7 @@
   },
   {
    "key": "kb4.add",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear Ext4 add",
    "opcode": 139,
    "cu_overflow_checks_off": 28.03,
@@ -2288,7 +2288,7 @@
   },
   {
    "key": "kb4.mul",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear Ext4 mul",
    "opcode": 140,
    "cu_overflow_checks_off": 181.92,
@@ -2310,7 +2310,7 @@
   },
   {
    "key": "kb4.square",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear Ext4 square",
    "opcode": 141,
    "cu_overflow_checks_off": 144.23,
@@ -2332,7 +2332,7 @@
   },
   {
    "key": "kb4.inv",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear Ext4 inverse",
    "opcode": 142,
    "cu_overflow_checks_off": 1358.75,
@@ -2354,7 +2354,7 @@
   },
   {
    "key": "kb4.sub",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear Ext4 sub",
    "opcode": 143,
    "cu_overflow_checks_off": 44.69,
@@ -2926,7 +2926,7 @@
   },
   {
    "key": "p2.m31w24.perm",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 width 24 Poseidon2 permutation",
    "opcode": 145,
    "cu_overflow_checks_off": 35281.0,
@@ -2970,7 +2970,7 @@
   },
   {
    "key": "p2.m31w24.hash8",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 width 24 hash of 8 elements",
    "opcode": 150,
    "cu_overflow_checks_off": 35333.25,
@@ -3014,7 +3014,7 @@
   },
   {
    "key": "p2.m31w24.hash16",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 width 24 hash of 16 elements",
    "opcode": 155,
    "cu_overflow_checks_off": 70674.38,
@@ -3058,7 +3058,7 @@
   },
   {
    "key": "p2.m31w24.hash64",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 width 24 hash of 64 elements",
    "opcode": 160,
    "cu_overflow_checks_off": 176690.25,
@@ -3102,7 +3102,7 @@
   },
   {
    "key": "p2.m31w24.compress",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 width 24 2-to-1 compress",
    "opcode": 165,
    "cu_overflow_checks_off": 35379.12,
@@ -3146,7 +3146,7 @@
   },
   {
    "key": "p2.m31w24.merkle20",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 width 24 depth-20 Merkle path",
    "opcode": 170,
    "cu_overflow_checks_off": 707592.0,
@@ -3190,7 +3190,7 @@
   },
   {
    "key": "p2.m31w24.pair32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 width 24 hash of two 32-byte values",
    "opcode": 175,
    "cu_overflow_checks_off": 71153.0,
@@ -3234,7 +3234,7 @@
   },
   {
    "key": "p2.bbw16.perm",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 16 Poseidon2 permutation",
    "opcode": 146,
    "cu_overflow_checks_off": 19292.38,
@@ -3278,7 +3278,7 @@
   },
   {
    "key": "p2.bbw16.hash8",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 16 hash of 8 elements",
    "opcode": 151,
    "cu_overflow_checks_off": 19353.88,
@@ -3322,7 +3322,7 @@
   },
   {
    "key": "p2.bbw16.hash16",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 16 hash of 16 elements",
    "opcode": 156,
    "cu_overflow_checks_off": 38688.88,
@@ -3366,7 +3366,7 @@
   },
   {
    "key": "p2.bbw16.hash64",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 16 hash of 64 elements",
    "opcode": 161,
    "cu_overflow_checks_off": 154638.0,
@@ -3410,7 +3410,7 @@
   },
   {
    "key": "p2.bbw16.compress",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 16 2-to-1 compress",
    "opcode": 166,
    "cu_overflow_checks_off": 19345.88,
@@ -3454,7 +3454,7 @@
   },
   {
    "key": "p2.bbw16.merkle20",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 16 depth-20 Merkle path",
    "opcode": 171,
    "cu_overflow_checks_off": 386698.0,
@@ -3498,7 +3498,7 @@
   },
   {
    "key": "p2.bbw16.pair32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 16 hash of two 32-byte values",
    "opcode": 176,
    "cu_overflow_checks_off": 58277.0,
@@ -3542,7 +3542,7 @@
   },
   {
    "key": "p2.bbw24.perm",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 24 Poseidon2 permutation",
    "opcode": 147,
    "cu_overflow_checks_off": 37605.0,
@@ -3586,7 +3586,7 @@
   },
   {
    "key": "p2.bbw24.hash8",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 24 hash of 8 elements",
    "opcode": 152,
    "cu_overflow_checks_off": 37697.88,
@@ -3630,7 +3630,7 @@
   },
   {
    "key": "p2.bbw24.hash16",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 24 hash of 16 elements",
    "opcode": 157,
    "cu_overflow_checks_off": 37746.75,
@@ -3674,7 +3674,7 @@
   },
   {
    "key": "p2.bbw24.hash64",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 24 hash of 64 elements",
    "opcode": 162,
    "cu_overflow_checks_off": 150871.5,
@@ -3718,7 +3718,7 @@
   },
   {
    "key": "p2.bbw24.compress",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 24 2-to-1 compress",
    "opcode": 167,
    "cu_overflow_checks_off": 37693.62,
@@ -3762,7 +3762,7 @@
   },
   {
    "key": "p2.bbw24.merkle20",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 24 depth-20 Merkle path",
    "opcode": 172,
    "cu_overflow_checks_off": 754343.0,
@@ -3806,7 +3806,7 @@
   },
   {
    "key": "p2.bbw24.pair32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear width 24 hash of two 32-byte values",
    "opcode": 177,
    "cu_overflow_checks_off": 75619.0,
@@ -3850,7 +3850,7 @@
   },
   {
    "key": "p2.kbw16.perm",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 16 Poseidon2 permutation",
    "opcode": 148,
    "cu_overflow_checks_off": 18950.5,
@@ -3894,7 +3894,7 @@
   },
   {
    "key": "p2.kbw16.hash8",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 16 hash of 8 elements",
    "opcode": 153,
    "cu_overflow_checks_off": 19047.38,
@@ -3938,7 +3938,7 @@
   },
   {
    "key": "p2.kbw16.hash16",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 16 hash of 16 elements",
    "opcode": 158,
    "cu_overflow_checks_off": 38045.88,
@@ -3982,7 +3982,7 @@
   },
   {
    "key": "p2.kbw16.hash64",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 16 hash of 64 elements",
    "opcode": 163,
    "cu_overflow_checks_off": 152081.5,
@@ -4026,7 +4026,7 @@
   },
   {
    "key": "p2.kbw16.compress",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 16 2-to-1 compress",
    "opcode": 168,
    "cu_overflow_checks_off": 19008.25,
@@ -4070,7 +4070,7 @@
   },
   {
    "key": "p2.kbw16.merkle20",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 16 depth-20 Merkle path",
    "opcode": 173,
    "cu_overflow_checks_off": 380060.0,
@@ -4114,7 +4114,7 @@
   },
   {
    "key": "p2.kbw16.pair32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 16 hash of two 32-byte values",
    "opcode": 178,
    "cu_overflow_checks_off": 57388.0,
@@ -4158,7 +4158,7 @@
   },
   {
    "key": "p2.kbw24.perm",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 24 Poseidon2 permutation",
    "opcode": 149,
    "cu_overflow_checks_off": 31747.25,
@@ -4202,7 +4202,7 @@
   },
   {
    "key": "p2.kbw24.hash8",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 24 hash of 8 elements",
    "opcode": 154,
    "cu_overflow_checks_off": 31832.0,
@@ -4246,7 +4246,7 @@
   },
   {
    "key": "p2.kbw24.hash16",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 24 hash of 16 elements",
    "opcode": 159,
    "cu_overflow_checks_off": 31901.62,
@@ -4290,7 +4290,7 @@
   },
   {
    "key": "p2.kbw24.hash64",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 24 hash of 64 elements",
    "opcode": 164,
    "cu_overflow_checks_off": 127458.25,
@@ -4334,7 +4334,7 @@
   },
   {
    "key": "p2.kbw24.compress",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 24 2-to-1 compress",
    "opcode": 169,
    "cu_overflow_checks_off": 31843.88,
@@ -4378,7 +4378,7 @@
   },
   {
    "key": "p2.kbw24.merkle20",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 24 depth-20 Merkle path",
    "opcode": 174,
    "cu_overflow_checks_off": 637492.0,
@@ -4422,7 +4422,7 @@
   },
   {
    "key": "p2.kbw24.pair32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear width 24 hash of two 32-byte values",
    "opcode": 179,
    "cu_overflow_checks_off": 63997.0,
@@ -4576,7 +4576,7 @@
   },
   {
    "key": "ip.m31",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "M31 1,000-term inner product",
    "opcode": 180,
    "cu_overflow_checks_off": 26249.75,
@@ -4598,7 +4598,7 @@
   },
   {
    "key": "ip.bb",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "BabyBear 1,000-term inner product",
    "opcode": 181,
    "cu_overflow_checks_off": 24139.0,
@@ -4620,7 +4620,7 @@
   },
   {
    "key": "ip.kb",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "KoalaBear 1,000-term inner product",
    "opcode": 182,
    "cu_overflow_checks_off": 24173.0,
@@ -5302,7 +5302,7 @@
   },
   {
    "key": "gl.add",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks add",
    "opcode": 310,
    "cu_overflow_checks_off": 15.5,
@@ -5324,7 +5324,7 @@
   },
   {
    "key": "gl.sub",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks sub",
    "opcode": 311,
    "cu_overflow_checks_off": 7.12,
@@ -5346,7 +5346,7 @@
   },
   {
    "key": "gl.neg",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks neg incl. black_box",
    "opcode": 312,
    "cu_overflow_checks_off": 7.62,
@@ -5368,7 +5368,7 @@
   },
   {
    "key": "gl.mul",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks mul",
    "opcode": 313,
    "cu_overflow_checks_off": 64.88,
@@ -5390,7 +5390,7 @@
   },
   {
    "key": "gl.square",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks square",
    "opcode": 314,
    "cu_overflow_checks_off": 63.56,
@@ -5412,7 +5412,7 @@
   },
   {
    "key": "gl.inv",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks inverse",
    "opcode": 315,
    "cu_overflow_checks_off": 1632.12,
@@ -5434,7 +5434,7 @@
   },
   {
    "key": "gl.u64",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks as_canonical_u64/from_u64 round trip",
    "opcode": 316,
    "cu_overflow_checks_off": 5.62,
@@ -5456,7 +5456,7 @@
   },
   {
    "key": "gl.pow",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks pow(64-bit exp)",
    "opcode": 317,
    "cu_overflow_checks_off": 6379.0,
@@ -5654,7 +5654,7 @@
   },
   {
    "key": "gl2.add",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext2 add",
    "opcode": 318,
    "cu_overflow_checks_off": 29.0,
@@ -5676,7 +5676,7 @@
   },
   {
    "key": "gl2.sub",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext2 sub",
    "opcode": 319,
    "cu_overflow_checks_off": 13.85,
@@ -5698,7 +5698,7 @@
   },
   {
    "key": "gl2.neg",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext2 neg incl. black_box",
    "opcode": 320,
    "cu_overflow_checks_off": 12.62,
@@ -5720,7 +5720,7 @@
   },
   {
    "key": "gl2.mul",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext2 mul",
    "opcode": 321,
    "cu_overflow_checks_off": 331.81,
@@ -5742,29 +5742,29 @@
   },
   {
    "key": "gl2.square",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext2 square",
    "opcode": 322,
-   "cu_overflow_checks_off": 268.91,
-   "cu_overflow_checks_on": 288.42,
+   "cu_overflow_checks_off": 275.83,
+   "cu_overflow_checks_on": 289.42,
    "raw_off": [
     20,
     120,
     8,
-    43315,
-    258446
+    44419,
+    265083
    ],
    "raw_on": [
     20,
     120,
     8,
-    46388,
-    277122
+    46548,
+    278082
    ]
   },
   {
    "key": "gl2.inv",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext2 inverse",
    "opcode": 323,
    "cu_overflow_checks_off": 1957.25,
@@ -5962,7 +5962,7 @@
   },
   {
    "key": "gl5.add",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext5 add",
    "opcode": 324,
    "cu_overflow_checks_off": 79.31,
@@ -5984,7 +5984,7 @@
   },
   {
    "key": "gl5.sub",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext5 sub",
    "opcode": 325,
    "cu_overflow_checks_off": 40.93,
@@ -6006,7 +6006,7 @@
   },
   {
    "key": "gl5.neg",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext5 neg incl. black_box",
    "opcode": 326,
    "cu_overflow_checks_off": 33.25,
@@ -6028,7 +6028,7 @@
   },
   {
    "key": "gl5.mul",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext5 mul",
    "opcode": 327,
    "cu_overflow_checks_off": 1909.61,
@@ -6050,7 +6050,7 @@
   },
   {
    "key": "gl5.square",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext5 square",
    "opcode": 328,
    "cu_overflow_checks_off": 1186.44,
@@ -6072,7 +6072,7 @@
   },
   {
    "key": "gl5.inv",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks Ext5 inverse",
    "opcode": 329,
    "cu_overflow_checks_off": 7024.5,
@@ -6116,7 +6116,7 @@
   },
   {
    "key": "ip.gl",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks 1,000-term inner product",
    "opcode": 351,
    "cu_overflow_checks_off": 82726.0,
@@ -6468,7 +6468,7 @@
   },
   {
    "key": "p2.glw8.perm",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 8 Poseidon2 permutation",
    "opcode": 330,
    "cu_overflow_checks_off": 33767.88,
@@ -6512,7 +6512,7 @@
   },
   {
    "key": "p2.glw8.hash8",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 8 hash of 8 elements",
    "opcode": 331,
    "cu_overflow_checks_off": 67614.62,
@@ -6556,7 +6556,7 @@
   },
   {
    "key": "p2.glw8.hash16",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 8 hash of 16 elements",
    "opcode": 332,
    "cu_overflow_checks_off": 135185.38,
@@ -6600,7 +6600,7 @@
   },
   {
    "key": "p2.glw8.hash64",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 8 hash of 64 elements",
    "opcode": 333,
    "cu_overflow_checks_off": 540547.25,
@@ -6644,7 +6644,7 @@
   },
   {
    "key": "p2.glw8.compress",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 8 2-to-1 compress",
    "opcode": 334,
    "cu_overflow_checks_off": 33812.62,
@@ -6688,7 +6688,7 @@
   },
   {
    "key": "p2.glw8.merkle20",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 8 depth-20 Merkle path",
    "opcode": 335,
    "cu_overflow_checks_off": 676200.0,
@@ -6732,7 +6732,7 @@
   },
   {
    "key": "p2.glw8.pair32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 8 hash of two 32-byte values",
    "opcode": 336,
    "cu_overflow_checks_off": 101609.0,
@@ -6776,24 +6776,24 @@
   },
   {
    "key": "p2.glw12.perm",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 12 Poseidon2 permutation",
    "opcode": 337,
-   "cu_overflow_checks_off": 48340.62,
-   "cu_overflow_checks_on": 51753.12,
+   "cu_overflow_checks_off": 48147.88,
+   "cu_overflow_checks_on": 51480.62,
    "raw_off": [
     1,
     9,
     1,
-    48838,
-    435563
+    48640,
+    433823
    ],
    "raw_on": [
     1,
     9,
     1,
-    52252,
-    466277
+    51975,
+    463820
    ]
   },
   {
@@ -6820,24 +6820,24 @@
   },
   {
    "key": "p2.glw12.hash8",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 12 hash of 8 elements",
    "opcode": 338,
-   "cu_overflow_checks_off": 48440.5,
-   "cu_overflow_checks_on": 51853.12,
+   "cu_overflow_checks_off": 48246.25,
+   "cu_overflow_checks_on": 51581.38,
    "raw_off": [
     1,
     9,
     1,
-    48965,
-    436489
+    48769,
+    434739
    ],
    "raw_on": [
     1,
     9,
     1,
-    52467,
-    467292
+    52191,
+    464842
    ]
   },
   {
@@ -6864,24 +6864,24 @@
   },
   {
    "key": "p2.glw12.hash16",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 12 hash of 16 elements",
    "opcode": 339,
-   "cu_overflow_checks_off": 96823.62,
-   "cu_overflow_checks_on": 103646.75,
+   "cu_overflow_checks_off": 96437.5,
+   "cu_overflow_checks_on": 103103.5,
    "raw_off": [
     1,
     9,
     1,
-    97559,
-    872148
+    97172,
+    868672
    ],
    "raw_on": [
     1,
     9,
     1,
-    104576,
-    933750
+    104032,
+    928860
    ]
   },
   {
@@ -6908,24 +6908,24 @@
   },
   {
    "key": "p2.glw12.hash64",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 12 hash of 64 elements",
    "opcode": 340,
-   "cu_overflow_checks_off": 387059.25,
-   "cu_overflow_checks_on": 414356.0,
+   "cu_overflow_checks_off": 385508.0,
+   "cu_overflow_checks_on": 412179.25,
    "raw_off": [
     1,
     5,
     1,
-    389131,
-    1937368
+    387579,
+    1929611
    ],
    "raw_on": [
     1,
     5,
     1,
-    417132,
-    2074556
+    414953,
+    2063670
    ]
   },
   {
@@ -6952,24 +6952,24 @@
   },
   {
    "key": "p2.glw12.compress",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 12 2-to-1 compress",
    "opcode": 341,
-   "cu_overflow_checks_off": 48420.88,
-   "cu_overflow_checks_on": 51828.38,
+   "cu_overflow_checks_off": 48227.25,
+   "cu_overflow_checks_on": 51557.0,
    "raw_off": [
     1,
     9,
     1,
-    48763,
-    436130
+    48567,
+    434385
    ],
    "raw_on": [
     1,
     9,
     1,
-    52174,
-    466801
+    51899,
+    464355
    ]
   },
   {
@@ -6996,24 +6996,24 @@
   },
   {
    "key": "p2.glw12.merkle20",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 12 depth-20 Merkle path",
    "opcode": 342,
-   "cu_overflow_checks_off": 968472.0,
-   "cu_overflow_checks_on": 1036760.0,
+   "cu_overflow_checks_off": 964595.0,
+   "cu_overflow_checks_on": 1031322.0,
    "raw_off": [
     1,
     3,
     1,
-    1940275,
-    3877219
+    1932521,
+    3861711
    ],
    "raw_on": [
     1,
     3,
     1,
-    2077667,
-    4151187
+    2066791,
+    4129435
    ]
   },
   {
@@ -7040,24 +7040,24 @@
   },
   {
    "key": "p2.glw12.pair32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 12 hash of two 32-byte values",
    "opcode": 343,
-   "cu_overflow_checks_off": 96964.0,
-   "cu_overflow_checks_on": 103798.0,
+   "cu_overflow_checks_off": 96578.0,
+   "cu_overflow_checks_on": 103252.0,
    "raw_off": [
     1,
     9,
     1,
-    97829,
-    873541
+    97443,
+    870067
    ],
    "raw_on": [
     1,
     9,
     1,
-    104663,
-    935047
+    104117,
+    930133
    ]
   },
   {
@@ -7084,24 +7084,24 @@
   },
   {
    "key": "p2.glw16.perm",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 16 Poseidon2 permutation",
    "opcode": 344,
-   "cu_overflow_checks_off": 66138.38,
-   "cu_overflow_checks_on": 71002.25,
+   "cu_overflow_checks_off": 63225.12,
+   "cu_overflow_checks_on": 67752.62,
    "raw_off": [
     1,
     9,
     1,
-    66925,
-    596032
+    64022,
+    569823
    ],
    "raw_on": [
     1,
     9,
     1,
-    71797,
-    639815
+    68556,
+    610577
    ]
   },
   {
@@ -7128,24 +7128,24 @@
   },
   {
    "key": "p2.glw16.hash8",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 16 hash of 8 elements",
    "opcode": 345,
-   "cu_overflow_checks_off": 66240.62,
-   "cu_overflow_checks_on": 71104.5,
+   "cu_overflow_checks_off": 63330.62,
+   "cu_overflow_checks_on": 67859.12,
    "raw_off": [
     1,
     9,
     1,
-    66750,
-    596675
+    63843,
+    570488
    ],
    "raw_on": [
     1,
     9,
     1,
-    71701,
-    640537
+    68456,
+    611329
    ]
   },
   {
@@ -7172,24 +7172,24 @@
   },
   {
    "key": "p2.glw16.hash16",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 16 hash of 16 elements",
    "opcode": 346,
-   "cu_overflow_checks_off": 132392.25,
-   "cu_overflow_checks_on": 142111.12,
+   "cu_overflow_checks_off": 126563.5,
+   "cu_overflow_checks_on": 135609.75,
    "raw_off": [
     1,
     9,
     1,
-    133211,
-    1192349
+    127386,
+    1139894
    ],
    "raw_on": [
     1,
     9,
     1,
-    143084,
-    1279973
+    136587,
+    1221465
    ]
   },
   {
@@ -7216,24 +7216,24 @@
   },
   {
    "key": "p2.glw16.hash64",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 16 hash of 64 elements",
    "opcode": 347,
-   "cu_overflow_checks_off": 397086.0,
-   "cu_overflow_checks_on": 426267.75,
+   "cu_overflow_checks_off": 379613.5,
+   "cu_overflow_checks_on": 406776.5,
    "raw_off": [
     1,
     5,
     1,
-    399160,
-    1987504
+    381674,
+    1900128
    ],
    "raw_on": [
     1,
     5,
     1,
-    429036,
-    2134107
+    409534,
+    2036640
    ]
   },
   {
@@ -7260,24 +7260,24 @@
   },
   {
    "key": "p2.glw16.compress",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 16 2-to-1 compress",
    "opcode": 348,
-   "cu_overflow_checks_off": 66185.38,
-   "cu_overflow_checks_on": 71052.12,
+   "cu_overflow_checks_off": 63271.88,
+   "cu_overflow_checks_on": 67803.88,
    "raw_off": [
     1,
     9,
     1,
-    66558,
-    596041
+    63645,
+    569820
    ],
    "raw_on": [
     1,
     9,
     1,
-    71437,
-    639854
+    68187,
+    610618
    ]
   },
   {
@@ -7304,24 +7304,24 @@
   },
   {
    "key": "p2.glw16.merkle20",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 16 depth-20 Merkle path",
    "opcode": 349,
-   "cu_overflow_checks_off": 1324531.0,
-   "cu_overflow_checks_on": 1421861.0,
+   "cu_overflow_checks_off": 1266275.0,
+   "cu_overflow_checks_on": 1356877.0,
    "raw_off": [
     1,
     3,
     1,
-    2652390,
-    5301452
+    2535878,
+    5068428
    ],
    "raw_on": [
     1,
     3,
     1,
-    2847866,
-    5691588
+    2717898,
+    5431652
    ]
   },
   {
@@ -7348,24 +7348,24 @@
   },
   {
    "key": "p2.glw16.pair32",
-   "library": "Plonky3 0.6.1",
+   "library": "Plonky3 0.8.0",
    "operation": "Goldilocks width 16 hash of two 32-byte values",
    "opcode": 350,
-   "cu_overflow_checks_off": 66419.0,
-   "cu_overflow_checks_on": 71296.0,
+   "cu_overflow_checks_off": 63510.0,
+   "cu_overflow_checks_on": 68050.0,
    "raw_off": [
     1,
     9,
     1,
-    67286,
-    598638
+    64377,
+    572457
    ],
    "raw_on": [
     1,
     9,
     1,
-    72163,
-    642531
+    68917,
+    613317
    ]
   }
  ],

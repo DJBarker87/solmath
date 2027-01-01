@@ -19,28 +19,28 @@ Every compute-unit (CU) figure in this file is **measured** in Mollusk from one 
 | item | revision |
 |:--|:--|
 | solmath-fields `src/` | branch `solmath-fields-goldilocks` (translation `Funs.lean` sha256 `18cbf8e4...`, `Types.lean` `67a665cb...`) |
-| Plonky3 | `p3-baby-bear`, `p3-goldilocks`, `p3-koala-bear`, `p3-mersenne-31`, `p3-field`, `p3-poseidon2`, `p3-symmetric` 0.6.1 (crates.io; `bench/program/Cargo.lock`) |
+| Plonky3 | `p3-baby-bear`, `p3-goldilocks`, `p3-koala-bear`, `p3-mersenne-31`, `p3-field`, `p3-poseidon2`, `p3-symmetric` 0.8.0 (crates.io; `bench/program/Cargo.lock`) |
 | Starkraft | `stark-field` from github.com/blueshift-gg/starkraft rev `447769e3bcf8faa72374bd6f17f6032a1df48454`, MIT licence; dependency of the bench program only, nothing copied into the crate |
 | sbpf-stark-preview | `sbpf-stark-preview` from github.com/Impius-Lab/sbpf-zk-bilinear rev `8a8839bb91c61b7afa2a813e6a27468b867ce688`, MIT OR Apache-2.0 licence; dependency of the bench program and runner only, nothing copied into the crate |
 | risc0-core | 3.0.2 (crates.io) |
 | Aspis Pool permutation | `permute24_pool`, helpers and `merkle_node_compress_24_pool`, vendored verbatim in `bench/program/src/aspis_pool_w24.rs` from public Aspis main `0313798f83b01c4b0bf468e8a402b617ec88c245` |
-| host runner toolchain | `nightly-2026-06-01` with `--ignore-rust-version`; the host runner toolchain does not affect sBPF CU counts |
+| host runner toolchain | `nightly` (`rustc 1.102.0-nightly`); the host runner toolchain does not affect sBPF CU counts |
 
 ### Commands
 
 ```
-RUNNER_TOOLCHAIN=nightly-2026-06-01 RUNNER_FLAGS=--ignore-rust-version bench/run.sh PLATFORM_TOOLS_DIR
+RUNNER_TOOLCHAIN=nightly bench/run.sh PLATFORM_TOOLS_DIR
 bench/cu.sh PLATFORM_TOOLS_DIR false|true
-(cd bench/runner && cargo +nightly-2026-06-01 test --release --locked -j2 --ignore-rust-version)
+(cd bench/runner && cargo +nightly test --release --locked -j2)
 ```
 
-The full `bench/run.sh` invocation for this file ran on `BUILD_HOST` in a memory-capped scope (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j2`), finishing in 152.09 s wall time with 506,560 KiB peak RSS and 0 swap. Every one of the 223 prior CU rows matches commit `e911618` and commit `fd16e4f` with zero differences in both overflow-check settings, and the seven new `sbpf-stark-preview` rows bring the total to 230 measured rows per overflow-check setting. The differential test in `bench/runner` (`runner diff`, exit 0, 0.54 s wall time, 204,720 KiB peak RSS) verified exact canonical coordinate agreement between `sbpf-stark-preview` and `solmath-fields` for `m31_reduce64` (16 boundary inputs plus 100,000 random `u64` inputs), `Qm31` `add`/`mul_rank7`/`mul_karatsuba9` (144 edge pairs plus 100,000 random pairs), and `BabyBear4` `add`/`mul_rank7`/`mul_schoolbook` (144 edge pairs plus 100,000 random pairs).
+The full `bench/run.sh` invocation for this file ran on `BUILD_HOST` in a memory-capped scope (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j2`), finishing in 269.90 s wall time with 767,248 KiB peak RSS and 0 swap across 334 measured rows per overflow-check setting. Every non-Plonky3 row matches commit `ed968ae` with zero CU differences in both overflow-check settings. Between Plonky3 0.6.1 and 0.8.0, `qm31.square` drops from 255.07 / 301.70 to 241.11 / 272.73 CU, `gl2.square` moves from 268.91 / 288.42 to 275.83 / 289.42 CU, Goldilocks Poseidon2 width 12 drops by 0.40% / 0.53% (48,341 / 51,753 to 48,148 / 51,481 CU), and Goldilocks Poseidon2 width 16 drops by 4.40% / 4.58% (66,138 / 71,002 to 63,225 / 67,753 CU) after Plonky3 0.8.0 added a scalar `div_2exp_u64(2..=32)` fast path that removes 22 `__multi3` calls per width-16 permutation.
 
 ## Headline comparison
 
 CU per operation; `a / b` is overflow-checks off / on, and a single figure means both settings agree within 0.5%.
 
-| operation | solmath-fields (`ff2d420`) | solmath-fields (final) | Plonky3 0.6.1 | Starkraft | sbpf-stark-preview (`8a8839bb`) | risc0-core |
+| operation | solmath-fields (`ff2d420`) | solmath-fields (final) | Plonky3 0.8.0 | Starkraft | sbpf-stark-preview (`8a8839bb`) | risc0-core |
 |:--|--:|--:|--:|--:|--:|--:|
 | M31 add | 5.34 | 3.12 | 7.86 |  |  |  |
 | M31 sub | 6.11 | 3.88 | 7.76 / 10.8 |  |  |  |
@@ -55,10 +55,10 @@ CU per operation; `a / b` is overflow-checks off / on, and a single figure means
 | KoalaBear inverse | 96.6 | 88.6 | 1,038 / 1,468 |  |  |  |
 | QM31 add | 20.9 / 20.6 | 16.1 | 33.8 / 37.2 |  | 55.0 / 54.5 |  |
 | QM31 sub | 22.7 / 24.2 | 14.9 / 15.0 | 44.7 / 52.9 |  |  |  |
-| QM31 mul | 80.0 | 79.4 / 78.9 | 314 / 374 |  | 605 |  |
+| QM31 mul | 80.0 | 79.4 / 78.9 | 314 / 378 |  | 605 |  |
 | QM31 mul (`mul_karatsuba9`) |  |  |  |  | 461 |  |
-| QM31 square | — | 44.0 | 255 / 302 |  |  |  |
-| QM31 inverse | — | 190 | 1,386 / 1,854 |  |  |  |
+| QM31 square | — | 44.0 | 241 / 273 |  |  |  |
+| QM31 inverse | — | 190 | 1,386 / 1,856 |  |  |  |
 | BabyBear Ext4 add | 16.1 | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 24.1 | 23.7 / 27.8 |
 | BabyBear Ext4 sub | 14.9 | 15.0 | 44.7 | 26.9 / 28.3 |  |  |
 | BabyBear Ext4 mul | 68.0 | 68.5 | 182 / 244 | 71.8 | 983 | 332 / 403 |
@@ -91,15 +91,15 @@ CU per operation; `a / b` is overflow-checks off / on, and a single figure means
 | Goldilocks inverse | — | 2,567 | 1,632 / 3,018 |  |  |  |
 | Goldilocks pow (64-bit exp) | — | 3,936 | 6,379 / 6,910 |  |  |  |
 | Goldilocks Ext2 mul | — | 169 | 332 / 355 |  |  |  |
-| Goldilocks Ext2 square | — | 132 | 269 / 288 |  |  |  |
+| Goldilocks Ext2 square | — | 132 | 276 / 289 |  |  |  |
 | Goldilocks Ext2 inverse | — | 2,758 | 1,957 / 3,374 |  |  |  |
 | Goldilocks Ext5 mul | — | 970 | 1,910 / 1,961 |  |  |  |
 | Goldilocks Ext5 square | — | 645 | 1,186 / 1,225 |  |  |  |
 | Goldilocks Ext5 inverse | — | 5,563 | 7,024 / 8,525 |  |  |  |
 | Goldilocks Poseidon2 width 8 | — | 19,606 | 33,768 / 36,257 |  |  |  |
-| Goldilocks Poseidon2 width 12 | — | 27,768 | 48,341 / 51,753 |  |  |  |
-| Goldilocks Poseidon2 width 16 | — | 36,336 | 66,138 / 71,002 |  |  |  |
-| Goldilocks w16 depth-20 Merkle path | — | 727,549 | 1,324,531 / 1,421,861 |  |  |  |
+| Goldilocks Poseidon2 width 12 | — | 27,768 | 48,148 / 51,481 |  |  |  |
+| Goldilocks Poseidon2 width 16 | — | 36,336 | 63,225 / 67,753 |  |  |  |
+| Goldilocks w16 depth-20 Merkle path | — | 727,549 | 1,266,275 / 1,356,877 |  |  |  |
 | Goldilocks 1,000-term inner product (`zip` loop) | — | 64,198 / 67,130 | 82,726 / 86,725 |  |  |  |
 | Goldilocks 1,000-term `dot_product` | — | 35,655 |  |  |  |  |
 | Goldilocks 1,000-term `sum` | — | 5,070 |  |  |  |  |
@@ -113,11 +113,11 @@ None of the base-field, Ext4, QM31, Poseidon2, or batch/polynomial kernels in so
 
 ## Where we are not ahead
 
-Every kernel that is slower than commit `ff2d420`, slower than Plonky3 0.6.1, Starkraft, or `sbpf-stark-preview` (`8a8839bb`), or tied with any of those comparators in either overflow-check setting is listed below. `solmath-fields` is ahead of `sbpf-stark-preview` on all seven of its exported operations in both overflow-check settings.
+Every kernel that is slower than commit `ff2d420`, slower than Plonky3 0.8.0, Starkraft, or `sbpf-stark-preview` (`8a8839bb`), or tied with any of those comparators in either overflow-check setting is listed below. `solmath-fields` is ahead of `sbpf-stark-preview` on all seven of its exported operations in both overflow-check settings.
 
 | key | comparison | solmath-fields (off / on) | reference (off / on) | note |
 |:--|:--|--:|--:|:--|
-| `m31.neg` | Plonky3 0.6.1 | 7.62 / 7.62 (net 3.00 / 3.00) | 5.62 / 8.62 (net 1.00 / 4.00) | Plonky3 uses one xor when checks are off (non-canonical zero); ahead when checks are on |
+| `m31.neg` | Plonky3 0.8.0 | 7.62 / 7.62 (net 3.00 / 3.00) | 5.62 / 8.62 (net 1.00 / 4.00) | Plonky3 uses one xor when checks are off (non-canonical zero); ahead when checks are on |
 | `bb.mul` | Starkraft stark-field | 2.88 / 2.88 | 2.88 / 3.00 | tie with checks off; ahead with checks on |
 | `bb.square` | Starkraft stark-field | 2.88 / 2.88 | 2.88 / 2.88 | tie in both settings (both use one mul64 + mod64) |
 | `bb.u32` | Starkraft stark-field | 5.62 / 5.62 | 5.62 / 5.62 | tie in both settings |
@@ -131,11 +131,11 @@ Every kernel that is slower than commit `ff2d420`, slower than Plonky3 0.6.1, St
 | `kb4.mul` | ff2d420 | 68.50 / 68.50 | 68.00 / 68.00 | +0.50 / +0.50 CU (code layout) |
 | `ip.bb` | ff2d420 | 11,030 / 11,030 | 11,028 / 11,028 | +2 CU (+0.02%) on 1,000-term zip loop; `dot_product` dropped 6,699 -> 4,905 |
 | `ip.kb` | ff2d420 | 11,030 / 11,030 | 11,028 / 11,028 | +2 CU (+0.02%) on 1,000-term zip loop; `dot_product` dropped 6,699 -> 4,905 |
-| `gl.neg` | Plonky3 0.6.1 | 7.62 / 7.62 (net 3.00 / 3.00) | 7.62 / 7.62 (net 3.00 / 3.00) | tie in both settings |
-| `gl.u64` | Plonky3 0.6.1 | 5.62 / 5.62 | 5.62 / 5.62 | tie in both settings |
-| `gl2.neg` | Plonky3 0.6.1 | 12.6 / 12.6 (net 5.50 / 5.50) | 12.6 / 12.6 (net 5.50 / 5.50) | tie in both settings |
-| `gl.inv` | Plonky3 0.6.1 | 2,567 / 2,567 | 1,632 / 3,018 | fixed 72-op addition chain (no data-dependent branches) vs Plonky3 variable-time binary GCD; ahead with checks on, behind with checks off |
-| `gl2.inv` | Plonky3 0.6.1 | 2,758 / 2,758 | 1,957 / 3,374 | inherits `gl.inv`; ahead with checks on, behind with checks off |
+| `gl.neg` | Plonky3 0.8.0 | 7.62 / 7.62 (net 3.00 / 3.00) | 7.62 / 7.62 (net 3.00 / 3.00) | tie in both settings |
+| `gl.u64` | Plonky3 0.8.0 | 5.62 / 5.62 | 5.62 / 5.62 | tie in both settings |
+| `gl2.neg` | Plonky3 0.8.0 | 12.6 / 12.6 (net 5.50 / 5.50) | 12.6 / 12.6 (net 5.50 / 5.50) | tie in both settings |
+| `gl.inv` | Plonky3 0.8.0 | 2,567 / 2,567 | 1,632 / 3,018 | fixed 72-op addition chain (no data-dependent branches) vs Plonky3 variable-time binary GCD; ahead with checks on, behind with checks off |
+| `gl2.inv` | Plonky3 0.8.0 | 2,758 / 2,758 | 1,957 / 3,374 | inherits `gl.inv`; ahead with checks on, behind with checks off |
 
 BabyBear Ext4 byte round trip (`bb4.bytes`), where Starkraft previously led (122 against 136 CU), now measures 23.0 CU for solmath-fields against Starkraft's 122 CU.
 
@@ -189,9 +189,9 @@ From `out/profile.txt` (executed instructions per operation, overflow checks off
 | Goldilocks Poseidon2 w8 (ours) | 19,586 | 0 | 1,915 | 788 | 662 | 16,221 (12,687 in `sbox`, 0 `__multi3`) |
 | Goldilocks Poseidon2 w8, Plonky3 | 33,788 | 0 | 2,430 | 1,660 | 1,291 | 28,407 (344 calls to `__multi3`, 14,680 CU) |
 | Goldilocks Poseidon2 w12 (ours) | 27,749 | 0 | 2,685 | 1,235 | 1,036 | 22,793 (17,381 in `sbox`, 0 `__multi3`) |
-| Goldilocks Poseidon2 w12, Plonky3 | 48,342 | 0 | 3,364 | 2,665 | 1,908 | 40,405 (472 calls to `__multi3`, 20,127 CU) |
+| Goldilocks Poseidon2 w12, Plonky3 | 48,154 | 0 | 3,364 | 2,664 | 1,907 | 40,219 (472 calls to `__multi3`, 20,127 CU) |
 | Goldilocks Poseidon2 w16 (ours) | 36,320 | 0 | 3,477 | 2,090 | 1,645 | 29,108 (22,095 in `sbox`, 0 `__multi3`) |
-| Goldilocks Poseidon2 w16, Plonky3 | 66,143 | 0 | 4,412 | 3,867 | 2,853 | 55,011 (622 calls to `__multi3`, 26,507 CU) |
+| Goldilocks Poseidon2 w16, Plonky3 | 63,236 | 0 | 4,258 | 3,801 | 2,830 | 52,347 (600 calls to `__multi3`, 25,561 CU) |
 
 ## Goldilocks ISA study and instruction floors
 
@@ -243,7 +243,7 @@ The `baby-bear + poseidon2` and `koala-bear + poseidon2` ELFs grow relative to `
 
 Generated by `make_results.py` from `out/` (`out/TABLES.md`). `a / b` is overflow-checks off / on.
 
-| key | operation | solmath-fields | Plonky3 0.6.1 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
+| key | operation | solmath-fields | Plonky3 0.8.0 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
 |:--|:--|--:|--:|--:|--:|--:|--:|
 | `m31.add` | M31 add | 3.12 | 7.86 |  |  |  |  |
 | `m31.sub` | M31 sub | 3.88 | 7.76 / 10.8 |  |  |  |  |
@@ -257,10 +257,10 @@ Generated by `make_results.py` from `out/` (`out/TABLES.md`). `a / b` is overflo
 | `qm31.add` | QM31 add | 16.1 | 33.8 / 37.2 |  | 55.0 / 54.5 |  |  |
 | `qm31.sub` | QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 |  |  |  |  |
 | `qm31.neg` | QM31 neg incl. black_box | 22.6 / 23.1 |  |  |  |  |  |
-| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 374 |  | 605 |  |  |
-| `qm31.square` | QM31 square | 44.0 | 255 / 302 |  |  |  |  |
+| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 378 |  | 605 |  |  |
+| `qm31.square` | QM31 square | 44.0 | 241 / 273 |  |  |  |  |
 | `qm31.mul_base` | QM31 mul by M31 | 9.62 |  |  |  |  |  |
-| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,854 |  |  |  |  |
+| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,856 |  |  |  |  |
 | `qm31.bytes` | QM31 to/from_le_bytes round trip | 139 / 140 |  |  |  |  |  |
 | `qm31.mul_karatsuba9` | QM31 mul (mul_karatsuba9) |  |  |  | 461 |  |  |
 | `quintic.add` | Quintic add | 18.8 |  |  |  |  |  |
@@ -382,7 +382,7 @@ Generated by `make_results.py` from `out/` (`out/TABLES.md`). `a / b` is overflo
 | `gl2.sub` | Goldilocks Ext2 sub | 7.74 | 13.8 / 14.5 |  |  |  |  |
 | `gl2.neg` | Goldilocks Ext2 neg incl. black_box | 12.6 | 12.6 |  |  |  |  |
 | `gl2.mul` | Goldilocks Ext2 mul | 169 | 332 / 355 |  |  |  |  |
-| `gl2.square` | Goldilocks Ext2 square | 132 | 269 / 288 |  |  |  |  |
+| `gl2.square` | Goldilocks Ext2 square | 132 | 276 / 289 |  |  |  |  |
 | `gl2.mul_base` | Goldilocks Ext2 mul by base | 79.8 |  |  |  |  |  |
 | `gl2.inv` | Goldilocks Ext2 inverse | 2,758 | 1,957 / 3,374 |  |  |  |  |
 | `gl2.bytes` | Goldilocks Ext2 to/from_le_bytes round trip | 13.6 |  |  |  |  |  |
@@ -414,20 +414,20 @@ Generated by `make_results.py` from `out/` (`out/TABLES.md`). `a / b` is overflo
 | `p2.glw8.compress` | Goldilocks width 8 2-to-1 compress | 19,632 | 33,813 / 36,309 |  |  |  |  |
 | `p2.glw8.merkle20` | Goldilocks width 8 depth-20 Merkle path | 392,442 | 676,200 / 726,124 |  |  |  |  |
 | `p2.glw8.pair32` | Goldilocks width 8 hash of two 32-byte values | 59,081 | 101,609 / 109,074 |  |  |  |  |
-| `p2.glw12.perm` | Goldilocks width 12 Poseidon2 permutation | 27,768 | 48,341 / 51,753 |  |  |  |  |
-| `p2.glw12.hash8` | Goldilocks width 12 hash of 8 elements | 27,940 | 48,440 / 51,853 |  |  |  |  |
-| `p2.glw12.hash16` | Goldilocks width 12 hash of 16 elements | 55,863 | 96,824 / 103,647 |  |  |  |  |
-| `p2.glw12.hash64` | Goldilocks width 12 hash of 64 elements | 223,323 | 387,059 / 414,356 |  |  |  |  |
-| `p2.glw12.compress` | Goldilocks width 12 2-to-1 compress | 27,795 | 48,421 / 51,828 |  |  |  |  |
-| `p2.glw12.merkle20` | Goldilocks width 12 depth-20 Merkle path | 555,765 | 968,472 / 1,036,760 |  |  |  |  |
-| `p2.glw12.pair32` | Goldilocks width 12 hash of two 32-byte values | 55,773 | 96,964 / 103,798 |  |  |  |  |
-| `p2.glw16.perm` | Goldilocks width 16 Poseidon2 permutation | 36,336 | 66,138 / 71,002 |  |  |  |  |
-| `p2.glw16.hash8` | Goldilocks width 16 hash of 8 elements | 36,517 | 66,241 / 71,104 |  |  |  |  |
-| `p2.glw16.hash16` | Goldilocks width 16 hash of 16 elements | 73,016 | 132,392 / 142,111 |  |  |  |  |
-| `p2.glw16.hash64` | Goldilocks width 16 hash of 64 elements | 219,330 | 397,086 / 426,268 |  |  |  |  |
-| `p2.glw16.compress` | Goldilocks width 16 2-to-1 compress | 36,366 | 66,185 / 71,052 |  |  |  |  |
-| `p2.glw16.merkle20` | Goldilocks width 16 depth-20 Merkle path | 727,549 | 1,324,531 / 1,421,861 |  |  |  |  |
-| `p2.glw16.pair32` | Goldilocks width 16 hash of two 32-byte values | 36,639 | 66,419 / 71,296 |  |  |  |  |
+| `p2.glw12.perm` | Goldilocks width 12 Poseidon2 permutation | 27,768 | 48,148 / 51,481 |  |  |  |  |
+| `p2.glw12.hash8` | Goldilocks width 12 hash of 8 elements | 27,940 | 48,246 / 51,581 |  |  |  |  |
+| `p2.glw12.hash16` | Goldilocks width 12 hash of 16 elements | 55,863 | 96,438 / 103,104 |  |  |  |  |
+| `p2.glw12.hash64` | Goldilocks width 12 hash of 64 elements | 223,323 | 385,508 / 412,179 |  |  |  |  |
+| `p2.glw12.compress` | Goldilocks width 12 2-to-1 compress | 27,795 | 48,227 / 51,557 |  |  |  |  |
+| `p2.glw12.merkle20` | Goldilocks width 12 depth-20 Merkle path | 555,765 | 964,595 / 1,031,322 |  |  |  |  |
+| `p2.glw12.pair32` | Goldilocks width 12 hash of two 32-byte values | 55,773 | 96,578 / 103,252 |  |  |  |  |
+| `p2.glw16.perm` | Goldilocks width 16 Poseidon2 permutation | 36,336 | 63,225 / 67,753 |  |  |  |  |
+| `p2.glw16.hash8` | Goldilocks width 16 hash of 8 elements | 36,517 | 63,331 / 67,859 |  |  |  |  |
+| `p2.glw16.hash16` | Goldilocks width 16 hash of 16 elements | 73,016 | 126,564 / 135,610 |  |  |  |  |
+| `p2.glw16.hash64` | Goldilocks width 16 hash of 64 elements | 219,330 | 379,614 / 406,776 |  |  |  |  |
+| `p2.glw16.compress` | Goldilocks width 16 2-to-1 compress | 36,366 | 63,272 / 67,804 |  |  |  |  |
+| `p2.glw16.merkle20` | Goldilocks width 16 depth-20 Merkle path | 727,549 | 1,266,275 / 1,356,877 |  |  |  |  |
+| `p2.glw16.pair32` | Goldilocks width 16 hash of two 32-byte values | 36,639 | 63,510 / 68,050 |  |  |  |  |
 
 Reference kernels (not library code):
 
@@ -445,19 +445,19 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | key | library | net CU (checks off / on) |
 |:--|:--|--:|
 | `m31.neg` | solmath-fields | 3.00 / 3.00 |
-| `m31.neg` | Plonky3 0.6.1 | 1.00 / 4.00 |
+| `m31.neg` | Plonky3 0.8.0 | 1.00 / 4.00 |
 | `qm31.neg` | solmath-fields | 15.50 / 16.00 |
 | `bb.neg` | solmath-fields | 3.00 / 3.00 |
-| `bb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `bb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
 | `bb.neg` | Starkraft stark-field | 4.13 / 4.13 |
 | `kb.neg` | solmath-fields | 3.00 / 3.00 |
-| `kb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `kb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
 | `gl.neg` | solmath-fields | 3.00 / 3.00 |
-| `gl.neg` | Plonky3 0.6.1 | 3.00 / 3.00 |
+| `gl.neg` | Plonky3 0.8.0 | 3.00 / 3.00 |
 | `gl2.neg` | solmath-fields | 5.50 / 5.50 |
-| `gl2.neg` | Plonky3 0.6.1 | 5.50 / 5.50 |
+| `gl2.neg` | Plonky3 0.8.0 | 5.50 / 5.50 |
 | `gl5.neg` | solmath-fields | 15.13 / 15.13 |
-| `gl5.neg` | Plonky3 0.6.1 | 20.63 / 20.63 |
+| `gl5.neg` | Plonky3 0.8.0 | 20.63 / 20.63 |
 
 | features | ELF bytes | .text bytes | .rodata bytes |
 |:--|--:|--:|--:|

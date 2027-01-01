@@ -478,7 +478,7 @@ fn ours_ip(k: u8, n: u32, i: &In) -> bool {
     true
 }
 
-// ---------------------------------------------------------------- Plonky3 0.6.1
+// ---------------------------------------------------------------- Plonky3 0.8.0
 
 #[inline(always)]
 fn p3_base_ops<F: p3_field::PrimeField32>(k: u8, n: u32, i: &In) -> bool {
@@ -1050,7 +1050,7 @@ fn sbpf_preview(k: u8, n: u32, i: &In) -> bool {
     true
 }
 
-// ---------------------------------------------------------------- Goldilocks (solmath-fields + Plonky3 0.6.1)
+// ---------------------------------------------------------------- Goldilocks (solmath-fields + Plonky3 0.8.0)
 
 #[inline(never)]
 fn ours_gl(k: u8, n: u32, i: &In) -> bool {

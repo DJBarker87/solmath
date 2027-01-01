@@ -24,7 +24,7 @@ macro_rules! r {
 }
 
 const OURS: &str = "solmath-fields";
-const P3: &str = "Plonky3 0.6.1";
+const P3: &str = "Plonky3 0.8.0";
 const SR: &str = "Starkraft stark-field";
 const SBPF: &str = "sbpf-stark-preview (8a8839bb)";
 const R0: &str = "risc0-core 3.0.2";

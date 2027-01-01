@@ -1,4 +1,4 @@
-| key | operation | solmath-fields | Plonky3 0.6.1 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
+| key | operation | solmath-fields | Plonky3 0.8.0 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
 |:--|:--|--:|--:|--:|--:|--:|--:|
 | `m31.add` | M31 add | 3.12 | 7.86 |  |  |  |  |
 | `m31.sub` | M31 sub | 3.88 | 7.76 / 10.8 |  |  |  |  |
@@ -12,10 +12,10 @@
 | `qm31.add` | QM31 add | 16.1 | 33.8 / 37.2 |  | 55.0 / 54.5 |  |  |
 | `qm31.sub` | QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 |  |  |  |  |
 | `qm31.neg` | QM31 neg incl. black_box | 22.6 / 23.1 |  |  |  |  |  |
-| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 374 |  | 605 |  |  |
-| `qm31.square` | QM31 square | 44.0 | 255 / 302 |  |  |  |  |
+| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 378 |  | 605 |  |  |
+| `qm31.square` | QM31 square | 44.0 | 241 / 273 |  |  |  |  |
 | `qm31.mul_base` | QM31 mul by M31 | 9.62 |  |  |  |  |  |
-| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,854 |  |  |  |  |
+| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,856 |  |  |  |  |
 | `qm31.bytes` | QM31 to/from_le_bytes round trip | 139 / 140 |  |  |  |  |  |
 | `qm31.mul_karatsuba9` | QM31 mul (mul_karatsuba9) |  |  |  | 461 |  |  |
 | `quintic.add` | Quintic add | 18.8 |  |  |  |  |  |
@@ -137,7 +137,7 @@
 | `gl2.sub` | Goldilocks Ext2 sub | 7.74 | 13.8 / 14.5 |  |  |  |  |
 | `gl2.neg` | Goldilocks Ext2 neg incl. black_box | 12.6 | 12.6 |  |  |  |  |
 | `gl2.mul` | Goldilocks Ext2 mul | 169 | 332 / 355 |  |  |  |  |
-| `gl2.square` | Goldilocks Ext2 square | 132 | 269 / 288 |  |  |  |  |
+| `gl2.square` | Goldilocks Ext2 square | 132 | 276 / 289 |  |  |  |  |
 | `gl2.mul_base` | Goldilocks Ext2 mul by base | 79.8 |  |  |  |  |  |
 | `gl2.inv` | Goldilocks Ext2 inverse | 2,758 | 1,957 / 3,374 |  |  |  |  |
 | `gl2.bytes` | Goldilocks Ext2 to/from_le_bytes round trip | 13.6 |  |  |  |  |  |
@@ -169,20 +169,20 @@
 | `p2.glw8.compress` | Goldilocks width 8 2-to-1 compress | 19,632 | 33,813 / 36,309 |  |  |  |  |
 | `p2.glw8.merkle20` | Goldilocks width 8 depth-20 Merkle path | 392,442 | 676,200 / 726,124 |  |  |  |  |
 | `p2.glw8.pair32` | Goldilocks width 8 hash of two 32-byte values | 59,081 | 101,609 / 109,074 |  |  |  |  |
-| `p2.glw12.perm` | Goldilocks width 12 Poseidon2 permutation | 27,768 | 48,341 / 51,753 |  |  |  |  |
-| `p2.glw12.hash8` | Goldilocks width 12 hash of 8 elements | 27,940 | 48,440 / 51,853 |  |  |  |  |
-| `p2.glw12.hash16` | Goldilocks width 12 hash of 16 elements | 55,863 | 96,824 / 103,647 |  |  |  |  |
-| `p2.glw12.hash64` | Goldilocks width 12 hash of 64 elements | 223,323 | 387,059 / 414,356 |  |  |  |  |
-| `p2.glw12.compress` | Goldilocks width 12 2-to-1 compress | 27,795 | 48,421 / 51,828 |  |  |  |  |
-| `p2.glw12.merkle20` | Goldilocks width 12 depth-20 Merkle path | 555,765 | 968,472 / 1,036,760 |  |  |  |  |
-| `p2.glw12.pair32` | Goldilocks width 12 hash of two 32-byte values | 55,773 | 96,964 / 103,798 |  |  |  |  |
-| `p2.glw16.perm` | Goldilocks width 16 Poseidon2 permutation | 36,336 | 66,138 / 71,002 |  |  |  |  |
-| `p2.glw16.hash8` | Goldilocks width 16 hash of 8 elements | 36,517 | 66,241 / 71,104 |  |  |  |  |
-| `p2.glw16.hash16` | Goldilocks width 16 hash of 16 elements | 73,016 | 132,392 / 142,111 |  |  |  |  |
-| `p2.glw16.hash64` | Goldilocks width 16 hash of 64 elements | 219,330 | 397,086 / 426,268 |  |  |  |  |
-| `p2.glw16.compress` | Goldilocks width 16 2-to-1 compress | 36,366 | 66,185 / 71,052 |  |  |  |  |
-| `p2.glw16.merkle20` | Goldilocks width 16 depth-20 Merkle path | 727,549 | 1,324,531 / 1,421,861 |  |  |  |  |
-| `p2.glw16.pair32` | Goldilocks width 16 hash of two 32-byte values | 36,639 | 66,419 / 71,296 |  |  |  |  |
+| `p2.glw12.perm` | Goldilocks width 12 Poseidon2 permutation | 27,768 | 48,148 / 51,481 |  |  |  |  |
+| `p2.glw12.hash8` | Goldilocks width 12 hash of 8 elements | 27,940 | 48,246 / 51,581 |  |  |  |  |
+| `p2.glw12.hash16` | Goldilocks width 12 hash of 16 elements | 55,863 | 96,438 / 103,104 |  |  |  |  |
+| `p2.glw12.hash64` | Goldilocks width 12 hash of 64 elements | 223,323 | 385,508 / 412,179 |  |  |  |  |
+| `p2.glw12.compress` | Goldilocks width 12 2-to-1 compress | 27,795 | 48,227 / 51,557 |  |  |  |  |
+| `p2.glw12.merkle20` | Goldilocks width 12 depth-20 Merkle path | 555,765 | 964,595 / 1,031,322 |  |  |  |  |
+| `p2.glw12.pair32` | Goldilocks width 12 hash of two 32-byte values | 55,773 | 96,578 / 103,252 |  |  |  |  |
+| `p2.glw16.perm` | Goldilocks width 16 Poseidon2 permutation | 36,336 | 63,225 / 67,753 |  |  |  |  |
+| `p2.glw16.hash8` | Goldilocks width 16 hash of 8 elements | 36,517 | 63,331 / 67,859 |  |  |  |  |
+| `p2.glw16.hash16` | Goldilocks width 16 hash of 16 elements | 73,016 | 126,564 / 135,610 |  |  |  |  |
+| `p2.glw16.hash64` | Goldilocks width 16 hash of 64 elements | 219,330 | 379,614 / 406,776 |  |  |  |  |
+| `p2.glw16.compress` | Goldilocks width 16 2-to-1 compress | 36,366 | 63,272 / 67,804 |  |  |  |  |
+| `p2.glw16.merkle20` | Goldilocks width 16 depth-20 Merkle path | 727,549 | 1,266,275 / 1,356,877 |  |  |  |  |
+| `p2.glw16.pair32` | Goldilocks width 16 hash of two 32-byte values | 36,639 | 63,510 / 68,050 |  |  |  |  |
 
 Reference kernels (not library code):
 
@@ -200,19 +200,19 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | key | library | net CU (checks off / on) |
 |:--|:--|--:|
 | `m31.neg` | solmath-fields | 3.00 / 3.00 |
-| `m31.neg` | Plonky3 0.6.1 | 1.00 / 4.00 |
+| `m31.neg` | Plonky3 0.8.0 | 1.00 / 4.00 |
 | `qm31.neg` | solmath-fields | 15.50 / 16.00 |
 | `bb.neg` | solmath-fields | 3.00 / 3.00 |
-| `bb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `bb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
 | `bb.neg` | Starkraft stark-field | 4.13 / 4.13 |
 | `kb.neg` | solmath-fields | 3.00 / 3.00 |
-| `kb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `kb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
 | `gl.neg` | solmath-fields | 3.00 / 3.00 |
-| `gl.neg` | Plonky3 0.6.1 | 3.00 / 3.00 |
+| `gl.neg` | Plonky3 0.8.0 | 3.00 / 3.00 |
 | `gl2.neg` | solmath-fields | 5.50 / 5.50 |
-| `gl2.neg` | Plonky3 0.6.1 | 5.50 / 5.50 |
+| `gl2.neg` | Plonky3 0.8.0 | 5.50 / 5.50 |
 | `gl5.neg` | solmath-fields | 15.13 / 15.13 |
-| `gl5.neg` | Plonky3 0.6.1 | 20.63 / 20.63 |
+| `gl5.neg` | Plonky3 0.8.0 | 20.63 / 20.63 |
 
 | features | ELF bytes | .text bytes | .rodata bytes |
 |:--|--:|--:|--:|
