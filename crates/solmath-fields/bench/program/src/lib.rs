@@ -160,28 +160,34 @@ const MERKLE_IDX: u32 = 0b1011_0110_0101_1100_1010;
 pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
     // no accounts: [0u64 count][u64 len][data]
     let d = input.add(16);
-    let op = *d;
+    let op = (*d as u16) | ((*d.add(2) as u16) << 8);
     let n = *d.add(1) as u32;
     let i = In { d };
     let ok = match op {
-        1..=9 => ours_m31(op, n, &i),
-        10..=28 => ours_m31_ext(op, n, &i),
-        30..=39 => ours_bb(op - 30, n, &i),
-        40..=46 => ours_bb4(op - 40, n, &i),
-        50..=59 => ours_kb(op - 50, n, &i),
-        60..=66 => ours_kb4(op - 60, n, &i),
-        70..=107 => ours_hash(op, n, &i),
-        110..=119 => p3_m31(op - 110, n, &i),
-        120..=131 => p3_bb(op - 120, n, &i),
-        132..=143 => p3_kb(op - 132, n, &i),
-        145..=182 => p3_hash(op, n, &i),
-        185..=199 => starkraft(op - 185, n, &i),
-        200..=205 => risc0(op - 200, n, &i),
-        210..=212 => pool(op - 210, n, &i),
-        215..=218 => monty_ref(op - 215, n, &i),
-        220..=240 => ours_new(op - 220, n, &i),
-        241..=242 => p3_qm31_extra(op - 241, n, &i),
-        243..=249 => sbpf_preview(op - 243, n, &i),
+        1..=9 => ours_m31(op as u8, n, &i),
+        10..=28 => ours_m31_ext(op as u8, n, &i),
+        30..=39 => ours_bb((op - 30) as u8, n, &i),
+        40..=46 => ours_bb4((op - 40) as u8, n, &i),
+        50..=59 => ours_kb((op - 50) as u8, n, &i),
+        60..=66 => ours_kb4((op - 60) as u8, n, &i),
+        70..=107 => ours_hash(op as u8, n, &i),
+        110..=119 => p3_m31((op - 110) as u8, n, &i),
+        120..=131 => p3_bb((op - 120) as u8, n, &i),
+        132..=143 => p3_kb((op - 132) as u8, n, &i),
+        145..=182 => p3_hash(op as u8, n, &i),
+        185..=199 => starkraft((op - 185) as u8, n, &i),
+        200..=205 => risc0((op - 200) as u8, n, &i),
+        210..=212 => pool((op - 210) as u8, n, &i),
+        215..=218 => monty_ref((op - 215) as u8, n, &i),
+        220..=240 => ours_new((op - 220) as u8, n, &i),
+        241..=242 => p3_qm31_extra((op - 241) as u8, n, &i),
+        243..=249 => sbpf_preview((op - 243) as u8, n, &i),
+        250..=257 => ed25519_pokos((op - 250) as u8, n, &i),
+        260..=265 => aten((op - 260) as u8, n, &i),
+        270..=287 => zqash((op - 270) as u8, n, &i),
+        290..=309 => audren((op - 290) as u8, n, &i),
+        320..=333 => zk9((op - 320) as u8, n, &i),
+        340..=341 => p3_w32((op - 340) as u8, n, &i),
         _ => false,
     };
     if ok {
@@ -1004,4 +1010,264 @@ fn sbpf_preview(k: u8, n: u32, i: &In) -> bool {
         _ => return false,
     }
     true
+}
+
+// ---------------------------------------------------------------- ed25519-pokos (7dfab6fd)
+
+#[inline(never)]
+fn ed25519_pokos(k: u8, n: u32, i: &In) -> bool {
+    use solana_ed25519_pokos_verifier::{raw, raw_air::RawExt};
+    let mut a: raw::Ext = [i.w(0) as u64, i.w(1) as u64, i.w(2) as u64, i.w(3) as u64];
+    let mut b: raw::Ext = [i.w(4) as u64, i.w(5) as u64, i.w(6) as u64, i.w(7) as u64];
+    let s = i.w(8) as u64;
+    let mut ra = RawExt([i.w(0), i.w(1), i.w(2), i.w(3)]);
+    let mut rb = RawExt([i.w(4), i.w(5), i.w(6), i.w(7)]);
+    match k {
+        0 => fib!(n, a, b, raw::add(a, b)),
+        1 => fib!(n, a, b, raw::sub(a, b)),
+        2 => fib!(n, a, b, raw::mul(a, b)),
+        3 => chain!(n, a, raw::mul_base(a, s)),
+        4 => fib!(n, ra, rb, ra + rb),
+        5 => fib!(n, ra, rb, ra - rb),
+        6 => chain!(n, ra, -black_box(ra)),
+        7 => fib!(n, ra, rb, ra * rb),
+        _ => return false,
+    }
+    true
+}
+
+// ---------------------------------------------------------------- aten-constraints (a9401253)
+
+#[inline(never)]
+fn aten(k: u8, n: u32, i: &In) -> bool {
+    use aten_constraints::QM31;
+    let mut a = QM31::from_u32s([i.w(0), i.w(1), i.w(2), i.w(3)]).unwrap();
+    let mut b = QM31::from_u32s([i.w(4), i.w(5), i.w(6), i.w(7)]).unwrap();
+    match k {
+        0 => fib!(n, a, b, a + b),
+        1 => fib!(n, a, b, a - b),
+        2 => chain!(n, a, -black_box(a)),
+        3 => fib!(n, a, b, a * b),
+        4 => chain!(n, a, a * a),
+        5 => chain!(n, a, a.inverse().unwrap_or(a)),
+        _ => return false,
+    }
+    true
+}
+
+// ---------------------------------------------------------------- zqash-core (ad3ab6f2)
+
+#[inline(never)]
+fn zqash(k: u8, n: u32, i: &In) -> bool {
+    use zqash_core::{
+        field::{self, Ext as ZqExt, E5, E8},
+        poseidon2,
+    };
+    let mut x = i.w(0) as u64;
+    let y = i.w(1) as u64;
+    let mut a5 = E5([i.w(0), i.w(1), i.w(2), i.w(3), i.w(4)]);
+    let mut b5 = E5([i.w(5), i.w(6), i.w(7), i.w(8), i.w(9)]);
+    let mut a8 = E8([i.w(0), i.w(1), i.w(2), i.w(3), i.w(4), i.w(5), i.w(6), i.w(7)]);
+    let mut b8 = E8([i.w(8), i.w(9), i.w(10), i.w(11), i.w(12), i.w(13), i.w(14), i.w(15)]);
+    let s = i.w(16) as u64;
+    match k {
+        0 => chain!(n, x, field::mul(x, y)),
+        1 => chain!(n, x, field::inv(x)),
+        2 => fib!(n, a5, b5, a5.add(&b5)),
+        3 => fib!(n, a5, b5, a5.sub(&b5)),
+        4 => fib!(n, a5, b5, a5.mul(&b5)),
+        5 => chain!(n, a5, a5.scale(s)),
+        6 => chain!(n, a5, a5.inverse()),
+        7 => {
+            let pow: Vec<E5> = (0..EXT_DOT_LEN)
+                .map(|j| E5([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
+                .collect();
+            let words: Vec<u32> = (0..EXT_DOT_LEN).map(|j| i.s(j + 13)).collect();
+            let mut acc = E5::zero();
+            for _ in 0..n {
+                acc = acc.add(&E5::dot(black_box(&pow[..]), black_box(&words[..])).unwrap());
+            }
+            let _ = black_box(acc);
+        }
+        8 => {
+            let c: Vec<E5> = (0..EXT_POLY_LEN)
+                .map(|j| E5([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
+                .collect();
+            let mut acc = E5::zero();
+            for _ in 0..n {
+                acc = acc.add(&E5::horner_base(black_box(&c[..]), black_box(s)));
+            }
+            let _ = black_box(acc);
+        }
+        9 => fib!(n, a8, b8, a8.add(&b8)),
+        10 => fib!(n, a8, b8, a8.sub(&b8)),
+        11 => fib!(n, a8, b8, a8.mul(&b8)),
+        12 => chain!(n, a8, a8.scale(s)),
+        13 => chain!(n, a8, a8.inverse()),
+        14 => {
+            let pow: Vec<E8> = (0..EXT_DOT_LEN)
+                .map(|j| E8(core::array::from_fn(|m| i.s(8 * j + m))))
+                .collect();
+            let words: Vec<u32> = (0..EXT_DOT_LEN).map(|j| i.s(j + 13)).collect();
+            let mut acc = E8::zero();
+            for _ in 0..n {
+                acc = acc.add(&E8::dot(black_box(&pow[..]), black_box(&words[..])).unwrap());
+            }
+            let _ = black_box(acc);
+        }
+        15 => {
+            let c: Vec<E8> = (0..EXT_POLY_LEN)
+                .map(|j| E8(core::array::from_fn(|m| i.s(8 * j + m))))
+                .collect();
+            let mut acc = E8::zero();
+            for _ in 0..n {
+                acc = acc.add(&E8::horner_base(black_box(&c[..]), black_box(s)));
+            }
+            let _ = black_box(acc);
+        }
+        16 => {
+            let mut st: [u64; 16] = core::array::from_fn(|j| i.s(j) as u64);
+            for _ in 0..n {
+                poseidon2::permute(&mut st);
+            }
+            let _ = black_box(st);
+        }
+        17 => {
+            let mut l: [u32; 8] = core::array::from_fn(|j| i.s(j));
+            let r: [u32; 8] = core::array::from_fn(|j| i.s(j + 40));
+            for _ in 0..n {
+                l = poseidon2::compress(black_box(&l), &r);
+            }
+            let _ = black_box(l);
+        }
+        _ => return false,
+    }
+    true
+}
+
+// ---------------------------------------------------------------- audren-stark-core (9192e4a0)
+
+#[inline(never)]
+fn audren(k: u8, n: u32, i: &In) -> bool {
+    use audren_stark_core::{
+        field::{dot_kb4_base, dot_kb4_kb4, dot_kb_base, Kb, Kb4},
+        poseidon2::{poseidon2_permute, poseidon2_permute_untweaked},
+    };
+    let mut x = Kb(i.w(0));
+    let y = Kb(i.w(1));
+    let mut a = Kb4([Kb(i.w(0)), Kb(i.w(1)), Kb(i.w(2)), Kb(i.w(3))]);
+    let mut b = Kb4([Kb(i.w(4)), Kb(i.w(5)), Kb(i.w(6)), Kb(i.w(7))]);
+    let s = Kb(i.w(8));
+    match k {
+        0 => chain!(n, x, x.add(y)),
+        1 => chain!(n, x, x.sub(y)),
+        2 => chain!(n, x, black_box(x).neg()),
+        3 => chain!(n, x, x.mul(y)),
+        4 => chain!(n, x, x.square()),
+        5 => chain!(n, x, Kb::from_u64((x.as_u32() as u64) ^ XK)),
+        6 => chain!(n, x, x.inv().unwrap_or(x)),
+        7 => chain!(n, x, Kb::from_canonical(black_box(x.as_u32())).unwrap_or(x)),
+        8 => fib!(n, a, b, a.add(b)),
+        9 => fib!(n, a, b, a.sub(b)),
+        10 => chain!(n, a, black_box(a).neg()),
+        11 => fib!(n, a, b, a.mul(b)),
+        12 => chain!(n, a, a.square()),
+        13 => chain!(n, a, a.scale(s)),
+        14 => chain!(n, a, a.inv().unwrap_or(a)),
+        15 => {
+            let va: Vec<Kb> = (0..IP_LEN).map(|j| Kb(i.s(j))).collect();
+            let vb: Vec<Kb> = (0..IP_LEN).map(|j| Kb(i.s(j + 7))).collect();
+            let mut acc = Kb::ZERO;
+            for _ in 0..n {
+                acc = acc.add(dot_kb_base(black_box(&va[..]), black_box(&vb[..])));
+            }
+            let _ = black_box(acc);
+        }
+        16 => {
+            let va: Vec<Kb4> = (0..EXT_DOT_LEN)
+                .map(|j| Kb4([Kb(i.s(4 * j)), Kb(i.s(4 * j + 1)), Kb(i.s(4 * j + 2)), Kb(i.s(4 * j + 3))]))
+                .collect();
+            let vb: Vec<Kb> = (0..EXT_DOT_LEN).map(|j| Kb(i.s(j + 13))).collect();
+            let mut acc = Kb4::ZERO;
+            for _ in 0..n {
+                acc = acc.add(dot_kb4_base(black_box(&va[..]), black_box(&vb[..])));
+            }
+            let _ = black_box(acc);
+        }
+        17 => {
+            const N128: usize = 128;
+            let va: Vec<Kb4> = (0..N128)
+                .map(|j| Kb4([Kb(i.s(4 * j)), Kb(i.s(4 * j + 1)), Kb(i.s(4 * j + 2)), Kb(i.s(4 * j + 3))]))
+                .collect();
+            let vb: Vec<Kb4> = (0..N128)
+                .map(|j| Kb4([Kb(i.s(4 * j + 17)), Kb(i.s(4 * j + 18)), Kb(i.s(4 * j + 19)), Kb(i.s(4 * j + 20))]))
+                .collect();
+            let mut acc = Kb4::ZERO;
+            for _ in 0..n {
+                acc = acc.add(dot_kb4_kb4(black_box(&va[..]), black_box(&vb[..])));
+            }
+            let _ = black_box(acc);
+        }
+        18 => {
+            let mut st: [Kb; 32] = core::array::from_fn(|j| Kb(i.s(j)));
+            for _ in 0..n {
+                st = poseidon2_permute_untweaked(st);
+            }
+            let _ = black_box(st);
+        }
+        19 => {
+            let mut st: [Kb; 32] = core::array::from_fn(|j| Kb(i.s(j)));
+            for _ in 0..n {
+                st = poseidon2_permute(st, 0);
+            }
+            let _ = black_box(st);
+        }
+        _ => return false,
+    }
+    true
+}
+
+// ---------------------------------------------------------------- zk9-withdraw-arith (848c8bee)
+
+#[inline(never)]
+fn zk9(k: u8, n: u32, i: &In) -> bool {
+    use zk9_field_third_party::field::{Ext, F};
+    let mut x = F::new(i.w(0)).unwrap();
+    let y = F::new(i.w(1)).unwrap();
+    let mut ea = Ext::canonical([i.w(0), i.w(1), i.w(2), i.w(3), i.w(4), i.w(5), i.w(6), i.w(7)]).unwrap();
+    let mut eb = Ext::canonical([i.w(8), i.w(9), i.w(10), i.w(11), i.w(12), i.w(13), i.w(14), i.w(15)]).unwrap();
+    let s = F::new(i.w(16)).unwrap();
+    match k {
+        0 => chain!(n, x, x + y),
+        1 => chain!(n, x, x - y),
+        2 => chain!(n, x, -black_box(x)),
+        3 => chain!(n, x, x * y),
+        4 => chain!(n, x, x.inverse().unwrap_or(x)),
+        5 => chain!(n, x, F::new(black_box(x.canonical())).unwrap_or(x)),
+        6 => chain!(n, x, F::from_montgomery(black_box(x.montgomery())).unwrap_or(x)),
+        7 => fib!(n, ea, eb, ea + eb),
+        8 => fib!(n, ea, eb, ea - eb),
+        9 => chain!(n, ea, -black_box(ea)),
+        10 => fib!(n, ea, eb, ea * eb),
+        11 => chain!(n, ea, ea.scale(s)),
+        12 => chain!(n, ea, ea.inverse().unwrap_or(ea)),
+        13 => chain!(n, ea, {
+            let mut buf = [0u8; 32];
+            let _ = ea.encode(&mut buf);
+            Ext::decode(black_box(&buf), false).unwrap_or(ea)
+        }),
+        _ => return false,
+    }
+    true
+}
+
+// ---------------------------------------------------------------- Plonky3 0.8.0 width-32 Poseidon2
+
+#[inline(never)]
+fn p3_w32(k: u8, n: u32, i: &In) -> bool {
+    match k {
+        0 => p3_p2::<_, _, 32, 16, 8>(0, n, i, p3_koala_bear::default_koalabear_poseidon2_32()),
+        1 => p3_p2::<_, _, 32, 16, 8>(0, n, i, p3_baby_bear::default_babybear_poseidon2_32()),
+        _ => false,
+    }
 }

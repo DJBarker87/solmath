@@ -71,6 +71,12 @@ meta = dict(
         "sbpf-stark-preview": "sbpf-stark-preview, github.com/Impius-Lab/sbpf-zk-bilinear rev 8a8839bb91c61b7afa2a813e6a27468b867ce688 (MIT OR Apache-2.0), used as a dependency, nothing copied",
         "risc0-core": "3.0.2 from crates.io",
         "Aspis Pool": "permute24_pool and merkle_node_compress_24_pool, vendored verbatim in bench/program/src/aspis_pool_w24.rs from public Aspis main 0313798f83b01c4b0bf468e8a402b617ec88c245",
+        "ed25519-pokos": "solana-ed25519-pokos-verifier, github.com/solana-program/ed25519-pokos-program rev 7dfab6fd35a6d69329cfbbc234346fb974274001 (Apache-2.0), used as a dependency, nothing copied",
+        "aten-constraints": "aten-constraints, github.com/kaylum54/aten rev a9401253150da7bccd3df85391e709e55ee5ed75 (Apache-2.0), used as a dependency, nothing copied",
+        "zqash-core": "zqash-core (features = [bench-sets]), github.com/Zqashxyz/zqash rev ad3ab6f2f71e1062d3efe91244be647eeeed9cbd (MIT), used as a dependency, nothing copied",
+        "audren-stark-core": "audren-stark-core (default-features = false), github.com/audren-xyz/audren rev 9192e4a0a5a5117593654e7ddfefcceb3f618810 (Apache-2.0), used as a dependency, nothing copied",
+        "zk9-withdraw-arith": "github.com/cryptoghost1ng/zk9-solana-pq-reference rev 848c8bee50fada04f5ac68be93565cf81c4356a3 (Apache-2.0); work/solana-beta-withdraw-v1/crates/arithmetic/src/field.rs vendored unmodified in bench/third_party/zk9 with LICENSE and NOTICE (upstream crate depends on untracked generated/seed.bin)",
+        "murkl": "github.com/exidz/murkl rev e13c5f97a57b0ddf28829ea50ff7cd5264c469f8: skipped; programs/stark-verifier is an Anchor 0.30 program with no license field in its Cargo.toml and no LICENSE file in the repository",
     },
 )
 doc = dict(meta=meta, cu=rows, elf_size=size, stack_frames=stack, experiments=exp)
@@ -78,7 +84,19 @@ json.dump(doc, sys.stdout, indent=1)
 print()
 
 # ---- markdown tables
-LIBS = ["solmath-fields", "Plonky3 0.8.0", "Starkraft stark-field", "sbpf-stark-preview (8a8839bb)", "risc0-core 3.0.2", "Aspis Pool (vendored)"]
+LIBS = [
+    "solmath-fields",
+    "Plonky3 0.8.0",
+    "Starkraft stark-field",
+    "sbpf-stark-preview (8a8839bb)",
+    "risc0-core 3.0.2",
+    "Aspis Pool (vendored)",
+    "ed25519-pokos (7dfab6fd)",
+    "aten-constraints (a9401253)",
+    "zqash-core (ad3ab6f2)",
+    "audren-stark-core (9192e4a0)",
+    "zk9-withdraw-arith (848c8bee)",
+]
 by = {}
 for r in rows:
     by.setdefault(r["key"], {})[r["library"]] = r
@@ -126,9 +144,11 @@ md.append("")
 md.append("| key | library | net CU (checks off / on) |")
 md.append("|:--|:--|--:|")
 for k in order:
-    if not k.endswith(".neg"):
+    if not k.endswith(".neg") and not k.endswith("_neg"):
         continue
-    base = by["baseline.black_box16" if k.startswith("qm31") else "baseline.black_box"]["reference kernel"]
+    if k.startswith("bb8"):
+        continue
+    base = by["baseline.black_box16" if (k.startswith("qm31") or k.startswith("kb4")) else "baseline.black_box"]["reference kernel"]
     for lib, r in by[k].items():
         a = r["cu_overflow_checks_off"] - base["cu_overflow_checks_off"]
         b = r["cu_overflow_checks_on"] - base["cu_overflow_checks_on"]
