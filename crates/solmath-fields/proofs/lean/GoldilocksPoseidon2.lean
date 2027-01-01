@@ -615,9 +615,9 @@ private theorem wsub_zero_val (x : U64) :
 /-- S-box `x^7` over `FGL`. -/
 theorem sbox_correct (x : U64) :
     ∃ r, goldilocks.poseidon2.sbox x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = (x.val : FGL) ^ 7 := by
-  obtain ⟨x2, hx2, _, vx2⟩ := square_raw_correct x
-  obtain ⟨x3, hx3, _, vx3⟩ := mul_raw_correct x2 x
-  obtain ⟨x6, hx6, _, vx6⟩ := square_raw_correct x3
+  obtain ⟨x2, hx2, vx2⟩ := square_lazy_correct x
+  obtain ⟨x3, hx3, vx3⟩ := mul_lazy_correct x2 x
+  obtain ⟨x6, hx6, vx6⟩ := square_lazy_correct x3
   obtain ⟨x7, hx7, cx7, vx7⟩ := mul_raw_correct x6 x
   refine ⟨x7, ?_, cx7, ?_⟩
   · unfold goldilocks.poseidon2.sbox; simp only [hx2, hx3, hx6, hx7, bind_ok]
