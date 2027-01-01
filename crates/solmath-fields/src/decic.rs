@@ -57,6 +57,7 @@ impl Decic {
     }
 
     /// Decode 40 little-endian bytes (`lo` then `hi`), rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
         if b.len() != 40 {
@@ -292,6 +293,7 @@ impl Decic {
     }
 
     /// Exact multiplicative inverse in G = F[Y]/(Y^2 + 1): (a + bY)^-1 = (a - bY) / (a^2 + b^2).
+    #[must_use = "returns None when the input is zero"]
     #[inline(never)]
     pub fn try_inv(self) -> Option<Self> {
         let norm = sum_of_squares(self.lo, self.hi);

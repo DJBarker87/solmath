@@ -516,6 +516,7 @@ impl Goldilocks {
     pub const ONE: Self = Self(1);
 
     /// Accept an integer already below `P`; `None` otherwise.
+    #[must_use = "returns None on non-canonical or invalid input"]
     #[inline(always)]
     pub const fn new(x: u64) -> Option<Self> {
         if x < P {
@@ -598,6 +599,7 @@ impl Goldilocks {
     /// The base-field inversion follows a fixed addition chain for nonzero
     /// inputs. The zero test and modular corrections depend on the data,
     /// so this function has no constant-time guarantee.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv(self) -> Option<Self> {
         if self.0 == 0 {
             return None;
@@ -630,6 +632,7 @@ impl Goldilocks {
     /// assert_eq!(x.try_inv_vartime(), x.try_inv());
     /// assert_eq!(Goldilocks::ZERO.try_inv_vartime(), None);
     /// ```
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv_vartime(self) -> Option<Self> {
         if self.0 == 0 {
             return None;
@@ -807,6 +810,7 @@ impl Goldilocks {
     /// The base-field inversion follows a fixed addition chain for nonzero
     /// inputs. The zero test and modular corrections depend on the data,
     /// so this function has no constant-time guarantee.
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -844,6 +848,7 @@ impl Goldilocks {
     /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
     /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
     /// `scratch` are unspecified.
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv_vartime(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -875,6 +880,7 @@ impl Goldilocks {
     }
 
     /// Decode eight little-endian bytes, rejecting values that are not below `P`.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub const fn from_le_bytes(b: [u8; 8]) -> Option<Self> {
         Self::new(u64::from_le_bytes(b))
@@ -907,6 +913,7 @@ impl Goldilocks {
     /// The base-field inversion follows a fixed addition chain for nonzero
     /// inputs. The zero test and modular corrections depend on the data,
     /// so this function has no constant-time guarantee.
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
     pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {
@@ -1097,6 +1104,7 @@ impl GoldilocksExt2 {
     /// The base-field inversion follows a fixed addition chain for nonzero
     /// inputs. The zero test and modular corrections depend on the data,
     /// so this function has no constant-time guarantee.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv(self) -> Option<Self> {
         let a0 = self.0[0];
         let a1 = self.0[1];
@@ -1112,6 +1120,7 @@ impl GoldilocksExt2 {
 
     /// [`Self::try_inv`] with the base-field inversion done by
     /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv_vartime(self) -> Option<Self> {
         let a0 = self.0[0];
         let a1 = self.0[1];
@@ -1205,6 +1214,7 @@ impl GoldilocksExt2 {
     /// The base-field inversion follows a fixed addition chain for nonzero
     /// inputs. The zero test and modular corrections depend on the data,
     /// so this function has no constant-time guarantee.
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -1249,6 +1259,7 @@ impl GoldilocksExt2 {
     /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
     /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
     /// `scratch` are unspecified.
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv_vartime(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -1308,6 +1319,7 @@ impl GoldilocksExt2 {
     }
 
     /// Decode 16 little-endian bytes, rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub const fn from_le_bytes(b: &[u8; 16]) -> Option<Self> {
         let a = u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
@@ -1349,6 +1361,7 @@ impl GoldilocksExt2 {
     /// The base-field inversion follows a fixed addition chain for nonzero
     /// inputs. The zero test and modular corrections depend on the data,
     /// so this function has no constant-time guarantee.
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
     pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {
@@ -1857,6 +1870,7 @@ impl GoldilocksExt5 {
     /// The base-field inversion follows a fixed addition chain for nonzero
     /// inputs. The zero test and modular corrections depend on the data,
     /// so this function has no constant-time guarantee.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv(self) -> Option<Self> {
         let f1 = frob1(self);
         let f2 = frob2(self);
@@ -1882,6 +1896,7 @@ impl GoldilocksExt5 {
 
     /// [`Self::try_inv`] with the base-field inversion done by
     /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv_vartime(self) -> Option<Self> {
         let f1 = frob1(self);
         let f2 = frob2(self);
@@ -1995,6 +2010,7 @@ impl GoldilocksExt5 {
     /// The base-field inversion follows a fixed addition chain for nonzero
     /// inputs. The zero test and modular corrections depend on the data,
     /// so this function has no constant-time guarantee.
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -2032,6 +2048,7 @@ impl GoldilocksExt5 {
     /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
     /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
     /// `scratch` are unspecified.
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv_vartime(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -2100,6 +2117,7 @@ impl GoldilocksExt5 {
     }
 
     /// Decode 40 little-endian bytes, rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub const fn from_le_bytes(b: &[u8; 40]) -> Option<Self> {
         let a0 = u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
@@ -2150,6 +2168,7 @@ impl GoldilocksExt5 {
     /// The base-field inversion follows a fixed addition chain for nonzero
     /// inputs. The zero test and modular corrections depend on the data,
     /// so this function has no constant-time guarantee.
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
     pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {

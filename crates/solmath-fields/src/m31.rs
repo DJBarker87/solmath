@@ -15,6 +15,7 @@ impl M31 {
     pub const ONE: Self = Self(1);
 
     /// Accept an integer already below `P`; `None` otherwise.
+    #[must_use = "returns None on non-canonical or invalid input"]
     #[inline(always)]
     pub const fn new(x: u32) -> Option<Self> {
         if x < P {
@@ -157,7 +158,7 @@ impl M31 {
     }
 
     /// Sum of a slice with one `mod64` reduction per `1_048_576` terms.
-    /// Processes sixteen elements per loop step; within each chunk the unreduced
+    /// Processes thirty-two elements per loop step; within each chunk the unreduced
     /// accumulator stays below `(1_048_576 + 1) * (P - 1) < 2^52 < 2^64`.
     ///
     /// ```
@@ -245,6 +246,7 @@ impl M31 {
     /// assert_eq!(xs[0].mul(out[0]), M31::ONE);
     /// assert_eq!(xs[1].mul(out[1]), M31::ONE);
     /// ```
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
     pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {
@@ -308,6 +310,7 @@ impl M31 {
     /// assert_eq!(orig[0].mul(vals[0]), M31::ONE);
     /// assert_eq!(orig[1].mul(vals[1]), M31::ONE);
     /// ```
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if scratch.len() < n {
@@ -330,6 +333,7 @@ impl M31 {
     /// Uses a fixed 37-multiplication addition chain for
     /// `P - 2 = 2^31 - 3 = (2^28 - 1) * 8 + 5` (30 squarings and 7
     /// multiplications); the only data-dependent branch is the zero test.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv(self) -> Option<Self> {
         if self.0 == 0 {
             return None;
@@ -346,6 +350,7 @@ impl M31 {
     }
 
     /// Decode four little-endian bytes, rejecting values that are not below `P`.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub const fn from_le_bytes(b: [u8; 4]) -> Option<Self> {
         Self::new(u32::from_le_bytes(b))

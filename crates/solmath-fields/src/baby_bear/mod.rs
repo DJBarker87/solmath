@@ -39,6 +39,7 @@ impl BabyBear {
     pub const ONE: Self = Self(1);
 
     /// Accept an integer already below `P`; `None` otherwise.
+    #[must_use = "returns None on non-canonical or invalid input"]
     #[inline(always)]
     pub const fn new(x: u32) -> Option<Self> {
         if x < P {
@@ -163,6 +164,7 @@ impl BabyBear {
     ///
     /// Uses a fixed 37-operation addition chain for `P - 2`; the only
     /// data-dependent branch is the zero test.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv(self) -> Option<Self> {
         if self.0 == 0 {
             return None;
@@ -198,6 +200,7 @@ impl BabyBear {
     /// assert_eq!(orig[0].mul(vals[0]), BabyBear::ONE);
     /// assert_eq!(orig[1].mul(vals[1]), BabyBear::ONE);
     /// ```
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if scratch.len() < n {
@@ -233,6 +236,7 @@ impl BabyBear {
     /// assert_eq!(xs[0].mul(out[0]), BabyBear::ONE);
     /// assert_eq!(xs[1].mul(out[1]), BabyBear::ONE);
     /// ```
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
     pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {
@@ -316,6 +320,7 @@ impl BabyBear {
     }
 
     /// Decode four little-endian bytes, rejecting values that are not below `P`.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub const fn from_le_bytes(b: [u8; 4]) -> Option<Self> {
         Self::new(u32::from_le_bytes(b))
@@ -335,6 +340,7 @@ impl BabyBear {
     }
 
     /// Decode Plonky3's Montgomery representation, rejecting `m >= P`.
+    #[must_use = "returns None if raw is outside the canonical range"]
     #[inline(always)]
     pub const fn from_monty(m: u32) -> Option<Self> {
         if m < P {
@@ -585,6 +591,7 @@ impl BabyBearExt4 {
     /// Computes the norm into `F[Y] / (Y^2 - W)` and then into `F` in `u64`
     /// with branchless `P - x` negations; every accumulated sum stays below
     /// `4 P^2 < 2^64`.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv(self) -> Option<Self> {
         let a0 = self.0[0] as u64;
         let a1 = self.0[1] as u64;
@@ -813,6 +820,7 @@ impl BabyBearExt4 {
     /// assert!(BabyBearExt4::batch_inv(&mut vals, &mut scratch));
     /// assert_eq!(e.mul(vals[0]), BabyBearExt4::ONE);
     /// ```
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -898,6 +906,7 @@ impl BabyBearExt4 {
     /// assert!(BabyBearExt4::batch_inv_into(&xs, &mut out));
     /// assert_eq!(xs[0].mul(out[0]), BabyBearExt4::ONE);
     /// ```
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
     pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {
@@ -1029,6 +1038,7 @@ impl BabyBearExt4 {
     }
 
     /// Decode 16 little-endian bytes, rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub const fn from_le_bytes(b: &[u8; 16]) -> Option<Self> {
         let a = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
@@ -1077,6 +1087,7 @@ impl BabyBearExt4Wide {
 
     /// Construct from four canonical `u64` coordinates strictly below `P`;
     /// returns `None` if any coordinate is `>= P`.
+    #[must_use = "returns None on non-canonical or invalid input"]
     #[inline(always)]
     pub const fn new(a: u64, b: u64, c: u64, d: u64) -> Option<Self> {
         if a < P64 && b < P64 && c < P64 && d < P64 {

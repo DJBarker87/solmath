@@ -74,6 +74,7 @@ impl Decic {
     }
 
     /// Decode 40 little-endian bytes (`lo` then `hi`), rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
         if b.len() != 40 {
@@ -336,6 +337,7 @@ impl Decic {
 
     /// Exact multiplicative inverse in `G = F[Y] / (Y^2 - 3)`:
     /// `(a + b*Y)^-1 = (a - b*Y) / (a^2 - 3 * b^2)`.
+    #[must_use = "returns None when the input is zero"]
     #[inline(never)]
     pub fn try_inv(self) -> Option<Self> {
         let norm = norm_sq_diff(self.lo, self.hi);
@@ -432,6 +434,7 @@ impl Decic {
     /// `false`, `vals` is unchanged and the contents of `scratch` are
     /// unspecified. Overwrites `vals` in place; for the out-of-place form that
     /// writes inverses into `out`, use [`Decic::batch_inv_into`].
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -487,6 +490,7 @@ impl Decic {
     /// assert!(KoalaBearExt10::batch_inv_into(&xs, &mut out));
     /// assert_eq!(xs[0].mul(out[0]), KoalaBearExt10::ONE);
     /// ```
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
     pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {

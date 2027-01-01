@@ -465,13 +465,14 @@ fn digest(st: &[M31; WIDTH]) -> Digest {
 /// `compress` places `left` in lanes `0..10`, `right` in lanes `10..20`, zeros
 /// in lanes `20..23`, and `domain` in lane 23, whereas [`hash`] places the
 /// first block in lanes `0..14`, `domain` in lane 14, `input.len() mod P` in
-/// lane 15, and zeros in lanes `16..24`. A 14-element hash therefore equals a
+/// lane 15, and zeros in lanes `16..24`. Any single-block hash (`x.len() <= 14`,
+/// with `p` equal to `x` zero-padded to 14 elements) therefore equals a
 /// domain-zero compression:
-/// `hash(d, &x) == compress(M31::ZERO, &x[..10], &[x[10], x[11], x[12], x[13], d, 14, 0, 0, 0, 0])`
-/// (and shorter inputs match with `x` zero-padded to 14 elements). Pass a
-/// non-zero `domain` for internal tree nodes so that lane 23 is non-zero and
-/// cannot match any single-block [`hash`] layout, or use [`merkle`] which
+/// `hash(d, x) == compress(M31::ZERO, &p[..10], &[p[10], p[11], p[12], p[13], d, M31::reduce(x.len() as u64), M31::ZERO, M31::ZERO, M31::ZERO, M31::ZERO])`.
+/// Pass a non-zero `domain` for internal tree nodes so that lane 23 is non-zero
+/// and cannot match any single-block [`hash`] layout, or use [`merkle`] which
 /// fixes a non-zero node domain and checks path depth and index range.
+#[must_use = "computed compression digest is unused"]
 pub fn compress(domain: M31, left: &Digest, right: &Digest) -> Digest {
     let mut st = [M31::ZERO; WIDTH];
     let mut i = 0usize;
@@ -496,6 +497,7 @@ pub fn compress(domain: M31, left: &Digest, right: &Digest) -> Digest {
 /// `0..14`. Single-block inputs (`input.len() <= 14`) leave lane 23 zero and
 /// therefore overlap [`compress`] when `compress` is called with `M31::ZERO`;
 /// use a non-zero domain in [`compress`] or use [`merkle`] for Merkle trees.
+#[must_use = "computed hash digest is unused"]
 pub fn hash(domain: M31, input: &[M31]) -> Digest {
     let mut st = [M31::ZERO; WIDTH];
     st[RATE] = domain;
@@ -545,6 +547,7 @@ pub mod merkle {
 
     /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
     /// (`0` = left child, `1` = right child).
+    #[must_use = "computed Merkle root is unused"]
     pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
         let mut cur = *leaf_digest;
         let mut idx = index;
@@ -565,6 +568,7 @@ pub mod merkle {
     ///
     /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
     /// equals `root`. Always pass a `depth` fixed by the program.
+    #[must_use = "Merkle path verification result must be checked"]
     pub fn verify_path(
         root: &Digest,
         leaf_digest: &Digest,

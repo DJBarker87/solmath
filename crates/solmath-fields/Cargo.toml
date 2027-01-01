@@ -10,7 +10,14 @@ documentation = "https://docs.rs/solmath-fields"
 readme = "README.md"
 keywords = ["solana", "zk", "stark", "poseidon2", "finite-fields"]
 categories = ["cryptography", "no-std::no-alloc", "mathematics"]
-include = ["src/**", "tests/**", "README.md", "LICENSE-*"]
+include = [
+    "src/**",
+    "tests/**",
+    "!tests/oracle_ed968ae/**",
+    "!tests/goldilocks_opt.rs",
+    "README.md",
+    "LICENSE-*",
+]
 
 [features]
 default = ["m31", "baby-bear", "koala-bear", "goldilocks", "poseidon2"]

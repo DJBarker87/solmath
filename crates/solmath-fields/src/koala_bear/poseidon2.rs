@@ -432,6 +432,7 @@ pub mod w16 {
     /// [`merkle`] and always verify with a depth fixed by the program via
     /// [`merkle::verify_path`], or use [`super::w24::merkle`] for
     /// domain-separated internal nodes.
+    #[must_use = "computed compression digest is unused"]
     pub fn compress(left: &Digest, right: &Digest) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         let mut i = 0usize;
@@ -456,6 +457,7 @@ pub mod w16 {
     /// `hash(d, input) == compress(&left, &right)`. Use [`merkle`] and always
     /// verify with a depth fixed by the program via [`merkle::verify_path`], or
     /// use [`super::w24::merkle`] for domain-separated internal nodes.
+    #[must_use = "computed hash digest is unused"]
     pub fn hash(domain: KoalaBear, input: &[KoalaBear]) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         st[RATE] = domain;
@@ -504,6 +506,7 @@ pub mod w16 {
 
         /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
         /// (`0` = left child, `1` = right child).
+        #[must_use = "computed Merkle root is unused"]
         pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
             let mut cur = *leaf_digest;
             let mut idx = index;
@@ -525,6 +528,7 @@ pub mod w16 {
         /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
         /// equals `root`. Because width 16 has no lane for a node domain tag, always verify with a
         /// depth fixed by the program.
+        #[must_use = "Merkle path verification result must be checked"]
         pub fn verify_path(
             root: &Digest,
             leaf_digest: &Digest,
@@ -1150,6 +1154,7 @@ pub mod w24 {
     /// `compress(KoalaBear::ZERO, &[KoalaBear::ZERO; 8], &[KoalaBear::ZERO; 8])`;
     /// passing a non-zero `domain` to either function eliminates that overlap,
     /// or use [`merkle`] which fixes a non-zero node domain in lane 23.
+    #[must_use = "computed compression digest is unused"]
     pub fn compress(domain: KoalaBear, left: &Digest, right: &Digest) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         let mut i = 0usize;
@@ -1177,6 +1182,7 @@ pub mod w24 {
     /// `compress(KoalaBear::ZERO, &[KoalaBear::ZERO; 8], &[KoalaBear::ZERO; 8])`,
     /// and passing a non-zero domain to either function (or using [`merkle`])
     /// eliminates that overlap.
+    #[must_use = "computed hash digest is unused"]
     pub fn hash(domain: KoalaBear, input: &[KoalaBear]) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         st[RATE] = domain;
@@ -1227,6 +1233,7 @@ pub mod w24 {
 
         /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
         /// (`0` = left child, `1` = right child).
+        #[must_use = "computed Merkle root is unused"]
         pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
             let mut cur = *leaf_digest;
             let mut idx = index;
@@ -1247,6 +1254,7 @@ pub mod w24 {
         ///
         /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
         /// equals `root`. Always pass a `depth` fixed by the program.
+        #[must_use = "Merkle path verification result must be checked"]
         pub fn verify_path(
             root: &Digest,
             leaf_digest: &Digest,

@@ -375,6 +375,7 @@ pub mod w8 {
     /// zero-padded to 4 elements and `right` is `[d, n, 0, 0]`). Always fix the
     /// depth in the program when calling [`merkle::verify_path`], or use
     /// [`super::w12::merkle`] for a separate node domain.
+    #[must_use = "computed compression digest is unused"]
     pub fn compress(left: &Digest, right: &Digest) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         let mut i = 0usize;
@@ -399,6 +400,7 @@ pub mod w8 {
     /// `hash(d, input) == compress(&left, &right)`. Always fix the depth in the
     /// program when calling [`merkle::verify_path`], or use
     /// [`super::w12::merkle`] for a separate node domain.
+    #[must_use = "computed hash digest is unused"]
     pub fn hash(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         st[RATE] = domain;
@@ -447,6 +449,7 @@ pub mod w8 {
 
         /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
         /// (`0` = left child, `1` = right child).
+        #[must_use = "computed Merkle root is unused"]
         pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
             let mut cur = *leaf_digest;
             let mut idx = index;
@@ -468,6 +471,7 @@ pub mod w8 {
         /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
         /// equals `root`. Because width 8 has no lane for a node domain tag, always verify with a
         /// depth fixed by the program.
+        #[must_use = "Merkle path verification result must be checked"]
         pub fn verify_path(
             root: &Digest,
             leaf_digest: &Digest,
@@ -812,6 +816,7 @@ pub mod w12 {
     /// For example, hashing an empty slice with domain zero gives the same
     /// digest as compressing two zero digests with domain zero.
     /// Use [`merkle::node`] to set lane 11 to [`merkle::NODE_DOMAIN`].
+    #[must_use = "computed compression digest is unused"]
     pub fn compress(domain: Goldilocks, left: &Digest, right: &Digest) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         let mut i = 0usize;
@@ -828,6 +833,7 @@ pub mod w12 {
     /// Sponge hash. This sponge layout is this crate's own (placing `domain`
     /// and `input.len() mod P` in the capacity) and is not Plonky3's
     /// `PaddingFreeSponge`.
+    #[must_use = "computed hash digest is unused"]
     pub fn hash(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         st[RATE] = domain;
@@ -878,6 +884,7 @@ pub mod w12 {
 
         /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
         /// (`0` = left child, `1` = right child).
+        #[must_use = "computed Merkle root is unused"]
         pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
             let mut cur = *leaf_digest;
             let mut idx = index;
@@ -898,6 +905,7 @@ pub mod w12 {
         ///
         /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
         /// equals `root`. Always pass a `depth` fixed by the program.
+        #[must_use = "Merkle path verification result must be checked"]
         pub fn verify_path(
             root: &Digest,
             leaf_digest: &Digest,
@@ -1295,6 +1303,7 @@ pub mod w16 {
     /// For example, hashing an empty slice with domain zero gives the same
     /// digest as compressing two zero digests with domain zero.
     /// Use [`merkle::node`] to set lane 15 to [`merkle::NODE_DOMAIN`].
+    #[must_use = "computed compression digest is unused"]
     pub fn compress(domain: Goldilocks, left: &Digest, right: &Digest) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         let mut i = 0usize;
@@ -1311,6 +1320,7 @@ pub mod w16 {
     /// Sponge hash. This sponge layout is this crate's own (placing `domain`
     /// and `input.len() mod P` in the capacity) and is not Plonky3's
     /// `PaddingFreeSponge`.
+    #[must_use = "computed hash digest is unused"]
     pub fn hash(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         st[RATE] = domain;
@@ -1361,6 +1371,7 @@ pub mod w16 {
 
         /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
         /// (`0` = left child, `1` = right child).
+        #[must_use = "computed Merkle root is unused"]
         pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
             let mut cur = *leaf_digest;
             let mut idx = index;
@@ -1381,6 +1392,7 @@ pub mod w16 {
         ///
         /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
         /// equals `root`. Always pass a `depth` fixed by the program.
+        #[must_use = "Merkle path verification result must be checked"]
         pub fn verify_path(
             root: &Digest,
             leaf_digest: &Digest,

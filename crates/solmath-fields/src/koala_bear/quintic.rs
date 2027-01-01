@@ -63,6 +63,7 @@ impl Quintic {
     }
 
     /// Construct from five canonical `u32` limbs, returning `None` if any limb is `>= P`.
+    #[must_use = "returns None if any limb is >= P"]
     #[inline(always)]
     pub const fn from_limbs(limbs: [u32; 5]) -> Option<Self> {
         if limbs[0] < P_U32
@@ -84,6 +85,7 @@ impl Quintic {
     }
 
     /// Decode 20 little-endian bytes, rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
         if b.len() != 20 {
@@ -558,6 +560,7 @@ impl Quintic {
     }
 
     /// Multiplicative inverse in `Quintic`, or `None` for zero.
+    #[must_use = "returns None when the input is zero"]
     #[inline(always)]
     pub fn try_inv(self) -> Option<Self> {
         inv_f(self)
@@ -785,6 +788,7 @@ impl Quintic {
     /// `scratch` are unspecified. Overwrites `vals` in place; for the
     /// out-of-place form that writes inverses into `out`, use
     /// [`Quintic::batch_inv_into`].
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -835,6 +839,7 @@ impl Quintic {
     /// assert_eq!(xs[0].mul(out[0]), KoalaBearExt5::ONE);
     /// assert_eq!(xs[1].mul(out[1]), KoalaBearExt5::ONE);
     /// ```
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
     pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {
@@ -1220,7 +1225,7 @@ pub fn sum_products4(x: [Quintic; 4], y: [Quintic; 4]) -> Quintic {
 
 /// Precomputed Frobenius matrix for `x -> x^P` in `F = KoalaBear[X] / (X^5 + X^2 - 1)`,
 /// matching Plonky3 0.8.0's `TrinomialQuinticData::FROBENIUS_COEFFS`.
-/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P)` for `k = 0..4`.
+/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P)` for `k = 0..=3`.
 pub const FROB1: [[u64; 5]; 4] = [
     [
         1_576_402_667,
@@ -1253,7 +1258,7 @@ pub const FROB1: [[u64; 5]; 4] = [
 ];
 
 /// Precomputed Frobenius matrix for `x -> x^(P^2)` in `F = KoalaBear[X] / (X^5 + X^2 - 1)`.
-/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P^2)` for `k = 0..4`.
+/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P^2)` for `k = 0..=3`.
 pub const FROB2: [[u64; 5]; 4] = [
     [
         361_322_221,
@@ -1329,6 +1334,7 @@ pub const fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
 /// [`FROB2`], extracts the base-field norm `N(x) = (x * adj)_0 = c0 + c5 - c8`,
 /// and inverts `N(x)` with `KoalaBear::try_inv` (fixed 37-op addition chain;
 /// the only data-dependent branch is the zero test on `N(x)`).
+#[must_use = "returns None when the input is zero"]
 #[inline(never)]
 pub fn inv_f(x: Quintic) -> Option<Quintic> {
     let t1 = frob_apply(x, &FROB1);

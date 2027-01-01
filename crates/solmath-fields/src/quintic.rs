@@ -92,6 +92,7 @@ impl Quintic {
     }
 
     /// Construct from five canonical `u32` limbs, returning `None` if any limb is `>= P`.
+    #[must_use = "returns None if any limb is >= P"]
     #[inline(always)]
     pub fn from_limbs(limbs: [u32; 5]) -> Option<Self> {
         if limbs[0] < P_U32
@@ -113,6 +114,7 @@ impl Quintic {
     }
 
     /// Decode 20 little-endian bytes, rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
         if b.len() != 20 {
@@ -532,6 +534,7 @@ impl Quintic {
     }
 
     /// Multiplicative inverse in `Quintic`, or `None` for zero.
+    #[must_use = "returns None when the input is zero"]
     #[inline(always)]
     pub fn try_inv(self) -> Option<Self> {
         inv_f(self)
@@ -735,9 +738,11 @@ pub fn pack_base4(x: &[Quintic; 4]) -> Quintic {
 
 /// Delayed-reduction dense dot product in F.
 ///
-/// Each raw product limb is at most `64 * P = 137_438_953_408`, so up to
-/// `134_217_728` (`2^27`) calls to [`DenseDot::push`] keep every `u64`
-/// accumulator limb strictly below `2^64`.
+/// Each raw product limb from [`Quintic::mul_raw`] is at most
+/// `8 * (P - 1) = 17_179_869_168` (`< 2^34`, strictly below the `64 * P` cap
+/// used in the Lean proof), so up to `1_073_741_825` calls to [`DenseDot::push`]
+/// (and in particular the `134_217_728` (`2^27`) calls proved under the `64 * P`
+/// cap) keep every `u64` accumulator limb strictly below `2^64`.
 #[derive(Clone, Copy)]
 pub struct DenseDot {
     sums: [u64; 5],
@@ -752,9 +757,10 @@ impl DenseDot {
 
     /// Accumulate `x * y` into the running sum.
     ///
-    /// Correct for up to `134_217_728` (`2^27`) calls to `push` on one
-    /// accumulator; past that limit the `u64` accumulator limbs wrap modulo
-    /// `2^64`.
+    /// Proved without wrap for up to `134_217_728` (`2^27`) calls under the
+    /// conservative `64 * P` Lean cap, and safe for up to `1_073_741_825` calls
+    /// under [`Quintic::mul_raw`]'s `8 * (P - 1)` bound; past `1_073_741_825`
+    /// calls the `u64` accumulator limbs may wrap modulo `2^64`.
     #[inline(always)]
     pub fn push(&mut self, x: Quintic, y: Quintic) {
         let r = x.mul_raw(y);
@@ -935,7 +941,7 @@ pub fn sum_products4(x: [Quintic; 4], y: [Quintic; 4]) -> Quintic {
 // --- Frobenius matrices and Itoh-Tsujii inversion ---
 
 /// Precomputed Frobenius matrix for `x -> x^P` in `F = M31[X] / (X^5 - X - 6)`.
-/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P)` for `k = 0..4`.
+/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P)` for `k = 0..=3`.
 pub const FROB1: [[u64; 5]; 4] = [
     [89_056_166, 821_439_466, 1_434_984_012, 274_035_591, 962_421_616],
     [1_575_193_960, 802_879_846, 352_792_069, 921_634_472, 178_491_197],
@@ -944,7 +950,7 @@ pub const FROB1: [[u64; 5]; 4] = [
 ];
 
 /// Precomputed Frobenius matrix for `x -> x^(P^2)` in `F = M31[X] / (X^5 - X - 6)`.
-/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P^2)` for `k = 0..4`.
+/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P^2)` for `k = 0..=3`.
 pub const FROB2: [[u64; 5]; 4] = [
     [860_940_477, 237_334_376, 920_720_767, 310_683_805, 534_437_139],
     [1_066_539_686, 1_064_181_584, 1_092_209_854, 460_519_946, 1_888_050_863],
@@ -1056,6 +1062,7 @@ fn m31_inv_chain(x: M31) -> M31 {
 /// let inv = inv_f(a).unwrap();
 /// assert_eq!(a.mul(inv), Quintic::ONE);
 /// ```
+#[must_use = "returns None when the input is zero"]
 #[inline(never)]
 pub fn inv_f(x: Quintic) -> Option<Quintic> {
     if x == Quintic::ZERO {
@@ -1092,6 +1099,7 @@ pub struct QuinticCirclePoint {
 
 impl QuinticCirclePoint {
     /// Construct a circle point `(x, y)`, returning `None` unless `x^2 + y^2 == 1`.
+    #[must_use = "returns None on non-canonical or invalid input"]
     #[inline(always)]
     pub fn new(x: Quintic, y: Quintic) -> Option<Self> {
         if x.square().add(y.square()) == Quintic::ONE {
@@ -1133,6 +1141,8 @@ pub fn double_x_f(x: Quintic) -> Quintic {
 /// Rational circle parameterisation phi(t) = ((1 - t^2)/(1 + t^2), 2t/(1 + t^2)) over F \ M31.
 /// Because p = 2^31 - 1 == 3 (mod 4) and 5 is odd, -1 is a non-square in F, so 1 + t^2 != 0
 /// on all of F and phi maps F \ M31 bijectively onto C(F) \ C(M31).
+/// Returns `None` when `t` lies in the base field `M31` (limbs `1..5` all zero).
+#[must_use = "returns None when t is in the base field M31"]
 #[inline(never)]
 pub fn circle_point_from_param_f(t: Quintic) -> Option<QuinticCirclePoint> {
     if (t.0[1] | t.0[2] | t.0[3] | t.0[4]) == 0 {
