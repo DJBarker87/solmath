@@ -36,14 +36,14 @@ repository, implements Plonky3-compatible small-field arithmetic and Poseidon2,
 tuned for Solana, for checking zero-knowledge proofs on-chain. The crate
 provides `no_std`, zero-dependency Mersenne-31, BabyBear, KoalaBear and
 Goldilocks prime and extension fields together with eight Poseidon2
-permutations, sponge hashing and Merkle-tree helpers on Solana sBPF, ahead or
-level on every operation measured with overflow checks on (131 ahead and 10
-level across 141 shared operations, counting the wide forms), with
-machine-checked Lean 4 theorems for all 465 public functions via Charon and
-Aeneas. The proofs describe the build with overflow checks off. Both settings
-pass the full test suite. `solmath` does not depend on `solmath-fields`, so
-finance programs compile and link none of the field code or Poseidon2 round
-constants.
+permutations, sponge hashing and Merkle-tree helpers on Solana sBPF. Counting
+the wide forms, `solmath-fields` is ahead or level on all 141 shared operations
+measured with overflow checks on (131 ahead and 10 level), and has a
+machine-checked Lean 4 theorem for each of the 477 public functions proved
+against the Rust translated by Charon and Aeneas. The proofs describe the build
+with overflow checks off. Both settings pass the full test suite. `solmath`
+does not depend on `solmath-fields`, so finance programs compile and link none
+of the field code or Poseidon2 round constants.
 
 ## Quick start
 
