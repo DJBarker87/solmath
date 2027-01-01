@@ -4,7 +4,7 @@ document on stdout, and write bench/out/TABLES.md with the same numbers.
 
     make_results.py PLATFORM_TOOLS_DIR
 """
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, "out")
@@ -57,8 +57,8 @@ meta = dict(
     measured="all figures are measured compute units from Mollusk; none are estimated",
     method="CU(high step count) - CU(low step count), divided by (steps difference x operations per step); setup cancels",
     source_revision=os.environ.get("SOURCE_REVISION") or sh("git", "rev-parse", "HEAD"),
-    translation_funs_sha256="bb81d6e2076494e85b259d113cdeb248d5bdae0a5bd1691756a420d61a339f4d",
-    translation_types_sha256="411e6ad15b93e482e6c762157d668fb52332302d006111bbb53787ad71b35b03",
+    translation_funs_sha256=hashlib.sha256(open(os.path.join(here, "../proofs/lean/SolmathFields/Funs.lean"), "rb").read()).hexdigest(),
+    translation_types_sha256=hashlib.sha256(open(os.path.join(here, "../proofs/lean/SolmathFields/Types.lean"), "rb").read()).hexdigest(),
     src_dirty=bool(sh("git", "status", "--porcelain", "--", "../src")),
     target="sbpfv3-solana-solana (sBPF v3)",
     platform_tools=open(os.path.join(tools, "version.md")).read().split()[0] + " (Anza platform-tools v1.57; anza-xyz/rust commit)",

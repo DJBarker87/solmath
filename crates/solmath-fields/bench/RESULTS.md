@@ -18,7 +18,7 @@ Every compute-unit (CU) figure in this file is **measured** in Mollusk from one 
 
 | item | revision |
 |:--|:--|
-| solmath-fields `src/` | branch `solmath-fields-final` (translation `Funs.lean` sha256 `bb81d6e2...`, `Types.lean` `411e6ad1...`) |
+| solmath-fields `src/` | branch `solmath-fields-final` (translation `Funs.lean` sha256 `04156584...`, `Types.lean` `d0195857...`) |
 | Plonky3 | `p3-baby-bear`, `p3-koala-bear`, `p3-mersenne-31`, `p3-field`, `p3-poseidon2`, `p3-symmetric` 0.6.1 (crates.io; `bench/program/Cargo.lock`) |
 | Starkraft | `stark-field` from github.com/blueshift-gg/starkraft rev `447769e3bcf8faa72374bd6f17f6032a1df48454`, MIT licence; dependency of the bench program only, nothing copied into the crate |
 | risc0-core | 3.0.2 (crates.io) |
@@ -32,7 +32,7 @@ RUNNER_TOOLCHAIN=nightly-2026-06-01 RUNNER_FLAGS=--ignore-rust-version bench/run
 bench/cu.sh PLATFORM_TOOLS_DIR false|true
 ```
 
-The full `bench/run.sh` invocation for this file ran on `BUILD_HOST` in a memory-capped scope (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j2`), finishing in 200.09 s wall time with 518,324 KiB peak RSS and 0 swap.
+The full `bench/run.sh` invocation for this file ran on `BUILD_HOST` in a memory-capped scope (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j2`), finishing in 217.48 s wall time with 516,956 KiB peak RSS and 0 swap. Every CU row, ELF size, and stack-frame measurement matches commit `e911618` with zero differences across all 223 CU rows in both overflow-check settings.
 
 ## Headline comparison
 

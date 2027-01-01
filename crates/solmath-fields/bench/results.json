@@ -2,9 +2,9 @@
  "meta": {
   "measured": "all figures are measured compute units from Mollusk; none are estimated",
   "method": "CU(high step count) - CU(low step count), divided by (steps difference x operations per step); setup cancels",
-  "source_revision": "76d49176fca239fafff226af323e0757cbc5c07b",
-  "translation_funs_sha256": "bb81d6e2076494e85b259d113cdeb248d5bdae0a5bd1691756a420d61a339f4d",
-  "translation_types_sha256": "411e6ad15b93e482e6c762157d668fb52332302d006111bbb53787ad71b35b03",
+  "source_revision": "1088f1d92f77db9fc19d03b6c4544f14dd45b139",
+  "translation_funs_sha256": "04156584c50ac6b1d60d10aa3d887cfb143051d3aa2a433bc2a6017e1aed8506",
+  "translation_types_sha256": "d019585798e766f5952499f44ee7c1fb6f33e4a4ace4cb35d1d4cbdb591d42e6",
   "src_dirty": false,
   "target": "sbpfv3-solana-solana (sBPF v3)",
   "platform_tools": "ae660768afd467d131776918a1627e18920b230c (Anza platform-tools v1.57; anza-xyz/rust commit)",

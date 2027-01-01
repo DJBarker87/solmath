@@ -4,21 +4,22 @@ All numbers below are measured or checked on branch `solmath-fields-final` from 
 
 ## Counts and formal verification figures
 
-- **Public functions**: 167 `pub fn` / `pub const fn` items (up from 155 at `ff2d420`: 19 added, 7 made private or `pub(crate)` in `quintic`).
+- **Public functions**: 167 `pub fn` / `pub const fn` items (up from 155 at `ff2d420`: 19 added, 6 made private or `pub(crate)` in `quintic`, and 1 dead helper `quintic::m31_inv` removed).
 - **Proof coverage (`proofs/coverage.sh`)**: `167/167` public functions covered, `177` theorem references verified, `14` Lean proof files free of `sorry`, `axiom`, `native_decide`, and `admit`.
-- **Lean theorem and lemma declarations**: `985` total across the 14 proof files (up from `679` at `ff2d420`: `9` internal helper statements changed, `75` internal helpers removed, `381` added). Every public-API theorem listed in `proofs/coverage.tsv` at `ff2d420` (including M31 width-24 `SolmathFields.Correct.permute_correct`, `SolmathFields.Correct.compress_correct`, and `SolmathFields.Correct.hash_correct`) is byte-identical in statement (see `proofs/STATEMENTS-DIFF.md`).
-- **Axioms (`proofs/AXIOMS.txt`)**: `200` `#print axioms` lines; every line is within `[propext, Classical.choice, Quot.sound]`.
+- **Lean theorem and lemma declarations**: `983` total across the 14 proof files (up from `679` at `ff2d420`: `9` internal helper statements changed, `77` removed, `381` added). Every theorem listed in `proofs/coverage.tsv` at `ff2d420` for functions that remain in the crate (including M31 width-24 `SolmathFields.Correct.permute_correct`, `SolmathFields.Correct.compress_correct`, and `SolmathFields.Correct.hash_correct`) is byte-identical in statement; `m31_inv_correct` and `m31_inv_pow` were removed with the deleted dead helper `quintic::m31_inv` (see `proofs/STATEMENTS-DIFF.md`).
+- **Axioms (`proofs/AXIOMS.txt`)**: `198` `#print axioms` lines; every line is within `[propext, Classical.choice, Quot.sound]`.
 - **Translation toolchain**: Charon `0.1.315`, Aeneas `0d21a9ec7bbbb110110cacc14464a47fd71c8705` (`nightly-2026.11.10-0d21a9e`), Rust `nightly-2026-09-17`, Lean `4.36.0-rc2`.
-- **Translation SHA-256 hashes** (`proofs/translate.sh`, exit 0, wall 91.01 s, peak RSS 1,247,592 KiB, swap 0):
-  - `proofs/lean/SolmathFields/Types.lean`: `411e6ad15b93e482e6c762157d668fb52332302d006111bbb53787ad71b35b03`
-  - `proofs/lean/SolmathFields/Funs.lean`: `bb81d6e2076494e85b259d113cdeb248d5bdae0a5bd1691756a420d61a339f4d`
+- **Translation SHA-256 hashes** (`proofs/translate.sh`, exit 0, wall 99.32 s, peak RSS 1,276,660 KiB, swap 0):
+  - `proofs/lean/SolmathFields/Types.lean`: `d019585798e766f5952499f44ee7c1fb6f33e4a4ace4cb35d1d4cbdb591d42e6`
+  - `proofs/lean/SolmathFields/Funs.lean`: `04156584c50ac6b1d60d10aa3d887cfb143051d3aa2a433bc2a6017e1aed8506`
   - `proofs/lean/SolmathFields/FunsExternal.lean`: `df057687415ebcab088479eb4fb4e51ae348ffb6d4e8f5ac268910e811604889`
-- **Empty-object proof replay (`proofs/check.sh`)**: exit `0`, wall `294.56 s`, peak RSS `7,074,280 KiB` (~6.75 GiB), swap `0`, `all proofs checked`.
+- **Empty-object proof replay (`proofs/check.sh`)**: exit `0`, wall `357.52 s`, peak RSS `7,058,512 KiB` (~6.73 GiB), swap `0`, `all proofs checked`.
 - **Stack and ELF size (sBPF v3, platform-tools v1.57)**:
   - Deepest stack frame: `288` bytes (`poseidon2::permute`), down from `392` bytes at `ff2d420`; all 109 public-function probes are well below the 4,096-byte sBPF frame limit.
   - Minimal program ELF sizes: bare `800` B; `m31` `2,944` B; `m31 + poseidon2` `17,560` B; `baby-bear` `3,560` B; `baby-bear + poseidon2` `59,408` B; `koala-bear` `3,072` B; `koala-bear + poseidon2` `48,632` B.
 - **Tests**: `15` differential tests (`tests/differential.rs`) + `3` optimisation/stress tests (`tests/m31_opt.rs`) + `20` doctests, all passing in both `overflow-checks=off` and `overflow-checks=on` release builds.
-- **Package**: `19` files, `304.3 KiB` uncompressed (`59.9 KiB` compressed `.crate`).
+- **Package**: `19` files, `309.5 KiB` uncompressed (`60.1 KiB` compressed `.crate`; exact byte count and SHA-256 recorded in `bench/out/release-record.md`).
+- **CU stability vs `e911618`**: zero differences across all 223 measured CU rows in both overflow-check settings, all ELF sizes, and all stack frames.
 
 ## Headline CU table (measured in Mollusk, sBPF v3, platform-tools v1.57)
 
@@ -125,13 +126,13 @@ All numbers below are measured or checked on branch `solmath-fields-final` from 
 
 ## API changes since `ff2d420`
 
-### Made private or `pub(crate)` (7 items in `quintic`)
+### Made private, `pub(crate)`, or removed (7 items in `quintic`)
 
 - `quintic::Quintic::mul_raw` (internal helper; no longer `pub`)
 - `quintic::fold_m31` (internal helper; no longer `pub`)
 - `quintic::frob_apply` (internal helper; no longer `pub`)
 - `quintic::inv_f` (made `pub(crate)`; public entry point is `Quintic::try_inv`)
-- `quintic::m31_inv` (made `pub(crate)`; currently unused after `M31::try_inv` and `quintic::inv_f` switched to dedicated chains)
+- `quintic::m31_inv` (removed; unused after `M31::try_inv` and `quintic::inv_f` switched to dedicated chains)
 - `quintic::red1` (internal helper; no longer `pub`)
 - `quintic::red_u64` (internal helper; no longer `pub`)
 
