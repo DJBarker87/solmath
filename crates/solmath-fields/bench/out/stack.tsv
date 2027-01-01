@@ -1,15 +1,29 @@
+320	320	kb5_batch_inv
+304	320	bb5_batch_inv
 288	320	(own frame) poseidon2::permute
+216	256	(own frame) koala_bear::decic::5D::try_inv
 216	256	p2_babybear_w24_permute
 216	256	p2_koalabear_w24_permute
 216	256	p2_m31_w24_permute
 184		(own frame) decic::5D::try_inv
 184		p2_m31_w24_compress
+176		(own frame) baby_bear::decic::5D::try_inv
+168		kb10_mul
 160		(own frame) poseidon2::add_col_reduce_init_partial
 152		p2_babybear_w24_compress
 152		p2_koalabear_w24_compress
+144		(own frame) koala_bear::quintic::7Q::eval_poly
+144		kb5_pow
+136		(own frame) baby_bear::quintic::7Q::eval_poly
+136		(own frame) koala_bear::quintic::inv_f
 136		decic_mul
+128	128	bb10_mul
+128	128	bb5_pow
 128	128	quintic_pow
 120	128	(own frame) quintic::inv_f
+120	128	bb5_eval_poly
+120	128	kb5_dot_product
+120	128	kb5_eval_poly
 120	128	p2_babybear_w16_compress
 120	128	p2_babybear_w16_permute
 120	128	p2_koalabear_w16_compress
@@ -17,12 +31,16 @@
 112	128	babybearext4_batch_inv
 112	128	koalabearext4_batch_inv
 96	128	(own frame) baby_bear::12Ba::eval_poly
+96	128	(own frame) baby_bear::quintic::inv_f
 96	128	(own frame) koala_bear::13Ko::eval_poly
 96	128	babybearext4_eval_poly
+96	128	bb10_try_inv
 96	128	decic_try_inv
+96	128	kb10_try_inv
 96	128	koalabearext4_eval_poly
 88	128	babybearext4_dot_product
 88	128	koalabearext4_dot_product
+80	128	bb5_dot_product
 72	384	p2_babybear_w24_hash64
 72	384	p2_koalabear_w24_hash64
 64	320	p2_babybear_w16_hash64
@@ -30,9 +48,14 @@
 64	384	p2_m31_w24_hash64
 48	64	(own frame) poseidon2::full_round_carry
 48	64	(own frame) poseidon2::partial_k2_last
+44	64	bb5_try_inv
+44	64	kb5_try_inv
 44	64	quintic_try_inv
 40	64	babybear_batch_inv
 40	64	decic_square
+40	64	kb10_mul_f
+40	64	kb10_square
+40	64	kb5_mul
 40	64	koalabear_batch_inv
 40	64	m31_batch_inv_in_place
 32	64	m31_batch_inv
@@ -42,6 +65,8 @@
 24	64	qm31_mul
 24	64	qm31_try_inv
 16	64	(own frame) koala_bear::poseidon2::w24::permute_lanes
+16	64	bb10_square
+16	64	bb5_mul
 8	64	(own frame) koala_bear::poseidon2::w16::mix_all_cols
 8	64	babybearext4_mul
 8	64	koalabearext4_mul
@@ -135,10 +160,33 @@
 0	0	babybearext4_square
 0	0	babybearext4_sub
 0	0	babybearext4_to_le_bytes
+0	0	bb10_add
+0	0	bb10_from_le_bytes
+0	0	bb10_mul_base
+0	0	bb10_mul_f
+0	0	bb10_sub
+0	0	bb5_add
+0	0	bb5_dot_base
+0	0	bb5_frobenius
+0	0	bb5_from_le_bytes
+0	0	bb5_mul_base
+0	0	bb5_square
+0	0	bb5_sub
 0	0	decic_add
 0	0	decic_from_le_bytes
 0	0	decic_sub
-0	0	decic_to_le_bytes
+0	0	kb10_add
+0	0	kb10_from_le_bytes
+0	0	kb10_mul_base
+0	0	kb10_sub
+0	0	kb10_to_le_bytes
+0	0	kb5_add
+0	0	kb5_dot_base
+0	0	kb5_frobenius
+0	0	kb5_from_le_bytes
+0	0	kb5_mul_base
+0	0	kb5_square
+0	0	kb5_sub
 0	0	koalabear_add
 0	0	koalabear_dot_product
 0	0	koalabear_eval_poly

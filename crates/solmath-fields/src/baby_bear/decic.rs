@@ -307,10 +307,14 @@ impl Decic {
     pub fn dot_base(a: &[Self], b: &[BabyBear]) -> Self {
         let n = if a.len() < b.len() { a.len() } else { b.len() };
         let mut lo = super::quintic::ScalarDot::new();
-        let mut hi = super::quintic::ScalarDot::new();
         let mut i = 0usize;
         while i < n {
             lo.push(a[i].lo, b[i]);
+            i = i.wrapping_add(1);
+        }
+        let mut hi = super::quintic::ScalarDot::new();
+        let mut i = 0usize;
+        while i < n {
             hi.push(a[i].hi, b[i]);
             i = i.wrapping_add(1);
         }
@@ -320,31 +324,42 @@ impl Decic {
     /// Inner product of a `Decic` slice with a `Quintic` slice over their common length.
     pub fn dot_f(a: &[Self], b: &[F]) -> Self {
         let n = if a.len() < b.len() { a.len() } else { b.len() };
-        let mut acc = DenseDotGF::new();
+        let mut lo = F::ZERO;
         let mut i = 0usize;
         while i < n {
-            acc.push(a[i], b[i]);
+            lo = a[i].lo.mul_add(b[i], lo);
             i = i.wrapping_add(1);
         }
-        acc.finish()
+        let mut hi = F::ZERO;
+        let mut i = 0usize;
+        while i < n {
+            hi = a[i].hi.mul_add(b[i], hi);
+            i = i.wrapping_add(1);
+        }
+        Self { lo, hi }
     }
 
     /// Inner product of two `Decic` slices over their common length.
     pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
         let n = if a.len() < b.len() { a.len() } else { b.len() };
-        let mut p0 = DenseDot::new();
-        let mut p1 = DenseDot::new();
-        let mut p2 = DenseDot::new();
+        let mut s0 = F::ZERO;
         let mut i = 0usize;
         while i < n {
-            p0.push(a[i].lo, b[i].lo);
-            p1.push(a[i].hi, b[i].hi);
-            p2.push(a[i].lo.add(a[i].hi), b[i].lo.add(b[i].hi));
+            s0 = a[i].lo.mul_add(b[i].lo, s0);
             i = i.wrapping_add(1);
         }
-        let s0 = p0.finish();
-        let s1 = p1.finish();
-        let s2 = p2.finish();
+        let mut s1 = F::ZERO;
+        let mut i = 0usize;
+        while i < n {
+            s1 = a[i].hi.mul_add(b[i].hi, s1);
+            i = i.wrapping_add(1);
+        }
+        let mut s2 = F::ZERO;
+        let mut i = 0usize;
+        while i < n {
+            s2 = a[i].lo.add(a[i].hi).mul_add(b[i].lo.add(b[i].hi), s2);
+            i = i.wrapping_add(1);
+        }
         let lo = F([
             red1((s0.0[0] as u64).wrapping_add(W_U64.wrapping_mul(s1.0[0] as u64))),
             red1((s0.0[1] as u64).wrapping_add(W_U64.wrapping_mul(s1.0[1] as u64))),

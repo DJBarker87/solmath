@@ -184,10 +184,10 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         243..=249 => sbpf_preview(op as u8 - 243, n, &i),
         256..=270 => ours_bb5((op - 256) as u8, n, &i),
         272..=277 => p3_bb5((op - 272) as u8, n, &i),
-        280..=291 => ours_bb10((op - 280) as u8, n, &i),
+        280..=293 => ours_bb10((op - 280) as u8, n, &i),
         300..=314 => ours_kb5((op - 300) as u8, n, &i),
         316..=321 => p3_kb5((op - 316) as u8, n, &i),
-        324..=335 => ours_kb10((op - 324) as u8, n, &i),
+        324..=337 => ours_kb10((op - 324) as u8, n, &i),
         _ => false,
     };
     if ok {
@@ -1177,6 +1177,23 @@ macro_rules! ours_ext10_bench {
                     }
                     let _ = black_box(&vals);
                 }
+                12 => {
+                    let gs: Vec<G> = (0..EXT_POLY_LEN)
+                        .map(|j| {
+                            G::new(
+                                F([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                                F([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                            )
+                        })
+                        .collect();
+                    let bs: Vec<B> = (0..EXT_POLY_LEN).map(|j| B::reduce(i.s(j + 13) as u64)).collect();
+                    let mut acc = G::ZERO;
+                    for _ in 0..n {
+                        acc = acc.add(G::dot_base(black_box(&gs[..]), black_box(&bs[..])));
+                    }
+                    let _ = black_box(acc);
+                }
+                13 => fib!(n, a, b, a.mul_add(b, a)),
                 _ => return false,
             }
             true

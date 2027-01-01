@@ -25,34 +25,2574 @@ noncomputable section
 
 namespace SolmathFields
 
+/-- [solmath_fields::baby_bear::decic::W_U64]
+    Source: 'src/baby_bear/decic.rs', lines 15:0-15:26
+    Visibility: public -/
+@[global_simps, irreducible] def baby_bear.decic.W_U64 : Std.U64 := 11#u64
+
+/-- [solmath_fields::baby_bear::decic::{impl core::clone::Clone for solmath_fields::baby_bear::decic::Decic}::clone]:
+    Source: 'src/baby_bear/decic.rs', lines 18:9-18:14
+    Visibility: public -/
+def baby_bear.decic.Decic.Insts.CoreCloneClone.clone
+  (self : baby_bear.decic.Decic) : Result baby_bear.decic.Decic := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::baby_bear::decic::{impl core::clone::Clone for solmath_fields::baby_bear::decic::Decic}]
+    Source: 'src/baby_bear/decic.rs', lines 18:9-18:14 -/
+@[reducible]
+def baby_bear.decic.Decic.Insts.CoreCloneClone : core.clone.Clone
+  baby_bear.decic.Decic := {
+  clone := baby_bear.decic.Decic.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::baby_bear::decic::{impl core::marker::Copy for solmath_fields::baby_bear::decic::Decic}]
+    Source: 'src/baby_bear/decic.rs', lines 18:16-18:20 -/
+@[reducible]
+def baby_bear.decic.Decic.Insts.CoreMarkerCopy : core.marker.Copy
+  baby_bear.decic.Decic := {
+  cloneInst := baby_bear.decic.Decic.Insts.CoreCloneClone
+}
+
+/-- [solmath_fields::baby_bear::quintic::{impl core::fmt::Debug for solmath_fields::baby_bear::quintic::Quintic}::fmt]:
+    Source: 'src/baby_bear/quintic.rs', lines 62:22-62:27
+    Visibility: public -/
+def baby_bear.quintic.Quintic.Insts.CoreFmtDebug.fmt
+  (self : baby_bear.quintic.Quintic) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  let dyn :=
+    Dyn.mk _ (core.fmt.DebugShared (Array.Insts.CoreFmtDebug 5#usize
+      core.fmt.DebugU32)) self
+  core.fmt.Formatter.debug_tuple_field1_finish f (toStr "Quintic") dyn
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::fmt::Debug for solmath_fields::baby_bear::quintic::Quintic}]
+    Source: 'src/baby_bear/quintic.rs', lines 62:22-62:27 -/
+@[reducible]
+def baby_bear.quintic.Quintic.Insts.CoreFmtDebug : core.fmt.Debug
+  baby_bear.quintic.Quintic := {
+  fmt := baby_bear.quintic.Quintic.Insts.CoreFmtDebug.fmt
+}
+
+/-- [solmath_fields::baby_bear::decic::{impl core::fmt::Debug for solmath_fields::baby_bear::decic::Decic}::fmt]:
+    Source: 'src/baby_bear/decic.rs', lines 18:22-18:27
+    Visibility: public -/
+def baby_bear.decic.Decic.Insts.CoreFmtDebug.fmt
+  (self : baby_bear.decic.Decic) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  let dyn := Dyn.mk _ baby_bear.quintic.Quintic.Insts.CoreFmtDebug self.lo
+  let dyn1 :=
+    Dyn.mk _ (core.fmt.DebugShared
+      baby_bear.quintic.Quintic.Insts.CoreFmtDebug) self.hi
+  core.fmt.Formatter.debug_struct_field2_finish f (toStr "Decic") (toStr "lo")
+    dyn (toStr "hi") dyn1
+
+/-- Trait implementation: [solmath_fields::baby_bear::decic::{impl core::fmt::Debug for solmath_fields::baby_bear::decic::Decic}]
+    Source: 'src/baby_bear/decic.rs', lines 18:22-18:27 -/
+@[reducible]
+def baby_bear.decic.Decic.Insts.CoreFmtDebug : core.fmt.Debug
+  baby_bear.decic.Decic := {
+  fmt := baby_bear.decic.Decic.Insts.CoreFmtDebug.fmt
+}
+
+/-- [solmath_fields::baby_bear::quintic::{impl core::default::Default for solmath_fields::baby_bear::quintic::Quintic}::default]:
+    Source: 'src/baby_bear/quintic.rs', lines 62:29-62:36
+    Visibility: public -/
+def baby_bear.quintic.Quintic.Insts.CoreDefaultDefault.default
+  : Result baby_bear.quintic.Quintic := do
+  let a ← core.default.DefaultArray.default 5#usize core.default.DefaultU32
+  ok a
+
+/-- [solmath_fields::baby_bear::decic::{impl core::default::Default for solmath_fields::baby_bear::decic::Decic}::default]:
+    Source: 'src/baby_bear/decic.rs', lines 18:29-18:36
+    Visibility: public -/
+def baby_bear.decic.Decic.Insts.CoreDefaultDefault.default
+  : Result baby_bear.decic.Decic := do
+  let q ← baby_bear.quintic.Quintic.Insts.CoreDefaultDefault.default
+  ok { lo := q, hi := q }
+
+/-- Trait implementation: [solmath_fields::baby_bear::decic::{impl core::default::Default for solmath_fields::baby_bear::decic::Decic}]
+    Source: 'src/baby_bear/decic.rs', lines 18:29-18:36 -/
+@[reducible]
+def baby_bear.decic.Decic.Insts.CoreDefaultDefault : core.default.Default
+  baby_bear.decic.Decic := {
+  default := baby_bear.decic.Decic.Insts.CoreDefaultDefault.default
+}
+
+/-- Trait implementation: [solmath_fields::baby_bear::decic::{impl core::marker::StructuralPartialEq for solmath_fields::baby_bear::decic::Decic}]
+    Source: 'src/baby_bear/decic.rs', lines 18:38-18:47 -/
+@[reducible]
+def baby_bear.decic.Decic.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq baby_bear.decic.Decic := {
+}
+
+/-- [solmath_fields::baby_bear::quintic::{impl core::cmp::PartialEq<solmath_fields::baby_bear::quintic::Quintic> for solmath_fields::baby_bear::quintic::Quintic}::eq]:
+    Source: 'src/baby_bear/quintic.rs', lines 62:38-62:47
+    Visibility: public -/
+def baby_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq
+  (self : baby_bear.quintic.Quintic) (other : baby_bear.quintic.Quintic) :
+  Result Bool
+  := do
+  core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
+
+/-- [solmath_fields::baby_bear::decic::{impl core::cmp::PartialEq<solmath_fields::baby_bear::decic::Decic> for solmath_fields::baby_bear::decic::Decic}::eq]:
+    Source: 'src/baby_bear/decic.rs', lines 18:38-18:47
+    Visibility: public -/
+def baby_bear.decic.Decic.Insts.CoreCmpPartialEqDecic.eq
+  (self : baby_bear.decic.Decic) (other : baby_bear.decic.Decic) :
+  Result Bool
+  := do
+  let b ←
+    baby_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq self.lo other.lo
+  if b
+  then
+    baby_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq self.hi other.hi
+  else ok false
+
+/-- Trait implementation: [solmath_fields::baby_bear::decic::{impl core::cmp::PartialEq<solmath_fields::baby_bear::decic::Decic> for solmath_fields::baby_bear::decic::Decic}]
+    Source: 'src/baby_bear/decic.rs', lines 18:38-18:47 -/
+@[reducible]
+def baby_bear.decic.Decic.Insts.CoreCmpPartialEqDecic : core.cmp.PartialEq
+  baby_bear.decic.Decic baby_bear.decic.Decic := {
+  eq := baby_bear.decic.Decic.Insts.CoreCmpPartialEqDecic.eq
+}
+
+/-- [solmath_fields::baby_bear::decic::{impl core::cmp::Eq for solmath_fields::baby_bear::decic::Decic}::assert_fields_are_eq]:
+    Source: 'src/baby_bear/decic.rs', lines 18:49-18:51
+    Visibility: public -/
+def baby_bear.decic.Decic.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : baby_bear.decic.Decic) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [solmath_fields::baby_bear::decic::{impl core::cmp::Eq for solmath_fields::baby_bear::decic::Decic}]
+    Source: 'src/baby_bear/decic.rs', lines 18:49-18:51 -/
+@[reducible]
+def baby_bear.decic.Decic.Insts.CoreCmpEq : core.cmp.Eq baby_bear.decic.Decic
+  := {
+  partialEqInst := baby_bear.decic.Decic.Insts.CoreCmpPartialEqDecic
+  assert_fields_are_eq :=
+    baby_bear.decic.Decic.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::ZERO]
+    Source: 'src/baby_bear/quintic.rs', lines 67:4-67:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.quintic.Quintic.ZERO : baby_bear.quintic.Quintic :=
+  let a := Array.repeat 5#usize 0#u32
+  a
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::ZERO]
+    Source: 'src/baby_bear/decic.rs', lines 28:4-28:61
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.decic.Decic.ZERO : baby_bear.decic.Decic :=
+  { lo := baby_bear.quintic.Quintic.ZERO, hi := baby_bear.quintic.Quintic.ZERO
+  }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::ONE]
+    Source: 'src/baby_bear/quintic.rs', lines 69:4-69:48
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.quintic.Quintic.ONE : baby_bear.quintic.Quintic :=
+  Array.make 5#usize [ 1#u32, 0#u32, 0#u32, 0#u32, 0#u32 ]
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::ONE]
+    Source: 'src/baby_bear/decic.rs', lines 30:4-30:59
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.decic.Decic.ONE : baby_bear.decic.Decic :=
+  { lo := baby_bear.quintic.Quintic.ONE, hi := baby_bear.quintic.Quintic.ZERO }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::Y]
+    Source: 'src/baby_bear/decic.rs', lines 32:4-32:57
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.decic.Decic.Y : baby_bear.decic.Decic :=
+  { lo := baby_bear.quintic.Quintic.ZERO, hi := baby_bear.quintic.Quintic.ONE }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::new]:
+    Source: 'src/baby_bear/decic.rs', lines 36:4-38:5
+    Visibility: public -/
+def baby_bear.decic.Decic.new
+  (lo : baby_bear.quintic.Quintic) (hi : baby_bear.quintic.Quintic) :
+  Result baby_bear.decic.Decic
+  := do
+  ok { lo, hi }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::from_f]:
+    Source: 'src/baby_bear/decic.rs', lines 42:4-44:5
+    Visibility: public -/
+def baby_bear.decic.Decic.from_f
+  (lo : baby_bear.quintic.Quintic) : Result baby_bear.decic.Decic := do
+  ok { lo, hi := baby_bear.quintic.Quintic.ZERO }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::from_base]:
+    Source: 'src/baby_bear/quintic.rs', lines 75:4-77:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.from_base
+  (v : baby_bear.BabyBear) : Result baby_bear.quintic.Quintic := do
+  ok (Array.make 5#usize [ v, 0#u32, 0#u32, 0#u32, 0#u32 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::from_base]:
+    Source: 'src/baby_bear/decic.rs', lines 48:4-50:5
+    Visibility: public -/
+def baby_bear.decic.Decic.from_base
+  (v : baby_bear.BabyBear) : Result baby_bear.decic.Decic := do
+  let q ← baby_bear.quintic.Quintic.from_base v
+  ok { lo := q, hi := baby_bear.quintic.Quintic.ZERO }
+
+/-- [solmath_fields::baby_bear::quintic::P_U32]
+    Source: 'src/baby_bear/quintic.rs', lines 28:0-28:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.quintic.P_U32 : Std.U32 := 2013265921#u32
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::from_limbs]:
+    Source: 'src/baby_bear/quintic.rs', lines 81:4-92:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.from_limbs
+  (limbs : Array Std.U32 5#usize) :
+  Result (Option baby_bear.quintic.Quintic)
+  := do
+  let i ← Array.index_usize limbs 0#usize
+  if i < baby_bear.quintic.P_U32
+  then
+    let i1 ← Array.index_usize limbs 1#usize
+    if i1 < baby_bear.quintic.P_U32
+    then
+      let i2 ← Array.index_usize limbs 2#usize
+      if i2 < baby_bear.quintic.P_U32
+      then
+        let i3 ← Array.index_usize limbs 3#usize
+        if i3 < baby_bear.quintic.P_U32
+        then
+          let i4 ← Array.index_usize limbs 4#usize
+          if i4 < baby_bear.quintic.P_U32
+          then ok (some limbs)
+          else ok none
+        else ok none
+      else ok none
+    else ok none
+  else ok none
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::from_le_bytes]:
+    Source: 'src/baby_bear/quintic.rs', lines 102:4-112:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.from_le_bytes
+  (b : Slice Std.U8) : Result (Option baby_bear.quintic.Quintic) := do
+  let i := Slice.len b
+  if i != 20#usize
+  then ok none
+  else
+    let i1 ← Slice.index_usize b 0#usize
+    let i2 ← Slice.index_usize b 1#usize
+    let i3 ← Slice.index_usize b 2#usize
+    let i4 ← Slice.index_usize b 3#usize
+    let l0 ←
+      lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i1, i2, i3, i4 ]))
+    let i5 ← Slice.index_usize b 4#usize
+    let i6 ← Slice.index_usize b 5#usize
+    let i7 ← Slice.index_usize b 6#usize
+    let i8 ← Slice.index_usize b 7#usize
+    let l1 ←
+      lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i5, i6, i7, i8 ]))
+    let i9 ← Slice.index_usize b 8#usize
+    let i10 ← Slice.index_usize b 9#usize
+    let i11 ← Slice.index_usize b 10#usize
+    let i12 ← Slice.index_usize b 11#usize
+    let l2 ←
+      lift (core.num.U32.from_le_bytes
+        (Array.make 4#usize [ i9, i10, i11, i12 ]))
+    let i13 ← Slice.index_usize b 12#usize
+    let i14 ← Slice.index_usize b 13#usize
+    let i15 ← Slice.index_usize b 14#usize
+    let i16 ← Slice.index_usize b 15#usize
+    let l3 ←
+      lift (core.num.U32.from_le_bytes
+        (Array.make 4#usize [ i13, i14, i15, i16 ]))
+    let i17 ← Slice.index_usize b 16#usize
+    let i18 ← Slice.index_usize b 17#usize
+    let i19 ← Slice.index_usize b 18#usize
+    let i20 ← Slice.index_usize b 19#usize
+    let l4 ←
+      lift (core.num.U32.from_le_bytes
+        (Array.make 4#usize [ i17, i18, i19, i20 ]))
+    baby_bear.quintic.Quintic.from_limbs
+      (Array.make 5#usize [ l0, l1, l2, l3, l4 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::from_le_bytes]:
+    Source: 'src/baby_bear/decic.rs', lines 54:4-67:5
+    Visibility: public -/
+def baby_bear.decic.Decic.from_le_bytes
+  (b : Slice Std.U8) : Result (Option baby_bear.decic.Decic) := do
+  let i := Slice.len b
+  if i != 40#usize
+  then ok none
+  else
+    let s ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) b
+        { «end» := 20#usize }
+    let o ← baby_bear.quintic.Quintic.from_le_bytes s
+    match o with
+    | none => ok none
+    | some v =>
+      let s1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) b
+          { start := 20#usize, «end» := 40#usize }
+      let o1 ← baby_bear.quintic.Quintic.from_le_bytes s1
+      match o1 with
+      | none => ok none
+      | some v1 => ok (some { lo := v, hi := v1 })
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::write_le_bytes]:
+    Source: 'src/baby_bear/quintic.rs', lines 124:4-130:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.write_le_bytes
+  (self : baby_bear.quintic.Quintic) (out : Array Std.U8 20#usize) :
+  Result (Array Std.U8 20#usize)
+  := do
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out
+      { start := 0#usize, «end» := 4#usize }
+  let i ← Array.index_usize self 0#usize
+  let a ← lift (core.num.U32.to_le_bytes i)
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let out1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out1
+      { start := 4#usize, «end» := 8#usize }
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (core.num.U32.to_le_bytes i1)
+  let s4 ← lift (Array.to_slice a1)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  let out2 := index_mut_back1 s5
+  let (s6, index_mut_back2) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out2
+      { start := 8#usize, «end» := 12#usize }
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (core.num.U32.to_le_bytes i2)
+  let s7 ← lift (Array.to_slice a2)
+  let s8 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s6 s7
+  let out3 := index_mut_back2 s8
+  let (s9, index_mut_back3) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out3
+      { start := 12#usize, «end» := 16#usize }
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (core.num.U32.to_le_bytes i3)
+  let s10 ← lift (Array.to_slice a3)
+  let s11 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s9 s10
+  let out4 := index_mut_back3 s11
+  let (s12, index_mut_back4) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out4
+      { start := 16#usize, «end» := 20#usize }
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (core.num.U32.to_le_bytes i4)
+  let s13 ← lift (Array.to_slice a4)
+  let s14 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s12 s13
+  ok (index_mut_back4 s14)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::to_le_bytes]:
+    Source: 'src/baby_bear/quintic.rs', lines 116:4-120:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.to_le_bytes
+  (self : baby_bear.quintic.Quintic) : Result (Array Std.U8 20#usize) := do
+  let out := Array.repeat 20#usize 0#u8
+  baby_bear.quintic.Quintic.write_le_bytes self out
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::to_le_bytes]:
+    Source: 'src/baby_bear/decic.rs', lines 71:4-76:5
+    Visibility: public -/
+def baby_bear.decic.Decic.to_le_bytes
+  (self : baby_bear.decic.Decic) : Result (Array Std.U8 40#usize) := do
+  let out := Array.repeat 40#usize 0#u8
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) out
+      { «end» := 20#usize }
+  let a ← baby_bear.quintic.Quintic.to_le_bytes self.lo
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let out1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out1
+      { start := 20#usize, «end» := 40#usize }
+  let a1 ← baby_bear.quintic.Quintic.to_le_bytes self.hi
+  let s4 ← lift (Array.to_slice a1)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  ok (index_mut_back1 s5)
+
+/-- [solmath_fields::baby_bear::quintic::P_U64]
+    Source: 'src/baby_bear/quintic.rs', lines 25:0-25:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.quintic.P_U64 : Std.U64 := 2013265921#u64
+
+/-- [solmath_fields::baby_bear::quintic::red1]:
+    Source: 'src/baby_bear/quintic.rs', lines 51:0-53:1
+    Visibility: public -/
+def baby_bear.quintic.red1 (x : Std.U64) : Result Std.U32 := do
+  let i ← x % baby_bear.quintic.P_U64
+  ok (UScalar.cast .U32 i)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::add]:
+    Source: 'src/baby_bear/quintic.rs', lines 134:4-142:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.add
+  (self : baby_bear.quintic.Quintic) (rhs : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← Array.index_usize rhs 0#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add i4 baby_bear.quintic.P_U64)
+  let i6 ← baby_bear.quintic.red1 i5
+  let i7 ← Array.index_usize self 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← Array.index_usize rhs 1#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← lift (core.num.U64.wrapping_add i8 i10)
+  let i12 ← lift (core.num.U64.wrapping_add i11 baby_bear.quintic.P_U64)
+  let i13 ← baby_bear.quintic.red1 i12
+  let i14 ← Array.index_usize self 2#usize
+  let i15 ← lift (UScalar.cast .U64 i14)
+  let i16 ← Array.index_usize rhs 2#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_add i15 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i18 baby_bear.quintic.P_U64)
+  let i20 ← baby_bear.quintic.red1 i19
+  let i21 ← Array.index_usize self 3#usize
+  let i22 ← lift (UScalar.cast .U64 i21)
+  let i23 ← Array.index_usize rhs 3#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← lift (core.num.U64.wrapping_add i22 i24)
+  let i26 ← lift (core.num.U64.wrapping_add i25 baby_bear.quintic.P_U64)
+  let i27 ← baby_bear.quintic.red1 i26
+  let i28 ← Array.index_usize self 4#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← Array.index_usize rhs 4#usize
+  let i31 ← lift (UScalar.cast .U64 i30)
+  let i32 ← lift (core.num.U64.wrapping_add i29 i31)
+  let i33 ← lift (core.num.U64.wrapping_add i32 baby_bear.quintic.P_U64)
+  let i34 ← baby_bear.quintic.red1 i33
+  ok (Array.make 5#usize [ i6, i13, i20, i27, i34 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::add]:
+    Source: 'src/baby_bear/decic.rs', lines 80:4-82:5
+    Visibility: public -/
+def baby_bear.decic.Decic.add
+  (self : baby_bear.decic.Decic) (rhs : baby_bear.decic.Decic) :
+  Result baby_bear.decic.Decic
+  := do
+  let q ← baby_bear.quintic.Quintic.add self.lo rhs.lo
+  let q1 ← baby_bear.quintic.Quintic.add self.hi rhs.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::add_f]:
+    Source: 'src/baby_bear/decic.rs', lines 86:4-88:5
+    Visibility: public -/
+def baby_bear.decic.Decic.add_f
+  (self : baby_bear.decic.Decic) (rhs : baby_bear.quintic.Quintic) :
+  Result baby_bear.decic.Decic
+  := do
+  let q ← baby_bear.quintic.Quintic.add self.lo rhs
+  ok { self with lo := q }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::sub::P2]
+    Source: 'src/baby_bear/quintic.rs', lines 147:8-147:34 -/
+@[global_simps, irreducible]
+def baby_bear.quintic.Quintic.sub.P2 : Result Std.U64 :=
+  2#u64 * baby_bear.quintic.P_U64
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::sub]:
+    Source: 'src/baby_bear/quintic.rs', lines 146:4-155:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.sub
+  (self : baby_bear.quintic.Quintic) (rhs : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← baby_bear.quintic.Quintic.sub.P2
+  let i3 ← lift (core.num.U64.wrapping_add i1 i2)
+  let i4 ← Array.index_usize rhs 0#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_sub i3 i5)
+  let i7 ← baby_bear.quintic.red1 i6
+  let i8 ← Array.index_usize self 1#usize
+  let i9 ← lift (UScalar.cast .U64 i8)
+  let i10 ← lift (core.num.U64.wrapping_add i9 i2)
+  let i11 ← Array.index_usize rhs 1#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_sub i10 i12)
+  let i14 ← baby_bear.quintic.red1 i13
+  let i15 ← Array.index_usize self 2#usize
+  let i16 ← lift (UScalar.cast .U64 i15)
+  let i17 ← lift (core.num.U64.wrapping_add i16 i2)
+  let i18 ← Array.index_usize rhs 2#usize
+  let i19 ← lift (UScalar.cast .U64 i18)
+  let i20 ← lift (core.num.U64.wrapping_sub i17 i19)
+  let i21 ← baby_bear.quintic.red1 i20
+  let i22 ← Array.index_usize self 3#usize
+  let i23 ← lift (UScalar.cast .U64 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i23 i2)
+  let i25 ← Array.index_usize rhs 3#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_sub i24 i26)
+  let i28 ← baby_bear.quintic.red1 i27
+  let i29 ← Array.index_usize self 4#usize
+  let i30 ← lift (UScalar.cast .U64 i29)
+  let i31 ← lift (core.num.U64.wrapping_add i30 i2)
+  let i32 ← Array.index_usize rhs 4#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_sub i31 i33)
+  let i35 ← baby_bear.quintic.red1 i34
+  ok (Array.make 5#usize [ i7, i14, i21, i28, i35 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::sub]:
+    Source: 'src/baby_bear/decic.rs', lines 92:4-94:5
+    Visibility: public -/
+def baby_bear.decic.Decic.sub
+  (self : baby_bear.decic.Decic) (rhs : baby_bear.decic.Decic) :
+  Result baby_bear.decic.Decic
+  := do
+  let q ← baby_bear.quintic.Quintic.sub self.lo rhs.lo
+  let q1 ← baby_bear.quintic.Quintic.sub self.hi rhs.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::sub_f]:
+    Source: 'src/baby_bear/decic.rs', lines 98:4-100:5
+    Visibility: public -/
+def baby_bear.decic.Decic.sub_f
+  (self : baby_bear.decic.Decic) (rhs : baby_bear.quintic.Quintic) :
+  Result baby_bear.decic.Decic
+  := do
+  let q ← baby_bear.quintic.Quintic.sub self.lo rhs
+  ok { self with lo := q }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::neg]:
+    Source: 'src/baby_bear/quintic.rs', lines 159:4-167:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.neg
+  (self : baby_bear.quintic.Quintic) : Result baby_bear.quintic.Quintic := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (core.num.U64.wrapping_sub baby_bear.quintic.P_U64 i1)
+  let i3 ← baby_bear.quintic.red1 i2
+  let i4 ← Array.index_usize self 1#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_sub baby_bear.quintic.P_U64 i5)
+  let i7 ← baby_bear.quintic.red1 i6
+  let i8 ← Array.index_usize self 2#usize
+  let i9 ← lift (UScalar.cast .U64 i8)
+  let i10 ← lift (core.num.U64.wrapping_sub baby_bear.quintic.P_U64 i9)
+  let i11 ← baby_bear.quintic.red1 i10
+  let i12 ← Array.index_usize self 3#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_sub baby_bear.quintic.P_U64 i13)
+  let i15 ← baby_bear.quintic.red1 i14
+  let i16 ← Array.index_usize self 4#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_sub baby_bear.quintic.P_U64 i17)
+  let i19 ← baby_bear.quintic.red1 i18
+  ok (Array.make 5#usize [ i3, i7, i11, i15, i19 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::neg]:
+    Source: 'src/baby_bear/decic.rs', lines 104:4-106:5
+    Visibility: public -/
+def baby_bear.decic.Decic.neg
+  (self : baby_bear.decic.Decic) : Result baby_bear.decic.Decic := do
+  let q ← baby_bear.quintic.Quintic.neg self.lo
+  let q1 ← baby_bear.quintic.Quintic.neg self.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::double]:
+    Source: 'src/baby_bear/quintic.rs', lines 171:4-173:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.double
+  (self : baby_bear.quintic.Quintic) : Result baby_bear.quintic.Quintic := do
+  baby_bear.quintic.Quintic.add self self
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::double]:
+    Source: 'src/baby_bear/decic.rs', lines 110:4-112:5
+    Visibility: public -/
+def baby_bear.decic.Decic.double
+  (self : baby_bear.decic.Decic) : Result baby_bear.decic.Decic := do
+  let q ← baby_bear.quintic.Quintic.double self.lo
+  let q1 ← baby_bear.quintic.Quintic.double self.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::mul_base]:
+    Source: 'src/baby_bear/quintic.rs', lines 177:4-186:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.mul_base
+  (self : baby_bear.quintic.Quintic) (rhs : baby_bear.BabyBear) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let s ← lift (UScalar.cast .U64 rhs)
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (core.num.U64.wrapping_mul i1 s)
+  let i3 ← baby_bear.quintic.red1 i2
+  let i4 ← Array.index_usize self 1#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_mul i5 s)
+  let i7 ← baby_bear.quintic.red1 i6
+  let i8 ← Array.index_usize self 2#usize
+  let i9 ← lift (UScalar.cast .U64 i8)
+  let i10 ← lift (core.num.U64.wrapping_mul i9 s)
+  let i11 ← baby_bear.quintic.red1 i10
+  let i12 ← Array.index_usize self 3#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_mul i13 s)
+  let i15 ← baby_bear.quintic.red1 i14
+  let i16 ← Array.index_usize self 4#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_mul i17 s)
+  let i19 ← baby_bear.quintic.red1 i18
+  ok (Array.make 5#usize [ i3, i7, i11, i15, i19 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_base]:
+    Source: 'src/baby_bear/decic.rs', lines 116:4-118:5
+    Visibility: public -/
+def baby_bear.decic.Decic.mul_base
+  (self : baby_bear.decic.Decic) (rhs : baby_bear.BabyBear) :
+  Result baby_bear.decic.Decic
+  := do
+  let q ← baby_bear.quintic.Quintic.mul_base self.lo rhs
+  let q1 ← baby_bear.quintic.Quintic.mul_base self.hi rhs
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::mul_lazy]:
+    Source: 'src/baby_bear/quintic.rs', lines 278:4-331:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.mul_lazy
+  (self : baby_bear.quintic.Quintic) (rhs : baby_bear.quintic.Quintic) :
+  Result (Array Std.U64 5#usize)
+  := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let i5 ← Array.index_usize rhs 0#usize
+  let b0 ← lift (UScalar.cast .U64 i5)
+  let i6 ← Array.index_usize rhs 1#usize
+  let b1 ← lift (UScalar.cast .U64 i6)
+  let i7 ← Array.index_usize rhs 2#usize
+  let b2 ← lift (UScalar.cast .U64 i7)
+  let i8 ← Array.index_usize rhs 3#usize
+  let b3 ← lift (UScalar.cast .U64 i8)
+  let i9 ← Array.index_usize rhs 4#usize
+  let b4 ← lift (UScalar.cast .U64 i9)
+  let i10 ← lift (core.num.U64.wrapping_mul a1 b4)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 b3)
+  let i12 ← lift (core.num.U64.wrapping_add i10 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul a3 b2)
+  let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul a4 b1)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let c5 ← i16 % baby_bear.quintic.P_U64
+  let i17 ← lift (core.num.U64.wrapping_mul a0 b0)
+  let i18 ← lift (Std.U64.wrapping_shl c5 1#u32)
+  let r0 ← lift (core.num.U64.wrapping_add i17 i18)
+  let i19 ← lift (core.num.U64.wrapping_mul a2 b4)
+  let i20 ← lift (core.num.U64.wrapping_mul a3 b3)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let i22 ← lift (core.num.U64.wrapping_mul a4 b2)
+  let i23 ← lift (core.num.U64.wrapping_add i21 i22)
+  let c6 ← i23 % baby_bear.quintic.P_U64
+  let i24 ← lift (core.num.U64.wrapping_mul a0 b1)
+  let i25 ← lift (core.num.U64.wrapping_mul a1 b0)
+  let i26 ← lift (core.num.U64.wrapping_add i24 i25)
+  let i27 ← lift (Std.U64.wrapping_shl c6 1#u32)
+  let r1 ← lift (core.num.U64.wrapping_add i26 i27)
+  let i28 ← lift (core.num.U64.wrapping_mul a3 b4)
+  let i29 ← lift (core.num.U64.wrapping_mul a4 b3)
+  let i30 ← lift (core.num.U64.wrapping_add i28 i29)
+  let c7 ← i30 % baby_bear.quintic.P_U64
+  let i31 ← lift (core.num.U64.wrapping_mul a0 b2)
+  let i32 ← lift (core.num.U64.wrapping_mul a1 b1)
+  let i33 ← lift (core.num.U64.wrapping_add i31 i32)
+  let i34 ← lift (core.num.U64.wrapping_mul a2 b0)
+  let i35 ← lift (core.num.U64.wrapping_add i33 i34)
+  let i36 ← lift (Std.U64.wrapping_shl c7 1#u32)
+  let r2 ← lift (core.num.U64.wrapping_add i35 i36)
+  let i37 ← lift (core.num.U64.wrapping_mul a4 b4)
+  let c8 ← i37 % baby_bear.quintic.P_U64
+  let i38 ← lift (core.num.U64.wrapping_mul a0 b3)
+  let i39 ← lift (core.num.U64.wrapping_mul a1 b2)
+  let i40 ← lift (core.num.U64.wrapping_add i38 i39)
+  let i41 ← lift (core.num.U64.wrapping_mul a2 b1)
+  let i42 ← lift (core.num.U64.wrapping_add i40 i41)
+  let i43 ← lift (core.num.U64.wrapping_mul a3 b0)
+  let i44 ← lift (core.num.U64.wrapping_add i42 i43)
+  let i45 ← lift (Std.U64.wrapping_shl c8 1#u32)
+  let r3 ← lift (core.num.U64.wrapping_add i44 i45)
+  let i46 ← lift (core.num.U64.wrapping_mul a0 b4)
+  let i47 ← lift (core.num.U64.wrapping_mul a1 b3)
+  let i48 ← lift (core.num.U64.wrapping_add i46 i47)
+  let i49 ← lift (core.num.U64.wrapping_mul a2 b2)
+  let i50 ← lift (core.num.U64.wrapping_add i48 i49)
+  let i51 ← lift (core.num.U64.wrapping_mul a3 b1)
+  let i52 ← lift (core.num.U64.wrapping_add i50 i51)
+  let i53 ← i52 % baby_bear.quintic.P_U64
+  let i54 ← lift (core.num.U64.wrapping_mul a4 b0)
+  let r4 ← lift (core.num.U64.wrapping_add i53 i54)
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::mul]:
+    Source: 'src/baby_bear/quintic.rs', lines 405:4-408:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.mul
+  (self : baby_bear.quintic.Quintic) (rhs : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let r ← baby_bear.quintic.Quintic.mul_lazy self rhs
+  let i ← Array.index_usize r 0#usize
+  let i1 ← baby_bear.quintic.red1 i
+  let i2 ← Array.index_usize r 1#usize
+  let i3 ← baby_bear.quintic.red1 i2
+  let i4 ← Array.index_usize r 2#usize
+  let i5 ← baby_bear.quintic.red1 i4
+  let i6 ← Array.index_usize r 3#usize
+  let i7 ← baby_bear.quintic.red1 i6
+  let i8 ← Array.index_usize r 4#usize
+  let i9 ← baby_bear.quintic.red1 i8
+  ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_f]:
+    Source: 'src/baby_bear/decic.rs', lines 122:4-124:5
+    Visibility: public -/
+def baby_bear.decic.Decic.mul_f
+  (self : baby_bear.decic.Decic) (rhs : baby_bear.quintic.Quintic) :
+  Result baby_bear.decic.Decic
+  := do
+  let q ← baby_bear.quintic.Quintic.mul self.lo rhs
+  let q1 ← baby_bear.quintic.Quintic.mul self.hi rhs
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::mul_add]:
+    Source: 'src/baby_bear/quintic.rs', lines 412:4-421:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.mul_add
+  (self : baby_bear.quintic.Quintic) (rhs : baby_bear.quintic.Quintic)
+  (add : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let r ← baby_bear.quintic.Quintic.mul_lazy self rhs
+  let i ← Array.index_usize r 0#usize
+  let i1 ← Array.index_usize add 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_add i i2)
+  let i4 ← baby_bear.quintic.red1 i3
+  let i5 ← Array.index_usize r 1#usize
+  let i6 ← Array.index_usize add 1#usize
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add i5 i7)
+  let i9 ← baby_bear.quintic.red1 i8
+  let i10 ← Array.index_usize r 2#usize
+  let i11 ← Array.index_usize add 2#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_add i10 i12)
+  let i14 ← baby_bear.quintic.red1 i13
+  let i15 ← Array.index_usize r 3#usize
+  let i16 ← Array.index_usize add 3#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_add i15 i17)
+  let i19 ← baby_bear.quintic.red1 i18
+  let i20 ← Array.index_usize r 4#usize
+  let i21 ← Array.index_usize add 4#usize
+  let i22 ← lift (UScalar.cast .U64 i21)
+  let i23 ← lift (core.num.U64.wrapping_add i20 i22)
+  let i24 ← baby_bear.quintic.red1 i23
+  ok (Array.make 5#usize [ i4, i9, i14, i19, i24 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_f_add]:
+    Source: 'src/baby_bear/decic.rs', lines 128:4-133:5
+    Visibility: public -/
+def baby_bear.decic.Decic.mul_f_add
+  (self : baby_bear.decic.Decic) (rhs : baby_bear.quintic.Quintic)
+  (add : baby_bear.decic.Decic) :
+  Result baby_bear.decic.Decic
+  := do
+  let q ← baby_bear.quintic.Quintic.mul_add self.lo rhs add.lo
+  let q1 ← baby_bear.quintic.Quintic.mul_add self.hi rhs add.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul::WM1]
+    Source: 'src/baby_bear/decic.rs', lines 155:8-155:35 -/
+@[global_simps, irreducible]
+def baby_bear.decic.Decic.mul.WM1 : Result Std.U64 :=
+  baby_bear.decic.W_U64 - 1#u64
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul]:
+    Source: 'src/baby_bear/decic.rs', lines 142:4-189:5
+    Visibility: public -/
+def baby_bear.decic.Decic.mul
+  (self : baby_bear.decic.Decic) (rhs : baby_bear.decic.Decic) :
+  Result baby_bear.decic.Decic
+  := do
+  let p1 ← baby_bear.quintic.Quintic.mul self.hi rhs.hi
+  let p0 ← baby_bear.quintic.Quintic.mul_lazy self.lo rhs.lo
+  let i ← Array.index_usize p0 0#usize
+  let i1 ← Array.index_usize p1 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i i3)
+  let i5 ← baby_bear.quintic.red1 i4
+  let i6 ← Array.index_usize p0 1#usize
+  let i7 ← Array.index_usize p1 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i8)
+  let i10 ← lift (core.num.U64.wrapping_add i6 i9)
+  let i11 ← baby_bear.quintic.red1 i10
+  let i12 ← Array.index_usize p0 2#usize
+  let i13 ← Array.index_usize p1 2#usize
+  let i14 ← lift (UScalar.cast .U64 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i14)
+  let i16 ← lift (core.num.U64.wrapping_add i12 i15)
+  let i17 ← baby_bear.quintic.red1 i16
+  let i18 ← Array.index_usize p0 3#usize
+  let i19 ← Array.index_usize p1 3#usize
+  let i20 ← lift (UScalar.cast .U64 i19)
+  let i21 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i18 i21)
+  let i23 ← baby_bear.quintic.red1 i22
+  let i24 ← Array.index_usize p0 4#usize
+  let i25 ← Array.index_usize p1 4#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i26)
+  let i28 ← lift (core.num.U64.wrapping_add i24 i27)
+  let i29 ← baby_bear.quintic.red1 i28
+  let sa ← baby_bear.quintic.Quintic.add self.lo self.hi
+  let sb ← baby_bear.quintic.Quintic.add rhs.lo rhs.hi
+  let p2 ← baby_bear.quintic.Quintic.mul_lazy sa sb
+  let i30 ← Array.index_usize p2 0#usize
+  let i31 ← lift (core.num.U64.wrapping_add i30 baby_bear.quintic.P_U64)
+  let i32 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 0#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_sub i31 i33)
+  let i35 ← lift (UScalar.cast .U64 i1)
+  let i36 ← baby_bear.decic.Decic.mul.WM1
+  let i37 ← lift (core.num.U64.wrapping_mul i36 i35)
+  let i38 ← lift (core.num.U64.wrapping_add i34 i37)
+  let i39 ← baby_bear.quintic.red1 i38
+  let i40 ← Array.index_usize p2 1#usize
+  let i41 ← lift (core.num.U64.wrapping_add i40 baby_bear.quintic.P_U64)
+  let i42 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 1#usize
+  let i43 ← lift (UScalar.cast .U64 i42)
+  let i44 ← lift (core.num.U64.wrapping_sub i41 i43)
+  let i45 ← lift (UScalar.cast .U64 i7)
+  let i46 ← lift (core.num.U64.wrapping_mul i36 i45)
+  let i47 ← lift (core.num.U64.wrapping_add i44 i46)
+  let i48 ← baby_bear.quintic.red1 i47
+  let i49 ← Array.index_usize p2 2#usize
+  let i50 ← lift (core.num.U64.wrapping_add i49 baby_bear.quintic.P_U64)
+  let i51 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 2#usize
+  let i52 ← lift (UScalar.cast .U64 i51)
+  let i53 ← lift (core.num.U64.wrapping_sub i50 i52)
+  let i54 ← lift (UScalar.cast .U64 i13)
+  let i55 ← lift (core.num.U64.wrapping_mul i36 i54)
+  let i56 ← lift (core.num.U64.wrapping_add i53 i55)
+  let i57 ← baby_bear.quintic.red1 i56
+  let i58 ← Array.index_usize p2 3#usize
+  let i59 ← lift (core.num.U64.wrapping_add i58 baby_bear.quintic.P_U64)
+  let i60 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 3#usize
+  let i61 ← lift (UScalar.cast .U64 i60)
+  let i62 ← lift (core.num.U64.wrapping_sub i59 i61)
+  let i63 ← lift (UScalar.cast .U64 i19)
+  let i64 ← lift (core.num.U64.wrapping_mul i36 i63)
+  let i65 ← lift (core.num.U64.wrapping_add i62 i64)
+  let i66 ← baby_bear.quintic.red1 i65
+  let i67 ← Array.index_usize p2 4#usize
+  let i68 ← lift (core.num.U64.wrapping_add i67 baby_bear.quintic.P_U64)
+  let i69 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 4#usize
+  let i70 ← lift (UScalar.cast .U64 i69)
+  let i71 ← lift (core.num.U64.wrapping_sub i68 i70)
+  let i72 ← lift (UScalar.cast .U64 i25)
+  let i73 ← lift (core.num.U64.wrapping_mul i36 i72)
+  let i74 ← lift (core.num.U64.wrapping_add i71 i73)
+  let i75 ← baby_bear.quintic.red1 i74
+  ok
+    {
+      lo := (Array.make 5#usize [ i5, i11, i17, i23, i29 ]),
+      hi := (Array.make 5#usize [ i39, i48, i57, i66, i75 ])
+    }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_add::WM1]
+    Source: 'src/baby_bear/decic.rs', lines 229:8-229:35 -/
+@[global_simps, irreducible]
+def baby_bear.decic.Decic.mul_add.WM1 : Result Std.U64 :=
+  baby_bear.decic.W_U64 - 1#u64
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::mul_add]:
+    Source: 'src/baby_bear/decic.rs', lines 196:4-273:5
+    Visibility: public -/
+def baby_bear.decic.Decic.mul_add
+  (self : baby_bear.decic.Decic) (rhs : baby_bear.decic.Decic)
+  (add : baby_bear.decic.Decic) :
+  Result baby_bear.decic.Decic
+  := do
+  let p1 ← baby_bear.quintic.Quintic.mul self.hi rhs.hi
+  let p0 ← baby_bear.quintic.Quintic.mul_lazy self.lo rhs.lo
+  let i ← Array.index_usize p0 0#usize
+  let i1 ← Array.index_usize p1 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i i3)
+  let a := add.lo
+  let i5 ← Array.index_usize a 0#usize
+  let i6 ← lift (UScalar.cast .U64 i5)
+  let i7 ← lift (core.num.U64.wrapping_add i4 i6)
+  let i8 ← baby_bear.quintic.red1 i7
+  let i9 ← Array.index_usize p0 1#usize
+  let i10 ← Array.index_usize p1 1#usize
+  let i11 ← lift (UScalar.cast .U64 i10)
+  let i12 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_add i9 i12)
+  let i14 ← Array.index_usize a 1#usize
+  let i15 ← lift (UScalar.cast .U64 i14)
+  let i16 ← lift (core.num.U64.wrapping_add i13 i15)
+  let i17 ← baby_bear.quintic.red1 i16
+  let i18 ← Array.index_usize p0 2#usize
+  let i19 ← Array.index_usize p1 2#usize
+  let i20 ← lift (UScalar.cast .U64 i19)
+  let i21 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i18 i21)
+  let i23 ← Array.index_usize a 2#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← lift (core.num.U64.wrapping_add i22 i24)
+  let i26 ← baby_bear.quintic.red1 i25
+  let i27 ← Array.index_usize p0 3#usize
+  let i28 ← Array.index_usize p1 3#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i29)
+  let i31 ← lift (core.num.U64.wrapping_add i27 i30)
+  let i32 ← Array.index_usize a 3#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_add i31 i33)
+  let i35 ← baby_bear.quintic.red1 i34
+  let i36 ← Array.index_usize p0 4#usize
+  let i37 ← Array.index_usize p1 4#usize
+  let i38 ← lift (UScalar.cast .U64 i37)
+  let i39 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i38)
+  let i40 ← lift (core.num.U64.wrapping_add i36 i39)
+  let i41 ← Array.index_usize a 4#usize
+  let i42 ← lift (UScalar.cast .U64 i41)
+  let i43 ← lift (core.num.U64.wrapping_add i40 i42)
+  let i44 ← baby_bear.quintic.red1 i43
+  let sa ← baby_bear.quintic.Quintic.add self.lo self.hi
+  let sb ← baby_bear.quintic.Quintic.add rhs.lo rhs.hi
+  let p2 ← baby_bear.quintic.Quintic.mul_lazy sa sb
+  let i45 ← Array.index_usize p2 0#usize
+  let i46 ← lift (core.num.U64.wrapping_add i45 baby_bear.quintic.P_U64)
+  let i47 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 0#usize
+  let i48 ← lift (UScalar.cast .U64 i47)
+  let i49 ← lift (core.num.U64.wrapping_sub i46 i48)
+  let i50 ← lift (UScalar.cast .U64 i1)
+  let i51 ← baby_bear.decic.Decic.mul_add.WM1
+  let i52 ← lift (core.num.U64.wrapping_mul i51 i50)
+  let i53 ← lift (core.num.U64.wrapping_add i49 i52)
+  let i54 ← lift (UScalar.cast .U64 i5)
+  let i55 ← lift (core.num.U64.wrapping_add i53 i54)
+  let a1 := add.hi
+  let i56 ← Array.index_usize a1 0#usize
+  let i57 ← lift (UScalar.cast .U64 i56)
+  let i58 ← lift (core.num.U64.wrapping_add i55 i57)
+  let i59 ← baby_bear.quintic.red1 i58
+  let i60 ← Array.index_usize p2 1#usize
+  let i61 ← lift (core.num.U64.wrapping_add i60 baby_bear.quintic.P_U64)
+  let i62 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 1#usize
+  let i63 ← lift (UScalar.cast .U64 i62)
+  let i64 ← lift (core.num.U64.wrapping_sub i61 i63)
+  let i65 ← lift (UScalar.cast .U64 i10)
+  let i66 ← lift (core.num.U64.wrapping_mul i51 i65)
+  let i67 ← lift (core.num.U64.wrapping_add i64 i66)
+  let i68 ← lift (UScalar.cast .U64 i14)
+  let i69 ← lift (core.num.U64.wrapping_add i67 i68)
+  let i70 ← Array.index_usize a1 1#usize
+  let i71 ← lift (UScalar.cast .U64 i70)
+  let i72 ← lift (core.num.U64.wrapping_add i69 i71)
+  let i73 ← baby_bear.quintic.red1 i72
+  let i74 ← Array.index_usize p2 2#usize
+  let i75 ← lift (core.num.U64.wrapping_add i74 baby_bear.quintic.P_U64)
+  let i76 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 2#usize
+  let i77 ← lift (UScalar.cast .U64 i76)
+  let i78 ← lift (core.num.U64.wrapping_sub i75 i77)
+  let i79 ← lift (UScalar.cast .U64 i19)
+  let i80 ← lift (core.num.U64.wrapping_mul i51 i79)
+  let i81 ← lift (core.num.U64.wrapping_add i78 i80)
+  let i82 ← lift (UScalar.cast .U64 i23)
+  let i83 ← lift (core.num.U64.wrapping_add i81 i82)
+  let i84 ← Array.index_usize a1 2#usize
+  let i85 ← lift (UScalar.cast .U64 i84)
+  let i86 ← lift (core.num.U64.wrapping_add i83 i85)
+  let i87 ← baby_bear.quintic.red1 i86
+  let i88 ← Array.index_usize p2 3#usize
+  let i89 ← lift (core.num.U64.wrapping_add i88 baby_bear.quintic.P_U64)
+  let i90 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 3#usize
+  let i91 ← lift (UScalar.cast .U64 i90)
+  let i92 ← lift (core.num.U64.wrapping_sub i89 i91)
+  let i93 ← lift (UScalar.cast .U64 i28)
+  let i94 ← lift (core.num.U64.wrapping_mul i51 i93)
+  let i95 ← lift (core.num.U64.wrapping_add i92 i94)
+  let i96 ← lift (UScalar.cast .U64 i32)
+  let i97 ← lift (core.num.U64.wrapping_add i95 i96)
+  let i98 ← Array.index_usize a1 3#usize
+  let i99 ← lift (UScalar.cast .U64 i98)
+  let i100 ← lift (core.num.U64.wrapping_add i97 i99)
+  let i101 ← baby_bear.quintic.red1 i100
+  let i102 ← Array.index_usize p2 4#usize
+  let i103 ← lift (core.num.U64.wrapping_add i102 baby_bear.quintic.P_U64)
+  let i104 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 4#usize
+  let i105 ← lift (UScalar.cast .U64 i104)
+  let i106 ← lift (core.num.U64.wrapping_sub i103 i105)
+  let i107 ← lift (UScalar.cast .U64 i37)
+  let i108 ← lift (core.num.U64.wrapping_mul i51 i107)
+  let i109 ← lift (core.num.U64.wrapping_add i106 i108)
+  let i110 ← lift (UScalar.cast .U64 i41)
+  let i111 ← lift (core.num.U64.wrapping_add i109 i110)
+  let i112 ← Array.index_usize a1 4#usize
+  let i113 ← lift (UScalar.cast .U64 i112)
+  let i114 ← lift (core.num.U64.wrapping_add i111 i113)
+  let i115 ← baby_bear.quintic.red1 i114
+  ok
+    {
+      lo := (Array.make 5#usize [ i8, i17, i26, i35, i44 ]),
+      hi := (Array.make 5#usize [ i59, i73, i87, i101, i115 ])
+    }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::square]:
+    Source: 'src/baby_bear/quintic.rs', lines 429:4-470:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.square
+  (self : baby_bear.quintic.Quintic) : Result baby_bear.quintic.Quintic := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let i5 ← lift (Std.U64.wrapping_shl a3 1#u32)
+  let d3_2 ← i5 % baby_bear.quintic.P_U64
+  let i6 ← lift (Std.U64.wrapping_shl a4 1#u32)
+  let d4_2 ← i6 % baby_bear.quintic.P_U64
+  let i7 ← lift (Std.U64.wrapping_shl a3 2#u32)
+  let d3_4 ← i7 % baby_bear.quintic.P_U64
+  let i8 ← lift (Std.U64.wrapping_shl a4 2#u32)
+  let d4_4 ← i8 % baby_bear.quintic.P_U64
+  let i9 ← lift (core.num.U64.wrapping_mul a0 a0)
+  let i10 ← lift (core.num.U64.wrapping_mul a1 d4_4)
+  let i11 ← lift (core.num.U64.wrapping_add i9 i10)
+  let i12 ← lift (core.num.U64.wrapping_mul a2 d3_4)
+  let i13 ← lift (core.num.U64.wrapping_add i11 i12)
+  let r0 ← baby_bear.quintic.red1 i13
+  let t1 ← lift (core.num.U64.wrapping_mul a0 a1)
+  let i14 ← lift (core.num.U64.wrapping_add t1 t1)
+  let i15 ← lift (core.num.U64.wrapping_mul a2 d4_4)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let i17 ← lift (core.num.U64.wrapping_mul a3 d3_2)
+  let i18 ← lift (core.num.U64.wrapping_add i16 i17)
+  let r1 ← baby_bear.quintic.red1 i18
+  let t2 ← lift (core.num.U64.wrapping_mul a0 a2)
+  let i19 ← lift (core.num.U64.wrapping_add t2 t2)
+  let i20 ← lift (core.num.U64.wrapping_mul a1 a1)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let i22 ← lift (core.num.U64.wrapping_mul a3 d4_4)
+  let i23 ← lift (core.num.U64.wrapping_add i21 i22)
+  let r2 ← baby_bear.quintic.red1 i23
+  let t3 ← lift (core.num.U64.wrapping_mul a1 a2)
+  let i24 ← lift (core.num.U64.wrapping_mul a0 d3_2)
+  let i25 ← lift (core.num.U64.wrapping_add t3 t3)
+  let i26 ← lift (core.num.U64.wrapping_add i24 i25)
+  let i27 ← lift (core.num.U64.wrapping_mul a4 d4_2)
+  let i28 ← lift (core.num.U64.wrapping_add i26 i27)
+  let r3 ← baby_bear.quintic.red1 i28
+  let i29 ← lift (core.num.U64.wrapping_mul a0 d4_2)
+  let i30 ← lift (core.num.U64.wrapping_mul a1 d3_2)
+  let i31 ← lift (core.num.U64.wrapping_add i29 i30)
+  let i32 ← lift (core.num.U64.wrapping_mul a2 a2)
+  let i33 ← lift (core.num.U64.wrapping_add i31 i32)
+  let r4 ← baby_bear.quintic.red1 i33
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::mul_double]:
+    Source: 'src/baby_bear/quintic.rs', lines 339:4-401:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.mul_double
+  (self : baby_bear.quintic.Quintic) (rhs : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let i5 ← Array.index_usize rhs 0#usize
+  let b0 ← lift (UScalar.cast .U64 i5)
+  let i6 ← Array.index_usize rhs 1#usize
+  let b1 ← lift (UScalar.cast .U64 i6)
+  let i7 ← Array.index_usize rhs 2#usize
+  let b2 ← lift (UScalar.cast .U64 i7)
+  let i8 ← Array.index_usize rhs 3#usize
+  let b3 ← lift (UScalar.cast .U64 i8)
+  let i9 ← Array.index_usize rhs 4#usize
+  let b4 ← lift (UScalar.cast .U64 i9)
+  let i10 ← lift (core.num.U64.wrapping_mul a1 b4)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 b3)
+  let i12 ← lift (core.num.U64.wrapping_add i10 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul a3 b2)
+  let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul a4 b1)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let c5 ← i16 % baby_bear.quintic.P_U64
+  let i17 ← lift (core.num.U64.wrapping_mul a0 b0)
+  let i18 ← lift (Std.U64.wrapping_shl c5 1#u32)
+  let s0 ← lift (core.num.U64.wrapping_add i17 i18)
+  let i19 ← lift (core.num.U64.wrapping_mul a2 b4)
+  let i20 ← lift (core.num.U64.wrapping_mul a3 b3)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let i22 ← lift (core.num.U64.wrapping_mul a4 b2)
+  let i23 ← lift (core.num.U64.wrapping_add i21 i22)
+  let c6 ← i23 % baby_bear.quintic.P_U64
+  let i24 ← lift (core.num.U64.wrapping_mul a0 b1)
+  let i25 ← lift (core.num.U64.wrapping_mul a1 b0)
+  let i26 ← lift (core.num.U64.wrapping_add i24 i25)
+  let i27 ← lift (Std.U64.wrapping_shl c6 1#u32)
+  let s1 ← lift (core.num.U64.wrapping_add i26 i27)
+  let i28 ← lift (core.num.U64.wrapping_mul a3 b4)
+  let i29 ← lift (core.num.U64.wrapping_mul a4 b3)
+  let i30 ← lift (core.num.U64.wrapping_add i28 i29)
+  let c7 ← i30 % baby_bear.quintic.P_U64
+  let i31 ← lift (core.num.U64.wrapping_mul a0 b2)
+  let i32 ← lift (core.num.U64.wrapping_mul a1 b1)
+  let i33 ← lift (core.num.U64.wrapping_add i31 i32)
+  let i34 ← lift (core.num.U64.wrapping_mul a2 b0)
+  let i35 ← lift (core.num.U64.wrapping_add i33 i34)
+  let i36 ← i35 % baby_bear.quintic.P_U64
+  let i37 ← lift (Std.U64.wrapping_shl c7 1#u32)
+  let s2 ← lift (core.num.U64.wrapping_add i36 i37)
+  let i38 ← lift (core.num.U64.wrapping_mul a4 b4)
+  let c8 ← i38 % baby_bear.quintic.P_U64
+  let i39 ← lift (core.num.U64.wrapping_mul a0 b3)
+  let i40 ← lift (core.num.U64.wrapping_mul a1 b2)
+  let i41 ← lift (core.num.U64.wrapping_add i39 i40)
+  let i42 ← lift (core.num.U64.wrapping_mul a2 b1)
+  let i43 ← lift (core.num.U64.wrapping_add i41 i42)
+  let i44 ← lift (core.num.U64.wrapping_mul a3 b0)
+  let i45 ← lift (core.num.U64.wrapping_add i43 i44)
+  let i46 ← i45 % baby_bear.quintic.P_U64
+  let i47 ← lift (Std.U64.wrapping_shl c8 1#u32)
+  let s3 ← lift (core.num.U64.wrapping_add i46 i47)
+  let i48 ← lift (core.num.U64.wrapping_mul a0 b4)
+  let i49 ← lift (core.num.U64.wrapping_mul a1 b3)
+  let i50 ← lift (core.num.U64.wrapping_add i48 i49)
+  let i51 ← lift (core.num.U64.wrapping_mul a2 b2)
+  let i52 ← lift (core.num.U64.wrapping_add i50 i51)
+  let i53 ← lift (core.num.U64.wrapping_mul a3 b1)
+  let i54 ← lift (core.num.U64.wrapping_add i52 i53)
+  let i55 ← i54 % baby_bear.quintic.P_U64
+  let i56 ← lift (core.num.U64.wrapping_mul a4 b0)
+  let s4 ← lift (core.num.U64.wrapping_add i55 i56)
+  let i57 ← lift (core.num.U64.wrapping_add s0 s0)
+  let i58 ← baby_bear.quintic.red1 i57
+  let i59 ← lift (core.num.U64.wrapping_add s1 s1)
+  let i60 ← baby_bear.quintic.red1 i59
+  let i61 ← lift (core.num.U64.wrapping_add s2 s2)
+  let i62 ← baby_bear.quintic.red1 i61
+  let i63 ← lift (core.num.U64.wrapping_add s3 s3)
+  let i64 ← baby_bear.quintic.red1 i63
+  let i65 ← lift (core.num.U64.wrapping_add s4 s4)
+  let i66 ← baby_bear.quintic.red1 i65
+  ok (Array.make 5#usize [ i58, i60, i62, i64, i66 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::square]:
+    Source: 'src/baby_bear/decic.rs', lines 277:4-289:5
+    Visibility: public -/
+def baby_bear.decic.Decic.square
+  (self : baby_bear.decic.Decic) : Result baby_bear.decic.Decic := do
+  let a2 ← baby_bear.quintic.Quintic.square self.lo
+  let b2 ← baby_bear.quintic.Quintic.square self.hi
+  let i ← Array.index_usize a2 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← Array.index_usize b2 0#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i3)
+  let i5 ← lift (core.num.U64.wrapping_add i1 i4)
+  let i6 ← baby_bear.quintic.red1 i5
+  let i7 ← Array.index_usize a2 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← Array.index_usize b2 1#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i10)
+  let i12 ← lift (core.num.U64.wrapping_add i8 i11)
+  let i13 ← baby_bear.quintic.red1 i12
+  let i14 ← Array.index_usize a2 2#usize
+  let i15 ← lift (UScalar.cast .U64 i14)
+  let i16 ← Array.index_usize b2 2#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i15 i18)
+  let i20 ← baby_bear.quintic.red1 i19
+  let i21 ← Array.index_usize a2 3#usize
+  let i22 ← lift (UScalar.cast .U64 i21)
+  let i23 ← Array.index_usize b2 3#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i24)
+  let i26 ← lift (core.num.U64.wrapping_add i22 i25)
+  let i27 ← baby_bear.quintic.red1 i26
+  let i28 ← Array.index_usize a2 4#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← Array.index_usize b2 4#usize
+  let i31 ← lift (UScalar.cast .U64 i30)
+  let i32 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i31)
+  let i33 ← lift (core.num.U64.wrapping_add i29 i32)
+  let i34 ← baby_bear.quintic.red1 i33
+  let hi ← baby_bear.quintic.Quintic.mul_double self.lo self.hi
+  ok { lo := (Array.make 5#usize [ i6, i13, i20, i27, i34 ]), hi }
+
+/-- [solmath_fields::baby_bear::quintic::DTH_ROOT_4]
+    Source: 'src/baby_bear/quintic.rs', lines 41:0-41:36 -/
+@[global_simps, irreducible]
+def baby_bear.quintic.DTH_ROOT_4 : Std.U64 := 645581151#u64
+
+/-- [solmath_fields::baby_bear::quintic::DTH_ROOT_3]
+    Source: 'src/baby_bear/quintic.rs', lines 39:0-39:38 -/
+@[global_simps, irreducible]
+def baby_bear.quintic.DTH_ROOT_3 : Std.U64 := 1956349769#u64
+
+/-- [solmath_fields::baby_bear::quintic::DTH_ROOT_2]
+    Source: 'src/baby_bear/quintic.rs', lines 37:0-37:36 -/
+@[global_simps, irreducible]
+def baby_bear.quintic.DTH_ROOT_2 : Std.U64 := 609564788#u64
+
+/-- [solmath_fields::baby_bear::quintic::DTH_ROOT]
+    Source: 'src/baby_bear/quintic.rs', lines 34:0-34:38
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.quintic.DTH_ROOT : Std.U64 := 815036133#u64
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::frobenius2]:
+    Source: 'src/baby_bear/quintic.rs', lines 511:4-519:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.frobenius2
+  (self : baby_bear.quintic.Quintic) : Result baby_bear.quintic.Quintic := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← Array.index_usize self 1#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_mul i2 baby_bear.quintic.DTH_ROOT_2)
+  let i4 ← baby_bear.quintic.red1 i3
+  let i5 ← Array.index_usize self 2#usize
+  let i6 ← lift (UScalar.cast .U64 i5)
+  let i7 ← lift (core.num.U64.wrapping_mul i6 baby_bear.quintic.DTH_ROOT_4)
+  let i8 ← baby_bear.quintic.red1 i7
+  let i9 ← Array.index_usize self 3#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← lift (core.num.U64.wrapping_mul i10 baby_bear.quintic.DTH_ROOT)
+  let i12 ← baby_bear.quintic.red1 i11
+  let i13 ← Array.index_usize self 4#usize
+  let i14 ← lift (UScalar.cast .U64 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul i14 baby_bear.quintic.DTH_ROOT_3)
+  let i16 ← baby_bear.quintic.red1 i15
+  ok (Array.make 5#usize [ i, i4, i8, i12, i16 ])
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::frobenius]:
+    Source: 'src/baby_bear/quintic.rs', lines 499:4-507:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.frobenius
+  (self : baby_bear.quintic.Quintic) : Result baby_bear.quintic.Quintic := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← Array.index_usize self 1#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_mul i2 baby_bear.quintic.DTH_ROOT)
+  let i4 ← baby_bear.quintic.red1 i3
+  let i5 ← Array.index_usize self 2#usize
+  let i6 ← lift (UScalar.cast .U64 i5)
+  let i7 ← lift (core.num.U64.wrapping_mul i6 baby_bear.quintic.DTH_ROOT_2)
+  let i8 ← baby_bear.quintic.red1 i7
+  let i9 ← Array.index_usize self 3#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← lift (core.num.U64.wrapping_mul i10 baby_bear.quintic.DTH_ROOT_3)
+  let i12 ← baby_bear.quintic.red1 i11
+  let i13 ← Array.index_usize self 4#usize
+  let i14 ← lift (UScalar.cast .U64 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul i14 baby_bear.quintic.DTH_ROOT_4)
+  let i16 ← baby_bear.quintic.red1 i15
+  ok (Array.make 5#usize [ i, i4, i8, i12, i16 ])
+
 /-- [solmath_fields::baby_bear::P]
-    Source: 'src/baby_bear/mod.rs', lines 8:0-8:31
+    Source: 'src/baby_bear/mod.rs', lines 20:0-20:31
     Visibility: public -/
 @[global_simps, irreducible] def baby_bear.P : Std.U32 := 2013265921#u32
 
 /-- [solmath_fields::baby_bear::P64]
-    Source: 'src/baby_bear/mod.rs', lines 9:0-9:37 -/
+    Source: 'src/baby_bear/mod.rs', lines 21:0-21:37 -/
 @[global_simps, irreducible]
 def baby_bear.P64 : Result Std.U64 := ok (UScalar.cast .U64 baby_bear.P)
 
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::reduce]:
+    Source: 'src/baby_bear/mod.rs', lines 51:4-53:5
+    Visibility: public -/
+def baby_bear.BabyBear.reduce (x : Std.U64) : Result baby_bear.BabyBear := do
+  let i ← baby_bear.P64
+  let i1 ← x % i
+  let i2 ← lift (UScalar.cast .U32 i1)
+  ok i2
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::mul]:
+    Source: 'src/baby_bear/mod.rs', lines 86:4-88:5
+    Visibility: public -/
+def baby_bear.BabyBear.mul
+  (self : baby_bear.BabyBear) (rhs : baby_bear.BabyBear) :
+  Result baby_bear.BabyBear
+  := do
+  let i ← lift (UScalar.cast .U64 self)
+  let i1 ← lift (UScalar.cast .U64 rhs)
+  let i2 ← lift (core.num.U64.wrapping_mul i i1)
+  baby_bear.BabyBear.reduce i2
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::square]:
+    Source: 'src/baby_bear/mod.rs', lines 92:4-94:5
+    Visibility: public -/
+def baby_bear.BabyBear.square
+  (self : baby_bear.BabyBear) : Result baby_bear.BabyBear := do
+  baby_bear.BabyBear.mul self self
+
+/-- [solmath_fields::baby_bear::pow2]: loop body 0:
+    Source: 'src/baby_bear/mod.rs', lines 265:4-268:5 -/
+@[rust_loop_body]
+def baby_bear.pow2_loop.body
+  (x : baby_bear.BabyBear) (k : Std.U32) :
+  Result (ControlFlow (baby_bear.BabyBear × Std.U32) baby_bear.BabyBear)
+  := do
+  if k > 0#u32
+  then
+    let x1 ← baby_bear.BabyBear.square x
+    let k1 ← lift (core.num.U32.wrapping_sub k 1#u32)
+    ok (cont (x1, k1))
+  else ok (done x)
+
+/-- [solmath_fields::baby_bear::pow2]: loop 0:
+    Source: 'src/baby_bear/mod.rs', lines 265:4-268:5 -/
+@[rust_loop]
+def baby_bear.pow2_loop
+  (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
+  loop
+    (fun (x1, k1) => baby_bear.pow2_loop.body x1 k1)
+    (x, k)
+
+/-- [solmath_fields::baby_bear::pow2]:
+    Source: 'src/baby_bear/mod.rs', lines 264:0-270:1 -/
+@[reducible]
+def baby_bear.pow2
+  (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
+  baby_bear.pow2_loop x k
+
+/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::try_inv]:
+    Source: 'src/baby_bear/mod.rs', lines 131:4-145:5
+    Visibility: public -/
+def baby_bear.BabyBear.try_inv
+  (self : baby_bear.BabyBear) : Result (Option baby_bear.BabyBear) := do
+  if self = 0#u32
+  then ok none
+  else
+    let bb ← baby_bear.pow2 self 4#u32
+    let y ← baby_bear.BabyBear.mul bb self
+    let bb1 ← baby_bear.BabyBear.square y
+    let y3 ← baby_bear.BabyBear.mul bb1 y
+    let bb2 ← baby_bear.BabyBear.square y3
+    let y7 ← baby_bear.BabyBear.mul bb2 y
+    let y14 ← baby_bear.BabyBear.square y7
+    let y15 ← baby_bear.BabyBear.mul y14 y
+    let bb3 ← baby_bear.pow2 y14 7#u32
+    let t1 ← baby_bear.BabyBear.mul bb3 y15
+    let bb4 ← baby_bear.pow2 t1 8#u32
+    let t2 ← baby_bear.BabyBear.mul bb4 y15
+    let bb5 ← baby_bear.pow2 t2 8#u32
+    let bb6 ← baby_bear.BabyBear.mul bb5 y15
+    ok (some bb6)
+
+/-- [solmath_fields::baby_bear::quintic::inv_f]:
+    Source: 'src/baby_bear/quintic.rs', lines 1162:0-1184:1
+    Visibility: public -/
+def baby_bear.quintic.inv_f
+  (x : baby_bear.quintic.Quintic) :
+  Result (Option baby_bear.quintic.Quintic)
+  := do
+  let t1 ← baby_bear.quintic.Quintic.frobenius x
+  let a ← baby_bear.quintic.Quintic.mul x t1
+  let b ← baby_bear.quintic.Quintic.frobenius a
+  let c ← baby_bear.quintic.Quintic.frobenius2 b
+  let adj ← baby_bear.quintic.Quintic.mul b c
+  let i ← Array.index_usize x 1#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← Array.index_usize adj 4#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← Array.index_usize x 2#usize
+  let i6 ← lift (UScalar.cast .U64 i5)
+  let i7 ← Array.index_usize adj 3#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← lift (core.num.U64.wrapping_mul i6 i8)
+  let i10 ← lift (core.num.U64.wrapping_add i4 i9)
+  let i11 ← Array.index_usize x 3#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← Array.index_usize adj 2#usize
+  let i14 ← lift (UScalar.cast .U64 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul i12 i14)
+  let i16 ← lift (core.num.U64.wrapping_add i10 i15)
+  let i17 ← Array.index_usize x 4#usize
+  let i18 ← lift (UScalar.cast .U64 i17)
+  let i19 ← Array.index_usize adj 1#usize
+  let i20 ← lift (UScalar.cast .U64 i19)
+  let i21 ← lift (core.num.U64.wrapping_mul i18 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i16 i21)
+  let c5 ← i22 % baby_bear.quintic.P_U64
+  let i23 ← Array.index_usize x 0#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← Array.index_usize adj 0#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_mul i24 i26)
+  let i28 ← lift (Std.U64.wrapping_shl c5 1#u32)
+  let i29 ← lift (core.num.U64.wrapping_add i27 i28)
+  let i30 ← baby_bear.quintic.red1 i29
+  let o ← baby_bear.BabyBear.try_inv i30
+  match o with
+  | none => ok none
+  | some v => let q ← baby_bear.quintic.Quintic.mul_base adj v
+              ok (some q)
+
+/-- [solmath_fields::baby_bear::decic::norm_sq_diff::WP]
+    Source: 'src/baby_bear/decic.rs', lines 423:4-423:34 -/
+@[global_simps, irreducible]
+def baby_bear.decic.norm_sq_diff.WP : Result Std.U64 :=
+  baby_bear.decic.W_U64 * baby_bear.quintic.P_U64
+
+/-- [solmath_fields::baby_bear::decic::norm_sq_diff]:
+    Source: 'src/baby_bear/decic.rs', lines 422:0-433:1 -/
+def baby_bear.decic.norm_sq_diff
+  (a : baby_bear.quintic.Quintic) (b : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let a2 ← baby_bear.quintic.Quintic.square a
+  let b2 ← baby_bear.quintic.Quintic.square b
+  let i ← Array.index_usize a2 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← baby_bear.decic.norm_sq_diff.WP
+  let i3 ← lift (core.num.U64.wrapping_add i1 i2)
+  let i4 ← Array.index_usize b2 0#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i5)
+  let i7 ← lift (core.num.U64.wrapping_sub i3 i6)
+  let i8 ← baby_bear.quintic.red1 i7
+  let i9 ← Array.index_usize a2 1#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← lift (core.num.U64.wrapping_add i10 i2)
+  let i12 ← Array.index_usize b2 1#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i13)
+  let i15 ← lift (core.num.U64.wrapping_sub i11 i14)
+  let i16 ← baby_bear.quintic.red1 i15
+  let i17 ← Array.index_usize a2 2#usize
+  let i18 ← lift (UScalar.cast .U64 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i18 i2)
+  let i20 ← Array.index_usize b2 2#usize
+  let i21 ← lift (UScalar.cast .U64 i20)
+  let i22 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i21)
+  let i23 ← lift (core.num.U64.wrapping_sub i19 i22)
+  let i24 ← baby_bear.quintic.red1 i23
+  let i25 ← Array.index_usize a2 3#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_add i26 i2)
+  let i28 ← Array.index_usize b2 3#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i29)
+  let i31 ← lift (core.num.U64.wrapping_sub i27 i30)
+  let i32 ← baby_bear.quintic.red1 i31
+  let i33 ← Array.index_usize a2 4#usize
+  let i34 ← lift (UScalar.cast .U64 i33)
+  let i35 ← lift (core.num.U64.wrapping_add i34 i2)
+  let i36 ← Array.index_usize b2 4#usize
+  let i37 ← lift (UScalar.cast .U64 i36)
+  let i38 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i37)
+  let i39 ← lift (core.num.U64.wrapping_sub i35 i38)
+  let i40 ← baby_bear.quintic.red1 i39
+  ok (Array.make 5#usize [ i8, i16, i24, i32, i40 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::try_inv]:
+    Source: 'src/baby_bear/decic.rs', lines 294:4-304:5
+    Visibility: public -/
+def baby_bear.decic.Decic.try_inv
+  (self : baby_bear.decic.Decic) : Result (Option baby_bear.decic.Decic) := do
+  let norm ← baby_bear.decic.norm_sq_diff self.lo self.hi
+  let o ← baby_bear.quintic.inv_f norm
+  match o with
+  | none => ok none
+  | some v =>
+    let q ← baby_bear.quintic.Quintic.mul self.lo v
+    let q1 ← baby_bear.quintic.Quintic.mul self.hi v
+    let q2 ← baby_bear.quintic.Quintic.neg q1
+    ok (some { lo := q, hi := q2 })
+
+/-- [solmath_fields::baby_bear::quintic::red_u64]:
+    Source: 'src/baby_bear/quintic.rs', lines 57:0-59:1
+    Visibility: public -/
+def baby_bear.quintic.red_u64 (x : Std.U64) : Result Std.U32 := do
+  let i ← x % baby_bear.quintic.P_U64
+  ok (UScalar.cast .U32 i)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::ScalarDot}::finish]:
+    Source: 'src/baby_bear/quintic.rs', lines 1033:4-1041:5
+    Visibility: public -/
+def baby_bear.quintic.ScalarDot.finish
+  (self : baby_bear.quintic.ScalarDot) : Result baby_bear.quintic.Quintic := do
+  let i ← Array.index_usize self.sums 0#usize
+  let i1 ← baby_bear.quintic.red_u64 i
+  let i2 ← Array.index_usize self.sums 1#usize
+  let i3 ← baby_bear.quintic.red_u64 i2
+  let i4 ← Array.index_usize self.sums 2#usize
+  let i5 ← baby_bear.quintic.red_u64 i4
+  let i6 ← Array.index_usize self.sums 3#usize
+  let i7 ← baby_bear.quintic.red_u64 i6
+  let i8 ← Array.index_usize self.sums 4#usize
+  let i9 ← baby_bear.quintic.red_u64 i8
+  ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
+
+/-- [solmath_fields::baby_bear::quintic::fold_u64]:
+    Source: 'src/baby_bear/quintic.rs', lines 45:0-47:1
+    Visibility: public -/
+def baby_bear.quintic.fold_u64 (x : Std.U64) : Result Std.U64 := do
+  x % baby_bear.quintic.P_U64
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::ScalarDot}::push]:
+    Source: 'src/baby_bear/quintic.rs', lines 1014:4-1029:5
+    Visibility: public -/
+def baby_bear.quintic.ScalarDot.push
+  (self : baby_bear.quintic.ScalarDot) (x : baby_bear.quintic.Quintic)
+  (y : baby_bear.BabyBear) :
+  Result baby_bear.quintic.ScalarDot
+  := do
+  let s ← lift (UScalar.cast .U64 y)
+  let i ← Array.index_usize self.sums 0#usize
+  let i1 ← Array.index_usize x 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_mul i2 s)
+  let i4 ← lift (core.num.U64.wrapping_add i i3)
+  let a ← Array.update self.sums 0#usize i4
+  let i5 ← Array.index_usize a 1#usize
+  let i6 ← Array.index_usize x 1#usize
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_mul i7 s)
+  let i9 ← lift (core.num.U64.wrapping_add i5 i8)
+  let a1 ← Array.update a 1#usize i9
+  let i10 ← Array.index_usize a1 2#usize
+  let i11 ← Array.index_usize x 2#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul i12 s)
+  let i14 ← lift (core.num.U64.wrapping_add i10 i13)
+  let a2 ← Array.update a1 2#usize i14
+  let i15 ← Array.index_usize a2 3#usize
+  let i16 ← Array.index_usize x 3#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_mul i17 s)
+  let i19 ← lift (core.num.U64.wrapping_add i15 i18)
+  let a3 ← Array.update a2 3#usize i19
+  let i20 ← Array.index_usize a3 4#usize
+  let i21 ← Array.index_usize x 4#usize
+  let i22 ← lift (UScalar.cast .U64 i21)
+  let i23 ← lift (core.num.U64.wrapping_mul i22 s)
+  let i24 ← lift (core.num.U64.wrapping_add i20 i23)
+  let (_, index_mut_back) ← Array.index_mut_usize a3 4#usize
+  let i25 ← lift (core.num.Usize.wrapping_add self.count 1#usize)
+  let i26 ← lift (i25 &&& 3#usize)
+  if i26 = 0#usize
+  then
+    let a4 := index_mut_back i24
+    let i27 ← Array.index_usize a4 0#usize
+    let i28 ← baby_bear.quintic.fold_u64 i27
+    let a5 ← Array.update a4 0#usize i28
+    let i29 ← Array.index_usize a5 1#usize
+    let i30 ← baby_bear.quintic.fold_u64 i29
+    let a6 ← Array.update a5 1#usize i30
+    let i31 ← Array.index_usize a6 2#usize
+    let i32 ← baby_bear.quintic.fold_u64 i31
+    let a7 ← Array.update a6 2#usize i32
+    let i33 ← Array.index_usize a7 3#usize
+    let i34 ← baby_bear.quintic.fold_u64 i33
+    let a8 ← Array.update a7 3#usize i34
+    let i35 ← Array.index_usize a8 4#usize
+    let i36 ← baby_bear.quintic.fold_u64 i35
+    let a9 ← Array.update a8 4#usize i36
+    ok { sums := a9, count := i25 }
+  else let a4 := index_mut_back i24
+       ok { sums := a4, count := i25 }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::ScalarDot}::new]:
+    Source: 'src/baby_bear/quintic.rs', lines 1005:4-1010:5
+    Visibility: public -/
+def baby_bear.quintic.ScalarDot.new : Result baby_bear.quintic.ScalarDot := do
+  let a := Array.repeat 5#usize 0#u64
+  ok { sums := a, count := 0#usize }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]: loop body 0:
+    Source: 'src/baby_bear/decic.rs', lines 311:8-314:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.decic.Decic.dot_base_loop0.body
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.BabyBear)
+  (n : Std.Usize) (lo : baby_bear.quintic.ScalarDot) (i : Std.Usize) :
+  Result (ControlFlow (baby_bear.quintic.ScalarDot × Std.Usize)
+    baby_bear.quintic.ScalarDot)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let bb ← Slice.index_usize b i
+    let lo1 ← baby_bear.quintic.ScalarDot.push lo d.lo bb
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (lo1, i1))
+  else ok (done lo)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]: loop 0:
+    Source: 'src/baby_bear/decic.rs', lines 311:8-314:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.decic.Decic.dot_base_loop0
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.BabyBear)
+  (n : Std.Usize) (lo : baby_bear.quintic.ScalarDot) (i : Std.Usize) :
+  Result baby_bear.quintic.ScalarDot
+  := do
+  loop
+    (fun (lo1, i1) => baby_bear.decic.Decic.dot_base_loop0.body a b n lo1 i1)
+    (lo, i)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]: loop body 1:
+    Source: 'src/baby_bear/decic.rs', lines 317:8-320:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.decic.Decic.dot_base_loop1.body
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.BabyBear)
+  (n : Std.Usize) (hi : baby_bear.quintic.ScalarDot) (i : Std.Usize) :
+  Result (ControlFlow (baby_bear.quintic.ScalarDot × Std.Usize)
+    baby_bear.quintic.ScalarDot)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let bb ← Slice.index_usize b i
+    let hi1 ← baby_bear.quintic.ScalarDot.push hi d.hi bb
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (hi1, i1))
+  else ok (done hi)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]: loop 1:
+    Source: 'src/baby_bear/decic.rs', lines 317:8-320:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.decic.Decic.dot_base_loop1
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.BabyBear)
+  (n : Std.Usize) (hi : baby_bear.quintic.ScalarDot) (i : Std.Usize) :
+  Result baby_bear.quintic.ScalarDot
+  := do
+  loop
+    (fun (hi1, i1) => baby_bear.decic.Decic.dot_base_loop1.body a b n hi1 i1)
+    (hi, i)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_base]:
+    Source: 'src/baby_bear/decic.rs', lines 307:4-322:5
+    Visibility: public -/
+def baby_bear.decic.Decic.dot_base
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.BabyBear) :
+  Result baby_bear.decic.Decic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let lo ← baby_bear.quintic.ScalarDot.new
+  let lo1 ← baby_bear.decic.Decic.dot_base_loop0 a b n lo 0#usize
+  let hi ← baby_bear.decic.Decic.dot_base_loop1 a b n lo 0#usize
+  let q ← baby_bear.quintic.ScalarDot.finish lo1
+  let q1 ← baby_bear.quintic.ScalarDot.finish hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]: loop body 0:
+    Source: 'src/baby_bear/decic.rs', lines 329:8-332:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.decic.Decic.dot_f_loop0.body
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.quintic.Quintic)
+  (n : Std.Usize) (lo : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (baby_bear.quintic.Quintic × Std.Usize)
+    baby_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let q ← Slice.index_usize b i
+    let lo1 ← baby_bear.quintic.Quintic.mul_add d.lo q lo
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (lo1, i1))
+  else ok (done lo)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]: loop 0:
+    Source: 'src/baby_bear/decic.rs', lines 329:8-332:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.decic.Decic.dot_f_loop0
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.quintic.Quintic)
+  (n : Std.Usize) (lo : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  loop
+    (fun (lo1, i1) => baby_bear.decic.Decic.dot_f_loop0.body a b n lo1 i1)
+    (lo, i)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]: loop body 1:
+    Source: 'src/baby_bear/decic.rs', lines 335:8-338:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.decic.Decic.dot_f_loop1.body
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.quintic.Quintic)
+  (n : Std.Usize) (hi : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (baby_bear.quintic.Quintic × Std.Usize)
+    baby_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let q ← Slice.index_usize b i
+    let hi1 ← baby_bear.quintic.Quintic.mul_add d.hi q hi
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (hi1, i1))
+  else ok (done hi)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]: loop 1:
+    Source: 'src/baby_bear/decic.rs', lines 335:8-338:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.decic.Decic.dot_f_loop1
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.quintic.Quintic)
+  (n : Std.Usize) (hi : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  loop
+    (fun (hi1, i1) => baby_bear.decic.Decic.dot_f_loop1.body a b n hi1 i1)
+    (hi, i)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_f]:
+    Source: 'src/baby_bear/decic.rs', lines 325:4-340:5
+    Visibility: public -/
+def baby_bear.decic.Decic.dot_f
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.quintic.Quintic) :
+  Result baby_bear.decic.Decic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let lo ←
+    baby_bear.decic.Decic.dot_f_loop0 a b n baby_bear.quintic.Quintic.ZERO
+      0#usize
+  let hi ←
+    baby_bear.decic.Decic.dot_f_loop1 a b n baby_bear.quintic.Quintic.ZERO
+      0#usize
+  ok { lo, hi }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop body 0:
+    Source: 'src/baby_bear/decic.rs', lines 347:8-350:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.decic.Decic.dot_product_loop0.body
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.decic.Decic)
+  (n : Std.Usize) (s0 : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (baby_bear.quintic.Quintic × Std.Usize)
+    baby_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let d1 ← Slice.index_usize b i
+    let s01 ← baby_bear.quintic.Quintic.mul_add d.lo d1.lo s0
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s01, i1))
+  else ok (done s0)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop 0:
+    Source: 'src/baby_bear/decic.rs', lines 347:8-350:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.decic.Decic.dot_product_loop0
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.decic.Decic)
+  (n : Std.Usize) (s0 : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  loop
+    (fun (s01, i1) => baby_bear.decic.Decic.dot_product_loop0.body a b n s01
+      i1)
+    (s0, i)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop body 1:
+    Source: 'src/baby_bear/decic.rs', lines 353:8-356:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.decic.Decic.dot_product_loop1.body
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.decic.Decic)
+  (n : Std.Usize) (s1 : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (baby_bear.quintic.Quintic × Std.Usize)
+    baby_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let d1 ← Slice.index_usize b i
+    let s11 ← baby_bear.quintic.Quintic.mul_add d.hi d1.hi s1
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s11, i1))
+  else ok (done s1)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop 1:
+    Source: 'src/baby_bear/decic.rs', lines 353:8-356:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.decic.Decic.dot_product_loop1
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.decic.Decic)
+  (n : Std.Usize) (s1 : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  loop
+    (fun (s11, i1) => baby_bear.decic.Decic.dot_product_loop1.body a b n s11
+      i1)
+    (s1, i)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop body 2:
+    Source: 'src/baby_bear/decic.rs', lines 359:8-362:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.decic.Decic.dot_product_loop2.body
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.decic.Decic)
+  (n : Std.Usize) (s2 : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (baby_bear.quintic.Quintic × Std.Usize)
+    baby_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let q ← baby_bear.quintic.Quintic.add d.lo d.hi
+    let d1 ← Slice.index_usize b i
+    let q1 ← baby_bear.quintic.Quintic.add d1.lo d1.hi
+    let s21 ← baby_bear.quintic.Quintic.mul_add q q1 s2
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s21, i1))
+  else ok (done s2)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]: loop 2:
+    Source: 'src/baby_bear/decic.rs', lines 359:8-362:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.decic.Decic.dot_product_loop2
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.decic.Decic)
+  (n : Std.Usize) (s2 : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  loop
+    (fun (s21, i1) => baby_bear.decic.Decic.dot_product_loop2.body a b n s21
+      i1)
+    (s2, i)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::dot_product]:
+    Source: 'src/baby_bear/decic.rs', lines 343:4-372:5
+    Visibility: public -/
+def baby_bear.decic.Decic.dot_product
+  (a : Slice baby_bear.decic.Decic) (b : Slice baby_bear.decic.Decic) :
+  Result baby_bear.decic.Decic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let s0 ←
+    baby_bear.decic.Decic.dot_product_loop0 a b n
+      baby_bear.quintic.Quintic.ZERO 0#usize
+  let s1 ←
+    baby_bear.decic.Decic.dot_product_loop1 a b n
+      baby_bear.quintic.Quintic.ZERO 0#usize
+  let s2 ←
+    baby_bear.decic.Decic.dot_product_loop2 a b n
+      baby_bear.quintic.Quintic.ZERO 0#usize
+  let i2 ← Array.index_usize s0 0#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← Array.index_usize s1 0#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i5)
+  let i7 ← lift (core.num.U64.wrapping_add i3 i6)
+  let i8 ← baby_bear.quintic.red1 i7
+  let i9 ← Array.index_usize s0 1#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← Array.index_usize s1 1#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_add i10 i13)
+  let i15 ← baby_bear.quintic.red1 i14
+  let i16 ← Array.index_usize s0 2#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← Array.index_usize s1 2#usize
+  let i19 ← lift (UScalar.cast .U64 i18)
+  let i20 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i19)
+  let i21 ← lift (core.num.U64.wrapping_add i17 i20)
+  let i22 ← baby_bear.quintic.red1 i21
+  let i23 ← Array.index_usize s0 3#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← Array.index_usize s1 3#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i26)
+  let i28 ← lift (core.num.U64.wrapping_add i24 i27)
+  let i29 ← baby_bear.quintic.red1 i28
+  let i30 ← Array.index_usize s0 4#usize
+  let i31 ← lift (UScalar.cast .U64 i30)
+  let i32 ← Array.index_usize s1 4#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_mul baby_bear.decic.W_U64 i33)
+  let i35 ← lift (core.num.U64.wrapping_add i31 i34)
+  let i36 ← baby_bear.quintic.red1 i35
+  let q ← baby_bear.quintic.Quintic.sub s2 s0
+  let hi ← baby_bear.quintic.Quintic.sub q s1
+  ok { lo := (Array.make 5#usize [ i8, i15, i22, i29, i36 ]), hi }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]: loop body 0:
+    Source: 'src/baby_bear/decic.rs', lines 393:8-398:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.decic.Decic.batch_inv_loop0.body
+  (vals : Slice baby_bear.decic.Decic) (n : Std.Usize)
+  (scratch : Slice baby_bear.decic.Decic) (acc : baby_bear.quintic.Quintic)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Slice baby_bear.decic.Decic) ×
+    baby_bear.quintic.Quintic × Std.Usize) ((Slice baby_bear.decic.Decic) ×
+    baby_bear.quintic.Quintic))
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize vals i
+    let norm ← baby_bear.decic.norm_sq_diff d.lo d.hi
+    let s ←
+      Slice.update scratch i ({ lo := acc, hi := norm } :
+        baby_bear.decic.Decic)
+    let acc1 ← baby_bear.quintic.Quintic.mul acc norm
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i1))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]: loop 0:
+    Source: 'src/baby_bear/decic.rs', lines 393:8-398:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.decic.Decic.batch_inv_loop0
+  (vals : Slice baby_bear.decic.Decic) (n : Std.Usize)
+  (scratch : Slice baby_bear.decic.Decic) (acc : baby_bear.quintic.Quintic)
+  (i : Std.Usize) :
+  Result ((Slice baby_bear.decic.Decic) × baby_bear.quintic.Quintic)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => baby_bear.decic.Decic.batch_inv_loop0.body
+      vals n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]: loop body 1:
+    Source: 'src/baby_bear/decic.rs', lines 404:8-412:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.decic.Decic.batch_inv_loop1.body
+  (scratch : Slice baby_bear.decic.Decic) (vals : Slice baby_bear.decic.Decic)
+  (inv_acc : baby_bear.quintic.Quintic) (j : Std.Usize) :
+  Result (ControlFlow ((Slice baby_bear.decic.Decic) ×
+    baby_bear.quintic.Quintic × Std.Usize) (Slice baby_bear.decic.Decic))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let d ← Slice.index_usize scratch j1
+    let inv_norm ← baby_bear.quintic.Quintic.mul d.lo inv_acc
+    let inv_acc1 ← baby_bear.quintic.Quintic.mul inv_acc d.hi
+    let d1 ← Slice.index_usize vals j1
+    let q ← baby_bear.quintic.Quintic.mul d1.lo inv_norm
+    let q1 ← baby_bear.quintic.Quintic.mul d1.hi inv_norm
+    let q2 ← baby_bear.quintic.Quintic.neg q1
+    let s ←
+      Slice.update vals j1 ({ lo := q, hi := q2 } : baby_bear.decic.Decic)
+    ok (cont (s, inv_acc1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]: loop 1:
+    Source: 'src/baby_bear/decic.rs', lines 404:8-412:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.decic.Decic.batch_inv_loop1
+  (vals : Slice baby_bear.decic.Decic) (scratch : Slice baby_bear.decic.Decic)
+  (inv_acc : baby_bear.quintic.Quintic) (j : Std.Usize) :
+  Result (Slice baby_bear.decic.Decic)
+  := do
+  loop
+    (fun (vals1, inv_acc1, j1) => baby_bear.decic.Decic.batch_inv_loop1.body
+      scratch vals1 inv_acc1 j1)
+    (vals, inv_acc, j)
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::Decic}::batch_inv]:
+    Source: 'src/baby_bear/decic.rs', lines 382:4-414:5
+    Visibility: public -/
+def baby_bear.decic.Decic.batch_inv
+  (vals : Slice baby_bear.decic.Decic) (scratch : Slice baby_bear.decic.Decic)
+  :
+  Result (Bool × (Slice baby_bear.decic.Decic) × (Slice
+    baby_bear.decic.Decic))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice baby_bear.decic.Decic)
+          scratch { «end» := n }
+      let (scratch2, acc) ←
+        baby_bear.decic.Decic.batch_inv_loop0 vals n scratch1
+          baby_bear.quintic.Quintic.ONE 0#usize
+      let o ← baby_bear.quintic.inv_f acc
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let vals1 ← baby_bear.decic.Decic.batch_inv_loop1 vals scratch2 v n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::DenseDot}::new]:
+    Source: 'src/baby_bear/quintic.rs', lines 967:4-969:5
+    Visibility: public -/
+def baby_bear.quintic.DenseDot.new : Result baby_bear.quintic.DenseDot := do
+  let a := Array.repeat 5#usize 0#u64
+  ok { sums := a }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::DenseDotGF}::new]:
+    Source: 'src/baby_bear/decic.rs', lines 444:4-446:5
+    Visibility: public -/
+def baby_bear.decic.DenseDotGF.new : Result baby_bear.decic.DenseDotGF := do
+  let dd ← baby_bear.quintic.DenseDot.new
+  ok { lo := dd, hi := dd }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::mul_raw]:
+    Source: 'src/baby_bear/quintic.rs', lines 206:4-261:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.mul_raw
+  (self : baby_bear.quintic.Quintic) (rhs : baby_bear.quintic.Quintic) :
+  Result (Array Std.U64 5#usize)
+  := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let i5 ← Array.index_usize rhs 0#usize
+  let b0 ← lift (UScalar.cast .U64 i5)
+  let i6 ← Array.index_usize rhs 1#usize
+  let b1 ← lift (UScalar.cast .U64 i6)
+  let i7 ← Array.index_usize rhs 2#usize
+  let b2 ← lift (UScalar.cast .U64 i7)
+  let i8 ← Array.index_usize rhs 3#usize
+  let b3 ← lift (UScalar.cast .U64 i8)
+  let i9 ← Array.index_usize rhs 4#usize
+  let b4 ← lift (UScalar.cast .U64 i9)
+  let i10 ← lift (core.num.U64.wrapping_mul a1 b4)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 b3)
+  let i12 ← lift (core.num.U64.wrapping_add i10 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul a3 b2)
+  let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul a4 b1)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let c5 ← baby_bear.quintic.fold_u64 i16
+  let i17 ← lift (core.num.U64.wrapping_mul a0 b0)
+  let i18 ← baby_bear.quintic.fold_u64 i17
+  let i19 ← lift (Std.U64.wrapping_shl c5 1#u32)
+  let r0 ← lift (core.num.U64.wrapping_add i18 i19)
+  let i20 ← lift (core.num.U64.wrapping_mul a2 b4)
+  let i21 ← lift (core.num.U64.wrapping_mul a3 b3)
+  let i22 ← lift (core.num.U64.wrapping_add i20 i21)
+  let i23 ← lift (core.num.U64.wrapping_mul a4 b2)
+  let i24 ← lift (core.num.U64.wrapping_add i22 i23)
+  let c6 ← baby_bear.quintic.fold_u64 i24
+  let i25 ← lift (core.num.U64.wrapping_mul a0 b1)
+  let i26 ← lift (core.num.U64.wrapping_mul a1 b0)
+  let i27 ← lift (core.num.U64.wrapping_add i25 i26)
+  let i28 ← baby_bear.quintic.fold_u64 i27
+  let i29 ← lift (Std.U64.wrapping_shl c6 1#u32)
+  let r1 ← lift (core.num.U64.wrapping_add i28 i29)
+  let i30 ← lift (core.num.U64.wrapping_mul a3 b4)
+  let i31 ← lift (core.num.U64.wrapping_mul a4 b3)
+  let i32 ← lift (core.num.U64.wrapping_add i30 i31)
+  let c7 ← baby_bear.quintic.fold_u64 i32
+  let i33 ← lift (core.num.U64.wrapping_mul a0 b2)
+  let i34 ← lift (core.num.U64.wrapping_mul a1 b1)
+  let i35 ← lift (core.num.U64.wrapping_add i33 i34)
+  let i36 ← lift (core.num.U64.wrapping_mul a2 b0)
+  let i37 ← lift (core.num.U64.wrapping_add i35 i36)
+  let i38 ← baby_bear.quintic.fold_u64 i37
+  let i39 ← lift (Std.U64.wrapping_shl c7 1#u32)
+  let r2 ← lift (core.num.U64.wrapping_add i38 i39)
+  let i40 ← lift (core.num.U64.wrapping_mul a4 b4)
+  let c8 ← baby_bear.quintic.fold_u64 i40
+  let i41 ← lift (core.num.U64.wrapping_mul a0 b3)
+  let i42 ← lift (core.num.U64.wrapping_mul a1 b2)
+  let i43 ← lift (core.num.U64.wrapping_add i41 i42)
+  let i44 ← lift (core.num.U64.wrapping_mul a2 b1)
+  let i45 ← lift (core.num.U64.wrapping_add i43 i44)
+  let i46 ← lift (core.num.U64.wrapping_mul a3 b0)
+  let i47 ← lift (core.num.U64.wrapping_add i45 i46)
+  let i48 ← baby_bear.quintic.fold_u64 i47
+  let i49 ← lift (Std.U64.wrapping_shl c8 1#u32)
+  let r3 ← lift (core.num.U64.wrapping_add i48 i49)
+  let i50 ← lift (core.num.U64.wrapping_mul a0 b4)
+  let i51 ← lift (core.num.U64.wrapping_mul a1 b3)
+  let i52 ← lift (core.num.U64.wrapping_add i50 i51)
+  let i53 ← lift (core.num.U64.wrapping_mul a2 b2)
+  let i54 ← lift (core.num.U64.wrapping_add i52 i53)
+  let i55 ← lift (core.num.U64.wrapping_mul a3 b1)
+  let i56 ← lift (core.num.U64.wrapping_add i54 i55)
+  let i57 ← baby_bear.quintic.fold_u64 i56
+  let i58 ← lift (core.num.U64.wrapping_mul a4 b0)
+  let i59 ← lift (core.num.U64.wrapping_add i57 i58)
+  let r4 ← baby_bear.quintic.fold_u64 i59
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::DenseDot}::push]:
+    Source: 'src/baby_bear/quintic.rs', lines 973:4-980:5
+    Visibility: public -/
+def baby_bear.quintic.DenseDot.push
+  (self : baby_bear.quintic.DenseDot) (x : baby_bear.quintic.Quintic)
+  (y : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.DenseDot
+  := do
+  let r ← baby_bear.quintic.Quintic.mul_raw x y
+  let i ← Array.index_usize self.sums 0#usize
+  let i1 ← Array.index_usize r 0#usize
+  let i2 ← lift (core.num.U64.wrapping_add i i1)
+  let a ← Array.update self.sums 0#usize i2
+  let i3 ← Array.index_usize a 1#usize
+  let i4 ← Array.index_usize r 1#usize
+  let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+  let a1 ← Array.update a 1#usize i5
+  let i6 ← Array.index_usize a1 2#usize
+  let i7 ← Array.index_usize r 2#usize
+  let i8 ← lift (core.num.U64.wrapping_add i6 i7)
+  let a2 ← Array.update a1 2#usize i8
+  let i9 ← Array.index_usize a2 3#usize
+  let i10 ← Array.index_usize r 3#usize
+  let i11 ← lift (core.num.U64.wrapping_add i9 i10)
+  let a3 ← Array.update a2 3#usize i11
+  let i12 ← Array.index_usize a3 4#usize
+  let i13 ← Array.index_usize r 4#usize
+  let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+  let a4 ← Array.update a3 4#usize i14
+  ok { sums := a4 }
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::DenseDotGF}::push]:
+    Source: 'src/baby_bear/decic.rs', lines 450:4-453:5
+    Visibility: public -/
+def baby_bear.decic.DenseDotGF.push
+  (self : baby_bear.decic.DenseDotGF) (g : baby_bear.decic.Decic)
+  (f : baby_bear.quintic.Quintic) :
+  Result baby_bear.decic.DenseDotGF
+  := do
+  let dd ← baby_bear.quintic.DenseDot.push self.lo g.lo f
+  let dd1 ← baby_bear.quintic.DenseDot.push self.hi g.hi f
+  ok { lo := dd, hi := dd1 }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::DenseDot}::finish]:
+    Source: 'src/baby_bear/quintic.rs', lines 984:4-992:5
+    Visibility: public -/
+def baby_bear.quintic.DenseDot.finish
+  (self : baby_bear.quintic.DenseDot) : Result baby_bear.quintic.Quintic := do
+  let i ← Array.index_usize self.sums 0#usize
+  let i1 ← baby_bear.quintic.red_u64 i
+  let i2 ← Array.index_usize self.sums 1#usize
+  let i3 ← baby_bear.quintic.red_u64 i2
+  let i4 ← Array.index_usize self.sums 2#usize
+  let i5 ← baby_bear.quintic.red_u64 i4
+  let i6 ← Array.index_usize self.sums 3#usize
+  let i7 ← baby_bear.quintic.red_u64 i6
+  let i8 ← Array.index_usize self.sums 4#usize
+  let i9 ← baby_bear.quintic.red_u64 i8
+  ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
+
+/-- [solmath_fields::baby_bear::decic::{solmath_fields::baby_bear::decic::DenseDotGF}::finish]:
+    Source: 'src/baby_bear/decic.rs', lines 457:4-459:5
+    Visibility: public -/
+def baby_bear.decic.DenseDotGF.finish
+  (self : baby_bear.decic.DenseDotGF) : Result baby_bear.decic.Decic := do
+  let q ← baby_bear.quintic.DenseDot.finish self.lo
+  let q1 ← baby_bear.quintic.DenseDot.finish self.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::decic::{impl core::default::Default for solmath_fields::baby_bear::decic::DenseDotGF}::default]:
+    Source: 'src/baby_bear/decic.rs', lines 463:4-465:5
+    Visibility: public -/
+def baby_bear.decic.DenseDotGF.Insts.CoreDefaultDefault.default
+  : Result baby_bear.decic.DenseDotGF := do
+  baby_bear.decic.DenseDotGF.new
+
+/-- Trait implementation: [solmath_fields::baby_bear::decic::{impl core::default::Default for solmath_fields::baby_bear::decic::DenseDotGF}]
+    Source: 'src/baby_bear/decic.rs', lines 462:0-466:1 -/
+@[reducible]
+def baby_bear.decic.DenseDotGF.Insts.CoreDefaultDefault : core.default.Default
+  baby_bear.decic.DenseDotGF := {
+  default := baby_bear.decic.DenseDotGF.Insts.CoreDefaultDefault.default
+}
+
+/-- [solmath_fields::baby_bear::quintic::block_to_u32_limbs]:
+    Source: 'src/baby_bear/quintic.rs', lines 1207:0-1218:1 -/
+def baby_bear.quintic.block_to_u32_limbs
+  (block : Array Std.U8 32#usize) : Result (Array Std.U32 8#usize) := do
+  let i ← Array.index_usize block 0#usize
+  let i1 ← Array.index_usize block 1#usize
+  let i2 ← Array.index_usize block 2#usize
+  let i3 ← Array.index_usize block 3#usize
+  let i4 ←
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i, i1, i2, i3 ]))
+  let i5 ← Array.index_usize block 4#usize
+  let i6 ← Array.index_usize block 5#usize
+  let i7 ← Array.index_usize block 6#usize
+  let i8 ← Array.index_usize block 7#usize
+  let i9 ←
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i5, i6, i7, i8 ]))
+  let i10 ← Array.index_usize block 8#usize
+  let i11 ← Array.index_usize block 9#usize
+  let i12 ← Array.index_usize block 10#usize
+  let i13 ← Array.index_usize block 11#usize
+  let i14 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i10, i11, i12, i13 ]))
+  let i15 ← Array.index_usize block 12#usize
+  let i16 ← Array.index_usize block 13#usize
+  let i17 ← Array.index_usize block 14#usize
+  let i18 ← Array.index_usize block 15#usize
+  let i19 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i15, i16, i17, i18 ]))
+  let i20 ← Array.index_usize block 16#usize
+  let i21 ← Array.index_usize block 17#usize
+  let i22 ← Array.index_usize block 18#usize
+  let i23 ← Array.index_usize block 19#usize
+  let i24 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i20, i21, i22, i23 ]))
+  let i25 ← Array.index_usize block 20#usize
+  let i26 ← Array.index_usize block 21#usize
+  let i27 ← Array.index_usize block 22#usize
+  let i28 ← Array.index_usize block 23#usize
+  let i29 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i25, i26, i27, i28 ]))
+  let i30 ← Array.index_usize block 24#usize
+  let i31 ← Array.index_usize block 25#usize
+  let i32 ← Array.index_usize block 26#usize
+  let i33 ← Array.index_usize block 27#usize
+  let i34 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i30, i31, i32, i33 ]))
+  let i35 ← Array.index_usize block 28#usize
+  let i36 ← Array.index_usize block 29#usize
+  let i37 ← Array.index_usize block 30#usize
+  let i38 ← Array.index_usize block 31#usize
+  let i39 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i35, i36, i37, i38 ]))
+  ok (Array.make 8#usize [ i4, i9, i14, i19, i24, i29, i34, i39 ])
+
+/-- [solmath_fields::baby_bear::quintic::div_mod_p_limbs]: loop body 0:
+    Source: 'src/baby_bear/quintic.rs', lines 1196:4-1201:5 -/
+@[rust_loop_body]
+def baby_bear.quintic.div_mod_p_limbs_loop.body
+  (u : Array Std.U32 8#usize) (rem : Std.U64) (k : Std.Usize) :
+  Result (ControlFlow ((Array Std.U32 8#usize) × Std.U64 × Std.Usize) ((Array
+    Std.U32 8#usize) × Std.U64))
+  := do
+  if k > 0#usize
+  then
+    let k1 ← lift (core.num.Usize.wrapping_sub k 1#usize)
+    let i ← lift (Std.U64.wrapping_shl rem 32#u32)
+    let i1 ← Array.index_usize u k1
+    let i2 ← lift (UScalar.cast .U64 i1)
+    let cur ← lift (core.num.U64.wrapping_add i i2)
+    let i3 ← cur / baby_bear.quintic.P_U64
+    let i4 ← lift (UScalar.cast .U32 i3)
+    let a ← Array.update u k1 i4
+    let rem1 ← cur % baby_bear.quintic.P_U64
+    ok (cont (a, rem1, k1))
+  else ok (done (u, rem))
+
+/-- [solmath_fields::baby_bear::quintic::div_mod_p_limbs]: loop 0:
+    Source: 'src/baby_bear/quintic.rs', lines 1196:4-1201:5 -/
+@[rust_loop]
+def baby_bear.quintic.div_mod_p_limbs_loop
+  (u : Array Std.U32 8#usize) (rem : Std.U64) (k : Std.Usize) :
+  Result ((Array Std.U32 8#usize) × Std.U64)
+  := do
+  loop
+    (fun (u1, rem1, k1) => baby_bear.quintic.div_mod_p_limbs_loop.body u1 rem1
+      k1)
+    (u, rem, k)
+
+/-- [solmath_fields::baby_bear::quintic::div_mod_p_limbs]:
+    Source: 'src/baby_bear/quintic.rs', lines 1193:0-1203:1 -/
+def baby_bear.quintic.div_mod_p_limbs
+  (u : Array Std.U32 8#usize) :
+  Result (Std.U32 × (Array Std.U32 8#usize))
+  := do
+  let (u1, rem) ← baby_bear.quintic.div_mod_p_limbs_loop u 0#u64 8#usize
+  let i ← lift (UScalar.cast .U32 rem)
+  ok (i, u1)
+
+/-- [solmath_fields::baby_bear::quintic::ordinary_sample_f]:
+    Source: 'src/baby_bear/quintic.rs', lines 1222:0-1230:1
+    Visibility: public -/
+def baby_bear.quintic.ordinary_sample_f
+  (block : Array Std.U8 32#usize) : Result baby_bear.quintic.Quintic := do
+  let u ← baby_bear.quintic.block_to_u32_limbs block
+  let (d0, u1) ← baby_bear.quintic.div_mod_p_limbs u
+  let (d1, u2) ← baby_bear.quintic.div_mod_p_limbs u1
+  let (d2, u3) ← baby_bear.quintic.div_mod_p_limbs u2
+  let (d3, u4) ← baby_bear.quintic.div_mod_p_limbs u3
+  let (d4, _) ← baby_bear.quintic.div_mod_p_limbs u4
+  ok (Array.make 5#usize [ d0, d1, d2, d3, d4 ])
+
+/-- [solmath_fields::baby_bear::decic::ordinary_sample_g]:
+    Source: 'src/baby_bear/decic.rs', lines 470:0-475:1
+    Visibility: public -/
+def baby_bear.decic.ordinary_sample_g
+  (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
+  Result baby_bear.decic.Decic
+  := do
+  let q ← baby_bear.quintic.ordinary_sample_f block0
+  let q1 ← baby_bear.quintic.ordinary_sample_f block1
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::baby_bear::quintic::gamma_sample_f]: loop body 0:
+    Source: 'src/baby_bear/quintic.rs', lines 1254:4-1267:5
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.gamma_sample_f_loop0.body
+  (lo : Array Std.U64 5#usize) (hi : Array Std.U64 5#usize)
+  (out : Array Std.U32 5#usize) (c : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U32 5#usize) × Std.U64 × Std.Usize) ((Array
+    Std.U32 5#usize) × Std.U64))
+  := do
+  if i < 5#usize
+  then
+    let i1 ← Array.index_usize lo i
+    let i2 ← Array.index_usize hi i
+    let i3 ← lift (core.num.U64.wrapping_add i1 i2)
+    let s ← lift (core.num.U64.wrapping_add i3 c)
+    let i4 ← lift (core.num.U64.wrapping_mul 2#u64 baby_bear.quintic.P_U64)
+    let (out1, c1) ←
+      if s >= i4
+      then
+        do
+        let i5 ←
+          lift (core.num.U64.wrapping_mul 2#u64 baby_bear.quintic.P_U64)
+        let i6 ← lift (core.num.U64.wrapping_sub s i5)
+        let i7 ← lift (UScalar.cast .U32 i6)
+        let a ← Array.update out i i7
+        ok (a, 2#u64)
+      else
+        if s >= baby_bear.quintic.P_U64
+        then
+          do
+          let i5 ← lift (core.num.U64.wrapping_sub s baby_bear.quintic.P_U64)
+          let i6 ← lift (UScalar.cast .U32 i5)
+          let a ← Array.update out i i6
+          ok (a, 1#u64)
+        else
+          do
+          let i5 ← lift (UScalar.cast .U32 s)
+          let a ← Array.update out i i5
+          ok (a, 0#u64)
+    let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (out1, c1, i5))
+  else ok (done (out, c))
+
+/-- [solmath_fields::baby_bear::quintic::gamma_sample_f]: loop 0:
+    Source: 'src/baby_bear/quintic.rs', lines 1254:4-1267:5
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.gamma_sample_f_loop0
+  (lo : Array Std.U64 5#usize) (hi : Array Std.U64 5#usize)
+  (out : Array Std.U32 5#usize) (c : Std.U64) (i : Std.Usize) :
+  Result ((Array Std.U32 5#usize) × Std.U64)
+  := do
+  loop
+    (fun (out1, c1, i1) => baby_bear.quintic.gamma_sample_f_loop0.body lo hi
+      out1 c1 i1)
+    (out, c, i)
+
+/-- [solmath_fields::baby_bear::quintic::gamma_sample_f]: loop body 1:
+    Source: 'src/baby_bear/quintic.rs', lines 1270:8-1280:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.gamma_sample_f_loop1.body
+  (out : Array Std.U32 5#usize) (c : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U32 5#usize) × Std.U64 × Std.Usize) (Array
+    Std.U32 5#usize))
+  := do
+  if i < 5#usize
+  then
+    if c > 0#u64
+    then
+      let i1 ← Array.index_usize out i
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let s ← lift (core.num.U64.wrapping_add i2 c)
+      let (out1, c1) ←
+        if s >= baby_bear.quintic.P_U64
+        then
+          do
+          let i3 ← lift (core.num.U64.wrapping_sub s baby_bear.quintic.P_U64)
+          let i4 ← lift (UScalar.cast .U32 i3)
+          let a ← Array.update out i i4
+          ok (a, 1#u64)
+        else
+          do
+          let i3 ← lift (UScalar.cast .U32 s)
+          let a ← Array.update out i i3
+          ok (a, 0#u64)
+      let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
+      ok (cont (out1, c1, i3))
+    else ok (done out)
+  else ok (done out)
+
+/-- [solmath_fields::baby_bear::quintic::gamma_sample_f]: loop 1:
+    Source: 'src/baby_bear/quintic.rs', lines 1270:8-1280:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.gamma_sample_f_loop1
+  (out : Array Std.U32 5#usize) (c : Std.U64) (i : Std.Usize) :
+  Result (Array Std.U32 5#usize)
+  := do
+  loop
+    (fun (out1, c1, i1) => baby_bear.quintic.gamma_sample_f_loop1.body out1 c1
+      i1)
+    (out, c, i)
+
+/-- [solmath_fields::baby_bear::quintic::gamma_sample_f]:
+    Source: 'src/baby_bear/quintic.rs', lines 1237:0-1283:1
+    Visibility: public -/
+def baby_bear.quintic.gamma_sample_f
+  (block : Array Std.U8 32#usize) : Result baby_bear.quintic.Quintic := do
+  let u ← baby_bear.quintic.block_to_u32_limbs block
+  let (i, u1) ← baby_bear.quintic.div_mod_p_limbs u
+  let d0 ← lift (UScalar.cast .U64 i)
+  let (i1, u2) ← baby_bear.quintic.div_mod_p_limbs u1
+  let d1 ← lift (UScalar.cast .U64 i1)
+  let (i2, u3) ← baby_bear.quintic.div_mod_p_limbs u2
+  let d2 ← lift (UScalar.cast .U64 i2)
+  let (i3, u4) ← baby_bear.quintic.div_mod_p_limbs u3
+  let d3 ← lift (UScalar.cast .U64 i3)
+  let (i4, u5) ← baby_bear.quintic.div_mod_p_limbs u4
+  let d4 ← lift (UScalar.cast .U64 i4)
+  let (i5, u6) ← baby_bear.quintic.div_mod_p_limbs u5
+  let d5 ← lift (UScalar.cast .U64 i5)
+  let (i6, u7) ← baby_bear.quintic.div_mod_p_limbs u6
+  let d6 ← lift (UScalar.cast .U64 i6)
+  let (i7, u8) ← baby_bear.quintic.div_mod_p_limbs u7
+  let d7 ← lift (UScalar.cast .U64 i7)
+  let i8 ← Array.index_usize u8 0#usize
+  let d8 ← lift (UScalar.cast .U64 i8)
+  let out := Array.repeat 5#usize 0#u32
+  let (out1, c) ←
+    baby_bear.quintic.gamma_sample_f_loop0
+      (Array.make 5#usize [ d0, d1, d2, d3, d4 ])
+      (Array.make 5#usize [ d5, d6, d7, d8, 0#u64 ]) out 1#u64 0#usize
+  if c > 0#u64
+  then
+    let out2 ← baby_bear.quintic.gamma_sample_f_loop1 out1 c 0#usize
+    ok out2
+  else ok out1
+
+/-- [solmath_fields::baby_bear::decic::gamma_sample_g]:
+    Source: 'src/baby_bear/decic.rs', lines 479:0-484:1
+    Visibility: public -/
+def baby_bear.decic.gamma_sample_g
+  (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
+  Result baby_bear.decic.Decic
+  := do
+  let q ← baby_bear.quintic.gamma_sample_f block0
+  let q1 ← baby_bear.quintic.ordinary_sample_f block1
+  ok { lo := q, hi := q1 }
+
 /-- [solmath_fields::baby_bear::W]
-    Source: 'src/baby_bear/mod.rs', lines 12:0-12:37
+    Source: 'src/baby_bear/mod.rs', lines 24:0-24:37
     Visibility: public -/
 @[global_simps, irreducible] def baby_bear.W : baby_bear.BabyBear := 11#u32
 
 /-- [solmath_fields::baby_bear::W64]
-    Source: 'src/baby_bear/mod.rs', lines 13:0-13:20 -/
+    Source: 'src/baby_bear/mod.rs', lines 25:0-25:20 -/
 @[global_simps, irreducible] def baby_bear.W64 : Std.U64 := 11#u64
 
 /-- [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBear}::clone]:
-    Source: 'src/baby_bear/mod.rs', lines 16:9-16:14
+    Source: 'src/baby_bear/mod.rs', lines 28:9-28:14
     Visibility: public -/
 def baby_bear.BabyBear.Insts.CoreCloneClone.clone
   (self : baby_bear.BabyBear) : Result baby_bear.BabyBear := do
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBear}]
-    Source: 'src/baby_bear/mod.rs', lines 16:9-16:14 -/
+    Source: 'src/baby_bear/mod.rs', lines 28:9-28:14 -/
 @[reducible]
 def baby_bear.BabyBear.Insts.CoreCloneClone : core.clone.Clone
   baby_bear.BabyBear := {
@@ -60,7 +2600,7 @@ def baby_bear.BabyBear.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::Copy for solmath_fields::baby_bear::BabyBear}]
-    Source: 'src/baby_bear/mod.rs', lines 16:16-16:20 -/
+    Source: 'src/baby_bear/mod.rs', lines 28:16-28:20 -/
 @[reducible]
 def baby_bear.BabyBear.Insts.CoreMarkerCopy : core.marker.Copy
   baby_bear.BabyBear := {
@@ -68,21 +2608,21 @@ def baby_bear.BabyBear.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::StructuralPartialEq for solmath_fields::baby_bear::BabyBear}]
-    Source: 'src/baby_bear/mod.rs', lines 16:22-16:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 28:22-28:31 -/
 @[reducible]
 def baby_bear.BabyBear.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq baby_bear.BabyBear := {
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBear> for solmath_fields::baby_bear::BabyBear}::eq]:
-    Source: 'src/baby_bear/mod.rs', lines 16:22-16:31
+    Source: 'src/baby_bear/mod.rs', lines 28:22-28:31
     Visibility: public -/
 def baby_bear.BabyBear.Insts.CoreCmpPartialEqBabyBear.eq
   (self : baby_bear.BabyBear) (other : baby_bear.BabyBear) : Result Bool := do
   ok (self = other)
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBear> for solmath_fields::baby_bear::BabyBear}]
-    Source: 'src/baby_bear/mod.rs', lines 16:22-16:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 28:22-28:31 -/
 @[reducible]
 def baby_bear.BabyBear.Insts.CoreCmpPartialEqBabyBear : core.cmp.PartialEq
   baby_bear.BabyBear baby_bear.BabyBear := {
@@ -90,14 +2630,14 @@ def baby_bear.BabyBear.Insts.CoreCmpPartialEqBabyBear : core.cmp.PartialEq
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBear}::assert_fields_are_eq]:
-    Source: 'src/baby_bear/mod.rs', lines 16:33-16:35
+    Source: 'src/baby_bear/mod.rs', lines 28:33-28:35
     Visibility: public -/
 def baby_bear.BabyBear.Insts.CoreCmpEq.assert_fields_are_eq
   (self : baby_bear.BabyBear) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBear}]
-    Source: 'src/baby_bear/mod.rs', lines 16:33-16:35 -/
+    Source: 'src/baby_bear/mod.rs', lines 28:33-28:35 -/
 @[reducible]
 def baby_bear.BabyBear.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBear := {
   partialEqInst := baby_bear.BabyBear.Insts.CoreCmpPartialEqBabyBear
@@ -106,7 +2646,7 @@ def baby_bear.BabyBear.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBear := {
 }
 
 /-- [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBear}::fmt]:
-    Source: 'src/baby_bear/mod.rs', lines 16:37-16:42
+    Source: 'src/baby_bear/mod.rs', lines 28:37-28:42
     Visibility: public -/
 def baby_bear.BabyBear.Insts.CoreFmtDebug.fmt
   (self : baby_bear.BabyBear) (f : core.fmt.Formatter) :
@@ -116,7 +2656,7 @@ def baby_bear.BabyBear.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "BabyBear") dyn
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBear}]
-    Source: 'src/baby_bear/mod.rs', lines 16:37-16:42 -/
+    Source: 'src/baby_bear/mod.rs', lines 28:37-28:42 -/
 @[reducible]
 def baby_bear.BabyBear.Insts.CoreFmtDebug : core.fmt.Debug baby_bear.BabyBear
   := {
@@ -124,14 +2664,14 @@ def baby_bear.BabyBear.Insts.CoreFmtDebug : core.fmt.Debug baby_bear.BabyBear
 }
 
 /-- [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBear}::default]:
-    Source: 'src/baby_bear/mod.rs', lines 16:44-16:51
+    Source: 'src/baby_bear/mod.rs', lines 28:44-28:51
     Visibility: public -/
 def baby_bear.BabyBear.Insts.CoreDefaultDefault.default
   : Result baby_bear.BabyBear := do
   ok (core.default.DefaultU32.default)
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBear}]
-    Source: 'src/baby_bear/mod.rs', lines 16:44-16:51 -/
+    Source: 'src/baby_bear/mod.rs', lines 28:44-28:51 -/
 @[reducible]
 def baby_bear.BabyBear.Insts.CoreDefaultDefault : core.default.Default
   baby_bear.BabyBear := {
@@ -139,19 +2679,19 @@ def baby_bear.BabyBear.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::ZERO]
-    Source: 'src/baby_bear/mod.rs', lines 23:4-23:35
+    Source: 'src/baby_bear/mod.rs', lines 35:4-35:35
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBear.ZERO : baby_bear.BabyBear := 0#u32
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::ONE]
-    Source: 'src/baby_bear/mod.rs', lines 25:4-25:34
+    Source: 'src/baby_bear/mod.rs', lines 37:4-37:34
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBear.ONE : baby_bear.BabyBear := 1#u32
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::new]:
-    Source: 'src/baby_bear/mod.rs', lines 29:4-35:5
+    Source: 'src/baby_bear/mod.rs', lines 41:4-47:5
     Visibility: public -/
 def baby_bear.BabyBear.new
   (x : Std.U32) : Result (Option baby_bear.BabyBear) := do
@@ -159,23 +2699,14 @@ def baby_bear.BabyBear.new
   then ok (some x)
   else ok none
 
-/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::reduce]:
-    Source: 'src/baby_bear/mod.rs', lines 39:4-41:5
-    Visibility: public -/
-def baby_bear.BabyBear.reduce (x : Std.U64) : Result baby_bear.BabyBear := do
-  let i ← baby_bear.P64
-  let i1 ← x % i
-  let i2 ← lift (UScalar.cast .U32 i1)
-  ok i2
-
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::get]:
-    Source: 'src/baby_bear/mod.rs', lines 45:4-47:5
+    Source: 'src/baby_bear/mod.rs', lines 57:4-59:5
     Visibility: public -/
 def baby_bear.BabyBear.get (self : baby_bear.BabyBear) : Result Std.U32 := do
   ok self
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::add]:
-    Source: 'src/baby_bear/mod.rs', lines 52:4-54:5
+    Source: 'src/baby_bear/mod.rs', lines 64:4-66:5
     Visibility: public -/
 def baby_bear.BabyBear.add
   (self : baby_bear.BabyBear) (rhs : baby_bear.BabyBear) :
@@ -189,7 +2720,7 @@ def baby_bear.BabyBear.add
   baby_bear.BabyBear.reduce i4
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::sub]:
-    Source: 'src/baby_bear/mod.rs', lines 58:4-64:5
+    Source: 'src/baby_bear/mod.rs', lines 70:4-76:5
     Visibility: public -/
 def baby_bear.BabyBear.sub
   (self : baby_bear.BabyBear) (rhs : baby_bear.BabyBear) :
@@ -204,7 +2735,7 @@ def baby_bear.BabyBear.sub
   baby_bear.BabyBear.reduce i5
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::neg]:
-    Source: 'src/baby_bear/mod.rs', lines 68:4-70:5
+    Source: 'src/baby_bear/mod.rs', lines 80:4-82:5
     Visibility: public -/
 def baby_bear.BabyBear.neg
   (self : baby_bear.BabyBear) : Result baby_bear.BabyBear := do
@@ -213,27 +2744,8 @@ def baby_bear.BabyBear.neg
   let i2 ← lift (core.num.U64.wrapping_sub i1 i)
   baby_bear.BabyBear.reduce i2
 
-/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::mul]:
-    Source: 'src/baby_bear/mod.rs', lines 74:4-76:5
-    Visibility: public -/
-def baby_bear.BabyBear.mul
-  (self : baby_bear.BabyBear) (rhs : baby_bear.BabyBear) :
-  Result baby_bear.BabyBear
-  := do
-  let i ← lift (UScalar.cast .U64 self)
-  let i1 ← lift (UScalar.cast .U64 rhs)
-  let i2 ← lift (core.num.U64.wrapping_mul i i1)
-  baby_bear.BabyBear.reduce i2
-
-/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::square]:
-    Source: 'src/baby_bear/mod.rs', lines 80:4-82:5
-    Visibility: public -/
-def baby_bear.BabyBear.square
-  (self : baby_bear.BabyBear) : Result baby_bear.BabyBear := do
-  baby_bear.BabyBear.mul self self
-
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 93:8-108:9
+    Source: 'src/baby_bear/mod.rs', lines 105:8-120:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.dot_product_loop0.body
@@ -313,7 +2825,7 @@ def baby_bear.BabyBear.dot_product_loop0.body
   else ok (done (a, b, acc))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 93:8-108:9
+    Source: 'src/baby_bear/mod.rs', lines 105:8-120:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.dot_product_loop0
@@ -327,7 +2839,7 @@ def baby_bear.BabyBear.dot_product_loop0
     (a, b, acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 111:8-114:9
+    Source: 'src/baby_bear/mod.rs', lines 123:8-126:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.dot_product_loop1.body
@@ -350,7 +2862,7 @@ def baby_bear.BabyBear.dot_product_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 111:8-114:9
+    Source: 'src/baby_bear/mod.rs', lines 123:8-126:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.dot_product_loop1
@@ -364,7 +2876,7 @@ def baby_bear.BabyBear.dot_product_loop1
     (acc, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::dot_product]:
-    Source: 'src/baby_bear/mod.rs', lines 88:4-116:5
+    Source: 'src/baby_bear/mod.rs', lines 100:4-128:5
     Visibility: public -/
 def baby_bear.BabyBear.dot_product
   (a : Slice baby_bear.BabyBear) (b : Slice baby_bear.BabyBear) :
@@ -391,62 +2903,8 @@ def baby_bear.BabyBear.dot_product
   let i4 ← lift (UScalar.cast .U32 acc1)
   ok i4
 
-/-- [solmath_fields::baby_bear::pow2]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 253:4-256:5 -/
-@[rust_loop_body]
-def baby_bear.pow2_loop.body
-  (x : baby_bear.BabyBear) (k : Std.U32) :
-  Result (ControlFlow (baby_bear.BabyBear × Std.U32) baby_bear.BabyBear)
-  := do
-  if k > 0#u32
-  then
-    let x1 ← baby_bear.BabyBear.square x
-    let k1 ← lift (core.num.U32.wrapping_sub k 1#u32)
-    ok (cont (x1, k1))
-  else ok (done x)
-
-/-- [solmath_fields::baby_bear::pow2]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 253:4-256:5 -/
-@[rust_loop]
-def baby_bear.pow2_loop
-  (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
-  loop
-    (fun (x1, k1) => baby_bear.pow2_loop.body x1 k1)
-    (x, k)
-
-/-- [solmath_fields::baby_bear::pow2]:
-    Source: 'src/baby_bear/mod.rs', lines 252:0-258:1 -/
-@[reducible]
-def baby_bear.pow2
-  (x : baby_bear.BabyBear) (k : Std.U32) : Result baby_bear.BabyBear := do
-  baby_bear.pow2_loop x k
-
-/-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::try_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 119:4-133:5
-    Visibility: public -/
-def baby_bear.BabyBear.try_inv
-  (self : baby_bear.BabyBear) : Result (Option baby_bear.BabyBear) := do
-  if self = 0#u32
-  then ok none
-  else
-    let bb ← baby_bear.pow2 self 4#u32
-    let y ← baby_bear.BabyBear.mul bb self
-    let bb1 ← baby_bear.BabyBear.square y
-    let y3 ← baby_bear.BabyBear.mul bb1 y
-    let bb2 ← baby_bear.BabyBear.square y3
-    let y7 ← baby_bear.BabyBear.mul bb2 y
-    let y14 ← baby_bear.BabyBear.square y7
-    let y15 ← baby_bear.BabyBear.mul y14 y
-    let bb3 ← baby_bear.pow2 y14 7#u32
-    let t1 ← baby_bear.BabyBear.mul bb3 y15
-    let bb4 ← baby_bear.pow2 t1 8#u32
-    let t2 ← baby_bear.BabyBear.mul bb4 y15
-    let bb5 ← baby_bear.pow2 t2 8#u32
-    let bb6 ← baby_bear.BabyBear.mul bb5 y15
-    ok (some bb6)
-
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 161:8-165:9
+    Source: 'src/baby_bear/mod.rs', lines 173:8-177:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.batch_inv_loop0.body
@@ -469,7 +2927,7 @@ def baby_bear.BabyBear.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 161:8-165:9
+    Source: 'src/baby_bear/mod.rs', lines 173:8-177:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.batch_inv_loop0
@@ -483,7 +2941,7 @@ def baby_bear.BabyBear.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 171:8-176:9
+    Source: 'src/baby_bear/mod.rs', lines 183:8-188:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.batch_inv_loop1.body
@@ -510,7 +2968,7 @@ def baby_bear.BabyBear.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 171:8-176:9
+    Source: 'src/baby_bear/mod.rs', lines 183:8-188:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.batch_inv_loop1
@@ -524,7 +2982,7 @@ def baby_bear.BabyBear.batch_inv_loop1
     (vals, inv, j)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::batch_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 150:4-178:5
+    Source: 'src/baby_bear/mod.rs', lines 162:4-190:5
     Visibility: public -/
 def baby_bear.BabyBear.batch_inv
   (vals : Slice baby_bear.BabyBear) (scratch : Slice baby_bear.BabyBear) :
@@ -557,7 +3015,7 @@ def baby_bear.BabyBear.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 197:12-208:13
+    Source: 'src/baby_bear/mod.rs', lines 209:12-220:13
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.eval_poly_loop0.body
@@ -600,7 +3058,7 @@ def baby_bear.BabyBear.eval_poly_loop0.body
   else ok (done (coeffs, acc))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 197:12-208:13
+    Source: 'src/baby_bear/mod.rs', lines 209:12-220:13
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.eval_poly_loop0
@@ -614,7 +3072,7 @@ def baby_bear.BabyBear.eval_poly_loop0
     (coeffs, acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 211:8-214:9
+    Source: 'src/baby_bear/mod.rs', lines 223:8-226:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.eval_poly_loop1.body
@@ -634,7 +3092,7 @@ def baby_bear.BabyBear.eval_poly_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 211:8-214:9
+    Source: 'src/baby_bear/mod.rs', lines 223:8-226:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.eval_poly_loop1
@@ -648,7 +3106,7 @@ def baby_bear.BabyBear.eval_poly_loop1
     (acc, i1)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop body 2:
-    Source: 'src/baby_bear/mod.rs', lines 211:8-214:9
+    Source: 'src/baby_bear/mod.rs', lines 223:8-226:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBear.eval_poly_loop2.body
@@ -669,7 +3127,7 @@ def baby_bear.BabyBear.eval_poly_loop2.body
   else ok (done acc)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]: loop 2:
-    Source: 'src/baby_bear/mod.rs', lines 211:8-214:9
+    Source: 'src/baby_bear/mod.rs', lines 223:8-226:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBear.eval_poly_loop2
@@ -683,7 +3141,7 @@ def baby_bear.BabyBear.eval_poly_loop2
     (acc, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::eval_poly]:
-    Source: 'src/baby_bear/mod.rs', lines 190:4-216:5
+    Source: 'src/baby_bear/mod.rs', lines 202:4-228:5
     Visibility: public -/
 def baby_bear.BabyBear.eval_poly
   (coeffs : Slice baby_bear.BabyBear) (x : baby_bear.BabyBear) :
@@ -713,7 +3171,7 @@ def baby_bear.BabyBear.eval_poly
     ok i2
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::from_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 220:4-222:5
+    Source: 'src/baby_bear/mod.rs', lines 232:4-234:5
     Visibility: public -/
 def baby_bear.BabyBear.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option baby_bear.BabyBear) := do
@@ -721,14 +3179,14 @@ def baby_bear.BabyBear.from_le_bytes
   baby_bear.BabyBear.new i
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::to_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 226:4-228:5
+    Source: 'src/baby_bear/mod.rs', lines 238:4-240:5
     Visibility: public -/
 def baby_bear.BabyBear.to_le_bytes
   (self : baby_bear.BabyBear) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::to_monty]:
-    Source: 'src/baby_bear/mod.rs', lines 233:4-235:5
+    Source: 'src/baby_bear/mod.rs', lines 245:4-247:5
     Visibility: public -/
 def baby_bear.BabyBear.to_monty
   (self : baby_bear.BabyBear) : Result Std.U32 := do
@@ -739,12 +3197,12 @@ def baby_bear.BabyBear.to_monty
   ok (UScalar.cast .U32 i3)
 
 /-- [solmath_fields::baby_bear::R_INV]
-    Source: 'src/baby_bear/mod.rs', lines 249:0-249:35
+    Source: 'src/baby_bear/mod.rs', lines 261:0-261:35
     Visibility: public -/
 @[global_simps, irreducible] def baby_bear.R_INV : Std.U32 := 943718400#u32
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::from_monty]:
-    Source: 'src/baby_bear/mod.rs', lines 239:4-245:5
+    Source: 'src/baby_bear/mod.rs', lines 251:4-257:5
     Visibility: public -/
 def baby_bear.BabyBear.from_monty
   (m : Std.U32) : Result (Option baby_bear.BabyBear) := do
@@ -760,14 +3218,14 @@ def baby_bear.BabyBear.from_monty
   else ok none
 
 /-- [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4}::clone]:
-    Source: 'src/baby_bear/mod.rs', lines 262:9-262:14
+    Source: 'src/baby_bear/mod.rs', lines 274:9-274:14
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCloneClone.clone
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 262:9-262:14 -/
+    Source: 'src/baby_bear/mod.rs', lines 274:9-274:14 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCloneClone : core.clone.Clone
   baby_bear.BabyBearExt4 := {
@@ -775,7 +3233,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::Copy for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 262:16-262:20 -/
+    Source: 'src/baby_bear/mod.rs', lines 274:16-274:20 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
   baby_bear.BabyBearExt4 := {
@@ -783,14 +3241,14 @@ def baby_bear.BabyBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::marker::StructuralPartialEq for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 262:22-262:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 274:22-274:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq baby_bear.BabyBearExt4 := {
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4> for solmath_fields::baby_bear::BabyBearExt4}::eq]:
-    Source: 'src/baby_bear/mod.rs', lines 262:22-262:31
+    Source: 'src/baby_bear/mod.rs', lines 274:22-274:31
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4.eq
   (self : baby_bear.BabyBearExt4) (other : baby_bear.BabyBearExt4) :
@@ -799,7 +3257,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::PartialEq<solmath_fields::baby_bear::BabyBearExt4> for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 262:22-262:31 -/
+    Source: 'src/baby_bear/mod.rs', lines 274:22-274:31 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4 :
   core.cmp.PartialEq baby_bear.BabyBearExt4 baby_bear.BabyBearExt4 := {
@@ -807,14 +3265,14 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpPartialEqBabyBearExt4 :
 }
 
 /-- [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4}::assert_fields_are_eq]:
-    Source: 'src/baby_bear/mod.rs', lines 262:33-262:35
+    Source: 'src/baby_bear/mod.rs', lines 274:33-274:35
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreCmpEq.assert_fields_are_eq
   (self : baby_bear.BabyBearExt4) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::cmp::Eq for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 262:33-262:35 -/
+    Source: 'src/baby_bear/mod.rs', lines 274:33-274:35 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBearExt4
   := {
@@ -824,7 +3282,7 @@ def baby_bear.BabyBearExt4.Insts.CoreCmpEq : core.cmp.Eq baby_bear.BabyBearExt4
 }
 
 /-- [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4}::fmt]:
-    Source: 'src/baby_bear/mod.rs', lines 262:37-262:42
+    Source: 'src/baby_bear/mod.rs', lines 274:37-274:42
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreFmtDebug.fmt
   (self : baby_bear.BabyBearExt4) (f : core.fmt.Formatter) :
@@ -836,7 +3294,7 @@ def baby_bear.BabyBearExt4.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "BabyBearExt4") dyn
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::fmt::Debug for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 262:37-262:42 -/
+    Source: 'src/baby_bear/mod.rs', lines 274:37-274:42 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
   baby_bear.BabyBearExt4 := {
@@ -844,7 +3302,7 @@ def baby_bear.BabyBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4}::default]:
-    Source: 'src/baby_bear/mod.rs', lines 262:44-262:51
+    Source: 'src/baby_bear/mod.rs', lines 274:44-274:51
     Visibility: public -/
 def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault.default
   : Result baby_bear.BabyBearExt4 := do
@@ -852,7 +3310,7 @@ def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::default::Default for solmath_fields::baby_bear::BabyBearExt4}]
-    Source: 'src/baby_bear/mod.rs', lines 262:44-262:51 -/
+    Source: 'src/baby_bear/mod.rs', lines 274:44-274:51 -/
 @[reducible]
 def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault : core.default.Default
   baby_bear.BabyBearExt4 := {
@@ -860,7 +3318,7 @@ def baby_bear.BabyBearExt4.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::ZERO]
-    Source: 'src/baby_bear/mod.rs', lines 272:4-272:40
+    Source: 'src/baby_bear/mod.rs', lines 284:4-284:40
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4.ZERO : baby_bear.BabyBearExt4 :=
@@ -868,14 +3326,14 @@ def baby_bear.BabyBearExt4.ZERO : baby_bear.BabyBearExt4 :=
   a
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::ONE]
-    Source: 'src/baby_bear/mod.rs', lines 274:4-274:45
+    Source: 'src/baby_bear/mod.rs', lines 286:4-286:45
     Visibility: public -/
 @[global_simps, irreducible]
 def baby_bear.BabyBearExt4.ONE : baby_bear.BabyBearExt4 :=
   Array.make 4#usize [ 1#u32, 0#u32, 0#u32, 0#u32 ]
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::new]:
-    Source: 'src/baby_bear/mod.rs', lines 278:4-280:5
+    Source: 'src/baby_bear/mod.rs', lines 290:4-292:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.new
   (a : baby_bear.BabyBear) (b : baby_bear.BabyBear) (c : baby_bear.BabyBear)
@@ -885,7 +3343,7 @@ def baby_bear.BabyBearExt4.new
   ok (Array.make 4#usize [ a, b, c, d ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::coords]:
-    Source: 'src/baby_bear/mod.rs', lines 284:4-291:5
+    Source: 'src/baby_bear/mod.rs', lines 296:4-303:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.coords
   (self : baby_bear.BabyBearExt4) :
@@ -898,14 +3356,14 @@ def baby_bear.BabyBearExt4.coords
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::from_base]:
-    Source: 'src/baby_bear/mod.rs', lines 295:4-297:5
+    Source: 'src/baby_bear/mod.rs', lines 307:4-309:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.from_base
   (v : baby_bear.BabyBear) : Result baby_bear.BabyBearExt4 := do
   ok (Array.make 4#usize [ v, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::add]:
-    Source: 'src/baby_bear/mod.rs', lines 301:4-309:5
+    Source: 'src/baby_bear/mod.rs', lines 313:4-321:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.add
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -926,7 +3384,7 @@ def baby_bear.BabyBearExt4.add
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::sub]:
-    Source: 'src/baby_bear/mod.rs', lines 313:4-321:5
+    Source: 'src/baby_bear/mod.rs', lines 325:4-333:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.sub
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -947,7 +3405,7 @@ def baby_bear.BabyBearExt4.sub
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::neg]:
-    Source: 'src/baby_bear/mod.rs', lines 325:4-333:5
+    Source: 'src/baby_bear/mod.rs', lines 337:4-345:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.neg
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
@@ -962,7 +3420,7 @@ def baby_bear.BabyBearExt4.neg
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::mul]:
-    Source: 'src/baby_bear/mod.rs', lines 340:4-375:5
+    Source: 'src/baby_bear/mod.rs', lines 352:4-387:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.mul
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBearExt4) :
@@ -1030,7 +3488,7 @@ def baby_bear.BabyBearExt4.mul
   ok (Array.make 4#usize [ i40, i41, i42, i43 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::square]:
-    Source: 'src/baby_bear/mod.rs', lines 381:4-404:5
+    Source: 'src/baby_bear/mod.rs', lines 393:4-416:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.square
   (self : baby_bear.BabyBearExt4) : Result baby_bear.BabyBearExt4 := do
@@ -1078,7 +3536,7 @@ def baby_bear.BabyBearExt4.square
   ok (Array.make 4#usize [ i25, i26, i27, i28 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::mul_base]:
-    Source: 'src/baby_bear/mod.rs', lines 408:4-416:5
+    Source: 'src/baby_bear/mod.rs', lines 420:4-428:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.mul_base
   (self : baby_bear.BabyBearExt4) (r : baby_bear.BabyBear) :
@@ -1095,7 +3553,7 @@ def baby_bear.BabyBearExt4.mul_base
   ok (Array.make 4#usize [ bb, bb1, bb2, bb3 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::try_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 423:4-459:5
+    Source: 'src/baby_bear/mod.rs', lines 435:4-471:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.try_inv
   (self : baby_bear.BabyBearExt4) :
@@ -1171,7 +3629,7 @@ def baby_bear.BabyBearExt4.try_inv
     ok (some (Array.make 4#usize [ i39, i40, i41, i42 ]))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 479:8-502:9
+    Source: 'src/baby_bear/mod.rs', lines 491:8-514:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.dot_base_loop0.body
@@ -1282,7 +3740,7 @@ def baby_bear.BabyBearExt4.dot_base_loop0.body
   else ok (done (a, b, c0, c1, c2, c3))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 479:8-502:9
+    Source: 'src/baby_bear/mod.rs', lines 491:8-514:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.dot_base_loop0
@@ -1297,7 +3755,7 @@ def baby_bear.BabyBearExt4.dot_base_loop0
     (a, b, c0, c1, c2, c3)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 505:8-512:9
+    Source: 'src/baby_bear/mod.rs', lines 517:8-524:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.dot_base_loop1.body
@@ -1338,7 +3796,7 @@ def baby_bear.BabyBearExt4.dot_base_loop1.body
   else ok (done (c0, c1, c2, c3))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 505:8-512:9
+    Source: 'src/baby_bear/mod.rs', lines 517:8-524:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.dot_base_loop1
@@ -1353,7 +3811,7 @@ def baby_bear.BabyBearExt4.dot_base_loop1
     (c0, c1, c2, c3, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_base]:
-    Source: 'src/baby_bear/mod.rs', lines 471:4-514:5
+    Source: 'src/baby_bear/mod.rs', lines 483:4-526:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.dot_base
   (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBear) :
@@ -1386,7 +3844,7 @@ def baby_bear.BabyBearExt4.dot_base
   ok (Array.make 4#usize [ i4, i5, i6, i7 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 539:8-576:9
+    Source: 'src/baby_bear/mod.rs', lines 551:8-588:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.dot_product_loop0.body
@@ -1481,7 +3939,7 @@ def baby_bear.BabyBearExt4.dot_product_loop0.body
   else ok (done (d0, d1, d5, d6, pa, pb))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 539:8-576:9
+    Source: 'src/baby_bear/mod.rs', lines 551:8-588:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.dot_product_loop0
@@ -1496,7 +3954,7 @@ def baby_bear.BabyBearExt4.dot_product_loop0
     (d0, d1, d5, d6, pa, pb)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 603:8-622:9
+    Source: 'src/baby_bear/mod.rs', lines 615:8-634:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.dot_product_loop1.body
@@ -1591,7 +4049,7 @@ def baby_bear.BabyBearExt4.dot_product_loop1.body
       ok (cont (d21, d31, d41, pa1, pb1))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 603:8-622:9
+    Source: 'src/baby_bear/mod.rs', lines 615:8-634:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.dot_product_loop1
@@ -1605,7 +4063,7 @@ def baby_bear.BabyBearExt4.dot_product_loop1
     (d2, d3, d4, pa, pb)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::dot_product]:
-    Source: 'src/baby_bear/mod.rs', lines 528:4-628:5
+    Source: 'src/baby_bear/mod.rs', lines 540:4-640:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.dot_product
   (a : Slice baby_bear.BabyBearExt4) (b : Slice baby_bear.BabyBearExt4) :
@@ -1689,7 +4147,7 @@ def baby_bear.BabyBearExt4.dot_product
   ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 658:8-684:9
+    Source: 'src/baby_bear/mod.rs', lines 670:8-696:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.batch_inv_loop0.body
@@ -1750,7 +4208,7 @@ def baby_bear.BabyBearExt4.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 658:8-684:9
+    Source: 'src/baby_bear/mod.rs', lines 670:8-696:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.batch_inv_loop0
@@ -1764,7 +4222,7 @@ def baby_bear.BabyBearExt4.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop body 1:
-    Source: 'src/baby_bear/mod.rs', lines 690:8-710:9
+    Source: 'src/baby_bear/mod.rs', lines 702:8-722:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.batch_inv_loop1.body
@@ -1835,7 +4293,7 @@ def baby_bear.BabyBearExt4.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]: loop 1:
-    Source: 'src/baby_bear/mod.rs', lines 690:8-710:9
+    Source: 'src/baby_bear/mod.rs', lines 702:8-722:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.batch_inv_loop1
@@ -1850,7 +4308,7 @@ def baby_bear.BabyBearExt4.batch_inv_loop1
     (vals, inv_acc, j)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::batch_inv]:
-    Source: 'src/baby_bear/mod.rs', lines 647:4-712:5
+    Source: 'src/baby_bear/mod.rs', lines 659:4-724:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.batch_inv
   (vals : Slice baby_bear.BabyBearExt4)
@@ -1886,7 +4344,7 @@ def baby_bear.BabyBearExt4.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::eval_poly]: loop body 0:
-    Source: 'src/baby_bear/mod.rs', lines 739:8-774:9
+    Source: 'src/baby_bear/mod.rs', lines 751:8-786:9
     Visibility: public -/
 @[rust_loop_body]
 def baby_bear.BabyBearExt4.eval_poly_loop.body
@@ -1949,7 +4407,7 @@ def baby_bear.BabyBearExt4.eval_poly_loop.body
   else ok (done (a0, a1, a2, a3))
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::eval_poly]: loop 0:
-    Source: 'src/baby_bear/mod.rs', lines 739:8-774:9
+    Source: 'src/baby_bear/mod.rs', lines 751:8-786:9
     Visibility: public -/
 @[rust_loop]
 def baby_bear.BabyBearExt4.eval_poly_loop
@@ -1965,7 +4423,7 @@ def baby_bear.BabyBearExt4.eval_poly_loop
     (a0, a1, a2, a3, i1)
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::eval_poly]:
-    Source: 'src/baby_bear/mod.rs', lines 726:4-776:5
+    Source: 'src/baby_bear/mod.rs', lines 738:4-788:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.eval_poly
   (coeffs : Slice baby_bear.BabyBearExt4) (x : baby_bear.BabyBearExt4) :
@@ -1997,7 +4455,7 @@ def baby_bear.BabyBearExt4.eval_poly
   ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::from_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 780:4-790:5
+    Source: 'src/baby_bear/mod.rs', lines 792:4-802:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option baby_bear.BabyBearExt4) := do
@@ -2040,7 +4498,7 @@ def baby_bear.BabyBearExt4.from_le_bytes
   else ok none
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBearExt4}::to_le_bytes]:
-    Source: 'src/baby_bear/mod.rs', lines 794:4-801:5
+    Source: 'src/baby_bear/mod.rs', lines 806:4-813:5
     Visibility: public -/
 def baby_bear.BabyBearExt4.to_le_bytes
   (self : baby_bear.BabyBearExt4) : Result (Array Std.U8 16#usize) := do
@@ -4151,6 +6609,1576 @@ def baby_bear.poseidon2.w24.hash
     else ok (index_mut_back bb)
   let st3 ← baby_bear.poseidon2.w24.hash_loop0 input st2 0#usize
   baby_bear.poseidon2.w24.digest st3
+
+/-- [solmath_fields::baby_bear::quintic::W_U64]
+    Source: 'src/baby_bear/quintic.rs', lines 31:0-31:25
+    Visibility: public -/
+@[global_simps, irreducible] def baby_bear.quintic.W_U64 : Std.U64 := 2#u64
+
+/-- [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::Quintic}::clone]:
+    Source: 'src/baby_bear/quintic.rs', lines 62:9-62:14
+    Visibility: public -/
+def baby_bear.quintic.Quintic.Insts.CoreCloneClone.clone
+  (self : baby_bear.quintic.Quintic) : Result baby_bear.quintic.Quintic := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::Quintic}]
+    Source: 'src/baby_bear/quintic.rs', lines 62:9-62:14 -/
+@[reducible]
+def baby_bear.quintic.Quintic.Insts.CoreCloneClone : core.clone.Clone
+  baby_bear.quintic.Quintic := {
+  clone := baby_bear.quintic.Quintic.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::marker::Copy for solmath_fields::baby_bear::quintic::Quintic}]
+    Source: 'src/baby_bear/quintic.rs', lines 62:16-62:20 -/
+@[reducible]
+def baby_bear.quintic.Quintic.Insts.CoreMarkerCopy : core.marker.Copy
+  baby_bear.quintic.Quintic := {
+  cloneInst := baby_bear.quintic.Quintic.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::default::Default for solmath_fields::baby_bear::quintic::Quintic}]
+    Source: 'src/baby_bear/quintic.rs', lines 62:29-62:36 -/
+@[reducible]
+def baby_bear.quintic.Quintic.Insts.CoreDefaultDefault : core.default.Default
+  baby_bear.quintic.Quintic := {
+  default := baby_bear.quintic.Quintic.Insts.CoreDefaultDefault.default
+}
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::marker::StructuralPartialEq for solmath_fields::baby_bear::quintic::Quintic}]
+    Source: 'src/baby_bear/quintic.rs', lines 62:38-62:47 -/
+@[reducible]
+def baby_bear.quintic.Quintic.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq baby_bear.quintic.Quintic := {
+}
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::cmp::PartialEq<solmath_fields::baby_bear::quintic::Quintic> for solmath_fields::baby_bear::quintic::Quintic}]
+    Source: 'src/baby_bear/quintic.rs', lines 62:38-62:47 -/
+@[reducible]
+def baby_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic :
+  core.cmp.PartialEq baby_bear.quintic.Quintic baby_bear.quintic.Quintic := {
+  eq := baby_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq
+}
+
+/-- [solmath_fields::baby_bear::quintic::{impl core::cmp::Eq for solmath_fields::baby_bear::quintic::Quintic}::assert_fields_are_eq]:
+    Source: 'src/baby_bear/quintic.rs', lines 62:49-62:51
+    Visibility: public -/
+def baby_bear.quintic.Quintic.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : baby_bear.quintic.Quintic) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::cmp::Eq for solmath_fields::baby_bear::quintic::Quintic}]
+    Source: 'src/baby_bear/quintic.rs', lines 62:49-62:51 -/
+@[reducible]
+def baby_bear.quintic.Quintic.Insts.CoreCmpEq : core.cmp.Eq
+  baby_bear.quintic.Quintic := {
+  partialEqInst := baby_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic
+  assert_fields_are_eq :=
+    baby_bear.quintic.Quintic.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::X]
+    Source: 'src/baby_bear/quintic.rs', lines 71:4-71:46
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.quintic.Quintic.X : baby_bear.quintic.Quintic :=
+  Array.make 5#usize [ 0#u32, 1#u32, 0#u32, 0#u32, 0#u32 ]
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::to_limbs]:
+    Source: 'src/baby_bear/quintic.rs', lines 96:4-98:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.to_limbs
+  (self : baby_bear.quintic.Quintic) : Result (Array Std.U32 5#usize) := do
+  ok self
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::add_base]:
+    Source: 'src/baby_bear/quintic.rs', lines 190:4-193:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.add_base
+  (self : baby_bear.quintic.Quintic) (c : Std.U32) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (UScalar.cast .U64 c)
+  let i3 ← lift (core.num.U64.wrapping_add i1 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i3 baby_bear.quintic.P_U64)
+  let l0 ← baby_bear.quintic.red1 i4
+  let i5 ← Array.index_usize self 1#usize
+  let i6 ← Array.index_usize self 2#usize
+  let i7 ← Array.index_usize self 3#usize
+  let i8 ← Array.index_usize self 4#usize
+  ok (Array.make 5#usize [ l0, i5, i6, i7, i8 ])
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::pow5]:
+    Source: 'src/baby_bear/quintic.rs', lines 474:4-477:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.pow5
+  (self : baby_bear.quintic.Quintic) : Result baby_bear.quintic.Quintic := do
+  let s ← baby_bear.quintic.Quintic.square self
+  let q ← baby_bear.quintic.Quintic.square s
+  baby_bear.quintic.Quintic.mul q self
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::pow]: loop body 0:
+    Source: 'src/baby_bear/quintic.rs', lines 484:8-492:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.Quintic.pow_loop.body
+  (exp : Std.U64) (base : baby_bear.quintic.Quintic)
+  (acc : baby_bear.quintic.Quintic) :
+  Result (ControlFlow (Std.U64 × baby_bear.quintic.Quintic ×
+    baby_bear.quintic.Quintic) baby_bear.quintic.Quintic)
+  := do
+  if exp > 0#u64
+  then
+    let i ← lift (exp &&& 1#u64)
+    let acc1 ←
+      if i = 1#u64
+      then baby_bear.quintic.Quintic.mul acc base
+      else ok acc
+    let exp1 ← lift (Std.U64.wrapping_shr exp 1#u32)
+    if exp1 > 0#u64
+    then
+      let base1 ← baby_bear.quintic.Quintic.square base
+      ok (cont (exp1, base1, acc1))
+    else ok (cont (exp1, base, acc1))
+  else ok (done acc)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::pow]: loop 0:
+    Source: 'src/baby_bear/quintic.rs', lines 484:8-492:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.Quintic.pow_loop
+  (exp : Std.U64) (base : baby_bear.quintic.Quintic)
+  (acc : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  loop
+    (fun (exp1, base1, acc1) => baby_bear.quintic.Quintic.pow_loop.body exp1
+      base1 acc1)
+    (exp, base, acc)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::pow]:
+    Source: 'src/baby_bear/quintic.rs', lines 481:4-494:5
+    Visibility: public -/
+@[reducible]
+def baby_bear.quintic.Quintic.pow
+  (self : baby_bear.quintic.Quintic) (exp : Std.U64) :
+  Result baby_bear.quintic.Quintic
+  := do
+  baby_bear.quintic.Quintic.pow_loop exp self baby_bear.quintic.Quintic.ONE
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::try_inv]:
+    Source: 'src/baby_bear/quintic.rs', lines 523:4-525:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.try_inv
+  (self : baby_bear.quintic.Quintic) :
+  Result (Option baby_bear.quintic.Quintic)
+  := do
+  baby_bear.quintic.inv_f self
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_base]: loop body 0:
+    Source: 'src/baby_bear/quintic.rs', lines 539:8-576:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.Quintic.dot_base_loop0.body
+  (a : Slice baby_bear.quintic.Quintic) (b : Slice baby_bear.BabyBear)
+  (s0 : Std.U64) (s1 : Std.U64) (s2 : Std.U64) (s3 : Std.U64) (s4 : Std.U64) :
+  Result (ControlFlow ((Slice baby_bear.quintic.Quintic) × (Slice
+    baby_bear.BabyBear) × Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64)
+    ((Slice baby_bear.quintic.Quintic) × (Slice baby_bear.BabyBear) × Std.U64
+    × Std.U64 × Std.U64 × Std.U64 × Std.U64))
+  := do
+  let i := Slice.len a
+  if i >= 4#usize
+  then
+    let i1 := Slice.len b
+    if i1 >= 4#usize
+    then
+      let bb ← Slice.index_usize b 0#usize
+      let w0 ← lift (UScalar.cast .U64 bb)
+      let bb1 ← Slice.index_usize b 1#usize
+      let w1 ← lift (UScalar.cast .U64 bb1)
+      let bb2 ← Slice.index_usize b 2#usize
+      let w2 ← lift (UScalar.cast .U64 bb2)
+      let bb3 ← Slice.index_usize b 3#usize
+      let w3 ← lift (UScalar.cast .U64 bb3)
+      let q ← Slice.index_usize a 0#usize
+      let i2 ← Array.index_usize q 0#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i3 w0)
+      let i5 ← lift (core.num.U64.wrapping_add s0 i4)
+      let q1 ← Slice.index_usize a 1#usize
+      let i6 ← Array.index_usize q1 0#usize
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let i8 ← lift (core.num.U64.wrapping_mul i7 w1)
+      let i9 ← lift (core.num.U64.wrapping_add i5 i8)
+      let q2 ← Slice.index_usize a 2#usize
+      let i10 ← Array.index_usize q2 0#usize
+      let i11 ← lift (UScalar.cast .U64 i10)
+      let i12 ← lift (core.num.U64.wrapping_mul i11 w2)
+      let i13 ← lift (core.num.U64.wrapping_add i9 i12)
+      let q3 ← Slice.index_usize a 3#usize
+      let i14 ← Array.index_usize q3 0#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i15 w3)
+      let i17 ← lift (core.num.U64.wrapping_add i13 i16)
+      let s01 ← i17 % baby_bear.quintic.P_U64
+      let i18 ← Array.index_usize q 1#usize
+      let i19 ← lift (UScalar.cast .U64 i18)
+      let i20 ← lift (core.num.U64.wrapping_mul i19 w0)
+      let i21 ← lift (core.num.U64.wrapping_add s1 i20)
+      let i22 ← Array.index_usize q1 1#usize
+      let i23 ← lift (UScalar.cast .U64 i22)
+      let i24 ← lift (core.num.U64.wrapping_mul i23 w1)
+      let i25 ← lift (core.num.U64.wrapping_add i21 i24)
+      let i26 ← Array.index_usize q2 1#usize
+      let i27 ← lift (UScalar.cast .U64 i26)
+      let i28 ← lift (core.num.U64.wrapping_mul i27 w2)
+      let i29 ← lift (core.num.U64.wrapping_add i25 i28)
+      let i30 ← Array.index_usize q3 1#usize
+      let i31 ← lift (UScalar.cast .U64 i30)
+      let i32 ← lift (core.num.U64.wrapping_mul i31 w3)
+      let i33 ← lift (core.num.U64.wrapping_add i29 i32)
+      let s11 ← i33 % baby_bear.quintic.P_U64
+      let i34 ← Array.index_usize q 2#usize
+      let i35 ← lift (UScalar.cast .U64 i34)
+      let i36 ← lift (core.num.U64.wrapping_mul i35 w0)
+      let i37 ← lift (core.num.U64.wrapping_add s2 i36)
+      let i38 ← Array.index_usize q1 2#usize
+      let i39 ← lift (UScalar.cast .U64 i38)
+      let i40 ← lift (core.num.U64.wrapping_mul i39 w1)
+      let i41 ← lift (core.num.U64.wrapping_add i37 i40)
+      let i42 ← Array.index_usize q2 2#usize
+      let i43 ← lift (UScalar.cast .U64 i42)
+      let i44 ← lift (core.num.U64.wrapping_mul i43 w2)
+      let i45 ← lift (core.num.U64.wrapping_add i41 i44)
+      let i46 ← Array.index_usize q3 2#usize
+      let i47 ← lift (UScalar.cast .U64 i46)
+      let i48 ← lift (core.num.U64.wrapping_mul i47 w3)
+      let i49 ← lift (core.num.U64.wrapping_add i45 i48)
+      let s21 ← i49 % baby_bear.quintic.P_U64
+      let i50 ← Array.index_usize q 3#usize
+      let i51 ← lift (UScalar.cast .U64 i50)
+      let i52 ← lift (core.num.U64.wrapping_mul i51 w0)
+      let i53 ← lift (core.num.U64.wrapping_add s3 i52)
+      let i54 ← Array.index_usize q1 3#usize
+      let i55 ← lift (UScalar.cast .U64 i54)
+      let i56 ← lift (core.num.U64.wrapping_mul i55 w1)
+      let i57 ← lift (core.num.U64.wrapping_add i53 i56)
+      let i58 ← Array.index_usize q2 3#usize
+      let i59 ← lift (UScalar.cast .U64 i58)
+      let i60 ← lift (core.num.U64.wrapping_mul i59 w2)
+      let i61 ← lift (core.num.U64.wrapping_add i57 i60)
+      let i62 ← Array.index_usize q3 3#usize
+      let i63 ← lift (UScalar.cast .U64 i62)
+      let i64 ← lift (core.num.U64.wrapping_mul i63 w3)
+      let i65 ← lift (core.num.U64.wrapping_add i61 i64)
+      let s31 ← i65 % baby_bear.quintic.P_U64
+      let i66 ← Array.index_usize q 4#usize
+      let i67 ← lift (UScalar.cast .U64 i66)
+      let i68 ← lift (core.num.U64.wrapping_mul i67 w0)
+      let i69 ← lift (core.num.U64.wrapping_add s4 i68)
+      let i70 ← Array.index_usize q1 4#usize
+      let i71 ← lift (UScalar.cast .U64 i70)
+      let i72 ← lift (core.num.U64.wrapping_mul i71 w1)
+      let i73 ← lift (core.num.U64.wrapping_add i69 i72)
+      let i74 ← Array.index_usize q2 4#usize
+      let i75 ← lift (UScalar.cast .U64 i74)
+      let i76 ← lift (core.num.U64.wrapping_mul i75 w2)
+      let i77 ← lift (core.num.U64.wrapping_add i73 i76)
+      let i78 ← Array.index_usize q3 4#usize
+      let i79 ← lift (UScalar.cast .U64 i78)
+      let i80 ← lift (core.num.U64.wrapping_mul i79 w3)
+      let i81 ← lift (core.num.U64.wrapping_add i77 i80)
+      let s41 ← i81 % baby_bear.quintic.P_U64
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.quintic.Quintic) a { start := 4#usize }
+      let b1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice baby_bear.BabyBear) b
+          { start := 4#usize }
+      ok (cont (a1, b1, s01, s11, s21, s31, s41))
+    else ok (done (a, b, s0, s1, s2, s3, s4))
+  else ok (done (a, b, s0, s1, s2, s3, s4))
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_base]: loop 0:
+    Source: 'src/baby_bear/quintic.rs', lines 539:8-576:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.Quintic.dot_base_loop0
+  (a : Slice baby_bear.quintic.Quintic) (b : Slice baby_bear.BabyBear)
+  (s0 : Std.U64) (s1 : Std.U64) (s2 : Std.U64) (s3 : Std.U64) (s4 : Std.U64) :
+  Result ((Slice baby_bear.quintic.Quintic) × (Slice baby_bear.BabyBear) ×
+    Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (a1, b1, s01, s11, s21, s31, s41) =>
+      baby_bear.quintic.Quintic.dot_base_loop0.body a1 b1 s01 s11 s21 s31 s41)
+    (a, b, s0, s1, s2, s3, s4)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_base]: loop body 1:
+    Source: 'src/baby_bear/quintic.rs', lines 579:8-587:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.Quintic.dot_base_loop1.body
+  (a : Slice baby_bear.quintic.Quintic) (b : Slice baby_bear.BabyBear)
+  (rem : Std.Usize) (s0 : Std.U64) (s1 : Std.U64) (s2 : Std.U64) (s3 : Std.U64)
+  (s4 : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64 ×
+    Std.Usize) (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64))
+  := do
+  if i < rem
+  then
+    let bb ← Slice.index_usize b i
+    let wi ← lift (UScalar.cast .U64 bb)
+    let q ← Slice.index_usize a i
+    let i1 ← Array.index_usize q 0#usize
+    let i2 ← lift (UScalar.cast .U64 i1)
+    let i3 ← lift (core.num.U64.wrapping_mul i2 wi)
+    let s01 ← lift (core.num.U64.wrapping_add s0 i3)
+    let i4 ← Array.index_usize q 1#usize
+    let i5 ← lift (UScalar.cast .U64 i4)
+    let i6 ← lift (core.num.U64.wrapping_mul i5 wi)
+    let s11 ← lift (core.num.U64.wrapping_add s1 i6)
+    let i7 ← Array.index_usize q 2#usize
+    let i8 ← lift (UScalar.cast .U64 i7)
+    let i9 ← lift (core.num.U64.wrapping_mul i8 wi)
+    let s21 ← lift (core.num.U64.wrapping_add s2 i9)
+    let i10 ← Array.index_usize q 3#usize
+    let i11 ← lift (UScalar.cast .U64 i10)
+    let i12 ← lift (core.num.U64.wrapping_mul i11 wi)
+    let s31 ← lift (core.num.U64.wrapping_add s3 i12)
+    let i13 ← Array.index_usize q 4#usize
+    let i14 ← lift (UScalar.cast .U64 i13)
+    let i15 ← lift (core.num.U64.wrapping_mul i14 wi)
+    let s41 ← lift (core.num.U64.wrapping_add s4 i15)
+    let i16 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s01, s11, s21, s31, s41, i16))
+  else ok (done (s0, s1, s2, s3, s4))
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_base]: loop 1:
+    Source: 'src/baby_bear/quintic.rs', lines 579:8-587:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.Quintic.dot_base_loop1
+  (a : Slice baby_bear.quintic.Quintic) (b : Slice baby_bear.BabyBear)
+  (s0 : Std.U64) (s1 : Std.U64) (s2 : Std.U64) (s3 : Std.U64) (s4 : Std.U64)
+  (rem : Std.Usize) (i : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (s01, s11, s21, s31, s41, i1) =>
+      baby_bear.quintic.Quintic.dot_base_loop1.body a b rem s01 s11 s21 s31 s41
+      i1)
+    (s0, s1, s2, s3, s4, i)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_base]:
+    Source: 'src/baby_bear/quintic.rs', lines 530:4-595:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.dot_base
+  (a : Slice baby_bear.quintic.Quintic) (b : Slice baby_bear.BabyBear) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.quintic.Quintic) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.BabyBear) b { «end» := n }
+  let (a2, b2, s0, s1, s2, s3, s4) ←
+    baby_bear.quintic.Quintic.dot_base_loop0 a1 b1 0#u64 0#u64 0#u64 0#u64
+      0#u64
+  let i2 := Slice.len a2
+  let i3 := Slice.len b2
+  let rem ← if i2 < i3
+              then ok (Slice.len a2)
+              else ok (Slice.len b2)
+  let (s01, s11, s21, s31, s41) ←
+    baby_bear.quintic.Quintic.dot_base_loop1 a2 b2 s0 s1 s2 s3 s4 rem 0#usize
+  let i4 ← baby_bear.quintic.red_u64 s01
+  let i5 ← baby_bear.quintic.red_u64 s11
+  let i6 ← baby_bear.quintic.red_u64 s21
+  let i7 ← baby_bear.quintic.red_u64 s31
+  let i8 ← baby_bear.quintic.red_u64 s41
+  ok (Array.make 5#usize [ i4, i5, i6, i7, i8 ])
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_product]: loop body 0:
+    Source: 'src/baby_bear/quintic.rs', lines 616:8-653:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.Quintic.dot_product_loop0.body
+  (d0 : Std.U64) (d1 : Std.U64) (d7 : Std.U64) (d8 : Std.U64)
+  (pa : Slice baby_bear.quintic.Quintic) (pb : Slice baby_bear.quintic.Quintic)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × (Slice
+    baby_bear.quintic.Quintic) × (Slice baby_bear.quintic.Quintic)) (Std.U64
+    × Std.U64 × Std.U64 × Std.U64 × (Slice baby_bear.quintic.Quintic) ×
+    (Slice baby_bear.quintic.Quintic)))
+  := do
+  let i := Slice.len pa
+  if i >= 2#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 2#usize
+    then
+      let q ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize q 0#usize
+      let a0 ← lift (UScalar.cast .U64 i2)
+      let i3 ← Array.index_usize q 1#usize
+      let a1 ← lift (UScalar.cast .U64 i3)
+      let q1 ← Slice.index_usize pb 0#usize
+      let i4 ← Array.index_usize q1 0#usize
+      let b0 ← lift (UScalar.cast .U64 i4)
+      let i5 ← Array.index_usize q1 1#usize
+      let b1 ← lift (UScalar.cast .U64 i5)
+      let i6 ← lift (core.num.U64.wrapping_mul a0 b0)
+      let d01 ← lift (core.num.U64.wrapping_add d0 i6)
+      let i7 ← lift (core.num.U64.wrapping_mul a0 b1)
+      let i8 ← lift (core.num.U64.wrapping_add d1 i7)
+      let i9 ← lift (core.num.U64.wrapping_mul a1 b0)
+      let d11 ← lift (core.num.U64.wrapping_add i8 i9)
+      let q2 ← Slice.index_usize pa 1#usize
+      let i10 ← Array.index_usize q2 0#usize
+      let a01 ← lift (UScalar.cast .U64 i10)
+      let i11 ← Array.index_usize q2 1#usize
+      let a11 ← lift (UScalar.cast .U64 i11)
+      let q3 ← Slice.index_usize pb 1#usize
+      let i12 ← Array.index_usize q3 0#usize
+      let b01 ← lift (UScalar.cast .U64 i12)
+      let i13 ← Array.index_usize q3 1#usize
+      let b11 ← lift (UScalar.cast .U64 i13)
+      let i14 ← lift (core.num.U64.wrapping_mul a01 b01)
+      let i15 ← lift (core.num.U64.wrapping_add d01 i14)
+      let d02 ← i15 % baby_bear.quintic.P_U64
+      let i16 ← lift (core.num.U64.wrapping_mul a01 b11)
+      let i17 ← lift (core.num.U64.wrapping_add d11 i16)
+      let i18 ← lift (core.num.U64.wrapping_mul a11 b01)
+      let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+      let d12 ← i19 % baby_bear.quintic.P_U64
+      let i20 ← Array.index_usize q 3#usize
+      let a3 ← lift (UScalar.cast .U64 i20)
+      let i21 ← Array.index_usize q 4#usize
+      let a4 ← lift (UScalar.cast .U64 i21)
+      let i22 ← Array.index_usize q1 3#usize
+      let b3 ← lift (UScalar.cast .U64 i22)
+      let i23 ← Array.index_usize q1 4#usize
+      let b4 ← lift (UScalar.cast .U64 i23)
+      let i24 ← lift (core.num.U64.wrapping_mul a3 b4)
+      let i25 ← lift (core.num.U64.wrapping_add d7 i24)
+      let i26 ← lift (core.num.U64.wrapping_mul a4 b3)
+      let d71 ← lift (core.num.U64.wrapping_add i25 i26)
+      let i27 ← lift (core.num.U64.wrapping_mul a4 b4)
+      let d81 ← lift (core.num.U64.wrapping_add d8 i27)
+      let i28 ← Array.index_usize q2 3#usize
+      let a31 ← lift (UScalar.cast .U64 i28)
+      let i29 ← Array.index_usize q2 4#usize
+      let a41 ← lift (UScalar.cast .U64 i29)
+      let i30 ← Array.index_usize q3 3#usize
+      let b31 ← lift (UScalar.cast .U64 i30)
+      let i31 ← Array.index_usize q3 4#usize
+      let b41 ← lift (UScalar.cast .U64 i31)
+      let i32 ← lift (core.num.U64.wrapping_mul a31 b41)
+      let i33 ← lift (core.num.U64.wrapping_add d71 i32)
+      let i34 ← lift (core.num.U64.wrapping_mul a41 b31)
+      let i35 ← lift (core.num.U64.wrapping_add i33 i34)
+      let d72 ← i35 % baby_bear.quintic.P_U64
+      let i36 ← lift (core.num.U64.wrapping_mul a41 b41)
+      let i37 ← lift (core.num.U64.wrapping_add d81 i36)
+      let d82 ← i37 % baby_bear.quintic.P_U64
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.quintic.Quintic) pa { start := 2#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.quintic.Quintic) pb { start := 2#usize }
+      ok (cont (d02, d12, d72, d82, pa1, pb1))
+    else ok (done (d0, d1, d7, d8, pa, pb))
+  else ok (done (d0, d1, d7, d8, pa, pb))
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_product]: loop 0:
+    Source: 'src/baby_bear/quintic.rs', lines 616:8-653:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.Quintic.dot_product_loop0
+  (d0 : Std.U64) (d1 : Std.U64) (d7 : Std.U64) (d8 : Std.U64)
+  (pa : Slice baby_bear.quintic.Quintic) (pb : Slice baby_bear.quintic.Quintic)
+  :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64 × (Slice
+    baby_bear.quintic.Quintic) × (Slice baby_bear.quintic.Quintic))
+  := do
+  loop
+    (fun (d01, d11, d71, d81, pa1, pb1) =>
+      baby_bear.quintic.Quintic.dot_product_loop0.body d01 d11 d71 d81 pa1 pb1)
+    (d0, d1, d7, d8, pa, pb)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_product]: loop body 1:
+    Source: 'src/baby_bear/quintic.rs', lines 681:8-700:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.Quintic.dot_product_loop1.body
+  (d2 : Std.U64) (d3 : Std.U64) (d6 : Std.U64)
+  (pa : Slice baby_bear.quintic.Quintic) (pb : Slice baby_bear.quintic.Quintic)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × (Slice
+    baby_bear.quintic.Quintic) × (Slice baby_bear.quintic.Quintic)) (Std.U64
+    × Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (d2, d3, d6))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (d2, d3, d6))
+    else
+      let q ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize q 0#usize
+      let i1 ← lift (UScalar.cast .U64 i)
+      let q1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize q1 2#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+      let i5 ← lift (core.num.U64.wrapping_add d2 i4)
+      let i6 ← Array.index_usize q 1#usize
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let i8 ← Array.index_usize q1 1#usize
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let i10 ← lift (core.num.U64.wrapping_mul i7 i9)
+      let i11 ← lift (core.num.U64.wrapping_add i5 i10)
+      let i12 ← Array.index_usize q 2#usize
+      let i13 ← lift (UScalar.cast .U64 i12)
+      let i14 ← Array.index_usize q1 0#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let i17 ← lift (core.num.U64.wrapping_add i11 i16)
+      let d21 ← i17 % baby_bear.quintic.P_U64
+      let i18 ← Array.index_usize q 0#usize
+      let i19 ← lift (UScalar.cast .U64 i18)
+      let i20 ← Array.index_usize q1 3#usize
+      let i21 ← lift (UScalar.cast .U64 i20)
+      let i22 ← lift (core.num.U64.wrapping_mul i19 i21)
+      let i23 ← lift (core.num.U64.wrapping_add d3 i22)
+      let i24 ← Array.index_usize q 1#usize
+      let i25 ← lift (UScalar.cast .U64 i24)
+      let i26 ← Array.index_usize q1 2#usize
+      let i27 ← lift (UScalar.cast .U64 i26)
+      let i28 ← lift (core.num.U64.wrapping_mul i25 i27)
+      let i29 ← lift (core.num.U64.wrapping_add i23 i28)
+      let i30 ← Array.index_usize q 2#usize
+      let i31 ← lift (UScalar.cast .U64 i30)
+      let i32 ← Array.index_usize q1 1#usize
+      let i33 ← lift (UScalar.cast .U64 i32)
+      let i34 ← lift (core.num.U64.wrapping_mul i31 i33)
+      let i35 ← lift (core.num.U64.wrapping_add i29 i34)
+      let i36 ← Array.index_usize q 3#usize
+      let i37 ← lift (UScalar.cast .U64 i36)
+      let i38 ← Array.index_usize q1 0#usize
+      let i39 ← lift (UScalar.cast .U64 i38)
+      let i40 ← lift (core.num.U64.wrapping_mul i37 i39)
+      let i41 ← lift (core.num.U64.wrapping_add i35 i40)
+      let d31 ← i41 % baby_bear.quintic.P_U64
+      let i42 ← Array.index_usize q 2#usize
+      let i43 ← lift (UScalar.cast .U64 i42)
+      let i44 ← Array.index_usize q1 4#usize
+      let i45 ← lift (UScalar.cast .U64 i44)
+      let i46 ← lift (core.num.U64.wrapping_mul i43 i45)
+      let i47 ← lift (core.num.U64.wrapping_add d6 i46)
+      let i48 ← Array.index_usize q 3#usize
+      let i49 ← lift (UScalar.cast .U64 i48)
+      let i50 ← Array.index_usize q1 3#usize
+      let i51 ← lift (UScalar.cast .U64 i50)
+      let i52 ← lift (core.num.U64.wrapping_mul i49 i51)
+      let i53 ← lift (core.num.U64.wrapping_add i47 i52)
+      let i54 ← Array.index_usize q 4#usize
+      let i55 ← lift (UScalar.cast .U64 i54)
+      let i56 ← Array.index_usize q1 2#usize
+      let i57 ← lift (UScalar.cast .U64 i56)
+      let i58 ← lift (core.num.U64.wrapping_mul i55 i57)
+      let i59 ← lift (core.num.U64.wrapping_add i53 i58)
+      let d61 ← i59 % baby_bear.quintic.P_U64
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.quintic.Quintic) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.quintic.Quintic) pb { start := 1#usize }
+      ok (cont (d21, d31, d61, pa1, pb1))
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_product]: loop 1:
+    Source: 'src/baby_bear/quintic.rs', lines 681:8-700:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.Quintic.dot_product_loop1
+  (d2 : Std.U64) (d3 : Std.U64) (d6 : Std.U64)
+  (pa : Slice baby_bear.quintic.Quintic) (pb : Slice baby_bear.quintic.Quintic)
+  :
+  Result (Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (d21, d31, d61, pa1, pb1) =>
+      baby_bear.quintic.Quintic.dot_product_loop1.body d21 d31 d61 pa1 pb1)
+    (d2, d3, d6, pa, pb)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_product]: loop body 2:
+    Source: 'src/baby_bear/quintic.rs', lines 707:8-724:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.Quintic.dot_product_loop2.body
+  (d4 : Std.U64) (d5 : Std.U64) (pa : Slice baby_bear.quintic.Quintic)
+  (pb : Slice baby_bear.quintic.Quintic) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice baby_bear.quintic.Quintic)
+    × (Slice baby_bear.quintic.Quintic)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (d4, d5))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (d4, d5))
+    else
+      let q ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize q 0#usize
+      let i1 ← lift (UScalar.cast .U64 i)
+      let q1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize q1 4#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+      let i5 ← lift (core.num.U64.wrapping_add d4 i4)
+      let i6 ← Array.index_usize q 1#usize
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let i8 ← Array.index_usize q1 3#usize
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let i10 ← lift (core.num.U64.wrapping_mul i7 i9)
+      let i11 ← lift (core.num.U64.wrapping_add i5 i10)
+      let i12 ← Array.index_usize q 2#usize
+      let i13 ← lift (UScalar.cast .U64 i12)
+      let i14 ← Array.index_usize q1 2#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let i17 ← lift (core.num.U64.wrapping_add i11 i16)
+      let i18 ← Array.index_usize q 3#usize
+      let i19 ← lift (UScalar.cast .U64 i18)
+      let i20 ← Array.index_usize q1 1#usize
+      let i21 ← lift (UScalar.cast .U64 i20)
+      let i22 ← lift (core.num.U64.wrapping_mul i19 i21)
+      let i23 ← lift (core.num.U64.wrapping_add i17 i22)
+      let i24 ← i23 % baby_bear.quintic.P_U64
+      let i25 ← Array.index_usize q 4#usize
+      let i26 ← lift (UScalar.cast .U64 i25)
+      let i27 ← Array.index_usize q1 0#usize
+      let i28 ← lift (UScalar.cast .U64 i27)
+      let i29 ← lift (core.num.U64.wrapping_mul i26 i28)
+      let i30 ← lift (core.num.U64.wrapping_add i24 i29)
+      let d41 ← i30 % baby_bear.quintic.P_U64
+      let i31 ← Array.index_usize q 1#usize
+      let i32 ← lift (UScalar.cast .U64 i31)
+      let i33 ← Array.index_usize q1 4#usize
+      let i34 ← lift (UScalar.cast .U64 i33)
+      let i35 ← lift (core.num.U64.wrapping_mul i32 i34)
+      let i36 ← lift (core.num.U64.wrapping_add d5 i35)
+      let i37 ← Array.index_usize q 2#usize
+      let i38 ← lift (UScalar.cast .U64 i37)
+      let i39 ← Array.index_usize q1 3#usize
+      let i40 ← lift (UScalar.cast .U64 i39)
+      let i41 ← lift (core.num.U64.wrapping_mul i38 i40)
+      let i42 ← lift (core.num.U64.wrapping_add i36 i41)
+      let i43 ← Array.index_usize q 3#usize
+      let i44 ← lift (UScalar.cast .U64 i43)
+      let i45 ← Array.index_usize q1 2#usize
+      let i46 ← lift (UScalar.cast .U64 i45)
+      let i47 ← lift (core.num.U64.wrapping_mul i44 i46)
+      let i48 ← lift (core.num.U64.wrapping_add i42 i47)
+      let i49 ← Array.index_usize q 4#usize
+      let i50 ← lift (UScalar.cast .U64 i49)
+      let i51 ← Array.index_usize q1 1#usize
+      let i52 ← lift (UScalar.cast .U64 i51)
+      let i53 ← lift (core.num.U64.wrapping_mul i50 i52)
+      let i54 ← lift (core.num.U64.wrapping_add i48 i53)
+      let d51 ← i54 % baby_bear.quintic.P_U64
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.quintic.Quintic) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          baby_bear.quintic.Quintic) pb { start := 1#usize }
+      ok (cont (d41, d51, pa1, pb1))
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_product]: loop 2:
+    Source: 'src/baby_bear/quintic.rs', lines 707:8-724:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.Quintic.dot_product_loop2
+  (d4 : Std.U64) (d5 : Std.U64) (pa : Slice baby_bear.quintic.Quintic)
+  (pb : Slice baby_bear.quintic.Quintic) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (d41, d51, pa1, pb1) =>
+      baby_bear.quintic.Quintic.dot_product_loop2.body d41 d51 pa1 pb1)
+    (d4, d5, pa, pb)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::dot_product]:
+    Source: 'src/baby_bear/quintic.rs', lines 603:4-734:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.dot_product
+  (a : Slice baby_bear.quintic.Quintic) (b : Slice baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a_eq ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.quintic.Quintic) a { «end» := n }
+  let b_eq ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      baby_bear.quintic.Quintic) b { «end» := n }
+  let (d0, d1, d7, d8, pa, pb) ←
+    baby_bear.quintic.Quintic.dot_product_loop0 0#u64 0#u64 0#u64 0#u64 a_eq
+      b_eq
+  let b1 ← core.slice.Slice.is_empty pa
+  let (d01, d11, d71, d81) ←
+    if b1
+    then ok (d0, d1, d7, d8)
+    else
+      do
+      let b2 ← core.slice.Slice.is_empty pb
+      if b2
+      then ok (d0, d1, d7, d8)
+      else
+        let q ← Slice.index_usize pa 0#usize
+        let i2 ← Array.index_usize q 0#usize
+        let a0 ← lift (UScalar.cast .U64 i2)
+        let i3 ← Array.index_usize q 1#usize
+        let a1 ← lift (UScalar.cast .U64 i3)
+        let i4 ← Array.index_usize q 3#usize
+        let a3 ← lift (UScalar.cast .U64 i4)
+        let i5 ← Array.index_usize q 4#usize
+        let a4 ← lift (UScalar.cast .U64 i5)
+        let q1 ← Slice.index_usize pb 0#usize
+        let i6 ← Array.index_usize q1 0#usize
+        let b0 ← lift (UScalar.cast .U64 i6)
+        let i7 ← Array.index_usize q1 1#usize
+        let b11 ← lift (UScalar.cast .U64 i7)
+        let i8 ← Array.index_usize q1 3#usize
+        let b3 ← lift (UScalar.cast .U64 i8)
+        let i9 ← Array.index_usize q1 4#usize
+        let b4 ← lift (UScalar.cast .U64 i9)
+        let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
+        let i11 ← lift (core.num.U64.wrapping_add d0 i10)
+        let d02 ← i11 % baby_bear.quintic.P_U64
+        let i12 ← lift (core.num.U64.wrapping_mul a0 b11)
+        let i13 ← lift (core.num.U64.wrapping_add d1 i12)
+        let i14 ← lift (core.num.U64.wrapping_mul a1 b0)
+        let i15 ← lift (core.num.U64.wrapping_add i13 i14)
+        let d12 ← i15 % baby_bear.quintic.P_U64
+        let i16 ← lift (core.num.U64.wrapping_mul a3 b4)
+        let i17 ← lift (core.num.U64.wrapping_add d7 i16)
+        let i18 ← lift (core.num.U64.wrapping_mul a4 b3)
+        let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+        let d72 ← i19 % baby_bear.quintic.P_U64
+        let i20 ← lift (core.num.U64.wrapping_mul a4 b4)
+        let i21 ← lift (core.num.U64.wrapping_add d8 i20)
+        let d82 ← i21 % baby_bear.quintic.P_U64
+        ok (d02, d12, d72, d82)
+  let (d2, d3, d6) ←
+    baby_bear.quintic.Quintic.dot_product_loop1 0#u64 0#u64 0#u64 a_eq b_eq
+  let (d4, d5) ←
+    baby_bear.quintic.Quintic.dot_product_loop2 0#u64 0#u64 a_eq b_eq
+  let i2 ← lift (Std.U64.wrapping_shl d5 1#u32)
+  let i3 ← lift (core.num.U64.wrapping_add d01 i2)
+  let i4 ← baby_bear.quintic.red1 i3
+  let i5 ← lift (Std.U64.wrapping_shl d6 1#u32)
+  let i6 ← lift (core.num.U64.wrapping_add d11 i5)
+  let i7 ← baby_bear.quintic.red1 i6
+  let i8 ← lift (Std.U64.wrapping_shl d71 1#u32)
+  let i9 ← lift (core.num.U64.wrapping_add d2 i8)
+  let i10 ← baby_bear.quintic.red1 i9
+  let i11 ← lift (Std.U64.wrapping_shl d81 1#u32)
+  let i12 ← lift (core.num.U64.wrapping_add d3 i11)
+  let i13 ← baby_bear.quintic.red1 i12
+  let i14 ← lift (UScalar.cast .U32 d4)
+  ok (Array.make 5#usize [ i4, i7, i10, i13, i14 ])
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop body 0:
+    Source: 'src/baby_bear/quintic.rs', lines 752:8-756:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.Quintic.batch_inv_loop0.body
+  (vals : Slice baby_bear.quintic.Quintic) (n : Std.Usize)
+  (scratch : Slice baby_bear.quintic.Quintic) (acc : baby_bear.quintic.Quintic)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Slice baby_bear.quintic.Quintic) ×
+    baby_bear.quintic.Quintic × Std.Usize) ((Slice baby_bear.quintic.Quintic)
+    × baby_bear.quintic.Quintic))
+  := do
+  if i < n
+  then
+    let s ← Slice.update scratch i acc
+    let q ← Slice.index_usize vals i
+    let acc1 ← baby_bear.quintic.Quintic.mul acc q
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i1))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop 0:
+    Source: 'src/baby_bear/quintic.rs', lines 752:8-756:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.Quintic.batch_inv_loop0
+  (vals : Slice baby_bear.quintic.Quintic) (n : Std.Usize)
+  (scratch : Slice baby_bear.quintic.Quintic) (acc : baby_bear.quintic.Quintic)
+  (i : Std.Usize) :
+  Result ((Slice baby_bear.quintic.Quintic) × baby_bear.quintic.Quintic)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => baby_bear.quintic.Quintic.batch_inv_loop0.body
+      vals n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop body 1:
+    Source: 'src/baby_bear/quintic.rs', lines 762:8-767:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.Quintic.batch_inv_loop1.body
+  (scratch : Slice baby_bear.quintic.Quintic)
+  (vals : Slice baby_bear.quintic.Quintic) (inv : baby_bear.quintic.Quintic)
+  (j : Std.Usize) :
+  Result (ControlFlow ((Slice baby_bear.quintic.Quintic) ×
+    baby_bear.quintic.Quintic × Std.Usize) (Slice baby_bear.quintic.Quintic))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let cur ← Slice.index_usize vals j1
+    let q ← Slice.index_usize scratch j1
+    let q1 ← baby_bear.quintic.Quintic.mul q inv
+    let s ← Slice.update vals j1 q1
+    let inv1 ← baby_bear.quintic.Quintic.mul inv cur
+    ok (cont (s, inv1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]: loop 1:
+    Source: 'src/baby_bear/quintic.rs', lines 762:8-767:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.Quintic.batch_inv_loop1
+  (vals : Slice baby_bear.quintic.Quintic)
+  (scratch : Slice baby_bear.quintic.Quintic) (inv : baby_bear.quintic.Quintic)
+  (j : Std.Usize) :
+  Result (Slice baby_bear.quintic.Quintic)
+  := do
+  loop
+    (fun (vals1, inv1, j1) => baby_bear.quintic.Quintic.batch_inv_loop1.body
+      scratch vals1 inv1 j1)
+    (vals, inv, j)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::batch_inv]:
+    Source: 'src/baby_bear/quintic.rs', lines 741:4-769:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.batch_inv
+  (vals : Slice baby_bear.quintic.Quintic)
+  (scratch : Slice baby_bear.quintic.Quintic) :
+  Result (Bool × (Slice baby_bear.quintic.Quintic) × (Slice
+    baby_bear.quintic.Quintic))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          baby_bear.quintic.Quintic) scratch { «end» := n }
+      let (scratch2, acc) ←
+        baby_bear.quintic.Quintic.batch_inv_loop0 vals n scratch1
+          baby_bear.quintic.Quintic.ONE 0#usize
+      let o ← baby_bear.quintic.inv_f acc
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let vals1 ←
+          baby_bear.quintic.Quintic.batch_inv_loop1 vals scratch2 v n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Prepared}::mul_add]:
+    Source: 'src/baby_bear/quintic.rs', lines 813:4-866:5
+    Visibility: public -/
+def baby_bear.quintic.Prepared.mul_add
+  (self : baby_bear.quintic.Prepared) (x : baby_bear.quintic.Quintic)
+  (add : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize x 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize x 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize x 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize x 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize x 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let a := self.value
+  let b0 ← Array.index_usize a 0#usize
+  let b1 ← Array.index_usize a 1#usize
+  let b2 ← Array.index_usize a 2#usize
+  let b3 ← Array.index_usize a 3#usize
+  let b4 ← Array.index_usize a 4#usize
+  let i5 ← lift (UScalar.cast .U64 b0)
+  let i6 ← lift (core.num.U64.wrapping_mul a0 i5)
+  let i7 ← lift (UScalar.cast .U64 self.m4)
+  let i8 ← lift (core.num.U64.wrapping_mul a1 i7)
+  let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+  let i10 ← lift (UScalar.cast .U64 self.m3)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 i10)
+  let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+  let i13 ← lift (UScalar.cast .U64 self.m2)
+  let i14 ← lift (core.num.U64.wrapping_mul a3 i13)
+  let i15 ← lift (core.num.U64.wrapping_add i12 i14)
+  let i16 ← i15 % baby_bear.quintic.P_U64
+  let i17 ← lift (UScalar.cast .U64 self.m1)
+  let i18 ← lift (core.num.U64.wrapping_mul a4 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i16 i18)
+  let i20 ← Array.index_usize add 0#usize
+  let i21 ← lift (UScalar.cast .U64 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i19 i21)
+  let r0 ← baby_bear.quintic.red1 i22
+  let i23 ← lift (UScalar.cast .U64 b1)
+  let i24 ← lift (core.num.U64.wrapping_mul a0 i23)
+  let i25 ← lift (UScalar.cast .U64 b0)
+  let i26 ← lift (core.num.U64.wrapping_mul a1 i25)
+  let i27 ← lift (core.num.U64.wrapping_add i24 i26)
+  let i28 ← lift (UScalar.cast .U64 self.m4)
+  let i29 ← lift (core.num.U64.wrapping_mul a2 i28)
+  let i30 ← lift (core.num.U64.wrapping_add i27 i29)
+  let i31 ← lift (UScalar.cast .U64 self.m3)
+  let i32 ← lift (core.num.U64.wrapping_mul a3 i31)
+  let i33 ← lift (core.num.U64.wrapping_add i30 i32)
+  let i34 ← i33 % baby_bear.quintic.P_U64
+  let i35 ← lift (UScalar.cast .U64 self.m2)
+  let i36 ← lift (core.num.U64.wrapping_mul a4 i35)
+  let i37 ← lift (core.num.U64.wrapping_add i34 i36)
+  let i38 ← Array.index_usize add 1#usize
+  let i39 ← lift (UScalar.cast .U64 i38)
+  let i40 ← lift (core.num.U64.wrapping_add i37 i39)
+  let r1 ← baby_bear.quintic.red1 i40
+  let i41 ← lift (UScalar.cast .U64 b2)
+  let i42 ← lift (core.num.U64.wrapping_mul a0 i41)
+  let i43 ← lift (UScalar.cast .U64 b1)
+  let i44 ← lift (core.num.U64.wrapping_mul a1 i43)
+  let i45 ← lift (core.num.U64.wrapping_add i42 i44)
+  let i46 ← lift (UScalar.cast .U64 b0)
+  let i47 ← lift (core.num.U64.wrapping_mul a2 i46)
+  let i48 ← lift (core.num.U64.wrapping_add i45 i47)
+  let i49 ← lift (UScalar.cast .U64 self.m4)
+  let i50 ← lift (core.num.U64.wrapping_mul a3 i49)
+  let i51 ← lift (core.num.U64.wrapping_add i48 i50)
+  let i52 ← i51 % baby_bear.quintic.P_U64
+  let i53 ← lift (UScalar.cast .U64 self.m3)
+  let i54 ← lift (core.num.U64.wrapping_mul a4 i53)
+  let i55 ← lift (core.num.U64.wrapping_add i52 i54)
+  let i56 ← Array.index_usize add 2#usize
+  let i57 ← lift (UScalar.cast .U64 i56)
+  let i58 ← lift (core.num.U64.wrapping_add i55 i57)
+  let r2 ← baby_bear.quintic.red1 i58
+  let i59 ← lift (UScalar.cast .U64 b3)
+  let i60 ← lift (core.num.U64.wrapping_mul a0 i59)
+  let i61 ← lift (UScalar.cast .U64 b2)
+  let i62 ← lift (core.num.U64.wrapping_mul a1 i61)
+  let i63 ← lift (core.num.U64.wrapping_add i60 i62)
+  let i64 ← lift (UScalar.cast .U64 b1)
+  let i65 ← lift (core.num.U64.wrapping_mul a2 i64)
+  let i66 ← lift (core.num.U64.wrapping_add i63 i65)
+  let i67 ← lift (UScalar.cast .U64 b0)
+  let i68 ← lift (core.num.U64.wrapping_mul a3 i67)
+  let i69 ← lift (core.num.U64.wrapping_add i66 i68)
+  let i70 ← i69 % baby_bear.quintic.P_U64
+  let i71 ← lift (UScalar.cast .U64 self.m4)
+  let i72 ← lift (core.num.U64.wrapping_mul a4 i71)
+  let i73 ← lift (core.num.U64.wrapping_add i70 i72)
+  let i74 ← Array.index_usize add 3#usize
+  let i75 ← lift (UScalar.cast .U64 i74)
+  let i76 ← lift (core.num.U64.wrapping_add i73 i75)
+  let r3 ← baby_bear.quintic.red1 i76
+  let i77 ← lift (UScalar.cast .U64 b4)
+  let i78 ← lift (core.num.U64.wrapping_mul a0 i77)
+  let i79 ← lift (UScalar.cast .U64 b3)
+  let i80 ← lift (core.num.U64.wrapping_mul a1 i79)
+  let i81 ← lift (core.num.U64.wrapping_add i78 i80)
+  let i82 ← lift (UScalar.cast .U64 b2)
+  let i83 ← lift (core.num.U64.wrapping_mul a2 i82)
+  let i84 ← lift (core.num.U64.wrapping_add i81 i83)
+  let i85 ← lift (UScalar.cast .U64 b1)
+  let i86 ← lift (core.num.U64.wrapping_mul a3 i85)
+  let i87 ← lift (core.num.U64.wrapping_add i84 i86)
+  let i88 ← i87 % baby_bear.quintic.P_U64
+  let i89 ← lift (UScalar.cast .U64 b0)
+  let i90 ← lift (core.num.U64.wrapping_mul a4 i89)
+  let i91 ← lift (core.num.U64.wrapping_add i88 i90)
+  let i92 ← Array.index_usize add 4#usize
+  let i93 ← lift (UScalar.cast .U64 i92)
+  let i94 ← lift (core.num.U64.wrapping_add i91 i93)
+  let r4 ← baby_bear.quintic.red1 i94
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Prepared}::new]:
+    Source: 'src/baby_bear/quintic.rs', lines 802:4-809:5
+    Visibility: public -/
+def baby_bear.quintic.Prepared.new
+  (value : baby_bear.quintic.Quintic) : Result baby_bear.quintic.Prepared := do
+  let b1 ← Array.index_usize value 1#usize
+  let b2 ← Array.index_usize value 2#usize
+  let b3 ← Array.index_usize value 3#usize
+  let b4 ← Array.index_usize value 4#usize
+  let i ← lift (UScalar.cast .U64 b1)
+  let i1 ← lift (Std.U64.wrapping_shl i 1#u32)
+  let m1 ← baby_bear.quintic.red1 i1
+  let i2 ← lift (UScalar.cast .U64 b2)
+  let i3 ← lift (Std.U64.wrapping_shl i2 1#u32)
+  let m2 ← baby_bear.quintic.red1 i3
+  let i4 ← lift (UScalar.cast .U64 b3)
+  let i5 ← lift (Std.U64.wrapping_shl i4 1#u32)
+  let m3 ← baby_bear.quintic.red1 i5
+  let i6 ← lift (UScalar.cast .U64 b4)
+  let i7 ← lift (Std.U64.wrapping_shl i6 1#u32)
+  let m4 ← baby_bear.quintic.red1 i7
+  ok { value := value, m1, m2, m3, m4 }
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::eval_poly]: loop body 0:
+    Source: 'src/baby_bear/quintic.rs', lines 779:8-782:9
+    Visibility: public -/
+@[rust_loop_body]
+def baby_bear.quintic.Quintic.eval_poly_loop.body
+  (coeffs : Slice baby_bear.quintic.Quintic) (px : baby_bear.quintic.Prepared)
+  (acc : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (baby_bear.quintic.Quintic × Std.Usize)
+    baby_bear.quintic.Quintic)
+  := do
+  if i > 0#usize
+  then
+    let i1 ← lift (core.num.Usize.wrapping_sub i 1#usize)
+    let q ← Slice.index_usize coeffs i1
+    let acc1 ← baby_bear.quintic.Prepared.mul_add px acc q
+    ok (cont (acc1, i1))
+  else ok (done acc)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::eval_poly]: loop 0:
+    Source: 'src/baby_bear/quintic.rs', lines 779:8-782:9
+    Visibility: public -/
+@[rust_loop]
+def baby_bear.quintic.Quintic.eval_poly_loop
+  (coeffs : Slice baby_bear.quintic.Quintic) (px : baby_bear.quintic.Prepared)
+  (acc : baby_bear.quintic.Quintic) (i : Std.Usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  loop
+    (fun (acc1, i1) => baby_bear.quintic.Quintic.eval_poly_loop.body coeffs px
+      acc1 i1)
+    (acc, i)
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Quintic}::eval_poly]:
+    Source: 'src/baby_bear/quintic.rs', lines 775:4-784:5
+    Visibility: public -/
+def baby_bear.quintic.Quintic.eval_poly
+  (coeffs : Slice baby_bear.quintic.Quintic) (x : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let px ← baby_bear.quintic.Prepared.new x
+  let i := Slice.len coeffs
+  baby_bear.quintic.Quintic.eval_poly_loop coeffs px
+    baby_bear.quintic.Quintic.ZERO i
+
+/-- [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::Prepared}::clone]:
+    Source: 'src/baby_bear/quintic.rs', lines 789:9-789:14
+    Visibility: public -/
+def baby_bear.quintic.Prepared.Insts.CoreCloneClone.clone
+  (self : baby_bear.quintic.Prepared) : Result baby_bear.quintic.Prepared := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::Prepared}]
+    Source: 'src/baby_bear/quintic.rs', lines 789:9-789:14 -/
+@[reducible]
+def baby_bear.quintic.Prepared.Insts.CoreCloneClone : core.clone.Clone
+  baby_bear.quintic.Prepared := {
+  clone := baby_bear.quintic.Prepared.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::marker::Copy for solmath_fields::baby_bear::quintic::Prepared}]
+    Source: 'src/baby_bear/quintic.rs', lines 789:16-789:20 -/
+@[reducible]
+def baby_bear.quintic.Prepared.Insts.CoreMarkerCopy : core.marker.Copy
+  baby_bear.quintic.Prepared := {
+  cloneInst := baby_bear.quintic.Prepared.Insts.CoreCloneClone
+}
+
+/-- [solmath_fields::baby_bear::quintic::{solmath_fields::baby_bear::quintic::Prepared}::mul]:
+    Source: 'src/baby_bear/quintic.rs', lines 870:4-918:5
+    Visibility: public -/
+def baby_bear.quintic.Prepared.mul
+  (self : baby_bear.quintic.Prepared) (x : baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize x 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize x 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize x 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize x 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize x 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let a := self.value
+  let b0 ← Array.index_usize a 0#usize
+  let b1 ← Array.index_usize a 1#usize
+  let b2 ← Array.index_usize a 2#usize
+  let b3 ← Array.index_usize a 3#usize
+  let b4 ← Array.index_usize a 4#usize
+  let i5 ← lift (UScalar.cast .U64 b0)
+  let i6 ← lift (core.num.U64.wrapping_mul a0 i5)
+  let i7 ← lift (UScalar.cast .U64 self.m4)
+  let i8 ← lift (core.num.U64.wrapping_mul a1 i7)
+  let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+  let i10 ← lift (UScalar.cast .U64 self.m3)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 i10)
+  let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+  let i13 ← lift (UScalar.cast .U64 self.m2)
+  let i14 ← lift (core.num.U64.wrapping_mul a3 i13)
+  let i15 ← lift (core.num.U64.wrapping_add i12 i14)
+  let i16 ← i15 % baby_bear.quintic.P_U64
+  let i17 ← lift (UScalar.cast .U64 self.m1)
+  let i18 ← lift (core.num.U64.wrapping_mul a4 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i16 i18)
+  let r0 ← baby_bear.quintic.red1 i19
+  let i20 ← lift (UScalar.cast .U64 b1)
+  let i21 ← lift (core.num.U64.wrapping_mul a0 i20)
+  let i22 ← lift (UScalar.cast .U64 b0)
+  let i23 ← lift (core.num.U64.wrapping_mul a1 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i21 i23)
+  let i25 ← lift (UScalar.cast .U64 self.m4)
+  let i26 ← lift (core.num.U64.wrapping_mul a2 i25)
+  let i27 ← lift (core.num.U64.wrapping_add i24 i26)
+  let i28 ← lift (UScalar.cast .U64 self.m3)
+  let i29 ← lift (core.num.U64.wrapping_mul a3 i28)
+  let i30 ← lift (core.num.U64.wrapping_add i27 i29)
+  let i31 ← i30 % baby_bear.quintic.P_U64
+  let i32 ← lift (UScalar.cast .U64 self.m2)
+  let i33 ← lift (core.num.U64.wrapping_mul a4 i32)
+  let i34 ← lift (core.num.U64.wrapping_add i31 i33)
+  let r1 ← baby_bear.quintic.red1 i34
+  let i35 ← lift (UScalar.cast .U64 b2)
+  let i36 ← lift (core.num.U64.wrapping_mul a0 i35)
+  let i37 ← lift (UScalar.cast .U64 b1)
+  let i38 ← lift (core.num.U64.wrapping_mul a1 i37)
+  let i39 ← lift (core.num.U64.wrapping_add i36 i38)
+  let i40 ← lift (UScalar.cast .U64 b0)
+  let i41 ← lift (core.num.U64.wrapping_mul a2 i40)
+  let i42 ← lift (core.num.U64.wrapping_add i39 i41)
+  let i43 ← lift (UScalar.cast .U64 self.m4)
+  let i44 ← lift (core.num.U64.wrapping_mul a3 i43)
+  let i45 ← lift (core.num.U64.wrapping_add i42 i44)
+  let i46 ← i45 % baby_bear.quintic.P_U64
+  let i47 ← lift (UScalar.cast .U64 self.m3)
+  let i48 ← lift (core.num.U64.wrapping_mul a4 i47)
+  let i49 ← lift (core.num.U64.wrapping_add i46 i48)
+  let r2 ← baby_bear.quintic.red1 i49
+  let i50 ← lift (UScalar.cast .U64 b3)
+  let i51 ← lift (core.num.U64.wrapping_mul a0 i50)
+  let i52 ← lift (UScalar.cast .U64 b2)
+  let i53 ← lift (core.num.U64.wrapping_mul a1 i52)
+  let i54 ← lift (core.num.U64.wrapping_add i51 i53)
+  let i55 ← lift (UScalar.cast .U64 b1)
+  let i56 ← lift (core.num.U64.wrapping_mul a2 i55)
+  let i57 ← lift (core.num.U64.wrapping_add i54 i56)
+  let i58 ← lift (UScalar.cast .U64 b0)
+  let i59 ← lift (core.num.U64.wrapping_mul a3 i58)
+  let i60 ← lift (core.num.U64.wrapping_add i57 i59)
+  let i61 ← i60 % baby_bear.quintic.P_U64
+  let i62 ← lift (UScalar.cast .U64 self.m4)
+  let i63 ← lift (core.num.U64.wrapping_mul a4 i62)
+  let i64 ← lift (core.num.U64.wrapping_add i61 i63)
+  let r3 ← baby_bear.quintic.red1 i64
+  let i65 ← lift (UScalar.cast .U64 b4)
+  let i66 ← lift (core.num.U64.wrapping_mul a0 i65)
+  let i67 ← lift (UScalar.cast .U64 b3)
+  let i68 ← lift (core.num.U64.wrapping_mul a1 i67)
+  let i69 ← lift (core.num.U64.wrapping_add i66 i68)
+  let i70 ← lift (UScalar.cast .U64 b2)
+  let i71 ← lift (core.num.U64.wrapping_mul a2 i70)
+  let i72 ← lift (core.num.U64.wrapping_add i69 i71)
+  let i73 ← lift (UScalar.cast .U64 b1)
+  let i74 ← lift (core.num.U64.wrapping_mul a3 i73)
+  let i75 ← lift (core.num.U64.wrapping_add i72 i74)
+  let i76 ← i75 % baby_bear.quintic.P_U64
+  let i77 ← lift (UScalar.cast .U64 b0)
+  let i78 ← lift (core.num.U64.wrapping_mul a4 i77)
+  let i79 ← lift (core.num.U64.wrapping_add i76 i78)
+  let r4 ← baby_bear.quintic.red1 i79
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::baby_bear::quintic::pack_base4]:
+    Source: 'src/baby_bear/quintic.rs', lines 923:0-955:1
+    Visibility: public -/
+def baby_bear.quintic.pack_base4
+  (x : Slice baby_bear.quintic.Quintic) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let q ← Slice.index_usize x 0#usize
+  let q1 ← Slice.index_usize x 1#usize
+  let q2 ← Slice.index_usize x 2#usize
+  let q3 ← Slice.index_usize x 3#usize
+  let i ← Array.index_usize q1 4#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← Array.index_usize q2 3#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i1 i3)
+  let i5 ← Array.index_usize q3 2#usize
+  let i6 ← lift (UScalar.cast .U64 i5)
+  let t0 ← lift (core.num.U64.wrapping_add i4 i6)
+  let i7 ← Array.index_usize q2 4#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← Array.index_usize q3 3#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let t1 ← lift (core.num.U64.wrapping_add i8 i10)
+  let i11 ← Array.index_usize q3 4#usize
+  let t2 ← lift (UScalar.cast .U64 i11)
+  let i12 ← Array.index_usize q 0#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (Std.U64.wrapping_shl t0 1#u32)
+  let i15 ← lift (core.num.U64.wrapping_add i13 i14)
+  let i16 ← baby_bear.quintic.red1 i15
+  let i17 ← Array.index_usize q 1#usize
+  let i18 ← lift (UScalar.cast .U64 i17)
+  let i19 ← Array.index_usize q1 0#usize
+  let i20 ← lift (UScalar.cast .U64 i19)
+  let i21 ← lift (core.num.U64.wrapping_add i18 i20)
+  let i22 ← lift (Std.U64.wrapping_shl t1 1#u32)
+  let i23 ← lift (core.num.U64.wrapping_add i21 i22)
+  let i24 ← baby_bear.quintic.red1 i23
+  let i25 ← Array.index_usize q 2#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← Array.index_usize q1 1#usize
+  let i28 ← lift (UScalar.cast .U64 i27)
+  let i29 ← lift (core.num.U64.wrapping_add i26 i28)
+  let i30 ← Array.index_usize q2 0#usize
+  let i31 ← lift (UScalar.cast .U64 i30)
+  let i32 ← lift (core.num.U64.wrapping_add i29 i31)
+  let i33 ← lift (Std.U64.wrapping_shl t2 1#u32)
+  let i34 ← lift (core.num.U64.wrapping_add i32 i33)
+  let i35 ← baby_bear.quintic.red1 i34
+  let i36 ← Array.index_usize q 3#usize
+  let i37 ← lift (UScalar.cast .U64 i36)
+  let i38 ← Array.index_usize q1 2#usize
+  let i39 ← lift (UScalar.cast .U64 i38)
+  let i40 ← lift (core.num.U64.wrapping_add i37 i39)
+  let i41 ← Array.index_usize q2 1#usize
+  let i42 ← lift (UScalar.cast .U64 i41)
+  let i43 ← lift (core.num.U64.wrapping_add i40 i42)
+  let i44 ← Array.index_usize q3 0#usize
+  let i45 ← lift (UScalar.cast .U64 i44)
+  let i46 ← lift (core.num.U64.wrapping_add i43 i45)
+  let i47 ← baby_bear.quintic.red1 i46
+  let i48 ← Array.index_usize q 4#usize
+  let i49 ← lift (UScalar.cast .U64 i48)
+  let i50 ← Array.index_usize q1 3#usize
+  let i51 ← lift (UScalar.cast .U64 i50)
+  let i52 ← lift (core.num.U64.wrapping_add i49 i51)
+  let i53 ← Array.index_usize q2 2#usize
+  let i54 ← lift (UScalar.cast .U64 i53)
+  let i55 ← lift (core.num.U64.wrapping_add i52 i54)
+  let i56 ← Array.index_usize q3 1#usize
+  let i57 ← lift (UScalar.cast .U64 i56)
+  let i58 ← lift (core.num.U64.wrapping_add i55 i57)
+  let i59 ← baby_bear.quintic.red1 i58
+  ok (Array.make 5#usize [ i16, i24, i35, i47, i59 ])
+
+/-- [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::DenseDot}::clone]:
+    Source: 'src/baby_bear/quintic.rs', lines 959:9-959:14
+    Visibility: public -/
+def baby_bear.quintic.DenseDot.Insts.CoreCloneClone.clone
+  (self : baby_bear.quintic.DenseDot) : Result baby_bear.quintic.DenseDot := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::DenseDot}]
+    Source: 'src/baby_bear/quintic.rs', lines 959:9-959:14 -/
+@[reducible]
+def baby_bear.quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone
+  baby_bear.quintic.DenseDot := {
+  clone := baby_bear.quintic.DenseDot.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::marker::Copy for solmath_fields::baby_bear::quintic::DenseDot}]
+    Source: 'src/baby_bear/quintic.rs', lines 959:16-959:20 -/
+@[reducible]
+def baby_bear.quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy
+  baby_bear.quintic.DenseDot := {
+  cloneInst := baby_bear.quintic.DenseDot.Insts.CoreCloneClone
+}
+
+/-- [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::ScalarDot}::clone]:
+    Source: 'src/baby_bear/quintic.rs', lines 996:9-996:14
+    Visibility: public -/
+def baby_bear.quintic.ScalarDot.Insts.CoreCloneClone.clone
+  (self : baby_bear.quintic.ScalarDot) :
+  Result baby_bear.quintic.ScalarDot
+  := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::clone::Clone for solmath_fields::baby_bear::quintic::ScalarDot}]
+    Source: 'src/baby_bear/quintic.rs', lines 996:9-996:14 -/
+@[reducible]
+def baby_bear.quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone
+  baby_bear.quintic.ScalarDot := {
+  clone := baby_bear.quintic.ScalarDot.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::baby_bear::quintic::{impl core::marker::Copy for solmath_fields::baby_bear::quintic::ScalarDot}]
+    Source: 'src/baby_bear/quintic.rs', lines 996:16-996:20 -/
+@[reducible]
+def baby_bear.quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy
+  baby_bear.quintic.ScalarDot := {
+  cloneInst := baby_bear.quintic.ScalarDot.Insts.CoreCloneClone
+}
+
+/-- [solmath_fields::baby_bear::quintic::base_dot]:
+    Source: 'src/baby_bear/quintic.rs', lines 1046:0-1048:1
+    Visibility: public -/
+def baby_bear.quintic.base_dot
+  (x : Slice baby_bear.quintic.Quintic) (w : Slice baby_bear.BabyBear) :
+  Result baby_bear.quintic.Quintic
+  := do
+  baby_bear.quintic.Quintic.dot_base x w
+
+/-- [solmath_fields::baby_bear::quintic::sum_products3_prepared]:
+    Source: 'src/baby_bear/quintic.rs', lines 1052:0-1058:1
+    Visibility: public -/
+def baby_bear.quintic.sum_products3_prepared
+  (x : Array baby_bear.quintic.Prepared 3#usize)
+  (y : Array baby_bear.quintic.Quintic 3#usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let dot ← baby_bear.quintic.DenseDot.new
+  let p ← Array.index_usize x 0#usize
+  let q ← Array.index_usize y 0#usize
+  let dot1 ← baby_bear.quintic.DenseDot.push dot p.value q
+  let p1 ← Array.index_usize x 1#usize
+  let q1 ← Array.index_usize y 1#usize
+  let dot2 ← baby_bear.quintic.DenseDot.push dot1 p1.value q1
+  let p2 ← Array.index_usize x 2#usize
+  let q2 ← Array.index_usize y 2#usize
+  let dot3 ← baby_bear.quintic.DenseDot.push dot2 p2.value q2
+  baby_bear.quintic.DenseDot.finish dot3
+
+/-- [solmath_fields::baby_bear::quintic::sum_products2]:
+    Source: 'src/baby_bear/quintic.rs', lines 1062:0-1067:1
+    Visibility: public -/
+def baby_bear.quintic.sum_products2
+  (x : Array baby_bear.quintic.Quintic 2#usize)
+  (y : Array baby_bear.quintic.Quintic 2#usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let dot ← baby_bear.quintic.DenseDot.new
+  let q ← Array.index_usize x 0#usize
+  let q1 ← Array.index_usize y 0#usize
+  let dot1 ← baby_bear.quintic.DenseDot.push dot q q1
+  let q2 ← Array.index_usize x 1#usize
+  let q3 ← Array.index_usize y 1#usize
+  let dot2 ← baby_bear.quintic.DenseDot.push dot1 q2 q3
+  baby_bear.quintic.DenseDot.finish dot2
+
+/-- [solmath_fields::baby_bear::quintic::sum_products3]:
+    Source: 'src/baby_bear/quintic.rs', lines 1071:0-1077:1
+    Visibility: public -/
+def baby_bear.quintic.sum_products3
+  (x : Array baby_bear.quintic.Quintic 3#usize)
+  (y : Array baby_bear.quintic.Quintic 3#usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let dot ← baby_bear.quintic.DenseDot.new
+  let q ← Array.index_usize x 0#usize
+  let q1 ← Array.index_usize y 0#usize
+  let dot1 ← baby_bear.quintic.DenseDot.push dot q q1
+  let q2 ← Array.index_usize x 1#usize
+  let q3 ← Array.index_usize y 1#usize
+  let dot2 ← baby_bear.quintic.DenseDot.push dot1 q2 q3
+  let q4 ← Array.index_usize x 2#usize
+  let q5 ← Array.index_usize y 2#usize
+  let dot3 ← baby_bear.quintic.DenseDot.push dot2 q4 q5
+  baby_bear.quintic.DenseDot.finish dot3
+
+/-- [solmath_fields::baby_bear::quintic::sum_products4]:
+    Source: 'src/baby_bear/quintic.rs', lines 1081:0-1088:1
+    Visibility: public -/
+def baby_bear.quintic.sum_products4
+  (x : Array baby_bear.quintic.Quintic 4#usize)
+  (y : Array baby_bear.quintic.Quintic 4#usize) :
+  Result baby_bear.quintic.Quintic
+  := do
+  let dot ← baby_bear.quintic.DenseDot.new
+  let q ← Array.index_usize x 0#usize
+  let q1 ← Array.index_usize y 0#usize
+  let dot1 ← baby_bear.quintic.DenseDot.push dot q q1
+  let q2 ← Array.index_usize x 1#usize
+  let q3 ← Array.index_usize y 1#usize
+  let dot2 ← baby_bear.quintic.DenseDot.push dot1 q2 q3
+  let q4 ← Array.index_usize x 2#usize
+  let q5 ← Array.index_usize y 2#usize
+  let dot3 ← baby_bear.quintic.DenseDot.push dot2 q4 q5
+  let q6 ← Array.index_usize x 3#usize
+  let q7 ← Array.index_usize y 3#usize
+  let dot4 ← baby_bear.quintic.DenseDot.push dot3 q6 q7
+  baby_bear.quintic.DenseDot.finish dot4
+
+/-- [solmath_fields::baby_bear::quintic::FROB1]
+    Source: 'src/baby_bear/quintic.rs', lines 1094:0-1099:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.quintic.FROB1 : Array (Array Std.U64 5#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 5#usize [
+      0#u64, baby_bear.quintic.DTH_ROOT, 0#u64, 0#u64, 0#u64
+      ],
+    Array.make 5#usize [
+      0#u64, 0#u64, baby_bear.quintic.DTH_ROOT_2, 0#u64, 0#u64
+      ],
+    Array.make 5#usize [
+      0#u64, 0#u64, 0#u64, baby_bear.quintic.DTH_ROOT_3, 0#u64
+      ],
+    Array.make 5#usize [
+      0#u64, 0#u64, 0#u64, 0#u64, baby_bear.quintic.DTH_ROOT_4
+      ]
+    ]
+
+/-- [solmath_fields::baby_bear::quintic::FROB2]
+    Source: 'src/baby_bear/quintic.rs', lines 1103:0-1108:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def baby_bear.quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 5#usize [
+      0#u64, baby_bear.quintic.DTH_ROOT_2, 0#u64, 0#u64, 0#u64
+      ],
+    Array.make 5#usize [
+      0#u64, 0#u64, baby_bear.quintic.DTH_ROOT_4, 0#u64, 0#u64
+      ],
+    Array.make 5#usize [
+      0#u64, 0#u64, 0#u64, baby_bear.quintic.DTH_ROOT, 0#u64
+      ],
+    Array.make 5#usize [
+      0#u64, 0#u64, 0#u64, 0#u64, baby_bear.quintic.DTH_ROOT_3
+      ]
+    ]
+
+/-- [solmath_fields::baby_bear::quintic::frob_apply]:
+    Source: 'src/baby_bear/quintic.rs', lines 1115:0-1152:1
+    Visibility: public -/
+def baby_bear.quintic.frob_apply
+  (a : baby_bear.quintic.Quintic) (mat : Array (Array Std.U64 5#usize) 4#usize)
+  :
+  Result baby_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize a 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize a 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize a 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize a 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize a 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let a5 ← Array.index_usize mat 0#usize
+  let i5 ← Array.index_usize a5 0#usize
+  let i6 ← lift (core.num.U64.wrapping_mul a1 i5)
+  let i7 ← lift (core.num.U64.wrapping_add a0 i6)
+  let a6 ← Array.index_usize mat 1#usize
+  let i8 ← Array.index_usize a6 0#usize
+  let i9 ← lift (core.num.U64.wrapping_mul a2 i8)
+  let i10 ← lift (core.num.U64.wrapping_add i7 i9)
+  let a7 ← Array.index_usize mat 2#usize
+  let i11 ← Array.index_usize a7 0#usize
+  let i12 ← lift (core.num.U64.wrapping_mul a3 i11)
+  let i13 ← lift (core.num.U64.wrapping_add i10 i12)
+  let a8 ← Array.index_usize mat 3#usize
+  let i14 ← Array.index_usize a8 0#usize
+  let i15 ← lift (core.num.U64.wrapping_mul a4 i14)
+  let i16 ← lift (core.num.U64.wrapping_add i13 i15)
+  let r0 ← baby_bear.quintic.red1 i16
+  let i17 ← Array.index_usize a5 1#usize
+  let i18 ← lift (core.num.U64.wrapping_mul a1 i17)
+  let i19 ← Array.index_usize a6 1#usize
+  let i20 ← lift (core.num.U64.wrapping_mul a2 i19)
+  let i21 ← lift (core.num.U64.wrapping_add i18 i20)
+  let i22 ← Array.index_usize a7 1#usize
+  let i23 ← lift (core.num.U64.wrapping_mul a3 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i21 i23)
+  let i25 ← Array.index_usize a8 1#usize
+  let i26 ← lift (core.num.U64.wrapping_mul a4 i25)
+  let i27 ← lift (core.num.U64.wrapping_add i24 i26)
+  let r1 ← baby_bear.quintic.red1 i27
+  let i28 ← Array.index_usize a5 2#usize
+  let i29 ← lift (core.num.U64.wrapping_mul a1 i28)
+  let i30 ← Array.index_usize a6 2#usize
+  let i31 ← lift (core.num.U64.wrapping_mul a2 i30)
+  let i32 ← lift (core.num.U64.wrapping_add i29 i31)
+  let i33 ← Array.index_usize a7 2#usize
+  let i34 ← lift (core.num.U64.wrapping_mul a3 i33)
+  let i35 ← lift (core.num.U64.wrapping_add i32 i34)
+  let i36 ← Array.index_usize a8 2#usize
+  let i37 ← lift (core.num.U64.wrapping_mul a4 i36)
+  let i38 ← lift (core.num.U64.wrapping_add i35 i37)
+  let r2 ← baby_bear.quintic.red1 i38
+  let i39 ← Array.index_usize a5 3#usize
+  let i40 ← lift (core.num.U64.wrapping_mul a1 i39)
+  let i41 ← Array.index_usize a6 3#usize
+  let i42 ← lift (core.num.U64.wrapping_mul a2 i41)
+  let i43 ← lift (core.num.U64.wrapping_add i40 i42)
+  let i44 ← Array.index_usize a7 3#usize
+  let i45 ← lift (core.num.U64.wrapping_mul a3 i44)
+  let i46 ← lift (core.num.U64.wrapping_add i43 i45)
+  let i47 ← Array.index_usize a8 3#usize
+  let i48 ← lift (core.num.U64.wrapping_mul a4 i47)
+  let i49 ← lift (core.num.U64.wrapping_add i46 i48)
+  let r3 ← baby_bear.quintic.red1 i49
+  let i50 ← Array.index_usize a5 4#usize
+  let i51 ← lift (core.num.U64.wrapping_mul a1 i50)
+  let i52 ← Array.index_usize a6 4#usize
+  let i53 ← lift (core.num.U64.wrapping_mul a2 i52)
+  let i54 ← lift (core.num.U64.wrapping_add i51 i53)
+  let i55 ← Array.index_usize a7 4#usize
+  let i56 ← lift (core.num.U64.wrapping_mul a3 i55)
+  let i57 ← lift (core.num.U64.wrapping_add i54 i56)
+  let i58 ← Array.index_usize a8 4#usize
+  let i59 ← lift (core.num.U64.wrapping_mul a4 i58)
+  let i60 ← lift (core.num.U64.wrapping_add i57 i59)
+  let r4 ← baby_bear.quintic.red1 i60
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
 
 /-- [solmath_fields::decic::{impl core::clone::Clone for solmath_fields::decic::Decic}::clone]:
     Source: 'src/decic.rs', lines 13:9-13:14
@@ -6481,34 +10509,2669 @@ def decic.gamma_sample_g
   let q1 ← quintic.ordinary_sample_f block1
   ok { lo := q, hi := q1 }
 
+/-- [solmath_fields::koala_bear::decic::W_U64]
+    Source: 'src/koala_bear/decic.rs', lines 15:0-15:25
+    Visibility: public -/
+@[global_simps, irreducible] def koala_bear.decic.W_U64 : Std.U64 := 3#u64
+
+/-- [solmath_fields::koala_bear::decic::{impl core::clone::Clone for solmath_fields::koala_bear::decic::Decic}::clone]:
+    Source: 'src/koala_bear/decic.rs', lines 18:9-18:14
+    Visibility: public -/
+def koala_bear.decic.Decic.Insts.CoreCloneClone.clone
+  (self : koala_bear.decic.Decic) : Result koala_bear.decic.Decic := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::koala_bear::decic::{impl core::clone::Clone for solmath_fields::koala_bear::decic::Decic}]
+    Source: 'src/koala_bear/decic.rs', lines 18:9-18:14 -/
+@[reducible]
+def koala_bear.decic.Decic.Insts.CoreCloneClone : core.clone.Clone
+  koala_bear.decic.Decic := {
+  clone := koala_bear.decic.Decic.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::koala_bear::decic::{impl core::marker::Copy for solmath_fields::koala_bear::decic::Decic}]
+    Source: 'src/koala_bear/decic.rs', lines 18:16-18:20 -/
+@[reducible]
+def koala_bear.decic.Decic.Insts.CoreMarkerCopy : core.marker.Copy
+  koala_bear.decic.Decic := {
+  cloneInst := koala_bear.decic.Decic.Insts.CoreCloneClone
+}
+
+/-- [solmath_fields::koala_bear::quintic::{impl core::fmt::Debug for solmath_fields::koala_bear::quintic::Quintic}::fmt]:
+    Source: 'src/koala_bear/quintic.rs', lines 48:22-48:27
+    Visibility: public -/
+def koala_bear.quintic.Quintic.Insts.CoreFmtDebug.fmt
+  (self : koala_bear.quintic.Quintic) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  let dyn :=
+    Dyn.mk _ (core.fmt.DebugShared (Array.Insts.CoreFmtDebug 5#usize
+      core.fmt.DebugU32)) self
+  core.fmt.Formatter.debug_tuple_field1_finish f (toStr "Quintic") dyn
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::fmt::Debug for solmath_fields::koala_bear::quintic::Quintic}]
+    Source: 'src/koala_bear/quintic.rs', lines 48:22-48:27 -/
+@[reducible]
+def koala_bear.quintic.Quintic.Insts.CoreFmtDebug : core.fmt.Debug
+  koala_bear.quintic.Quintic := {
+  fmt := koala_bear.quintic.Quintic.Insts.CoreFmtDebug.fmt
+}
+
+/-- [solmath_fields::koala_bear::decic::{impl core::fmt::Debug for solmath_fields::koala_bear::decic::Decic}::fmt]:
+    Source: 'src/koala_bear/decic.rs', lines 18:22-18:27
+    Visibility: public -/
+def koala_bear.decic.Decic.Insts.CoreFmtDebug.fmt
+  (self : koala_bear.decic.Decic) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  let dyn := Dyn.mk _ koala_bear.quintic.Quintic.Insts.CoreFmtDebug self.lo
+  let dyn1 :=
+    Dyn.mk _ (core.fmt.DebugShared
+      koala_bear.quintic.Quintic.Insts.CoreFmtDebug) self.hi
+  core.fmt.Formatter.debug_struct_field2_finish f (toStr "Decic") (toStr "lo")
+    dyn (toStr "hi") dyn1
+
+/-- Trait implementation: [solmath_fields::koala_bear::decic::{impl core::fmt::Debug for solmath_fields::koala_bear::decic::Decic}]
+    Source: 'src/koala_bear/decic.rs', lines 18:22-18:27 -/
+@[reducible]
+def koala_bear.decic.Decic.Insts.CoreFmtDebug : core.fmt.Debug
+  koala_bear.decic.Decic := {
+  fmt := koala_bear.decic.Decic.Insts.CoreFmtDebug.fmt
+}
+
+/-- [solmath_fields::koala_bear::quintic::{impl core::default::Default for solmath_fields::koala_bear::quintic::Quintic}::default]:
+    Source: 'src/koala_bear/quintic.rs', lines 48:29-48:36
+    Visibility: public -/
+def koala_bear.quintic.Quintic.Insts.CoreDefaultDefault.default
+  : Result koala_bear.quintic.Quintic := do
+  let a ← core.default.DefaultArray.default 5#usize core.default.DefaultU32
+  ok a
+
+/-- [solmath_fields::koala_bear::decic::{impl core::default::Default for solmath_fields::koala_bear::decic::Decic}::default]:
+    Source: 'src/koala_bear/decic.rs', lines 18:29-18:36
+    Visibility: public -/
+def koala_bear.decic.Decic.Insts.CoreDefaultDefault.default
+  : Result koala_bear.decic.Decic := do
+  let q ← koala_bear.quintic.Quintic.Insts.CoreDefaultDefault.default
+  ok { lo := q, hi := q }
+
+/-- Trait implementation: [solmath_fields::koala_bear::decic::{impl core::default::Default for solmath_fields::koala_bear::decic::Decic}]
+    Source: 'src/koala_bear/decic.rs', lines 18:29-18:36 -/
+@[reducible]
+def koala_bear.decic.Decic.Insts.CoreDefaultDefault : core.default.Default
+  koala_bear.decic.Decic := {
+  default := koala_bear.decic.Decic.Insts.CoreDefaultDefault.default
+}
+
+/-- Trait implementation: [solmath_fields::koala_bear::decic::{impl core::marker::StructuralPartialEq for solmath_fields::koala_bear::decic::Decic}]
+    Source: 'src/koala_bear/decic.rs', lines 18:38-18:47 -/
+@[reducible]
+def koala_bear.decic.Decic.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq koala_bear.decic.Decic := {
+}
+
+/-- [solmath_fields::koala_bear::quintic::{impl core::cmp::PartialEq<solmath_fields::koala_bear::quintic::Quintic> for solmath_fields::koala_bear::quintic::Quintic}::eq]:
+    Source: 'src/koala_bear/quintic.rs', lines 48:38-48:47
+    Visibility: public -/
+def koala_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq
+  (self : koala_bear.quintic.Quintic) (other : koala_bear.quintic.Quintic) :
+  Result Bool
+  := do
+  core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
+
+/-- [solmath_fields::koala_bear::decic::{impl core::cmp::PartialEq<solmath_fields::koala_bear::decic::Decic> for solmath_fields::koala_bear::decic::Decic}::eq]:
+    Source: 'src/koala_bear/decic.rs', lines 18:38-18:47
+    Visibility: public -/
+def koala_bear.decic.Decic.Insts.CoreCmpPartialEqDecic.eq
+  (self : koala_bear.decic.Decic) (other : koala_bear.decic.Decic) :
+  Result Bool
+  := do
+  let b ←
+    koala_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq self.lo
+      other.lo
+  if b
+  then
+    koala_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq self.hi
+      other.hi
+  else ok false
+
+/-- Trait implementation: [solmath_fields::koala_bear::decic::{impl core::cmp::PartialEq<solmath_fields::koala_bear::decic::Decic> for solmath_fields::koala_bear::decic::Decic}]
+    Source: 'src/koala_bear/decic.rs', lines 18:38-18:47 -/
+@[reducible]
+def koala_bear.decic.Decic.Insts.CoreCmpPartialEqDecic : core.cmp.PartialEq
+  koala_bear.decic.Decic koala_bear.decic.Decic := {
+  eq := koala_bear.decic.Decic.Insts.CoreCmpPartialEqDecic.eq
+}
+
+/-- [solmath_fields::koala_bear::decic::{impl core::cmp::Eq for solmath_fields::koala_bear::decic::Decic}::assert_fields_are_eq]:
+    Source: 'src/koala_bear/decic.rs', lines 18:49-18:51
+    Visibility: public -/
+def koala_bear.decic.Decic.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : koala_bear.decic.Decic) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [solmath_fields::koala_bear::decic::{impl core::cmp::Eq for solmath_fields::koala_bear::decic::Decic}]
+    Source: 'src/koala_bear/decic.rs', lines 18:49-18:51 -/
+@[reducible]
+def koala_bear.decic.Decic.Insts.CoreCmpEq : core.cmp.Eq koala_bear.decic.Decic
+  := {
+  partialEqInst := koala_bear.decic.Decic.Insts.CoreCmpPartialEqDecic
+  assert_fields_are_eq :=
+    koala_bear.decic.Decic.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::ZERO]
+    Source: 'src/koala_bear/quintic.rs', lines 53:4-53:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.quintic.Quintic.ZERO : koala_bear.quintic.Quintic :=
+  let a := Array.repeat 5#usize 0#u32
+  a
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::ZERO]
+    Source: 'src/koala_bear/decic.rs', lines 28:4-28:61
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.decic.Decic.ZERO : koala_bear.decic.Decic :=
+  {
+    lo := koala_bear.quintic.Quintic.ZERO,
+    hi := koala_bear.quintic.Quintic.ZERO
+  }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::ONE]
+    Source: 'src/koala_bear/quintic.rs', lines 55:4-55:48
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.quintic.Quintic.ONE : koala_bear.quintic.Quintic :=
+  Array.make 5#usize [ 1#u32, 0#u32, 0#u32, 0#u32, 0#u32 ]
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::ONE]
+    Source: 'src/koala_bear/decic.rs', lines 30:4-30:59
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.decic.Decic.ONE : koala_bear.decic.Decic :=
+  { lo := koala_bear.quintic.Quintic.ONE, hi := koala_bear.quintic.Quintic.ZERO
+  }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::Y]
+    Source: 'src/koala_bear/decic.rs', lines 32:4-32:57
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.decic.Decic.Y : koala_bear.decic.Decic :=
+  { lo := koala_bear.quintic.Quintic.ZERO, hi := koala_bear.quintic.Quintic.ONE
+  }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::new]:
+    Source: 'src/koala_bear/decic.rs', lines 36:4-38:5
+    Visibility: public -/
+def koala_bear.decic.Decic.new
+  (lo : koala_bear.quintic.Quintic) (hi : koala_bear.quintic.Quintic) :
+  Result koala_bear.decic.Decic
+  := do
+  ok { lo, hi }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::from_f]:
+    Source: 'src/koala_bear/decic.rs', lines 42:4-44:5
+    Visibility: public -/
+def koala_bear.decic.Decic.from_f
+  (lo : koala_bear.quintic.Quintic) : Result koala_bear.decic.Decic := do
+  ok { lo, hi := koala_bear.quintic.Quintic.ZERO }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::from_base]:
+    Source: 'src/koala_bear/quintic.rs', lines 61:4-63:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.from_base
+  (v : koala_bear.KoalaBear) : Result koala_bear.quintic.Quintic := do
+  ok (Array.make 5#usize [ v, 0#u32, 0#u32, 0#u32, 0#u32 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::from_base]:
+    Source: 'src/koala_bear/decic.rs', lines 48:4-50:5
+    Visibility: public -/
+def koala_bear.decic.Decic.from_base
+  (v : koala_bear.KoalaBear) : Result koala_bear.decic.Decic := do
+  let q ← koala_bear.quintic.Quintic.from_base v
+  ok { lo := q, hi := koala_bear.quintic.Quintic.ZERO }
+
+/-- [solmath_fields::koala_bear::quintic::P_U32]
+    Source: 'src/koala_bear/quintic.rs', lines 27:0-27:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.quintic.P_U32 : Std.U32 := 2130706433#u32
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::from_limbs]:
+    Source: 'src/koala_bear/quintic.rs', lines 67:4-78:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.from_limbs
+  (limbs : Array Std.U32 5#usize) :
+  Result (Option koala_bear.quintic.Quintic)
+  := do
+  let i ← Array.index_usize limbs 0#usize
+  if i < koala_bear.quintic.P_U32
+  then
+    let i1 ← Array.index_usize limbs 1#usize
+    if i1 < koala_bear.quintic.P_U32
+    then
+      let i2 ← Array.index_usize limbs 2#usize
+      if i2 < koala_bear.quintic.P_U32
+      then
+        let i3 ← Array.index_usize limbs 3#usize
+        if i3 < koala_bear.quintic.P_U32
+        then
+          let i4 ← Array.index_usize limbs 4#usize
+          if i4 < koala_bear.quintic.P_U32
+          then ok (some limbs)
+          else ok none
+        else ok none
+      else ok none
+    else ok none
+  else ok none
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::from_le_bytes]:
+    Source: 'src/koala_bear/quintic.rs', lines 88:4-98:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.from_le_bytes
+  (b : Slice Std.U8) : Result (Option koala_bear.quintic.Quintic) := do
+  let i := Slice.len b
+  if i != 20#usize
+  then ok none
+  else
+    let i1 ← Slice.index_usize b 0#usize
+    let i2 ← Slice.index_usize b 1#usize
+    let i3 ← Slice.index_usize b 2#usize
+    let i4 ← Slice.index_usize b 3#usize
+    let l0 ←
+      lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i1, i2, i3, i4 ]))
+    let i5 ← Slice.index_usize b 4#usize
+    let i6 ← Slice.index_usize b 5#usize
+    let i7 ← Slice.index_usize b 6#usize
+    let i8 ← Slice.index_usize b 7#usize
+    let l1 ←
+      lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i5, i6, i7, i8 ]))
+    let i9 ← Slice.index_usize b 8#usize
+    let i10 ← Slice.index_usize b 9#usize
+    let i11 ← Slice.index_usize b 10#usize
+    let i12 ← Slice.index_usize b 11#usize
+    let l2 ←
+      lift (core.num.U32.from_le_bytes
+        (Array.make 4#usize [ i9, i10, i11, i12 ]))
+    let i13 ← Slice.index_usize b 12#usize
+    let i14 ← Slice.index_usize b 13#usize
+    let i15 ← Slice.index_usize b 14#usize
+    let i16 ← Slice.index_usize b 15#usize
+    let l3 ←
+      lift (core.num.U32.from_le_bytes
+        (Array.make 4#usize [ i13, i14, i15, i16 ]))
+    let i17 ← Slice.index_usize b 16#usize
+    let i18 ← Slice.index_usize b 17#usize
+    let i19 ← Slice.index_usize b 18#usize
+    let i20 ← Slice.index_usize b 19#usize
+    let l4 ←
+      lift (core.num.U32.from_le_bytes
+        (Array.make 4#usize [ i17, i18, i19, i20 ]))
+    koala_bear.quintic.Quintic.from_limbs
+      (Array.make 5#usize [ l0, l1, l2, l3, l4 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::from_le_bytes]:
+    Source: 'src/koala_bear/decic.rs', lines 54:4-67:5
+    Visibility: public -/
+def koala_bear.decic.Decic.from_le_bytes
+  (b : Slice Std.U8) : Result (Option koala_bear.decic.Decic) := do
+  let i := Slice.len b
+  if i != 40#usize
+  then ok none
+  else
+    let s ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) b
+        { «end» := 20#usize }
+    let o ← koala_bear.quintic.Quintic.from_le_bytes s
+    match o with
+    | none => ok none
+    | some v =>
+      let s1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) b
+          { start := 20#usize, «end» := 40#usize }
+      let o1 ← koala_bear.quintic.Quintic.from_le_bytes s1
+      match o1 with
+      | none => ok none
+      | some v1 => ok (some { lo := v, hi := v1 })
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::write_le_bytes]:
+    Source: 'src/koala_bear/quintic.rs', lines 110:4-116:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.write_le_bytes
+  (self : koala_bear.quintic.Quintic) (out : Array Std.U8 20#usize) :
+  Result (Array Std.U8 20#usize)
+  := do
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out
+      { start := 0#usize, «end» := 4#usize }
+  let i ← Array.index_usize self 0#usize
+  let a ← lift (core.num.U32.to_le_bytes i)
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let out1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out1
+      { start := 4#usize, «end» := 8#usize }
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (core.num.U32.to_le_bytes i1)
+  let s4 ← lift (Array.to_slice a1)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  let out2 := index_mut_back1 s5
+  let (s6, index_mut_back2) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out2
+      { start := 8#usize, «end» := 12#usize }
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (core.num.U32.to_le_bytes i2)
+  let s7 ← lift (Array.to_slice a2)
+  let s8 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s6 s7
+  let out3 := index_mut_back2 s8
+  let (s9, index_mut_back3) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out3
+      { start := 12#usize, «end» := 16#usize }
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (core.num.U32.to_le_bytes i3)
+  let s10 ← lift (Array.to_slice a3)
+  let s11 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s9 s10
+  let out4 := index_mut_back3 s11
+  let (s12, index_mut_back4) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out4
+      { start := 16#usize, «end» := 20#usize }
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (core.num.U32.to_le_bytes i4)
+  let s13 ← lift (Array.to_slice a4)
+  let s14 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s12 s13
+  ok (index_mut_back4 s14)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::to_le_bytes]:
+    Source: 'src/koala_bear/quintic.rs', lines 102:4-106:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.to_le_bytes
+  (self : koala_bear.quintic.Quintic) : Result (Array Std.U8 20#usize) := do
+  let out := Array.repeat 20#usize 0#u8
+  koala_bear.quintic.Quintic.write_le_bytes self out
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::to_le_bytes]:
+    Source: 'src/koala_bear/decic.rs', lines 71:4-76:5
+    Visibility: public -/
+def koala_bear.decic.Decic.to_le_bytes
+  (self : koala_bear.decic.Decic) : Result (Array Std.U8 40#usize) := do
+  let out := Array.repeat 40#usize 0#u8
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) out
+      { «end» := 20#usize }
+  let a ← koala_bear.quintic.Quintic.to_le_bytes self.lo
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let out1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out1
+      { start := 20#usize, «end» := 40#usize }
+  let a1 ← koala_bear.quintic.Quintic.to_le_bytes self.hi
+  let s4 ← lift (Array.to_slice a1)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  ok (index_mut_back1 s5)
+
+/-- [solmath_fields::koala_bear::quintic::P_U64]
+    Source: 'src/koala_bear/quintic.rs', lines 24:0-24:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.quintic.P_U64 : Std.U64 := 2130706433#u64
+
+/-- [solmath_fields::koala_bear::quintic::red1]:
+    Source: 'src/koala_bear/quintic.rs', lines 37:0-39:1
+    Visibility: public -/
+def koala_bear.quintic.red1 (x : Std.U64) : Result Std.U32 := do
+  let i ← x % koala_bear.quintic.P_U64
+  ok (UScalar.cast .U32 i)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::add]:
+    Source: 'src/koala_bear/quintic.rs', lines 120:4-128:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.add
+  (self : koala_bear.quintic.Quintic) (rhs : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← Array.index_usize rhs 0#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i1 i3)
+  let i5 ← lift (core.num.U64.wrapping_add i4 koala_bear.quintic.P_U64)
+  let i6 ← koala_bear.quintic.red1 i5
+  let i7 ← Array.index_usize self 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← Array.index_usize rhs 1#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← lift (core.num.U64.wrapping_add i8 i10)
+  let i12 ← lift (core.num.U64.wrapping_add i11 koala_bear.quintic.P_U64)
+  let i13 ← koala_bear.quintic.red1 i12
+  let i14 ← Array.index_usize self 2#usize
+  let i15 ← lift (UScalar.cast .U64 i14)
+  let i16 ← Array.index_usize rhs 2#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_add i15 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i18 koala_bear.quintic.P_U64)
+  let i20 ← koala_bear.quintic.red1 i19
+  let i21 ← Array.index_usize self 3#usize
+  let i22 ← lift (UScalar.cast .U64 i21)
+  let i23 ← Array.index_usize rhs 3#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← lift (core.num.U64.wrapping_add i22 i24)
+  let i26 ← lift (core.num.U64.wrapping_add i25 koala_bear.quintic.P_U64)
+  let i27 ← koala_bear.quintic.red1 i26
+  let i28 ← Array.index_usize self 4#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← Array.index_usize rhs 4#usize
+  let i31 ← lift (UScalar.cast .U64 i30)
+  let i32 ← lift (core.num.U64.wrapping_add i29 i31)
+  let i33 ← lift (core.num.U64.wrapping_add i32 koala_bear.quintic.P_U64)
+  let i34 ← koala_bear.quintic.red1 i33
+  ok (Array.make 5#usize [ i6, i13, i20, i27, i34 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::add]:
+    Source: 'src/koala_bear/decic.rs', lines 80:4-82:5
+    Visibility: public -/
+def koala_bear.decic.Decic.add
+  (self : koala_bear.decic.Decic) (rhs : koala_bear.decic.Decic) :
+  Result koala_bear.decic.Decic
+  := do
+  let q ← koala_bear.quintic.Quintic.add self.lo rhs.lo
+  let q1 ← koala_bear.quintic.Quintic.add self.hi rhs.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::add_f]:
+    Source: 'src/koala_bear/decic.rs', lines 86:4-88:5
+    Visibility: public -/
+def koala_bear.decic.Decic.add_f
+  (self : koala_bear.decic.Decic) (rhs : koala_bear.quintic.Quintic) :
+  Result koala_bear.decic.Decic
+  := do
+  let q ← koala_bear.quintic.Quintic.add self.lo rhs
+  ok { self with lo := q }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::sub::P2]
+    Source: 'src/koala_bear/quintic.rs', lines 133:8-133:34 -/
+@[global_simps, irreducible]
+def koala_bear.quintic.Quintic.sub.P2 : Result Std.U64 :=
+  2#u64 * koala_bear.quintic.P_U64
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::sub]:
+    Source: 'src/koala_bear/quintic.rs', lines 132:4-141:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.sub
+  (self : koala_bear.quintic.Quintic) (rhs : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← koala_bear.quintic.Quintic.sub.P2
+  let i3 ← lift (core.num.U64.wrapping_add i1 i2)
+  let i4 ← Array.index_usize rhs 0#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_sub i3 i5)
+  let i7 ← koala_bear.quintic.red1 i6
+  let i8 ← Array.index_usize self 1#usize
+  let i9 ← lift (UScalar.cast .U64 i8)
+  let i10 ← lift (core.num.U64.wrapping_add i9 i2)
+  let i11 ← Array.index_usize rhs 1#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_sub i10 i12)
+  let i14 ← koala_bear.quintic.red1 i13
+  let i15 ← Array.index_usize self 2#usize
+  let i16 ← lift (UScalar.cast .U64 i15)
+  let i17 ← lift (core.num.U64.wrapping_add i16 i2)
+  let i18 ← Array.index_usize rhs 2#usize
+  let i19 ← lift (UScalar.cast .U64 i18)
+  let i20 ← lift (core.num.U64.wrapping_sub i17 i19)
+  let i21 ← koala_bear.quintic.red1 i20
+  let i22 ← Array.index_usize self 3#usize
+  let i23 ← lift (UScalar.cast .U64 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i23 i2)
+  let i25 ← Array.index_usize rhs 3#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_sub i24 i26)
+  let i28 ← koala_bear.quintic.red1 i27
+  let i29 ← Array.index_usize self 4#usize
+  let i30 ← lift (UScalar.cast .U64 i29)
+  let i31 ← lift (core.num.U64.wrapping_add i30 i2)
+  let i32 ← Array.index_usize rhs 4#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_sub i31 i33)
+  let i35 ← koala_bear.quintic.red1 i34
+  ok (Array.make 5#usize [ i7, i14, i21, i28, i35 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::sub]:
+    Source: 'src/koala_bear/decic.rs', lines 92:4-94:5
+    Visibility: public -/
+def koala_bear.decic.Decic.sub
+  (self : koala_bear.decic.Decic) (rhs : koala_bear.decic.Decic) :
+  Result koala_bear.decic.Decic
+  := do
+  let q ← koala_bear.quintic.Quintic.sub self.lo rhs.lo
+  let q1 ← koala_bear.quintic.Quintic.sub self.hi rhs.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::sub_f]:
+    Source: 'src/koala_bear/decic.rs', lines 98:4-100:5
+    Visibility: public -/
+def koala_bear.decic.Decic.sub_f
+  (self : koala_bear.decic.Decic) (rhs : koala_bear.quintic.Quintic) :
+  Result koala_bear.decic.Decic
+  := do
+  let q ← koala_bear.quintic.Quintic.sub self.lo rhs
+  ok { self with lo := q }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::neg]:
+    Source: 'src/koala_bear/quintic.rs', lines 145:4-153:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.neg
+  (self : koala_bear.quintic.Quintic) : Result koala_bear.quintic.Quintic := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (core.num.U64.wrapping_sub koala_bear.quintic.P_U64 i1)
+  let i3 ← koala_bear.quintic.red1 i2
+  let i4 ← Array.index_usize self 1#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_sub koala_bear.quintic.P_U64 i5)
+  let i7 ← koala_bear.quintic.red1 i6
+  let i8 ← Array.index_usize self 2#usize
+  let i9 ← lift (UScalar.cast .U64 i8)
+  let i10 ← lift (core.num.U64.wrapping_sub koala_bear.quintic.P_U64 i9)
+  let i11 ← koala_bear.quintic.red1 i10
+  let i12 ← Array.index_usize self 3#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_sub koala_bear.quintic.P_U64 i13)
+  let i15 ← koala_bear.quintic.red1 i14
+  let i16 ← Array.index_usize self 4#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_sub koala_bear.quintic.P_U64 i17)
+  let i19 ← koala_bear.quintic.red1 i18
+  ok (Array.make 5#usize [ i3, i7, i11, i15, i19 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::neg]:
+    Source: 'src/koala_bear/decic.rs', lines 104:4-106:5
+    Visibility: public -/
+def koala_bear.decic.Decic.neg
+  (self : koala_bear.decic.Decic) : Result koala_bear.decic.Decic := do
+  let q ← koala_bear.quintic.Quintic.neg self.lo
+  let q1 ← koala_bear.quintic.Quintic.neg self.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::double]:
+    Source: 'src/koala_bear/quintic.rs', lines 157:4-159:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.double
+  (self : koala_bear.quintic.Quintic) : Result koala_bear.quintic.Quintic := do
+  koala_bear.quintic.Quintic.add self self
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::double]:
+    Source: 'src/koala_bear/decic.rs', lines 110:4-112:5
+    Visibility: public -/
+def koala_bear.decic.Decic.double
+  (self : koala_bear.decic.Decic) : Result koala_bear.decic.Decic := do
+  let q ← koala_bear.quintic.Quintic.double self.lo
+  let q1 ← koala_bear.quintic.Quintic.double self.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::mul_base]:
+    Source: 'src/koala_bear/quintic.rs', lines 163:4-172:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.mul_base
+  (self : koala_bear.quintic.Quintic) (rhs : koala_bear.KoalaBear) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let s ← lift (UScalar.cast .U64 rhs)
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (core.num.U64.wrapping_mul i1 s)
+  let i3 ← koala_bear.quintic.red1 i2
+  let i4 ← Array.index_usize self 1#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_mul i5 s)
+  let i7 ← koala_bear.quintic.red1 i6
+  let i8 ← Array.index_usize self 2#usize
+  let i9 ← lift (UScalar.cast .U64 i8)
+  let i10 ← lift (core.num.U64.wrapping_mul i9 s)
+  let i11 ← koala_bear.quintic.red1 i10
+  let i12 ← Array.index_usize self 3#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_mul i13 s)
+  let i15 ← koala_bear.quintic.red1 i14
+  let i16 ← Array.index_usize self 4#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_mul i17 s)
+  let i19 ← koala_bear.quintic.red1 i18
+  ok (Array.make 5#usize [ i3, i7, i11, i15, i19 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul_base]:
+    Source: 'src/koala_bear/decic.rs', lines 116:4-118:5
+    Visibility: public -/
+def koala_bear.decic.Decic.mul_base
+  (self : koala_bear.decic.Decic) (rhs : koala_bear.KoalaBear) :
+  Result koala_bear.decic.Decic
+  := do
+  let q ← koala_bear.quintic.Quintic.mul_base self.lo rhs
+  let q1 ← koala_bear.quintic.Quintic.mul_base self.hi rhs
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::mul_lazy]:
+    Source: 'src/koala_bear/quintic.rs', lines 272:4-329:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.mul_lazy
+  (self : koala_bear.quintic.Quintic) (rhs : koala_bear.quintic.Quintic) :
+  Result (Array Std.U64 5#usize)
+  := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let i5 ← Array.index_usize rhs 0#usize
+  let b0 ← lift (UScalar.cast .U64 i5)
+  let i6 ← Array.index_usize rhs 1#usize
+  let b1 ← lift (UScalar.cast .U64 i6)
+  let i7 ← Array.index_usize rhs 2#usize
+  let b2 ← lift (UScalar.cast .U64 i7)
+  let i8 ← Array.index_usize rhs 3#usize
+  let b3 ← lift (UScalar.cast .U64 i8)
+  let i9 ← Array.index_usize rhs 4#usize
+  let b4 ← lift (UScalar.cast .U64 i9)
+  let i10 ← lift (core.num.U64.wrapping_mul a1 b4)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 b3)
+  let i12 ← lift (core.num.U64.wrapping_add i10 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul a3 b2)
+  let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul a4 b1)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let c5 ← i16 % koala_bear.quintic.P_U64
+  let i17 ← lift (core.num.U64.wrapping_mul a2 b4)
+  let i18 ← lift (core.num.U64.wrapping_mul a3 b3)
+  let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+  let i20 ← lift (core.num.U64.wrapping_mul a4 b2)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let c6 ← i21 % koala_bear.quintic.P_U64
+  let i22 ← lift (core.num.U64.wrapping_mul a3 b4)
+  let i23 ← lift (core.num.U64.wrapping_mul a4 b3)
+  let i24 ← lift (core.num.U64.wrapping_add i22 i23)
+  let c7 ← i24 % koala_bear.quintic.P_U64
+  let i25 ← lift (core.num.U64.wrapping_mul a4 b4)
+  let c8 ← i25 % koala_bear.quintic.P_U64
+  let i26 ← lift (core.num.U64.wrapping_mul a0 b0)
+  let i27 ← lift (core.num.U64.wrapping_add i26 c5)
+  let i28 ← lift (core.num.U64.wrapping_add i27 koala_bear.quintic.P_U64)
+  let i29 ← lift (core.num.U64.wrapping_sub i28 c8)
+  let i30 ← lift (core.num.U64.wrapping_mul a0 b1)
+  let i31 ← lift (core.num.U64.wrapping_mul a1 b0)
+  let i32 ← lift (core.num.U64.wrapping_add i30 i31)
+  let i33 ← lift (core.num.U64.wrapping_add i32 c6)
+  let i34 ← lift (core.num.U64.wrapping_mul a0 b2)
+  let i35 ← lift (core.num.U64.wrapping_mul a1 b1)
+  let i36 ← lift (core.num.U64.wrapping_add i34 i35)
+  let i37 ← lift (core.num.U64.wrapping_mul a2 b0)
+  let i38 ← lift (core.num.U64.wrapping_add i36 i37)
+  let i39 ← lift (core.num.U64.wrapping_add i38 c7)
+  let i40 ← lift (core.num.U64.wrapping_add i39 c8)
+  let i41 ← lift (core.num.U64.wrapping_add i40 koala_bear.quintic.P_U64)
+  let i42 ← lift (core.num.U64.wrapping_sub i41 c5)
+  let i43 ← lift (core.num.U64.wrapping_mul a0 b3)
+  let i44 ← lift (core.num.U64.wrapping_mul a1 b2)
+  let i45 ← lift (core.num.U64.wrapping_add i43 i44)
+  let i46 ← lift (core.num.U64.wrapping_mul a2 b1)
+  let i47 ← lift (core.num.U64.wrapping_add i45 i46)
+  let i48 ← lift (core.num.U64.wrapping_mul a3 b0)
+  let i49 ← lift (core.num.U64.wrapping_add i47 i48)
+  let i50 ← lift (core.num.U64.wrapping_add i49 c8)
+  let i51 ← lift (core.num.U64.wrapping_add i50 koala_bear.quintic.P_U64)
+  let i52 ← lift (core.num.U64.wrapping_sub i51 c6)
+  let i53 ← lift (core.num.U64.wrapping_mul a0 b4)
+  let i54 ← lift (core.num.U64.wrapping_mul a1 b3)
+  let i55 ← lift (core.num.U64.wrapping_add i53 i54)
+  let i56 ← lift (core.num.U64.wrapping_mul a2 b2)
+  let i57 ← lift (core.num.U64.wrapping_add i55 i56)
+  let i58 ← lift (core.num.U64.wrapping_mul a3 b1)
+  let i59 ← lift (core.num.U64.wrapping_add i57 i58)
+  let i60 ← i59 % koala_bear.quintic.P_U64
+  let i61 ← lift (core.num.U64.wrapping_mul a4 b0)
+  let i62 ← lift (core.num.U64.wrapping_add i60 i61)
+  let i63 ← lift (core.num.U64.wrapping_add i62 koala_bear.quintic.P_U64)
+  let i64 ← lift (core.num.U64.wrapping_sub i63 c7)
+  ok (Array.make 5#usize [ i29, i33, i42, i52, i64 ])
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::mul]:
+    Source: 'src/koala_bear/quintic.rs', lines 411:4-414:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.mul
+  (self : koala_bear.quintic.Quintic) (rhs : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let r ← koala_bear.quintic.Quintic.mul_lazy self rhs
+  let i ← Array.index_usize r 0#usize
+  let i1 ← koala_bear.quintic.red1 i
+  let i2 ← Array.index_usize r 1#usize
+  let i3 ← koala_bear.quintic.red1 i2
+  let i4 ← Array.index_usize r 2#usize
+  let i5 ← koala_bear.quintic.red1 i4
+  let i6 ← Array.index_usize r 3#usize
+  let i7 ← koala_bear.quintic.red1 i6
+  let i8 ← Array.index_usize r 4#usize
+  let i9 ← koala_bear.quintic.red1 i8
+  ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul_f]:
+    Source: 'src/koala_bear/decic.rs', lines 122:4-124:5
+    Visibility: public -/
+def koala_bear.decic.Decic.mul_f
+  (self : koala_bear.decic.Decic) (rhs : koala_bear.quintic.Quintic) :
+  Result koala_bear.decic.Decic
+  := do
+  let q ← koala_bear.quintic.Quintic.mul self.lo rhs
+  let q1 ← koala_bear.quintic.Quintic.mul self.hi rhs
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::mul_add]:
+    Source: 'src/koala_bear/quintic.rs', lines 418:4-427:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.mul_add
+  (self : koala_bear.quintic.Quintic) (rhs : koala_bear.quintic.Quintic)
+  (add : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let r ← koala_bear.quintic.Quintic.mul_lazy self rhs
+  let i ← Array.index_usize r 0#usize
+  let i1 ← Array.index_usize add 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_add i i2)
+  let i4 ← koala_bear.quintic.red1 i3
+  let i5 ← Array.index_usize r 1#usize
+  let i6 ← Array.index_usize add 1#usize
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_add i5 i7)
+  let i9 ← koala_bear.quintic.red1 i8
+  let i10 ← Array.index_usize r 2#usize
+  let i11 ← Array.index_usize add 2#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_add i10 i12)
+  let i14 ← koala_bear.quintic.red1 i13
+  let i15 ← Array.index_usize r 3#usize
+  let i16 ← Array.index_usize add 3#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_add i15 i17)
+  let i19 ← koala_bear.quintic.red1 i18
+  let i20 ← Array.index_usize r 4#usize
+  let i21 ← Array.index_usize add 4#usize
+  let i22 ← lift (UScalar.cast .U64 i21)
+  let i23 ← lift (core.num.U64.wrapping_add i20 i22)
+  let i24 ← koala_bear.quintic.red1 i23
+  ok (Array.make 5#usize [ i4, i9, i14, i19, i24 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul_f_add]:
+    Source: 'src/koala_bear/decic.rs', lines 128:4-133:5
+    Visibility: public -/
+def koala_bear.decic.Decic.mul_f_add
+  (self : koala_bear.decic.Decic) (rhs : koala_bear.quintic.Quintic)
+  (add : koala_bear.decic.Decic) :
+  Result koala_bear.decic.Decic
+  := do
+  let q ← koala_bear.quintic.Quintic.mul_add self.lo rhs add.lo
+  let q1 ← koala_bear.quintic.Quintic.mul_add self.hi rhs add.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul]:
+    Source: 'src/koala_bear/decic.rs', lines 142:4-188:5
+    Visibility: public -/
+def koala_bear.decic.Decic.mul
+  (self : koala_bear.decic.Decic) (rhs : koala_bear.decic.Decic) :
+  Result koala_bear.decic.Decic
+  := do
+  let p1 ← koala_bear.quintic.Quintic.mul self.hi rhs.hi
+  let p0 ← koala_bear.quintic.Quintic.mul_lazy self.lo rhs.lo
+  let i ← Array.index_usize p0 0#usize
+  let i1 ← Array.index_usize p1 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i i3)
+  let i5 ← koala_bear.quintic.red1 i4
+  let i6 ← Array.index_usize p0 1#usize
+  let i7 ← Array.index_usize p1 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i8)
+  let i10 ← lift (core.num.U64.wrapping_add i6 i9)
+  let i11 ← koala_bear.quintic.red1 i10
+  let i12 ← Array.index_usize p0 2#usize
+  let i13 ← Array.index_usize p1 2#usize
+  let i14 ← lift (UScalar.cast .U64 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i14)
+  let i16 ← lift (core.num.U64.wrapping_add i12 i15)
+  let i17 ← koala_bear.quintic.red1 i16
+  let i18 ← Array.index_usize p0 3#usize
+  let i19 ← Array.index_usize p1 3#usize
+  let i20 ← lift (UScalar.cast .U64 i19)
+  let i21 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i18 i21)
+  let i23 ← koala_bear.quintic.red1 i22
+  let i24 ← Array.index_usize p0 4#usize
+  let i25 ← Array.index_usize p1 4#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i26)
+  let i28 ← lift (core.num.U64.wrapping_add i24 i27)
+  let i29 ← koala_bear.quintic.red1 i28
+  let sa ← koala_bear.quintic.Quintic.add self.lo self.hi
+  let sb ← koala_bear.quintic.Quintic.add rhs.lo rhs.hi
+  let p2 ← koala_bear.quintic.Quintic.mul_lazy sa sb
+  let i30 ← Array.index_usize p2 0#usize
+  let i31 ← lift (core.num.U64.wrapping_add i30 koala_bear.quintic.P_U64)
+  let i32 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 0#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_sub i31 i33)
+  let i35 ← lift (UScalar.cast .U64 i1)
+  let i36 ← lift (Std.U64.wrapping_shl i35 1#u32)
+  let i37 ← lift (core.num.U64.wrapping_add i34 i36)
+  let i38 ← koala_bear.quintic.red1 i37
+  let i39 ← Array.index_usize p2 1#usize
+  let i40 ← lift (core.num.U64.wrapping_add i39 koala_bear.quintic.P_U64)
+  let i41 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 1#usize
+  let i42 ← lift (UScalar.cast .U64 i41)
+  let i43 ← lift (core.num.U64.wrapping_sub i40 i42)
+  let i44 ← lift (UScalar.cast .U64 i7)
+  let i45 ← lift (Std.U64.wrapping_shl i44 1#u32)
+  let i46 ← lift (core.num.U64.wrapping_add i43 i45)
+  let i47 ← koala_bear.quintic.red1 i46
+  let i48 ← Array.index_usize p2 2#usize
+  let i49 ← lift (core.num.U64.wrapping_add i48 koala_bear.quintic.P_U64)
+  let i50 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 2#usize
+  let i51 ← lift (UScalar.cast .U64 i50)
+  let i52 ← lift (core.num.U64.wrapping_sub i49 i51)
+  let i53 ← lift (UScalar.cast .U64 i13)
+  let i54 ← lift (Std.U64.wrapping_shl i53 1#u32)
+  let i55 ← lift (core.num.U64.wrapping_add i52 i54)
+  let i56 ← koala_bear.quintic.red1 i55
+  let i57 ← Array.index_usize p2 3#usize
+  let i58 ← lift (core.num.U64.wrapping_add i57 koala_bear.quintic.P_U64)
+  let i59 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 3#usize
+  let i60 ← lift (UScalar.cast .U64 i59)
+  let i61 ← lift (core.num.U64.wrapping_sub i58 i60)
+  let i62 ← lift (UScalar.cast .U64 i19)
+  let i63 ← lift (Std.U64.wrapping_shl i62 1#u32)
+  let i64 ← lift (core.num.U64.wrapping_add i61 i63)
+  let i65 ← koala_bear.quintic.red1 i64
+  let i66 ← Array.index_usize p2 4#usize
+  let i67 ← lift (core.num.U64.wrapping_add i66 koala_bear.quintic.P_U64)
+  let i68 ←
+    Array.index_usize (Array.make 5#usize [ i5, i11, i17, i23, i29 ]) 4#usize
+  let i69 ← lift (UScalar.cast .U64 i68)
+  let i70 ← lift (core.num.U64.wrapping_sub i67 i69)
+  let i71 ← lift (UScalar.cast .U64 i25)
+  let i72 ← lift (Std.U64.wrapping_shl i71 1#u32)
+  let i73 ← lift (core.num.U64.wrapping_add i70 i72)
+  let i74 ← koala_bear.quintic.red1 i73
+  ok
+    {
+      lo := (Array.make 5#usize [ i5, i11, i17, i23, i29 ]),
+      hi := (Array.make 5#usize [ i38, i47, i56, i65, i74 ])
+    }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::mul_add]:
+    Source: 'src/koala_bear/decic.rs', lines 195:4-271:5
+    Visibility: public -/
+def koala_bear.decic.Decic.mul_add
+  (self : koala_bear.decic.Decic) (rhs : koala_bear.decic.Decic)
+  (add : koala_bear.decic.Decic) :
+  Result koala_bear.decic.Decic
+  := do
+  let p1 ← koala_bear.quintic.Quintic.mul self.hi rhs.hi
+  let p0 ← koala_bear.quintic.Quintic.mul_lazy self.lo rhs.lo
+  let i ← Array.index_usize p0 0#usize
+  let i1 ← Array.index_usize p1 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i i3)
+  let a := add.lo
+  let i5 ← Array.index_usize a 0#usize
+  let i6 ← lift (UScalar.cast .U64 i5)
+  let i7 ← lift (core.num.U64.wrapping_add i4 i6)
+  let i8 ← koala_bear.quintic.red1 i7
+  let i9 ← Array.index_usize p0 1#usize
+  let i10 ← Array.index_usize p1 1#usize
+  let i11 ← lift (UScalar.cast .U64 i10)
+  let i12 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_add i9 i12)
+  let i14 ← Array.index_usize a 1#usize
+  let i15 ← lift (UScalar.cast .U64 i14)
+  let i16 ← lift (core.num.U64.wrapping_add i13 i15)
+  let i17 ← koala_bear.quintic.red1 i16
+  let i18 ← Array.index_usize p0 2#usize
+  let i19 ← Array.index_usize p1 2#usize
+  let i20 ← lift (UScalar.cast .U64 i19)
+  let i21 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i18 i21)
+  let i23 ← Array.index_usize a 2#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← lift (core.num.U64.wrapping_add i22 i24)
+  let i26 ← koala_bear.quintic.red1 i25
+  let i27 ← Array.index_usize p0 3#usize
+  let i28 ← Array.index_usize p1 3#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i29)
+  let i31 ← lift (core.num.U64.wrapping_add i27 i30)
+  let i32 ← Array.index_usize a 3#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_add i31 i33)
+  let i35 ← koala_bear.quintic.red1 i34
+  let i36 ← Array.index_usize p0 4#usize
+  let i37 ← Array.index_usize p1 4#usize
+  let i38 ← lift (UScalar.cast .U64 i37)
+  let i39 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i38)
+  let i40 ← lift (core.num.U64.wrapping_add i36 i39)
+  let i41 ← Array.index_usize a 4#usize
+  let i42 ← lift (UScalar.cast .U64 i41)
+  let i43 ← lift (core.num.U64.wrapping_add i40 i42)
+  let i44 ← koala_bear.quintic.red1 i43
+  let sa ← koala_bear.quintic.Quintic.add self.lo self.hi
+  let sb ← koala_bear.quintic.Quintic.add rhs.lo rhs.hi
+  let p2 ← koala_bear.quintic.Quintic.mul_lazy sa sb
+  let i45 ← Array.index_usize p2 0#usize
+  let i46 ← lift (core.num.U64.wrapping_add i45 koala_bear.quintic.P_U64)
+  let i47 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 0#usize
+  let i48 ← lift (UScalar.cast .U64 i47)
+  let i49 ← lift (core.num.U64.wrapping_sub i46 i48)
+  let i50 ← lift (UScalar.cast .U64 i1)
+  let i51 ← lift (Std.U64.wrapping_shl i50 1#u32)
+  let i52 ← lift (core.num.U64.wrapping_add i49 i51)
+  let i53 ← lift (UScalar.cast .U64 i5)
+  let i54 ← lift (core.num.U64.wrapping_add i52 i53)
+  let a1 := add.hi
+  let i55 ← Array.index_usize a1 0#usize
+  let i56 ← lift (UScalar.cast .U64 i55)
+  let i57 ← lift (core.num.U64.wrapping_add i54 i56)
+  let i58 ← koala_bear.quintic.red1 i57
+  let i59 ← Array.index_usize p2 1#usize
+  let i60 ← lift (core.num.U64.wrapping_add i59 koala_bear.quintic.P_U64)
+  let i61 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 1#usize
+  let i62 ← lift (UScalar.cast .U64 i61)
+  let i63 ← lift (core.num.U64.wrapping_sub i60 i62)
+  let i64 ← lift (UScalar.cast .U64 i10)
+  let i65 ← lift (Std.U64.wrapping_shl i64 1#u32)
+  let i66 ← lift (core.num.U64.wrapping_add i63 i65)
+  let i67 ← lift (UScalar.cast .U64 i14)
+  let i68 ← lift (core.num.U64.wrapping_add i66 i67)
+  let i69 ← Array.index_usize a1 1#usize
+  let i70 ← lift (UScalar.cast .U64 i69)
+  let i71 ← lift (core.num.U64.wrapping_add i68 i70)
+  let i72 ← koala_bear.quintic.red1 i71
+  let i73 ← Array.index_usize p2 2#usize
+  let i74 ← lift (core.num.U64.wrapping_add i73 koala_bear.quintic.P_U64)
+  let i75 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 2#usize
+  let i76 ← lift (UScalar.cast .U64 i75)
+  let i77 ← lift (core.num.U64.wrapping_sub i74 i76)
+  let i78 ← lift (UScalar.cast .U64 i19)
+  let i79 ← lift (Std.U64.wrapping_shl i78 1#u32)
+  let i80 ← lift (core.num.U64.wrapping_add i77 i79)
+  let i81 ← lift (UScalar.cast .U64 i23)
+  let i82 ← lift (core.num.U64.wrapping_add i80 i81)
+  let i83 ← Array.index_usize a1 2#usize
+  let i84 ← lift (UScalar.cast .U64 i83)
+  let i85 ← lift (core.num.U64.wrapping_add i82 i84)
+  let i86 ← koala_bear.quintic.red1 i85
+  let i87 ← Array.index_usize p2 3#usize
+  let i88 ← lift (core.num.U64.wrapping_add i87 koala_bear.quintic.P_U64)
+  let i89 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 3#usize
+  let i90 ← lift (UScalar.cast .U64 i89)
+  let i91 ← lift (core.num.U64.wrapping_sub i88 i90)
+  let i92 ← lift (UScalar.cast .U64 i28)
+  let i93 ← lift (Std.U64.wrapping_shl i92 1#u32)
+  let i94 ← lift (core.num.U64.wrapping_add i91 i93)
+  let i95 ← lift (UScalar.cast .U64 i32)
+  let i96 ← lift (core.num.U64.wrapping_add i94 i95)
+  let i97 ← Array.index_usize a1 3#usize
+  let i98 ← lift (UScalar.cast .U64 i97)
+  let i99 ← lift (core.num.U64.wrapping_add i96 i98)
+  let i100 ← koala_bear.quintic.red1 i99
+  let i101 ← Array.index_usize p2 4#usize
+  let i102 ← lift (core.num.U64.wrapping_add i101 koala_bear.quintic.P_U64)
+  let i103 ←
+    Array.index_usize (Array.make 5#usize [ i8, i17, i26, i35, i44 ]) 4#usize
+  let i104 ← lift (UScalar.cast .U64 i103)
+  let i105 ← lift (core.num.U64.wrapping_sub i102 i104)
+  let i106 ← lift (UScalar.cast .U64 i37)
+  let i107 ← lift (Std.U64.wrapping_shl i106 1#u32)
+  let i108 ← lift (core.num.U64.wrapping_add i105 i107)
+  let i109 ← lift (UScalar.cast .U64 i41)
+  let i110 ← lift (core.num.U64.wrapping_add i108 i109)
+  let i111 ← Array.index_usize a1 4#usize
+  let i112 ← lift (UScalar.cast .U64 i111)
+  let i113 ← lift (core.num.U64.wrapping_add i110 i112)
+  let i114 ← koala_bear.quintic.red1 i113
+  ok
+    {
+      lo := (Array.make 5#usize [ i8, i17, i26, i35, i44 ]),
+      hi := (Array.make 5#usize [ i58, i72, i86, i100, i114 ])
+    }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::square]:
+    Source: 'src/koala_bear/quintic.rs', lines 431:4-478:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.square
+  (self : koala_bear.quintic.Quintic) : Result koala_bear.quintic.Quintic := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let i5 ← lift (core.num.U64.wrapping_mul a1 a4)
+  let i6 ← lift (core.num.U64.wrapping_mul a2 a3)
+  let t5 ← lift (core.num.U64.wrapping_add i5 i6)
+  let i7 ← lift (core.num.U64.wrapping_add t5 t5)
+  let c5 ← i7 % koala_bear.quintic.P_U64
+  let t6 ← lift (core.num.U64.wrapping_mul a2 a4)
+  let i8 ← lift (core.num.U64.wrapping_add t6 t6)
+  let i9 ← lift (core.num.U64.wrapping_mul a3 a3)
+  let i10 ← lift (core.num.U64.wrapping_add i8 i9)
+  let c6 ← i10 % koala_bear.quintic.P_U64
+  let t7 ← lift (core.num.U64.wrapping_mul a3 a4)
+  let i11 ← lift (core.num.U64.wrapping_add t7 t7)
+  let c7 ← i11 % koala_bear.quintic.P_U64
+  let i12 ← lift (core.num.U64.wrapping_mul a4 a4)
+  let c8 ← i12 % koala_bear.quintic.P_U64
+  let i13 ← lift (core.num.U64.wrapping_mul a0 a0)
+  let i14 ← lift (core.num.U64.wrapping_add i13 c5)
+  let i15 ← lift (core.num.U64.wrapping_add i14 koala_bear.quintic.P_U64)
+  let i16 ← lift (core.num.U64.wrapping_sub i15 c8)
+  let r0 ← koala_bear.quintic.red1 i16
+  let t1 ← lift (core.num.U64.wrapping_mul a0 a1)
+  let i17 ← lift (core.num.U64.wrapping_add t1 t1)
+  let i18 ← lift (core.num.U64.wrapping_add i17 c6)
+  let r1 ← koala_bear.quintic.red1 i18
+  let t2 ← lift (core.num.U64.wrapping_mul a0 a2)
+  let i19 ← lift (core.num.U64.wrapping_add t2 t2)
+  let i20 ← lift (core.num.U64.wrapping_mul a1 a1)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i21 c7)
+  let i23 ← lift (core.num.U64.wrapping_add i22 c8)
+  let i24 ← lift (core.num.U64.wrapping_add i23 koala_bear.quintic.P_U64)
+  let i25 ← lift (core.num.U64.wrapping_sub i24 c5)
+  let r2 ← koala_bear.quintic.red1 i25
+  let i26 ← lift (core.num.U64.wrapping_mul a0 a3)
+  let i27 ← lift (core.num.U64.wrapping_mul a1 a2)
+  let t3 ← lift (core.num.U64.wrapping_add i26 i27)
+  let i28 ← lift (core.num.U64.wrapping_add t3 t3)
+  let i29 ← lift (core.num.U64.wrapping_add i28 c8)
+  let i30 ← lift (core.num.U64.wrapping_add i29 koala_bear.quintic.P_U64)
+  let i31 ← lift (core.num.U64.wrapping_sub i30 c6)
+  let r3 ← koala_bear.quintic.red1 i31
+  let i32 ← lift (core.num.U64.wrapping_mul a0 a4)
+  let i33 ← lift (core.num.U64.wrapping_mul a1 a3)
+  let t4 ← lift (core.num.U64.wrapping_add i32 i33)
+  let i34 ← lift (core.num.U64.wrapping_add t4 t4)
+  let i35 ← i34 % koala_bear.quintic.P_U64
+  let i36 ← lift (core.num.U64.wrapping_mul a2 a2)
+  let i37 ← lift (core.num.U64.wrapping_add i35 i36)
+  let i38 ← lift (core.num.U64.wrapping_add i37 koala_bear.quintic.P_U64)
+  let i39 ← lift (core.num.U64.wrapping_sub i38 c7)
+  let r4 ← koala_bear.quintic.red1 i39
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::mul_double]:
+    Source: 'src/koala_bear/quintic.rs', lines 337:4-407:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.mul_double
+  (self : koala_bear.quintic.Quintic) (rhs : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let i5 ← Array.index_usize rhs 0#usize
+  let b0 ← lift (UScalar.cast .U64 i5)
+  let i6 ← Array.index_usize rhs 1#usize
+  let b1 ← lift (UScalar.cast .U64 i6)
+  let i7 ← Array.index_usize rhs 2#usize
+  let b2 ← lift (UScalar.cast .U64 i7)
+  let i8 ← Array.index_usize rhs 3#usize
+  let b3 ← lift (UScalar.cast .U64 i8)
+  let i9 ← Array.index_usize rhs 4#usize
+  let b4 ← lift (UScalar.cast .U64 i9)
+  let i10 ← lift (core.num.U64.wrapping_mul a1 b4)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 b3)
+  let i12 ← lift (core.num.U64.wrapping_add i10 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul a3 b2)
+  let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul a4 b1)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let c5 ← i16 % koala_bear.quintic.P_U64
+  let i17 ← lift (core.num.U64.wrapping_mul a2 b4)
+  let i18 ← lift (core.num.U64.wrapping_mul a3 b3)
+  let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+  let i20 ← lift (core.num.U64.wrapping_mul a4 b2)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let c6 ← i21 % koala_bear.quintic.P_U64
+  let i22 ← lift (core.num.U64.wrapping_mul a3 b4)
+  let i23 ← lift (core.num.U64.wrapping_mul a4 b3)
+  let i24 ← lift (core.num.U64.wrapping_add i22 i23)
+  let c7 ← i24 % koala_bear.quintic.P_U64
+  let i25 ← lift (core.num.U64.wrapping_mul a4 b4)
+  let c8 ← i25 % koala_bear.quintic.P_U64
+  let i26 ← lift (core.num.U64.wrapping_mul a0 b0)
+  let i27 ← lift (core.num.U64.wrapping_add i26 c5)
+  let i28 ← lift (core.num.U64.wrapping_add i27 koala_bear.quintic.P_U64)
+  let s0 ← lift (core.num.U64.wrapping_sub i28 c8)
+  let i29 ← lift (core.num.U64.wrapping_mul a0 b1)
+  let i30 ← lift (core.num.U64.wrapping_mul a1 b0)
+  let i31 ← lift (core.num.U64.wrapping_add i29 i30)
+  let s1 ← lift (core.num.U64.wrapping_add i31 c6)
+  let i32 ← lift (core.num.U64.wrapping_mul a0 b2)
+  let i33 ← lift (core.num.U64.wrapping_mul a1 b1)
+  let i34 ← lift (core.num.U64.wrapping_add i32 i33)
+  let i35 ← lift (core.num.U64.wrapping_mul a2 b0)
+  let i36 ← lift (core.num.U64.wrapping_add i34 i35)
+  let i37 ← i36 % koala_bear.quintic.P_U64
+  let i38 ← lift (core.num.U64.wrapping_add i37 c7)
+  let i39 ← lift (core.num.U64.wrapping_add i38 c8)
+  let i40 ← lift (core.num.U64.wrapping_add i39 koala_bear.quintic.P_U64)
+  let s2 ← lift (core.num.U64.wrapping_sub i40 c5)
+  let i41 ← lift (core.num.U64.wrapping_mul a0 b3)
+  let i42 ← lift (core.num.U64.wrapping_mul a1 b2)
+  let i43 ← lift (core.num.U64.wrapping_add i41 i42)
+  let i44 ← lift (core.num.U64.wrapping_mul a2 b1)
+  let i45 ← lift (core.num.U64.wrapping_add i43 i44)
+  let i46 ← lift (core.num.U64.wrapping_mul a3 b0)
+  let i47 ← lift (core.num.U64.wrapping_add i45 i46)
+  let i48 ← i47 % koala_bear.quintic.P_U64
+  let i49 ← lift (core.num.U64.wrapping_add i48 c8)
+  let i50 ← lift (core.num.U64.wrapping_add i49 koala_bear.quintic.P_U64)
+  let s3 ← lift (core.num.U64.wrapping_sub i50 c6)
+  let i51 ← lift (core.num.U64.wrapping_mul a0 b4)
+  let i52 ← lift (core.num.U64.wrapping_mul a1 b3)
+  let i53 ← lift (core.num.U64.wrapping_add i51 i52)
+  let i54 ← lift (core.num.U64.wrapping_mul a2 b2)
+  let i55 ← lift (core.num.U64.wrapping_add i53 i54)
+  let i56 ← lift (core.num.U64.wrapping_mul a3 b1)
+  let i57 ← lift (core.num.U64.wrapping_add i55 i56)
+  let i58 ← i57 % koala_bear.quintic.P_U64
+  let i59 ← lift (core.num.U64.wrapping_mul a4 b0)
+  let i60 ← lift (core.num.U64.wrapping_add i58 i59)
+  let i61 ← lift (core.num.U64.wrapping_add i60 koala_bear.quintic.P_U64)
+  let s4 ← lift (core.num.U64.wrapping_sub i61 c7)
+  let i62 ← lift (core.num.U64.wrapping_add s0 s0)
+  let i63 ← koala_bear.quintic.red1 i62
+  let i64 ← lift (core.num.U64.wrapping_add s1 s1)
+  let i65 ← koala_bear.quintic.red1 i64
+  let i66 ← lift (core.num.U64.wrapping_add s2 s2)
+  let i67 ← koala_bear.quintic.red1 i66
+  let i68 ← lift (core.num.U64.wrapping_add s3 s3)
+  let i69 ← koala_bear.quintic.red1 i68
+  let i70 ← lift (core.num.U64.wrapping_add s4 s4)
+  let i71 ← koala_bear.quintic.red1 i70
+  ok (Array.make 5#usize [ i63, i65, i67, i69, i71 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::square]:
+    Source: 'src/koala_bear/decic.rs', lines 275:4-287:5
+    Visibility: public -/
+def koala_bear.decic.Decic.square
+  (self : koala_bear.decic.Decic) : Result koala_bear.decic.Decic := do
+  let a2 ← koala_bear.quintic.Quintic.square self.lo
+  let b2 ← koala_bear.quintic.Quintic.square self.hi
+  let i ← Array.index_usize a2 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← Array.index_usize b2 0#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i3)
+  let i5 ← lift (core.num.U64.wrapping_add i1 i4)
+  let i6 ← koala_bear.quintic.red1 i5
+  let i7 ← Array.index_usize a2 1#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← Array.index_usize b2 1#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i10)
+  let i12 ← lift (core.num.U64.wrapping_add i8 i11)
+  let i13 ← koala_bear.quintic.red1 i12
+  let i14 ← Array.index_usize a2 2#usize
+  let i15 ← lift (UScalar.cast .U64 i14)
+  let i16 ← Array.index_usize b2 2#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i15 i18)
+  let i20 ← koala_bear.quintic.red1 i19
+  let i21 ← Array.index_usize a2 3#usize
+  let i22 ← lift (UScalar.cast .U64 i21)
+  let i23 ← Array.index_usize b2 3#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i24)
+  let i26 ← lift (core.num.U64.wrapping_add i22 i25)
+  let i27 ← koala_bear.quintic.red1 i26
+  let i28 ← Array.index_usize a2 4#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← Array.index_usize b2 4#usize
+  let i31 ← lift (UScalar.cast .U64 i30)
+  let i32 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i31)
+  let i33 ← lift (core.num.U64.wrapping_add i29 i32)
+  let i34 ← koala_bear.quintic.red1 i33
+  let hi ← koala_bear.quintic.Quintic.mul_double self.lo self.hi
+  ok { lo := (Array.make 5#usize [ i6, i13, i20, i27, i34 ]), hi }
+
+/-- [solmath_fields::koala_bear::quintic::frob_apply]:
+    Source: 'src/koala_bear/quintic.rs', lines 1123:0-1160:1
+    Visibility: public -/
+def koala_bear.quintic.frob_apply
+  (a : koala_bear.quintic.Quintic)
+  (mat : Array (Array Std.U64 5#usize) 4#usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize a 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize a 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize a 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize a 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize a 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let a5 ← Array.index_usize mat 0#usize
+  let i5 ← Array.index_usize a5 0#usize
+  let i6 ← lift (core.num.U64.wrapping_mul a1 i5)
+  let i7 ← lift (core.num.U64.wrapping_add a0 i6)
+  let a6 ← Array.index_usize mat 1#usize
+  let i8 ← Array.index_usize a6 0#usize
+  let i9 ← lift (core.num.U64.wrapping_mul a2 i8)
+  let i10 ← lift (core.num.U64.wrapping_add i7 i9)
+  let a7 ← Array.index_usize mat 2#usize
+  let i11 ← Array.index_usize a7 0#usize
+  let i12 ← lift (core.num.U64.wrapping_mul a3 i11)
+  let i13 ← lift (core.num.U64.wrapping_add i10 i12)
+  let a8 ← Array.index_usize mat 3#usize
+  let i14 ← Array.index_usize a8 0#usize
+  let i15 ← lift (core.num.U64.wrapping_mul a4 i14)
+  let i16 ← lift (core.num.U64.wrapping_add i13 i15)
+  let r0 ← koala_bear.quintic.red1 i16
+  let i17 ← Array.index_usize a5 1#usize
+  let i18 ← lift (core.num.U64.wrapping_mul a1 i17)
+  let i19 ← Array.index_usize a6 1#usize
+  let i20 ← lift (core.num.U64.wrapping_mul a2 i19)
+  let i21 ← lift (core.num.U64.wrapping_add i18 i20)
+  let i22 ← Array.index_usize a7 1#usize
+  let i23 ← lift (core.num.U64.wrapping_mul a3 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i21 i23)
+  let i25 ← Array.index_usize a8 1#usize
+  let i26 ← lift (core.num.U64.wrapping_mul a4 i25)
+  let i27 ← lift (core.num.U64.wrapping_add i24 i26)
+  let r1 ← koala_bear.quintic.red1 i27
+  let i28 ← Array.index_usize a5 2#usize
+  let i29 ← lift (core.num.U64.wrapping_mul a1 i28)
+  let i30 ← Array.index_usize a6 2#usize
+  let i31 ← lift (core.num.U64.wrapping_mul a2 i30)
+  let i32 ← lift (core.num.U64.wrapping_add i29 i31)
+  let i33 ← Array.index_usize a7 2#usize
+  let i34 ← lift (core.num.U64.wrapping_mul a3 i33)
+  let i35 ← lift (core.num.U64.wrapping_add i32 i34)
+  let i36 ← Array.index_usize a8 2#usize
+  let i37 ← lift (core.num.U64.wrapping_mul a4 i36)
+  let i38 ← lift (core.num.U64.wrapping_add i35 i37)
+  let r2 ← koala_bear.quintic.red1 i38
+  let i39 ← Array.index_usize a5 3#usize
+  let i40 ← lift (core.num.U64.wrapping_mul a1 i39)
+  let i41 ← Array.index_usize a6 3#usize
+  let i42 ← lift (core.num.U64.wrapping_mul a2 i41)
+  let i43 ← lift (core.num.U64.wrapping_add i40 i42)
+  let i44 ← Array.index_usize a7 3#usize
+  let i45 ← lift (core.num.U64.wrapping_mul a3 i44)
+  let i46 ← lift (core.num.U64.wrapping_add i43 i45)
+  let i47 ← Array.index_usize a8 3#usize
+  let i48 ← lift (core.num.U64.wrapping_mul a4 i47)
+  let i49 ← lift (core.num.U64.wrapping_add i46 i48)
+  let r3 ← koala_bear.quintic.red1 i49
+  let i50 ← Array.index_usize a5 4#usize
+  let i51 ← lift (core.num.U64.wrapping_mul a1 i50)
+  let i52 ← Array.index_usize a6 4#usize
+  let i53 ← lift (core.num.U64.wrapping_mul a2 i52)
+  let i54 ← lift (core.num.U64.wrapping_add i51 i53)
+  let i55 ← Array.index_usize a7 4#usize
+  let i56 ← lift (core.num.U64.wrapping_mul a3 i55)
+  let i57 ← lift (core.num.U64.wrapping_add i54 i56)
+  let i58 ← Array.index_usize a8 4#usize
+  let i59 ← lift (core.num.U64.wrapping_mul a4 i58)
+  let i60 ← lift (core.num.U64.wrapping_add i57 i59)
+  let r4 ← koala_bear.quintic.red1 i60
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::koala_bear::quintic::FROB2]
+    Source: 'src/koala_bear/quintic.rs', lines 1111:0-1116:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.quintic.FROB2 : Array (Array Std.U64 5#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 5#usize [
+      361322221#u64, 1970254932#u64, 446925412#u64, 2022674657#u64,
+      1632465862#u64
+      ],
+    Array.make 5#usize [
+      38642385#u64, 43998532#u64, 505661721#u64, 64403975#u64, 183375883#u64
+      ],
+    Array.make 5#usize [
+      606751683#u64, 704817071#u64, 1858809488#u64, 1011252806#u64,
+      1228083580#u64
+      ],
+    Array.make 5#usize [
+      29971245#u64, 1609062143#u64, 1047268670#u64, 49952075#u64, 774243406#u64
+      ]
+    ]
+
+/-- [solmath_fields::koala_bear::quintic::FROB1]
+    Source: 'src/koala_bear/quintic.rs', lines 1102:0-1107:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.quintic.FROB1 : Array (Array Std.U64 5#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 5#usize [
+      1576402667#u64, 1173144480#u64, 1567662457#u64, 1206866823#u64,
+      2428146#u64
+      ],
+    Array.make 5#usize [
+      1680345488#u64, 1381986#u64, 615237464#u64, 1380104858#u64, 295431824#u64
+      ],
+    Array.make 5#usize [
+      441230756#u64, 323126830#u64, 704986542#u64, 1445620072#u64,
+      503505220#u64
+      ],
+    Array.make 5#usize [
+      1364444097#u64, 1144738982#u64, 2008416047#u64, 143367062#u64,
+      1027410849#u64
+      ]
+    ]
+
 /-- [solmath_fields::koala_bear::P]
-    Source: 'src/koala_bear/mod.rs', lines 8:0-8:31
+    Source: 'src/koala_bear/mod.rs', lines 20:0-20:31
     Visibility: public -/
 @[global_simps, irreducible] def koala_bear.P : Std.U32 := 2130706433#u32
 
 /-- [solmath_fields::koala_bear::P64]
-    Source: 'src/koala_bear/mod.rs', lines 9:0-9:37 -/
+    Source: 'src/koala_bear/mod.rs', lines 21:0-21:37 -/
 @[global_simps, irreducible]
 def koala_bear.P64 : Result Std.U64 := ok (UScalar.cast .U64 koala_bear.P)
 
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::reduce]:
+    Source: 'src/koala_bear/mod.rs', lines 51:4-53:5
+    Visibility: public -/
+def koala_bear.KoalaBear.reduce
+  (x : Std.U64) : Result koala_bear.KoalaBear := do
+  let i ← koala_bear.P64
+  let i1 ← x % i
+  let i2 ← lift (UScalar.cast .U32 i1)
+  ok i2
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::mul]:
+    Source: 'src/koala_bear/mod.rs', lines 86:4-88:5
+    Visibility: public -/
+def koala_bear.KoalaBear.mul
+  (self : koala_bear.KoalaBear) (rhs : koala_bear.KoalaBear) :
+  Result koala_bear.KoalaBear
+  := do
+  let i ← lift (UScalar.cast .U64 self)
+  let i1 ← lift (UScalar.cast .U64 rhs)
+  let i2 ← lift (core.num.U64.wrapping_mul i i1)
+  koala_bear.KoalaBear.reduce i2
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::square]:
+    Source: 'src/koala_bear/mod.rs', lines 92:4-94:5
+    Visibility: public -/
+def koala_bear.KoalaBear.square
+  (self : koala_bear.KoalaBear) : Result koala_bear.KoalaBear := do
+  koala_bear.KoalaBear.mul self self
+
+/-- [solmath_fields::koala_bear::pow2]: loop body 0:
+    Source: 'src/koala_bear/mod.rs', lines 264:4-267:5 -/
+@[rust_loop_body]
+def koala_bear.pow2_loop.body
+  (x : koala_bear.KoalaBear) (k : Std.U32) :
+  Result (ControlFlow (koala_bear.KoalaBear × Std.U32) koala_bear.KoalaBear)
+  := do
+  if k > 0#u32
+  then
+    let x1 ← koala_bear.KoalaBear.square x
+    let k1 ← lift (core.num.U32.wrapping_sub k 1#u32)
+    ok (cont (x1, k1))
+  else ok (done x)
+
+/-- [solmath_fields::koala_bear::pow2]: loop 0:
+    Source: 'src/koala_bear/mod.rs', lines 264:4-267:5 -/
+@[rust_loop]
+def koala_bear.pow2_loop
+  (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
+  loop
+    (fun (x1, k1) => koala_bear.pow2_loop.body x1 k1)
+    (x, k)
+
+/-- [solmath_fields::koala_bear::pow2]:
+    Source: 'src/koala_bear/mod.rs', lines 263:0-269:1 -/
+@[reducible]
+def koala_bear.pow2
+  (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
+  koala_bear.pow2_loop x k
+
+/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::try_inv]:
+    Source: 'src/koala_bear/mod.rs', lines 131:4-144:5
+    Visibility: public -/
+def koala_bear.KoalaBear.try_inv
+  (self : koala_bear.KoalaBear) : Result (Option koala_bear.KoalaBear) := do
+  if self = 0#u32
+  then ok none
+  else
+    let kb ← koala_bear.KoalaBear.square self
+    let x3 ← koala_bear.KoalaBear.mul kb self
+    let kb1 ← koala_bear.KoalaBear.square x3
+    let u3 ← koala_bear.KoalaBear.mul kb1 self
+    let kb2 ← koala_bear.pow2 u3 3#u32
+    let y ← koala_bear.KoalaBear.mul kb2 u3
+    let kb3 ← koala_bear.pow2 y 7#u32
+    let t1 ← koala_bear.KoalaBear.mul kb3 y
+    let kb4 ← koala_bear.pow2 t1 6#u32
+    let t2 ← koala_bear.KoalaBear.mul kb4 y
+    let kb5 ← koala_bear.pow2 t2 6#u32
+    let t3 ← koala_bear.KoalaBear.mul kb5 y
+    let kb6 ← koala_bear.pow2 t3 6#u32
+    let kb7 ← koala_bear.KoalaBear.mul kb6 y
+    ok (some kb7)
+
+/-- [solmath_fields::koala_bear::quintic::inv_f]:
+    Source: 'src/koala_bear/quintic.rs', lines 1169:0-1194:1
+    Visibility: public -/
+def koala_bear.quintic.inv_f
+  (x : koala_bear.quintic.Quintic) :
+  Result (Option koala_bear.quintic.Quintic)
+  := do
+  let t1 ← koala_bear.quintic.frob_apply x koala_bear.quintic.FROB1
+  let a ← koala_bear.quintic.Quintic.mul x t1
+  let b ← koala_bear.quintic.frob_apply a koala_bear.quintic.FROB1
+  let c ← koala_bear.quintic.frob_apply b koala_bear.quintic.FROB2
+  let adj ← koala_bear.quintic.Quintic.mul b c
+  let i ← Array.index_usize x 1#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← Array.index_usize adj 4#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+  let i5 ← Array.index_usize x 2#usize
+  let i6 ← lift (UScalar.cast .U64 i5)
+  let i7 ← Array.index_usize adj 3#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← lift (core.num.U64.wrapping_mul i6 i8)
+  let i10 ← lift (core.num.U64.wrapping_add i4 i9)
+  let i11 ← Array.index_usize x 3#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← Array.index_usize adj 2#usize
+  let i14 ← lift (UScalar.cast .U64 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul i12 i14)
+  let i16 ← lift (core.num.U64.wrapping_add i10 i15)
+  let i17 ← Array.index_usize x 4#usize
+  let i18 ← lift (UScalar.cast .U64 i17)
+  let i19 ← Array.index_usize adj 1#usize
+  let i20 ← lift (UScalar.cast .U64 i19)
+  let i21 ← lift (core.num.U64.wrapping_mul i18 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i16 i21)
+  let c5 ← i22 % koala_bear.quintic.P_U64
+  let i23 ← lift (UScalar.cast .U64 i17)
+  let i24 ← lift (UScalar.cast .U64 i2)
+  let i25 ← lift (core.num.U64.wrapping_mul i23 i24)
+  let c8 ← i25 % koala_bear.quintic.P_U64
+  let i26 ← Array.index_usize x 0#usize
+  let i27 ← lift (UScalar.cast .U64 i26)
+  let i28 ← Array.index_usize adj 0#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← lift (core.num.U64.wrapping_mul i27 i29)
+  let i31 ← lift (core.num.U64.wrapping_add i30 c5)
+  let i32 ← lift (core.num.U64.wrapping_add i31 koala_bear.quintic.P_U64)
+  let i33 ← lift (core.num.U64.wrapping_sub i32 c8)
+  let i34 ← koala_bear.quintic.red1 i33
+  let o ← koala_bear.KoalaBear.try_inv i34
+  match o with
+  | none => ok none
+  | some v => let q ← koala_bear.quintic.Quintic.mul_base adj v
+              ok (some q)
+
+/-- [solmath_fields::koala_bear::decic::norm_sq_diff::WP]
+    Source: 'src/koala_bear/decic.rs', lines 421:4-421:34 -/
+@[global_simps, irreducible]
+def koala_bear.decic.norm_sq_diff.WP : Result Std.U64 :=
+  koala_bear.decic.W_U64 * koala_bear.quintic.P_U64
+
+/-- [solmath_fields::koala_bear::decic::norm_sq_diff]:
+    Source: 'src/koala_bear/decic.rs', lines 420:0-431:1 -/
+def koala_bear.decic.norm_sq_diff
+  (a : koala_bear.quintic.Quintic) (b : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let a2 ← koala_bear.quintic.Quintic.square a
+  let b2 ← koala_bear.quintic.Quintic.square b
+  let i ← Array.index_usize a2 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← koala_bear.decic.norm_sq_diff.WP
+  let i3 ← lift (core.num.U64.wrapping_add i1 i2)
+  let i4 ← Array.index_usize b2 0#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i5)
+  let i7 ← lift (core.num.U64.wrapping_sub i3 i6)
+  let i8 ← koala_bear.quintic.red1 i7
+  let i9 ← Array.index_usize a2 1#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← lift (core.num.U64.wrapping_add i10 i2)
+  let i12 ← Array.index_usize b2 1#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i13)
+  let i15 ← lift (core.num.U64.wrapping_sub i11 i14)
+  let i16 ← koala_bear.quintic.red1 i15
+  let i17 ← Array.index_usize a2 2#usize
+  let i18 ← lift (UScalar.cast .U64 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i18 i2)
+  let i20 ← Array.index_usize b2 2#usize
+  let i21 ← lift (UScalar.cast .U64 i20)
+  let i22 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i21)
+  let i23 ← lift (core.num.U64.wrapping_sub i19 i22)
+  let i24 ← koala_bear.quintic.red1 i23
+  let i25 ← Array.index_usize a2 3#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_add i26 i2)
+  let i28 ← Array.index_usize b2 3#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i29)
+  let i31 ← lift (core.num.U64.wrapping_sub i27 i30)
+  let i32 ← koala_bear.quintic.red1 i31
+  let i33 ← Array.index_usize a2 4#usize
+  let i34 ← lift (UScalar.cast .U64 i33)
+  let i35 ← lift (core.num.U64.wrapping_add i34 i2)
+  let i36 ← Array.index_usize b2 4#usize
+  let i37 ← lift (UScalar.cast .U64 i36)
+  let i38 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i37)
+  let i39 ← lift (core.num.U64.wrapping_sub i35 i38)
+  let i40 ← koala_bear.quintic.red1 i39
+  ok (Array.make 5#usize [ i8, i16, i24, i32, i40 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::try_inv]:
+    Source: 'src/koala_bear/decic.rs', lines 292:4-302:5
+    Visibility: public -/
+def koala_bear.decic.Decic.try_inv
+  (self : koala_bear.decic.Decic) :
+  Result (Option koala_bear.decic.Decic)
+  := do
+  let norm ← koala_bear.decic.norm_sq_diff self.lo self.hi
+  let o ← koala_bear.quintic.inv_f norm
+  match o with
+  | none => ok none
+  | some v =>
+    let q ← koala_bear.quintic.Quintic.mul self.lo v
+    let q1 ← koala_bear.quintic.Quintic.mul self.hi v
+    let q2 ← koala_bear.quintic.Quintic.neg q1
+    ok (some { lo := q, hi := q2 })
+
+/-- [solmath_fields::koala_bear::quintic::red_u64]:
+    Source: 'src/koala_bear/quintic.rs', lines 43:0-45:1
+    Visibility: public -/
+def koala_bear.quintic.red_u64 (x : Std.U64) : Result Std.U32 := do
+  let i ← x % koala_bear.quintic.P_U64
+  ok (UScalar.cast .U32 i)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::ScalarDot}::finish]:
+    Source: 'src/koala_bear/quintic.rs', lines 1040:4-1048:5
+    Visibility: public -/
+def koala_bear.quintic.ScalarDot.finish
+  (self : koala_bear.quintic.ScalarDot) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self.sums 0#usize
+  let i1 ← koala_bear.quintic.red_u64 i
+  let i2 ← Array.index_usize self.sums 1#usize
+  let i3 ← koala_bear.quintic.red_u64 i2
+  let i4 ← Array.index_usize self.sums 2#usize
+  let i5 ← koala_bear.quintic.red_u64 i4
+  let i6 ← Array.index_usize self.sums 3#usize
+  let i7 ← koala_bear.quintic.red_u64 i6
+  let i8 ← Array.index_usize self.sums 4#usize
+  let i9 ← koala_bear.quintic.red_u64 i8
+  ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
+
+/-- [solmath_fields::koala_bear::quintic::fold_u64]:
+    Source: 'src/koala_bear/quintic.rs', lines 31:0-33:1
+    Visibility: public -/
+def koala_bear.quintic.fold_u64 (x : Std.U64) : Result Std.U64 := do
+  x % koala_bear.quintic.P_U64
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::ScalarDot}::push]:
+    Source: 'src/koala_bear/quintic.rs', lines 1021:4-1036:5
+    Visibility: public -/
+def koala_bear.quintic.ScalarDot.push
+  (self : koala_bear.quintic.ScalarDot) (x : koala_bear.quintic.Quintic)
+  (y : koala_bear.KoalaBear) :
+  Result koala_bear.quintic.ScalarDot
+  := do
+  let s ← lift (UScalar.cast .U64 y)
+  let i ← Array.index_usize self.sums 0#usize
+  let i1 ← Array.index_usize x 0#usize
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← lift (core.num.U64.wrapping_mul i2 s)
+  let i4 ← lift (core.num.U64.wrapping_add i i3)
+  let a ← Array.update self.sums 0#usize i4
+  let i5 ← Array.index_usize a 1#usize
+  let i6 ← Array.index_usize x 1#usize
+  let i7 ← lift (UScalar.cast .U64 i6)
+  let i8 ← lift (core.num.U64.wrapping_mul i7 s)
+  let i9 ← lift (core.num.U64.wrapping_add i5 i8)
+  let a1 ← Array.update a 1#usize i9
+  let i10 ← Array.index_usize a1 2#usize
+  let i11 ← Array.index_usize x 2#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul i12 s)
+  let i14 ← lift (core.num.U64.wrapping_add i10 i13)
+  let a2 ← Array.update a1 2#usize i14
+  let i15 ← Array.index_usize a2 3#usize
+  let i16 ← Array.index_usize x 3#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← lift (core.num.U64.wrapping_mul i17 s)
+  let i19 ← lift (core.num.U64.wrapping_add i15 i18)
+  let a3 ← Array.update a2 3#usize i19
+  let i20 ← Array.index_usize a3 4#usize
+  let i21 ← Array.index_usize x 4#usize
+  let i22 ← lift (UScalar.cast .U64 i21)
+  let i23 ← lift (core.num.U64.wrapping_mul i22 s)
+  let i24 ← lift (core.num.U64.wrapping_add i20 i23)
+  let (_, index_mut_back) ← Array.index_mut_usize a3 4#usize
+  let i25 ← lift (core.num.Usize.wrapping_add self.count 1#usize)
+  let i26 ← lift (i25 &&& 3#usize)
+  if i26 = 0#usize
+  then
+    let a4 := index_mut_back i24
+    let i27 ← Array.index_usize a4 0#usize
+    let i28 ← koala_bear.quintic.fold_u64 i27
+    let a5 ← Array.update a4 0#usize i28
+    let i29 ← Array.index_usize a5 1#usize
+    let i30 ← koala_bear.quintic.fold_u64 i29
+    let a6 ← Array.update a5 1#usize i30
+    let i31 ← Array.index_usize a6 2#usize
+    let i32 ← koala_bear.quintic.fold_u64 i31
+    let a7 ← Array.update a6 2#usize i32
+    let i33 ← Array.index_usize a7 3#usize
+    let i34 ← koala_bear.quintic.fold_u64 i33
+    let a8 ← Array.update a7 3#usize i34
+    let i35 ← Array.index_usize a8 4#usize
+    let i36 ← koala_bear.quintic.fold_u64 i35
+    let a9 ← Array.update a8 4#usize i36
+    ok { sums := a9, count := i25 }
+  else let a4 := index_mut_back i24
+       ok { sums := a4, count := i25 }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::ScalarDot}::new]:
+    Source: 'src/koala_bear/quintic.rs', lines 1012:4-1017:5
+    Visibility: public -/
+def koala_bear.quintic.ScalarDot.new
+  : Result koala_bear.quintic.ScalarDot := do
+  let a := Array.repeat 5#usize 0#u64
+  ok { sums := a, count := 0#usize }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]: loop body 0:
+    Source: 'src/koala_bear/decic.rs', lines 309:8-312:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.decic.Decic.dot_base_loop0.body
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.KoalaBear)
+  (n : Std.Usize) (lo : koala_bear.quintic.ScalarDot) (i : Std.Usize) :
+  Result (ControlFlow (koala_bear.quintic.ScalarDot × Std.Usize)
+    koala_bear.quintic.ScalarDot)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let kb ← Slice.index_usize b i
+    let lo1 ← koala_bear.quintic.ScalarDot.push lo d.lo kb
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (lo1, i1))
+  else ok (done lo)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]: loop 0:
+    Source: 'src/koala_bear/decic.rs', lines 309:8-312:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.decic.Decic.dot_base_loop0
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.KoalaBear)
+  (n : Std.Usize) (lo : koala_bear.quintic.ScalarDot) (i : Std.Usize) :
+  Result koala_bear.quintic.ScalarDot
+  := do
+  loop
+    (fun (lo1, i1) => koala_bear.decic.Decic.dot_base_loop0.body a b n lo1 i1)
+    (lo, i)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]: loop body 1:
+    Source: 'src/koala_bear/decic.rs', lines 315:8-318:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.decic.Decic.dot_base_loop1.body
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.KoalaBear)
+  (n : Std.Usize) (hi : koala_bear.quintic.ScalarDot) (i : Std.Usize) :
+  Result (ControlFlow (koala_bear.quintic.ScalarDot × Std.Usize)
+    koala_bear.quintic.ScalarDot)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let kb ← Slice.index_usize b i
+    let hi1 ← koala_bear.quintic.ScalarDot.push hi d.hi kb
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (hi1, i1))
+  else ok (done hi)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]: loop 1:
+    Source: 'src/koala_bear/decic.rs', lines 315:8-318:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.decic.Decic.dot_base_loop1
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.KoalaBear)
+  (n : Std.Usize) (hi : koala_bear.quintic.ScalarDot) (i : Std.Usize) :
+  Result koala_bear.quintic.ScalarDot
+  := do
+  loop
+    (fun (hi1, i1) => koala_bear.decic.Decic.dot_base_loop1.body a b n hi1 i1)
+    (hi, i)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_base]:
+    Source: 'src/koala_bear/decic.rs', lines 305:4-320:5
+    Visibility: public -/
+def koala_bear.decic.Decic.dot_base
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.KoalaBear) :
+  Result koala_bear.decic.Decic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let lo ← koala_bear.quintic.ScalarDot.new
+  let lo1 ← koala_bear.decic.Decic.dot_base_loop0 a b n lo 0#usize
+  let hi ← koala_bear.decic.Decic.dot_base_loop1 a b n lo 0#usize
+  let q ← koala_bear.quintic.ScalarDot.finish lo1
+  let q1 ← koala_bear.quintic.ScalarDot.finish hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]: loop body 0:
+    Source: 'src/koala_bear/decic.rs', lines 327:8-330:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.decic.Decic.dot_f_loop0.body
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.quintic.Quintic)
+  (n : Std.Usize) (lo : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (koala_bear.quintic.Quintic × Std.Usize)
+    koala_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let q ← Slice.index_usize b i
+    let lo1 ← koala_bear.quintic.Quintic.mul_add d.lo q lo
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (lo1, i1))
+  else ok (done lo)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]: loop 0:
+    Source: 'src/koala_bear/decic.rs', lines 327:8-330:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.decic.Decic.dot_f_loop0
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.quintic.Quintic)
+  (n : Std.Usize) (lo : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  loop
+    (fun (lo1, i1) => koala_bear.decic.Decic.dot_f_loop0.body a b n lo1 i1)
+    (lo, i)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]: loop body 1:
+    Source: 'src/koala_bear/decic.rs', lines 333:8-336:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.decic.Decic.dot_f_loop1.body
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.quintic.Quintic)
+  (n : Std.Usize) (hi : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (koala_bear.quintic.Quintic × Std.Usize)
+    koala_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let q ← Slice.index_usize b i
+    let hi1 ← koala_bear.quintic.Quintic.mul_add d.hi q hi
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (hi1, i1))
+  else ok (done hi)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]: loop 1:
+    Source: 'src/koala_bear/decic.rs', lines 333:8-336:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.decic.Decic.dot_f_loop1
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.quintic.Quintic)
+  (n : Std.Usize) (hi : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  loop
+    (fun (hi1, i1) => koala_bear.decic.Decic.dot_f_loop1.body a b n hi1 i1)
+    (hi, i)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_f]:
+    Source: 'src/koala_bear/decic.rs', lines 323:4-338:5
+    Visibility: public -/
+def koala_bear.decic.Decic.dot_f
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.quintic.Quintic) :
+  Result koala_bear.decic.Decic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let lo ←
+    koala_bear.decic.Decic.dot_f_loop0 a b n koala_bear.quintic.Quintic.ZERO
+      0#usize
+  let hi ←
+    koala_bear.decic.Decic.dot_f_loop1 a b n koala_bear.quintic.Quintic.ZERO
+      0#usize
+  ok { lo, hi }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop body 0:
+    Source: 'src/koala_bear/decic.rs', lines 345:8-348:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.decic.Decic.dot_product_loop0.body
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.decic.Decic)
+  (n : Std.Usize) (s0 : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (koala_bear.quintic.Quintic × Std.Usize)
+    koala_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let d1 ← Slice.index_usize b i
+    let s01 ← koala_bear.quintic.Quintic.mul_add d.lo d1.lo s0
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s01, i1))
+  else ok (done s0)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop 0:
+    Source: 'src/koala_bear/decic.rs', lines 345:8-348:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.decic.Decic.dot_product_loop0
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.decic.Decic)
+  (n : Std.Usize) (s0 : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  loop
+    (fun (s01, i1) => koala_bear.decic.Decic.dot_product_loop0.body a b n s01
+      i1)
+    (s0, i)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop body 1:
+    Source: 'src/koala_bear/decic.rs', lines 351:8-354:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.decic.Decic.dot_product_loop1.body
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.decic.Decic)
+  (n : Std.Usize) (s1 : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (koala_bear.quintic.Quintic × Std.Usize)
+    koala_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let d1 ← Slice.index_usize b i
+    let s11 ← koala_bear.quintic.Quintic.mul_add d.hi d1.hi s1
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s11, i1))
+  else ok (done s1)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop 1:
+    Source: 'src/koala_bear/decic.rs', lines 351:8-354:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.decic.Decic.dot_product_loop1
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.decic.Decic)
+  (n : Std.Usize) (s1 : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  loop
+    (fun (s11, i1) => koala_bear.decic.Decic.dot_product_loop1.body a b n s11
+      i1)
+    (s1, i)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop body 2:
+    Source: 'src/koala_bear/decic.rs', lines 357:8-360:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.decic.Decic.dot_product_loop2.body
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.decic.Decic)
+  (n : Std.Usize) (s2 : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow (koala_bear.quintic.Quintic × Std.Usize)
+    koala_bear.quintic.Quintic)
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize a i
+    let q ← koala_bear.quintic.Quintic.add d.lo d.hi
+    let d1 ← Slice.index_usize b i
+    let q1 ← koala_bear.quintic.Quintic.add d1.lo d1.hi
+    let s21 ← koala_bear.quintic.Quintic.mul_add q q1 s2
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s21, i1))
+  else ok (done s2)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]: loop 2:
+    Source: 'src/koala_bear/decic.rs', lines 357:8-360:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.decic.Decic.dot_product_loop2
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.decic.Decic)
+  (n : Std.Usize) (s2 : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  loop
+    (fun (s21, i1) => koala_bear.decic.Decic.dot_product_loop2.body a b n s21
+      i1)
+    (s2, i)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::dot_product]:
+    Source: 'src/koala_bear/decic.rs', lines 341:4-370:5
+    Visibility: public -/
+def koala_bear.decic.Decic.dot_product
+  (a : Slice koala_bear.decic.Decic) (b : Slice koala_bear.decic.Decic) :
+  Result koala_bear.decic.Decic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let s0 ←
+    koala_bear.decic.Decic.dot_product_loop0 a b n
+      koala_bear.quintic.Quintic.ZERO 0#usize
+  let s1 ←
+    koala_bear.decic.Decic.dot_product_loop1 a b n
+      koala_bear.quintic.Quintic.ZERO 0#usize
+  let s2 ←
+    koala_bear.decic.Decic.dot_product_loop2 a b n
+      koala_bear.quintic.Quintic.ZERO 0#usize
+  let i2 ← Array.index_usize s0 0#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← Array.index_usize s1 0#usize
+  let i5 ← lift (UScalar.cast .U64 i4)
+  let i6 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i5)
+  let i7 ← lift (core.num.U64.wrapping_add i3 i6)
+  let i8 ← koala_bear.quintic.red1 i7
+  let i9 ← Array.index_usize s0 1#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let i11 ← Array.index_usize s1 1#usize
+  let i12 ← lift (UScalar.cast .U64 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_add i10 i13)
+  let i15 ← koala_bear.quintic.red1 i14
+  let i16 ← Array.index_usize s0 2#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← Array.index_usize s1 2#usize
+  let i19 ← lift (UScalar.cast .U64 i18)
+  let i20 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i19)
+  let i21 ← lift (core.num.U64.wrapping_add i17 i20)
+  let i22 ← koala_bear.quintic.red1 i21
+  let i23 ← Array.index_usize s0 3#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← Array.index_usize s1 3#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i26)
+  let i28 ← lift (core.num.U64.wrapping_add i24 i27)
+  let i29 ← koala_bear.quintic.red1 i28
+  let i30 ← Array.index_usize s0 4#usize
+  let i31 ← lift (UScalar.cast .U64 i30)
+  let i32 ← Array.index_usize s1 4#usize
+  let i33 ← lift (UScalar.cast .U64 i32)
+  let i34 ← lift (core.num.U64.wrapping_mul koala_bear.decic.W_U64 i33)
+  let i35 ← lift (core.num.U64.wrapping_add i31 i34)
+  let i36 ← koala_bear.quintic.red1 i35
+  let q ← koala_bear.quintic.Quintic.sub s2 s0
+  let hi ← koala_bear.quintic.Quintic.sub q s1
+  ok { lo := (Array.make 5#usize [ i8, i15, i22, i29, i36 ]), hi }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]: loop body 0:
+    Source: 'src/koala_bear/decic.rs', lines 391:8-396:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.decic.Decic.batch_inv_loop0.body
+  (vals : Slice koala_bear.decic.Decic) (n : Std.Usize)
+  (scratch : Slice koala_bear.decic.Decic) (acc : koala_bear.quintic.Quintic)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Slice koala_bear.decic.Decic) ×
+    koala_bear.quintic.Quintic × Std.Usize) ((Slice koala_bear.decic.Decic) ×
+    koala_bear.quintic.Quintic))
+  := do
+  if i < n
+  then
+    let d ← Slice.index_usize vals i
+    let norm ← koala_bear.decic.norm_sq_diff d.lo d.hi
+    let s ←
+      Slice.update scratch i ({ lo := acc, hi := norm } :
+        koala_bear.decic.Decic)
+    let acc1 ← koala_bear.quintic.Quintic.mul acc norm
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i1))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]: loop 0:
+    Source: 'src/koala_bear/decic.rs', lines 391:8-396:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.decic.Decic.batch_inv_loop0
+  (vals : Slice koala_bear.decic.Decic) (n : Std.Usize)
+  (scratch : Slice koala_bear.decic.Decic) (acc : koala_bear.quintic.Quintic)
+  (i : Std.Usize) :
+  Result ((Slice koala_bear.decic.Decic) × koala_bear.quintic.Quintic)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => koala_bear.decic.Decic.batch_inv_loop0.body
+      vals n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]: loop body 1:
+    Source: 'src/koala_bear/decic.rs', lines 402:8-410:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.decic.Decic.batch_inv_loop1.body
+  (scratch : Slice koala_bear.decic.Decic)
+  (vals : Slice koala_bear.decic.Decic) (inv_acc : koala_bear.quintic.Quintic)
+  (j : Std.Usize) :
+  Result (ControlFlow ((Slice koala_bear.decic.Decic) ×
+    koala_bear.quintic.Quintic × Std.Usize) (Slice koala_bear.decic.Decic))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let d ← Slice.index_usize scratch j1
+    let inv_norm ← koala_bear.quintic.Quintic.mul d.lo inv_acc
+    let inv_acc1 ← koala_bear.quintic.Quintic.mul inv_acc d.hi
+    let d1 ← Slice.index_usize vals j1
+    let q ← koala_bear.quintic.Quintic.mul d1.lo inv_norm
+    let q1 ← koala_bear.quintic.Quintic.mul d1.hi inv_norm
+    let q2 ← koala_bear.quintic.Quintic.neg q1
+    let s ←
+      Slice.update vals j1 ({ lo := q, hi := q2 } : koala_bear.decic.Decic)
+    ok (cont (s, inv_acc1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]: loop 1:
+    Source: 'src/koala_bear/decic.rs', lines 402:8-410:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.decic.Decic.batch_inv_loop1
+  (vals : Slice koala_bear.decic.Decic)
+  (scratch : Slice koala_bear.decic.Decic)
+  (inv_acc : koala_bear.quintic.Quintic) (j : Std.Usize) :
+  Result (Slice koala_bear.decic.Decic)
+  := do
+  loop
+    (fun (vals1, inv_acc1, j1) => koala_bear.decic.Decic.batch_inv_loop1.body
+      scratch vals1 inv_acc1 j1)
+    (vals, inv_acc, j)
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::Decic}::batch_inv]:
+    Source: 'src/koala_bear/decic.rs', lines 380:4-412:5
+    Visibility: public -/
+def koala_bear.decic.Decic.batch_inv
+  (vals : Slice koala_bear.decic.Decic)
+  (scratch : Slice koala_bear.decic.Decic) :
+  Result (Bool × (Slice koala_bear.decic.Decic) × (Slice
+    koala_bear.decic.Decic))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice koala_bear.decic.Decic)
+          scratch { «end» := n }
+      let (scratch2, acc) ←
+        koala_bear.decic.Decic.batch_inv_loop0 vals n scratch1
+          koala_bear.quintic.Quintic.ONE 0#usize
+      let o ← koala_bear.quintic.inv_f acc
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let vals1 ← koala_bear.decic.Decic.batch_inv_loop1 vals scratch2 v n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::DenseDot}::new]:
+    Source: 'src/koala_bear/quintic.rs', lines 974:4-976:5
+    Visibility: public -/
+def koala_bear.quintic.DenseDot.new : Result koala_bear.quintic.DenseDot := do
+  let a := Array.repeat 5#usize 0#u64
+  ok { sums := a }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::DenseDotGF}::new]:
+    Source: 'src/koala_bear/decic.rs', lines 442:4-444:5
+    Visibility: public -/
+def koala_bear.decic.DenseDotGF.new : Result koala_bear.decic.DenseDotGF := do
+  let dd ← koala_bear.quintic.DenseDot.new
+  ok { lo := dd, hi := dd }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::mul_raw]:
+    Source: 'src/koala_bear/quintic.rs', lines 193:4-254:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.mul_raw
+  (self : koala_bear.quintic.Quintic) (rhs : koala_bear.quintic.Quintic) :
+  Result (Array Std.U64 5#usize)
+  := do
+  let i ← Array.index_usize self 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let i5 ← Array.index_usize rhs 0#usize
+  let b0 ← lift (UScalar.cast .U64 i5)
+  let i6 ← Array.index_usize rhs 1#usize
+  let b1 ← lift (UScalar.cast .U64 i6)
+  let i7 ← Array.index_usize rhs 2#usize
+  let b2 ← lift (UScalar.cast .U64 i7)
+  let i8 ← Array.index_usize rhs 3#usize
+  let b3 ← lift (UScalar.cast .U64 i8)
+  let i9 ← Array.index_usize rhs 4#usize
+  let b4 ← lift (UScalar.cast .U64 i9)
+  let i10 ← lift (core.num.U64.wrapping_mul a1 b4)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 b3)
+  let i12 ← lift (core.num.U64.wrapping_add i10 i11)
+  let i13 ← lift (core.num.U64.wrapping_mul a3 b2)
+  let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+  let i15 ← lift (core.num.U64.wrapping_mul a4 b1)
+  let i16 ← lift (core.num.U64.wrapping_add i14 i15)
+  let c5 ← koala_bear.quintic.fold_u64 i16
+  let i17 ← lift (core.num.U64.wrapping_mul a2 b4)
+  let i18 ← lift (core.num.U64.wrapping_mul a3 b3)
+  let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+  let i20 ← lift (core.num.U64.wrapping_mul a4 b2)
+  let i21 ← lift (core.num.U64.wrapping_add i19 i20)
+  let c6 ← koala_bear.quintic.fold_u64 i21
+  let i22 ← lift (core.num.U64.wrapping_mul a3 b4)
+  let i23 ← lift (core.num.U64.wrapping_mul a4 b3)
+  let i24 ← lift (core.num.U64.wrapping_add i22 i23)
+  let c7 ← koala_bear.quintic.fold_u64 i24
+  let i25 ← lift (core.num.U64.wrapping_mul a4 b4)
+  let c8 ← koala_bear.quintic.fold_u64 i25
+  let i26 ← lift (core.num.U64.wrapping_mul a0 b0)
+  let i27 ← koala_bear.quintic.fold_u64 i26
+  let i28 ← lift (core.num.U64.wrapping_add i27 c5)
+  let i29 ← lift (core.num.U64.wrapping_add i28 koala_bear.quintic.P_U64)
+  let r0 ← lift (core.num.U64.wrapping_sub i29 c8)
+  let i30 ← lift (core.num.U64.wrapping_mul a0 b1)
+  let i31 ← lift (core.num.U64.wrapping_mul a1 b0)
+  let i32 ← lift (core.num.U64.wrapping_add i30 i31)
+  let i33 ← koala_bear.quintic.fold_u64 i32
+  let r1 ← lift (core.num.U64.wrapping_add i33 c6)
+  let i34 ← lift (core.num.U64.wrapping_mul a0 b2)
+  let i35 ← lift (core.num.U64.wrapping_mul a1 b1)
+  let i36 ← lift (core.num.U64.wrapping_add i34 i35)
+  let i37 ← lift (core.num.U64.wrapping_mul a2 b0)
+  let i38 ← lift (core.num.U64.wrapping_add i36 i37)
+  let i39 ← koala_bear.quintic.fold_u64 i38
+  let i40 ← lift (core.num.U64.wrapping_add i39 c7)
+  let i41 ← lift (core.num.U64.wrapping_add i40 c8)
+  let i42 ← lift (core.num.U64.wrapping_add i41 koala_bear.quintic.P_U64)
+  let r2 ← lift (core.num.U64.wrapping_sub i42 c5)
+  let i43 ← lift (core.num.U64.wrapping_mul a0 b3)
+  let i44 ← lift (core.num.U64.wrapping_mul a1 b2)
+  let i45 ← lift (core.num.U64.wrapping_add i43 i44)
+  let i46 ← lift (core.num.U64.wrapping_mul a2 b1)
+  let i47 ← lift (core.num.U64.wrapping_add i45 i46)
+  let i48 ← lift (core.num.U64.wrapping_mul a3 b0)
+  let i49 ← lift (core.num.U64.wrapping_add i47 i48)
+  let i50 ← koala_bear.quintic.fold_u64 i49
+  let i51 ← lift (core.num.U64.wrapping_add i50 c8)
+  let i52 ← lift (core.num.U64.wrapping_add i51 koala_bear.quintic.P_U64)
+  let r3 ← lift (core.num.U64.wrapping_sub i52 c6)
+  let i53 ← lift (core.num.U64.wrapping_mul a0 b4)
+  let i54 ← lift (core.num.U64.wrapping_mul a1 b3)
+  let i55 ← lift (core.num.U64.wrapping_add i53 i54)
+  let i56 ← lift (core.num.U64.wrapping_mul a2 b2)
+  let i57 ← lift (core.num.U64.wrapping_add i55 i56)
+  let i58 ← lift (core.num.U64.wrapping_mul a3 b1)
+  let i59 ← lift (core.num.U64.wrapping_add i57 i58)
+  let i60 ← koala_bear.quintic.fold_u64 i59
+  let i61 ← lift (core.num.U64.wrapping_mul a4 b0)
+  let i62 ← lift (core.num.U64.wrapping_add i60 i61)
+  let i63 ← koala_bear.quintic.fold_u64 i62
+  let i64 ← lift (core.num.U64.wrapping_add i63 koala_bear.quintic.P_U64)
+  let r4 ← lift (core.num.U64.wrapping_sub i64 c7)
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::DenseDot}::push]:
+    Source: 'src/koala_bear/quintic.rs', lines 980:4-987:5
+    Visibility: public -/
+def koala_bear.quintic.DenseDot.push
+  (self : koala_bear.quintic.DenseDot) (x : koala_bear.quintic.Quintic)
+  (y : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.DenseDot
+  := do
+  let r ← koala_bear.quintic.Quintic.mul_raw x y
+  let i ← Array.index_usize self.sums 0#usize
+  let i1 ← Array.index_usize r 0#usize
+  let i2 ← lift (core.num.U64.wrapping_add i i1)
+  let a ← Array.update self.sums 0#usize i2
+  let i3 ← Array.index_usize a 1#usize
+  let i4 ← Array.index_usize r 1#usize
+  let i5 ← lift (core.num.U64.wrapping_add i3 i4)
+  let a1 ← Array.update a 1#usize i5
+  let i6 ← Array.index_usize a1 2#usize
+  let i7 ← Array.index_usize r 2#usize
+  let i8 ← lift (core.num.U64.wrapping_add i6 i7)
+  let a2 ← Array.update a1 2#usize i8
+  let i9 ← Array.index_usize a2 3#usize
+  let i10 ← Array.index_usize r 3#usize
+  let i11 ← lift (core.num.U64.wrapping_add i9 i10)
+  let a3 ← Array.update a2 3#usize i11
+  let i12 ← Array.index_usize a3 4#usize
+  let i13 ← Array.index_usize r 4#usize
+  let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+  let a4 ← Array.update a3 4#usize i14
+  ok { sums := a4 }
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::DenseDotGF}::push]:
+    Source: 'src/koala_bear/decic.rs', lines 448:4-451:5
+    Visibility: public -/
+def koala_bear.decic.DenseDotGF.push
+  (self : koala_bear.decic.DenseDotGF) (g : koala_bear.decic.Decic)
+  (f : koala_bear.quintic.Quintic) :
+  Result koala_bear.decic.DenseDotGF
+  := do
+  let dd ← koala_bear.quintic.DenseDot.push self.lo g.lo f
+  let dd1 ← koala_bear.quintic.DenseDot.push self.hi g.hi f
+  ok { lo := dd, hi := dd1 }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::DenseDot}::finish]:
+    Source: 'src/koala_bear/quintic.rs', lines 991:4-999:5
+    Visibility: public -/
+def koala_bear.quintic.DenseDot.finish
+  (self : koala_bear.quintic.DenseDot) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self.sums 0#usize
+  let i1 ← koala_bear.quintic.red_u64 i
+  let i2 ← Array.index_usize self.sums 1#usize
+  let i3 ← koala_bear.quintic.red_u64 i2
+  let i4 ← Array.index_usize self.sums 2#usize
+  let i5 ← koala_bear.quintic.red_u64 i4
+  let i6 ← Array.index_usize self.sums 3#usize
+  let i7 ← koala_bear.quintic.red_u64 i6
+  let i8 ← Array.index_usize self.sums 4#usize
+  let i9 ← koala_bear.quintic.red_u64 i8
+  ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
+
+/-- [solmath_fields::koala_bear::decic::{solmath_fields::koala_bear::decic::DenseDotGF}::finish]:
+    Source: 'src/koala_bear/decic.rs', lines 455:4-457:5
+    Visibility: public -/
+def koala_bear.decic.DenseDotGF.finish
+  (self : koala_bear.decic.DenseDotGF) : Result koala_bear.decic.Decic := do
+  let q ← koala_bear.quintic.DenseDot.finish self.lo
+  let q1 ← koala_bear.quintic.DenseDot.finish self.hi
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::decic::{impl core::default::Default for solmath_fields::koala_bear::decic::DenseDotGF}::default]:
+    Source: 'src/koala_bear/decic.rs', lines 461:4-463:5
+    Visibility: public -/
+def koala_bear.decic.DenseDotGF.Insts.CoreDefaultDefault.default
+  : Result koala_bear.decic.DenseDotGF := do
+  koala_bear.decic.DenseDotGF.new
+
+/-- Trait implementation: [solmath_fields::koala_bear::decic::{impl core::default::Default for solmath_fields::koala_bear::decic::DenseDotGF}]
+    Source: 'src/koala_bear/decic.rs', lines 460:0-464:1 -/
+@[reducible]
+def koala_bear.decic.DenseDotGF.Insts.CoreDefaultDefault : core.default.Default
+  koala_bear.decic.DenseDotGF := {
+  default := koala_bear.decic.DenseDotGF.Insts.CoreDefaultDefault.default
+}
+
+/-- [solmath_fields::koala_bear::quintic::block_to_u32_limbs]:
+    Source: 'src/koala_bear/quintic.rs', lines 1217:0-1228:1 -/
+def koala_bear.quintic.block_to_u32_limbs
+  (block : Array Std.U8 32#usize) : Result (Array Std.U32 8#usize) := do
+  let i ← Array.index_usize block 0#usize
+  let i1 ← Array.index_usize block 1#usize
+  let i2 ← Array.index_usize block 2#usize
+  let i3 ← Array.index_usize block 3#usize
+  let i4 ←
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i, i1, i2, i3 ]))
+  let i5 ← Array.index_usize block 4#usize
+  let i6 ← Array.index_usize block 5#usize
+  let i7 ← Array.index_usize block 6#usize
+  let i8 ← Array.index_usize block 7#usize
+  let i9 ←
+    lift (core.num.U32.from_le_bytes (Array.make 4#usize [ i5, i6, i7, i8 ]))
+  let i10 ← Array.index_usize block 8#usize
+  let i11 ← Array.index_usize block 9#usize
+  let i12 ← Array.index_usize block 10#usize
+  let i13 ← Array.index_usize block 11#usize
+  let i14 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i10, i11, i12, i13 ]))
+  let i15 ← Array.index_usize block 12#usize
+  let i16 ← Array.index_usize block 13#usize
+  let i17 ← Array.index_usize block 14#usize
+  let i18 ← Array.index_usize block 15#usize
+  let i19 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i15, i16, i17, i18 ]))
+  let i20 ← Array.index_usize block 16#usize
+  let i21 ← Array.index_usize block 17#usize
+  let i22 ← Array.index_usize block 18#usize
+  let i23 ← Array.index_usize block 19#usize
+  let i24 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i20, i21, i22, i23 ]))
+  let i25 ← Array.index_usize block 20#usize
+  let i26 ← Array.index_usize block 21#usize
+  let i27 ← Array.index_usize block 22#usize
+  let i28 ← Array.index_usize block 23#usize
+  let i29 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i25, i26, i27, i28 ]))
+  let i30 ← Array.index_usize block 24#usize
+  let i31 ← Array.index_usize block 25#usize
+  let i32 ← Array.index_usize block 26#usize
+  let i33 ← Array.index_usize block 27#usize
+  let i34 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i30, i31, i32, i33 ]))
+  let i35 ← Array.index_usize block 28#usize
+  let i36 ← Array.index_usize block 29#usize
+  let i37 ← Array.index_usize block 30#usize
+  let i38 ← Array.index_usize block 31#usize
+  let i39 ←
+    lift (core.num.U32.from_le_bytes
+      (Array.make 4#usize [ i35, i36, i37, i38 ]))
+  ok (Array.make 8#usize [ i4, i9, i14, i19, i24, i29, i34, i39 ])
+
+/-- [solmath_fields::koala_bear::quintic::div_mod_p_limbs]: loop body 0:
+    Source: 'src/koala_bear/quintic.rs', lines 1206:4-1211:5 -/
+@[rust_loop_body]
+def koala_bear.quintic.div_mod_p_limbs_loop.body
+  (u : Array Std.U32 8#usize) (rem : Std.U64) (k : Std.Usize) :
+  Result (ControlFlow ((Array Std.U32 8#usize) × Std.U64 × Std.Usize) ((Array
+    Std.U32 8#usize) × Std.U64))
+  := do
+  if k > 0#usize
+  then
+    let k1 ← lift (core.num.Usize.wrapping_sub k 1#usize)
+    let i ← lift (Std.U64.wrapping_shl rem 32#u32)
+    let i1 ← Array.index_usize u k1
+    let i2 ← lift (UScalar.cast .U64 i1)
+    let cur ← lift (core.num.U64.wrapping_add i i2)
+    let i3 ← cur / koala_bear.quintic.P_U64
+    let i4 ← lift (UScalar.cast .U32 i3)
+    let a ← Array.update u k1 i4
+    let rem1 ← cur % koala_bear.quintic.P_U64
+    ok (cont (a, rem1, k1))
+  else ok (done (u, rem))
+
+/-- [solmath_fields::koala_bear::quintic::div_mod_p_limbs]: loop 0:
+    Source: 'src/koala_bear/quintic.rs', lines 1206:4-1211:5 -/
+@[rust_loop]
+def koala_bear.quintic.div_mod_p_limbs_loop
+  (u : Array Std.U32 8#usize) (rem : Std.U64) (k : Std.Usize) :
+  Result ((Array Std.U32 8#usize) × Std.U64)
+  := do
+  loop
+    (fun (u1, rem1, k1) => koala_bear.quintic.div_mod_p_limbs_loop.body u1 rem1
+      k1)
+    (u, rem, k)
+
+/-- [solmath_fields::koala_bear::quintic::div_mod_p_limbs]:
+    Source: 'src/koala_bear/quintic.rs', lines 1203:0-1213:1 -/
+def koala_bear.quintic.div_mod_p_limbs
+  (u : Array Std.U32 8#usize) :
+  Result (Std.U32 × (Array Std.U32 8#usize))
+  := do
+  let (u1, rem) ← koala_bear.quintic.div_mod_p_limbs_loop u 0#u64 8#usize
+  let i ← lift (UScalar.cast .U32 rem)
+  ok (i, u1)
+
+/-- [solmath_fields::koala_bear::quintic::ordinary_sample_f]:
+    Source: 'src/koala_bear/quintic.rs', lines 1232:0-1240:1
+    Visibility: public -/
+def koala_bear.quintic.ordinary_sample_f
+  (block : Array Std.U8 32#usize) : Result koala_bear.quintic.Quintic := do
+  let u ← koala_bear.quintic.block_to_u32_limbs block
+  let (d0, u1) ← koala_bear.quintic.div_mod_p_limbs u
+  let (d1, u2) ← koala_bear.quintic.div_mod_p_limbs u1
+  let (d2, u3) ← koala_bear.quintic.div_mod_p_limbs u2
+  let (d3, u4) ← koala_bear.quintic.div_mod_p_limbs u3
+  let (d4, _) ← koala_bear.quintic.div_mod_p_limbs u4
+  ok (Array.make 5#usize [ d0, d1, d2, d3, d4 ])
+
+/-- [solmath_fields::koala_bear::decic::ordinary_sample_g]:
+    Source: 'src/koala_bear/decic.rs', lines 468:0-473:1
+    Visibility: public -/
+def koala_bear.decic.ordinary_sample_g
+  (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
+  Result koala_bear.decic.Decic
+  := do
+  let q ← koala_bear.quintic.ordinary_sample_f block0
+  let q1 ← koala_bear.quintic.ordinary_sample_f block1
+  ok { lo := q, hi := q1 }
+
+/-- [solmath_fields::koala_bear::quintic::gamma_sample_f]: loop body 0:
+    Source: 'src/koala_bear/quintic.rs', lines 1264:4-1277:5
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.gamma_sample_f_loop0.body
+  (lo : Array Std.U64 5#usize) (hi : Array Std.U64 5#usize)
+  (out : Array Std.U32 5#usize) (c : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U32 5#usize) × Std.U64 × Std.Usize) ((Array
+    Std.U32 5#usize) × Std.U64))
+  := do
+  if i < 5#usize
+  then
+    let i1 ← Array.index_usize lo i
+    let i2 ← Array.index_usize hi i
+    let i3 ← lift (core.num.U64.wrapping_add i1 i2)
+    let s ← lift (core.num.U64.wrapping_add i3 c)
+    let i4 ← lift (core.num.U64.wrapping_mul 2#u64 koala_bear.quintic.P_U64)
+    let (out1, c1) ←
+      if s >= i4
+      then
+        do
+        let i5 ←
+          lift (core.num.U64.wrapping_mul 2#u64 koala_bear.quintic.P_U64)
+        let i6 ← lift (core.num.U64.wrapping_sub s i5)
+        let i7 ← lift (UScalar.cast .U32 i6)
+        let a ← Array.update out i i7
+        ok (a, 2#u64)
+      else
+        if s >= koala_bear.quintic.P_U64
+        then
+          do
+          let i5 ←
+            lift (core.num.U64.wrapping_sub s koala_bear.quintic.P_U64)
+          let i6 ← lift (UScalar.cast .U32 i5)
+          let a ← Array.update out i i6
+          ok (a, 1#u64)
+        else
+          do
+          let i5 ← lift (UScalar.cast .U32 s)
+          let a ← Array.update out i i5
+          ok (a, 0#u64)
+    let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (out1, c1, i5))
+  else ok (done (out, c))
+
+/-- [solmath_fields::koala_bear::quintic::gamma_sample_f]: loop 0:
+    Source: 'src/koala_bear/quintic.rs', lines 1264:4-1277:5
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.gamma_sample_f_loop0
+  (lo : Array Std.U64 5#usize) (hi : Array Std.U64 5#usize)
+  (out : Array Std.U32 5#usize) (c : Std.U64) (i : Std.Usize) :
+  Result ((Array Std.U32 5#usize) × Std.U64)
+  := do
+  loop
+    (fun (out1, c1, i1) => koala_bear.quintic.gamma_sample_f_loop0.body lo hi
+      out1 c1 i1)
+    (out, c, i)
+
+/-- [solmath_fields::koala_bear::quintic::gamma_sample_f]: loop body 1:
+    Source: 'src/koala_bear/quintic.rs', lines 1280:8-1290:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.gamma_sample_f_loop1.body
+  (out : Array Std.U32 5#usize) (c : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U32 5#usize) × Std.U64 × Std.Usize) (Array
+    Std.U32 5#usize))
+  := do
+  if i < 5#usize
+  then
+    if c > 0#u64
+    then
+      let i1 ← Array.index_usize out i
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let s ← lift (core.num.U64.wrapping_add i2 c)
+      let (out1, c1) ←
+        if s >= koala_bear.quintic.P_U64
+        then
+          do
+          let i3 ←
+            lift (core.num.U64.wrapping_sub s koala_bear.quintic.P_U64)
+          let i4 ← lift (UScalar.cast .U32 i3)
+          let a ← Array.update out i i4
+          ok (a, 1#u64)
+        else
+          do
+          let i3 ← lift (UScalar.cast .U32 s)
+          let a ← Array.update out i i3
+          ok (a, 0#u64)
+      let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
+      ok (cont (out1, c1, i3))
+    else ok (done out)
+  else ok (done out)
+
+/-- [solmath_fields::koala_bear::quintic::gamma_sample_f]: loop 1:
+    Source: 'src/koala_bear/quintic.rs', lines 1280:8-1290:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.gamma_sample_f_loop1
+  (out : Array Std.U32 5#usize) (c : Std.U64) (i : Std.Usize) :
+  Result (Array Std.U32 5#usize)
+  := do
+  loop
+    (fun (out1, c1, i1) => koala_bear.quintic.gamma_sample_f_loop1.body out1 c1
+      i1)
+    (out, c, i)
+
+/-- [solmath_fields::koala_bear::quintic::gamma_sample_f]:
+    Source: 'src/koala_bear/quintic.rs', lines 1247:0-1293:1
+    Visibility: public -/
+def koala_bear.quintic.gamma_sample_f
+  (block : Array Std.U8 32#usize) : Result koala_bear.quintic.Quintic := do
+  let u ← koala_bear.quintic.block_to_u32_limbs block
+  let (i, u1) ← koala_bear.quintic.div_mod_p_limbs u
+  let d0 ← lift (UScalar.cast .U64 i)
+  let (i1, u2) ← koala_bear.quintic.div_mod_p_limbs u1
+  let d1 ← lift (UScalar.cast .U64 i1)
+  let (i2, u3) ← koala_bear.quintic.div_mod_p_limbs u2
+  let d2 ← lift (UScalar.cast .U64 i2)
+  let (i3, u4) ← koala_bear.quintic.div_mod_p_limbs u3
+  let d3 ← lift (UScalar.cast .U64 i3)
+  let (i4, u5) ← koala_bear.quintic.div_mod_p_limbs u4
+  let d4 ← lift (UScalar.cast .U64 i4)
+  let (i5, u6) ← koala_bear.quintic.div_mod_p_limbs u5
+  let d5 ← lift (UScalar.cast .U64 i5)
+  let (i6, u7) ← koala_bear.quintic.div_mod_p_limbs u6
+  let d6 ← lift (UScalar.cast .U64 i6)
+  let (i7, u8) ← koala_bear.quintic.div_mod_p_limbs u7
+  let d7 ← lift (UScalar.cast .U64 i7)
+  let i8 ← Array.index_usize u8 0#usize
+  let d8 ← lift (UScalar.cast .U64 i8)
+  let out := Array.repeat 5#usize 0#u32
+  let (out1, c) ←
+    koala_bear.quintic.gamma_sample_f_loop0
+      (Array.make 5#usize [ d0, d1, d2, d3, d4 ])
+      (Array.make 5#usize [ d5, d6, d7, d8, 0#u64 ]) out 1#u64 0#usize
+  if c > 0#u64
+  then
+    let out2 ← koala_bear.quintic.gamma_sample_f_loop1 out1 c 0#usize
+    ok out2
+  else ok out1
+
+/-- [solmath_fields::koala_bear::decic::gamma_sample_g]:
+    Source: 'src/koala_bear/decic.rs', lines 477:0-482:1
+    Visibility: public -/
+def koala_bear.decic.gamma_sample_g
+  (block0 : Array Std.U8 32#usize) (block1 : Array Std.U8 32#usize) :
+  Result koala_bear.decic.Decic
+  := do
+  let q ← koala_bear.quintic.gamma_sample_f block0
+  let q1 ← koala_bear.quintic.ordinary_sample_f block1
+  ok { lo := q, hi := q1 }
+
 /-- [solmath_fields::koala_bear::W]
-    Source: 'src/koala_bear/mod.rs', lines 12:0-12:38
+    Source: 'src/koala_bear/mod.rs', lines 24:0-24:38
     Visibility: public -/
 @[global_simps, irreducible] def koala_bear.W : koala_bear.KoalaBear := 3#u32
 
 /-- [solmath_fields::koala_bear::W64]
-    Source: 'src/koala_bear/mod.rs', lines 13:0-13:19 -/
+    Source: 'src/koala_bear/mod.rs', lines 25:0-25:19 -/
 @[global_simps, irreducible] def koala_bear.W64 : Std.U64 := 3#u64
 
 /-- [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBear}::clone]:
-    Source: 'src/koala_bear/mod.rs', lines 16:9-16:14
+    Source: 'src/koala_bear/mod.rs', lines 28:9-28:14
     Visibility: public -/
 def koala_bear.KoalaBear.Insts.CoreCloneClone.clone
   (self : koala_bear.KoalaBear) : Result koala_bear.KoalaBear := do
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBear}]
-    Source: 'src/koala_bear/mod.rs', lines 16:9-16:14 -/
+    Source: 'src/koala_bear/mod.rs', lines 28:9-28:14 -/
 @[reducible]
 def koala_bear.KoalaBear.Insts.CoreCloneClone : core.clone.Clone
   koala_bear.KoalaBear := {
@@ -6516,7 +13179,7 @@ def koala_bear.KoalaBear.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::Copy for solmath_fields::koala_bear::KoalaBear}]
-    Source: 'src/koala_bear/mod.rs', lines 16:16-16:20 -/
+    Source: 'src/koala_bear/mod.rs', lines 28:16-28:20 -/
 @[reducible]
 def koala_bear.KoalaBear.Insts.CoreMarkerCopy : core.marker.Copy
   koala_bear.KoalaBear := {
@@ -6524,14 +13187,14 @@ def koala_bear.KoalaBear.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::StructuralPartialEq for solmath_fields::koala_bear::KoalaBear}]
-    Source: 'src/koala_bear/mod.rs', lines 16:22-16:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 28:22-28:31 -/
 @[reducible]
 def koala_bear.KoalaBear.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq koala_bear.KoalaBear := {
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBear> for solmath_fields::koala_bear::KoalaBear}::eq]:
-    Source: 'src/koala_bear/mod.rs', lines 16:22-16:31
+    Source: 'src/koala_bear/mod.rs', lines 28:22-28:31
     Visibility: public -/
 def koala_bear.KoalaBear.Insts.CoreCmpPartialEqKoalaBear.eq
   (self : koala_bear.KoalaBear) (other : koala_bear.KoalaBear) :
@@ -6540,7 +13203,7 @@ def koala_bear.KoalaBear.Insts.CoreCmpPartialEqKoalaBear.eq
   ok (self = other)
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBear> for solmath_fields::koala_bear::KoalaBear}]
-    Source: 'src/koala_bear/mod.rs', lines 16:22-16:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 28:22-28:31 -/
 @[reducible]
 def koala_bear.KoalaBear.Insts.CoreCmpPartialEqKoalaBear : core.cmp.PartialEq
   koala_bear.KoalaBear koala_bear.KoalaBear := {
@@ -6548,14 +13211,14 @@ def koala_bear.KoalaBear.Insts.CoreCmpPartialEqKoalaBear : core.cmp.PartialEq
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBear}::assert_fields_are_eq]:
-    Source: 'src/koala_bear/mod.rs', lines 16:33-16:35
+    Source: 'src/koala_bear/mod.rs', lines 28:33-28:35
     Visibility: public -/
 def koala_bear.KoalaBear.Insts.CoreCmpEq.assert_fields_are_eq
   (self : koala_bear.KoalaBear) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBear}]
-    Source: 'src/koala_bear/mod.rs', lines 16:33-16:35 -/
+    Source: 'src/koala_bear/mod.rs', lines 28:33-28:35 -/
 @[reducible]
 def koala_bear.KoalaBear.Insts.CoreCmpEq : core.cmp.Eq koala_bear.KoalaBear
   := {
@@ -6565,7 +13228,7 @@ def koala_bear.KoalaBear.Insts.CoreCmpEq : core.cmp.Eq koala_bear.KoalaBear
 }
 
 /-- [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBear}::fmt]:
-    Source: 'src/koala_bear/mod.rs', lines 16:37-16:42
+    Source: 'src/koala_bear/mod.rs', lines 28:37-28:42
     Visibility: public -/
 def koala_bear.KoalaBear.Insts.CoreFmtDebug.fmt
   (self : koala_bear.KoalaBear) (f : core.fmt.Formatter) :
@@ -6575,7 +13238,7 @@ def koala_bear.KoalaBear.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "KoalaBear") dyn
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBear}]
-    Source: 'src/koala_bear/mod.rs', lines 16:37-16:42 -/
+    Source: 'src/koala_bear/mod.rs', lines 28:37-28:42 -/
 @[reducible]
 def koala_bear.KoalaBear.Insts.CoreFmtDebug : core.fmt.Debug
   koala_bear.KoalaBear := {
@@ -6583,14 +13246,14 @@ def koala_bear.KoalaBear.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBear}::default]:
-    Source: 'src/koala_bear/mod.rs', lines 16:44-16:51
+    Source: 'src/koala_bear/mod.rs', lines 28:44-28:51
     Visibility: public -/
 def koala_bear.KoalaBear.Insts.CoreDefaultDefault.default
   : Result koala_bear.KoalaBear := do
   ok (core.default.DefaultU32.default)
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBear}]
-    Source: 'src/koala_bear/mod.rs', lines 16:44-16:51 -/
+    Source: 'src/koala_bear/mod.rs', lines 28:44-28:51 -/
 @[reducible]
 def koala_bear.KoalaBear.Insts.CoreDefaultDefault : core.default.Default
   koala_bear.KoalaBear := {
@@ -6598,19 +13261,19 @@ def koala_bear.KoalaBear.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::ZERO]
-    Source: 'src/koala_bear/mod.rs', lines 23:4-23:35
+    Source: 'src/koala_bear/mod.rs', lines 35:4-35:35
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBear.ZERO : koala_bear.KoalaBear := 0#u32
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::ONE]
-    Source: 'src/koala_bear/mod.rs', lines 25:4-25:34
+    Source: 'src/koala_bear/mod.rs', lines 37:4-37:34
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBear.ONE : koala_bear.KoalaBear := 1#u32
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::new]:
-    Source: 'src/koala_bear/mod.rs', lines 29:4-35:5
+    Source: 'src/koala_bear/mod.rs', lines 41:4-47:5
     Visibility: public -/
 def koala_bear.KoalaBear.new
   (x : Std.U32) : Result (Option koala_bear.KoalaBear) := do
@@ -6618,25 +13281,15 @@ def koala_bear.KoalaBear.new
   then ok (some x)
   else ok none
 
-/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::reduce]:
-    Source: 'src/koala_bear/mod.rs', lines 39:4-41:5
-    Visibility: public -/
-def koala_bear.KoalaBear.reduce
-  (x : Std.U64) : Result koala_bear.KoalaBear := do
-  let i ← koala_bear.P64
-  let i1 ← x % i
-  let i2 ← lift (UScalar.cast .U32 i1)
-  ok i2
-
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::get]:
-    Source: 'src/koala_bear/mod.rs', lines 45:4-47:5
+    Source: 'src/koala_bear/mod.rs', lines 57:4-59:5
     Visibility: public -/
 def koala_bear.KoalaBear.get
   (self : koala_bear.KoalaBear) : Result Std.U32 := do
   ok self
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::add]:
-    Source: 'src/koala_bear/mod.rs', lines 52:4-54:5
+    Source: 'src/koala_bear/mod.rs', lines 64:4-66:5
     Visibility: public -/
 def koala_bear.KoalaBear.add
   (self : koala_bear.KoalaBear) (rhs : koala_bear.KoalaBear) :
@@ -6650,7 +13303,7 @@ def koala_bear.KoalaBear.add
   koala_bear.KoalaBear.reduce i4
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::sub]:
-    Source: 'src/koala_bear/mod.rs', lines 58:4-64:5
+    Source: 'src/koala_bear/mod.rs', lines 70:4-76:5
     Visibility: public -/
 def koala_bear.KoalaBear.sub
   (self : koala_bear.KoalaBear) (rhs : koala_bear.KoalaBear) :
@@ -6665,7 +13318,7 @@ def koala_bear.KoalaBear.sub
   koala_bear.KoalaBear.reduce i5
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::neg]:
-    Source: 'src/koala_bear/mod.rs', lines 68:4-70:5
+    Source: 'src/koala_bear/mod.rs', lines 80:4-82:5
     Visibility: public -/
 def koala_bear.KoalaBear.neg
   (self : koala_bear.KoalaBear) : Result koala_bear.KoalaBear := do
@@ -6674,27 +13327,8 @@ def koala_bear.KoalaBear.neg
   let i2 ← lift (core.num.U64.wrapping_sub i1 i)
   koala_bear.KoalaBear.reduce i2
 
-/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::mul]:
-    Source: 'src/koala_bear/mod.rs', lines 74:4-76:5
-    Visibility: public -/
-def koala_bear.KoalaBear.mul
-  (self : koala_bear.KoalaBear) (rhs : koala_bear.KoalaBear) :
-  Result koala_bear.KoalaBear
-  := do
-  let i ← lift (UScalar.cast .U64 self)
-  let i1 ← lift (UScalar.cast .U64 rhs)
-  let i2 ← lift (core.num.U64.wrapping_mul i i1)
-  koala_bear.KoalaBear.reduce i2
-
-/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::square]:
-    Source: 'src/koala_bear/mod.rs', lines 80:4-82:5
-    Visibility: public -/
-def koala_bear.KoalaBear.square
-  (self : koala_bear.KoalaBear) : Result koala_bear.KoalaBear := do
-  koala_bear.KoalaBear.mul self self
-
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 93:8-108:9
+    Source: 'src/koala_bear/mod.rs', lines 105:8-120:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.dot_product_loop0.body
@@ -6774,7 +13408,7 @@ def koala_bear.KoalaBear.dot_product_loop0.body
   else ok (done (a, b, acc))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 93:8-108:9
+    Source: 'src/koala_bear/mod.rs', lines 105:8-120:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.dot_product_loop0
@@ -6789,7 +13423,7 @@ def koala_bear.KoalaBear.dot_product_loop0
     (a, b, acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 111:8-114:9
+    Source: 'src/koala_bear/mod.rs', lines 123:8-126:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.dot_product_loop1.body
@@ -6812,7 +13446,7 @@ def koala_bear.KoalaBear.dot_product_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 111:8-114:9
+    Source: 'src/koala_bear/mod.rs', lines 123:8-126:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.dot_product_loop1
@@ -6826,7 +13460,7 @@ def koala_bear.KoalaBear.dot_product_loop1
     (acc, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::dot_product]:
-    Source: 'src/koala_bear/mod.rs', lines 88:4-116:5
+    Source: 'src/koala_bear/mod.rs', lines 100:4-128:5
     Visibility: public -/
 def koala_bear.KoalaBear.dot_product
   (a : Slice koala_bear.KoalaBear) (b : Slice koala_bear.KoalaBear) :
@@ -6853,62 +13487,8 @@ def koala_bear.KoalaBear.dot_product
   let i4 ← lift (UScalar.cast .U32 acc1)
   ok i4
 
-/-- [solmath_fields::koala_bear::pow2]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 252:4-255:5 -/
-@[rust_loop_body]
-def koala_bear.pow2_loop.body
-  (x : koala_bear.KoalaBear) (k : Std.U32) :
-  Result (ControlFlow (koala_bear.KoalaBear × Std.U32) koala_bear.KoalaBear)
-  := do
-  if k > 0#u32
-  then
-    let x1 ← koala_bear.KoalaBear.square x
-    let k1 ← lift (core.num.U32.wrapping_sub k 1#u32)
-    ok (cont (x1, k1))
-  else ok (done x)
-
-/-- [solmath_fields::koala_bear::pow2]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 252:4-255:5 -/
-@[rust_loop]
-def koala_bear.pow2_loop
-  (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
-  loop
-    (fun (x1, k1) => koala_bear.pow2_loop.body x1 k1)
-    (x, k)
-
-/-- [solmath_fields::koala_bear::pow2]:
-    Source: 'src/koala_bear/mod.rs', lines 251:0-257:1 -/
-@[reducible]
-def koala_bear.pow2
-  (x : koala_bear.KoalaBear) (k : Std.U32) : Result koala_bear.KoalaBear := do
-  koala_bear.pow2_loop x k
-
-/-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::try_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 119:4-132:5
-    Visibility: public -/
-def koala_bear.KoalaBear.try_inv
-  (self : koala_bear.KoalaBear) : Result (Option koala_bear.KoalaBear) := do
-  if self = 0#u32
-  then ok none
-  else
-    let kb ← koala_bear.KoalaBear.square self
-    let x3 ← koala_bear.KoalaBear.mul kb self
-    let kb1 ← koala_bear.KoalaBear.square x3
-    let u3 ← koala_bear.KoalaBear.mul kb1 self
-    let kb2 ← koala_bear.pow2 u3 3#u32
-    let y ← koala_bear.KoalaBear.mul kb2 u3
-    let kb3 ← koala_bear.pow2 y 7#u32
-    let t1 ← koala_bear.KoalaBear.mul kb3 y
-    let kb4 ← koala_bear.pow2 t1 6#u32
-    let t2 ← koala_bear.KoalaBear.mul kb4 y
-    let kb5 ← koala_bear.pow2 t2 6#u32
-    let t3 ← koala_bear.KoalaBear.mul kb5 y
-    let kb6 ← koala_bear.pow2 t3 6#u32
-    let kb7 ← koala_bear.KoalaBear.mul kb6 y
-    ok (some kb7)
-
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 160:8-164:9
+    Source: 'src/koala_bear/mod.rs', lines 172:8-176:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.batch_inv_loop0.body
@@ -6931,7 +13511,7 @@ def koala_bear.KoalaBear.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 160:8-164:9
+    Source: 'src/koala_bear/mod.rs', lines 172:8-176:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.batch_inv_loop0
@@ -6945,7 +13525,7 @@ def koala_bear.KoalaBear.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 170:8-175:9
+    Source: 'src/koala_bear/mod.rs', lines 182:8-187:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.batch_inv_loop1.body
@@ -6972,7 +13552,7 @@ def koala_bear.KoalaBear.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 170:8-175:9
+    Source: 'src/koala_bear/mod.rs', lines 182:8-187:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.batch_inv_loop1
@@ -6986,7 +13566,7 @@ def koala_bear.KoalaBear.batch_inv_loop1
     (vals, inv, j)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::batch_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 149:4-177:5
+    Source: 'src/koala_bear/mod.rs', lines 161:4-189:5
     Visibility: public -/
 def koala_bear.KoalaBear.batch_inv
   (vals : Slice koala_bear.KoalaBear) (scratch : Slice koala_bear.KoalaBear) :
@@ -7019,7 +13599,7 @@ def koala_bear.KoalaBear.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 196:12-207:13
+    Source: 'src/koala_bear/mod.rs', lines 208:12-219:13
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.eval_poly_loop0.body
@@ -7062,7 +13642,7 @@ def koala_bear.KoalaBear.eval_poly_loop0.body
   else ok (done (coeffs, acc))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 196:12-207:13
+    Source: 'src/koala_bear/mod.rs', lines 208:12-219:13
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.eval_poly_loop0
@@ -7076,7 +13656,7 @@ def koala_bear.KoalaBear.eval_poly_loop0
     (coeffs, acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 210:8-213:9
+    Source: 'src/koala_bear/mod.rs', lines 222:8-225:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.eval_poly_loop1.body
@@ -7096,7 +13676,7 @@ def koala_bear.KoalaBear.eval_poly_loop1.body
   else ok (done acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 210:8-213:9
+    Source: 'src/koala_bear/mod.rs', lines 222:8-225:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.eval_poly_loop1
@@ -7110,7 +13690,7 @@ def koala_bear.KoalaBear.eval_poly_loop1
     (acc, i1)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop body 2:
-    Source: 'src/koala_bear/mod.rs', lines 210:8-213:9
+    Source: 'src/koala_bear/mod.rs', lines 222:8-225:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBear.eval_poly_loop2.body
@@ -7131,7 +13711,7 @@ def koala_bear.KoalaBear.eval_poly_loop2.body
   else ok (done acc)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]: loop 2:
-    Source: 'src/koala_bear/mod.rs', lines 210:8-213:9
+    Source: 'src/koala_bear/mod.rs', lines 222:8-225:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBear.eval_poly_loop2
@@ -7145,7 +13725,7 @@ def koala_bear.KoalaBear.eval_poly_loop2
     (acc, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::eval_poly]:
-    Source: 'src/koala_bear/mod.rs', lines 189:4-215:5
+    Source: 'src/koala_bear/mod.rs', lines 201:4-227:5
     Visibility: public -/
 def koala_bear.KoalaBear.eval_poly
   (coeffs : Slice koala_bear.KoalaBear) (x : koala_bear.KoalaBear) :
@@ -7175,7 +13755,7 @@ def koala_bear.KoalaBear.eval_poly
     ok i2
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::from_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 219:4-221:5
+    Source: 'src/koala_bear/mod.rs', lines 231:4-233:5
     Visibility: public -/
 def koala_bear.KoalaBear.from_le_bytes
   (b : Array Std.U8 4#usize) : Result (Option koala_bear.KoalaBear) := do
@@ -7183,14 +13763,14 @@ def koala_bear.KoalaBear.from_le_bytes
   koala_bear.KoalaBear.new i
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::to_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 225:4-227:5
+    Source: 'src/koala_bear/mod.rs', lines 237:4-239:5
     Visibility: public -/
 def koala_bear.KoalaBear.to_le_bytes
   (self : koala_bear.KoalaBear) : Result (Array Std.U8 4#usize) := do
   ok (core.num.U32.to_le_bytes self)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::to_monty]:
-    Source: 'src/koala_bear/mod.rs', lines 232:4-234:5
+    Source: 'src/koala_bear/mod.rs', lines 244:4-246:5
     Visibility: public -/
 def koala_bear.KoalaBear.to_monty
   (self : koala_bear.KoalaBear) : Result Std.U32 := do
@@ -7201,12 +13781,12 @@ def koala_bear.KoalaBear.to_monty
   ok (UScalar.cast .U32 i3)
 
 /-- [solmath_fields::koala_bear::R_INV]
-    Source: 'src/koala_bear/mod.rs', lines 248:0-248:35
+    Source: 'src/koala_bear/mod.rs', lines 260:0-260:35
     Visibility: public -/
 @[global_simps, irreducible] def koala_bear.R_INV : Std.U32 := 1057030144#u32
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::from_monty]:
-    Source: 'src/koala_bear/mod.rs', lines 238:4-244:5
+    Source: 'src/koala_bear/mod.rs', lines 250:4-256:5
     Visibility: public -/
 def koala_bear.KoalaBear.from_monty
   (m : Std.U32) : Result (Option koala_bear.KoalaBear) := do
@@ -7222,14 +13802,14 @@ def koala_bear.KoalaBear.from_monty
   else ok none
 
 /-- [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4}::clone]:
-    Source: 'src/koala_bear/mod.rs', lines 261:9-261:14
+    Source: 'src/koala_bear/mod.rs', lines 273:9-273:14
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCloneClone.clone
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 261:9-261:14 -/
+    Source: 'src/koala_bear/mod.rs', lines 273:9-273:14 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCloneClone : core.clone.Clone
   koala_bear.KoalaBearExt4 := {
@@ -7237,7 +13817,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::Copy for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 261:16-261:20 -/
+    Source: 'src/koala_bear/mod.rs', lines 273:16-273:20 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
   koala_bear.KoalaBearExt4 := {
@@ -7245,14 +13825,14 @@ def koala_bear.KoalaBearExt4.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::marker::StructuralPartialEq for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 261:22-261:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 273:22-273:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq koala_bear.KoalaBearExt4 := {
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4> for solmath_fields::koala_bear::KoalaBearExt4}::eq]:
-    Source: 'src/koala_bear/mod.rs', lines 261:22-261:31
+    Source: 'src/koala_bear/mod.rs', lines 273:22-273:31
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4.eq
   (self : koala_bear.KoalaBearExt4) (other : koala_bear.KoalaBearExt4) :
@@ -7261,7 +13841,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4.eq
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU32 self other
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::PartialEq<solmath_fields::koala_bear::KoalaBearExt4> for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 261:22-261:31 -/
+    Source: 'src/koala_bear/mod.rs', lines 273:22-273:31 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4 :
   core.cmp.PartialEq koala_bear.KoalaBearExt4 koala_bear.KoalaBearExt4 := {
@@ -7269,14 +13849,14 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpPartialEqKoalaBearExt4 :
 }
 
 /-- [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4}::assert_fields_are_eq]:
-    Source: 'src/koala_bear/mod.rs', lines 261:33-261:35
+    Source: 'src/koala_bear/mod.rs', lines 273:33-273:35
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreCmpEq.assert_fields_are_eq
   (self : koala_bear.KoalaBearExt4) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::cmp::Eq for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 261:33-261:35 -/
+    Source: 'src/koala_bear/mod.rs', lines 273:33-273:35 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreCmpEq : core.cmp.Eq
   koala_bear.KoalaBearExt4 := {
@@ -7286,7 +13866,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4}::fmt]:
-    Source: 'src/koala_bear/mod.rs', lines 261:37-261:42
+    Source: 'src/koala_bear/mod.rs', lines 273:37-273:42
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug.fmt
   (self : koala_bear.KoalaBearExt4) (f : core.fmt.Formatter) :
@@ -7298,7 +13878,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_tuple_field1_finish f (toStr "KoalaBearExt4") dyn
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::fmt::Debug for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 261:37-261:42 -/
+    Source: 'src/koala_bear/mod.rs', lines 273:37-273:42 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
   koala_bear.KoalaBearExt4 := {
@@ -7306,7 +13886,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4}::default]:
-    Source: 'src/koala_bear/mod.rs', lines 261:44-261:51
+    Source: 'src/koala_bear/mod.rs', lines 273:44-273:51
     Visibility: public -/
 def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault.default
   : Result koala_bear.KoalaBearExt4 := do
@@ -7314,7 +13894,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault.default
   ok a
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::default::Default for solmath_fields::koala_bear::KoalaBearExt4}]
-    Source: 'src/koala_bear/mod.rs', lines 261:44-261:51 -/
+    Source: 'src/koala_bear/mod.rs', lines 273:44-273:51 -/
 @[reducible]
 def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault : core.default.Default
   koala_bear.KoalaBearExt4 := {
@@ -7322,7 +13902,7 @@ def koala_bear.KoalaBearExt4.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::ZERO]
-    Source: 'src/koala_bear/mod.rs', lines 271:4-271:40
+    Source: 'src/koala_bear/mod.rs', lines 283:4-283:40
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4.ZERO : koala_bear.KoalaBearExt4 :=
@@ -7330,14 +13910,14 @@ def koala_bear.KoalaBearExt4.ZERO : koala_bear.KoalaBearExt4 :=
   a
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::ONE]
-    Source: 'src/koala_bear/mod.rs', lines 273:4-273:45
+    Source: 'src/koala_bear/mod.rs', lines 285:4-285:45
     Visibility: public -/
 @[global_simps, irreducible]
 def koala_bear.KoalaBearExt4.ONE : koala_bear.KoalaBearExt4 :=
   Array.make 4#usize [ 1#u32, 0#u32, 0#u32, 0#u32 ]
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::new]:
-    Source: 'src/koala_bear/mod.rs', lines 277:4-279:5
+    Source: 'src/koala_bear/mod.rs', lines 289:4-291:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.new
   (a : koala_bear.KoalaBear) (b : koala_bear.KoalaBear)
@@ -7347,7 +13927,7 @@ def koala_bear.KoalaBearExt4.new
   ok (Array.make 4#usize [ a, b, c, d ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::coords]:
-    Source: 'src/koala_bear/mod.rs', lines 283:4-290:5
+    Source: 'src/koala_bear/mod.rs', lines 295:4-302:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.coords
   (self : koala_bear.KoalaBearExt4) :
@@ -7360,14 +13940,14 @@ def koala_bear.KoalaBearExt4.coords
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::from_base]:
-    Source: 'src/koala_bear/mod.rs', lines 294:4-296:5
+    Source: 'src/koala_bear/mod.rs', lines 306:4-308:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.from_base
   (v : koala_bear.KoalaBear) : Result koala_bear.KoalaBearExt4 := do
   ok (Array.make 4#usize [ v, 0#u32, 0#u32, 0#u32 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::add]:
-    Source: 'src/koala_bear/mod.rs', lines 300:4-308:5
+    Source: 'src/koala_bear/mod.rs', lines 312:4-320:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.add
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -7388,7 +13968,7 @@ def koala_bear.KoalaBearExt4.add
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::sub]:
-    Source: 'src/koala_bear/mod.rs', lines 312:4-320:5
+    Source: 'src/koala_bear/mod.rs', lines 324:4-332:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.sub
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -7409,7 +13989,7 @@ def koala_bear.KoalaBearExt4.sub
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::neg]:
-    Source: 'src/koala_bear/mod.rs', lines 324:4-332:5
+    Source: 'src/koala_bear/mod.rs', lines 336:4-344:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.neg
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
@@ -7424,7 +14004,7 @@ def koala_bear.KoalaBearExt4.neg
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::mul]:
-    Source: 'src/koala_bear/mod.rs', lines 339:4-374:5
+    Source: 'src/koala_bear/mod.rs', lines 351:4-386:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.mul
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBearExt4) :
@@ -7492,7 +14072,7 @@ def koala_bear.KoalaBearExt4.mul
   ok (Array.make 4#usize [ i40, i41, i42, i43 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::square]:
-    Source: 'src/koala_bear/mod.rs', lines 380:4-403:5
+    Source: 'src/koala_bear/mod.rs', lines 392:4-415:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.square
   (self : koala_bear.KoalaBearExt4) : Result koala_bear.KoalaBearExt4 := do
@@ -7540,7 +14120,7 @@ def koala_bear.KoalaBearExt4.square
   ok (Array.make 4#usize [ i25, i26, i27, i28 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::mul_base]:
-    Source: 'src/koala_bear/mod.rs', lines 407:4-415:5
+    Source: 'src/koala_bear/mod.rs', lines 419:4-427:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.mul_base
   (self : koala_bear.KoalaBearExt4) (r : koala_bear.KoalaBear) :
@@ -7557,7 +14137,7 @@ def koala_bear.KoalaBearExt4.mul_base
   ok (Array.make 4#usize [ kb, kb1, kb2, kb3 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::try_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 422:4-458:5
+    Source: 'src/koala_bear/mod.rs', lines 434:4-470:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.try_inv
   (self : koala_bear.KoalaBearExt4) :
@@ -7632,7 +14212,7 @@ def koala_bear.KoalaBearExt4.try_inv
     ok (some (Array.make 4#usize [ i38, i39, i40, i41 ]))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 478:8-501:9
+    Source: 'src/koala_bear/mod.rs', lines 490:8-513:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.dot_base_loop0.body
@@ -7743,7 +14323,7 @@ def koala_bear.KoalaBearExt4.dot_base_loop0.body
   else ok (done (a, b, c0, c1, c2, c3))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 478:8-501:9
+    Source: 'src/koala_bear/mod.rs', lines 490:8-513:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.dot_base_loop0
@@ -7758,7 +14338,7 @@ def koala_bear.KoalaBearExt4.dot_base_loop0
     (a, b, c0, c1, c2, c3)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 504:8-511:9
+    Source: 'src/koala_bear/mod.rs', lines 516:8-523:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.dot_base_loop1.body
@@ -7799,7 +14379,7 @@ def koala_bear.KoalaBearExt4.dot_base_loop1.body
   else ok (done (c0, c1, c2, c3))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 504:8-511:9
+    Source: 'src/koala_bear/mod.rs', lines 516:8-523:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.dot_base_loop1
@@ -7814,7 +14394,7 @@ def koala_bear.KoalaBearExt4.dot_base_loop1
     (c0, c1, c2, c3, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_base]:
-    Source: 'src/koala_bear/mod.rs', lines 470:4-513:5
+    Source: 'src/koala_bear/mod.rs', lines 482:4-525:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.dot_base
   (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBear) :
@@ -7847,7 +14427,7 @@ def koala_bear.KoalaBearExt4.dot_base
   ok (Array.make 4#usize [ i4, i5, i6, i7 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 538:8-575:9
+    Source: 'src/koala_bear/mod.rs', lines 550:8-587:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.dot_product_loop0.body
@@ -7942,7 +14522,7 @@ def koala_bear.KoalaBearExt4.dot_product_loop0.body
   else ok (done (d0, d1, d5, d6, pa, pb))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 538:8-575:9
+    Source: 'src/koala_bear/mod.rs', lines 550:8-587:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.dot_product_loop0
@@ -7957,7 +14537,7 @@ def koala_bear.KoalaBearExt4.dot_product_loop0
     (d0, d1, d5, d6, pa, pb)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 602:8-621:9
+    Source: 'src/koala_bear/mod.rs', lines 614:8-633:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.dot_product_loop1.body
@@ -8052,7 +14632,7 @@ def koala_bear.KoalaBearExt4.dot_product_loop1.body
       ok (cont (d21, d31, d41, pa1, pb1))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 602:8-621:9
+    Source: 'src/koala_bear/mod.rs', lines 614:8-633:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.dot_product_loop1
@@ -8066,7 +14646,7 @@ def koala_bear.KoalaBearExt4.dot_product_loop1
     (d2, d3, d4, pa, pb)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::dot_product]:
-    Source: 'src/koala_bear/mod.rs', lines 527:4-627:5
+    Source: 'src/koala_bear/mod.rs', lines 539:4-639:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.dot_product
   (a : Slice koala_bear.KoalaBearExt4) (b : Slice koala_bear.KoalaBearExt4) :
@@ -8151,7 +14731,7 @@ def koala_bear.KoalaBearExt4.dot_product
   ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 657:8-683:9
+    Source: 'src/koala_bear/mod.rs', lines 669:8-695:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.batch_inv_loop0.body
@@ -8212,7 +14792,7 @@ def koala_bear.KoalaBearExt4.batch_inv_loop0.body
   else ok (done (scratch, acc))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 657:8-683:9
+    Source: 'src/koala_bear/mod.rs', lines 669:8-695:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.batch_inv_loop0
@@ -8226,7 +14806,7 @@ def koala_bear.KoalaBearExt4.batch_inv_loop0
     (scratch, acc, i)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop body 1:
-    Source: 'src/koala_bear/mod.rs', lines 689:8-709:9
+    Source: 'src/koala_bear/mod.rs', lines 701:8-721:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.batch_inv_loop1.body
@@ -8296,7 +14876,7 @@ def koala_bear.KoalaBearExt4.batch_inv_loop1.body
   else ok (done vals)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]: loop 1:
-    Source: 'src/koala_bear/mod.rs', lines 689:8-709:9
+    Source: 'src/koala_bear/mod.rs', lines 701:8-721:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.batch_inv_loop1
@@ -8311,7 +14891,7 @@ def koala_bear.KoalaBearExt4.batch_inv_loop1
     (vals, inv_acc, j)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::batch_inv]:
-    Source: 'src/koala_bear/mod.rs', lines 646:4-711:5
+    Source: 'src/koala_bear/mod.rs', lines 658:4-723:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.batch_inv
   (vals : Slice koala_bear.KoalaBearExt4)
@@ -8347,7 +14927,7 @@ def koala_bear.KoalaBearExt4.batch_inv
         ok (true, vals1, scratch3)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::eval_poly]: loop body 0:
-    Source: 'src/koala_bear/mod.rs', lines 738:8-773:9
+    Source: 'src/koala_bear/mod.rs', lines 750:8-785:9
     Visibility: public -/
 @[rust_loop_body]
 def koala_bear.KoalaBearExt4.eval_poly_loop.body
@@ -8410,7 +14990,7 @@ def koala_bear.KoalaBearExt4.eval_poly_loop.body
   else ok (done (a0, a1, a2, a3))
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::eval_poly]: loop 0:
-    Source: 'src/koala_bear/mod.rs', lines 738:8-773:9
+    Source: 'src/koala_bear/mod.rs', lines 750:8-785:9
     Visibility: public -/
 @[rust_loop]
 def koala_bear.KoalaBearExt4.eval_poly_loop
@@ -8427,7 +15007,7 @@ def koala_bear.KoalaBearExt4.eval_poly_loop
     (a0, a1, a2, a3, i1)
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::eval_poly]:
-    Source: 'src/koala_bear/mod.rs', lines 725:4-775:5
+    Source: 'src/koala_bear/mod.rs', lines 737:4-787:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.eval_poly
   (coeffs : Slice koala_bear.KoalaBearExt4) (x : koala_bear.KoalaBearExt4) :
@@ -8459,7 +15039,7 @@ def koala_bear.KoalaBearExt4.eval_poly
   ok (Array.make 4#usize [ i9, i10, i11, i12 ])
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::from_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 779:4-789:5
+    Source: 'src/koala_bear/mod.rs', lines 791:4-801:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.from_le_bytes
   (b : Array Std.U8 16#usize) : Result (Option koala_bear.KoalaBearExt4) := do
@@ -8502,7 +15082,7 @@ def koala_bear.KoalaBearExt4.from_le_bytes
   else ok none
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBearExt4}::to_le_bytes]:
-    Source: 'src/koala_bear/mod.rs', lines 793:4-800:5
+    Source: 'src/koala_bear/mod.rs', lines 805:4-812:5
     Visibility: public -/
 def koala_bear.KoalaBearExt4.to_le_bytes
   (self : koala_bear.KoalaBearExt4) : Result (Array Std.U8 16#usize) := do
@@ -10623,6 +17203,1504 @@ def koala_bear.poseidon2.w24.hash
     else ok (index_mut_back kb)
   let st3 ← koala_bear.poseidon2.w24.hash_loop0 input st2 0#usize
   koala_bear.poseidon2.w24.digest st3
+
+/-- [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::Quintic}::clone]:
+    Source: 'src/koala_bear/quintic.rs', lines 48:9-48:14
+    Visibility: public -/
+def koala_bear.quintic.Quintic.Insts.CoreCloneClone.clone
+  (self : koala_bear.quintic.Quintic) : Result koala_bear.quintic.Quintic := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::Quintic}]
+    Source: 'src/koala_bear/quintic.rs', lines 48:9-48:14 -/
+@[reducible]
+def koala_bear.quintic.Quintic.Insts.CoreCloneClone : core.clone.Clone
+  koala_bear.quintic.Quintic := {
+  clone := koala_bear.quintic.Quintic.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::marker::Copy for solmath_fields::koala_bear::quintic::Quintic}]
+    Source: 'src/koala_bear/quintic.rs', lines 48:16-48:20 -/
+@[reducible]
+def koala_bear.quintic.Quintic.Insts.CoreMarkerCopy : core.marker.Copy
+  koala_bear.quintic.Quintic := {
+  cloneInst := koala_bear.quintic.Quintic.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::default::Default for solmath_fields::koala_bear::quintic::Quintic}]
+    Source: 'src/koala_bear/quintic.rs', lines 48:29-48:36 -/
+@[reducible]
+def koala_bear.quintic.Quintic.Insts.CoreDefaultDefault : core.default.Default
+  koala_bear.quintic.Quintic := {
+  default := koala_bear.quintic.Quintic.Insts.CoreDefaultDefault.default
+}
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::marker::StructuralPartialEq for solmath_fields::koala_bear::quintic::Quintic}]
+    Source: 'src/koala_bear/quintic.rs', lines 48:38-48:47 -/
+@[reducible]
+def koala_bear.quintic.Quintic.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq koala_bear.quintic.Quintic := {
+}
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::cmp::PartialEq<solmath_fields::koala_bear::quintic::Quintic> for solmath_fields::koala_bear::quintic::Quintic}]
+    Source: 'src/koala_bear/quintic.rs', lines 48:38-48:47 -/
+@[reducible]
+def koala_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic :
+  core.cmp.PartialEq koala_bear.quintic.Quintic koala_bear.quintic.Quintic := {
+  eq := koala_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic.eq
+}
+
+/-- [solmath_fields::koala_bear::quintic::{impl core::cmp::Eq for solmath_fields::koala_bear::quintic::Quintic}::assert_fields_are_eq]:
+    Source: 'src/koala_bear/quintic.rs', lines 48:49-48:51
+    Visibility: public -/
+def koala_bear.quintic.Quintic.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : koala_bear.quintic.Quintic) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::cmp::Eq for solmath_fields::koala_bear::quintic::Quintic}]
+    Source: 'src/koala_bear/quintic.rs', lines 48:49-48:51 -/
+@[reducible]
+def koala_bear.quintic.Quintic.Insts.CoreCmpEq : core.cmp.Eq
+  koala_bear.quintic.Quintic := {
+  partialEqInst := koala_bear.quintic.Quintic.Insts.CoreCmpPartialEqQuintic
+  assert_fields_are_eq :=
+    koala_bear.quintic.Quintic.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::X]
+    Source: 'src/koala_bear/quintic.rs', lines 57:4-57:46
+    Visibility: public -/
+@[global_simps, irreducible]
+def koala_bear.quintic.Quintic.X : koala_bear.quintic.Quintic :=
+  Array.make 5#usize [ 0#u32, 1#u32, 0#u32, 0#u32, 0#u32 ]
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::to_limbs]:
+    Source: 'src/koala_bear/quintic.rs', lines 82:4-84:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.to_limbs
+  (self : koala_bear.quintic.Quintic) : Result (Array Std.U32 5#usize) := do
+  ok self
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::add_base]:
+    Source: 'src/koala_bear/quintic.rs', lines 176:4-179:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.add_base
+  (self : koala_bear.quintic.Quintic) (c : Std.U32) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← lift (UScalar.cast .U64 c)
+  let i3 ← lift (core.num.U64.wrapping_add i1 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i3 koala_bear.quintic.P_U64)
+  let l0 ← koala_bear.quintic.red1 i4
+  let i5 ← Array.index_usize self 1#usize
+  let i6 ← Array.index_usize self 2#usize
+  let i7 ← Array.index_usize self 3#usize
+  let i8 ← Array.index_usize self 4#usize
+  ok (Array.make 5#usize [ l0, i5, i6, i7, i8 ])
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::pow5]:
+    Source: 'src/koala_bear/quintic.rs', lines 482:4-485:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.pow5
+  (self : koala_bear.quintic.Quintic) : Result koala_bear.quintic.Quintic := do
+  let s ← koala_bear.quintic.Quintic.square self
+  let q ← koala_bear.quintic.Quintic.square s
+  koala_bear.quintic.Quintic.mul q self
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::pow]: loop body 0:
+    Source: 'src/koala_bear/quintic.rs', lines 492:8-500:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.Quintic.pow_loop.body
+  (exp : Std.U64) (base : koala_bear.quintic.Quintic)
+  (acc : koala_bear.quintic.Quintic) :
+  Result (ControlFlow (Std.U64 × koala_bear.quintic.Quintic ×
+    koala_bear.quintic.Quintic) koala_bear.quintic.Quintic)
+  := do
+  if exp > 0#u64
+  then
+    let i ← lift (exp &&& 1#u64)
+    let acc1 ←
+      if i = 1#u64
+      then koala_bear.quintic.Quintic.mul acc base
+      else ok acc
+    let exp1 ← lift (Std.U64.wrapping_shr exp 1#u32)
+    if exp1 > 0#u64
+    then
+      let base1 ← koala_bear.quintic.Quintic.square base
+      ok (cont (exp1, base1, acc1))
+    else ok (cont (exp1, base, acc1))
+  else ok (done acc)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::pow]: loop 0:
+    Source: 'src/koala_bear/quintic.rs', lines 492:8-500:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.Quintic.pow_loop
+  (exp : Std.U64) (base : koala_bear.quintic.Quintic)
+  (acc : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  loop
+    (fun (exp1, base1, acc1) => koala_bear.quintic.Quintic.pow_loop.body exp1
+      base1 acc1)
+    (exp, base, acc)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::pow]:
+    Source: 'src/koala_bear/quintic.rs', lines 489:4-502:5
+    Visibility: public -/
+@[reducible]
+def koala_bear.quintic.Quintic.pow
+  (self : koala_bear.quintic.Quintic) (exp : Std.U64) :
+  Result koala_bear.quintic.Quintic
+  := do
+  koala_bear.quintic.Quintic.pow_loop exp self koala_bear.quintic.Quintic.ONE
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::frobenius]:
+    Source: 'src/koala_bear/quintic.rs', lines 506:4-508:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.frobenius
+  (self : koala_bear.quintic.Quintic) : Result koala_bear.quintic.Quintic := do
+  koala_bear.quintic.frob_apply self koala_bear.quintic.FROB1
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::frobenius2]:
+    Source: 'src/koala_bear/quintic.rs', lines 512:4-514:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.frobenius2
+  (self : koala_bear.quintic.Quintic) : Result koala_bear.quintic.Quintic := do
+  koala_bear.quintic.frob_apply self koala_bear.quintic.FROB2
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::try_inv]:
+    Source: 'src/koala_bear/quintic.rs', lines 518:4-520:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.try_inv
+  (self : koala_bear.quintic.Quintic) :
+  Result (Option koala_bear.quintic.Quintic)
+  := do
+  koala_bear.quintic.inv_f self
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_base]: loop body 0:
+    Source: 'src/koala_bear/quintic.rs', lines 534:8-571:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.Quintic.dot_base_loop0.body
+  (a : Slice koala_bear.quintic.Quintic) (b : Slice koala_bear.KoalaBear)
+  (s0 : Std.U64) (s1 : Std.U64) (s2 : Std.U64) (s3 : Std.U64) (s4 : Std.U64) :
+  Result (ControlFlow ((Slice koala_bear.quintic.Quintic) × (Slice
+    koala_bear.KoalaBear) × Std.U64 × Std.U64 × Std.U64 × Std.U64 ×
+    Std.U64) ((Slice koala_bear.quintic.Quintic) × (Slice
+    koala_bear.KoalaBear) × Std.U64 × Std.U64 × Std.U64 × Std.U64 ×
+    Std.U64))
+  := do
+  let i := Slice.len a
+  if i >= 4#usize
+  then
+    let i1 := Slice.len b
+    if i1 >= 4#usize
+    then
+      let kb ← Slice.index_usize b 0#usize
+      let w0 ← lift (UScalar.cast .U64 kb)
+      let kb1 ← Slice.index_usize b 1#usize
+      let w1 ← lift (UScalar.cast .U64 kb1)
+      let kb2 ← Slice.index_usize b 2#usize
+      let w2 ← lift (UScalar.cast .U64 kb2)
+      let kb3 ← Slice.index_usize b 3#usize
+      let w3 ← lift (UScalar.cast .U64 kb3)
+      let q ← Slice.index_usize a 0#usize
+      let i2 ← Array.index_usize q 0#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i3 w0)
+      let i5 ← lift (core.num.U64.wrapping_add s0 i4)
+      let q1 ← Slice.index_usize a 1#usize
+      let i6 ← Array.index_usize q1 0#usize
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let i8 ← lift (core.num.U64.wrapping_mul i7 w1)
+      let i9 ← lift (core.num.U64.wrapping_add i5 i8)
+      let q2 ← Slice.index_usize a 2#usize
+      let i10 ← Array.index_usize q2 0#usize
+      let i11 ← lift (UScalar.cast .U64 i10)
+      let i12 ← lift (core.num.U64.wrapping_mul i11 w2)
+      let i13 ← lift (core.num.U64.wrapping_add i9 i12)
+      let q3 ← Slice.index_usize a 3#usize
+      let i14 ← Array.index_usize q3 0#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i15 w3)
+      let i17 ← lift (core.num.U64.wrapping_add i13 i16)
+      let s01 ← i17 % koala_bear.quintic.P_U64
+      let i18 ← Array.index_usize q 1#usize
+      let i19 ← lift (UScalar.cast .U64 i18)
+      let i20 ← lift (core.num.U64.wrapping_mul i19 w0)
+      let i21 ← lift (core.num.U64.wrapping_add s1 i20)
+      let i22 ← Array.index_usize q1 1#usize
+      let i23 ← lift (UScalar.cast .U64 i22)
+      let i24 ← lift (core.num.U64.wrapping_mul i23 w1)
+      let i25 ← lift (core.num.U64.wrapping_add i21 i24)
+      let i26 ← Array.index_usize q2 1#usize
+      let i27 ← lift (UScalar.cast .U64 i26)
+      let i28 ← lift (core.num.U64.wrapping_mul i27 w2)
+      let i29 ← lift (core.num.U64.wrapping_add i25 i28)
+      let i30 ← Array.index_usize q3 1#usize
+      let i31 ← lift (UScalar.cast .U64 i30)
+      let i32 ← lift (core.num.U64.wrapping_mul i31 w3)
+      let i33 ← lift (core.num.U64.wrapping_add i29 i32)
+      let s11 ← i33 % koala_bear.quintic.P_U64
+      let i34 ← Array.index_usize q 2#usize
+      let i35 ← lift (UScalar.cast .U64 i34)
+      let i36 ← lift (core.num.U64.wrapping_mul i35 w0)
+      let i37 ← lift (core.num.U64.wrapping_add s2 i36)
+      let i38 ← Array.index_usize q1 2#usize
+      let i39 ← lift (UScalar.cast .U64 i38)
+      let i40 ← lift (core.num.U64.wrapping_mul i39 w1)
+      let i41 ← lift (core.num.U64.wrapping_add i37 i40)
+      let i42 ← Array.index_usize q2 2#usize
+      let i43 ← lift (UScalar.cast .U64 i42)
+      let i44 ← lift (core.num.U64.wrapping_mul i43 w2)
+      let i45 ← lift (core.num.U64.wrapping_add i41 i44)
+      let i46 ← Array.index_usize q3 2#usize
+      let i47 ← lift (UScalar.cast .U64 i46)
+      let i48 ← lift (core.num.U64.wrapping_mul i47 w3)
+      let i49 ← lift (core.num.U64.wrapping_add i45 i48)
+      let s21 ← i49 % koala_bear.quintic.P_U64
+      let i50 ← Array.index_usize q 3#usize
+      let i51 ← lift (UScalar.cast .U64 i50)
+      let i52 ← lift (core.num.U64.wrapping_mul i51 w0)
+      let i53 ← lift (core.num.U64.wrapping_add s3 i52)
+      let i54 ← Array.index_usize q1 3#usize
+      let i55 ← lift (UScalar.cast .U64 i54)
+      let i56 ← lift (core.num.U64.wrapping_mul i55 w1)
+      let i57 ← lift (core.num.U64.wrapping_add i53 i56)
+      let i58 ← Array.index_usize q2 3#usize
+      let i59 ← lift (UScalar.cast .U64 i58)
+      let i60 ← lift (core.num.U64.wrapping_mul i59 w2)
+      let i61 ← lift (core.num.U64.wrapping_add i57 i60)
+      let i62 ← Array.index_usize q3 3#usize
+      let i63 ← lift (UScalar.cast .U64 i62)
+      let i64 ← lift (core.num.U64.wrapping_mul i63 w3)
+      let i65 ← lift (core.num.U64.wrapping_add i61 i64)
+      let s31 ← i65 % koala_bear.quintic.P_U64
+      let i66 ← Array.index_usize q 4#usize
+      let i67 ← lift (UScalar.cast .U64 i66)
+      let i68 ← lift (core.num.U64.wrapping_mul i67 w0)
+      let i69 ← lift (core.num.U64.wrapping_add s4 i68)
+      let i70 ← Array.index_usize q1 4#usize
+      let i71 ← lift (UScalar.cast .U64 i70)
+      let i72 ← lift (core.num.U64.wrapping_mul i71 w1)
+      let i73 ← lift (core.num.U64.wrapping_add i69 i72)
+      let i74 ← Array.index_usize q2 4#usize
+      let i75 ← lift (UScalar.cast .U64 i74)
+      let i76 ← lift (core.num.U64.wrapping_mul i75 w2)
+      let i77 ← lift (core.num.U64.wrapping_add i73 i76)
+      let i78 ← Array.index_usize q3 4#usize
+      let i79 ← lift (UScalar.cast .U64 i78)
+      let i80 ← lift (core.num.U64.wrapping_mul i79 w3)
+      let i81 ← lift (core.num.U64.wrapping_add i77 i80)
+      let s41 ← i81 % koala_bear.quintic.P_U64
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.quintic.Quintic) a { start := 4#usize }
+      let b1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice koala_bear.KoalaBear)
+          b { start := 4#usize }
+      ok (cont (a1, b1, s01, s11, s21, s31, s41))
+    else ok (done (a, b, s0, s1, s2, s3, s4))
+  else ok (done (a, b, s0, s1, s2, s3, s4))
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_base]: loop 0:
+    Source: 'src/koala_bear/quintic.rs', lines 534:8-571:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.Quintic.dot_base_loop0
+  (a : Slice koala_bear.quintic.Quintic) (b : Slice koala_bear.KoalaBear)
+  (s0 : Std.U64) (s1 : Std.U64) (s2 : Std.U64) (s3 : Std.U64) (s4 : Std.U64) :
+  Result ((Slice koala_bear.quintic.Quintic) × (Slice koala_bear.KoalaBear) ×
+    Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (a1, b1, s01, s11, s21, s31, s41) =>
+      koala_bear.quintic.Quintic.dot_base_loop0.body a1 b1 s01 s11 s21 s31 s41)
+    (a, b, s0, s1, s2, s3, s4)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_base]: loop body 1:
+    Source: 'src/koala_bear/quintic.rs', lines 574:8-582:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.Quintic.dot_base_loop1.body
+  (a : Slice koala_bear.quintic.Quintic) (b : Slice koala_bear.KoalaBear)
+  (rem : Std.Usize) (s0 : Std.U64) (s1 : Std.U64) (s2 : Std.U64) (s3 : Std.U64)
+  (s4 : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64 ×
+    Std.Usize) (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64))
+  := do
+  if i < rem
+  then
+    let kb ← Slice.index_usize b i
+    let wi ← lift (UScalar.cast .U64 kb)
+    let q ← Slice.index_usize a i
+    let i1 ← Array.index_usize q 0#usize
+    let i2 ← lift (UScalar.cast .U64 i1)
+    let i3 ← lift (core.num.U64.wrapping_mul i2 wi)
+    let s01 ← lift (core.num.U64.wrapping_add s0 i3)
+    let i4 ← Array.index_usize q 1#usize
+    let i5 ← lift (UScalar.cast .U64 i4)
+    let i6 ← lift (core.num.U64.wrapping_mul i5 wi)
+    let s11 ← lift (core.num.U64.wrapping_add s1 i6)
+    let i7 ← Array.index_usize q 2#usize
+    let i8 ← lift (UScalar.cast .U64 i7)
+    let i9 ← lift (core.num.U64.wrapping_mul i8 wi)
+    let s21 ← lift (core.num.U64.wrapping_add s2 i9)
+    let i10 ← Array.index_usize q 3#usize
+    let i11 ← lift (UScalar.cast .U64 i10)
+    let i12 ← lift (core.num.U64.wrapping_mul i11 wi)
+    let s31 ← lift (core.num.U64.wrapping_add s3 i12)
+    let i13 ← Array.index_usize q 4#usize
+    let i14 ← lift (UScalar.cast .U64 i13)
+    let i15 ← lift (core.num.U64.wrapping_mul i14 wi)
+    let s41 ← lift (core.num.U64.wrapping_add s4 i15)
+    let i16 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s01, s11, s21, s31, s41, i16))
+  else ok (done (s0, s1, s2, s3, s4))
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_base]: loop 1:
+    Source: 'src/koala_bear/quintic.rs', lines 574:8-582:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.Quintic.dot_base_loop1
+  (a : Slice koala_bear.quintic.Quintic) (b : Slice koala_bear.KoalaBear)
+  (s0 : Std.U64) (s1 : Std.U64) (s2 : Std.U64) (s3 : Std.U64) (s4 : Std.U64)
+  (rem : Std.Usize) (i : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (s01, s11, s21, s31, s41, i1) =>
+      koala_bear.quintic.Quintic.dot_base_loop1.body a b rem s01 s11 s21 s31
+      s41 i1)
+    (s0, s1, s2, s3, s4, i)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_base]:
+    Source: 'src/koala_bear/quintic.rs', lines 525:4-590:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.dot_base
+  (a : Slice koala_bear.quintic.Quintic) (b : Slice koala_bear.KoalaBear) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.quintic.Quintic) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.KoalaBear) b { «end» := n }
+  let (a2, b2, s0, s1, s2, s3, s4) ←
+    koala_bear.quintic.Quintic.dot_base_loop0 a1 b1 0#u64 0#u64 0#u64 0#u64
+      0#u64
+  let i2 := Slice.len a2
+  let i3 := Slice.len b2
+  let rem ← if i2 < i3
+              then ok (Slice.len a2)
+              else ok (Slice.len b2)
+  let (s01, s11, s21, s31, s41) ←
+    koala_bear.quintic.Quintic.dot_base_loop1 a2 b2 s0 s1 s2 s3 s4 rem 0#usize
+  let i4 ← koala_bear.quintic.red_u64 s01
+  let i5 ← koala_bear.quintic.red_u64 s11
+  let i6 ← koala_bear.quintic.red_u64 s21
+  let i7 ← koala_bear.quintic.red_u64 s31
+  let i8 ← koala_bear.quintic.red_u64 s41
+  ok (Array.make 5#usize [ i4, i5, i6, i7, i8 ])
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_product]: loop body 0:
+    Source: 'src/koala_bear/quintic.rs', lines 610:8-647:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.Quintic.dot_product_loop0.body
+  (d0 : Std.U64) (d1 : Std.U64) (d7 : Std.U64) (d8 : Std.U64)
+  (pa : Slice koala_bear.quintic.Quintic)
+  (pb : Slice koala_bear.quintic.Quintic) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × (Slice
+    koala_bear.quintic.Quintic) × (Slice koala_bear.quintic.Quintic)) (Std.U64
+    × Std.U64 × Std.U64 × Std.U64 × (Slice koala_bear.quintic.Quintic) ×
+    (Slice koala_bear.quintic.Quintic)))
+  := do
+  let i := Slice.len pa
+  if i >= 2#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 2#usize
+    then
+      let q ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize q 0#usize
+      let a0 ← lift (UScalar.cast .U64 i2)
+      let i3 ← Array.index_usize q 1#usize
+      let a1 ← lift (UScalar.cast .U64 i3)
+      let q1 ← Slice.index_usize pb 0#usize
+      let i4 ← Array.index_usize q1 0#usize
+      let b0 ← lift (UScalar.cast .U64 i4)
+      let i5 ← Array.index_usize q1 1#usize
+      let b1 ← lift (UScalar.cast .U64 i5)
+      let i6 ← lift (core.num.U64.wrapping_mul a0 b0)
+      let d01 ← lift (core.num.U64.wrapping_add d0 i6)
+      let i7 ← lift (core.num.U64.wrapping_mul a0 b1)
+      let i8 ← lift (core.num.U64.wrapping_add d1 i7)
+      let i9 ← lift (core.num.U64.wrapping_mul a1 b0)
+      let d11 ← lift (core.num.U64.wrapping_add i8 i9)
+      let q2 ← Slice.index_usize pa 1#usize
+      let i10 ← Array.index_usize q2 0#usize
+      let a01 ← lift (UScalar.cast .U64 i10)
+      let i11 ← Array.index_usize q2 1#usize
+      let a11 ← lift (UScalar.cast .U64 i11)
+      let q3 ← Slice.index_usize pb 1#usize
+      let i12 ← Array.index_usize q3 0#usize
+      let b01 ← lift (UScalar.cast .U64 i12)
+      let i13 ← Array.index_usize q3 1#usize
+      let b11 ← lift (UScalar.cast .U64 i13)
+      let i14 ← lift (core.num.U64.wrapping_mul a01 b01)
+      let i15 ← lift (core.num.U64.wrapping_add d01 i14)
+      let d02 ← i15 % koala_bear.quintic.P_U64
+      let i16 ← lift (core.num.U64.wrapping_mul a01 b11)
+      let i17 ← lift (core.num.U64.wrapping_add d11 i16)
+      let i18 ← lift (core.num.U64.wrapping_mul a11 b01)
+      let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+      let d12 ← i19 % koala_bear.quintic.P_U64
+      let i20 ← Array.index_usize q 3#usize
+      let a3 ← lift (UScalar.cast .U64 i20)
+      let i21 ← Array.index_usize q 4#usize
+      let a4 ← lift (UScalar.cast .U64 i21)
+      let i22 ← Array.index_usize q1 3#usize
+      let b3 ← lift (UScalar.cast .U64 i22)
+      let i23 ← Array.index_usize q1 4#usize
+      let b4 ← lift (UScalar.cast .U64 i23)
+      let i24 ← lift (core.num.U64.wrapping_mul a3 b4)
+      let i25 ← lift (core.num.U64.wrapping_add d7 i24)
+      let i26 ← lift (core.num.U64.wrapping_mul a4 b3)
+      let d71 ← lift (core.num.U64.wrapping_add i25 i26)
+      let i27 ← lift (core.num.U64.wrapping_mul a4 b4)
+      let d81 ← lift (core.num.U64.wrapping_add d8 i27)
+      let i28 ← Array.index_usize q2 3#usize
+      let a31 ← lift (UScalar.cast .U64 i28)
+      let i29 ← Array.index_usize q2 4#usize
+      let a41 ← lift (UScalar.cast .U64 i29)
+      let i30 ← Array.index_usize q3 3#usize
+      let b31 ← lift (UScalar.cast .U64 i30)
+      let i31 ← Array.index_usize q3 4#usize
+      let b41 ← lift (UScalar.cast .U64 i31)
+      let i32 ← lift (core.num.U64.wrapping_mul a31 b41)
+      let i33 ← lift (core.num.U64.wrapping_add d71 i32)
+      let i34 ← lift (core.num.U64.wrapping_mul a41 b31)
+      let i35 ← lift (core.num.U64.wrapping_add i33 i34)
+      let d72 ← i35 % koala_bear.quintic.P_U64
+      let i36 ← lift (core.num.U64.wrapping_mul a41 b41)
+      let i37 ← lift (core.num.U64.wrapping_add d81 i36)
+      let d82 ← i37 % koala_bear.quintic.P_U64
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.quintic.Quintic) pa { start := 2#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.quintic.Quintic) pb { start := 2#usize }
+      ok (cont (d02, d12, d72, d82, pa1, pb1))
+    else ok (done (d0, d1, d7, d8, pa, pb))
+  else ok (done (d0, d1, d7, d8, pa, pb))
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_product]: loop 0:
+    Source: 'src/koala_bear/quintic.rs', lines 610:8-647:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.Quintic.dot_product_loop0
+  (d0 : Std.U64) (d1 : Std.U64) (d7 : Std.U64) (d8 : Std.U64)
+  (pa : Slice koala_bear.quintic.Quintic)
+  (pb : Slice koala_bear.quintic.Quintic) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64 × (Slice
+    koala_bear.quintic.Quintic) × (Slice koala_bear.quintic.Quintic))
+  := do
+  loop
+    (fun (d01, d11, d71, d81, pa1, pb1) =>
+      koala_bear.quintic.Quintic.dot_product_loop0.body d01 d11 d71 d81 pa1
+      pb1)
+    (d0, d1, d7, d8, pa, pb)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_product]: loop body 1:
+    Source: 'src/koala_bear/quintic.rs', lines 675:8-694:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.Quintic.dot_product_loop1.body
+  (d2 : Std.U64) (d3 : Std.U64) (d6 : Std.U64)
+  (pa : Slice koala_bear.quintic.Quintic)
+  (pb : Slice koala_bear.quintic.Quintic) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × (Slice
+    koala_bear.quintic.Quintic) × (Slice koala_bear.quintic.Quintic)) (Std.U64
+    × Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (d2, d3, d6))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (d2, d3, d6))
+    else
+      let q ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize q 0#usize
+      let i1 ← lift (UScalar.cast .U64 i)
+      let q1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize q1 2#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+      let i5 ← lift (core.num.U64.wrapping_add d2 i4)
+      let i6 ← Array.index_usize q 1#usize
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let i8 ← Array.index_usize q1 1#usize
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let i10 ← lift (core.num.U64.wrapping_mul i7 i9)
+      let i11 ← lift (core.num.U64.wrapping_add i5 i10)
+      let i12 ← Array.index_usize q 2#usize
+      let i13 ← lift (UScalar.cast .U64 i12)
+      let i14 ← Array.index_usize q1 0#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let i17 ← lift (core.num.U64.wrapping_add i11 i16)
+      let d21 ← i17 % koala_bear.quintic.P_U64
+      let i18 ← Array.index_usize q 0#usize
+      let i19 ← lift (UScalar.cast .U64 i18)
+      let i20 ← Array.index_usize q1 3#usize
+      let i21 ← lift (UScalar.cast .U64 i20)
+      let i22 ← lift (core.num.U64.wrapping_mul i19 i21)
+      let i23 ← lift (core.num.U64.wrapping_add d3 i22)
+      let i24 ← Array.index_usize q 1#usize
+      let i25 ← lift (UScalar.cast .U64 i24)
+      let i26 ← Array.index_usize q1 2#usize
+      let i27 ← lift (UScalar.cast .U64 i26)
+      let i28 ← lift (core.num.U64.wrapping_mul i25 i27)
+      let i29 ← lift (core.num.U64.wrapping_add i23 i28)
+      let i30 ← Array.index_usize q 2#usize
+      let i31 ← lift (UScalar.cast .U64 i30)
+      let i32 ← Array.index_usize q1 1#usize
+      let i33 ← lift (UScalar.cast .U64 i32)
+      let i34 ← lift (core.num.U64.wrapping_mul i31 i33)
+      let i35 ← lift (core.num.U64.wrapping_add i29 i34)
+      let i36 ← Array.index_usize q 3#usize
+      let i37 ← lift (UScalar.cast .U64 i36)
+      let i38 ← Array.index_usize q1 0#usize
+      let i39 ← lift (UScalar.cast .U64 i38)
+      let i40 ← lift (core.num.U64.wrapping_mul i37 i39)
+      let i41 ← lift (core.num.U64.wrapping_add i35 i40)
+      let d31 ← i41 % koala_bear.quintic.P_U64
+      let i42 ← Array.index_usize q 2#usize
+      let i43 ← lift (UScalar.cast .U64 i42)
+      let i44 ← Array.index_usize q1 4#usize
+      let i45 ← lift (UScalar.cast .U64 i44)
+      let i46 ← lift (core.num.U64.wrapping_mul i43 i45)
+      let i47 ← lift (core.num.U64.wrapping_add d6 i46)
+      let i48 ← Array.index_usize q 3#usize
+      let i49 ← lift (UScalar.cast .U64 i48)
+      let i50 ← Array.index_usize q1 3#usize
+      let i51 ← lift (UScalar.cast .U64 i50)
+      let i52 ← lift (core.num.U64.wrapping_mul i49 i51)
+      let i53 ← lift (core.num.U64.wrapping_add i47 i52)
+      let i54 ← Array.index_usize q 4#usize
+      let i55 ← lift (UScalar.cast .U64 i54)
+      let i56 ← Array.index_usize q1 2#usize
+      let i57 ← lift (UScalar.cast .U64 i56)
+      let i58 ← lift (core.num.U64.wrapping_mul i55 i57)
+      let i59 ← lift (core.num.U64.wrapping_add i53 i58)
+      let d61 ← i59 % koala_bear.quintic.P_U64
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.quintic.Quintic) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.quintic.Quintic) pb { start := 1#usize }
+      ok (cont (d21, d31, d61, pa1, pb1))
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_product]: loop 1:
+    Source: 'src/koala_bear/quintic.rs', lines 675:8-694:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.Quintic.dot_product_loop1
+  (d2 : Std.U64) (d3 : Std.U64) (d6 : Std.U64)
+  (pa : Slice koala_bear.quintic.Quintic)
+  (pb : Slice koala_bear.quintic.Quintic) :
+  Result (Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (d21, d31, d61, pa1, pb1) =>
+      koala_bear.quintic.Quintic.dot_product_loop1.body d21 d31 d61 pa1 pb1)
+    (d2, d3, d6, pa, pb)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_product]: loop body 2:
+    Source: 'src/koala_bear/quintic.rs', lines 701:8-718:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.Quintic.dot_product_loop2.body
+  (d4 : Std.U64) (d5 : Std.U64) (pa : Slice koala_bear.quintic.Quintic)
+  (pb : Slice koala_bear.quintic.Quintic) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice koala_bear.quintic.Quintic)
+    × (Slice koala_bear.quintic.Quintic)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (d4, d5))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (d4, d5))
+    else
+      let q ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize q 0#usize
+      let i1 ← lift (UScalar.cast .U64 i)
+      let q1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize q1 4#usize
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
+      let i5 ← lift (core.num.U64.wrapping_add d4 i4)
+      let i6 ← Array.index_usize q 1#usize
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let i8 ← Array.index_usize q1 3#usize
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let i10 ← lift (core.num.U64.wrapping_mul i7 i9)
+      let i11 ← lift (core.num.U64.wrapping_add i5 i10)
+      let i12 ← Array.index_usize q 2#usize
+      let i13 ← lift (UScalar.cast .U64 i12)
+      let i14 ← Array.index_usize q1 2#usize
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let i16 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let i17 ← lift (core.num.U64.wrapping_add i11 i16)
+      let i18 ← Array.index_usize q 3#usize
+      let i19 ← lift (UScalar.cast .U64 i18)
+      let i20 ← Array.index_usize q1 1#usize
+      let i21 ← lift (UScalar.cast .U64 i20)
+      let i22 ← lift (core.num.U64.wrapping_mul i19 i21)
+      let i23 ← lift (core.num.U64.wrapping_add i17 i22)
+      let i24 ← i23 % koala_bear.quintic.P_U64
+      let i25 ← Array.index_usize q 4#usize
+      let i26 ← lift (UScalar.cast .U64 i25)
+      let i27 ← Array.index_usize q1 0#usize
+      let i28 ← lift (UScalar.cast .U64 i27)
+      let i29 ← lift (core.num.U64.wrapping_mul i26 i28)
+      let i30 ← lift (core.num.U64.wrapping_add i24 i29)
+      let d41 ← i30 % koala_bear.quintic.P_U64
+      let i31 ← Array.index_usize q 1#usize
+      let i32 ← lift (UScalar.cast .U64 i31)
+      let i33 ← Array.index_usize q1 4#usize
+      let i34 ← lift (UScalar.cast .U64 i33)
+      let i35 ← lift (core.num.U64.wrapping_mul i32 i34)
+      let i36 ← lift (core.num.U64.wrapping_add d5 i35)
+      let i37 ← Array.index_usize q 2#usize
+      let i38 ← lift (UScalar.cast .U64 i37)
+      let i39 ← Array.index_usize q1 3#usize
+      let i40 ← lift (UScalar.cast .U64 i39)
+      let i41 ← lift (core.num.U64.wrapping_mul i38 i40)
+      let i42 ← lift (core.num.U64.wrapping_add i36 i41)
+      let i43 ← Array.index_usize q 3#usize
+      let i44 ← lift (UScalar.cast .U64 i43)
+      let i45 ← Array.index_usize q1 2#usize
+      let i46 ← lift (UScalar.cast .U64 i45)
+      let i47 ← lift (core.num.U64.wrapping_mul i44 i46)
+      let i48 ← lift (core.num.U64.wrapping_add i42 i47)
+      let i49 ← Array.index_usize q 4#usize
+      let i50 ← lift (UScalar.cast .U64 i49)
+      let i51 ← Array.index_usize q1 1#usize
+      let i52 ← lift (UScalar.cast .U64 i51)
+      let i53 ← lift (core.num.U64.wrapping_mul i50 i52)
+      let i54 ← lift (core.num.U64.wrapping_add i48 i53)
+      let d51 ← i54 % koala_bear.quintic.P_U64
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.quintic.Quintic) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          koala_bear.quintic.Quintic) pb { start := 1#usize }
+      ok (cont (d41, d51, pa1, pb1))
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_product]: loop 2:
+    Source: 'src/koala_bear/quintic.rs', lines 701:8-718:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.Quintic.dot_product_loop2
+  (d4 : Std.U64) (d5 : Std.U64) (pa : Slice koala_bear.quintic.Quintic)
+  (pb : Slice koala_bear.quintic.Quintic) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (d41, d51, pa1, pb1) =>
+      koala_bear.quintic.Quintic.dot_product_loop2.body d41 d51 pa1 pb1)
+    (d4, d5, pa, pb)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::dot_product]:
+    Source: 'src/koala_bear/quintic.rs', lines 598:4-733:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.dot_product
+  (a : Slice koala_bear.quintic.Quintic) (b : Slice koala_bear.quintic.Quintic)
+  :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a_eq ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.quintic.Quintic) a { «end» := n }
+  let b_eq ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      koala_bear.quintic.Quintic) b { «end» := n }
+  let (d0, d1, d7, d8, pa, pb) ←
+    koala_bear.quintic.Quintic.dot_product_loop0 0#u64 0#u64 0#u64 0#u64 a_eq
+      b_eq
+  let b1 ← core.slice.Slice.is_empty pa
+  let (d01, d11, d71, d81) ←
+    if b1
+    then ok (d0, d1, d7, d8)
+    else
+      do
+      let b2 ← core.slice.Slice.is_empty pb
+      if b2
+      then ok (d0, d1, d7, d8)
+      else
+        let q ← Slice.index_usize pa 0#usize
+        let i2 ← Array.index_usize q 0#usize
+        let a0 ← lift (UScalar.cast .U64 i2)
+        let i3 ← Array.index_usize q 1#usize
+        let a1 ← lift (UScalar.cast .U64 i3)
+        let i4 ← Array.index_usize q 3#usize
+        let a3 ← lift (UScalar.cast .U64 i4)
+        let i5 ← Array.index_usize q 4#usize
+        let a4 ← lift (UScalar.cast .U64 i5)
+        let q1 ← Slice.index_usize pb 0#usize
+        let i6 ← Array.index_usize q1 0#usize
+        let b0 ← lift (UScalar.cast .U64 i6)
+        let i7 ← Array.index_usize q1 1#usize
+        let b11 ← lift (UScalar.cast .U64 i7)
+        let i8 ← Array.index_usize q1 3#usize
+        let b3 ← lift (UScalar.cast .U64 i8)
+        let i9 ← Array.index_usize q1 4#usize
+        let b4 ← lift (UScalar.cast .U64 i9)
+        let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
+        let i11 ← lift (core.num.U64.wrapping_add d0 i10)
+        let d02 ← i11 % koala_bear.quintic.P_U64
+        let i12 ← lift (core.num.U64.wrapping_mul a0 b11)
+        let i13 ← lift (core.num.U64.wrapping_add d1 i12)
+        let i14 ← lift (core.num.U64.wrapping_mul a1 b0)
+        let i15 ← lift (core.num.U64.wrapping_add i13 i14)
+        let d12 ← i15 % koala_bear.quintic.P_U64
+        let i16 ← lift (core.num.U64.wrapping_mul a3 b4)
+        let i17 ← lift (core.num.U64.wrapping_add d7 i16)
+        let i18 ← lift (core.num.U64.wrapping_mul a4 b3)
+        let i19 ← lift (core.num.U64.wrapping_add i17 i18)
+        let d72 ← i19 % koala_bear.quintic.P_U64
+        let i20 ← lift (core.num.U64.wrapping_mul a4 b4)
+        let i21 ← lift (core.num.U64.wrapping_add d8 i20)
+        let d82 ← i21 % koala_bear.quintic.P_U64
+        ok (d02, d12, d72, d82)
+  let (d2, d3, d6) ←
+    koala_bear.quintic.Quintic.dot_product_loop1 0#u64 0#u64 0#u64 a_eq b_eq
+  let (d4, d5) ←
+    koala_bear.quintic.Quintic.dot_product_loop2 0#u64 0#u64 a_eq b_eq
+  let i2 ← lift (core.num.U64.wrapping_add d01 d5)
+  let i3 ← lift (core.num.U64.wrapping_add i2 koala_bear.quintic.P_U64)
+  let i4 ← lift (core.num.U64.wrapping_sub i3 d81)
+  let i5 ← koala_bear.quintic.red1 i4
+  let i6 ← lift (core.num.U64.wrapping_add d11 d6)
+  let i7 ← koala_bear.quintic.red1 i6
+  let i8 ← lift (core.num.U64.wrapping_add d2 d71)
+  let i9 ← lift (core.num.U64.wrapping_add i8 d81)
+  let i10 ← lift (core.num.U64.wrapping_add i9 koala_bear.quintic.P_U64)
+  let i11 ← lift (core.num.U64.wrapping_sub i10 d5)
+  let i12 ← koala_bear.quintic.red1 i11
+  let i13 ← lift (core.num.U64.wrapping_add d3 d81)
+  let i14 ← lift (core.num.U64.wrapping_add i13 koala_bear.quintic.P_U64)
+  let i15 ← lift (core.num.U64.wrapping_sub i14 d6)
+  let i16 ← koala_bear.quintic.red1 i15
+  let i17 ← lift (core.num.U64.wrapping_add d4 koala_bear.quintic.P_U64)
+  let i18 ← lift (core.num.U64.wrapping_sub i17 d71)
+  let i19 ← koala_bear.quintic.red1 i18
+  ok (Array.make 5#usize [ i5, i7, i12, i16, i19 ])
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]: loop body 0:
+    Source: 'src/koala_bear/quintic.rs', lines 751:8-755:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.Quintic.batch_inv_loop0.body
+  (vals : Slice koala_bear.quintic.Quintic) (n : Std.Usize)
+  (scratch : Slice koala_bear.quintic.Quintic)
+  (acc : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result (ControlFlow ((Slice koala_bear.quintic.Quintic) ×
+    koala_bear.quintic.Quintic × Std.Usize) ((Slice
+    koala_bear.quintic.Quintic) × koala_bear.quintic.Quintic))
+  := do
+  if i < n
+  then
+    let s ← Slice.update scratch i acc
+    let q ← Slice.index_usize vals i
+    let acc1 ← koala_bear.quintic.Quintic.mul acc q
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i1))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]: loop 0:
+    Source: 'src/koala_bear/quintic.rs', lines 751:8-755:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.Quintic.batch_inv_loop0
+  (vals : Slice koala_bear.quintic.Quintic) (n : Std.Usize)
+  (scratch : Slice koala_bear.quintic.Quintic)
+  (acc : koala_bear.quintic.Quintic) (i : Std.Usize) :
+  Result ((Slice koala_bear.quintic.Quintic) × koala_bear.quintic.Quintic)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) =>
+      koala_bear.quintic.Quintic.batch_inv_loop0.body vals n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]: loop body 1:
+    Source: 'src/koala_bear/quintic.rs', lines 761:8-766:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.Quintic.batch_inv_loop1.body
+  (scratch : Slice koala_bear.quintic.Quintic)
+  (vals : Slice koala_bear.quintic.Quintic) (inv : koala_bear.quintic.Quintic)
+  (j : Std.Usize) :
+  Result (ControlFlow ((Slice koala_bear.quintic.Quintic) ×
+    koala_bear.quintic.Quintic × Std.Usize) (Slice
+    koala_bear.quintic.Quintic))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let cur ← Slice.index_usize vals j1
+    let q ← Slice.index_usize scratch j1
+    let q1 ← koala_bear.quintic.Quintic.mul q inv
+    let s ← Slice.update vals j1 q1
+    let inv1 ← koala_bear.quintic.Quintic.mul inv cur
+    ok (cont (s, inv1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]: loop 1:
+    Source: 'src/koala_bear/quintic.rs', lines 761:8-766:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.Quintic.batch_inv_loop1
+  (vals : Slice koala_bear.quintic.Quintic)
+  (scratch : Slice koala_bear.quintic.Quintic)
+  (inv : koala_bear.quintic.Quintic) (j : Std.Usize) :
+  Result (Slice koala_bear.quintic.Quintic)
+  := do
+  loop
+    (fun (vals1, inv1, j1) => koala_bear.quintic.Quintic.batch_inv_loop1.body
+      scratch vals1 inv1 j1)
+    (vals, inv, j)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::batch_inv]:
+    Source: 'src/koala_bear/quintic.rs', lines 740:4-768:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.batch_inv
+  (vals : Slice koala_bear.quintic.Quintic)
+  (scratch : Slice koala_bear.quintic.Quintic) :
+  Result (Bool × (Slice koala_bear.quintic.Quintic) × (Slice
+    koala_bear.quintic.Quintic))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          koala_bear.quintic.Quintic) scratch { «end» := n }
+      let (scratch2, acc) ←
+        koala_bear.quintic.Quintic.batch_inv_loop0 vals n scratch1
+          koala_bear.quintic.Quintic.ONE 0#usize
+      let o ← koala_bear.quintic.inv_f acc
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let vals1 ←
+          koala_bear.quintic.Quintic.batch_inv_loop1 vals scratch2 v n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Prepared}::mul_add]:
+    Source: 'src/koala_bear/quintic.rs', lines 812:4-865:5
+    Visibility: public -/
+def koala_bear.quintic.Prepared.mul_add
+  (self : koala_bear.quintic.Prepared) (x : koala_bear.quintic.Quintic)
+  (add : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize x 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize x 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize x 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize x 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize x 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let a := self.value
+  let b0 ← Array.index_usize a 0#usize
+  let b1 ← Array.index_usize a 1#usize
+  let b2 ← Array.index_usize a 2#usize
+  let b3 ← Array.index_usize a 3#usize
+  let b4 ← Array.index_usize a 4#usize
+  let i5 ← lift (UScalar.cast .U64 b0)
+  let i6 ← lift (core.num.U64.wrapping_mul a0 i5)
+  let i7 ← lift (UScalar.cast .U64 b4)
+  let i8 ← lift (core.num.U64.wrapping_mul a1 i7)
+  let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+  let i10 ← lift (UScalar.cast .U64 b3)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 i10)
+  let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+  let i13 ← lift (UScalar.cast .U64 b2)
+  let i14 ← lift (core.num.U64.wrapping_mul a3 i13)
+  let i15 ← lift (core.num.U64.wrapping_add i12 i14)
+  let i16 ← i15 % koala_bear.quintic.P_U64
+  let i17 ← lift (UScalar.cast .U64 self.d1)
+  let i18 ← lift (core.num.U64.wrapping_mul a4 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i16 i18)
+  let i20 ← Array.index_usize add 0#usize
+  let i21 ← lift (UScalar.cast .U64 i20)
+  let i22 ← lift (core.num.U64.wrapping_add i19 i21)
+  let r0 ← koala_bear.quintic.red1 i22
+  let i23 ← lift (UScalar.cast .U64 b1)
+  let i24 ← lift (core.num.U64.wrapping_mul a0 i23)
+  let i25 ← lift (UScalar.cast .U64 b0)
+  let i26 ← lift (core.num.U64.wrapping_mul a1 i25)
+  let i27 ← lift (core.num.U64.wrapping_add i24 i26)
+  let i28 ← lift (UScalar.cast .U64 b4)
+  let i29 ← lift (core.num.U64.wrapping_mul a2 i28)
+  let i30 ← lift (core.num.U64.wrapping_add i27 i29)
+  let i31 ← lift (UScalar.cast .U64 b3)
+  let i32 ← lift (core.num.U64.wrapping_mul a3 i31)
+  let i33 ← lift (core.num.U64.wrapping_add i30 i32)
+  let i34 ← i33 % koala_bear.quintic.P_U64
+  let i35 ← lift (UScalar.cast .U64 b2)
+  let i36 ← lift (core.num.U64.wrapping_mul a4 i35)
+  let i37 ← lift (core.num.U64.wrapping_add i34 i36)
+  let i38 ← Array.index_usize add 1#usize
+  let i39 ← lift (UScalar.cast .U64 i38)
+  let i40 ← lift (core.num.U64.wrapping_add i37 i39)
+  let r1 ← koala_bear.quintic.red1 i40
+  let i41 ← lift (UScalar.cast .U64 b2)
+  let i42 ← lift (core.num.U64.wrapping_mul a0 i41)
+  let i43 ← lift (UScalar.cast .U64 self.d1)
+  let i44 ← lift (core.num.U64.wrapping_mul a1 i43)
+  let i45 ← lift (core.num.U64.wrapping_add i42 i44)
+  let i46 ← lift (UScalar.cast .U64 self.d0)
+  let i47 ← lift (core.num.U64.wrapping_mul a2 i46)
+  let i48 ← lift (core.num.U64.wrapping_add i45 i47)
+  let i49 ← lift (UScalar.cast .U64 self.d2)
+  let i50 ← lift (core.num.U64.wrapping_mul a3 i49)
+  let i51 ← lift (core.num.U64.wrapping_add i48 i50)
+  let i52 ← i51 % koala_bear.quintic.P_U64
+  let i53 ← lift (UScalar.cast .U64 self.d3)
+  let i54 ← lift (core.num.U64.wrapping_mul a4 i53)
+  let i55 ← lift (core.num.U64.wrapping_add i52 i54)
+  let i56 ← Array.index_usize add 2#usize
+  let i57 ← lift (UScalar.cast .U64 i56)
+  let i58 ← lift (core.num.U64.wrapping_add i55 i57)
+  let r2 ← koala_bear.quintic.red1 i58
+  let i59 ← lift (UScalar.cast .U64 b3)
+  let i60 ← lift (core.num.U64.wrapping_mul a0 i59)
+  let i61 ← lift (UScalar.cast .U64 b2)
+  let i62 ← lift (core.num.U64.wrapping_mul a1 i61)
+  let i63 ← lift (core.num.U64.wrapping_add i60 i62)
+  let i64 ← lift (UScalar.cast .U64 self.d1)
+  let i65 ← lift (core.num.U64.wrapping_mul a2 i64)
+  let i66 ← lift (core.num.U64.wrapping_add i63 i65)
+  let i67 ← lift (UScalar.cast .U64 self.d0)
+  let i68 ← lift (core.num.U64.wrapping_mul a3 i67)
+  let i69 ← lift (core.num.U64.wrapping_add i66 i68)
+  let i70 ← i69 % koala_bear.quintic.P_U64
+  let i71 ← lift (UScalar.cast .U64 self.d2)
+  let i72 ← lift (core.num.U64.wrapping_mul a4 i71)
+  let i73 ← lift (core.num.U64.wrapping_add i70 i72)
+  let i74 ← Array.index_usize add 3#usize
+  let i75 ← lift (UScalar.cast .U64 i74)
+  let i76 ← lift (core.num.U64.wrapping_add i73 i75)
+  let r3 ← koala_bear.quintic.red1 i76
+  let i77 ← lift (UScalar.cast .U64 b4)
+  let i78 ← lift (core.num.U64.wrapping_mul a0 i77)
+  let i79 ← lift (UScalar.cast .U64 b3)
+  let i80 ← lift (core.num.U64.wrapping_mul a1 i79)
+  let i81 ← lift (core.num.U64.wrapping_add i78 i80)
+  let i82 ← lift (UScalar.cast .U64 b2)
+  let i83 ← lift (core.num.U64.wrapping_mul a2 i82)
+  let i84 ← lift (core.num.U64.wrapping_add i81 i83)
+  let i85 ← lift (UScalar.cast .U64 self.d1)
+  let i86 ← lift (core.num.U64.wrapping_mul a3 i85)
+  let i87 ← lift (core.num.U64.wrapping_add i84 i86)
+  let i88 ← i87 % koala_bear.quintic.P_U64
+  let i89 ← lift (UScalar.cast .U64 self.d0)
+  let i90 ← lift (core.num.U64.wrapping_mul a4 i89)
+  let i91 ← lift (core.num.U64.wrapping_add i88 i90)
+  let i92 ← Array.index_usize add 4#usize
+  let i93 ← lift (UScalar.cast .U64 i92)
+  let i94 ← lift (core.num.U64.wrapping_add i91 i93)
+  let r4 ← koala_bear.quintic.red1 i94
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Prepared}::new]:
+    Source: 'src/koala_bear/quintic.rs', lines 801:4-808:5
+    Visibility: public -/
+def koala_bear.quintic.Prepared.new
+  (value : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Prepared
+  := do
+  let b0 ← Array.index_usize value 0#usize
+  let b1 ← Array.index_usize value 1#usize
+  let b2 ← Array.index_usize value 2#usize
+  let b3 ← Array.index_usize value 3#usize
+  let b4 ← Array.index_usize value 4#usize
+  let i ← lift (UScalar.cast .U64 b0)
+  let i1 ← lift (core.num.U64.wrapping_add i koala_bear.quintic.P_U64)
+  let i2 ← lift (UScalar.cast .U64 b3)
+  let i3 ← lift (core.num.U64.wrapping_sub i1 i2)
+  let d0 ← koala_bear.quintic.red1 i3
+  let i4 ← lift (UScalar.cast .U64 b1)
+  let i5 ← lift (core.num.U64.wrapping_add i4 koala_bear.quintic.P_U64)
+  let i6 ← lift (UScalar.cast .U64 b4)
+  let i7 ← lift (core.num.U64.wrapping_sub i5 i6)
+  let d1 ← koala_bear.quintic.red1 i7
+  let i8 ← lift (UScalar.cast .U64 b4)
+  let i9 ← lift (core.num.U64.wrapping_add i8 koala_bear.quintic.P_U64)
+  let i10 ← lift (UScalar.cast .U64 b2)
+  let i11 ← lift (core.num.U64.wrapping_sub i9 i10)
+  let d2 ← koala_bear.quintic.red1 i11
+  let i12 ← lift (UScalar.cast .U64 b3)
+  let i13 ← lift (core.num.U64.wrapping_add i12 koala_bear.quintic.P_U64)
+  let i14 ← lift (UScalar.cast .U64 d1)
+  let i15 ← lift (core.num.U64.wrapping_sub i13 i14)
+  let d3 ← koala_bear.quintic.red1 i15
+  ok { value := value, d0, d1, d2, d3 }
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::eval_poly]: loop body 0:
+    Source: 'src/koala_bear/quintic.rs', lines 778:8-781:9
+    Visibility: public -/
+@[rust_loop_body]
+def koala_bear.quintic.Quintic.eval_poly_loop.body
+  (coeffs : Slice koala_bear.quintic.Quintic)
+  (px : koala_bear.quintic.Prepared) (acc : koala_bear.quintic.Quintic)
+  (i : Std.Usize) :
+  Result (ControlFlow (koala_bear.quintic.Quintic × Std.Usize)
+    koala_bear.quintic.Quintic)
+  := do
+  if i > 0#usize
+  then
+    let i1 ← lift (core.num.Usize.wrapping_sub i 1#usize)
+    let q ← Slice.index_usize coeffs i1
+    let acc1 ← koala_bear.quintic.Prepared.mul_add px acc q
+    ok (cont (acc1, i1))
+  else ok (done acc)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::eval_poly]: loop 0:
+    Source: 'src/koala_bear/quintic.rs', lines 778:8-781:9
+    Visibility: public -/
+@[rust_loop]
+def koala_bear.quintic.Quintic.eval_poly_loop
+  (coeffs : Slice koala_bear.quintic.Quintic)
+  (px : koala_bear.quintic.Prepared) (acc : koala_bear.quintic.Quintic)
+  (i : Std.Usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  loop
+    (fun (acc1, i1) => koala_bear.quintic.Quintic.eval_poly_loop.body coeffs px
+      acc1 i1)
+    (acc, i)
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Quintic}::eval_poly]:
+    Source: 'src/koala_bear/quintic.rs', lines 774:4-783:5
+    Visibility: public -/
+def koala_bear.quintic.Quintic.eval_poly
+  (coeffs : Slice koala_bear.quintic.Quintic) (x : koala_bear.quintic.Quintic)
+  :
+  Result koala_bear.quintic.Quintic
+  := do
+  let px ← koala_bear.quintic.Prepared.new x
+  let i := Slice.len coeffs
+  koala_bear.quintic.Quintic.eval_poly_loop coeffs px
+    koala_bear.quintic.Quintic.ZERO i
+
+/-- [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::Prepared}::clone]:
+    Source: 'src/koala_bear/quintic.rs', lines 788:9-788:14
+    Visibility: public -/
+def koala_bear.quintic.Prepared.Insts.CoreCloneClone.clone
+  (self : koala_bear.quintic.Prepared) :
+  Result koala_bear.quintic.Prepared
+  := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::Prepared}]
+    Source: 'src/koala_bear/quintic.rs', lines 788:9-788:14 -/
+@[reducible]
+def koala_bear.quintic.Prepared.Insts.CoreCloneClone : core.clone.Clone
+  koala_bear.quintic.Prepared := {
+  clone := koala_bear.quintic.Prepared.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::marker::Copy for solmath_fields::koala_bear::quintic::Prepared}]
+    Source: 'src/koala_bear/quintic.rs', lines 788:16-788:20 -/
+@[reducible]
+def koala_bear.quintic.Prepared.Insts.CoreMarkerCopy : core.marker.Copy
+  koala_bear.quintic.Prepared := {
+  cloneInst := koala_bear.quintic.Prepared.Insts.CoreCloneClone
+}
+
+/-- [solmath_fields::koala_bear::quintic::{solmath_fields::koala_bear::quintic::Prepared}::mul]:
+    Source: 'src/koala_bear/quintic.rs', lines 869:4-917:5
+    Visibility: public -/
+def koala_bear.quintic.Prepared.mul
+  (self : koala_bear.quintic.Prepared) (x : koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let i ← Array.index_usize x 0#usize
+  let a0 ← lift (UScalar.cast .U64 i)
+  let i1 ← Array.index_usize x 1#usize
+  let a1 ← lift (UScalar.cast .U64 i1)
+  let i2 ← Array.index_usize x 2#usize
+  let a2 ← lift (UScalar.cast .U64 i2)
+  let i3 ← Array.index_usize x 3#usize
+  let a3 ← lift (UScalar.cast .U64 i3)
+  let i4 ← Array.index_usize x 4#usize
+  let a4 ← lift (UScalar.cast .U64 i4)
+  let a := self.value
+  let b0 ← Array.index_usize a 0#usize
+  let b1 ← Array.index_usize a 1#usize
+  let b2 ← Array.index_usize a 2#usize
+  let b3 ← Array.index_usize a 3#usize
+  let b4 ← Array.index_usize a 4#usize
+  let i5 ← lift (UScalar.cast .U64 b0)
+  let i6 ← lift (core.num.U64.wrapping_mul a0 i5)
+  let i7 ← lift (UScalar.cast .U64 b4)
+  let i8 ← lift (core.num.U64.wrapping_mul a1 i7)
+  let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+  let i10 ← lift (UScalar.cast .U64 b3)
+  let i11 ← lift (core.num.U64.wrapping_mul a2 i10)
+  let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+  let i13 ← lift (UScalar.cast .U64 b2)
+  let i14 ← lift (core.num.U64.wrapping_mul a3 i13)
+  let i15 ← lift (core.num.U64.wrapping_add i12 i14)
+  let i16 ← i15 % koala_bear.quintic.P_U64
+  let i17 ← lift (UScalar.cast .U64 self.d1)
+  let i18 ← lift (core.num.U64.wrapping_mul a4 i17)
+  let i19 ← lift (core.num.U64.wrapping_add i16 i18)
+  let r0 ← koala_bear.quintic.red1 i19
+  let i20 ← lift (UScalar.cast .U64 b1)
+  let i21 ← lift (core.num.U64.wrapping_mul a0 i20)
+  let i22 ← lift (UScalar.cast .U64 b0)
+  let i23 ← lift (core.num.U64.wrapping_mul a1 i22)
+  let i24 ← lift (core.num.U64.wrapping_add i21 i23)
+  let i25 ← lift (UScalar.cast .U64 b4)
+  let i26 ← lift (core.num.U64.wrapping_mul a2 i25)
+  let i27 ← lift (core.num.U64.wrapping_add i24 i26)
+  let i28 ← lift (UScalar.cast .U64 b3)
+  let i29 ← lift (core.num.U64.wrapping_mul a3 i28)
+  let i30 ← lift (core.num.U64.wrapping_add i27 i29)
+  let i31 ← i30 % koala_bear.quintic.P_U64
+  let i32 ← lift (UScalar.cast .U64 b2)
+  let i33 ← lift (core.num.U64.wrapping_mul a4 i32)
+  let i34 ← lift (core.num.U64.wrapping_add i31 i33)
+  let r1 ← koala_bear.quintic.red1 i34
+  let i35 ← lift (UScalar.cast .U64 b2)
+  let i36 ← lift (core.num.U64.wrapping_mul a0 i35)
+  let i37 ← lift (UScalar.cast .U64 self.d1)
+  let i38 ← lift (core.num.U64.wrapping_mul a1 i37)
+  let i39 ← lift (core.num.U64.wrapping_add i36 i38)
+  let i40 ← lift (UScalar.cast .U64 self.d0)
+  let i41 ← lift (core.num.U64.wrapping_mul a2 i40)
+  let i42 ← lift (core.num.U64.wrapping_add i39 i41)
+  let i43 ← lift (UScalar.cast .U64 self.d2)
+  let i44 ← lift (core.num.U64.wrapping_mul a3 i43)
+  let i45 ← lift (core.num.U64.wrapping_add i42 i44)
+  let i46 ← i45 % koala_bear.quintic.P_U64
+  let i47 ← lift (UScalar.cast .U64 self.d3)
+  let i48 ← lift (core.num.U64.wrapping_mul a4 i47)
+  let i49 ← lift (core.num.U64.wrapping_add i46 i48)
+  let r2 ← koala_bear.quintic.red1 i49
+  let i50 ← lift (UScalar.cast .U64 b3)
+  let i51 ← lift (core.num.U64.wrapping_mul a0 i50)
+  let i52 ← lift (UScalar.cast .U64 b2)
+  let i53 ← lift (core.num.U64.wrapping_mul a1 i52)
+  let i54 ← lift (core.num.U64.wrapping_add i51 i53)
+  let i55 ← lift (UScalar.cast .U64 self.d1)
+  let i56 ← lift (core.num.U64.wrapping_mul a2 i55)
+  let i57 ← lift (core.num.U64.wrapping_add i54 i56)
+  let i58 ← lift (UScalar.cast .U64 self.d0)
+  let i59 ← lift (core.num.U64.wrapping_mul a3 i58)
+  let i60 ← lift (core.num.U64.wrapping_add i57 i59)
+  let i61 ← i60 % koala_bear.quintic.P_U64
+  let i62 ← lift (UScalar.cast .U64 self.d2)
+  let i63 ← lift (core.num.U64.wrapping_mul a4 i62)
+  let i64 ← lift (core.num.U64.wrapping_add i61 i63)
+  let r3 ← koala_bear.quintic.red1 i64
+  let i65 ← lift (UScalar.cast .U64 b4)
+  let i66 ← lift (core.num.U64.wrapping_mul a0 i65)
+  let i67 ← lift (UScalar.cast .U64 b3)
+  let i68 ← lift (core.num.U64.wrapping_mul a1 i67)
+  let i69 ← lift (core.num.U64.wrapping_add i66 i68)
+  let i70 ← lift (UScalar.cast .U64 b2)
+  let i71 ← lift (core.num.U64.wrapping_mul a2 i70)
+  let i72 ← lift (core.num.U64.wrapping_add i69 i71)
+  let i73 ← lift (UScalar.cast .U64 self.d1)
+  let i74 ← lift (core.num.U64.wrapping_mul a3 i73)
+  let i75 ← lift (core.num.U64.wrapping_add i72 i74)
+  let i76 ← i75 % koala_bear.quintic.P_U64
+  let i77 ← lift (UScalar.cast .U64 self.d0)
+  let i78 ← lift (core.num.U64.wrapping_mul a4 i77)
+  let i79 ← lift (core.num.U64.wrapping_add i76 i78)
+  let r4 ← koala_bear.quintic.red1 i79
+  ok (Array.make 5#usize [ r0, r1, r2, r3, r4 ])
+
+/-- [solmath_fields::koala_bear::quintic::pack_base4::P3]
+    Source: 'src/koala_bear/quintic.rs', lines 933:4-933:30 -/
+@[global_simps, irreducible]
+def koala_bear.quintic.pack_base4.P3 : Result Std.U64 :=
+  3#u64 * koala_bear.quintic.P_U64
+
+/-- [solmath_fields::koala_bear::quintic::pack_base4::P2]
+    Source: 'src/koala_bear/quintic.rs', lines 932:4-932:30 -/
+@[global_simps, irreducible]
+def koala_bear.quintic.pack_base4.P2 : Result Std.U64 :=
+  2#u64 * koala_bear.quintic.P_U64
+
+/-- [solmath_fields::koala_bear::quintic::pack_base4]:
+    Source: 'src/koala_bear/quintic.rs', lines 922:0-962:1
+    Visibility: public -/
+def koala_bear.quintic.pack_base4
+  (x : Slice koala_bear.quintic.Quintic) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let q ← Slice.index_usize x 0#usize
+  let q1 ← Slice.index_usize x 1#usize
+  let q2 ← Slice.index_usize x 2#usize
+  let q3 ← Slice.index_usize x 3#usize
+  let i ← Array.index_usize q1 4#usize
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← Array.index_usize q2 3#usize
+  let i3 ← lift (UScalar.cast .U64 i2)
+  let i4 ← lift (core.num.U64.wrapping_add i1 i3)
+  let i5 ← Array.index_usize q3 2#usize
+  let i6 ← lift (UScalar.cast .U64 i5)
+  let t0 ← lift (core.num.U64.wrapping_add i4 i6)
+  let i7 ← Array.index_usize q2 4#usize
+  let i8 ← lift (UScalar.cast .U64 i7)
+  let i9 ← Array.index_usize q3 3#usize
+  let i10 ← lift (UScalar.cast .U64 i9)
+  let t1 ← lift (core.num.U64.wrapping_add i8 i10)
+  let i11 ← Array.index_usize q3 4#usize
+  let t2 ← lift (UScalar.cast .U64 i11)
+  let i12 ← Array.index_usize q 0#usize
+  let i13 ← lift (UScalar.cast .U64 i12)
+  let i14 ← lift (core.num.U64.wrapping_add i13 t0)
+  let i15 ← koala_bear.quintic.red1 i14
+  let i16 ← Array.index_usize q 1#usize
+  let i17 ← lift (UScalar.cast .U64 i16)
+  let i18 ← Array.index_usize q1 0#usize
+  let i19 ← lift (UScalar.cast .U64 i18)
+  let i20 ← lift (core.num.U64.wrapping_add i17 i19)
+  let i21 ← lift (core.num.U64.wrapping_add i20 t1)
+  let i22 ← koala_bear.quintic.red1 i21
+  let i23 ← Array.index_usize q 2#usize
+  let i24 ← lift (UScalar.cast .U64 i23)
+  let i25 ← Array.index_usize q1 1#usize
+  let i26 ← lift (UScalar.cast .U64 i25)
+  let i27 ← lift (core.num.U64.wrapping_add i24 i26)
+  let i28 ← Array.index_usize q2 0#usize
+  let i29 ← lift (UScalar.cast .U64 i28)
+  let i30 ← lift (core.num.U64.wrapping_add i27 i29)
+  let i31 ← lift (core.num.U64.wrapping_add i30 t2)
+  let i32 ← koala_bear.quintic.pack_base4.P3
+  let i33 ← lift (core.num.U64.wrapping_add i31 i32)
+  let i34 ← lift (core.num.U64.wrapping_sub i33 t0)
+  let i35 ← koala_bear.quintic.red1 i34
+  let i36 ← Array.index_usize q 3#usize
+  let i37 ← lift (UScalar.cast .U64 i36)
+  let i38 ← Array.index_usize q1 2#usize
+  let i39 ← lift (UScalar.cast .U64 i38)
+  let i40 ← lift (core.num.U64.wrapping_add i37 i39)
+  let i41 ← Array.index_usize q2 1#usize
+  let i42 ← lift (UScalar.cast .U64 i41)
+  let i43 ← lift (core.num.U64.wrapping_add i40 i42)
+  let i44 ← Array.index_usize q3 0#usize
+  let i45 ← lift (UScalar.cast .U64 i44)
+  let i46 ← lift (core.num.U64.wrapping_add i43 i45)
+  let i47 ← koala_bear.quintic.pack_base4.P2
+  let i48 ← lift (core.num.U64.wrapping_add i46 i47)
+  let i49 ← lift (core.num.U64.wrapping_sub i48 t1)
+  let i50 ← koala_bear.quintic.red1 i49
+  let i51 ← Array.index_usize q 4#usize
+  let i52 ← lift (UScalar.cast .U64 i51)
+  let i53 ← Array.index_usize q1 3#usize
+  let i54 ← lift (UScalar.cast .U64 i53)
+  let i55 ← lift (core.num.U64.wrapping_add i52 i54)
+  let i56 ← Array.index_usize q2 2#usize
+  let i57 ← lift (UScalar.cast .U64 i56)
+  let i58 ← lift (core.num.U64.wrapping_add i55 i57)
+  let i59 ← Array.index_usize q3 1#usize
+  let i60 ← lift (UScalar.cast .U64 i59)
+  let i61 ← lift (core.num.U64.wrapping_add i58 i60)
+  let i62 ← lift (core.num.U64.wrapping_add i61 koala_bear.quintic.P_U64)
+  let i63 ← lift (core.num.U64.wrapping_sub i62 t2)
+  let i64 ← koala_bear.quintic.red1 i63
+  ok (Array.make 5#usize [ i15, i22, i35, i50, i64 ])
+
+/-- [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::DenseDot}::clone]:
+    Source: 'src/koala_bear/quintic.rs', lines 966:9-966:14
+    Visibility: public -/
+def koala_bear.quintic.DenseDot.Insts.CoreCloneClone.clone
+  (self : koala_bear.quintic.DenseDot) :
+  Result koala_bear.quintic.DenseDot
+  := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::DenseDot}]
+    Source: 'src/koala_bear/quintic.rs', lines 966:9-966:14 -/
+@[reducible]
+def koala_bear.quintic.DenseDot.Insts.CoreCloneClone : core.clone.Clone
+  koala_bear.quintic.DenseDot := {
+  clone := koala_bear.quintic.DenseDot.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::marker::Copy for solmath_fields::koala_bear::quintic::DenseDot}]
+    Source: 'src/koala_bear/quintic.rs', lines 966:16-966:20 -/
+@[reducible]
+def koala_bear.quintic.DenseDot.Insts.CoreMarkerCopy : core.marker.Copy
+  koala_bear.quintic.DenseDot := {
+  cloneInst := koala_bear.quintic.DenseDot.Insts.CoreCloneClone
+}
+
+/-- [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::ScalarDot}::clone]:
+    Source: 'src/koala_bear/quintic.rs', lines 1003:9-1003:14
+    Visibility: public -/
+def koala_bear.quintic.ScalarDot.Insts.CoreCloneClone.clone
+  (self : koala_bear.quintic.ScalarDot) :
+  Result koala_bear.quintic.ScalarDot
+  := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::clone::Clone for solmath_fields::koala_bear::quintic::ScalarDot}]
+    Source: 'src/koala_bear/quintic.rs', lines 1003:9-1003:14 -/
+@[reducible]
+def koala_bear.quintic.ScalarDot.Insts.CoreCloneClone : core.clone.Clone
+  koala_bear.quintic.ScalarDot := {
+  clone := koala_bear.quintic.ScalarDot.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::koala_bear::quintic::{impl core::marker::Copy for solmath_fields::koala_bear::quintic::ScalarDot}]
+    Source: 'src/koala_bear/quintic.rs', lines 1003:16-1003:20 -/
+@[reducible]
+def koala_bear.quintic.ScalarDot.Insts.CoreMarkerCopy : core.marker.Copy
+  koala_bear.quintic.ScalarDot := {
+  cloneInst := koala_bear.quintic.ScalarDot.Insts.CoreCloneClone
+}
+
+/-- [solmath_fields::koala_bear::quintic::base_dot]:
+    Source: 'src/koala_bear/quintic.rs', lines 1053:0-1055:1
+    Visibility: public -/
+def koala_bear.quintic.base_dot
+  (x : Slice koala_bear.quintic.Quintic) (w : Slice koala_bear.KoalaBear) :
+  Result koala_bear.quintic.Quintic
+  := do
+  koala_bear.quintic.Quintic.dot_base x w
+
+/-- [solmath_fields::koala_bear::quintic::sum_products3_prepared]:
+    Source: 'src/koala_bear/quintic.rs', lines 1059:0-1065:1
+    Visibility: public -/
+def koala_bear.quintic.sum_products3_prepared
+  (x : Array koala_bear.quintic.Prepared 3#usize)
+  (y : Array koala_bear.quintic.Quintic 3#usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let dot ← koala_bear.quintic.DenseDot.new
+  let p ← Array.index_usize x 0#usize
+  let q ← Array.index_usize y 0#usize
+  let dot1 ← koala_bear.quintic.DenseDot.push dot p.value q
+  let p1 ← Array.index_usize x 1#usize
+  let q1 ← Array.index_usize y 1#usize
+  let dot2 ← koala_bear.quintic.DenseDot.push dot1 p1.value q1
+  let p2 ← Array.index_usize x 2#usize
+  let q2 ← Array.index_usize y 2#usize
+  let dot3 ← koala_bear.quintic.DenseDot.push dot2 p2.value q2
+  koala_bear.quintic.DenseDot.finish dot3
+
+/-- [solmath_fields::koala_bear::quintic::sum_products2]:
+    Source: 'src/koala_bear/quintic.rs', lines 1069:0-1074:1
+    Visibility: public -/
+def koala_bear.quintic.sum_products2
+  (x : Array koala_bear.quintic.Quintic 2#usize)
+  (y : Array koala_bear.quintic.Quintic 2#usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let dot ← koala_bear.quintic.DenseDot.new
+  let q ← Array.index_usize x 0#usize
+  let q1 ← Array.index_usize y 0#usize
+  let dot1 ← koala_bear.quintic.DenseDot.push dot q q1
+  let q2 ← Array.index_usize x 1#usize
+  let q3 ← Array.index_usize y 1#usize
+  let dot2 ← koala_bear.quintic.DenseDot.push dot1 q2 q3
+  koala_bear.quintic.DenseDot.finish dot2
+
+/-- [solmath_fields::koala_bear::quintic::sum_products3]:
+    Source: 'src/koala_bear/quintic.rs', lines 1078:0-1084:1
+    Visibility: public -/
+def koala_bear.quintic.sum_products3
+  (x : Array koala_bear.quintic.Quintic 3#usize)
+  (y : Array koala_bear.quintic.Quintic 3#usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let dot ← koala_bear.quintic.DenseDot.new
+  let q ← Array.index_usize x 0#usize
+  let q1 ← Array.index_usize y 0#usize
+  let dot1 ← koala_bear.quintic.DenseDot.push dot q q1
+  let q2 ← Array.index_usize x 1#usize
+  let q3 ← Array.index_usize y 1#usize
+  let dot2 ← koala_bear.quintic.DenseDot.push dot1 q2 q3
+  let q4 ← Array.index_usize x 2#usize
+  let q5 ← Array.index_usize y 2#usize
+  let dot3 ← koala_bear.quintic.DenseDot.push dot2 q4 q5
+  koala_bear.quintic.DenseDot.finish dot3
+
+/-- [solmath_fields::koala_bear::quintic::sum_products4]:
+    Source: 'src/koala_bear/quintic.rs', lines 1088:0-1095:1
+    Visibility: public -/
+def koala_bear.quintic.sum_products4
+  (x : Array koala_bear.quintic.Quintic 4#usize)
+  (y : Array koala_bear.quintic.Quintic 4#usize) :
+  Result koala_bear.quintic.Quintic
+  := do
+  let dot ← koala_bear.quintic.DenseDot.new
+  let q ← Array.index_usize x 0#usize
+  let q1 ← Array.index_usize y 0#usize
+  let dot1 ← koala_bear.quintic.DenseDot.push dot q q1
+  let q2 ← Array.index_usize x 1#usize
+  let q3 ← Array.index_usize y 1#usize
+  let dot2 ← koala_bear.quintic.DenseDot.push dot1 q2 q3
+  let q4 ← Array.index_usize x 2#usize
+  let q5 ← Array.index_usize y 2#usize
+  let dot3 ← koala_bear.quintic.DenseDot.push dot2 q4 q5
+  let q6 ← Array.index_usize x 3#usize
+  let q7 ← Array.index_usize y 3#usize
+  let dot4 ← koala_bear.quintic.DenseDot.push dot3 q6 q7
+  koala_bear.quintic.DenseDot.finish dot4
 
 /-- [solmath_fields::m31::P]
     Source: 'src/m31.rs', lines 2:0-2:31

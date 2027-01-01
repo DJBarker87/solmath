@@ -123,6 +123,64 @@
 | `kb4.dot_product` | KoalaBear Ext4 dot_product, 256 terms | 21,981 |  |  |  |  |  |
 | `kb4.batch_inv` | KoalaBear Ext4 batch_inv, 64 elements | 7,289 |  |  |  |  |  |
 | `kb4.eval_poly` | KoalaBear Ext4 eval_poly, 64 terms | 4,536 |  |  |  |  |  |
+| `bb5.add` | BabyBear Ext5 add | 20.4 | 36.5 / 62.3 |  |  |  |  |
+| `bb5.sub` | BabyBear Ext5 sub | 22.1 | 59.4 |  |  |  |  |
+| `bb5.neg` | BabyBear Ext5 neg incl. black_box | 32.8 |  |  |  |  |  |
+| `bb5.mul` | BabyBear Ext5 mul | 118 | 295 / 375 |  |  |  |  |
+| `bb5.square` | BabyBear Ext5 square | 61.2 | 216 / 242 |  |  |  |  |
+| `bb5.mul_base` | BabyBear Ext5 mul by base | 11.9 |  |  |  |  |  |
+| `bb5.frobenius` | BabyBear Ext5 frobenius | 9.62 | 85.8 |  |  |  |  |
+| `bb5.inv` | BabyBear Ext5 inverse | 374 | 1,976 / 2,573 |  |  |  |  |
+| `bb5.bytes` | BabyBear Ext5 to/from_le_bytes round trip | 27.8 |  |  |  |  |  |
+| `bb5.dot_base` | BabyBear Ext5 dot_base, 256 terms | 6,141 |  |  |  |  |  |
+| `bb5.dot_product` | BabyBear Ext5 dot_product, 256 terms | 35,305 |  |  |  |  |  |
+| `bb5.batch_inv` | BabyBear Ext5 batch_inv, 64 elements | 27,103 |  |  |  |  |  |
+| `bb5.eval_poly` | BabyBear Ext5 eval_poly, 64 terms | 8,646 |  |  |  |  |  |
+| `bb5.mul_add` | BabyBear Ext5 mul_add | 130 / 129 |  |  |  |  |  |
+| `bb5.mul_double` | BabyBear Ext5 mul_double | 125 |  |  |  |  |  |
+| `bb10.add` | BabyBear Ext10 add | 43.8 |  |  |  |  |  |
+| `bb10.sub` | BabyBear Ext10 sub | 71.4 |  |  |  |  |  |
+| `bb10.neg` | BabyBear Ext10 neg incl. black_box | 53.9 |  |  |  |  |  |
+| `bb10.mul` | BabyBear Ext10 mul | 507 |  |  |  |  |  |
+| `bb10.square` | BabyBear Ext10 square | 351 |  |  |  |  |  |
+| `bb10.mul_base` | BabyBear Ext10 mul by base | 27.1 |  |  |  |  |  |
+| `bb10.mul_f` | BabyBear Ext10 mul by Ext5 | 270 |  |  |  |  |  |
+| `bb10.inv` | BabyBear Ext10 inverse | 858 |  |  |  |  |  |
+| `bb10.bytes` | BabyBear Ext10 to/from_le_bytes round trip | 51.6 |  |  |  |  |  |
+| `bb10.dot_f` | BabyBear Ext10 dot_f, 64 terms | 18,742 |  |  |  |  |  |
+| `bb10.dot_product` | BabyBear Ext10 dot_product, 64 terms | 31,044 |  |  |  |  |  |
+| `bb10.batch_inv` | BabyBear Ext10 batch_inv, 64 elements | 57,246 |  |  |  |  |  |
+| `bb10.dot_base` | BabyBear Ext10 dot_base, 64 terms | 4,995 |  |  |  |  |  |
+| `bb10.mul_add` | BabyBear Ext10 mul_add | 532 |  |  |  |  |  |
+| `kb5.add` | KoalaBear Ext5 add | 20.4 | 37.2 / 62.6 |  |  |  |  |
+| `kb5.sub` | KoalaBear Ext5 sub | 24.1 | 58.9 / 60.0 |  |  |  |  |
+| `kb5.neg` | KoalaBear Ext5 neg incl. black_box | 32.8 |  |  |  |  |  |
+| `kb5.mul` | KoalaBear Ext5 mul | 128 | 324 / 444 |  |  |  |  |
+| `kb5.square` | KoalaBear Ext5 square | 71.2 | 272 / 338 |  |  |  |  |
+| `kb5.mul_base` | KoalaBear Ext5 mul by base | 11.9 |  |  |  |  |  |
+| `kb5.frobenius` | KoalaBear Ext5 frobenius | 65.1 | 143 / 156 |  |  |  |  |
+| `kb5.inv` | KoalaBear Ext5 inverse | 605 | 2,444 / 3,128 |  |  |  |  |
+| `kb5.bytes` | KoalaBear Ext5 to/from_le_bytes round trip | 27.8 |  |  |  |  |  |
+| `kb5.dot_base` | KoalaBear Ext5 dot_base, 256 terms | 6,141 |  |  |  |  |  |
+| `kb5.dot_product` | KoalaBear Ext5 dot_product, 256 terms | 35,318 |  |  |  |  |  |
+| `kb5.batch_inv` | KoalaBear Ext5 batch_inv, 64 elements | 30,217 |  |  |  |  |  |
+| `kb5.eval_poly` | KoalaBear Ext5 eval_poly, 64 terms | 8,461 |  |  |  |  |  |
+| `kb5.mul_add` | KoalaBear Ext5 mul_add | 134 |  |  |  |  |  |
+| `kb5.mul_double` | KoalaBear Ext5 mul_double | 136 |  |  |  |  |  |
+| `kb10.add` | KoalaBear Ext10 add | 43.4 |  |  |  |  |  |
+| `kb10.sub` | KoalaBear Ext10 sub | 71.6 |  |  |  |  |  |
+| `kb10.neg` | KoalaBear Ext10 neg incl. black_box | 53.9 |  |  |  |  |  |
+| `kb10.mul` | KoalaBear Ext10 mul | 543 |  |  |  |  |  |
+| `kb10.square` | KoalaBear Ext10 square | 380 |  |  |  |  |  |
+| `kb10.mul_base` | KoalaBear Ext10 mul by base | 27.2 |  |  |  |  |  |
+| `kb10.mul_f` | KoalaBear Ext10 mul by Ext5 | 294 |  |  |  |  |  |
+| `kb10.inv` | KoalaBear Ext10 inverse | 1,136 |  |  |  |  |  |
+| `kb10.bytes` | KoalaBear Ext10 to/from_le_bytes round trip | 51.5 |  |  |  |  |  |
+| `kb10.dot_f` | KoalaBear Ext10 dot_f, 64 terms | 20,529 |  |  |  |  |  |
+| `kb10.dot_product` | KoalaBear Ext10 dot_product, 64 terms | 32,591 |  |  |  |  |  |
+| `kb10.batch_inv` | KoalaBear Ext10 batch_inv, 64 elements | 62,917 |  |  |  |  |  |
+| `kb10.dot_base` | KoalaBear Ext10 dot_base, 64 terms | 4,989 |  |  |  |  |  |
+| `kb10.mul_add` | KoalaBear Ext10 mul_add | 579 |  |  |  |  |  |
 
 Reference kernels (not library code):
 
@@ -145,6 +203,10 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | `bb.neg` | Starkraft stark-field | 4.13 / 4.13 |
 | `kb.neg` | solmath-fields | 3.00 / 3.00 |
 | `kb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
+| `bb5.neg` | solmath-fields | 28.13 / 28.13 |
+| `bb10.neg` | solmath-fields | 49.26 / 49.26 |
+| `kb5.neg` | solmath-fields | 28.13 / 28.13 |
+| `kb10.neg` | solmath-fields | 49.26 / 49.26 |
 
 | features | ELF bytes | .text bytes | .rodata bytes |
 |:--|--:|--:|--:|
@@ -152,24 +214,38 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | m31 | 2,944 | 2,072 | 8 |
 | m31 poseidon2 | 17,560 | 14,800 | 864 |
 | baby-bear | 3,560 | 2,776 | 8 |
-| baby-bear poseidon2 | 59,408 | 55,000 | 8 |
+| baby-bear poseidon2 | 59,376 | 55,000 | 8 |
 | koala-bear | 3,072 | 2,192 | 8 |
 | koala-bear poseidon2 | 48,632 | 44,056 | 8 |
 
 | function | frame bytes |
 |:--|--:|
+| kb5_batch_inv | 320 |
+| bb5_batch_inv | 304 |
 | (own frame) poseidon2::permute | 288 |
+| (own frame) koala_bear::decic::5D::try_inv | 216 |
 | p2_babybear_w24_permute | 216 |
 | p2_koalabear_w24_permute | 216 |
 | p2_m31_w24_permute | 216 |
 | (own frame) decic::5D::try_inv | 184 |
 | p2_m31_w24_compress | 184 |
+| (own frame) baby_bear::decic::5D::try_inv | 176 |
+| kb10_mul | 168 |
 | (own frame) poseidon2::add_col_reduce_init_partial | 160 |
 | p2_babybear_w24_compress | 152 |
 | p2_koalabear_w24_compress | 152 |
+| (own frame) koala_bear::quintic::7Q::eval_poly | 144 |
+| kb5_pow | 144 |
+| (own frame) baby_bear::quintic::7Q::eval_poly | 136 |
+| (own frame) koala_bear::quintic::inv_f | 136 |
 | decic_mul | 136 |
+| bb10_mul | 128 |
+| bb5_pow | 128 |
 | quintic_pow | 128 |
 | (own frame) quintic::inv_f | 120 |
+| bb5_eval_poly | 120 |
+| kb5_dot_product | 120 |
+| kb5_eval_poly | 120 |
 | p2_babybear_w16_compress | 120 |
 | p2_babybear_w16_permute | 120 |
 | p2_koalabear_w16_compress | 120 |
@@ -177,12 +253,16 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | babybearext4_batch_inv | 112 |
 | koalabearext4_batch_inv | 112 |
 | (own frame) baby_bear::12Ba::eval_poly | 96 |
+| (own frame) baby_bear::quintic::inv_f | 96 |
 | (own frame) koala_bear::13Ko::eval_poly | 96 |
 | babybearext4_eval_poly | 96 |
+| bb10_try_inv | 96 |
 | decic_try_inv | 96 |
+| kb10_try_inv | 96 |
 | koalabearext4_eval_poly | 96 |
 | babybearext4_dot_product | 88 |
 | koalabearext4_dot_product | 88 |
+| bb5_dot_product | 80 |
 | p2_babybear_w24_hash64 | 72 |
 | p2_koalabear_w24_hash64 | 72 |
 | p2_babybear_w16_hash64 | 64 |
@@ -190,9 +270,14 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | p2_m31_w24_hash64 | 64 |
 | (own frame) poseidon2::full_round_carry | 48 |
 | (own frame) poseidon2::partial_k2_last | 48 |
+| bb5_try_inv | 44 |
+| kb5_try_inv | 44 |
 | quintic_try_inv | 44 |
 | babybear_batch_inv | 40 |
 | decic_square | 40 |
+| kb10_mul_f | 40 |
+| kb10_square | 40 |
+| kb5_mul | 40 |
 | koalabear_batch_inv | 40 |
 | m31_batch_inv_in_place | 40 |
 | m31_batch_inv | 32 |
@@ -202,6 +287,8 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | qm31_mul | 24 |
 | qm31_try_inv | 24 |
 | (own frame) koala_bear::poseidon2::w24::permute_lanes | 16 |
+| bb10_square | 16 |
+| bb5_mul | 16 |
 | (own frame) koala_bear::poseidon2::w16::mix_all_cols | 8 |
 | babybearext4_mul | 8 |
 | koalabearext4_mul | 8 |

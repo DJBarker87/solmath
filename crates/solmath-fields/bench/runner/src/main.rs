@@ -266,6 +266,8 @@ fn rows() -> Vec<Row> {
             ("dot_f", "dot_f, 64 terms", 9, P),
             ("dot_product", "dot_product, 64 terms", 10, P),
             ("batch_inv", "batch_inv, 64 elements", 11, P),
+            ("dot_base", "dot_base, 64 terms", 12, P),
+            ("mul_add", "mul_add", 13, C),
         ];
         for (k, o, d, c) in e10 {
             v.push(r!(leak(format!("{f}10.{k}")), OURS, leak(format!("{name} Ext10 {o}")), o10 + d, c));

@@ -57,6 +57,41 @@ for op, expr in [("add", f"{d(0)}.add({d(10)})"), ("sub", f"{d(0)}.sub({d(10)})"
     P(f"decic_{op}", f"let x={expr}; let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
 P("decic_from_le_bytes", "let mut b=[0u8;40]; for k in 0..40 { b[k]=rd(i,k) as u8; } let x=Decic::from_le_bytes(&b).unwrap_or(Decic::ZERO); wr(o, x.to_le_bytes()[0] as u64)")
 P("decic_to_le_bytes", f"let b={d(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
+for prefix, T, E5, E10 in [
+    ("bb", "BabyBear", "BabyBearExt5", "BabyBearExt10"),
+    ("kb", "KoalaBear", "KoalaBearExt5", "KoalaBearExt10"),
+]:
+    q5 = lambda k, E5=E5: f"{E5}([rd(i,{k}) as u32 & 0x3fffffff,rd(i,{k+1}) as u32 & 0x3fffffff,rd(i,{k+2}) as u32 & 0x3fffffff,rd(i,{k+3}) as u32 & 0x3fffffff,rd(i,{k+4}) as u32 & 0x3fffffff])"
+    for op, expr in [
+        ("add", f"{q5(0)}.add({q5(5)})"),
+        ("sub", f"{q5(0)}.sub({q5(5)})"),
+        ("mul", f"{q5(0)}.mul({q5(5)})"),
+        ("square", f"{q5(0)}.square()"),
+        ("mul_base", f"{q5(0)}.mul_base({T}::reduce(rd(i,5)))"),
+        ("frobenius", f"{q5(0)}.frobenius()"),
+        ("try_inv", f"{q5(0)}.try_inv().unwrap_or({E5}::ZERO)"),
+        ("pow", f"{q5(0)}.pow(rd(i,5))"),
+    ]:
+        P(f"{prefix}5_{op}", f"let x={expr}; wr(o, x.0[0] as u64 ^ x.0[4] as u64)")
+    P(f"{prefix}5_dot_base", f"let a:[{E5};4]=core::array::from_fn(|k| {E5}([rd(i,k) as u32 & 0x3fffffff,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let b:[{T};4]=core::array::from_fn(|k| {T}::reduce(rd(i,k+8))); let x={E5}::dot_base(&a,&b); wr(o, x.0[0] as u64 ^ x.0[4] as u64)")
+    P(f"{prefix}5_dot_product", f"let a:[{E5};4]=core::array::from_fn(|k| {E5}([rd(i,k) as u32 & 0x3fffffff,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let b:[{E5};4]=core::array::from_fn(|k| {E5}([rd(i,k+4) as u32 & 0x3fffffff,rd(i,k+5) as u32 & 0x3fffffff,rd(i,k+6) as u32 & 0x3fffffff,rd(i,k+7) as u32 & 0x3fffffff,rd(i,k+8) as u32 & 0x3fffffff])); let x={E5}::dot_product(&a,&b); wr(o, x.0[0] as u64 ^ x.0[4] as u64)")
+    P(f"{prefix}5_batch_inv", f"let mut a:[{E5};4]=core::array::from_fn(|k| {E5}([(rd(i,k) as u32 & 0x3fffffff)|1,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let mut s=[{E5}::ZERO;4]; let ok={E5}::batch_inv(&mut a,&mut s); wr(o, (a[0].0[0] as u64)^(ok as u64))")
+    P(f"{prefix}5_eval_poly", f"let c:[{E5};4]=core::array::from_fn(|k| {E5}([rd(i,k) as u32 & 0x3fffffff,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let x={E5}::eval_poly(&c,{q5(4)}); wr(o, x.0[0] as u64 ^ x.0[4] as u64)")
+    P(f"{prefix}5_from_le_bytes", f"let mut b=[0u8;20]; for k in 0..20 {{ b[k]=rd(i,k) as u8; }} let x={E5}::from_le_bytes(&b).unwrap_or({E5}::ZERO); wr(o, x.0[0] as u64)")
+    P(f"{prefix}5_to_le_bytes", f"let b={q5(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[19] as u64)")
+    d10 = lambda k, E10=E10, q5=q5: f"{E10}::new({q5(k)},{q5(k+5)})"
+    for op, expr in [
+        ("add", f"{d10(0)}.add({d10(10)})"),
+        ("sub", f"{d10(0)}.sub({d10(10)})"),
+        ("mul", f"{d10(0)}.mul({d10(10)})"),
+        ("square", f"{d10(0)}.square()"),
+        ("mul_base", f"{d10(0)}.mul_base({T}::reduce(rd(i,10)))"),
+        ("mul_f", f"{d10(0)}.mul_f({q5(10)})"),
+        ("try_inv", f"{d10(0)}.try_inv().unwrap_or({E10}::ZERO)"),
+    ]:
+        P(f"{prefix}10_{op}", f"let x={expr}; let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
+    P(f"{prefix}10_from_le_bytes", f"let mut b=[0u8;40]; for k in 0..40 {{ b[k]=rd(i,k) as u8; }} let x={E10}::from_le_bytes(&b).unwrap_or({E10}::ZERO); wr(o, x.to_le_bytes()[0] as u64)")
+    P(f"{prefix}10_to_le_bytes", f"let b={d10(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64)")
 for name, T, path, W, DG, dom in [("m31_w24", "M31", "poseidon2", 24, 10, True),
         ("babybear_w16", "BabyBear", "baby_bear::poseidon2::w16", 16, 8, False),
         ("babybear_w24", "BabyBear", "baby_bear::poseidon2::w24", 24, 8, True),
