@@ -181,6 +181,7 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         215..=218 => monty_ref(op - 215, n, &i),
         220..=240 => ours_new(op - 220, n, &i),
         241..=242 => p3_qm31_extra(op - 241, n, &i),
+        243..=249 => sbpf_preview(op - 243, n, &i),
         _ => false,
     };
     if ok {
@@ -980,4 +981,27 @@ fn p3_qm31_extra(k: u8, n: u32, i: &In) -> bool {
         1 => p3_ext_ops::<Mersenne31, QM31>(4, n, i), // sub
         _ => false,
     }
+}
+
+// ---------------------------------------------------------------- sbpf-stark-preview (8a8839bb)
+
+#[inline(never)]
+fn sbpf_preview(k: u8, n: u32, i: &In) -> bool {
+    use sbpf_stark_preview::{m31_reduce64, BabyBear4, Qm31};
+    let mut x = m31_reduce64(i.w(0) as u64);
+    let mut qa = Qm31::new([i.w(0), i.w(1), i.w(2), i.w(3)]);
+    let mut qb = Qm31::new([i.w(4), i.w(5), i.w(6), i.w(7)]);
+    let mut ba = BabyBear4::new([i.w(0), i.w(1), i.w(2), i.w(3)]);
+    let mut bb = BabyBear4::new([i.w(4), i.w(5), i.w(6), i.w(7)]);
+    match k {
+        0 => chain!(n, x, m31_reduce64((x as u64) ^ XK)),
+        1 => fib!(n, qa, qb, qa.add(qb)),
+        2 => fib!(n, qa, qb, qa.mul_rank7(qb)),
+        3 => fib!(n, qa, qb, qa.mul_karatsuba9(qb)),
+        4 => fib!(n, ba, bb, ba.add(bb)),
+        5 => fib!(n, ba, bb, ba.mul_rank7(bb)),
+        6 => fib!(n, ba, bb, ba.mul_schoolbook(bb)),
+        _ => return false,
+    }
+    true
 }

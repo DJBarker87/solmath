@@ -1,126 +1,128 @@
-| key | operation | solmath-fields | Plonky3 0.6.1 | Starkraft stark-field | risc0-core 3.0.2 | Aspis Pool (vendored) |
-|:--|:--|--:|--:|--:|--:|--:|
-| `m31.add` | M31 add | 3.12 | 7.86 |  |  |  |
-| `m31.sub` | M31 sub | 3.88 | 7.76 / 10.8 |  |  |  |
-| `m31.neg` | M31 neg incl. black_box | 7.62 | 5.62 / 8.62 |  |  |  |
-| `m31.mul` | M31 mul | 2.88 | 12.8 |  |  |  |
-| `m31.square` | M31 square | 2.88 | 13.1 |  |  |  |
-| `m31.reduce` | M31 reduce(u64) incl. one xor | 2.88 |  |  |  |  |
-| `m31.inv` | M31 inverse | 89.6 | 1,027 / 1,452 |  |  |  |
-| `m31.bytes` | M31 to/from_le_bytes round trip | 5.62 |  |  |  |  |
-| `m31.u32` | M31 get/new round trip | 5.62 | 18.6 |  |  |  |
-| `qm31.add` | QM31 add | 16.1 | 33.8 / 37.2 |  |  |  |
-| `qm31.sub` | QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 |  |  |  |
-| `qm31.neg` | QM31 neg incl. black_box | 22.6 / 23.1 |  |  |  |  |
-| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 374 |  |  |  |
-| `qm31.square` | QM31 square | 44.0 | 255 / 302 |  |  |  |
-| `qm31.mul_base` | QM31 mul by M31 | 9.62 |  |  |  |  |
-| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,854 |  |  |  |
-| `qm31.bytes` | QM31 to/from_le_bytes round trip | 139 / 140 |  |  |  |  |
-| `quintic.add` | Quintic add | 18.8 |  |  |  |  |
-| `quintic.sub` | Quintic sub | 23.8 |  |  |  |  |
-| `quintic.mul` | Quintic mul | 124 / 126 |  |  |  |  |
-| `quintic.square` | Quintic square | 66.6 / 68.1 |  |  |  |  |
-| `quintic.mul_base` | Quintic mul by M31 | 11.9 |  |  |  |  |
-| `quintic.inv` | Quintic inverse | 589 |  |  |  |  |
-| `quintic.bytes` | Quintic to/from_le_bytes round trip | 30.9 / 30.6 |  |  |  |  |
-| `decic.add` | Decic add | 40.0 / 40.2 |  |  |  |  |
-| `decic.sub` | Decic sub | 49.8 |  |  |  |  |
-| `decic.mul` | Decic mul | 508 |  |  |  |  |
-| `decic.square` | Decic square | 329 / 325 |  |  |  |  |
-| `decic.inv` | Decic inverse | 1,046 |  |  |  |  |
-| `decic.bytes` | Decic to/from_le_bytes round trip | 65.2 |  |  |  |  |
-| `bb.add` | BabyBear add | 3.12 | 6.36 / 9.36 | 5.88 / 6.88 | 6.36 |  |
-| `bb.sub` | BabyBear sub | 3.88 | 8.02 | 6 / 7 |  |  |
-| `bb.neg` | BabyBear neg incl. black_box | 7.62 | 8.75 | 8.75 |  |  |
-| `bb.mul` | BabyBear mul | 2.88 | 13.9 | 2.88 / 3 | 11.3 / 16.4 |  |
-| `bb.square` | BabyBear square | 2.88 | 13.8 | 2.88 |  |  |
-| `bb.reduce` | BabyBear reduce(u64) incl. one xor | 2.88 |  |  |  |  |
-| `bb.inv` | BabyBear inverse | 88.6 | 970 / 1,322 | 463 | 933 / 1,238 |  |
-| `bb.bytes` | BabyBear to/from_le_bytes round trip | 5.62 |  |  |  |  |
-| `bb.u32` | BabyBear get/new round trip | 5.62 | 16.6 | 5.62 |  |  |
-| `bb.monty` | BabyBear to/from_monty round trip | 11.8 |  | 12.0 |  |  |
-| `bb4.add` | BabyBear Ext4 add | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 23.7 / 27.8 |  |
-| `bb4.sub` | BabyBear Ext4 sub | 15.0 | 44.7 | 26.9 / 28.3 |  |  |
-| `bb4.mul` | BabyBear Ext4 mul | 68.5 | 182 / 244 | 71.8 | 332 / 403 |  |
-| `bb4.square` | BabyBear Ext4 square | 38.8 | 144 / 173 | 46.9 / 47.4 |  |  |
-| `bb4.mul_base` | BabyBear Ext4 mul by base | 9.62 |  |  |  |  |
-| `bb4.inv` | BabyBear Ext4 inverse | 171 | 1,358 / 1,848 | 649 / 788 | 1,326 / 1,712 |  |
-| `bb4.bytes` | BabyBear Ext4 to/from_le_bytes round trip | 23.0 |  | 122 |  |  |
-| `kb.add` | KoalaBear add | 3.12 | 6.2 / 9.2 |  |  |  |
-| `kb.sub` | KoalaBear sub | 3.88 | 8.18 |  |  |  |
-| `kb.neg` | KoalaBear neg incl. black_box | 7.62 | 8.75 |  |  |  |
-| `kb.mul` | KoalaBear mul | 2.88 | 13.9 |  |  |  |
-| `kb.square` | KoalaBear square | 2.88 | 13.8 |  |  |  |
-| `kb.reduce` | KoalaBear reduce(u64) incl. one xor | 2.88 |  |  |  |  |
-| `kb.inv` | KoalaBear inverse | 88.6 | 1,038 / 1,468 |  |  |  |
-| `kb.bytes` | KoalaBear to/from_le_bytes round trip | 5.62 |  |  |  |  |
-| `kb.u32` | KoalaBear get/new round trip | 5.62 | 16.6 |  |  |  |
-| `kb.monty` | KoalaBear to/from_monty round trip | 11.8 |  |  |  |  |
-| `kb4.add` | KoalaBear Ext4 add | 16.0 | 28.0 / 46.6 |  |  |  |
-| `kb4.sub` | KoalaBear Ext4 sub | 15.0 | 44.7 |  |  |  |
-| `kb4.mul` | KoalaBear Ext4 mul | 68.5 | 182 / 244 |  |  |  |
-| `kb4.square` | KoalaBear Ext4 square | 38.8 | 144 / 173 |  |  |  |
-| `kb4.mul_base` | KoalaBear Ext4 mul by base | 9.62 |  |  |  |  |
-| `kb4.inv` | KoalaBear Ext4 inverse | 170 | 1,359 / 1,853 |  |  |  |
-| `kb4.bytes` | KoalaBear Ext4 to/from_le_bytes round trip | 23.0 |  |  |  |  |
-| `p2.m31w24.perm` | M31 width 24 Poseidon2 permutation | 8,575 | 35,281 / 37,811 |  |  | 29,826 / 33,184 |
-| `p2.m31w24.hash8` | M31 width 24 hash of 8 elements | 8,749 | 35,333 / 37,863 |  |  |  |
-| `p2.m31w24.hash16` | M31 width 24 hash of 16 elements | 17,454 | 70,674 / 75,734 |  |  |  |
-| `p2.m31w24.hash64` | M31 width 24 hash of 64 elements | 43,977 | 176,690 / 189,340 |  |  |  |
-| `p2.m31w24.compress` | M31 width 24 2-to-1 compress | 8,614 | 35,379 / 37,909 |  |  | 29,876 / 33,234 |
-| `p2.m31w24.merkle20` | M31 width 24 depth-20 Merkle path | 172,592 | 707,592 / 758,232 |  |  | 597,611 / 664,771 |
-| `p2.m31w24.pair32` | M31 width 24 hash of two 32-byte values | 17,692 | 71,153 / 76,213 |  |  |  |
-| `p2.bbw16.perm` | BabyBear width 16 Poseidon2 permutation | 4,624 | 19,292 / 20,960 |  |  |  |
-| `p2.bbw16.hash8` | BabyBear width 16 hash of 8 elements | 4,785 | 19,354 / 21,021 |  |  |  |
-| `p2.bbw16.hash16` | BabyBear width 16 hash of 16 elements | 9,539 | 38,689 / 42,023 |  |  |  |
-| `p2.bbw16.hash64` | BabyBear width 16 hash of 64 elements | 38,063 | 154,638 / 167,968 |  |  |  |
-| `p2.bbw16.compress` | BabyBear width 16 2-to-1 compress | 4,654 | 19,346 / 21,011 |  |  |  |
-| `p2.bbw16.merkle20` | BabyBear width 16 depth-20 Merkle path | 93,246 | 386,698 / 420,001 |  |  |  |
-| `p2.bbw16.pair32` | BabyBear width 16 hash of two 32-byte values | 14,395 | 58,277 / 63,273 |  |  |  |
-| `p2.bbw24.perm` | BabyBear width 24 Poseidon2 permutation | 8,224 | 37,605 / 41,874 |  |  |  |
-| `p2.bbw24.hash8` | BabyBear width 24 hash of 8 elements | 8,398 | 37,698 / 41,969 |  |  |  |
-| `p2.bbw24.hash16` | BabyBear width 24 hash of 16 elements | 8,533 | 37,747 / 42,016 |  |  |  |
-| `p2.bbw24.hash64` | BabyBear width 24 hash of 64 elements | 34,003 | 150,872 / 167,955 |  |  |  |
-| `p2.bbw24.compress` | BabyBear width 24 2-to-1 compress | 8,259 | 37,694 / 41,960 |  |  |  |
-| `p2.bbw24.merkle20` | BabyBear width 24 depth-20 Merkle path | 165,363 | 754,343 / 839,736 |  |  |  |
-| `p2.bbw24.pair32` | BabyBear width 24 hash of two 32-byte values | 16,990 | 75,619 / 84,165 |  |  |  |
-| `p2.kbw16.perm` | KoalaBear width 16 Poseidon2 permutation | 4,823 | 18,950 / 21,673 |  |  |  |
-| `p2.kbw16.hash8` | KoalaBear width 16 hash of 8 elements | 4,984 | 19,047 / 21,764 |  |  |  |
-| `p2.kbw16.hash16` | KoalaBear width 16 hash of 16 elements | 9,937 | 38,046 / 43,488 |  |  |  |
-| `p2.kbw16.hash64` | KoalaBear width 16 hash of 64 elements | 39,655 | 152,082 / 173,836 |  |  |  |
-| `p2.kbw16.compress` | KoalaBear width 16 2-to-1 compress | 4,853 | 19,008 / 21,732 |  |  |  |
-| `p2.kbw16.merkle20` | KoalaBear width 16 depth-20 Merkle path | 97,253 | 380,060 / 434,475 |  |  |  |
-| `p2.kbw16.pair32` | KoalaBear width 16 hash of two 32-byte values | 14,992 | 57,388 / 65,543 |  |  |  |
-| `p2.kbw24.perm` | KoalaBear width 24 Poseidon2 permutation | 7,680 | 31,747 / 35,772 |  |  |  |
-| `p2.kbw24.hash8` | KoalaBear width 24 hash of 8 elements | 7,854 | 31,832 / 35,866 |  |  |  |
-| `p2.kbw24.hash16` | KoalaBear width 24 hash of 16 elements | 7,989 | 31,902 / 35,931 |  |  |  |
-| `p2.kbw24.hash64` | KoalaBear width 24 hash of 64 elements | 31,827 | 127,458 / 143,584 |  |  |  |
-| `p2.kbw24.compress` | KoalaBear width 24 2-to-1 compress | 7,715 | 31,844 / 35,876 |  |  |  |
-| `p2.kbw24.merkle20` | KoalaBear width 24 depth-20 Merkle path | 154,486 | 637,492 / 718,157 |  |  |  |
-| `p2.kbw24.pair32` | KoalaBear width 24 hash of two 32-byte values | 15,902 | 63,997 / 72,062 |  |  |  |
-| `ip.m31` | M31 1,000-term inner product | 11,030 | 26,250 |  |  |  |
-| `ip.bb` | BabyBear 1,000-term inner product | 11,030 | 24,139 / 27,144 | 14,019 |  |  |
-| `ip.kb` | KoalaBear 1,000-term inner product | 11,030 | 24,173 / 27,178 |  |  |  |
-| `dot.m31` | M31 dot_product, 1,000 terms | 4,905 |  |  |  |  |
-| `dot.bb` | BabyBear dot_product, 1,000 terms | 4,905 |  |  |  |  |
-| `dot.kb` | KoalaBear dot_product, 1,000 terms | 4,905 |  |  |  |  |
-| `m31.sum` | M31 sum, 1,000 terms | 2,281 |  |  |  |  |
-| `m31.eval_poly` | M31 eval_poly, 1,000 terms | 4,788 |  |  |  |  |
-| `m31.batch_inv` | M31 batch_inv, 64 elements | 1,079 |  |  |  |  |
-| `m31.batch_inv_in_place` | M31 batch_inv_in_place, 64 elements | 1,073 |  |  |  |  |
-| `bb.batch_inv` | BabyBear batch_inv, 64 elements | 1,395 |  |  |  |  |
-| `bb.eval_poly` | BabyBear eval_poly, 1,000 terms | 4,787 |  |  |  |  |
-| `bb4.dot_base` | BabyBear Ext4 dot_base, 256 terms | 4,860 |  |  |  |  |
-| `bb4.dot_product` | BabyBear Ext4 dot_product, 256 terms | 21,981 |  |  |  |  |
-| `bb4.batch_inv` | BabyBear Ext4 batch_inv, 64 elements | 7,352 |  |  |  |  |
-| `bb4.eval_poly` | BabyBear Ext4 eval_poly, 64 terms | 4,536 |  |  |  |  |
-| `kb.batch_inv` | KoalaBear batch_inv, 64 elements | 1,395 |  |  |  |  |
-| `kb.eval_poly` | KoalaBear eval_poly, 1,000 terms | 4,787 |  |  |  |  |
-| `kb4.dot_base` | KoalaBear Ext4 dot_base, 256 terms | 4,860 |  |  |  |  |
-| `kb4.dot_product` | KoalaBear Ext4 dot_product, 256 terms | 21,981 |  |  |  |  |
-| `kb4.batch_inv` | KoalaBear Ext4 batch_inv, 64 elements | 7,289 |  |  |  |  |
-| `kb4.eval_poly` | KoalaBear Ext4 eval_poly, 64 terms | 4,536 |  |  |  |  |
+| key | operation | solmath-fields | Plonky3 0.6.1 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
+|:--|:--|--:|--:|--:|--:|--:|--:|
+| `m31.add` | M31 add | 3.12 | 7.86 |  |  |  |  |
+| `m31.sub` | M31 sub | 3.88 | 7.76 / 10.8 |  |  |  |  |
+| `m31.neg` | M31 neg incl. black_box | 7.62 | 5.62 / 8.62 |  |  |  |  |
+| `m31.mul` | M31 mul | 2.88 | 12.8 |  |  |  |  |
+| `m31.square` | M31 square | 2.88 | 13.1 |  |  |  |  |
+| `m31.reduce` | M31 reduce(u64) incl. one xor | 2.88 |  |  | 11.2 / 12.2 |  |  |
+| `m31.inv` | M31 inverse | 89.6 | 1,027 / 1,452 |  |  |  |  |
+| `m31.bytes` | M31 to/from_le_bytes round trip | 5.62 |  |  |  |  |  |
+| `m31.u32` | M31 get/new round trip | 5.62 | 18.6 |  |  |  |  |
+| `qm31.add` | QM31 add | 16.1 | 33.8 / 37.2 |  | 55.0 / 54.5 |  |  |
+| `qm31.sub` | QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 |  |  |  |  |
+| `qm31.neg` | QM31 neg incl. black_box | 22.6 / 23.1 |  |  |  |  |  |
+| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 374 |  | 605 |  |  |
+| `qm31.square` | QM31 square | 44.0 | 255 / 302 |  |  |  |  |
+| `qm31.mul_base` | QM31 mul by M31 | 9.62 |  |  |  |  |  |
+| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,854 |  |  |  |  |
+| `qm31.bytes` | QM31 to/from_le_bytes round trip | 139 / 140 |  |  |  |  |  |
+| `qm31.mul_karatsuba9` | QM31 mul (mul_karatsuba9) |  |  |  | 461 |  |  |
+| `quintic.add` | Quintic add | 18.8 |  |  |  |  |  |
+| `quintic.sub` | Quintic sub | 23.8 |  |  |  |  |  |
+| `quintic.mul` | Quintic mul | 124 / 126 |  |  |  |  |  |
+| `quintic.square` | Quintic square | 66.6 / 68.1 |  |  |  |  |  |
+| `quintic.mul_base` | Quintic mul by M31 | 11.9 |  |  |  |  |  |
+| `quintic.inv` | Quintic inverse | 589 |  |  |  |  |  |
+| `quintic.bytes` | Quintic to/from_le_bytes round trip | 30.9 / 30.6 |  |  |  |  |  |
+| `decic.add` | Decic add | 40.0 / 40.2 |  |  |  |  |  |
+| `decic.sub` | Decic sub | 49.8 |  |  |  |  |  |
+| `decic.mul` | Decic mul | 508 |  |  |  |  |  |
+| `decic.square` | Decic square | 329 / 325 |  |  |  |  |  |
+| `decic.inv` | Decic inverse | 1,046 |  |  |  |  |  |
+| `decic.bytes` | Decic to/from_le_bytes round trip | 65.2 |  |  |  |  |  |
+| `bb.add` | BabyBear add | 3.12 | 6.36 / 9.36 | 5.88 / 6.88 |  | 6.36 |  |
+| `bb.sub` | BabyBear sub | 3.88 | 8.02 | 6 / 7 |  |  |  |
+| `bb.neg` | BabyBear neg incl. black_box | 7.62 | 8.75 | 8.75 |  |  |  |
+| `bb.mul` | BabyBear mul | 2.88 | 13.9 | 2.88 / 3 |  | 11.3 / 16.4 |  |
+| `bb.square` | BabyBear square | 2.88 | 13.8 | 2.88 |  |  |  |
+| `bb.reduce` | BabyBear reduce(u64) incl. one xor | 2.88 |  |  |  |  |  |
+| `bb.inv` | BabyBear inverse | 88.6 | 970 / 1,322 | 463 |  | 933 / 1,238 |  |
+| `bb.bytes` | BabyBear to/from_le_bytes round trip | 5.62 |  |  |  |  |  |
+| `bb.u32` | BabyBear get/new round trip | 5.62 | 16.6 | 5.62 |  |  |  |
+| `bb.monty` | BabyBear to/from_monty round trip | 11.8 |  | 12.0 |  |  |  |
+| `bb4.add` | BabyBear Ext4 add | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 24.1 | 23.7 / 27.8 |  |
+| `bb4.sub` | BabyBear Ext4 sub | 15.0 | 44.7 | 26.9 / 28.3 |  |  |  |
+| `bb4.mul` | BabyBear Ext4 mul | 68.5 | 182 / 244 | 71.8 | 983 | 332 / 403 |  |
+| `bb4.square` | BabyBear Ext4 square | 38.8 | 144 / 173 | 46.9 / 47.4 |  |  |  |
+| `bb4.mul_base` | BabyBear Ext4 mul by base | 9.62 |  |  |  |  |  |
+| `bb4.inv` | BabyBear Ext4 inverse | 171 | 1,358 / 1,848 | 649 / 788 |  | 1,326 / 1,712 |  |
+| `bb4.bytes` | BabyBear Ext4 to/from_le_bytes round trip | 23.0 |  | 122 |  |  |  |
+| `bb4.mul_schoolbook` | BabyBear Ext4 mul (mul_schoolbook) |  |  |  | 1,563 |  |  |
+| `kb.add` | KoalaBear add | 3.12 | 6.2 / 9.2 |  |  |  |  |
+| `kb.sub` | KoalaBear sub | 3.88 | 8.18 |  |  |  |  |
+| `kb.neg` | KoalaBear neg incl. black_box | 7.62 | 8.75 |  |  |  |  |
+| `kb.mul` | KoalaBear mul | 2.88 | 13.9 |  |  |  |  |
+| `kb.square` | KoalaBear square | 2.88 | 13.8 |  |  |  |  |
+| `kb.reduce` | KoalaBear reduce(u64) incl. one xor | 2.88 |  |  |  |  |  |
+| `kb.inv` | KoalaBear inverse | 88.6 | 1,038 / 1,468 |  |  |  |  |
+| `kb.bytes` | KoalaBear to/from_le_bytes round trip | 5.62 |  |  |  |  |  |
+| `kb.u32` | KoalaBear get/new round trip | 5.62 | 16.6 |  |  |  |  |
+| `kb.monty` | KoalaBear to/from_monty round trip | 11.8 |  |  |  |  |  |
+| `kb4.add` | KoalaBear Ext4 add | 16.0 | 28.0 / 46.6 |  |  |  |  |
+| `kb4.sub` | KoalaBear Ext4 sub | 15.0 | 44.7 |  |  |  |  |
+| `kb4.mul` | KoalaBear Ext4 mul | 68.5 | 182 / 244 |  |  |  |  |
+| `kb4.square` | KoalaBear Ext4 square | 38.8 | 144 / 173 |  |  |  |  |
+| `kb4.mul_base` | KoalaBear Ext4 mul by base | 9.62 |  |  |  |  |  |
+| `kb4.inv` | KoalaBear Ext4 inverse | 170 | 1,359 / 1,853 |  |  |  |  |
+| `kb4.bytes` | KoalaBear Ext4 to/from_le_bytes round trip | 23.0 |  |  |  |  |  |
+| `p2.m31w24.perm` | M31 width 24 Poseidon2 permutation | 8,575 | 35,281 / 37,811 |  |  |  | 29,826 / 33,184 |
+| `p2.m31w24.hash8` | M31 width 24 hash of 8 elements | 8,749 | 35,333 / 37,863 |  |  |  |  |
+| `p2.m31w24.hash16` | M31 width 24 hash of 16 elements | 17,454 | 70,674 / 75,734 |  |  |  |  |
+| `p2.m31w24.hash64` | M31 width 24 hash of 64 elements | 43,977 | 176,690 / 189,340 |  |  |  |  |
+| `p2.m31w24.compress` | M31 width 24 2-to-1 compress | 8,614 | 35,379 / 37,909 |  |  |  | 29,876 / 33,234 |
+| `p2.m31w24.merkle20` | M31 width 24 depth-20 Merkle path | 172,592 | 707,592 / 758,232 |  |  |  | 597,611 / 664,771 |
+| `p2.m31w24.pair32` | M31 width 24 hash of two 32-byte values | 17,692 | 71,153 / 76,213 |  |  |  |  |
+| `p2.bbw16.perm` | BabyBear width 16 Poseidon2 permutation | 4,624 | 19,292 / 20,960 |  |  |  |  |
+| `p2.bbw16.hash8` | BabyBear width 16 hash of 8 elements | 4,785 | 19,354 / 21,021 |  |  |  |  |
+| `p2.bbw16.hash16` | BabyBear width 16 hash of 16 elements | 9,539 | 38,689 / 42,023 |  |  |  |  |
+| `p2.bbw16.hash64` | BabyBear width 16 hash of 64 elements | 38,063 | 154,638 / 167,968 |  |  |  |  |
+| `p2.bbw16.compress` | BabyBear width 16 2-to-1 compress | 4,654 | 19,346 / 21,011 |  |  |  |  |
+| `p2.bbw16.merkle20` | BabyBear width 16 depth-20 Merkle path | 93,246 | 386,698 / 420,001 |  |  |  |  |
+| `p2.bbw16.pair32` | BabyBear width 16 hash of two 32-byte values | 14,395 | 58,277 / 63,273 |  |  |  |  |
+| `p2.bbw24.perm` | BabyBear width 24 Poseidon2 permutation | 8,224 | 37,605 / 41,874 |  |  |  |  |
+| `p2.bbw24.hash8` | BabyBear width 24 hash of 8 elements | 8,398 | 37,698 / 41,969 |  |  |  |  |
+| `p2.bbw24.hash16` | BabyBear width 24 hash of 16 elements | 8,533 | 37,747 / 42,016 |  |  |  |  |
+| `p2.bbw24.hash64` | BabyBear width 24 hash of 64 elements | 34,003 | 150,872 / 167,955 |  |  |  |  |
+| `p2.bbw24.compress` | BabyBear width 24 2-to-1 compress | 8,259 | 37,694 / 41,960 |  |  |  |  |
+| `p2.bbw24.merkle20` | BabyBear width 24 depth-20 Merkle path | 165,363 | 754,343 / 839,736 |  |  |  |  |
+| `p2.bbw24.pair32` | BabyBear width 24 hash of two 32-byte values | 16,990 | 75,619 / 84,165 |  |  |  |  |
+| `p2.kbw16.perm` | KoalaBear width 16 Poseidon2 permutation | 4,823 | 18,950 / 21,673 |  |  |  |  |
+| `p2.kbw16.hash8` | KoalaBear width 16 hash of 8 elements | 4,984 | 19,047 / 21,764 |  |  |  |  |
+| `p2.kbw16.hash16` | KoalaBear width 16 hash of 16 elements | 9,937 | 38,046 / 43,488 |  |  |  |  |
+| `p2.kbw16.hash64` | KoalaBear width 16 hash of 64 elements | 39,655 | 152,082 / 173,836 |  |  |  |  |
+| `p2.kbw16.compress` | KoalaBear width 16 2-to-1 compress | 4,853 | 19,008 / 21,732 |  |  |  |  |
+| `p2.kbw16.merkle20` | KoalaBear width 16 depth-20 Merkle path | 97,253 | 380,060 / 434,475 |  |  |  |  |
+| `p2.kbw16.pair32` | KoalaBear width 16 hash of two 32-byte values | 14,992 | 57,388 / 65,543 |  |  |  |  |
+| `p2.kbw24.perm` | KoalaBear width 24 Poseidon2 permutation | 7,680 | 31,747 / 35,772 |  |  |  |  |
+| `p2.kbw24.hash8` | KoalaBear width 24 hash of 8 elements | 7,854 | 31,832 / 35,866 |  |  |  |  |
+| `p2.kbw24.hash16` | KoalaBear width 24 hash of 16 elements | 7,989 | 31,902 / 35,931 |  |  |  |  |
+| `p2.kbw24.hash64` | KoalaBear width 24 hash of 64 elements | 31,827 | 127,458 / 143,584 |  |  |  |  |
+| `p2.kbw24.compress` | KoalaBear width 24 2-to-1 compress | 7,715 | 31,844 / 35,876 |  |  |  |  |
+| `p2.kbw24.merkle20` | KoalaBear width 24 depth-20 Merkle path | 154,486 | 637,492 / 718,157 |  |  |  |  |
+| `p2.kbw24.pair32` | KoalaBear width 24 hash of two 32-byte values | 15,902 | 63,997 / 72,062 |  |  |  |  |
+| `ip.m31` | M31 1,000-term inner product | 11,030 | 26,250 |  |  |  |  |
+| `ip.bb` | BabyBear 1,000-term inner product | 11,030 | 24,139 / 27,144 | 14,019 |  |  |  |
+| `ip.kb` | KoalaBear 1,000-term inner product | 11,030 | 24,173 / 27,178 |  |  |  |  |
+| `dot.m31` | M31 dot_product, 1,000 terms | 4,905 |  |  |  |  |  |
+| `dot.bb` | BabyBear dot_product, 1,000 terms | 4,905 |  |  |  |  |  |
+| `dot.kb` | KoalaBear dot_product, 1,000 terms | 4,905 |  |  |  |  |  |
+| `m31.sum` | M31 sum, 1,000 terms | 2,281 |  |  |  |  |  |
+| `m31.eval_poly` | M31 eval_poly, 1,000 terms | 4,788 |  |  |  |  |  |
+| `m31.batch_inv` | M31 batch_inv, 64 elements | 1,079 |  |  |  |  |  |
+| `m31.batch_inv_in_place` | M31 batch_inv_in_place, 64 elements | 1,073 |  |  |  |  |  |
+| `bb.batch_inv` | BabyBear batch_inv, 64 elements | 1,395 |  |  |  |  |  |
+| `bb.eval_poly` | BabyBear eval_poly, 1,000 terms | 4,787 |  |  |  |  |  |
+| `bb4.dot_base` | BabyBear Ext4 dot_base, 256 terms | 4,860 |  |  |  |  |  |
+| `bb4.dot_product` | BabyBear Ext4 dot_product, 256 terms | 21,981 |  |  |  |  |  |
+| `bb4.batch_inv` | BabyBear Ext4 batch_inv, 64 elements | 7,352 |  |  |  |  |  |
+| `bb4.eval_poly` | BabyBear Ext4 eval_poly, 64 terms | 4,536 |  |  |  |  |  |
+| `kb.batch_inv` | KoalaBear batch_inv, 64 elements | 1,395 |  |  |  |  |  |
+| `kb.eval_poly` | KoalaBear eval_poly, 1,000 terms | 4,787 |  |  |  |  |  |
+| `kb4.dot_base` | KoalaBear Ext4 dot_base, 256 terms | 4,860 |  |  |  |  |  |
+| `kb4.dot_product` | KoalaBear Ext4 dot_product, 256 terms | 21,981 |  |  |  |  |  |
+| `kb4.batch_inv` | KoalaBear Ext4 batch_inv, 64 elements | 7,289 |  |  |  |  |  |
+| `kb4.eval_poly` | KoalaBear Ext4 eval_poly, 64 terms | 4,536 |  |  |  |  |  |
 
 Reference kernels (not library code):
 
@@ -150,7 +152,7 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | m31 | 2,944 | 2,072 | 8 |
 | m31 poseidon2 | 17,560 | 14,800 | 864 |
 | baby-bear | 3,560 | 2,776 | 8 |
-| baby-bear poseidon2 | 59,408 | 55,000 | 8 |
+| baby-bear poseidon2 | 59,376 | 55,000 | 8 |
 | koala-bear | 3,072 | 2,192 | 8 |
 | koala-bear poseidon2 | 48,632 | 44,056 | 8 |
 

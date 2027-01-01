@@ -24,6 +24,8 @@ p3-symmetric = { version = "=0.6.1", default-features = false }
 risc0-core = { version = "=3.0.2", default-features = false }
 # Blueshift Starkraft's BabyBear field crate (public repository, MIT), master at 9 Dec 2026.
 stark-field = { git = "https://github.com/blueshift-gg/starkraft", rev = "447769e3bcf8faa72374bd6f17f6032a1df48454" }
+# Impius-Lab's sbpf-stark-preview crate (public repository, MIT OR Apache-2.0).
+sbpf-stark-preview = { git = "https://github.com/Impius-Lab/sbpf-zk-bilinear", rev = "8a8839bb91c61b7afa2a813e6a27468b867ce688" }
 
 [profile.release]
 lto = "fat"

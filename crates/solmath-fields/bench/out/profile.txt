@@ -1,174 +1,210 @@
 op 1: 3.12 instructions per operation
   by class: alu 1.62, mod 1.00, mov 0.38, branch 0.12
-        3.12  OHiH_13bench_program8ours_m31: alu 1.62, mod 1.00, mov 0.38, branch 0.12
+        3.12  vDeSNwfsuy_13bench_program8ours_m31: alu 1.62, mod 1.00, mov 0.38, branch 0.12
 op 4: 2.88 instructions per operation
   by class: mod 1.00, mul 1.00, alu 0.62, mov 0.12, branch 0.12
-        2.88  OHiH_13bench_program8ours_m31: mul 1.00, mod 1.00, alu 0.62, mov 0.12, branch 0.12
+        2.88  vDeSNwfsuy_13bench_program8ours_m31: mod 1.00, mul 1.00, alu 0.62, mov 0.12, branch 0.12
 op 2: 3.88 instructions per operation
   by class: alu 2.62, mod 1.00, mov 0.12, branch 0.12
-        3.88  OHiH_13bench_program8ours_m31: alu 2.62, mod 1.00, branch 0.12, mov 0.12
+        3.88  vDeSNwfsuy_13bench_program8ours_m31: alu 2.62, mod 1.00, branch 0.12, mov 0.12
+op 6: 2.88 instructions per operation
+  by class: alu 1.62, mod 1.00, mov 0.12, branch 0.12
+        2.88  vDeSNwfsuy_13bench_program8ours_m31: alu 1.62, mod 1.00, mov 0.12, branch 0.12
+op 10: 16.12 instructions per operation
+  by class: alu 9.88, mod 4.00, load 0.75, store 0.75, mov 0.62, branch 0.12
+       16.12  vDeSNwfsuy_13bench_program12ours_m31_ext: alu 9.88, mod 4.00, store 0.75, load 0.75, mov 0.62, branch 0.12
 op 33: 2.88 instructions per operation
   by class: mod 1.00, mul 1.00, alu 0.62, mov 0.12, branch 0.12
-        2.88  OHiH_13bench_program7ours_bb: mod 1.00, mul 1.00, alu 0.62, mov 0.12, branch 0.12
+        2.88  vDeSNwfsuy_13bench_program7ours_bb: mod 1.00, mul 1.00, alu 0.62, branch 0.12, mov 0.12
 op 30: 3.12 instructions per operation
   by class: alu 1.62, mod 1.00, mov 0.38, branch 0.12
-        3.12  OHiH_13bench_program7ours_bb: alu 1.62, mod 1.00, mov 0.38, branch 0.12
+        3.12  vDeSNwfsuy_13bench_program7ours_bb: alu 1.62, mod 1.00, mov 0.38, branch 0.12
 op 12: 79.38 instructions per operation
   by class: alu 21.38, mov 17.12, mul 16.00, load 10.88, mod 6.00, store 4.88, lddw 3.00, branch 0.12
-       79.38  OHiH_13bench_program12ours_m31_ext: alu 21.38, mov 17.12, mul 16.00, load 10.88, mod 6.00, store 4.88, lddw 3.00, branch 0.12
+       79.38  vDeSNwfsuy_13bench_program12ours_m31_ext: alu 21.38, mov 17.12, mul 16.00, load 10.88, mod 6.00, store 4.88, lddw 3.00, branch 0.12
 op 223: 44.00 instructions per operation
   by class: alu 19.38, mov 9.88, mul 8.00, mod 6.00, load 0.38, store 0.25, branch 0.12
-       44.00  OHiH_13bench_program8ours_new: alu 19.38, mov 9.88, mul 8.00, mod 6.00, load 0.38, store 0.25, branch 0.12
+       44.00  vDeSNwfsuy_13bench_program8ours_new: alu 19.38, mov 9.88, mul 8.00, mod 6.00, load 0.38, store 0.25, branch 0.12
 op 224: 190.12 instructions per operation
   by class: mul 53.00, mod 48.00, alu 30.38, mov 25.12, load 12.25, store 12.12, branch 3.12, call 2.00, exit 2.00, jump 1.12, lddw 1.00
-       90.00  solmath_fields4qm31NtB2_4Qm317try_inv: alu 26.00, mov 18.00, mul 16.00, mod 11.00, store 8.00, load 7.00, branch 1.00, lddw 1.00, exit 1.00, call 1.00
-       84.00  solmath_fields3m31NtB2_3M317try_inv: mul 37.00, mod 37.00, mov 5.00, alu 2.00, jump 1.00, branch 1.00, exit 1.00
-       16.12  OHiH_13bench_program8ours_new: load 5.25, store 4.12, alu 2.38, mov 2.12, branch 1.12, call 1.00, jump 0.12
+       90.00  bvFVJQSGy_14solmath_fields4qm31NtB2_4Qm317try_inv: alu 26.00, mov 18.00, mul 16.00, mod 11.00, store 8.00, load 7.00, lddw 1.00, call 1.00, branch 1.00, exit 1.00
+       84.00  bvFVJQSGy_14solmath_fields3m31NtB2_3M317try_inv: mul 37.00, mod 37.00, mov 5.00, alu 2.00, branch 1.00, jump 1.00, exit 1.00
+       16.12  vDeSNwfsuy_13bench_program8ours_new: load 5.25, store 4.12, alu 2.38, mov 2.12, branch 1.12, call 1.00, jump 0.12
+op 40: 16.00 instructions per operation
+  by class: alu 9.88, mod 4.00, store 0.75, mov 0.62, load 0.62, branch 0.12
+       16.00  vDeSNwfsuy_13bench_program8ours_bb4: alu 9.88, mod 4.00, store 0.75, load 0.62, mov 0.62, branch 0.12
 op 42: 68.50 instructions per operation
   by class: mul 19.00, mov 16.38, alu 14.38, load 7.88, mod 7.00, store 3.75, branch 0.12
-       68.50  OHiH_13bench_program8ours_bb4: mul 19.00, mov 16.38, alu 14.38, load 7.88, mod 7.00, store 3.75, branch 0.12
+       68.50  vDeSNwfsuy_13bench_program8ours_bb4: mul 19.00, mov 16.38, alu 14.38, load 7.88, mod 7.00, store 3.75, branch 0.12
 op 43: 38.75 instructions per operation
   by class: mul 12.00, alu 11.38, mov 8.62, mod 6.00, load 0.38, store 0.25, branch 0.12
-       38.75  OHiH_13bench_program8ours_bb4: mul 12.00, alu 11.38, mov 8.62, mod 6.00, load 0.38, store 0.25, branch 0.12
+       38.75  vDeSNwfsuy_13bench_program8ours_bb4: mul 12.00, alu 11.38, mov 8.62, mod 6.00, load 0.38, store 0.25, branch 0.12
 op 46: 23.00 instructions per operation
   by class: mov 7.12, load 5.12, store 5.12, branch 4.12, alu 1.38, jump 0.12
-       23.00  OHiH_13bench_program8ours_bb4: mov 7.12, load 5.12, store 5.12, branch 4.12, alu 1.38, jump 0.12
+       23.00  vDeSNwfsuy_13bench_program8ours_bb4: mov 7.12, load 5.12, store 5.12, branch 4.12, alu 1.38, jump 0.12
 op 18: 124.25 instructions per operation
   by class: mul 29.00, alu 26.88, mov 25.25, load 24.38, mod 10.00, store 8.62, branch 0.12
-      124.25  OHiH_13bench_program12ours_m31_ext: mul 29.00, alu 26.88, mov 25.25, load 24.38, mod 10.00, store 8.62, branch 0.12
+      124.25  vDeSNwfsuy_13bench_program12ours_m31_ext: mul 29.00, alu 26.88, mov 25.25, load 24.38, mod 10.00, store 8.62, branch 0.12
 op 25: 507.88 instructions per operation
   by class: load 125.25, alu 118.62, mul 87.00, mov 72.38, store 65.88, mod 35.62, lddw 3.00, branch 0.12
-      507.88  OHiH_13bench_program12ours_m31_ext: load 125.25, alu 118.62, mul 87.00, mov 72.38, store 65.88, mod 35.62, lddw 3.00, branch 0.12
+      507.88  vDeSNwfsuy_13bench_program12ours_m31_ext: load 125.25, alu 118.62, mul 87.00, mov 72.38, store 65.88, mod 35.62, lddw 3.00, branch 0.12
 op 36: 88.62 instructions per operation
   by class: mod 37.00, mul 37.00, mov 6.12, alu 3.38, branch 2.12, call 1.00, jump 1.00, exit 1.00
-       83.00  solmath_fields9baby_bearNtB2_8BabyBear7try_inv: mul 37.00, mod 37.00, mov 4.00, alu 2.00, jump 1.00, exit 1.00, branch 1.00
-        5.62  OHiH_13bench_program7ours_bb: mov 2.12, alu 1.38, branch 1.12, call 1.00
+       83.00  bvFVJQSGy_14solmath_fields9baby_bearNtB2_8BabyBear7try_inv: mul 37.00, mod 37.00, mov 4.00, alu 2.00, branch 1.00, exit 1.00, jump 1.00
+        5.62  vDeSNwfsuy_13bench_program7ours_bb: mov 2.12, alu 1.38, branch 1.12, call 1.00
 op 45: 171.38 instructions per operation
   by class: mul 59.00, mod 49.00, mov 24.00, alu 20.38, load 7.12, store 6.62, branch 2.12, jump 1.12, call 1.00, exit 1.00
-       88.38  OHiH_13bench_program8ours_bb4: mul 22.00, mov 20.00, alu 18.38, mod 12.00, load 7.12, store 6.62, branch 1.12, call 1.00, jump 0.12
-       83.00  solmath_fields9baby_bearNtB2_8BabyBear7try_inv: mul 37.00, mod 37.00, mov 4.00, alu 2.00, branch 1.00, jump 1.00, exit 1.00
+       88.38  vDeSNwfsuy_13bench_program8ours_bb4: mul 22.00, mov 20.00, alu 18.38, mod 12.00, load 7.12, store 6.62, branch 1.12, call 1.00, jump 0.12
+       83.00  bvFVJQSGy_14solmath_fields9baby_bearNtB2_8BabyBear7try_inv: mul 37.00, mod 37.00, mov 4.00, alu 2.00, jump 1.00, exit 1.00, branch 1.00
 op 70: 8575.00 instructions per operation
   by class: alu 3429.00, load 1354.00, mod 1155.00, mov 1059.00, store 737.00, mul 653.00, call 60.00, exit 60.00, branch 59.00, lddw 9.00
-     3731.00  solmath_fields9poseidon216full_round_carry: alu 1246.00, load 714.00, mod 672.00, mul 504.00, mov 308.00, store 238.00, branch 42.00, exit 7.00
-     1771.00  solmath_fields9poseidon27permute: alu 599.00, load 293.00, mov 262.00, mod 206.00, store 177.00, mul 149.00, call 59.00, branch 16.00, lddw 9.00, exit 1.00
-      570.00  solmath_fields9poseidon25k2_g4: alu 310.00, mov 100.00, mod 50.00, store 50.00, load 50.00, exit 10.00
-      570.00  solmath_fields9poseidon25k2_g3: alu 310.00, mov 100.00, mod 50.00, store 50.00, load 50.00, exit 10.00
-      570.00  solmath_fields9poseidon25k2_g2: alu 310.00, mov 100.00, mod 50.00, store 50.00, load 50.00, exit 10.00
-      450.00  solmath_fields9poseidon25k2_g1: alu 240.00, mov 80.00, mod 40.00, store 40.00, load 40.00, exit 10.00
-      440.00  solmath_fields9poseidon25k2_g0: alu 230.00, mov 80.00, mod 40.00, store 40.00, load 40.00, exit 10.00
-      256.00  solmath_fields9poseidon227add_col_reduce_init_partial: alu 90.00, load 80.00, store 55.00, mod 24.00, mov 6.00, exit 1.00
-      209.00  solmath_fields9poseidon215partial_k2_last: alu 90.00, store 37.00, load 37.00, mod 23.00, mov 21.00, exit 1.00
-        8.00  OHiH_13bench_program9ours_hash: alu 4.00, mov 2.00, branch 1.00, call 1.00
+     3731.00  bvFVJQSGy_14solmath_fields9poseidon216full_round_carry: alu 1246.00, load 714.00, mod 672.00, mul 504.00, mov 308.00, store 238.00, branch 42.00, exit 7.00
+     1771.00  bvFVJQSGy_14solmath_fields9poseidon27permute: alu 599.00, load 293.00, mov 262.00, mod 206.00, store 177.00, mul 149.00, call 59.00, branch 16.00, lddw 9.00, exit 1.00
+      570.00  bvFVJQSGy_14solmath_fields9poseidon25k2_g4: alu 310.00, mov 100.00, store 50.00, load 50.00, mod 50.00, exit 10.00
+      570.00  bvFVJQSGy_14solmath_fields9poseidon25k2_g3: alu 310.00, mov 100.00, store 50.00, load 50.00, mod 50.00, exit 10.00
+      570.00  bvFVJQSGy_14solmath_fields9poseidon25k2_g2: alu 310.00, mov 100.00, store 50.00, load 50.00, mod 50.00, exit 10.00
+      450.00  bvFVJQSGy_14solmath_fields9poseidon25k2_g1: alu 240.00, mov 80.00, store 40.00, load 40.00, mod 40.00, exit 10.00
+      440.00  bvFVJQSGy_14solmath_fields9poseidon25k2_g0: alu 230.00, mov 80.00, store 40.00, load 40.00, mod 40.00, exit 10.00
+      256.00  bvFVJQSGy_14solmath_fields9poseidon227add_col_reduce_init_partial: alu 90.00, load 80.00, store 55.00, mod 24.00, mov 6.00, exit 1.00
+      209.00  bvFVJQSGy_14solmath_fields9poseidon215partial_k2_last: alu 90.00, store 37.00, load 37.00, mod 23.00, mov 21.00, exit 1.00
+        8.00  vDeSNwfsuy_13bench_program9ours_hash: alu 4.00, mov 2.00, branch 1.00, call 1.00
 op 71: 4624.00 instructions per operation
   by class: alu 1259.00, mod 916.00, mul 720.00, mov 659.00, load 474.00, store 474.00, call 60.00, exit 60.00, branch 1.00, lddw 1.00
-     1481.00  solmath_fields9baby_bear9poseidon23w1613permute_lanes: mod 560.00, mul 448.00, mov 199.00, load 112.00, alu 112.00, call 49.00, exit 1.00
-     1296.00  solmath_fields9baby_bear9poseidon23w1612partial_step: alu 444.00, mod 240.00, mul 192.00, store 180.00, load 180.00, mov 48.00, exit 12.00
-      553.00  solmath_fields10koala_bear9poseidon23w1612mix_all_cols: alu 196.00, store 119.00, load 119.00, mov 112.00, exit 7.00
-      260.00  solmath_fields9baby_bear9poseidon23w1630last_partial_and_final0_blocks: mod 85.00, mul 80.00, mov 38.00, alu 36.00, load 15.00, call 4.00, exit 1.00, lddw 1.00
-      176.00  solmath_fields9baby_bear9poseidon23w168block4_0: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields9baby_bear9poseidon23w168block4_4: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields9baby_bear9poseidon23w168block4_8: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields9baby_bear9poseidon23w169block4_12: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      101.00  solmath_fields10koala_bear9poseidon23w1611init_blocks: alu 44.00, mov 24.00, store 16.00, load 16.00, exit 1.00
-       93.00  solmath_fields9baby_bear9poseidon23w1613cols_to_state: alu 28.00, store 16.00, mov 16.00, load 16.00, mod 16.00, exit 1.00
-       36.00  solmath_fields9baby_bear9poseidon23w1615cols_to_partial: alu 12.00, mov 10.00, load 4.00, store 3.00, call 3.00, mod 3.00, exit 1.00
-       27.00  solmath_fields9baby_bear9poseidon23w1616col_to_partial_1: alu 10.00, store 4.00, mov 4.00, load 4.00, mod 4.00, exit 1.00
-       27.00  solmath_fields9baby_bear9poseidon23w1616col_to_partial_2: alu 10.00, store 4.00, mov 4.00, load 4.00, mod 4.00, exit 1.00
-       27.00  solmath_fields9baby_bear9poseidon23w1616col_to_partial_3: alu 10.00, store 4.00, mov 4.00, load 4.00, mod 4.00, exit 1.00
-       11.00  solmath_fields9baby_bear9poseidon23w167permute: mov 6.00, call 3.00, exit 1.00, alu 1.00
-        8.00  OHiH_13bench_program9ours_hash: alu 4.00, mov 2.00, call 1.00, branch 1.00
+     1481.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w1613permute_lanes: mod 560.00, mul 448.00, mov 199.00, load 112.00, alu 112.00, call 49.00, exit 1.00
+     1296.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w1612partial_step: alu 444.00, mod 240.00, mul 192.00, load 180.00, store 180.00, mov 48.00, exit 12.00
+      553.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1612mix_all_cols: alu 196.00, load 119.00, store 119.00, mov 112.00, exit 7.00
+      260.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w1630last_partial_and_final0_blocks: mod 85.00, mul 80.00, mov 38.00, alu 36.00, load 15.00, call 4.00, lddw 1.00, exit 1.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w168block4_0: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w168block4_4: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w168block4_8: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w169block4_12: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      101.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1611init_blocks: alu 44.00, mov 24.00, load 16.00, store 16.00, exit 1.00
+       93.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w1613cols_to_state: alu 28.00, load 16.00, store 16.00, mod 16.00, mov 16.00, exit 1.00
+       36.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w1615cols_to_partial: alu 12.00, mov 10.00, load 4.00, store 3.00, call 3.00, mod 3.00, exit 1.00
+       27.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w1616col_to_partial_1: alu 10.00, load 4.00, store 4.00, mod 4.00, mov 4.00, exit 1.00
+       27.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w1616col_to_partial_2: alu 10.00, load 4.00, store 4.00, mod 4.00, mov 4.00, exit 1.00
+       27.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w1616col_to_partial_3: alu 10.00, load 4.00, store 4.00, mod 4.00, mov 4.00, exit 1.00
+       11.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w167permute: mov 6.00, call 3.00, alu 1.00, exit 1.00
+        8.00  vDeSNwfsuy_13bench_program9ours_hash: alu 4.00, mov 2.00, call 1.00, branch 1.00
 op 72: 8224.00 instructions per operation
   by class: alu 2238.00, mod 1572.00, mul 1272.00, mov 1023.00, load 934.00, store 917.00, call 124.00, exit 124.00, lddw 19.00, branch 1.00
-     2742.00  solmath_fields9baby_bear9poseidon23w2413permute_lanes: mod 940.00, mul 752.00, mov 413.00, alu 269.00, load 211.00, call 111.00, store 26.00, lddw 19.00, exit 1.00
-      960.00  solmath_fields9baby_bear9poseidon23w2417partial_lanes_mid: alu 300.00, mul 160.00, store 160.00, load 160.00, mod 160.00, exit 20.00
-      940.00  solmath_fields9baby_bear9poseidon23w2416partial_lanes_lo: alu 340.00, store 160.00, load 160.00, mod 160.00, mul 100.00, exit 20.00
-      840.00  solmath_fields9baby_bear9poseidon23w2416partial_lanes_hi: alu 260.00, mul 140.00, store 140.00, load 140.00, mod 140.00, exit 20.00
-      819.00  solmath_fields10koala_bear9poseidon23w2412mix_all_cols: alu 308.00, mov 168.00, load 168.00, store 168.00, exit 7.00
-      383.00  solmath_fields9baby_bear9poseidon23w2430last_partial_and_final0_blocks: mod 125.00, mul 120.00, mov 56.00, alu 52.00, load 23.00, call 6.00, exit 1.00
-      176.00  solmath_fields9baby_bear9poseidon23w248block4_0: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields9baby_bear9poseidon23w248block4_4: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields9baby_bear9poseidon23w248block4_8: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields9baby_bear9poseidon23w249block4_12: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields9baby_bear9poseidon23w249block4_16: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields9baby_bear9poseidon23w249block4_20: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      151.00  solmath_fields10koala_bear9poseidon23w2411init_blocks: alu 66.00, mov 36.00, load 24.00, store 24.00, exit 1.00
-      141.00  solmath_fields9baby_bear9poseidon23w2413cols_to_state: alu 44.00, mov 24.00, load 24.00, store 24.00, mod 24.00, exit 1.00
-       50.00  solmath_fields9baby_bear9poseidon23w2415cols_to_partial: alu 18.00, mov 12.00, load 6.00, store 5.00, mod 5.00, call 3.00, exit 1.00
-       41.00  solmath_fields9baby_bear9poseidon23w2416col_to_partial_1: alu 16.00, mov 6.00, load 6.00, store 6.00, mod 6.00, exit 1.00
-       41.00  solmath_fields9baby_bear9poseidon23w2416col_to_partial_2: alu 16.00, mov 6.00, load 6.00, store 6.00, mod 6.00, exit 1.00
-       41.00  solmath_fields9baby_bear9poseidon23w2416col_to_partial_3: alu 16.00, mov 6.00, load 6.00, store 6.00, mod 6.00, exit 1.00
-       11.00  solmath_fields9baby_bear9poseidon23w247permute: mov 6.00, call 3.00, exit 1.00, alu 1.00
-        8.00  OHiH_13bench_program9ours_hash: alu 4.00, mov 2.00, branch 1.00, call 1.00
+     2742.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2413permute_lanes: mod 940.00, mul 752.00, mov 413.00, alu 269.00, load 211.00, call 111.00, store 26.00, lddw 19.00, exit 1.00
+      960.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2417partial_lanes_mid: alu 300.00, load 160.00, mod 160.00, store 160.00, mul 160.00, exit 20.00
+      940.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2416partial_lanes_lo: alu 340.00, load 160.00, mod 160.00, store 160.00, mul 100.00, exit 20.00
+      840.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2416partial_lanes_hi: alu 260.00, load 140.00, mod 140.00, store 140.00, mul 140.00, exit 20.00
+      819.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2412mix_all_cols: alu 308.00, mov 168.00, load 168.00, store 168.00, exit 7.00
+      383.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2430last_partial_and_final0_blocks: mod 125.00, mul 120.00, mov 56.00, alu 52.00, load 23.00, call 6.00, exit 1.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w248block4_0: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w248block4_4: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w248block4_8: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w249block4_12: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w249block4_16: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w249block4_20: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      151.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2411init_blocks: alu 66.00, mov 36.00, load 24.00, store 24.00, exit 1.00
+      141.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2413cols_to_state: alu 44.00, mov 24.00, load 24.00, mod 24.00, store 24.00, exit 1.00
+       50.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2415cols_to_partial: alu 18.00, mov 12.00, load 6.00, mod 5.00, store 5.00, call 3.00, exit 1.00
+       41.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2416col_to_partial_1: alu 16.00, mov 6.00, load 6.00, mod 6.00, store 6.00, exit 1.00
+       41.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2416col_to_partial_2: alu 16.00, mov 6.00, load 6.00, mod 6.00, store 6.00, exit 1.00
+       41.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w2416col_to_partial_3: alu 16.00, mov 6.00, load 6.00, mod 6.00, store 6.00, exit 1.00
+       11.00  bvFVJQSGy_14solmath_fields9baby_bear9poseidon23w247permute: mov 6.00, call 3.00, alu 1.00, exit 1.00
+        8.00  vDeSNwfsuy_13bench_program9ours_hash: alu 4.00, mov 2.00, branch 1.00, call 1.00
 op 73: 4823.00 instructions per operation
   by class: alu 1518.00, mod 760.00, mov 715.00, load 579.00, store 579.00, mul 536.00, call 67.00, exit 67.00, branch 1.00, lddw 1.00
-     1976.00  solmath_fields10koala_bear9poseidon23w1612partial_step: alu 703.00, mod 342.00, store 285.00, load 285.00, mul 266.00, mov 76.00, exit 19.00
-     1068.00  solmath_fields10koala_bear9poseidon23w1613permute_lanes: mod 336.00, mov 227.00, mul 224.00, load 112.00, alu 112.00, call 56.00, exit 1.00
-      553.00  solmath_fields10koala_bear9poseidon23w1612mix_all_cols: alu 196.00, store 119.00, load 119.00, mov 112.00, exit 7.00
-      192.00  solmath_fields10koala_bear9poseidon23w1630last_partial_and_final0_blocks: mod 51.00, mul 46.00, mov 38.00, alu 36.00, load 15.00, call 4.00, lddw 1.00, exit 1.00
-      176.00  solmath_fields10koala_bear9poseidon23w168block4_0: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields10koala_bear9poseidon23w168block4_4: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields10koala_bear9poseidon23w168block4_8: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields10koala_bear9poseidon23w169block4_12: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      101.00  solmath_fields10koala_bear9poseidon23w1611init_blocks: alu 44.00, mov 24.00, store 16.00, load 16.00, exit 1.00
-       93.00  solmath_fields10koala_bear9poseidon23w1613cols_to_state: alu 28.00, store 16.00, load 16.00, mov 16.00, mod 16.00, exit 1.00
-       36.00  solmath_fields10koala_bear9poseidon23w1615cols_to_partial: alu 12.00, mov 10.00, load 4.00, store 3.00, call 3.00, mod 3.00, exit 1.00
-       27.00  solmath_fields10koala_bear9poseidon23w1616col_to_partial_1: alu 10.00, store 4.00, load 4.00, mov 4.00, mod 4.00, exit 1.00
-       27.00  solmath_fields10koala_bear9poseidon23w1616col_to_partial_2: alu 10.00, store 4.00, load 4.00, mov 4.00, mod 4.00, exit 1.00
-       27.00  solmath_fields10koala_bear9poseidon23w1616col_to_partial_3: alu 10.00, store 4.00, load 4.00, mov 4.00, mod 4.00, exit 1.00
-       11.00  solmath_fields10koala_bear9poseidon23w167permute: mov 6.00, call 3.00, alu 1.00, exit 1.00
-        8.00  OHiH_13bench_program9ours_hash: alu 4.00, mov 2.00, branch 1.00, call 1.00
+     1976.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1612partial_step: alu 703.00, mod 342.00, load 285.00, store 285.00, mul 266.00, mov 76.00, exit 19.00
+     1068.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1613permute_lanes: mod 336.00, mov 227.00, mul 224.00, load 112.00, alu 112.00, call 56.00, exit 1.00
+      553.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1612mix_all_cols: alu 196.00, load 119.00, store 119.00, mov 112.00, exit 7.00
+      192.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1630last_partial_and_final0_blocks: mod 51.00, mul 46.00, mov 38.00, alu 36.00, load 15.00, call 4.00, lddw 1.00, exit 1.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w168block4_0: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w168block4_4: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w168block4_8: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w169block4_12: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      101.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1611init_blocks: alu 44.00, mov 24.00, load 16.00, store 16.00, exit 1.00
+       93.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1613cols_to_state: alu 28.00, load 16.00, mod 16.00, mov 16.00, store 16.00, exit 1.00
+       36.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1615cols_to_partial: alu 12.00, mov 10.00, load 4.00, mod 3.00, call 3.00, store 3.00, exit 1.00
+       27.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1616col_to_partial_1: alu 10.00, load 4.00, mod 4.00, mov 4.00, store 4.00, exit 1.00
+       27.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1616col_to_partial_2: alu 10.00, load 4.00, mod 4.00, mov 4.00, store 4.00, exit 1.00
+       27.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w1616col_to_partial_3: alu 10.00, load 4.00, mod 4.00, mov 4.00, store 4.00, exit 1.00
+       11.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w167permute: mov 6.00, call 3.00, exit 1.00, alu 1.00
+        8.00  vDeSNwfsuy_13bench_program9ours_hash: alu 4.00, mov 2.00, call 1.00, branch 1.00
 op 74: 7680.00 instructions per operation
   by class: alu 2338.00, mod 1198.00, mov 1008.00, load 1003.00, store 960.00, mul 890.00, call 130.00, exit 130.00, lddw 22.00, branch 1.00
-     2023.00  solmath_fields10koala_bear9poseidon23w2413permute_lanes: mod 570.00, mov 398.00, mul 380.00, alu 279.00, load 234.00, call 117.00, store 23.00, lddw 21.00, exit 1.00
-     1056.00  solmath_fields10koala_bear9poseidon23w2417partial_lanes_mid: alu 330.00, mul 176.00, store 176.00, mod 176.00, load 176.00, exit 22.00
-     1034.00  solmath_fields10koala_bear9poseidon23w2416partial_lanes_lo: alu 374.00, store 176.00, mod 176.00, load 176.00, mul 110.00, exit 22.00
-      924.00  solmath_fields10koala_bear9poseidon23w2416partial_lanes_hi: alu 286.00, mul 154.00, store 154.00, mod 154.00, load 154.00, exit 22.00
-      819.00  solmath_fields10koala_bear9poseidon23w2412mix_all_cols: alu 308.00, store 168.00, mov 168.00, load 168.00, exit 7.00
-      284.00  solmath_fields10koala_bear9poseidon23w2430last_partial_and_final0_blocks: mod 75.00, mul 70.00, mov 56.00, alu 52.00, load 23.00, call 6.00, lddw 1.00, exit 1.00
-      176.00  solmath_fields10koala_bear9poseidon23w248block4_0: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields10koala_bear9poseidon23w248block4_4: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields10koala_bear9poseidon23w248block4_8: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields10koala_bear9poseidon23w249block4_12: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields10koala_bear9poseidon23w249block4_16: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      176.00  solmath_fields10koala_bear9poseidon23w249block4_20: alu 88.00, mov 48.00, store 32.00, exit 8.00
-      151.00  solmath_fields10koala_bear9poseidon23w2411init_blocks: alu 66.00, mov 36.00, store 24.00, load 24.00, exit 1.00
-      141.00  solmath_fields10koala_bear9poseidon23w2413cols_to_state: alu 44.00, store 24.00, mod 24.00, mov 24.00, load 24.00, exit 1.00
-       50.00  solmath_fields10koala_bear9poseidon23w2415cols_to_partial: alu 18.00, mov 12.00, load 6.00, store 5.00, mod 5.00, call 3.00, exit 1.00
-       41.00  solmath_fields10koala_bear9poseidon23w2416col_to_partial_1: alu 16.00, store 6.00, mod 6.00, mov 6.00, load 6.00, exit 1.00
-       41.00  solmath_fields10koala_bear9poseidon23w2416col_to_partial_2: alu 16.00, store 6.00, mod 6.00, mov 6.00, load 6.00, exit 1.00
-       41.00  solmath_fields10koala_bear9poseidon23w2416col_to_partial_3: alu 16.00, store 6.00, mod 6.00, mov 6.00, load 6.00, exit 1.00
-       11.00  solmath_fields10koala_bear9poseidon23w247permute: mov 6.00, call 3.00, alu 1.00, exit 1.00
-        8.00  OHiH_13bench_program9ours_hash: alu 4.00, mov 2.00, branch 1.00, call 1.00
+     2023.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2413permute_lanes: mod 570.00, mov 398.00, mul 380.00, alu 279.00, load 234.00, call 117.00, store 23.00, lddw 21.00, exit 1.00
+     1056.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2417partial_lanes_mid: alu 330.00, mul 176.00, mod 176.00, store 176.00, load 176.00, exit 22.00
+     1034.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2416partial_lanes_lo: alu 374.00, mod 176.00, store 176.00, load 176.00, mul 110.00, exit 22.00
+      924.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2416partial_lanes_hi: alu 286.00, mul 154.00, mod 154.00, store 154.00, load 154.00, exit 22.00
+      819.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2412mix_all_cols: alu 308.00, mov 168.00, store 168.00, load 168.00, exit 7.00
+      284.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2430last_partial_and_final0_blocks: mod 75.00, mul 70.00, mov 56.00, alu 52.00, load 23.00, call 6.00, lddw 1.00, exit 1.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w248block4_0: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w248block4_4: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w248block4_8: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w249block4_12: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w249block4_16: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      176.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w249block4_20: alu 88.00, mov 48.00, store 32.00, exit 8.00
+      151.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2411init_blocks: alu 66.00, mov 36.00, store 24.00, load 24.00, exit 1.00
+      141.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2413cols_to_state: alu 44.00, mov 24.00, mod 24.00, store 24.00, load 24.00, exit 1.00
+       50.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2415cols_to_partial: alu 18.00, mov 12.00, load 6.00, mod 5.00, store 5.00, call 3.00, exit 1.00
+       41.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2416col_to_partial_1: alu 16.00, mov 6.00, mod 6.00, store 6.00, load 6.00, exit 1.00
+       41.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2416col_to_partial_2: alu 16.00, mov 6.00, mod 6.00, store 6.00, load 6.00, exit 1.00
+       41.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w2416col_to_partial_3: alu 16.00, mov 6.00, mod 6.00, store 6.00, load 6.00, exit 1.00
+       11.00  bvFVJQSGy_14solmath_fields10koala_bear9poseidon23w247permute: mov 6.00, call 3.00, exit 1.00, alu 1.00
+        8.00  vDeSNwfsuy_13bench_program9ours_hash: alu 4.00, mov 2.00, branch 1.00, call 1.00
 op 210: 29829.00 instructions per operation
   by class: alu 17397.00, mov 5006.00, branch 2627.00, load 2456.00, store 1149.00, mul 858.00, lddw 267.00, jump 49.00, call 10.00, exit 10.00
-    22558.00  OHiH_13bench_program14aspis_pool_w2414permute24_pool: alu 13352.00, mov 3528.00, branch 2104.00, load 1925.00, store 699.00, mul 642.00, lddw 267.00, jump 31.00, call 9.00, exit 1.00
-     7263.00  OHiH_13bench_program14aspis_pool_w2423external_linear_24_pool: alu 4041.00, mov 1476.00, load 531.00, branch 522.00, store 450.00, mul 216.00, jump 18.00, exit 9.00
-        8.00  OHiH_13bench_program4pool: alu 4.00, mov 2.00, call 1.00, branch 1.00
+    22558.00  vDeSNwfsuy_13bench_program14aspis_pool_w2414permute24_pool: alu 13352.00, mov 3528.00, branch 2104.00, load 1925.00, store 699.00, mul 642.00, lddw 267.00, jump 31.00, call 9.00, exit 1.00
+     7263.00  vDeSNwfsuy_13bench_program14aspis_pool_w2423external_linear_24_pool: alu 4041.00, mov 1476.00, load 531.00, branch 522.00, store 450.00, mul 216.00, jump 18.00, exit 9.00
+        8.00  vDeSNwfsuy_13bench_program4pool: alu 4.00, mov 2.00, call 1.00, branch 1.00
 op 145: 35320.00 instructions per operation
   by class: alu 21073.00, mov 5968.00, branch 3232.00, load 2913.00, store 1211.00, mul 644.00, jump 251.00, lddw 22.00, call 3.00, exit 3.00
-    20801.00  SYq7b_12p3_poseidon28external31external_terminal_permute_stateNtNtCs8otlusIRRUs_14p3_mersenne_3111mersenne_3110Mersenne31B1c_NtB2_7MDSMat4Kj18_ECsfWpdZN8OHiH_13bench_program: alu 12752.00, mov 3460.00, branch 1962.00, load 1216.00, store 620.00, mul 578.00, jump 211.00, exit 2.00
-    14509.00  _CslEpM62SYq7b_12p3_poseidon2INtB5_9Poseidon2NtNtCs8otlusIRRUs_14p3_mersenne_3111mersenne_3110Mersenne31INtNtNtBR_10no_packing9poseidon232Poseidon2ExternalLayerMersenne31Kj18_ENtB1N_32Poseidon2InternalLayerMersenne31KB2P_Ky5_EINtNtCskKcb7RZvnJz_12p3_symmetric11permutation11PermutationABN_B2P_E11permute_mutCsfWpdZN8OHiH_13bench_program: alu 8316.00, mov 2505.00, load 1697.00, branch 1269.00, store 591.00, mul 66.00, jump 40.00, lddw 22.00, call 2.00, exit 1.00
-       10.00  OHiH_13bench_program7p3_hash: alu 5.00, mov 3.00, call 1.00, branch 1.00
+    20801.00  SYq7b_12p3_poseidon28external31external_terminal_permute_stateNtNtCs8otlusIRRUs_14p3_mersenne_3111mersenne_3110Mersenne31B1c_NtB2_7MDSMat4Kj18_ECs2vDeSNwfsuy_13bench_program: alu 12752.00, mov 3460.00, branch 1962.00, load 1216.00, store 620.00, mul 578.00, jump 211.00, exit 2.00
+    14509.00  _CslEpM62SYq7b_12p3_poseidon2INtB5_9Poseidon2NtNtCs8otlusIRRUs_14p3_mersenne_3111mersenne_3110Mersenne31INtNtNtBR_10no_packing9poseidon232Poseidon2ExternalLayerMersenne31Kj18_ENtB1N_32Poseidon2InternalLayerMersenne31KB2P_Ky5_EINtNtCskKcb7RZvnJz_12p3_symmetric11permutation11PermutationABN_B2P_E11permute_mutCs2vDeSNwfsuy_13bench_program: alu 8316.00, mov 2505.00, load 1697.00, branch 1269.00, store 591.00, mul 66.00, jump 40.00, lddw 22.00, call 2.00, exit 1.00
+       10.00  vDeSNwfsuy_13bench_program7p3_hash: alu 5.00, mov 3.00, call 1.00, branch 1.00
 op 146: 19289.00 instructions per operation
   by class: alu 8952.00, mov 3326.00, mul 1783.00, branch 1761.00, load 1606.00, store 1174.00, lddw 590.00, mod 49.00, jump 42.00, call 3.00, exit 3.00
-    12778.00  SYq7b_12p3_poseidon28external31external_terminal_permute_stateINtNtCs6vUvPyBjj8A_11p3_monty_318monty_3112MontyField31NtNtCs6pLRnT43l84_12p3_baby_bear9baby_bear18BabyBearParametersEB1c_NtB2_7MDSMat4Kj10_ECsfWpdZN8OHiH_13bench_program: alu 5908.00, mov 2197.00, mul 1536.00, branch 1162.00, load 862.00, store 532.00, lddw 512.00, jump 35.00, mod 32.00, exit 2.00
-     6501.00  _CslEpM62SYq7b_12p3_poseidon2INtB5_9Poseidon2INtNtCs6vUvPyBjj8A_11p3_monty_318monty_3112MontyField31NtNtCs6pLRnT43l84_12p3_baby_bear9baby_bear18BabyBearParametersEINtNtNtBS_10no_packing9poseidon229Poseidon2ExternalLayerMonty31B1G_Kj10_EINtB2K_29Poseidon2InternalLayerMonty31B1G_KB3N_NtNtB1K_9poseidon231BabyBearInternalLayerParametersEKB3N_Ky7_EINtNtCskKcb7RZvnJz_12p3_symmetric11permutation11PermutationABN_B3N_E11permute_mutCsfWpdZN8OHiH_13bench_program: alu 3039.00, mov 1126.00, load 744.00, store 642.00, branch 598.00, mul 247.00, lddw 78.00, mod 17.00, jump 7.00, call 2.00, exit 1.00
-       10.00  OHiH_13bench_program7p3_hash: alu 5.00, mov 3.00, call 1.00, branch 1.00
+    12778.00  SYq7b_12p3_poseidon28external31external_terminal_permute_stateINtNtCs6vUvPyBjj8A_11p3_monty_318monty_3112MontyField31NtNtCs6pLRnT43l84_12p3_baby_bear9baby_bear18BabyBearParametersEB1c_NtB2_7MDSMat4Kj10_ECs2vDeSNwfsuy_13bench_program: alu 5908.00, mov 2197.00, mul 1536.00, branch 1162.00, load 862.00, store 532.00, lddw 512.00, jump 35.00, mod 32.00, exit 2.00
+     6501.00  _CslEpM62SYq7b_12p3_poseidon2INtB5_9Poseidon2INtNtCs6vUvPyBjj8A_11p3_monty_318monty_3112MontyField31NtNtCs6pLRnT43l84_12p3_baby_bear9baby_bear18BabyBearParametersEINtNtNtBS_10no_packing9poseidon229Poseidon2ExternalLayerMonty31B1G_Kj10_EINtB2K_29Poseidon2InternalLayerMonty31B1G_KB3N_NtNtB1K_9poseidon231BabyBearInternalLayerParametersEKB3N_Ky7_EINtNtCskKcb7RZvnJz_12p3_symmetric11permutation11PermutationABN_B3N_E11permute_mutCs2vDeSNwfsuy_13bench_program: alu 3039.00, mov 1126.00, load 744.00, store 642.00, branch 598.00, mul 247.00, lddw 78.00, mod 17.00, jump 7.00, call 2.00, exit 1.00
+       10.00  vDeSNwfsuy_13bench_program7p3_hash: alu 5.00, mov 3.00, call 1.00, branch 1.00
 op 106: 11.03 instructions per operation
   by class: alu 5.01, load 2.01, mod 2.00, branch 1.00, mul 1.00, mov 0.01, store 0.00, jump 0.00
-       11.03  OHiH_13bench_program7ours_ip: alu 5.01, load 2.01, mod 2.00, branch 1.00, mul 1.00, mov 0.01, store 0.00, jump 0.00
+       11.03  vDeSNwfsuy_13bench_program7ours_ip: alu 5.01, load 2.01, mod 2.00, branch 1.00, mul 1.00, mov 0.01, store 0.00, jump 0.00
 op 181: 24.14 instructions per operation
   by class: alu 11.52, mov 4.10, branch 3.00, mul 3.00, load 2.01, jump 0.51, store 0.01
-       24.14  OHiH_13bench_program5p3_ip: alu 11.52, mov 4.10, branch 3.00, mul 3.00, load 2.01, jump 0.51, store 0.01
+       24.14  vDeSNwfsuy_13bench_program5p3_ip: alu 11.52, mov 4.10, branch 3.00, mul 3.00, load 2.01, jump 0.51, store 0.01
 op 198: 14.02 instructions per operation
   by class: alu 6.50, load 2.01, branch 2.00, mov 1.01, mod 1.00, mul 1.00, jump 0.49, store 0.00
-       14.02  OHiH_13bench_program9starkraft: alu 6.50, load 2.01, branch 2.00, mov 1.01, mul 1.00, mod 1.00, jump 0.49, store 0.00
+       14.02  vDeSNwfsuy_13bench_program9starkraft: alu 6.50, load 2.01, branch 2.00, mov 1.01, mod 1.00, mul 1.00, jump 0.49, store 0.00
 op 220: 4.91 instructions per operation
   by class: load 2.01, alu 1.38, mul 1.00, mod 0.25, mov 0.13, branch 0.13, store 0.00
-        4.91  OHiH_13bench_program8ours_new: load 2.01, alu 1.38, mul 1.00, mod 0.25, mov 0.13, branch 0.13, store 0.00
+        4.91  vDeSNwfsuy_13bench_program8ours_new: load 2.01, alu 1.38, mul 1.00, mod 0.25, mov 0.13, branch 0.13, store 0.00
 op 194: 71.75 instructions per operation
   by class: mul 19.00, mov 15.75, alu 14.38, load 10.25, mod 7.00, store 5.25, branch 0.12
-       71.75  OHiH_13bench_program9starkraft: mul 19.00, mov 15.75, alu 14.38, load 10.25, mod 7.00, store 5.25, branch 0.12
+       71.75  vDeSNwfsuy_13bench_program9starkraft: mul 19.00, mov 15.75, alu 14.38, load 10.25, mod 7.00, store 5.25, branch 0.12
 op 190: 462.75 instructions per operation
   by class: alu 184.38, mov 93.12, branch 62.12, mod 61.00, mul 61.00, jump 1.12
-      462.75  OHiH_13bench_program9starkraft: alu 184.38, mov 93.12, branch 62.12, mul 61.00, mod 61.00, jump 1.12
+      462.75  vDeSNwfsuy_13bench_program9starkraft: alu 184.38, mov 93.12, branch 62.12, mul 61.00, mod 61.00, jump 1.12
+op 243: 11.25 instructions per operation
+  by class: alu 7.25, mov 2.88, branch 1.12
+       11.25  vDeSNwfsuy_13bench_program12sbpf_preview: alu 7.25, mov 2.88, branch 1.12
+op 244: 55.00 instructions per operation
+  by class: alu 37.38, mov 12.62, branch 4.12, load 0.50, store 0.38
+       55.00  vDeSNwfsuy_13bench_program12sbpf_preview: alu 37.38, mov 12.62, branch 4.12, load 0.50, store 0.38
+op 245: 604.88 instructions per operation
+  by class: alu 272.50, load 95.25, mov 87.00, store 80.00, mul 34.00, branch 27.12, lddw 7.00, call 1.00, exit 1.00
+      584.00  sbpf_stark_preview4qm31NtB2_4Qm319mul_rank7: alu 270.00, load 90.00, mov 84.00, store 71.00, mul 34.00, branch 27.00, lddw 7.00, exit 1.00
+       20.88  vDeSNwfsuy_13bench_program12sbpf_preview: store 9.00, load 5.25, mov 3.00, alu 2.50, call 1.00, branch 0.12
+op 246: 460.88 instructions per operation
+  by class: alu 212.50, load 74.25, mov 66.00, store 63.00, branch 23.12, mul 11.00, lddw 8.00, call 1.00, jump 1.00, exit 1.00
+      440.00  sbpf_stark_preview4qm31NtB2_4Qm3114mul_karatsuba9: alu 210.00, load 69.00, mov 63.00, store 54.00, branch 23.00, mul 11.00, lddw 8.00, jump 1.00, exit 1.00
+       20.88  vDeSNwfsuy_13bench_program12sbpf_preview: store 9.00, load 5.25, mov 3.00, alu 2.50, call 1.00, branch 0.12
+op 247: 24.00 instructions per operation
+  by class: alu 12.85, mov 3.62, branch 3.12, lddw 1.48, load 1.00, mod 1.00, store 0.88, jump 0.05
+       24.00  vDeSNwfsuy_13bench_program12sbpf_preview: alu 12.85, mov 3.62, branch 3.12, lddw 1.48, mod 1.00, load 1.00, store 0.88, jump 0.05
+op 248: 967.26 instructions per operation
+  by class: alu 489.65, mov 225.44, branch 100.33, mul 37.17, load 26.50, jump 23.57, lddw 19.60, store 18.12, mod 14.38, call 6.25, exit 6.25
+      799.17  __moddi3: alu 448.05, mov 198.31, branch 93.95, jump 23.21, lddw 19.60, mul 9.80, exit 6.25
+      168.09  vDeSNwfsuy_13bench_program12sbpf_preview: alu 41.60, mul 27.38, mov 27.12, load 26.50, store 18.12, mod 14.38, branch 6.38, call 6.25, jump 0.36
+op 249: 1557.65 instructions per operation
+  by class: alu 579.58, mov 486.38, mul 127.60, load 112.88, store 83.50, branch 70.24, lddw 31.00, call 26.62, exit 26.62, div 6.60, jump 6.51, mod 0.12
+      811.62  __multi3: alu 302.00, mov 264.25, mul 113.25, store 37.75, load 37.75, branch 37.75, exit 18.88
+      457.59  sL5E7Bd8LS_17compiler_builtins3int19specialized_div_rem12u128_div_rem: alu 236.07, mov 119.19, lddw 31.00, branch 20.74, store 19.38, mul 14.35, div 6.60, jump 6.39, exit 3.88
+      249.69  vDeSNwfsuy_13bench_program12sbpf_preview: mov 83.56, load 67.38, alu 37.62, store 26.38, call 22.75, branch 11.75, jump 0.12, mod 0.12
+       38.75  __umodti3: mov 19.38, load 7.75, call 3.88, alu 3.88, exit 3.88

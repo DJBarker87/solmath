@@ -4,6 +4,7 @@
 //!   runner bench ELF            the whole table
 //!   runner one ELF OP N         CU of one invocation
 //!   runner profile ELF OP N DIR register trace of one invocation (feature `trace`)
+//!   runner diff                 differential test of sbpf-stark-preview against solmath-fields
 use mollusk_svm::Mollusk;
 use solana_instruction::Instruction;
 
@@ -25,6 +26,7 @@ macro_rules! r {
 const OURS: &str = "solmath-fields";
 const P3: &str = "Plonky3 0.6.1";
 const SR: &str = "Starkraft stark-field";
+const SBPF: &str = "sbpf-stark-preview (8a8839bb)";
 const R0: &str = "risc0-core 3.0.2";
 const POOL: &str = "Aspis Pool (vendored)";
 const REF: &str = "reference kernel";
@@ -62,6 +64,10 @@ fn rows() -> Vec<Row> {
         r!("qm31.mul", P3, "QM31 mul", 118, C),
         r!("qm31.square", P3, "QM31 square", 119, C),
         r!("qm31.inv", P3, "QM31 inverse", 241, I),
+        r!("m31.reduce", SBPF, "M31 reduce(u64) incl. one xor", 243, C),
+        r!("qm31.add", SBPF, "QM31 add", 244, C),
+        r!("qm31.mul", SBPF, "QM31 mul (mul_rank7)", 245, C),
+        r!("qm31.mul_karatsuba9", SBPF, "QM31 mul (mul_karatsuba9)", 246, C),
         // Quintic, Decic
         r!("quintic.add", OURS, "Quintic add", 16, C),
         r!("quintic.sub", OURS, "Quintic sub", 17, C),
@@ -119,6 +125,11 @@ fn rows() -> Vec<Row> {
         for (k, d, c) in [("add", 0u8, C), ("mul", 1, C), ("square", 2, C), ("inv", 3, I), ("sub", 4, C)] {
             let o = if k == "inv" { "inverse" } else { k };
             v.push(r!(leak(format!("{f}4.{k}")), P3, leak(format!("{name} Ext4 {o}")), pe + d, c));
+        }
+        if f == "bb" {
+            v.push(r!("bb4.add", SBPF, "BabyBear Ext4 add", 247, C));
+            v.push(r!("bb4.mul", SBPF, "BabyBear Ext4 mul (mul_rank7)", 248, C));
+            v.push(r!("bb4.mul_schoolbook", SBPF, "BabyBear Ext4 mul (mul_schoolbook)", 249, C));
         }
     }
     v.extend([
@@ -217,8 +228,221 @@ fn data(op: u8, n: u8) -> Vec<u8> {
     d
 }
 
+fn splitmix64(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    let mut z = *state;
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    z ^ (z >> 31)
+}
+
+fn run_sbpf_diff() {
+    use sbpf_stark_preview::{
+        m31_reduce64, BabyBear4, Qm31 as SbpfQm31, BABYBEAR_P as SBPF_BB_P, M31_P as SBPF_M31_P,
+    };
+    use solmath_fields::{
+        baby_bear::{BabyBear, BabyBearExt4, P as BB_P},
+        Qm31, M31, P as M31_P,
+    };
+
+    assert_eq!(SBPF_M31_P, M31_P, "M31 modulus mismatch");
+    assert_eq!(SBPF_BB_P, BB_P, "BabyBear modulus mismatch");
+
+    const N_RANDOM: usize = 100_000;
+    let mut seed = 0x501a_cafe_babe_0388u64;
+
+    // 1. M31::reduce vs m31_reduce64: edge values + 100,000 random u64 values.
+    let m31_p64 = M31_P as u64;
+    let m31_edges = [
+        0u64,
+        1,
+        2,
+        m31_p64 - 1,
+        m31_p64,
+        m31_p64 + 1,
+        2 * m31_p64 - 1,
+        2 * m31_p64,
+        2 * m31_p64 + 1,
+        (m31_p64 - 1) * (m31_p64 - 1),
+        1u64 << 31,
+        1u64 << 32,
+        1u64 << 62,
+        1u64 << 63,
+        u64::MAX - 1,
+        u64::MAX,
+    ];
+    for &x in &m31_edges {
+        let ours = M31::reduce(x).get();
+        let theirs = m31_reduce64(x);
+        assert!(theirs < M31_P, "m31_reduce64 non-canonical for {x}: {theirs}");
+        assert_eq!(ours, theirs, "m31_reduce64 mismatch for edge {x}");
+    }
+    for _ in 0..N_RANDOM {
+        let x = splitmix64(&mut seed);
+        let ours = M31::reduce(x).get();
+        let theirs = m31_reduce64(x);
+        assert!(theirs < M31_P, "m31_reduce64 non-canonical for {x}: {theirs}");
+        assert_eq!(ours, theirs, "m31_reduce64 mismatch for {x}");
+    }
+
+    // 2. Qm31 add / mul_rank7 / mul_karatsuba9: all pairs of edge values + 100,000 random pairs.
+    let max_m31 = M31_P - 1;
+    let qm31_edges: [[u32; 4]; 12] = [
+        [0, 0, 0, 0],
+        [1, 0, 0, 0],
+        [0, 1, 0, 0],
+        [0, 0, 1, 0],
+        [0, 0, 0, 1],
+        [max_m31, max_m31, max_m31, max_m31],
+        [0, 0, max_m31, max_m31],
+        [max_m31, max_m31, 0, 0],
+        [max_m31, 0, max_m31, 0],
+        [0, max_m31, 0, max_m31],
+        [1, max_m31, 1, max_m31],
+        [max_m31 - 1, 1, max_m31 - 1, 1],
+    ];
+    let check_qm31 = |a: [u32; 4], b: [u32; 4]| {
+        let oa = Qm31::new(
+            M31::new(a[0]).unwrap(),
+            M31::new(a[1]).unwrap(),
+            M31::new(a[2]).unwrap(),
+            M31::new(a[3]).unwrap(),
+        );
+        let ob = Qm31::new(
+            M31::new(b[0]).unwrap(),
+            M31::new(b[1]).unwrap(),
+            M31::new(b[2]).unwrap(),
+            M31::new(b[3]).unwrap(),
+        );
+        let sa = SbpfQm31::from_canonical(a).unwrap();
+        let sb = SbpfQm31::from_canonical(b).unwrap();
+
+        let o_add = oa.add(ob).coords().map(M31::get);
+        let s_add = sa.add(sb).to_array();
+        assert!(s_add.iter().all(|&c| c < M31_P));
+        assert_eq!(o_add, s_add, "Qm31 add mismatch for {a:?}, {b:?}");
+
+        let o_mul = oa.mul(ob).coords().map(M31::get);
+        let s_r7 = sa.mul_rank7(sb).to_array();
+        let s_k9 = sa.mul_karatsuba9(sb).to_array();
+        assert!(s_r7.iter().all(|&c| c < M31_P));
+        assert!(s_k9.iter().all(|&c| c < M31_P));
+        assert_eq!(o_mul, s_r7, "Qm31 mul_rank7 mismatch for {a:?}, {b:?}");
+        assert_eq!(o_mul, s_k9, "Qm31 mul_karatsuba9 mismatch for {a:?}, {b:?}");
+    };
+    for &a in &qm31_edges {
+        for &b in &qm31_edges {
+            check_qm31(a, b);
+        }
+    }
+    for _ in 0..N_RANDOM {
+        let a = [
+            (splitmix64(&mut seed) % m31_p64) as u32,
+            (splitmix64(&mut seed) % m31_p64) as u32,
+            (splitmix64(&mut seed) % m31_p64) as u32,
+            (splitmix64(&mut seed) % m31_p64) as u32,
+        ];
+        let b = [
+            (splitmix64(&mut seed) % m31_p64) as u32,
+            (splitmix64(&mut seed) % m31_p64) as u32,
+            (splitmix64(&mut seed) % m31_p64) as u32,
+            (splitmix64(&mut seed) % m31_p64) as u32,
+        ];
+        check_qm31(a, b);
+    }
+
+    // 3. BabyBearExt4 add / mul_rank7 / mul_schoolbook: all pairs of edge values + 100,000 random pairs.
+    let bb_p64 = BB_P as u64;
+    let max_bb = BB_P - 1;
+    let bb4_edges: [[u32; 4]; 12] = [
+        [0, 0, 0, 0],
+        [1, 0, 0, 0],
+        [0, 1, 0, 0],
+        [0, 0, 1, 0],
+        [0, 0, 0, 1],
+        [max_bb, max_bb, max_bb, max_bb],
+        [0, 0, max_bb, max_bb],
+        [max_bb, max_bb, 0, 0],
+        [max_bb, 0, max_bb, 0],
+        [0, max_bb, 0, max_bb],
+        [1, max_bb, 1, max_bb],
+        [max_bb - 1, 1, max_bb - 1, 1],
+    ];
+    let check_bb4 = |a: [u32; 4], b: [u32; 4]| {
+        let oa = BabyBearExt4::new(
+            BabyBear::new(a[0]).unwrap(),
+            BabyBear::new(a[1]).unwrap(),
+            BabyBear::new(a[2]).unwrap(),
+            BabyBear::new(a[3]).unwrap(),
+        );
+        let ob = BabyBearExt4::new(
+            BabyBear::new(b[0]).unwrap(),
+            BabyBear::new(b[1]).unwrap(),
+            BabyBear::new(b[2]).unwrap(),
+            BabyBear::new(b[3]).unwrap(),
+        );
+        let sa = BabyBear4::from_canonical(a).unwrap();
+        let sb = BabyBear4::from_canonical(b).unwrap();
+
+        let o_add = oa.add(ob).coords().map(BabyBear::get);
+        let s_add = sa.add(sb).to_array();
+        assert!(s_add.iter().all(|&c| c < BB_P));
+        assert_eq!(o_add, s_add, "BabyBear4 add mismatch for {a:?}, {b:?}");
+
+        let o_mul = oa.mul(ob).coords().map(BabyBear::get);
+        let s_r7 = sa.mul_rank7(sb).to_array();
+        let s_sb = sa.mul_schoolbook(sb).to_array();
+        assert!(s_r7.iter().all(|&c| c < BB_P));
+        assert!(s_sb.iter().all(|&c| c < BB_P));
+        assert_eq!(o_mul, s_r7, "BabyBear4 mul_rank7 mismatch for {a:?}, {b:?}");
+        assert_eq!(o_mul, s_sb, "BabyBear4 mul_schoolbook mismatch for {a:?}, {b:?}");
+    };
+    for &a in &bb4_edges {
+        for &b in &bb4_edges {
+            check_bb4(a, b);
+        }
+    }
+    for _ in 0..N_RANDOM {
+        let a = [
+            (splitmix64(&mut seed) % bb_p64) as u32,
+            (splitmix64(&mut seed) % bb_p64) as u32,
+            (splitmix64(&mut seed) % bb_p64) as u32,
+            (splitmix64(&mut seed) % bb_p64) as u32,
+        ];
+        let b = [
+            (splitmix64(&mut seed) % bb_p64) as u32,
+            (splitmix64(&mut seed) % bb_p64) as u32,
+            (splitmix64(&mut seed) % bb_p64) as u32,
+            (splitmix64(&mut seed) % bb_p64) as u32,
+        ];
+        check_bb4(a, b);
+    }
+
+    println!(
+        "diff OK: m31_reduce64 ({} edges + {} random), Qm31 add/mul_rank7/mul_karatsuba9 ({} edge pairs + {} random), BabyBear4 add/mul_rank7/mul_schoolbook ({} edge pairs + {} random)",
+        m31_edges.len(),
+        N_RANDOM,
+        qm31_edges.len() * qm31_edges.len(),
+        N_RANDOM,
+        bb4_edges.len() * bb4_edges.len(),
+        N_RANDOM,
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sbpf_stark_preview_differential() {
+        super::run_sbpf_diff();
+    }
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    if a.get(1).map(String::as_str) == Some("diff") {
+        run_sbpf_diff();
+        return;
+    }
     let elf = std::fs::read(&a[2]).unwrap();
     if a[1] == "profile" {
         // Mollusk reads SBF_TRACE_DIR when it is constructed.
@@ -251,6 +475,6 @@ fn main() {
             assert!(x.0, "op {op} failed: {:?}", x.2);
             println!("{}", x.1);
         }
-        _ => panic!("usage: runner bench|one|profile ELF [OP N [DIR]]"),
+        _ => panic!("usage: runner diff | bench|one|profile ELF [OP N [DIR]]"),
     }
 }

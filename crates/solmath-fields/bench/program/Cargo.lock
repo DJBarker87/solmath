@@ -19,6 +19,7 @@ dependencies = [
  "p3-poseidon2",
  "p3-symmetric",
  "risc0-core",
+ "sbpf-stark-preview",
  "solmath-fields",
  "stark-field",
 ]
@@ -358,6 +359,11 @@ dependencies = [
  "bytemuck",
  "rand_core 0.9.5",
 ]
+
+[[package]]
+name = "sbpf-stark-preview"
+version = "0.1.0-preview.0"
+source = "git+https://github.com/Impius-Lab/sbpf-zk-bilinear?rev=8a8839bb91c61b7afa2a813e6a27468b867ce688#8a8839bb91c61b7afa2a813e6a27468b867ce688"
 
 [[package]]
 name = "scopeguard"

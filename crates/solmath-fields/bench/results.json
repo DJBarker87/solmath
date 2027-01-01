@@ -2,7 +2,7 @@
  "meta": {
   "measured": "all figures are measured compute units from Mollusk; none are estimated",
   "method": "CU(high step count) - CU(low step count), divided by (steps difference x operations per step); setup cancels",
-  "source_revision": "1088f1d92f77db9fc19d03b6c4544f14dd45b139",
+  "source_revision": "32ddf9662442bd5fa709328de33d372247895af8",
   "translation_funs_sha256": "04156584c50ac6b1d60d10aa3d887cfb143051d3aa2a433bc2a6017e1aed8506",
   "translation_types_sha256": "d019585798e766f5952499f44ee7c1fb6f33e4a4ace4cb35d1d4cbdb591d42e6",
   "src_dirty": false,
@@ -14,6 +14,7 @@
   "competitors": {
    "Plonky3": "p3-* 0.6.1 from crates.io (p3-baby-bear, p3-koala-bear, p3-mersenne-31, p3-field, p3-poseidon2, p3-symmetric)",
    "Starkraft": "stark-field, github.com/blueshift-gg/starkraft rev 447769e3bcf8faa72374bd6f17f6032a1df48454 (MIT), used as a dependency, nothing copied",
+   "sbpf-stark-preview": "sbpf-stark-preview, github.com/Impius-Lab/sbpf-zk-bilinear rev 8a8839bb91c61b7afa2a813e6a27468b867ce688 (MIT OR Apache-2.0), used as a dependency, nothing copied",
    "risc0-core": "3.0.2 from crates.io",
    "Aspis Pool": "permute24_pool and merkle_node_compress_24_pool, vendored verbatim in bench/program/src/aspis_pool_w24.rs from public Aspis main 0313798f83b01c4b0bf468e8a402b617ec88c245"
   }
@@ -580,15 +581,15 @@
     20,
     120,
     8,
-    7364,
-    43157
+    7365,
+    43158
    ],
    "raw_on": [
     20,
     120,
     8,
-    8672,
-    51027
+    8673,
+    51028
    ]
   },
   {
@@ -646,15 +647,103 @@
     1,
     3,
     8,
-    11241,
-    33413
+    11242,
+    33414
    ],
    "raw_on": [
     1,
     3,
     8,
-    14989,
-    44657
+    14990,
+    44658
+   ]
+  },
+  {
+   "key": "m31.reduce",
+   "library": "sbpf-stark-preview (8a8839bb)",
+   "operation": "M31 reduce(u64) incl. one xor",
+   "opcode": 243,
+   "cu_overflow_checks_off": 11.25,
+   "cu_overflow_checks_on": 12.25,
+   "raw_off": [
+    20,
+    120,
+    8,
+    2018,
+    11018
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    2177,
+    11977
+   ]
+  },
+  {
+   "key": "qm31.add",
+   "library": "sbpf-stark-preview (8a8839bb)",
+   "operation": "QM31 add",
+   "opcode": 244,
+   "cu_overflow_checks_off": 55.0,
+   "cu_overflow_checks_on": 54.5,
+   "raw_off": [
+    20,
+    120,
+    8,
+    9033,
+    53033
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    8950,
+    52550
+   ]
+  },
+  {
+   "key": "qm31.mul",
+   "library": "sbpf-stark-preview (8a8839bb)",
+   "operation": "QM31 mul (mul_rank7)",
+   "opcode": 245,
+   "cu_overflow_checks_off": 604.88,
+   "cu_overflow_checks_on": 605.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    97015,
+    580915
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    97030,
+    581030
+   ]
+  },
+  {
+   "key": "qm31.mul_karatsuba9",
+   "library": "sbpf-stark-preview (8a8839bb)",
+   "operation": "QM31 mul (mul_karatsuba9)",
+   "opcode": 246,
+   "cu_overflow_checks_off": 460.88,
+   "cu_overflow_checks_on": 461.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    73989,
+    442689
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    74006,
+    442806
    ]
   },
   {
@@ -1579,6 +1668,72 @@
     8,
     7294,
     43141
+   ]
+  },
+  {
+   "key": "bb4.add",
+   "library": "sbpf-stark-preview (8a8839bb)",
+   "operation": "BabyBear Ext4 add",
+   "opcode": 247,
+   "cu_overflow_checks_off": 24.06,
+   "cu_overflow_checks_on": 24.05,
+   "raw_off": [
+    20,
+    120,
+    8,
+    4128,
+    23379
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    4122,
+    23366
+   ]
+  },
+  {
+   "key": "bb4.mul",
+   "library": "sbpf-stark-preview (8a8839bb)",
+   "operation": "BabyBear Ext4 mul (mul_rank7)",
+   "opcode": 248,
+   "cu_overflow_checks_off": 983.28,
+   "cu_overflow_checks_on": 983.16,
+   "raw_off": [
+    20,
+    120,
+    8,
+    156203,
+    942829
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    156187,
+    942718
+   ]
+  },
+  {
+   "key": "bb4.mul_schoolbook",
+   "library": "sbpf-stark-preview (8a8839bb)",
+   "operation": "BabyBear Ext4 mul (mul_schoolbook)",
+   "opcode": 249,
+   "cu_overflow_checks_off": 1563.48,
+   "cu_overflow_checks_on": 1567.86,
+   "raw_off": [
+    20,
+    120,
+    8,
+    250847,
+    1501631
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    251544,
+    1505828
    ]
   },
   {
@@ -4953,7 +5108,7 @@
   },
   {
    "features": "baby-bear poseidon2",
-   "elf_bytes": 59408,
+   "elf_bytes": 59376,
    "text_bytes": 55000,
    "rodata_bytes": 8
   },

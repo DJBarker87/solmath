@@ -1655,8 +1655,10 @@ name = "runner"
 version = "0.0.0"
 dependencies = [
  "mollusk-svm",
+ "sbpf-stark-preview",
  "solana-instruction 3.5.1",
  "solana-pubkey 4.4.0",
+ "solmath-fields",
 ]
 
 [[package]]
@@ -1679,6 +1681,11 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+
+[[package]]
+name = "sbpf-stark-preview"
+version = "0.1.0-preview.0"
+source = "git+https://github.com/Impius-Lab/sbpf-zk-bilinear?rev=8a8839bb91c61b7afa2a813e6a27468b867ce688#8a8839bb91c61b7afa2a813e6a27468b867ce688"
 
 [[package]]
 name = "scopeguard"
@@ -2945,6 +2952,10 @@ dependencies = [
  "solana-instruction-error 3.1.0",
  "solana-sanitize",
 ]
+
+[[package]]
+name = "solmath-fields"
+version = "0.1.0"
 
 [[package]]
 name = "spki"

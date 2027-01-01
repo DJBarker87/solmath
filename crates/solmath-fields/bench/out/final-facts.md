@@ -16,87 +16,137 @@ All numbers below are measured or checked on branch `solmath-fields-final` from 
 - **Empty-object proof replay (`proofs/check.sh`)**: exit `0`, wall `357.52 s`, peak RSS `7,058,512 KiB` (~6.73 GiB), swap `0`, `all proofs checked`.
 - **Stack and ELF size (sBPF v3, platform-tools v1.57)**:
   - Deepest stack frame: `288` bytes (`poseidon2::permute`), down from `392` bytes at `ff2d420`; all 109 public-function probes are well below the 4,096-byte sBPF frame limit.
-  - Minimal program ELF sizes: bare `800` B; `m31` `2,944` B; `m31 + poseidon2` `17,560` B; `baby-bear` `3,560` B; `baby-bear + poseidon2` `59,408` B; `koala-bear` `3,072` B; `koala-bear + poseidon2` `48,632` B.
-- **Tests**: `15` differential tests (`tests/differential.rs`) + `3` optimisation/stress tests (`tests/m31_opt.rs`) + `20` doctests, all passing in both `overflow-checks=off` and `overflow-checks=on` release builds.
-- **Package**: `19` files, `309.5 KiB` uncompressed (`60.1 KiB` compressed `.crate`; exact byte count and SHA-256 recorded in `bench/out/release-record.md`).
-- **CU stability vs `e911618`**: zero differences across all 223 measured CU rows in both overflow-check settings, all ELF sizes, and all stack frames.
+  - Minimal program ELF sizes: bare `800` B; `m31` `2,944` B; `m31 + poseidon2` `17,560` B; `baby-bear` `3,560` B; `baby-bear + poseidon2` `59,376` B (`.text` `55,000` B); `koala-bear` `3,072` B; `koala-bear + poseidon2` `48,632` B.
+- **Tests**: `15` differential tests (`tests/differential.rs`) + `3` optimisation/stress tests (`tests/m31_opt.rs`) + `20` doctests, all passing in both `overflow-checks=off` and `overflow-checks=on` release builds. In `bench/runner`, `runner diff` verified exact canonical coordinate agreement against `sbpf-stark-preview` (`8a8839bb`) across 16 edge + 100,000 random inputs for `m31_reduce64`, 144 edge pairs + 100,000 random pairs for `Qm31` (`add`, `mul_rank7`, `mul_karatsuba9`), and 144 edge pairs + 100,000 random pairs for `BabyBear4` (`add`, `mul_rank7`, `mul_schoolbook`).
+- **Package**: `19` files, `309.5 KiB` uncompressed (`60.1 KiB` compressed `.crate`; exact byte count and SHA-256 recorded in `bench/out/release-record.md`); `bench/` is excluded from the published crate.
+- **CU stability vs `e911618` / `fd16e4f`**: zero differences across all 223 prior measured CU rows in both overflow-check settings, plus 7 new rows for `sbpf-stark-preview` (`8a8839bb`, 230 rows per setting).
+
+## Copy-ready function comparison table (sBPF v3, Mollusk, platform-tools v1.57)
+
+CU per operation; `a / b` is `overflow-checks = false / true`, a single figure means both settings agree within 0.5%, and `-` means the library does not provide that operation. `sbpf-stark-preview` (`github.com/Impius-Lab/sbpf-zk-bilinear`, rev `8a8839bb91c61b7afa2a813e6a27468b867ce688`) shares identical moduli, extension polynomials, basis orders, and canonical `u32` limbs with `solmath-fields`; its documented primary multiplication functions are `mul_rank7`, and its reference variants (`mul_karatsuba9`, `mul_schoolbook`) are listed below them.
+
+| operation | solmath-fields | Plonky3 0.6.1 | Starkraft | sbpf-stark-preview (`8a8839bb`) |
+|:--|--:|--:|--:|--:|
+| M31 add | 3.12 | 7.86 | - | - |
+| M31 sub | 3.88 | 7.76 / 10.8 | - | - |
+| M31 mul | 2.88 | 12.8 | - | - |
+| M31 reduce (`u64`, incl. xor) | 2.88 | - | - | 11.2 / 12.2 |
+| M31 inverse | 89.6 | 1,027 / 1,452 | - | - |
+| BabyBear add | 3.12 | 6.36 / 9.36 | 5.88 / 6.88 | - |
+| BabyBear sub | 3.88 | 8.02 | 6 / 7 | - |
+| BabyBear mul | 2.88 | 13.9 | 2.88 / 3 | - |
+| BabyBear inverse | 88.6 | 970 / 1,322 | 463 | - |
+| KoalaBear add | 3.12 | 6.2 / 9.2 | - | - |
+| KoalaBear sub | 3.88 | 8.18 | - | - |
+| KoalaBear mul | 2.88 | 13.9 | - | - |
+| KoalaBear inverse | 88.6 | 1,038 / 1,468 | - | - |
+| QM31 add | 16.1 | 33.8 / 37.2 | - | 55.0 / 54.5 |
+| QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 | - | - |
+| QM31 mul (`mul_rank7`) | 79.4 / 78.9 | 314 / 374 | - | 605 |
+| QM31 mul (`mul_karatsuba9`) | - | - | - | 461 |
+| QM31 square | 44.0 | 255 / 302 | - | - |
+| QM31 inverse | 190 | 1,386 / 1,854 | - | - |
+| BabyBear Ext4 add | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 24.1 |
+| BabyBear Ext4 sub | 15.0 | 44.7 | 26.9 / 28.3 | - |
+| BabyBear Ext4 mul (`mul_rank7`) | 68.5 | 182 / 244 | 71.8 | 983 |
+| BabyBear Ext4 mul (`mul_schoolbook`) | - | - | - | 1,563 |
+| BabyBear Ext4 square | 38.8 | 144 / 173 | 46.9 / 47.4 | - |
+| BabyBear Ext4 inverse | 171 | 1,358 / 1,848 | 649 / 788 | - |
+| BabyBear Ext4 bytes round trip | 23.0 | - | 122 | - |
+| KoalaBear Ext4 add | 16.0 | 28.0 / 46.6 | - | - |
+| KoalaBear Ext4 sub | 15.0 | 44.7 | - | - |
+| KoalaBear Ext4 mul | 68.5 | 182 / 244 | - | - |
+| KoalaBear Ext4 square | 38.8 | 144 / 173 | - | - |
+| KoalaBear Ext4 inverse | 170 | 1,359 / 1,853 | - | - |
+| M31 Poseidon2 width 24 | 8,575 | 35,281 / 37,811 | - | - |
+| BabyBear Poseidon2 width 16 | 4,624 | 19,292 / 20,960 | - | - |
+| BabyBear Poseidon2 width 24 | 8,224 | 37,605 / 41,874 | - | - |
+| KoalaBear Poseidon2 width 16 | 4,823 | 18,950 / 21,673 | - | - |
+| KoalaBear Poseidon2 width 24 | 7,680 | 31,747 / 35,772 | - | - |
+| M31 w24 depth-20 Merkle path | 172,592 | 707,592 / 758,232 | - | - |
+| BabyBear w16 depth-20 Merkle path | 93,246 | 386,698 / 420,001 | - | - |
+| BabyBear 1,000-term `zip` inner product | 11,030 | 24,139 / 27,144 | 14,019 | - |
 
 ## Headline CU table (measured in Mollusk, sBPF v3, platform-tools v1.57)
 
 `a / b` is `overflow-checks = false / true`; a single number means both settings agree within 0.5%.
 
-| operation | `ff2d420` | final | Plonky3 0.6.1 | Starkraft | Aspis Pool (vendored) |
-|:--|--:|--:|--:|--:|--:|
-| M31 add | 5.34 | 3.12 | 7.86 | — | — |
-| M31 sub | 6.11 | 3.88 | 7.76 / 10.8 | — | — |
-| M31 mul | 2.88 | 2.88 | 12.8 | — | — |
-| M31 inverse | 93.6 | 89.6 | 1,027 / 1,452 | — | — |
-| BabyBear add | 3.12 | 3.12 | 6.36 / 9.36 | 5.88 / 6.88 | — |
-| BabyBear sub | 3.88 | 3.88 | 8.02 | 6 / 7 | — |
-| BabyBear mul | 2.88 | 2.88 | 13.9 | 2.88 / 3 | — |
-| BabyBear inverse | 95.6 | 88.6 | 970 / 1,322 | 463 | — |
-| KoalaBear add | 3.12 | 3.12 | 6.2 / 9.2 | — | — |
-| KoalaBear sub | 3.88 | 3.88 | 8.18 | — | — |
-| KoalaBear mul | 2.88 | 2.88 | 13.9 | — | — |
-| KoalaBear inverse | 96.6 | 88.6 | 1,038 / 1,468 | — | — |
-| QM31 add | 20.9 / 20.6 | 16.1 | 33.8 / 37.2 | — | — |
-| QM31 sub | 22.7 / 24.2 | 14.9 / 15.0 | 44.7 / 52.9 | — | — |
-| QM31 mul | 80.0 | 79.4 / 78.9 | 314 / 374 | — | — |
-| QM31 square | — | 44.0 | 255 / 302 | — | — |
-| QM31 inverse | — | 190 | 1,386 / 1,854 | — | — |
-| BabyBear Ext4 add | 16.1 | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | — |
-| BabyBear Ext4 sub | 14.9 | 15.0 | 44.7 | 26.9 / 28.3 | — |
-| BabyBear Ext4 mul | 68.0 | 68.5 | 182 / 244 | 71.8 | — |
-| BabyBear Ext4 square | 38.9 | 38.8 | 144 / 173 | 46.9 / 47.4 | — |
-| BabyBear Ext4 inverse | 237 | 171 | 1,358 / 1,848 | 649 / 788 | — |
-| BabyBear Ext4 bytes round trip | 136 | 23.0 | — | 122 | — |
-| KoalaBear Ext4 mul | 68.0 | 68.5 | 182 / 244 | — | — |
-| KoalaBear Ext4 square | 38.9 | 38.8 | 144 / 173 | — | — |
-| KoalaBear Ext4 inverse | 238 | 170 | 1,359 / 1,853 | — | — |
-| KoalaBear Ext4 bytes round trip | 136 | 23.0 | — | — | — |
-| Quintic add | 37.1 / 56.1 | 18.8 | — | — | — |
-| Quintic sub | 33.2 / 65.6 | 23.8 | — | — | — |
-| Quintic mul | 163 / 182 | 124 / 126 | — | — | — |
-| Quintic square | 111 / 112 | 66.6 / 68.1 | — | — | — |
-| Quintic inverse | 769 / 782 | 589 | — | — | — |
-| Decic add | 84.4 / 125 | 40.0 / 40.2 | — | — | — |
-| Decic sub | 67.6 / 145 | 49.8 | — | — | — |
-| Decic mul | 713 / 753 | 508 | — | — | — |
-| Decic square | 426 / 505 | 329 / 325 | — | — | — |
-| Decic inverse | 1,515 / 1,737 | 1,046 | — | — | — |
-| M31 Poseidon2 width 24 | 11,743 | 8,575 | 35,281 / 37,811 | — | 29,826 / 33,184 |
-| M31 w24 depth-20 Merkle path | 235,952 | 172,592 | 707,592 / 758,232 | — | 597,611 / 664,771 |
-| M31 w24 hash of two 32-byte values | 24,006 | 17,692 | 71,153 / 76,213 | — | — |
-| BabyBear Poseidon2 width 16 | 6,680 | 4,624 | 19,292 / 20,960 | — | — |
-| BabyBear w16 depth-20 Merkle path | 134,366 | 93,246 | 386,698 / 420,001 | — | — |
-| BabyBear Poseidon2 width 24 | 12,179 | 8,224 | 37,605 / 41,874 | — | — |
-| KoalaBear Poseidon2 width 16 | 6,859 | 4,823 | 18,950 / 21,673 | — | — |
-| KoalaBear Poseidon2 width 24 | 11,441 | 7,680 | 31,747 / 35,772 | — | — |
-| BabyBear 1,000-term `zip` inner product | 11,028 | 11,030 | 24,139 / 27,144 | 14,019 | — |
-| M31 `dot_product` (1,000 terms) | — | 4,905 | — | — | — |
-| BabyBear `dot_product` (1,000 terms) | 6,699 | 4,905 | — | — | — |
-| KoalaBear `dot_product` (1,000 terms) | 6,699 | 4,905 | — | — | — |
-| M31 `sum` (1,000 terms) | — | 2,281 | — | — | — |
-| M31 `eval_poly` (1,000 terms) | — | 4,788 | — | — | — |
-| M31 `batch_inv` (64 elements) | — | 1,079 | — | — | — |
-| M31 `batch_inv_in_place` (64 elements) | — | 1,073 | — | — | — |
-| BabyBear `batch_inv` (64 elements) | — | 1,395 | — | — | — |
-| BabyBear `eval_poly` (1,000 terms) | — | 4,787 | — | — | — |
-| BabyBear Ext4 `dot_base` (256 terms) | — | 4,860 | — | — | — |
-| BabyBear Ext4 `dot_product` (256 terms) | — | 21,981 | — | — | — |
-| BabyBear Ext4 `batch_inv` (64 elements) | — | 7,352 | — | — | — |
-| BabyBear Ext4 `eval_poly` (64 terms) | — | 4,536 | — | — | — |
-| KoalaBear `batch_inv` (64 elements) | — | 1,395 | — | — | — |
-| KoalaBear `eval_poly` (1,000 terms) | — | 4,787 | — | — | — |
-| KoalaBear Ext4 `dot_base` (256 terms) | — | 4,860 | — | — | — |
-| KoalaBear Ext4 `dot_product` (256 terms) | — | 21,981 | — | — | — |
-| KoalaBear Ext4 `batch_inv` (64 elements) | — | 7,289 | — | — | — |
-| KoalaBear Ext4 `eval_poly` (64 terms) | — | 4,536 | — | — | — |
+| operation | `ff2d420` | final | Plonky3 0.6.1 | Starkraft | sbpf-stark-preview (`8a8839bb`) | Aspis Pool (vendored) |
+|:--|--:|--:|--:|--:|--:|--:|
+| M31 add | 5.34 | 3.12 | 7.86 | — | — | — |
+| M31 sub | 6.11 | 3.88 | 7.76 / 10.8 | — | — | — |
+| M31 mul | 2.88 | 2.88 | 12.8 | — | — | — |
+| M31 reduce(u64) incl. one xor | 2.88 | 2.88 | — | — | 11.2 / 12.2 | — |
+| M31 inverse | 93.6 | 89.6 | 1,027 / 1,452 | — | — | — |
+| BabyBear add | 3.12 | 3.12 | 6.36 / 9.36 | 5.88 / 6.88 | — | — |
+| BabyBear sub | 3.88 | 3.88 | 8.02 | 6 / 7 | — | — |
+| BabyBear mul | 2.88 | 2.88 | 13.9 | 2.88 / 3 | — | — |
+| BabyBear inverse | 95.6 | 88.6 | 970 / 1,322 | 463 | — | — |
+| KoalaBear add | 3.12 | 3.12 | 6.2 / 9.2 | — | — | — |
+| KoalaBear sub | 3.88 | 3.88 | 8.18 | — | — | — |
+| KoalaBear mul | 2.88 | 2.88 | 13.9 | — | — | — |
+| KoalaBear inverse | 96.6 | 88.6 | 1,038 / 1,468 | — | — | — |
+| QM31 add | 20.9 / 20.6 | 16.1 | 33.8 / 37.2 | — | 55.0 / 54.5 | — |
+| QM31 sub | 22.7 / 24.2 | 14.9 / 15.0 | 44.7 / 52.9 | — | — | — |
+| QM31 mul | 80.0 | 79.4 / 78.9 | 314 / 374 | — | 605 | — |
+| QM31 mul (`mul_karatsuba9`) | — | — | — | — | 461 | — |
+| QM31 square | — | 44.0 | 255 / 302 | — | — | — |
+| QM31 inverse | — | 190 | 1,386 / 1,854 | — | — | — |
+| BabyBear Ext4 add | 16.1 | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 24.1 | — |
+| BabyBear Ext4 sub | 14.9 | 15.0 | 44.7 | 26.9 / 28.3 | — | — |
+| BabyBear Ext4 mul | 68.0 | 68.5 | 182 / 244 | 71.8 | 983 | — |
+| BabyBear Ext4 mul (`mul_schoolbook`) | — | — | — | — | 1,563 | — |
+| BabyBear Ext4 square | 38.9 | 38.8 | 144 / 173 | 46.9 / 47.4 | — | — |
+| BabyBear Ext4 inverse | 237 | 171 | 1,358 / 1,848 | 649 / 788 | — | — |
+| BabyBear Ext4 bytes round trip | 136 | 23.0 | — | 122 | — | — |
+| KoalaBear Ext4 mul | 68.0 | 68.5 | 182 / 244 | — | — | — |
+| KoalaBear Ext4 square | 38.9 | 38.8 | 144 / 173 | — | — | — |
+| KoalaBear Ext4 inverse | 238 | 170 | 1,359 / 1,853 | — | — | — |
+| KoalaBear Ext4 bytes round trip | 136 | 23.0 | — | — | — | — |
+| Quintic add | 37.1 / 56.1 | 18.8 | — | — | — | — |
+| Quintic sub | 33.2 / 65.6 | 23.8 | — | — | — | — |
+| Quintic mul | 163 / 182 | 124 / 126 | — | — | — | — |
+| Quintic square | 111 / 112 | 66.6 / 68.1 | — | — | — | — |
+| Quintic inverse | 769 / 782 | 589 | — | — | — | — |
+| Decic add | 84.4 / 125 | 40.0 / 40.2 | — | — | — | — |
+| Decic sub | 67.6 / 145 | 49.8 | — | — | — | — |
+| Decic mul | 713 / 753 | 508 | — | — | — | — |
+| Decic square | 426 / 505 | 329 / 325 | — | — | — | — |
+| Decic inverse | 1,515 / 1,737 | 1,046 | — | — | — | — |
+| M31 Poseidon2 width 24 | 11,743 | 8,575 | 35,281 / 37,811 | — | — | 29,826 / 33,184 |
+| M31 w24 depth-20 Merkle path | 235,952 | 172,592 | 707,592 / 758,232 | — | — | 597,611 / 664,771 |
+| M31 w24 hash of two 32-byte values | 24,006 | 17,692 | 71,153 / 76,213 | — | — | — |
+| BabyBear Poseidon2 width 16 | 6,680 | 4,624 | 19,292 / 20,960 | — | — | — |
+| BabyBear w16 depth-20 Merkle path | 134,366 | 93,246 | 386,698 / 420,001 | — | — | — |
+| BabyBear Poseidon2 width 24 | 12,179 | 8,224 | 37,605 / 41,874 | — | — | — |
+| KoalaBear Poseidon2 width 16 | 6,859 | 4,823 | 18,950 / 21,673 | — | — | — |
+| KoalaBear Poseidon2 width 24 | 11,441 | 7,680 | 31,747 / 35,772 | — | — | — |
+| BabyBear 1,000-term `zip` inner product | 11,028 | 11,030 | 24,139 / 27,144 | 14,019 | — | — |
+| M31 `dot_product` (1,000 terms) | — | 4,905 | — | — | — | — |
+| BabyBear `dot_product` (1,000 terms) | 6,699 | 4,905 | — | — | — | — |
+| KoalaBear `dot_product` (1,000 terms) | 6,699 | 4,905 | — | — | — | — |
+| M31 `sum` (1,000 terms) | — | 2,281 | — | — | — | — |
+| M31 `eval_poly` (1,000 terms) | — | 4,788 | — | — | — | — |
+| M31 `batch_inv` (64 elements) | — | 1,079 | — | — | — | — |
+| M31 `batch_inv_in_place` (64 elements) | — | 1,073 | — | — | — | — |
+| BabyBear `batch_inv` (64 elements) | — | 1,395 | — | — | — | — |
+| BabyBear `eval_poly` (1,000 terms) | — | 4,787 | — | — | — | — |
+| BabyBear Ext4 `dot_base` (256 terms) | — | 4,860 | — | — | — | — |
+| BabyBear Ext4 `dot_product` (256 terms) | — | 21,981 | — | — | — | — |
+| BabyBear Ext4 `batch_inv` (64 elements) | — | 7,352 | — | — | — | — |
+| BabyBear Ext4 `eval_poly` (64 terms) | — | 4,536 | — | — | — | — |
+| KoalaBear `batch_inv` (64 elements) | — | 1,395 | — | — | — | — |
+| KoalaBear `eval_poly` (1,000 terms) | — | 4,787 | — | — | — | — |
+| KoalaBear Ext4 `dot_base` (256 terms) | — | 4,860 | — | — | — | — |
+| KoalaBear Ext4 `dot_product` (256 terms) | — | 21,981 | — | — | — | — |
+| KoalaBear Ext4 `batch_inv` (64 elements) | — | 7,289 | — | — | — | — |
+| KoalaBear Ext4 `eval_poly` (64 terms) | — | 4,536 | — | — | — | — |
 
 ### Where solmath-fields is not ahead
 
 - `m31.neg` vs Plonky3 0.6.1: `7.62 / 7.62` (net `3.00 / 3.00`) vs Plonky3 `5.62 / 8.62` (net `1.00 / 4.00`; Plonky3 wins with checks off using a single `xor` with non-canonical zero; solmath-fields wins with checks on).
 - Ties with Starkraft `stark-field`: `bb.mul` (`2.88 / 2.88` vs `2.88 / 3`), `bb.square` (`2.88` vs `2.88`), `bb.u32` (`5.62` vs `5.62`).
+- `sbpf-stark-preview` (`8a8839bb`): `solmath-fields` is ahead on all seven exported operations in both overflow-check settings (`m31.reduce` 2.88 vs 11.2 / 12.2, `qm31.add` 16.1 vs 55.0 / 54.5, `qm31.mul` 79.4 / 78.9 vs 605 `mul_rank7` and 461 `mul_karatsuba9`, `bb4.add` 16.0 vs 24.1, `bb4.mul` 68.5 vs 983 `mul_rank7` and 1,563 `mul_schoolbook`).
 - Slight code-layout increases vs `ff2d420` (+0.12 to +3.50 CU): `qm31.neg` (`22.62 / 22.62` -> `22.62 / 23.12`), `qm31.bytes` (`136.38 / 137.00` -> `138.75 / 140.50`), `quintic.bytes` (`30.00 / 29.88` -> `30.88 / 30.62`), `decic.bytes` (`64.38 / 64.50` -> `65.25 / 65.12`), `bb4.sub` and `kb4.sub` (`14.88` -> `15.00`), `bb4.mul` and `kb4.mul` (`68.00` -> `68.50`), `ip.bb` and `ip.kb` (`11,028` -> `11,030`, +0.02%).
 - `bb4.bytes` moved from behind Starkraft (`136` vs `122`) to ahead (`23.0` vs `122`).
 

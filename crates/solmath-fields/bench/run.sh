@@ -22,10 +22,11 @@ python3 stack.py "$tools/llvm/bin" stack/target/sbpfv3-solana-solana/release/sta
 elf=$here/program/target/oc-false/sbpfv3-solana-solana/release/bench_program.so
 : > out/profile.txt
 # opcode lo hi ops-per-step: the hot kernels named in RESULTS.md
-for spec in "1 20 30 8" "4 20 30 8" "2 20 30 8" "33 20 30 8" "30 20 30 8" "12 20 30 8" "223 20 30 8" "224 1 2 8" \
-            "42 20 30 8" "43 20 30 8" "46 20 30 8" "18 20 30 8" "25 20 30 8" "36 1 2 8" "45 1 2 8" \
+for spec in "1 20 30 8" "4 20 30 8" "2 20 30 8" "6 20 30 8" "10 20 30 8" "33 20 30 8" "30 20 30 8" "12 20 30 8" "223 20 30 8" "224 1 2 8" \
+            "40 20 30 8" "42 20 30 8" "43 20 30 8" "46 20 30 8" "18 20 30 8" "25 20 30 8" "36 1 2 8" "45 1 2 8" \
             "70 1 2 1" "71 1 2 1" "72 1 2 1" "73 1 2 1" "74 1 2 1" "210 1 2 1" "145 1 2 1" "146 1 2 1" \
-            "106 1 2 1000" "181 1 2 1000" "198 1 2 1000" "220 1 2 1000" "194 20 30 8" "190 1 2 8"; do
+            "106 1 2 1000" "181 1 2 1000" "198 1 2 1000" "220 1 2 1000" "194 20 30 8" "190 1 2 8" \
+            "243 20 30 8" "244 20 30 8" "245 20 30 8" "246 20 30 8" "247 20 30 8" "248 20 30 8" "249 20 30 8"; do
   set -- $spec
   python3 profile.py runner/target-trace/release/runner "$elf" "$tools/llvm/bin" "$1" "$2" "$3" "$4" >> out/profile.txt
 done

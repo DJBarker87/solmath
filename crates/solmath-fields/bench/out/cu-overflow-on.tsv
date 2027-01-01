@@ -23,10 +23,14 @@ qm31.mul_base	solmath-fields	QM31 mul by M31	13	8	20	120	1622	9322	9.62
 qm31.inv	solmath-fields	QM31 inverse	224	8	1	3	1644	4686	190.12
 qm31.bytes	solmath-fields	QM31 to/from_le_bytes round trip	14	8	20	120	22550	134950	140.50
 qm31.add	Plonky3 0.6.1	QM31 add	117	8	20	120	6094	35818	37.16
-qm31.sub	Plonky3 0.6.1	QM31 sub	242	8	20	120	8672	51027	52.94
+qm31.sub	Plonky3 0.6.1	QM31 sub	242	8	20	120	8673	51028	52.94
 qm31.mul	Plonky3 0.6.1	QM31 mul	118	8	20	120	60022	359315	374.12
 qm31.square	Plonky3 0.6.1	QM31 square	119	8	20	120	48371	289731	301.70
-qm31.inv	Plonky3 0.6.1	QM31 inverse	241	8	1	3	14989	44657	1854.25
+qm31.inv	Plonky3 0.6.1	QM31 inverse	241	8	1	3	14990	44658	1854.25
+m31.reduce	sbpf-stark-preview (8a8839bb)	M31 reduce(u64) incl. one xor	243	8	20	120	2177	11977	12.25
+qm31.add	sbpf-stark-preview (8a8839bb)	QM31 add	244	8	20	120	8950	52550	54.50
+qm31.mul	sbpf-stark-preview (8a8839bb)	QM31 mul (mul_rank7)	245	8	20	120	97030	581030	605.00
+qm31.mul_karatsuba9	sbpf-stark-preview (8a8839bb)	QM31 mul (mul_karatsuba9)	246	8	20	120	74006	442806	461.00
 quintic.add	solmath-fields	Quintic add	16	8	20	120	3089	18089	18.75
 quintic.sub	solmath-fields	Quintic sub	17	8	20	120	3890	22890	23.75
 quintic.mul	solmath-fields	Quintic mul	18	8	20	120	20248	121048	126.00
@@ -69,6 +73,9 @@ bb4.mul	Plonky3 0.6.1	BabyBear Ext4 mul	128	8	20	120	39204	234572	244.21
 bb4.square	Plonky3 0.6.1	BabyBear Ext4 square	129	8	20	120	27775	166090	172.89
 bb4.inv	Plonky3 0.6.1	BabyBear Ext4 inverse	130	8	1	3	14889	44453	1847.75
 bb4.sub	Plonky3 0.6.1	BabyBear Ext4 sub	131	8	20	120	7294	43141	44.81
+bb4.add	sbpf-stark-preview (8a8839bb)	BabyBear Ext4 add	247	8	20	120	4122	23366	24.05
+bb4.mul	sbpf-stark-preview (8a8839bb)	BabyBear Ext4 mul (mul_rank7)	248	8	20	120	156187	942718	983.16
+bb4.mul_schoolbook	sbpf-stark-preview (8a8839bb)	BabyBear Ext4 mul (mul_schoolbook)	249	8	20	120	251544	1505828	1567.86
 kb.add	solmath-fields	KoalaBear add	50	8	20	120	558	3058	3.12
 kb.sub	solmath-fields	KoalaBear sub	51	8	20	120	678	3778	3.88
 kb.neg	solmath-fields	KoalaBear neg incl. black_box	52	8	20	120	1277	7377	7.62
