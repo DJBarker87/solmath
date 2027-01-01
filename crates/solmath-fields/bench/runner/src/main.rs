@@ -249,7 +249,7 @@ fn rows() -> Vec<Row> {
         r!("kb5.mul_base", ZQASH, "KoalaBear Ext5 mul by base", 275, C),
         r!("kb5.inv", ZQASH, "KoalaBear Ext5 inverse", 276, I),
         r!("kb5.dot_base", ZQASH, "KoalaBear Ext5 dot, 256 terms", 277, P),
-        r!("kb5.eval_poly", ZQASH, "KoalaBear Ext5 horner_base, 64 terms", 278, P),
+        r!("kb5.horner_base", ZQASH, "KoalaBear Ext5 horner_base, 64 terms", 278, P),
         r!("kb8.add", ZQASH, "KoalaBear Ext8 add", 279, C),
         r!("kb8.sub", ZQASH, "KoalaBear Ext8 sub", 280, C),
         r!("kb8.mul", ZQASH, "KoalaBear Ext8 mul", 281, C),
