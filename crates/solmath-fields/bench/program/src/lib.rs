@@ -675,7 +675,6 @@ fn p3_ip(k: u8, n: u32, i: &In) -> bool {
 
 #[inline(always)]
 fn p3_dot_of<F: p3_field::PrimeField32>(n: u32, i: &In) {
-    use p3_field::PrimeCharacteristicRing;
     let a: Vec<F> = (0..IP_LEN).map(|j| F::from_u32(i.s(j))).collect();
     let b: Vec<F> = (0..IP_LEN).map(|j| F::from_u32(i.s(j + 7))).collect();
     let a_arr: &[F; IP_LEN] = (&a[..]).try_into().unwrap();
@@ -1472,7 +1471,8 @@ macro_rules! ours_ext5_bench {
         fn $fname(k: u8, n: u32, i: &In) -> bool {
             type B = $B;
             use $E as E;
-            let q = |m: usize| E([i.w(m), i.w(m + 1), i.w(m + 2), i.w(m + 3), i.w(m + 4)]);
+            let mk = |l: [u32; 5]| E::from_limbs(l).unwrap_or(E::ZERO);
+            let q = |m: usize| mk([i.w(m), i.w(m + 1), i.w(m + 2), i.w(m + 3), i.w(m + 4)]);
             let mut a = q(0);
             let mut b = q(5);
             let c = q(10);
@@ -1489,7 +1489,7 @@ macro_rules! ours_ext5_bench {
                 8 => chain!(n, a, E::from_le_bytes(&black_box(a.to_le_bytes())).unwrap_or(a)),
                 9 => {
                     let xs: Vec<E> = (0..EXT_DOT_LEN)
-                        .map(|j| E([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
+                        .map(|j| mk([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
                         .collect();
                     let bs: Vec<B> = (0..EXT_DOT_LEN).map(|j| B::reduce(i.s(j + 13) as u64)).collect();
                     let mut acc = E::ZERO;
@@ -1500,10 +1500,10 @@ macro_rules! ours_ext5_bench {
                 }
                 10 => {
                     let xs: Vec<E> = (0..EXT_DOT_LEN)
-                        .map(|j| E([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
+                        .map(|j| mk([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
                         .collect();
                     let ys: Vec<E> = (0..EXT_DOT_LEN)
-                        .map(|j| E([i.s(5 * j + 17), i.s(5 * j + 18), i.s(5 * j + 19), i.s(5 * j + 20), i.s(5 * j + 21)]))
+                        .map(|j| mk([i.s(5 * j + 17), i.s(5 * j + 18), i.s(5 * j + 19), i.s(5 * j + 20), i.s(5 * j + 21)]))
                         .collect();
                     let mut acc = E::ZERO;
                     for _ in 0..n {
@@ -1515,7 +1515,7 @@ macro_rules! ours_ext5_bench {
                     let mut vals: Vec<E> = (0..BATCH_LEN)
                         .map(|j| {
                             let c0 = i.s(5 * j);
-                            E([if c0 == 0 { 1 } else { c0 }, i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)])
+                            mk([if c0 == 0 { 1 } else { c0 }, i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)])
                         })
                         .collect();
                     let mut scratch = alloc::vec![E::ZERO; BATCH_LEN];
@@ -1528,7 +1528,7 @@ macro_rules! ours_ext5_bench {
                 }
                 12 => {
                     let cs: Vec<E> = (0..EXT_POLY_LEN)
-                        .map(|j| E([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
+                        .map(|j| mk([i.s(5 * j), i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]))
                         .collect();
                     let mut x = a;
                     for _ in 0..n {
@@ -1555,7 +1555,8 @@ macro_rules! ours_ext10_bench {
             type B = $B;
             use $F as F;
             type G = $G;
-            let q = |m: usize| F([i.w(m), i.w(m + 1), i.w(m + 2), i.w(m + 3), i.w(m + 4)]);
+            let mk = |l: [u32; 5]| F::from_limbs(l).unwrap_or(F::ZERO);
+            let q = |m: usize| mk([i.w(m), i.w(m + 1), i.w(m + 2), i.w(m + 3), i.w(m + 4)]);
             let mut a = G::new(q(0), q(5));
             let mut b = G::new(q(10), q(15));
             let f = q(12);
@@ -1574,13 +1575,13 @@ macro_rules! ours_ext10_bench {
                     let gs: Vec<G> = (0..EXT_POLY_LEN)
                         .map(|j| {
                             G::new(
-                                F([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
-                                F([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                                mk([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                                mk([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
                             )
                         })
                         .collect();
                     let fs: Vec<F> = (0..EXT_POLY_LEN)
-                        .map(|j| F([i.s(5 * j + 11), i.s(5 * j + 12), i.s(5 * j + 13), i.s(5 * j + 14), i.s(5 * j + 15)]))
+                        .map(|j| mk([i.s(5 * j + 11), i.s(5 * j + 12), i.s(5 * j + 13), i.s(5 * j + 14), i.s(5 * j + 15)]))
                         .collect();
                     let mut acc = G::ZERO;
                     for _ in 0..n {
@@ -1592,16 +1593,16 @@ macro_rules! ours_ext10_bench {
                     let gs: Vec<G> = (0..EXT_POLY_LEN)
                         .map(|j| {
                             G::new(
-                                F([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
-                                F([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                                mk([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                                mk([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
                             )
                         })
                         .collect();
                     let hs: Vec<G> = (0..EXT_POLY_LEN)
                         .map(|j| {
                             G::new(
-                                F([i.s(10 * j + 23), i.s(10 * j + 24), i.s(10 * j + 25), i.s(10 * j + 26), i.s(10 * j + 27)]),
-                                F([i.s(10 * j + 28), i.s(10 * j + 29), i.s(10 * j + 30), i.s(10 * j + 31), i.s(10 * j + 32)]),
+                                mk([i.s(10 * j + 23), i.s(10 * j + 24), i.s(10 * j + 25), i.s(10 * j + 26), i.s(10 * j + 27)]),
+                                mk([i.s(10 * j + 28), i.s(10 * j + 29), i.s(10 * j + 30), i.s(10 * j + 31), i.s(10 * j + 32)]),
                             )
                         })
                         .collect();
@@ -1616,8 +1617,8 @@ macro_rules! ours_ext10_bench {
                         .map(|j| {
                             let c0 = i.s(10 * j);
                             G::new(
-                                F([if c0 == 0 { 1 } else { c0 }, i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
-                                F([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                                mk([if c0 == 0 { 1 } else { c0 }, i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                                mk([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
                             )
                         })
                         .collect();
@@ -1633,8 +1634,8 @@ macro_rules! ours_ext10_bench {
                     let gs: Vec<G> = (0..EXT_POLY_LEN)
                         .map(|j| {
                             G::new(
-                                F([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
-                                F([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                                mk([i.s(10 * j), i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                                mk([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
                             )
                         })
                         .collect();
