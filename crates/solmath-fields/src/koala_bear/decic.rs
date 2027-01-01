@@ -18,9 +18,9 @@ pub const W_U64: u64 = 3;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Decic {
     /// Constant (`1`) coordinate in `F`.
-    pub lo: F,
+    pub(crate) lo: F,
     /// Quadratic (`Y`) coordinate in `F`.
-    pub hi: F,
+    pub(crate) hi: F,
 }
 
 impl Decic {
@@ -44,6 +44,18 @@ impl Decic {
     #[inline(always)]
     pub const fn new(lo: F, hi: F) -> Self {
         Self { lo, hi }
+    }
+
+    /// Return the constant (`1`) coordinate in `F`.
+    #[inline(always)]
+    pub const fn lo(self) -> F {
+        self.lo
+    }
+
+    /// Return the quadratic (`Y`) coordinate in `F`.
+    #[inline(always)]
+    pub const fn hi(self) -> F {
+        self.hi
     }
 
     /// Embed a `Quintic` element into `Decic`.
@@ -414,10 +426,12 @@ impl Decic {
     ///
     /// Reduces all inversions to a single `Quintic` inversion (`inv_f`) on the
     /// product of the `F`-norms `a^2 - 3 * b^2`, storing `(prefix, norm)` in
-    /// `scratch[i]`. Returns `false` (leaving `vals` unchanged) if
-    /// `scratch.len() < vals.len()` or if any entry of `vals` is zero.
-    /// Overwrites `vals` in place; for the out-of-place form that writes
-    /// inverses into `out`, use [`Decic::batch_inv_into`].
+    /// `scratch[i]`. Requires `scratch.len() >= vals.len()` (only
+    /// `scratch[..vals.len()]` is used). Returns `false` if
+    /// `scratch.len() < vals.len()` or if any entry of `vals` is zero; on
+    /// `false`, `vals` is unchanged and the contents of `scratch` are
+    /// unspecified. Overwrites `vals` in place; for the out-of-place form that
+    /// writes inverses into `out`, use [`Decic::batch_inv_into`].
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -456,14 +470,18 @@ impl Decic {
     /// batch inversion into `F = Quintic`, using `out` as scratch so no
     /// separate scratch buffer is needed.
     ///
-    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
-    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
-    /// For the in-place form that overwrites its first argument, use
-    /// [`Decic::batch_inv`].
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`. For the in-place form that overwrites
+    /// its first argument, use [`Decic::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::{KoalaBearExt10, KoalaBearExt5};
-    /// let e = KoalaBearExt10::new(KoalaBearExt5([1, 2, 3, 4, 5]), KoalaBearExt5([6, 7, 8, 9, 10]));
+    /// let e = KoalaBearExt10::new(
+    ///     KoalaBearExt5::from_limbs([1, 2, 3, 4, 5]).unwrap(),
+    ///     KoalaBearExt5::from_limbs([6, 7, 8, 9, 10]).unwrap(),
+    /// );
     /// let xs = [e];
     /// let mut out = [KoalaBearExt10::ZERO; 1];
     /// assert!(KoalaBearExt10::batch_inv_into(&xs, &mut out));
@@ -558,6 +576,10 @@ impl DenseDotGF {
     }
 
     /// Accumulate `g * f` into the running sum.
+    ///
+    /// Correct for up to `2_164_392_967` calls to `push` on one accumulator
+    /// (each coordinate delegates to [`DenseDot::push`]); past that limit the
+    /// `u64` accumulator limbs wrap modulo `2^64`.
     #[inline(always)]
     pub fn push(&mut self, g: Decic, f: F) {
         self.lo.push(g.lo, f);

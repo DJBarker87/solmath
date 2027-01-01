@@ -1,14 +1,32 @@
 #!/usr/bin/env bash
-# Check the proofs.
-#   proofs/check.sh AENEAS_LEAN_DIR
+# Check the proofs, translation freshness, and AXIOMS.txt.
+#   proofs/check.sh AENEAS_LEAN_DIR [TOOLS_DIR]
 # AENEAS_LEAN_DIR is `backends/lean` of Aeneas at 0d21a9ec, built with
 # `lake exe cache get && lake build Aeneas` (Lean 4.36.0-rc2).
+# TOOLS_DIR holds `charon`, `charon-driver` and `aeneas` (or pass via
+# TOOLS_DIR env var, or place them on PATH).
 set -euo pipefail
 lib=$(cd "$1" && pwd)
 proofs_dir=$(cd "$(dirname "$0")" && pwd)
+tools_arg="${2:-${TOOLS_DIR:-}}"
+if [ -z "$tools_arg" ] && command -v aeneas >/dev/null 2>&1; then
+  tools_arg=$(dirname "$(command -v aeneas)")
+fi
+if [ -z "$tools_arg" ] || [ ! -x "$tools_arg/charon" ] || [ ! -x "$tools_arg/aeneas" ]; then
+  echo "FAIL: TOOLS_DIR with charon and aeneas is required as \$2, \$TOOLS_DIR, or on PATH" >&2
+  exit 1
+fi
+tools=$(cd "$tools_arg" && pwd)
 "$proofs_dir/coverage.sh"
-cd "$proofs_dir/lean"
 out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
+"$proofs_dir/translate.sh" "$tools" "$out/gen"
+for gen_file in Types.lean Funs.lean FunsExternal_Template.lean; do
+  if ! diff -u "$proofs_dir/lean/SolmathFields/$gen_file" "$out/gen/SolmathFields/$gen_file"; then
+    echo "FAIL: committed proofs/lean/SolmathFields/$gen_file differs from fresh translation of src/" >&2
+    exit 1
+  fi
+done
+cd "$proofs_dir/lean"
 mkdir "$out/SolmathFields"
 path="$out:$lib/.lake/build/lib/lean"
 for d in "$lib"/.lake/packages/*; do path="$path:$d/.lake/build/lib/lean"; done
@@ -22,6 +40,10 @@ for m in SolmathFields/Types SolmathFields/FunsExternal SolmathFields/Funs Posei
     END { if (active) print buf }
   ' "$out/log" | tee -a "$out/axioms"
 done
+if ! diff -u "$proofs_dir/AXIOMS.txt" "$out/axioms"; then
+  echo "FAIL: freshly printed axioms differ from committed proofs/AXIOMS.txt" >&2
+  exit 1
+fi
 python3 - "$proofs_dir/coverage.tsv" "$out/axioms" <<'PYTHON'
 import csv
 import re

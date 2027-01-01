@@ -46,7 +46,7 @@ pub const fn red_u64(x: u64) -> u32 {
 
 /// Element of the degree-5 extension `F = KoalaBear[X] / (X^5 + X^2 - 1)` in canonical limbs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Quintic(pub [u32; 5]);
+pub struct Quintic(pub(crate) [u32; 5]);
 
 impl Quintic {
     /// Additive identity (`0`).
@@ -779,8 +779,10 @@ impl Quintic {
     /// Invert every element of `vals` in place using Montgomery's trick and
     /// caller-provided `scratch` (length at least `vals.len()`).
     ///
-    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
-    /// or if any entry of `vals` is zero. Overwrites `vals` in place; for the
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified. Overwrites `vals` in place; for the
     /// out-of-place form that writes inverses into `out`, use
     /// [`Quintic::batch_inv_into`].
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
@@ -816,14 +818,18 @@ impl Quintic {
     /// Invert every element of `xs` into `out` using Montgomery's trick, using
     /// `out` as scratch so no separate scratch buffer is needed.
     ///
-    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
-    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
-    /// For the in-place form that overwrites its first argument, use
-    /// [`Quintic::batch_inv`].
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`. For the in-place form that overwrites
+    /// its first argument, use [`Quintic::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::KoalaBearExt5;
-    /// let xs = [KoalaBearExt5([1, 2, 3, 4, 5]), KoalaBearExt5([7, 0, 1, 2, 3])];
+    /// let xs = [
+    ///     KoalaBearExt5::from_limbs([1, 2, 3, 4, 5]).unwrap(),
+    ///     KoalaBearExt5::from_limbs([7, 0, 1, 2, 3]).unwrap(),
+    /// ];
     /// let mut out = [KoalaBearExt5::ZERO; 2];
     /// assert!(KoalaBearExt5::batch_inv_into(&xs, &mut out));
     /// assert_eq!(xs[0].mul(out[0]), KoalaBearExt5::ONE);
@@ -878,7 +884,7 @@ impl Quintic {
 #[derive(Clone, Copy)]
 pub struct Prepared {
     /// Underlying `Quintic` element.
-    pub value: Quintic,
+    pub(crate) value: Quintic,
     d0: u32,
     d1: u32,
     d2: u32,
@@ -901,6 +907,12 @@ impl Prepared {
             d2,
             d3,
         }
+    }
+
+    /// Return the underlying `Quintic` element.
+    #[inline(always)]
+    pub const fn value(&self) -> Quintic {
+        self.value
     }
 
     /// Compute `self.value * x + add` using precomputed coefficients.
@@ -1013,9 +1025,13 @@ impl Prepared {
     }
 }
 
-/// Injective base-4 packing `x[0] + x[1]*X + x[2]*X^2 + x[3]*X^3` in `F`.
+/// Compute `x[0] + x[1]*X + x[2]*X^2 + x[3]*X^3` in `F`.
+///
+/// This map is injective on base-field inputs (each `x[k]` of the form
+/// `Quintic::from_base(_)`) because `{1, X, X^2, X^3}` is linearly independent
+/// over `KoalaBear`; it is not injective on arbitrary `Quintic` elements.
 #[inline(always)]
-pub fn pack_base4(x: &[Quintic]) -> Quintic {
+pub fn pack_base4(x: &[Quintic; 4]) -> Quintic {
     let x0 = x[0].0;
     let x1 = x[1].0;
     let x2 = x[2].0;
@@ -1058,7 +1074,10 @@ pub fn pack_base4(x: &[Quintic]) -> Quintic {
 }
 
 /// Delayed-reduction dense dot product in `F`.
-/// Each raw product limb is `< 4 * P < 2^33`, so up to 4,096 terms stay `< 2^45 << 2^64`.
+///
+/// Each raw product limb is at most `4 * P = 8_522_825_732`, so up to
+/// `2_164_392_967` calls to [`DenseDot::push`] keep every `u64` accumulator
+/// limb strictly below `2^64`.
 #[derive(Clone, Copy)]
 pub struct DenseDot {
     sums: [u64; 5],
@@ -1072,6 +1091,9 @@ impl DenseDot {
     }
 
     /// Accumulate `x * y` into the running sum.
+    ///
+    /// Correct for up to `2_164_392_967` calls to `push` on one accumulator;
+    /// past that limit the `u64` accumulator limbs wrap modulo `2^64`.
     #[inline(always)]
     pub fn push(&mut self, x: Quintic, y: Quintic) {
         let r = x.mul_raw(y);
@@ -1113,6 +1135,10 @@ impl ScalarDot {
     }
 
     /// Accumulate `x * y` into the running sum.
+    ///
+    /// Folds the accumulators every four terms. The total number of calls to
+    /// `push` on one accumulator must stay below `usize::MAX` so the internal
+    /// term counter does not wrap.
     #[inline(always)]
     pub fn push(&mut self, x: Quintic, y: KoalaBear) {
         let s = y.0 as u64;
@@ -1301,8 +1327,8 @@ pub const fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
 ///
 /// Computes `adj = x^(P + P^2 + P^3 + P^4)` sequentially using [`FROB1`] and
 /// [`FROB2`], extracts the base-field norm `N(x) = (x * adj)_0 = c0 + c5 - c8`,
-/// and inverts `N(x)` with `KoalaBear::try_inv` (fixed 37-op addition chain, no
-/// data-dependent branches).
+/// and inverts `N(x)` with `KoalaBear::try_inv` (fixed 37-op addition chain;
+/// the only data-dependent branch is the zero test on `N(x)`).
 #[inline(never)]
 pub fn inv_f(x: Quintic) -> Option<Quintic> {
     let t1 = frob_apply(x, &FROB1);

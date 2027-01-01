@@ -2,7 +2,7 @@
 //! inputs per kernel plus boundary values, against `u128` arithmetic and
 //! against the previous implementation, whose source files are kept in
 //! `tests/oracle_ed968ae` and compiled into this test as the oracle.
-#![cfg(feature = "goldilocks")]
+#![cfg(all(feature = "goldilocks", feature = "poseidon2"))]
 #![allow(clippy::needless_range_loop)]
 
 // The crate source is compiled a second time into this test so that the

@@ -313,7 +313,10 @@ ours_base!(ours_kb, solmath_fields::KoalaBear, true);
 fn ours_m31_ext(op: u8, n: u32, i: &In) -> bool {
     use solmath_fields::{Decic, Qm31, Quintic, M31};
     let v = |k| M31::reduce(i.w(k) as u64);
-    let q = |k: usize| Quintic([i.w(k), i.w(k + 1), i.w(k + 2), i.w(k + 3), i.w(k + 4)]);
+    let q = |k: usize| {
+        Quintic::from_limbs([i.w(k), i.w(k + 1), i.w(k + 2), i.w(k + 3), i.w(k + 4)])
+            .unwrap_or(Quintic::ZERO)
+    };
     let mut a = Qm31::new(v(0), v(1), v(2), v(3));
     let mut b = Qm31::new(v(4), v(5), v(6), v(7));
     let mut qa = q(0);
@@ -2194,7 +2197,7 @@ fn ours_v020_merged(k: u8, n: u32, i: &In) -> bool {
             let xs: Vec<BabyBearExt5> = (0..BATCH_LEN)
                 .map(|j| {
                     let c0 = i.s(5 * j);
-                    BabyBearExt5([if c0 == 0 { 1 } else { c0 }, i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)])
+                    BabyBearExt5::from_limbs([if c0 == 0 { 1 } else { c0 }, i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]).unwrap_or(BabyBearExt5::ONE)
                 })
                 .collect();
             let mut out = alloc::vec![BabyBearExt5::ZERO; BATCH_LEN];
@@ -2210,8 +2213,8 @@ fn ours_v020_merged(k: u8, n: u32, i: &In) -> bool {
                 .map(|j| {
                     let c0 = i.s(10 * j);
                     BabyBearExt10::new(
-                        BabyBearExt5([if c0 == 0 { 1 } else { c0 }, i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
-                        BabyBearExt5([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                        BabyBearExt5::from_limbs([if c0 == 0 { 1 } else { c0 }, i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]).unwrap_or(BabyBearExt5::ONE),
+                        BabyBearExt5::from_limbs([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]).unwrap_or(BabyBearExt5::ZERO),
                     )
                 })
                 .collect();
@@ -2227,7 +2230,7 @@ fn ours_v020_merged(k: u8, n: u32, i: &In) -> bool {
             let xs: Vec<KoalaBearExt5> = (0..BATCH_LEN)
                 .map(|j| {
                     let c0 = i.s(5 * j);
-                    KoalaBearExt5([if c0 == 0 { 1 } else { c0 }, i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)])
+                    KoalaBearExt5::from_limbs([if c0 == 0 { 1 } else { c0 }, i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)]).unwrap_or(KoalaBearExt5::ONE)
                 })
                 .collect();
             let mut out = alloc::vec![KoalaBearExt5::ZERO; BATCH_LEN];
@@ -2243,8 +2246,8 @@ fn ours_v020_merged(k: u8, n: u32, i: &In) -> bool {
                 .map(|j| {
                     let c0 = i.s(10 * j);
                     KoalaBearExt10::new(
-                        KoalaBearExt5([if c0 == 0 { 1 } else { c0 }, i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
-                        KoalaBearExt5([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                        KoalaBearExt5::from_limbs([if c0 == 0 { 1 } else { c0 }, i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]).unwrap_or(KoalaBearExt5::ONE),
+                        KoalaBearExt5::from_limbs([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]).unwrap_or(KoalaBearExt5::ZERO),
                     )
                 })
                 .collect();

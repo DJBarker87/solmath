@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Check that every public function in src/ has a row in proofs/coverage.tsv,
-# every named theorem exists in its Lean file, and no proof file outside
-# SolmathFields/ contains sorry, axiom, native_decide, or admit.
+# every named theorem exists in its Lean file, and no Lean file in proofs/lean
+# (including SolmathFields/, excluding only the unimported template) contains
+# sorry, axiom, native_decide, or admit.
 set -euo pipefail
 
 proofs_dir=$(cd "$(dirname "$0")" && pwd)
@@ -159,25 +160,28 @@ for lineno, mod, item, thm_field, lean_file in rows:
         if thm not in lean_index[lean_file]:
             errors.append(f"coverage.tsv:{lineno}: theorem {thm} not found in {lean_file}")
 
-# (d) Fail on any sorry, axiom, native_decide, or admit in proofs/lean outside SolmathFields/.
+# (d) Fail on any sorry, axiom, native_decide, or admit in proofs/lean, including
+# SolmathFields/ (skipping only the unimported Aeneas template file
+# SolmathFields/FunsExternal_Template.lean, and verifying nothing imports it).
 forbidden_re = re.compile(r"\b(sorry|axiom|native_decide|admit)\b")
+import_template_re = re.compile(r"^\s*(?:public\s+)?import\b.*\bFunsExternal_Template\b")
 checked_lean_files = 0
 for dirpath, dirnames, filenames in sorted(os.walk(lean_dir)):
-    rel_dir = os.path.relpath(dirpath, lean_dir)
-    if rel_dir == "SolmathFields" or rel_dir.startswith("SolmathFields" + os.sep):
-        continue
-    dirnames[:] = [d for d in dirnames if not (rel_dir == "." and d == "SolmathFields")]
     for fn in sorted(filenames):
         if not fn.endswith(".lean"):
             continue
-        checked_lean_files += 1
         fpath = os.path.join(dirpath, fn)
         rel_p = os.path.relpath(fpath, lean_dir)
+        if rel_p == os.path.join("SolmathFields", "FunsExternal_Template.lean"):
+            continue
+        checked_lean_files += 1
         with open(fpath, encoding="utf-8") as f:
             for lineno, line in enumerate(f, 1):
                 m = forbidden_re.search(line)
                 if m:
                     errors.append(f"{rel_p}:{lineno}: forbidden token '{m.group(1)}'")
+                if import_template_re.search(line):
+                    errors.append(f"{rel_p}:{lineno}: forbidden reference to FunsExternal_Template")
 
 if errors:
     for e in errors:

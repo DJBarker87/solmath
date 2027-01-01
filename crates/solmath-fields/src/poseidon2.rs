@@ -456,6 +456,10 @@ fn digest(st: &[M31; WIDTH]) -> Digest {
 
 /// Two-to-one compression: `permute(left || right || 0 || 0 || 0 || domain)[..10]`.
 ///
+/// Equals Plonky3 0.8.0's `TruncatedPermutation::<_, 2, 10, 24>` when `domain`
+/// is `M31::ZERO`, and differs for non-zero `domain` because `domain` is placed
+/// in lane 23.
+///
 /// # Domain separation
 ///
 /// `compress` places `left` in lanes `0..10`, `right` in lanes `10..20`, zeros
@@ -481,7 +485,9 @@ pub fn compress(domain: M31, left: &Digest, right: &Digest) -> Digest {
     digest(&st)
 }
 
-/// Sponge hash. The domain and the input length are placed in the capacity.
+/// Sponge hash. This sponge layout is this crate's own (placing `domain` and
+/// `input.len() mod P` in the capacity) and is not Plonky3's
+/// `PaddingFreeSponge`.
 ///
 /// # Domain separation
 ///
@@ -524,6 +530,10 @@ pub mod merkle {
     pub const NODE_DOMAIN: M31 = M31(2);
 
     /// Hash a leaf slice with `domain` (for example [`LEAF_DOMAIN`]).
+    ///
+    /// This sponge layout is this crate's own (placing `domain` and
+    /// `input.len() mod P` in the capacity) and is not Plonky3's
+    /// `PaddingFreeSponge`.
     pub fn leaf(domain: M31, input: &[M31]) -> Digest {
         hash(domain, input)
     }

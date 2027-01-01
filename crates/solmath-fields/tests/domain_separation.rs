@@ -1,5 +1,12 @@
 //! Tests pinning documented Poseidon2 hash/compress layout identities and
 //! single-block domain separation.
+#![cfg(all(
+    feature = "m31",
+    feature = "baby-bear",
+    feature = "koala-bear",
+    feature = "goldilocks",
+    feature = "poseidon2"
+))]
 use solmath_fields::{
     baby_bear, goldilocks, koala_bear, poseidon2, BabyBear, Goldilocks, KoalaBear, M31, P,
 };

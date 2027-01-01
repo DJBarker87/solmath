@@ -160,6 +160,9 @@ impl BabyBear {
     }
 
     /// Multiplicative inverse, or `None` for zero.
+    ///
+    /// Uses a fixed 37-operation addition chain for `P - 2`; the only
+    /// data-dependent branch is the zero test.
     pub fn try_inv(self) -> Option<Self> {
         if self.0 == 0 {
             return None;
@@ -177,13 +180,13 @@ impl BabyBear {
     }
 
     /// Invert every element of `vals` in place using Montgomery's trick and
-    /// caller-provided `scratch` (which must have length at least `vals.len()`).
+    /// caller-provided `scratch`.
     ///
-    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
-    /// or if any entry of `vals` is zero.
-    ///
-    /// Writes the inverses into `vals` and uses `scratch` as temporary storage;
-    /// for the out-of-place form that writes into a second slice, use
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified. Overwrites `vals` in place; for the
+    /// out-of-place form that writes into a second slice, use
     /// [`BabyBear::batch_inv_into`].
     ///
     /// ```
@@ -212,14 +215,15 @@ impl BabyBear {
         true
     }
 
-    /// Montgomery batch inversion into `out` (`out.len() == xs.len()`), using
-    /// one [`BabyBear::try_inv`] and `3 (n - 1)` multiplications with `out`
-    /// itself as scratch space (no heap).
+    /// Montgomery batch inversion into `out`, using one [`BabyBear::try_inv`]
+    /// and `3 (n - 1)` multiplications with `out` itself as scratch space (no
+    /// heap).
     ///
-    /// Writes the inverses into `out` and leaves `xs` unchanged; returns
-    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
-    /// For the in-place form that overwrites its first argument, use
-    /// [`BabyBear::batch_inv`].
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`; for the in-place form that overwrites
+    /// its first argument, use [`BabyBear::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::BabyBear;
@@ -794,12 +798,12 @@ impl BabyBearExt4 {
     ///
     /// Reduces all inversions to a single base-field `try_inv` on the product
     /// of the base-field norms, storing `(n0, n1, prefix, norm)` in
-    /// `scratch[i]`. Returns `false` (leaving `vals` unchanged) if
-    /// `scratch.len() < vals.len()` or if any entry of `vals` is zero.
-    ///
-    /// Writes the inverses into `vals` and uses `scratch` as temporary storage;
-    /// for the out-of-place form that writes into a second slice, use
-    /// [`BabyBearExt4::batch_inv_into`].
+    /// `scratch[i]`. Requires `scratch.len() >= vals.len()` (only
+    /// `scratch[..vals.len()]` is used). Returns `false` if
+    /// `scratch.len() < vals.len()` or if any entry of `vals` is zero; on
+    /// `false`, `vals` is unchanged and the contents of `scratch` are
+    /// unspecified. Overwrites `vals` in place; for the out-of-place form that
+    /// writes into a second slice, use [`BabyBearExt4::batch_inv_into`].
     ///
     /// ```
     /// use solmath_fields::{BabyBear, BabyBearExt4};
@@ -876,14 +880,15 @@ impl BabyBearExt4 {
         true
     }
 
-    /// Norm-based Montgomery batch inversion into `out` (`out.len() == xs.len()`),
-    /// using `out` itself to hold the intermediate `(n0, n1, prefix, norm)`
-    /// values during the forward pass (no extra scratch slice, no heap).
+    /// Norm-based Montgomery batch inversion into `out`, using `out` itself to
+    /// hold the intermediate `(n0, n1, prefix, norm)` values during the forward
+    /// pass (no extra scratch slice, no heap).
     ///
-    /// Writes the inverses into `out` and leaves `xs` unchanged; returns
-    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
-    /// For the in-place form that overwrites its first argument, use
-    /// [`BabyBearExt4::batch_inv`].
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`; for the in-place form that overwrites
+    /// its first argument, use [`BabyBearExt4::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::{BabyBear, BabyBearExt4};

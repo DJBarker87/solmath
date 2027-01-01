@@ -7,6 +7,7 @@
 //!   `QuinticTrinomialExtensionField<p3_koala_bear::KoalaBear>`.
 //! - `baby_bear::decic` (`Y^2 - 11`) and `koala_bear::decic` (`Y^2 - 3`) are
 //!   differential-tested against independent `u128` schoolbook arithmetic.
+#![cfg(all(feature = "baby-bear", feature = "koala-bear"))]
 
 use p3_baby_bear::BabyBear as P3BabyBear;
 use p3_field::extension::{BinomialExtensionField, HasFrobenius, QuinticTrinomialExtensionField};
@@ -269,7 +270,7 @@ fn baby_bear_quintic_differential_and_axioms() {
         let f3 = f1.frobenius2();
         let f4 = f2.frobenius2();
         let norm = a.mul(f1).mul(f2).mul(f3).mul(f4);
-        assert_eq!(&norm.0[1..], &[0, 0, 0, 0]);
+        assert_eq!(&norm.to_limbs()[1..], &[0, 0, 0, 0]);
 
         // Inverse vs Plonky3 + field axiom
         match a.try_inv() {
@@ -278,7 +279,7 @@ fn baby_bear_quintic_differential_and_axioms() {
                 assert_eq!(pa.try_inverse(), None);
             }
             Some(inv) => {
-                assert!(inv.0.iter().all(|&l| l < BB_P));
+                assert!(inv.to_limbs().iter().all(|&l| l < BB_P));
                 assert_eq!(inv.to_limbs(), p3_bb5_limbs(pa.try_inverse().unwrap()));
                 assert_eq!(a.mul(inv), BabyBearExt5::ONE);
             }
@@ -295,7 +296,7 @@ fn baby_bear_quintic_differential_and_axioms() {
         let exp = rng.next() & 0xffff;
         assert_eq!(
             a.pow(exp).to_limbs(),
-            p3_bb5_limbs(p3_bb5(a.0).exp_u64(exp))
+            p3_bb5_limbs(p3_bb5(a.to_limbs()).exp_u64(exp))
         );
 
         let xs: [BabyBearExt5; 4] =
@@ -339,10 +340,10 @@ fn baby_bear_quintic_differential_and_axioms() {
 
         let block = rng.block32();
         let ord = bb_quintic::ordinary_sample_f(&block);
-        assert_eq!(ord.0, ref_base_p_ordinary(&block, BB_P as u64));
+        assert_eq!(ord.to_limbs(), ref_base_p_ordinary(&block, BB_P as u64));
         let gam = bb_quintic::gamma_sample_f(&block);
         assert_ne!(gam, BabyBearExt5::ZERO);
-        assert_eq!(gam.0, ref_base_p_gamma(&block, BB_P as u64));
+        assert_eq!(gam.to_limbs(), ref_base_p_gamma(&block, BB_P as u64));
     }
 
     // Slice routines across varied lengths
@@ -488,7 +489,7 @@ fn koala_bear_quintic_differential_and_axioms() {
         let f3 = f1.frobenius2();
         let f4 = f2.frobenius2();
         let norm = a.mul(f1).mul(f2).mul(f3).mul(f4);
-        assert_eq!(&norm.0[1..], &[0, 0, 0, 0]);
+        assert_eq!(&norm.to_limbs()[1..], &[0, 0, 0, 0]);
 
         // Inverse vs Plonky3 + field axiom
         match a.try_inv() {
@@ -497,7 +498,7 @@ fn koala_bear_quintic_differential_and_axioms() {
                 assert_eq!(pa.try_inverse(), None);
             }
             Some(inv) => {
-                assert!(inv.0.iter().all(|&l| l < KB_P));
+                assert!(inv.to_limbs().iter().all(|&l| l < KB_P));
                 assert_eq!(inv.to_limbs(), p3_kb5_limbs(pa.try_inverse().unwrap()));
                 assert_eq!(a.mul(inv), KoalaBearExt5::ONE);
             }
@@ -512,7 +513,7 @@ fn koala_bear_quintic_differential_and_axioms() {
         let exp = rng.next() & 0xffff;
         assert_eq!(
             a.pow(exp).to_limbs(),
-            p3_kb5_limbs(p3_kb5(a.0).exp_u64(exp))
+            p3_kb5_limbs(p3_kb5(a.to_limbs()).exp_u64(exp))
         );
 
         let xs: [KoalaBearExt5; 4] =
@@ -556,10 +557,10 @@ fn koala_bear_quintic_differential_and_axioms() {
 
         let block = rng.block32();
         let ord = kb_quintic::ordinary_sample_f(&block);
-        assert_eq!(ord.0, ref_base_p_ordinary(&block, KB_P as u64));
+        assert_eq!(ord.to_limbs(), ref_base_p_ordinary(&block, KB_P as u64));
         let gam = kb_quintic::gamma_sample_f(&block);
         assert_ne!(gam, KoalaBearExt5::ZERO);
-        assert_eq!(gam.0, ref_base_p_gamma(&block, KB_P as u64));
+        assert_eq!(gam.to_limbs(), ref_base_p_gamma(&block, KB_P as u64));
     }
 
     for len in [0usize, 1, 2, 3, 4, 5, 7, 8, 17, 64] {
@@ -667,11 +668,11 @@ fn baby_bear_decic_differential_and_axioms() {
 
         let ref_mul = naive_decic_mul((a_lo, a_hi), (b_lo, b_hi), BB_P, 11, naive_bb5_mul);
         let m = a.mul(b);
-        assert_eq!((m.lo.0, m.hi.0), ref_mul);
+        assert_eq!((m.lo().to_limbs(), m.hi().to_limbs()), ref_mul);
 
         let ma = a.mul_add(b, c);
         assert_eq!(
-            (ma.lo.0, ma.hi.0),
+            (ma.lo().to_limbs(), ma.hi().to_limbs()),
             (
                 naive_ext5_add(ref_mul.0, c_lo, BB_P),
                 naive_ext5_add(ref_mul.1, c_hi, BB_P)
@@ -682,14 +683,14 @@ fn baby_bear_decic_differential_and_axioms() {
         assert_eq!(sq, a.mul(a));
 
         assert_eq!(
-            (a.add(b).lo.0, a.add(b).hi.0),
+            (a.add(b).lo().to_limbs(), a.add(b).hi().to_limbs()),
             (
                 naive_ext5_add(a_lo, b_lo, BB_P),
                 naive_ext5_add(a_hi, b_hi, BB_P)
             )
         );
         assert_eq!(
-            (a.sub(b).lo.0, a.sub(b).hi.0),
+            (a.sub(b).lo().to_limbs(), a.sub(b).hi().to_limbs()),
             (
                 naive_ext5_sub(a_lo, b_lo, BB_P),
                 naive_ext5_sub(a_hi, b_hi, BB_P)
@@ -706,8 +707,8 @@ fn baby_bear_decic_differential_and_axioms() {
         match a.try_inv() {
             None => assert_eq!(a, BabyBearExt10::ZERO),
             Some(inv) => {
-                assert!(inv.lo.0.iter().all(|&l| l < BB_P));
-                assert!(inv.hi.0.iter().all(|&l| l < BB_P));
+                assert!(inv.lo().to_limbs().iter().all(|&l| l < BB_P));
+                assert!(inv.hi().to_limbs().iter().all(|&l| l < BB_P));
                 assert_eq!(a.mul(inv), BabyBearExt10::ONE);
             }
         }
@@ -784,12 +785,12 @@ fn baby_bear_decic_differential_and_axioms() {
         let b0 = rng.block32();
         let b1 = rng.block32();
         let ord = bb_decic::ordinary_sample_g(&b0, &b1);
-        assert_eq!(ord.lo, bb_quintic::ordinary_sample_f(&b0));
-        assert_eq!(ord.hi, bb_quintic::ordinary_sample_f(&b1));
+        assert_eq!(ord.lo(), bb_quintic::ordinary_sample_f(&b0));
+        assert_eq!(ord.hi(), bb_quintic::ordinary_sample_f(&b1));
         let gam = bb_decic::gamma_sample_g(&b0, &b1);
         assert_ne!(gam, BabyBearExt10::ZERO);
-        assert_eq!(gam.lo, bb_quintic::gamma_sample_f(&b0));
-        assert_eq!(gam.hi, bb_quintic::ordinary_sample_f(&b1));
+        assert_eq!(gam.lo(), bb_quintic::gamma_sample_f(&b0));
+        assert_eq!(gam.hi(), bb_quintic::ordinary_sample_f(&b1));
     }
 }
 
@@ -832,11 +833,11 @@ fn koala_bear_decic_differential_and_axioms() {
 
         let ref_mul = naive_decic_mul((a_lo, a_hi), (b_lo, b_hi), KB_P, 3, naive_kb5_mul);
         let m = a.mul(b);
-        assert_eq!((m.lo.0, m.hi.0), ref_mul);
+        assert_eq!((m.lo().to_limbs(), m.hi().to_limbs()), ref_mul);
 
         let ma = a.mul_add(b, c);
         assert_eq!(
-            (ma.lo.0, ma.hi.0),
+            (ma.lo().to_limbs(), ma.hi().to_limbs()),
             (
                 naive_ext5_add(ref_mul.0, c_lo, KB_P),
                 naive_ext5_add(ref_mul.1, c_hi, KB_P)
@@ -847,14 +848,14 @@ fn koala_bear_decic_differential_and_axioms() {
         assert_eq!(sq, a.mul(a));
 
         assert_eq!(
-            (a.add(b).lo.0, a.add(b).hi.0),
+            (a.add(b).lo().to_limbs(), a.add(b).hi().to_limbs()),
             (
                 naive_ext5_add(a_lo, b_lo, KB_P),
                 naive_ext5_add(a_hi, b_hi, KB_P)
             )
         );
         assert_eq!(
-            (a.sub(b).lo.0, a.sub(b).hi.0),
+            (a.sub(b).lo().to_limbs(), a.sub(b).hi().to_limbs()),
             (
                 naive_ext5_sub(a_lo, b_lo, KB_P),
                 naive_ext5_sub(a_hi, b_hi, KB_P)
@@ -871,8 +872,8 @@ fn koala_bear_decic_differential_and_axioms() {
         match a.try_inv() {
             None => assert_eq!(a, KoalaBearExt10::ZERO),
             Some(inv) => {
-                assert!(inv.lo.0.iter().all(|&l| l < KB_P));
-                assert!(inv.hi.0.iter().all(|&l| l < KB_P));
+                assert!(inv.lo().to_limbs().iter().all(|&l| l < KB_P));
+                assert!(inv.hi().to_limbs().iter().all(|&l| l < KB_P));
                 assert_eq!(a.mul(inv), KoalaBearExt10::ONE);
             }
         }
@@ -948,12 +949,12 @@ fn koala_bear_decic_differential_and_axioms() {
         let b0 = rng.block32();
         let b1 = rng.block32();
         let ord = kb_decic::ordinary_sample_g(&b0, &b1);
-        assert_eq!(ord.lo, kb_quintic::ordinary_sample_f(&b0));
-        assert_eq!(ord.hi, kb_quintic::ordinary_sample_f(&b1));
+        assert_eq!(ord.lo(), kb_quintic::ordinary_sample_f(&b0));
+        assert_eq!(ord.hi(), kb_quintic::ordinary_sample_f(&b1));
         let gam = kb_decic::gamma_sample_g(&b0, &b1);
         assert_ne!(gam, KoalaBearExt10::ZERO);
-        assert_eq!(gam.lo, kb_quintic::gamma_sample_f(&b0));
-        assert_eq!(gam.hi, kb_quintic::ordinary_sample_f(&b1));
+        assert_eq!(gam.lo(), kb_quintic::gamma_sample_f(&b0));
+        assert_eq!(gam.hi(), kb_quintic::ordinary_sample_f(&b1));
     }
 }
 
@@ -977,7 +978,7 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
                     if l == [0; 5] {
                         l[0] = 1;
                     }
-                    BabyBearExt5(l)
+                    BabyBearExt5::from_limbs(l).unwrap()
                 })
                 .collect();
             let mut out = vec![BabyBearExt5::ZERO; len];
@@ -1020,7 +1021,10 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
                     if a == [0; 5] && b == [0; 5] {
                         a[0] = 1;
                     }
-                    BabyBearExt10::new(BabyBearExt5(a), BabyBearExt5(b))
+                    BabyBearExt10::new(
+                        BabyBearExt5::from_limbs(a).unwrap(),
+                        BabyBearExt5::from_limbs(b).unwrap(),
+                    )
                 })
                 .collect();
             let mut out = vec![BabyBearExt10::ZERO; len];
@@ -1062,7 +1066,7 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
                     if l == [0; 5] {
                         l[0] = 1;
                     }
-                    KoalaBearExt5(l)
+                    KoalaBearExt5::from_limbs(l).unwrap()
                 })
                 .collect();
             let mut out = vec![KoalaBearExt5::ZERO; len];
@@ -1105,7 +1109,10 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
                     if a == [0; 5] && b == [0; 5] {
                         a[0] = 1;
                     }
-                    KoalaBearExt10::new(KoalaBearExt5(a), KoalaBearExt5(b))
+                    KoalaBearExt10::new(
+                        KoalaBearExt5::from_limbs(a).unwrap(),
+                        KoalaBearExt5::from_limbs(b).unwrap(),
+                    )
                 })
                 .collect();
             let mut out = vec![KoalaBearExt10::ZERO; len];

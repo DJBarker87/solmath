@@ -60,7 +60,7 @@ pub const fn red_u64(x: u64) -> u32 {
 
 /// Element of the degree-5 extension `F = BabyBear[X] / (X^5 - 2)` in canonical limbs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Quintic(pub [u32; 5]);
+pub struct Quintic(pub(crate) [u32; 5]);
 
 impl Quintic {
     /// Additive identity (`0`).
@@ -785,8 +785,10 @@ impl Quintic {
     /// adjoint is scaled by the inverse of its norm; `scratch[i]` holds the
     /// prefix product and the norm of entry `i`.
     ///
-    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
-    /// or if any entry of `vals` is zero. Overwrites `vals` in place; for the
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified. Overwrites `vals` in place; for the
     /// out-of-place form that writes inverses into `out`, use
     /// [`Quintic::batch_inv_into`].
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
@@ -841,14 +843,18 @@ impl Quintic {
     /// products and base-field norms of one 64-entry chunk are held in 512
     /// bytes of stack while Montgomery's trick runs on the norms.
     ///
-    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
-    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
-    /// For the in-place form that overwrites its first argument, use
-    /// [`Quintic::batch_inv`].
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`. For the in-place form that overwrites
+    /// its first argument, use [`Quintic::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::BabyBearExt5;
-    /// let xs = [BabyBearExt5([1, 2, 3, 4, 5]), BabyBearExt5([7, 0, 1, 2, 3])];
+    /// let xs = [
+    ///     BabyBearExt5::from_limbs([1, 2, 3, 4, 5]).unwrap(),
+    ///     BabyBearExt5::from_limbs([7, 0, 1, 2, 3]).unwrap(),
+    /// ];
     /// let mut out = [BabyBearExt5::ZERO; 2];
     /// assert!(BabyBearExt5::batch_inv_into(&xs, &mut out));
     /// assert_eq!(xs[0].mul(out[0]), BabyBearExt5::ONE);
@@ -894,7 +900,7 @@ impl Quintic {
 #[derive(Clone, Copy)]
 pub struct Prepared {
     /// Underlying `Quintic` element.
-    pub value: Quintic,
+    pub(crate) value: Quintic,
     m1: u32,
     m2: u32,
     m3: u32,
@@ -917,6 +923,12 @@ impl Prepared {
             m3,
             m4,
         }
+    }
+
+    /// Return the underlying `Quintic` element.
+    #[inline(always)]
+    pub const fn value(&self) -> Quintic {
+        self.value
     }
 
     /// Compute `self.value * x + add` using precomputed multiples.
@@ -1029,9 +1041,13 @@ impl Prepared {
     }
 }
 
-/// Injective base-4 packing `x[0] + x[1]*X + x[2]*X^2 + x[3]*X^3` in `F`.
+/// Compute `x[0] + x[1]*X + x[2]*X^2 + x[3]*X^3` in `F`.
+///
+/// This map is injective on base-field inputs (each `x[k]` of the form
+/// `Quintic::from_base(_)`) because `{1, X, X^2, X^3}` is linearly independent
+/// over `BabyBear`; it is not injective on arbitrary `Quintic` elements.
 #[inline(always)]
-pub fn pack_base4(x: &[Quintic]) -> Quintic {
+pub fn pack_base4(x: &[Quintic; 4]) -> Quintic {
     let x0 = x[0].0;
     let x1 = x[1].0;
     let x2 = x[2].0;
@@ -1070,7 +1086,10 @@ pub fn pack_base4(x: &[Quintic]) -> Quintic {
 }
 
 /// Delayed-reduction dense dot product in `F`.
-/// Each raw product limb is `< 3 * P < 2^33`, so up to 4,096 terms stay `< 2^45 << 2^64`.
+///
+/// Each raw product limb is at most `3 * (P - 1) = 6_039_797_760`, so up to
+/// `3_054_198_966` calls to [`DenseDot::push`] keep every `u64` accumulator
+/// limb strictly below `2^64`.
 #[derive(Clone, Copy)]
 pub struct DenseDot {
     sums: [u64; 5],
@@ -1084,6 +1103,9 @@ impl DenseDot {
     }
 
     /// Accumulate `x * y` into the running sum.
+    ///
+    /// Correct for up to `3_054_198_966` calls to `push` on one accumulator;
+    /// past that limit the `u64` accumulator limbs wrap modulo `2^64`.
     #[inline(always)]
     pub fn push(&mut self, x: Quintic, y: Quintic) {
         let r = x.mul_raw(y);
@@ -1125,6 +1147,10 @@ impl ScalarDot {
     }
 
     /// Accumulate `x * y` into the running sum.
+    ///
+    /// Folds the accumulators every four terms. The total number of calls to
+    /// `push` on one accumulator must stay below `usize::MAX` so the internal
+    /// term counter does not wrap.
     #[inline(always)]
     pub fn push(&mut self, x: Quintic, y: BabyBear) {
         let s = y.0 as u64;
@@ -1271,8 +1297,8 @@ pub const fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
 /// Uses the diagonal Frobenius maps (`frobenius` and `frobenius2`) to compute
 /// `adj = x^(P + P^2 + P^3 + P^4)` in 2 quintic multiplications and 12 base
 /// multiplications, extracts the base-field norm `N(x) = (x * adj)_0`, and
-/// inverts `N(x)` with `BabyBear::try_inv` (fixed 37-op addition chain, no
-/// data-dependent branches).
+/// inverts `N(x)` with `BabyBear::try_inv` (fixed 37-op addition chain; the
+/// only data-dependent branch is the zero test on `N(x)`).
 #[inline(never)]
 pub fn inv_f(x: Quintic) -> Option<Quintic> {
     let (adj, norm) = adj_norm(x);

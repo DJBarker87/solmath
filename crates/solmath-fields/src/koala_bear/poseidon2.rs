@@ -1,6 +1,6 @@
 //! Poseidon2 over KoalaBear at widths 16 and 24 (`x^3`).
 //!
-//! Constants and matrices match Plonky3 0.6.1 (`default_koalabear_poseidon2_16`
+//! Constants and matrices match Plonky3 0.8.0 (`default_koalabear_poseidon2_16`
 //! and `default_koalabear_poseidon2_24`).
 
 pub use w16::permute as permute_16;
@@ -13,13 +13,13 @@ pub use w24::permute as permute_24;
 /// # Merkle trees
 ///
 /// [`w16::compress`] evaluates `permute(left || right)[..8]` with no domain
-/// tag, while [`w16::hash`] places `domain` in lane 8 and `input.len() mod P`
-/// in lane 9, so any 8-element input `x` satisfies
-/// `hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])` (and any shorter
-/// input matches with `x` zero-padded to 8 elements). Use [`w16::merkle`] and
-/// always call [`w16::merkle::verify_path`] with a depth fixed by the program,
-/// since the depth check is the separation for width 16. Callers that need
-/// domain-separated internal nodes can use [`w24::merkle`].
+/// tag, so [`w16::hash`] overlaps [`w16::compress`] for inputs of any length:
+/// running the sponge up to the final permutation call produces a state
+/// `(left, right)` such that `hash(d, input) == compress(&left, &right)` (and
+/// `merkle::leaf(d, input) == merkle::node(&left, &right)`). Use [`w16::merkle`]
+/// and always call [`w16::merkle::verify_path`] with a depth fixed by the
+/// program, since the depth check is the separation for width 16. Callers that
+/// need domain-separated internal nodes can use [`w24::merkle`].
 pub mod w16 {
     use super::super::{KoalaBear, P64};
 
@@ -420,14 +420,18 @@ pub mod w16 {
 
     /// Two-to-one compression: `permute(left || right)[..8]`.
     ///
+    /// Equals Plonky3 0.8.0's `TruncatedPermutation::<_, 2, 8, 16>`.
+    ///
     /// # Merkle trees
     ///
-    /// `compress` takes no domain tag, while [`hash`] places `domain` in lane 8
-    /// and `input.len() mod P` in lane 9, so any 8-element input `x` satisfies
-    /// `hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])` (and any
-    /// shorter input matches with `x` zero-padded to 8 elements). Use
-    /// [`merkle`] and always verify with a depth fixed by the program, or use
-    /// [`super::w24::merkle`] for domain-separated internal nodes.
+    /// `compress` takes no domain tag, so [`hash`] overlaps `compress` for
+    /// inputs of any length: running the sponge up to the final permutation
+    /// call produces `(left, right)` with `hash(d, input) == compress(&left, &right)`
+    /// (for a single-block input `x` of length `<= 8`, `left` is `x` zero-padded
+    /// to 8 elements and `right` is `[d, x.len(), 0, 0, 0, 0, 0, 0]`). Use
+    /// [`merkle`] and always verify with a depth fixed by the program via
+    /// [`merkle::verify_path`], or use [`super::w24::merkle`] for
+    /// domain-separated internal nodes.
     pub fn compress(left: &Digest, right: &Digest) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         let mut i = 0usize;
@@ -440,17 +444,18 @@ pub mod w16 {
         digest(&st)
     }
 
-    /// Sponge hash. The domain and the input length are placed in the capacity.
+    /// Sponge hash. This sponge layout is this crate's own (placing `domain`
+    /// and `input.len() mod P` in the capacity) and is not Plonky3's
+    /// `PaddingFreeSponge`.
     ///
     /// # Merkle trees
     ///
-    /// `hash` places `domain` in lane 8 and `input.len() mod P` in lane 9,
-    /// while [`compress`] evaluates `permute(left || right)[..8]` with no
-    /// domain tag, so any 8-element input `x` satisfies
-    /// `hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])` (and any
-    /// shorter input matches with `x` zero-padded to 8 elements). Use
-    /// [`merkle`] and always verify with a depth fixed by the program, or use
-    /// [`super::w24::merkle`] for domain-separated internal nodes.
+    /// [`compress`] evaluates `permute(left || right)[..8]` with no domain tag,
+    /// so `hash` overlaps [`compress`] for inputs of any length: running the
+    /// sponge up to the final permutation call produces `(left, right)` with
+    /// `hash(d, input) == compress(&left, &right)`. Use [`merkle`] and always
+    /// verify with a depth fixed by the program via [`merkle::verify_path`], or
+    /// use [`super::w24::merkle`] for domain-separated internal nodes.
     pub fn hash(domain: KoalaBear, input: &[KoalaBear]) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         st[RATE] = domain;
@@ -474,14 +479,20 @@ pub mod w16 {
     /// Merkle tree operations over width-16 `KoalaBear` Poseidon2, keeping
     /// Plonky3's exact width-16 compression (`permute(left || right)[..8]`).
     ///
-    /// Width 16 has no capacity lane for an internal-node domain tag, so the
-    /// depth check (`path.len() == depth` and `index < 2^depth`) in
+    /// Width 16 has no capacity lane for an internal-node domain tag, so every
+    /// [`merkle::leaf`] digest (for inputs of any length) equals
+    /// [`merkle::node`] on the state halves right before the final permutation.
+    /// The depth check (`path.len() == depth` and `index < 2^depth`) in
     /// [`merkle::verify_path`] is the separation between leaves and internal nodes:
     /// always verify with a depth fixed by the program.
     pub mod merkle {
         use super::{compress, hash, Digest, KoalaBear, DIGEST};
 
         /// Hash a leaf slice with `domain`.
+        ///
+        /// This sponge layout is this crate's own (placing `domain` and
+        /// `input.len() mod P` in the capacity) and is not Plonky3's
+        /// `PaddingFreeSponge`.
         pub fn leaf(domain: KoalaBear, input: &[KoalaBear]) -> Digest {
             hash(domain, input)
         }
@@ -1122,6 +1133,10 @@ pub mod w24 {
 
     /// Two-to-one compression: `permute(left || right || 0 || .. || domain)[..8]`.
     ///
+    /// Equals Plonky3 0.8.0's `TruncatedPermutation::<_, 2, 8, 24>` when
+    /// `domain` is `KoalaBear::ZERO`, and differs for non-zero `domain` because
+    /// `domain` is placed in lane 23.
+    ///
     /// # Domain separation
     ///
     /// `compress` places `left` in lanes `0..8`, `right` in lanes `8..16`,
@@ -1148,7 +1163,9 @@ pub mod w24 {
         digest(&st)
     }
 
-    /// Sponge hash. The domain and the input length are placed in the capacity.
+    /// Sponge hash. This sponge layout is this crate's own (placing `domain`
+    /// and `input.len() mod P` in the capacity) and is not Plonky3's
+    /// `PaddingFreeSponge`.
     ///
     /// # Domain separation
     ///
@@ -1195,6 +1212,10 @@ pub mod w24 {
         pub const NODE_DOMAIN: KoalaBear = KoalaBear(2);
 
         /// Hash a leaf slice with `domain` (for example [`LEAF_DOMAIN`]).
+        ///
+        /// This sponge layout is this crate's own (placing `domain` and
+        /// `input.len() mod P` in the capacity) and is not Plonky3's
+        /// `PaddingFreeSponge`.
         pub fn leaf(domain: KoalaBear, input: &[KoalaBear]) -> Digest {
             hash(domain, input)
         }

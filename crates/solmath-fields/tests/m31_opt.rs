@@ -1,5 +1,6 @@
 //! Differential tests (100,000 random + boundary inputs) for the optimised
 //! M31, QM31, and M31 width-24 Poseidon2 kernels and new STARK verifier primitives.
+#![cfg(all(feature = "m31", feature = "poseidon2"))]
 use p3_field::{PrimeCharacteristicRing, PrimeField32};
 use p3_mersenne_31::{default_mersenne31_poseidon2_24, Mersenne31};
 use p3_symmetric::Permutation;

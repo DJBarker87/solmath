@@ -104,6 +104,16 @@ pub(crate) fn block4(a: u64, b: u64, c: u64, d: u64) -> [u64; 4] {
 /// Poseidon2 over Goldilocks at width 8: 8 full rounds, 22 partial rounds, `x^7`.
 ///
 /// Matches Plonky3's `default_goldilocks_poseidon2_8`.
+///
+/// # Merkle trees
+///
+/// [`w8::compress`] evaluates `permute(left || right)[..4]` with no domain tag,
+/// so [`w8::hash`] overlaps [`w8::compress`] for inputs of any length: running
+/// the sponge up to the final permutation call produces a state `(left, right)`
+/// such that `hash(d, input) == compress(&left, &right)` (and
+/// `merkle::leaf(d, input) == merkle::node(&left, &right)`). Always fix the
+/// depth in the program when calling [`w8::merkle::verify_path`], or use
+/// [`w12::merkle`] for domain-separated internal nodes.
 pub mod w8 {
     use super::super::{add_raw, sub_raw, Goldilocks};
     use super::{block4, div2, neg_weak, sbox};
@@ -354,12 +364,17 @@ pub mod w8 {
 
     /// Two-to-one compression: `permute(left || right)[..4]`.
     ///
+    /// Equals Plonky3 0.8.0's `TruncatedPermutation::<_, 2, 4, 8>`.
+    ///
     /// # Merkle trees
     ///
-    /// For a leaf of length `n <= 4`, pad the leaf with zeros to form
-    /// `left`. Then `hash(d, leaf)` equals `compress(left, [d, n, 0, 0])`.
-    /// Always fix the depth in the program when calling [`merkle::verify_path`],
-    /// or use [`super::w12::merkle`] for a separate node domain.
+    /// `compress` takes no domain tag, so [`hash`] overlaps `compress` for
+    /// inputs of any length: running the sponge up to the final permutation
+    /// call produces `(left, right)` with `hash(d, input) == compress(&left, &right)`
+    /// (for a single-block input of length `n <= 4`, `left` is the input
+    /// zero-padded to 4 elements and `right` is `[d, n, 0, 0]`). Always fix the
+    /// depth in the program when calling [`merkle::verify_path`], or use
+    /// [`super::w12::merkle`] for a separate node domain.
     pub fn compress(left: &Digest, right: &Digest) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         let mut i = 0usize;
@@ -372,7 +387,18 @@ pub mod w8 {
         digest(&st)
     }
 
-    /// Sponge hash. The domain and the input length are placed in the capacity.
+    /// Sponge hash. This sponge layout is this crate's own (placing `domain`
+    /// and `input.len() mod P` in the capacity) and is not Plonky3's
+    /// `PaddingFreeSponge`.
+    ///
+    /// # Merkle trees
+    ///
+    /// [`compress`] evaluates `permute(left || right)[..4]` with no domain tag,
+    /// so `hash` overlaps [`compress`] for inputs of any length: running the
+    /// sponge up to the final permutation call produces `(left, right)` with
+    /// `hash(d, input) == compress(&left, &right)`. Always fix the depth in the
+    /// program when calling [`merkle::verify_path`], or use
+    /// [`super::w12::merkle`] for a separate node domain.
     pub fn hash(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         st[RATE] = domain;
@@ -396,14 +422,20 @@ pub mod w8 {
     /// Merkle tree operations over width-8 `Goldilocks` Poseidon2, keeping
     /// Plonky3's exact width-8 compression (`permute(left || right)[..4]`).
     ///
-    /// Width 8 has no capacity lane for an internal-node domain tag, so the
-    /// depth check (`path.len() == depth` and `index < 2^depth`) in
+    /// Width 8 has no capacity lane for an internal-node domain tag, so every
+    /// [`merkle::leaf`] digest (for inputs of any length) equals
+    /// [`merkle::node`] on the state halves right before the final permutation.
+    /// The depth check (`path.len() == depth` and `index < 2^depth`) in
     /// [`merkle::verify_path`] is the separation between leaves and internal nodes:
     /// always verify with a depth fixed by the program.
     pub mod merkle {
         use super::{compress, hash, Digest, Goldilocks, DIGEST};
 
         /// Hash a leaf slice with `domain`.
+        ///
+        /// This sponge layout is this crate's own (placing `domain` and
+        /// `input.len() mod P` in the capacity) and is not Plonky3's
+        /// `PaddingFreeSponge`.
         pub fn leaf(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
             hash(domain, input)
         }
@@ -769,6 +801,10 @@ pub mod w12 {
 
     /// Two-to-one compression: `permute(left || right || 0 || .. || domain)[..4]`.
     ///
+    /// Equals Plonky3 0.8.0's `TruncatedPermutation::<_, 2, 4, 12>` when
+    /// `domain` is `Goldilocks::ZERO`, and differs for non-zero `domain`
+    /// because `domain` is placed in lane 11.
+    ///
     /// # Merkle trees
     ///
     /// For inputs of at most 8 elements, [`hash`] leaves lane 11 zero.
@@ -789,7 +825,9 @@ pub mod w12 {
         digest(&st)
     }
 
-    /// Sponge hash. The domain and the input length are placed in the capacity.
+    /// Sponge hash. This sponge layout is this crate's own (placing `domain`
+    /// and `input.len() mod P` in the capacity) and is not Plonky3's
+    /// `PaddingFreeSponge`.
     pub fn hash(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         st[RATE] = domain;
@@ -825,6 +863,10 @@ pub mod w12 {
         pub const NODE_DOMAIN: Goldilocks = Goldilocks(2);
 
         /// Hash a leaf slice with `domain` (for example [`LEAF_DOMAIN`]).
+        ///
+        /// This sponge layout is this crate's own (placing `domain` and
+        /// `input.len() mod P` in the capacity) and is not Plonky3's
+        /// `PaddingFreeSponge`.
         pub fn leaf(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
             hash(domain, input)
         }
@@ -1242,6 +1284,10 @@ pub mod w16 {
 
     /// Two-to-one compression: `permute(left || right || 0 || .. || domain)[..4]`.
     ///
+    /// Equals Plonky3 0.8.0's `TruncatedPermutation::<_, 2, 4, 16>` when
+    /// `domain` is `Goldilocks::ZERO`, and differs for non-zero `domain`
+    /// because `domain` is placed in lane 15.
+    ///
     /// # Merkle trees
     ///
     /// For inputs of at most 12 elements, [`hash`] leaves lane 15 zero.
@@ -1262,7 +1308,9 @@ pub mod w16 {
         digest(&st)
     }
 
-    /// Sponge hash. The domain and the input length are placed in the capacity.
+    /// Sponge hash. This sponge layout is this crate's own (placing `domain`
+    /// and `input.len() mod P` in the capacity) and is not Plonky3's
+    /// `PaddingFreeSponge`.
     pub fn hash(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         st[RATE] = domain;
@@ -1298,6 +1346,10 @@ pub mod w16 {
         pub const NODE_DOMAIN: Goldilocks = Goldilocks(2);
 
         /// Hash a leaf slice with `domain` (for example [`LEAF_DOMAIN`]).
+        ///
+        /// This sponge layout is this crate's own (placing `domain` and
+        /// `input.len() mod P` in the capacity) and is not Plonky3's
+        /// `PaddingFreeSponge`.
         pub fn leaf(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
             hash(domain, input)
         }

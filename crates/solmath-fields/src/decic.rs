@@ -13,9 +13,9 @@ use super::M31;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Decic {
     /// Constant (`1`) coordinate in `Quintic`.
-    pub lo: F,
+    pub(crate) lo: F,
     /// Imaginary (`Y`) coordinate in `Quintic`.
-    pub hi: F,
+    pub(crate) hi: F,
 }
 
 impl Decic {
@@ -30,6 +30,18 @@ impl Decic {
     #[inline(always)]
     pub const fn new(lo: F, hi: F) -> Self {
         Self { lo, hi }
+    }
+
+    /// Return the constant (`1`) coordinate in `Quintic`.
+    #[inline(always)]
+    pub const fn lo(self) -> F {
+        self.lo
+    }
+
+    /// Return the imaginary (`Y`) coordinate in `Quintic`.
+    #[inline(always)]
+    pub const fn hi(self) -> F {
+        self.hi
     }
 
     /// Embed a `Quintic` element into `Decic`.
@@ -376,6 +388,10 @@ impl DenseDotGF {
     }
 
     /// Accumulate `g * f` into the running sum.
+    ///
+    /// Correct for up to `134_217_728` (`2^27`) calls to `push` on one
+    /// accumulator (each coordinate delegates to [`DenseDot::push`]); past
+    /// that limit the `u64` accumulator limbs wrap modulo `2^64`.
     #[inline(always)]
     pub fn push(&mut self, g: Decic, f: F) {
         self.lo.push(g.lo, f);

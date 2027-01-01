@@ -23,11 +23,13 @@ Cells report sBPF v3 compute units with `overflow-checks` off; the `solmath-fiel
 ## Quick start
 
 ```rust
+# #[cfg(all(feature = "m31", feature = "poseidon2"))] {
 use solmath_fields::{poseidon2, M31};
 let domain = M31::reduce(1);
 let left = poseidon2::hash(domain, &[M31::reduce(10), M31::reduce(20)]);
 let right = poseidon2::hash(domain, &[M31::reduce(30)]);
 let parent = poseidon2::compress(M31::reduce(2), &left, &right);
+# }
 ```
 
 Cargo enables the `m31`, `baby-bear` and `koala-bear` field features alongside Poseidon2 by default. Single-field builds set `default-features = false` and add `poseidon2` when hashing. Callers pass a distinct `domain` element for each hash role in a protocol.

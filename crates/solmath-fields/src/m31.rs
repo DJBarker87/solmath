@@ -228,14 +228,14 @@ impl M31 {
         Self(acc as u32)
     }
 
-    /// Montgomery batch inversion into `out` (`out.len() == xs.len()`), using
-    /// one [`M31::try_inv`] and `3 (n - 1)` multiplications with `out` itself as
-    /// scratch space (no heap). Returns `false` if lengths differ or any entry
-    /// of `xs` is zero.
+    /// Montgomery batch inversion into `out`, using one [`M31::try_inv`] and
+    /// `3 (n - 1)` multiplications with `out` itself as scratch space (no heap).
     ///
-    /// Writes the inverses into `out` and leaves `xs` unchanged; for the
-    /// in-place form that overwrites its first argument, use
-    /// [`M31::batch_inv`].
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`; for the in-place form that overwrites
+    /// its first argument, use [`M31::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::M31;
@@ -289,13 +289,14 @@ impl M31 {
         true
     }
 
-    /// In-place Montgomery batch inversion using caller-provided `scratch`
-    /// (`scratch.len() >= vals.len()`), with one [`M31::try_inv`] and `3 (n - 1)`
-    /// multiplications (no heap). Returns `false` (leaving `vals` unchanged) if
-    /// `scratch` is too short or any entry of `vals` is zero.
+    /// In-place Montgomery batch inversion using caller-provided `scratch`,
+    /// with one [`M31::try_inv`] and `3 (n - 1)` multiplications (no heap).
     ///
-    /// Writes the inverses into `vals` and uses `scratch` as temporary storage;
-    /// for the out-of-place form that writes into a second slice, use
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified. Overwrites `vals` in place; for the
+    /// out-of-place form that writes into a second slice, use
     /// [`M31::batch_inv_into`].
     ///
     /// ```
@@ -326,8 +327,9 @@ impl M31 {
 
     /// Multiplicative inverse, or `None` for zero.
     ///
-    /// Uses a 37-multiplication addition chain for `P - 2 = 2^31 - 3 = (2^28 - 1) * 8 + 5`
-    /// (30 squarings and 7 multiplications).
+    /// Uses a fixed 37-multiplication addition chain for
+    /// `P - 2 = 2^31 - 3 = (2^28 - 1) * 8 + 5` (30 squarings and 7
+    /// multiplications); the only data-dependent branch is the zero test.
     pub fn try_inv(self) -> Option<Self> {
         if self.0 == 0 {
             return None;

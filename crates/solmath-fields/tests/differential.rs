@@ -2,6 +2,13 @@
 //! QM31, BabyBear, KoalaBear, Goldilocks, their binomial extensions, and
 //! Poseidon2;
 //! naive polynomial arithmetic for the M31 extensions.
+#![cfg(all(
+    feature = "m31",
+    feature = "baby-bear",
+    feature = "koala-bear",
+    feature = "goldilocks",
+    feature = "poseidon2"
+))]
 use p3_baby_bear::{
     default_babybear_poseidon2_16, default_babybear_poseidon2_24, BabyBear as P3BabyBear,
 };
@@ -223,16 +230,19 @@ fn quintic_matches_schoolbook() {
     for _ in 0..N {
         let (a, b, c): ([u32; 5], [u32; 5], [u32; 5]) = (r.limbs(), r.limbs(), r.limbs());
         let want = naive_quintic(a, b);
-        let (x, y) = (Quintic(a), Quintic(b));
-        assert_eq!(x.mul(y).0, want);
-        assert_eq!(x.square().0, naive_quintic(a, a));
-        assert_eq!(x.mul_add(y, Quintic(c)), Quintic(want).add(Quintic(c)));
+        let (x, y) = (Quintic::from_limbs(a).unwrap(), Quintic::from_limbs(b).unwrap());
+        let c_q = Quintic::from_limbs(c).unwrap();
+        let want_q = Quintic::from_limbs(want).unwrap();
+        assert_eq!(x.mul(y).to_limbs(), want);
+        assert_eq!(x.square().to_limbs(), naive_quintic(a, a));
+        assert_eq!(x.mul_add(y, c_q), want_q.add(c_q));
         let p = quintic::Prepared::new(x);
-        assert_eq!(p.mul(y).0, want);
-        assert_eq!(p.mul_add(y, Quintic(c)), Quintic(want).add(Quintic(c)));
+        assert_eq!(p.value(), x);
+        assert_eq!(p.mul(y).to_limbs(), want);
+        assert_eq!(p.mul_add(y, c_q), want_q.add(c_q));
     }
     for _ in 0..2_000 {
-        let x = Quintic(r.limbs());
+        let x = Quintic::from_limbs(r.limbs()).unwrap();
         match x.try_inv() {
             Some(i) => assert_eq!(i.mul(x), Quintic::ONE),
             None => assert_eq!(x, Quintic::ZERO),
@@ -245,10 +255,11 @@ fn decic_matches_naive_tower() {
     let mut r = Rng(4);
     for _ in 0..N {
         let (a, b, c, d) = (r.limbs(), r.limbs(), r.limbs(), r.limbs());
-        let got = Decic::new(Quintic(a), Quintic(b)).mul(Decic::new(Quintic(c), Quintic(d)));
-        let f = |x, y| Quintic(naive_quintic(x, y));
-        assert_eq!(got.lo, f(a, c).sub(f(b, d)));
-        assert_eq!(got.hi, f(a, d).add(f(b, c)));
+        let got = Decic::new(Quintic::from_limbs(a).unwrap(), Quintic::from_limbs(b).unwrap())
+            .mul(Decic::new(Quintic::from_limbs(c).unwrap(), Quintic::from_limbs(d).unwrap()));
+        let f = |x, y| Quintic::from_limbs(naive_quintic(x, y)).unwrap();
+        assert_eq!(got.lo(), f(a, c).sub(f(b, d)));
+        assert_eq!(got.hi(), f(a, d).add(f(b, c)));
     }
 }
 
@@ -2389,5 +2400,118 @@ fn goldilocks_batch_inv_into_matches_batch_inv() {
         let mut with_zero = xs.clone();
         with_zero[len / 2] = GoldilocksExt5::ZERO;
         assert!(!GoldilocksExt5::batch_inv_into(&with_zero, &mut out));
+    }
+}
+
+#[test]
+fn poseidon2_compress_matches_plonky3_all_widths() {
+    let mut r = Rng(0xc0de_0800);
+    // Widths whose `compress` equals Plonky3 0.8.0 `TruncatedPermutation` directly.
+    {
+        let p3_bb16 = TruncatedPermutation::<_, 2, 8, 16>::new(default_babybear_poseidon2_16());
+        for _ in 0..256 {
+            let l: [u32; 8] = r.limbs_mod(baby_bear::P);
+            let ri: [u32; 8] = r.limbs_mod(baby_bear::P);
+            let want = p3_bb16
+                .compress([l.map(P3BabyBear::from_u32), ri.map(P3BabyBear::from_u32)])
+                .map(|x| x.as_canonical_u32());
+            let got = baby_bear::poseidon2::w16::compress(&l.map(bb), &ri.map(bb))
+                .map(BabyBear::get);
+            assert_eq!(got, want);
+        }
+    }
+    {
+        let p3_kb16 = TruncatedPermutation::<_, 2, 8, 16>::new(default_koalabear_poseidon2_16());
+        for _ in 0..256 {
+            let l: [u32; 8] = r.limbs_mod(koala_bear::P);
+            let ri: [u32; 8] = r.limbs_mod(koala_bear::P);
+            let want = p3_kb16
+                .compress([l.map(P3KoalaBear::from_u32), ri.map(P3KoalaBear::from_u32)])
+                .map(|x| x.as_canonical_u32());
+            let got = koala_bear::poseidon2::w16::compress(&l.map(kb), &ri.map(kb))
+                .map(KoalaBear::get);
+            assert_eq!(got, want);
+        }
+    }
+    {
+        let p3_gl8 = TruncatedPermutation::<_, 2, 4, 8>::new(default_goldilocks_poseidon2_8());
+        for _ in 0..256 {
+            let l: [u64; 4] = r.limbs_gl();
+            let ri: [u64; 4] = r.limbs_gl();
+            let want = p3_gl8
+                .compress([l.map(P3Goldilocks::new), ri.map(P3Goldilocks::new)])
+                .map(|x| x.as_canonical_u64());
+            let got = goldilocks::poseidon2::w8::compress(&l.map(gl), &ri.map(gl))
+                .map(Goldilocks::get);
+            assert_eq!(got, want);
+        }
+    }
+    // Domain-separated widths equal Plonky3 `TruncatedPermutation` when `domain == ZERO`.
+    {
+        let p3_m24 = TruncatedPermutation::<_, 2, 10, 24>::new(default_mersenne31_poseidon2_24());
+        for _ in 0..128 {
+            let l: [u32; 10] = r.limbs();
+            let ri: [u32; 10] = r.limbs();
+            let want = p3_m24
+                .compress([l.map(Mersenne31::from_u32), ri.map(Mersenne31::from_u32)])
+                .map(|x| x.as_canonical_u32());
+            let got = poseidon2::compress(M31::ZERO, &l.map(m), &ri.map(m)).map(M31::get);
+            assert_eq!(got, want);
+        }
+    }
+    {
+        let p3_bb24 = TruncatedPermutation::<_, 2, 8, 24>::new(default_babybear_poseidon2_24());
+        for _ in 0..128 {
+            let l: [u32; 8] = r.limbs_mod(baby_bear::P);
+            let ri: [u32; 8] = r.limbs_mod(baby_bear::P);
+            let want = p3_bb24
+                .compress([l.map(P3BabyBear::from_u32), ri.map(P3BabyBear::from_u32)])
+                .map(|x| x.as_canonical_u32());
+            let got = baby_bear::poseidon2::w24::compress(BabyBear::ZERO, &l.map(bb), &ri.map(bb))
+                .map(BabyBear::get);
+            assert_eq!(got, want);
+        }
+    }
+    {
+        let p3_kb24 = TruncatedPermutation::<_, 2, 8, 24>::new(default_koalabear_poseidon2_24());
+        for _ in 0..128 {
+            let l: [u32; 8] = r.limbs_mod(koala_bear::P);
+            let ri: [u32; 8] = r.limbs_mod(koala_bear::P);
+            let want = p3_kb24
+                .compress([l.map(P3KoalaBear::from_u32), ri.map(P3KoalaBear::from_u32)])
+                .map(|x| x.as_canonical_u32());
+            let got =
+                koala_bear::poseidon2::w24::compress(KoalaBear::ZERO, &l.map(kb), &ri.map(kb))
+                    .map(KoalaBear::get);
+            assert_eq!(got, want);
+        }
+    }
+    {
+        let p3_gl12 = TruncatedPermutation::<_, 2, 4, 12>::new(default_goldilocks_poseidon2_12());
+        for _ in 0..128 {
+            let l: [u64; 4] = r.limbs_gl();
+            let ri: [u64; 4] = r.limbs_gl();
+            let want = p3_gl12
+                .compress([l.map(P3Goldilocks::new), ri.map(P3Goldilocks::new)])
+                .map(|x| x.as_canonical_u64());
+            let got =
+                goldilocks::poseidon2::w12::compress(Goldilocks::ZERO, &l.map(gl), &ri.map(gl))
+                    .map(Goldilocks::get);
+            assert_eq!(got, want);
+        }
+    }
+    {
+        let p3_gl16 = TruncatedPermutation::<_, 2, 4, 16>::new(default_goldilocks_poseidon2_16());
+        for _ in 0..128 {
+            let l: [u64; 4] = r.limbs_gl();
+            let ri: [u64; 4] = r.limbs_gl();
+            let want = p3_gl16
+                .compress([l.map(P3Goldilocks::new), ri.map(P3Goldilocks::new)])
+                .map(|x| x.as_canonical_u64());
+            let got =
+                goldilocks::poseidon2::w16::compress(Goldilocks::ZERO, &l.map(gl), &ri.map(gl))
+                    .map(Goldilocks::get);
+            assert_eq!(got, want);
+        }
     }
 }

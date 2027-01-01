@@ -56,7 +56,7 @@ In a separate comparison I changed only the Poseidon2 implementation, keeping th
 
 ## Measurement method
 
-Each program runs the kernel at two step counts. The CU difference divided by the step difference and operations per step gives the reported average. Setup cancels. Arithmetic chains run eight dependent operations per step including loads, stores and loop overhead. Negation passes its operand through `black_box` to prevent constant folding. The VM compute limit was 40,000,000 CU.
+Each program runs the kernel at two step counts. The CU difference divided by the step difference and operations per step gives the reported average. Setup cancels. Arithmetic chains run eight dependent operations per step including loads, stores and loop overhead. Negation passes its operand through `black_box` to prevent constant folding. Scalar and extension inverse chains (`*.inv` and `*.inv_vartime`) feed each output back into the next call, so they alternate between a value `x` and `1/x`; for Goldilocks, `gl.inv_fresh` and `gl.inv_vartime_fresh` additionally mix the output with `reduce(x ^ k)` to supply a fresh input on every call. The VM compute limit was 40,000,000 CU.
 
 An inner product (`ip.*`) iterates over pairs of inputs and adds their products. The dedicated slice rows call the corresponding public functions. A hash of two 32-byte values includes the cost of splitting 64 bytes into field elements. The raw Merkle rows recompute a depth-20 root with compression. The `merkle20_verify` rows include the depth and index checks. The two builds differ in the release overflow setting. Changes to program layout can alter CU counts.
 

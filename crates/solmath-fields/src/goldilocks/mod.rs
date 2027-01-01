@@ -785,10 +785,14 @@ impl Goldilocks {
     }
 
     /// Invert every element of `vals` in place using Montgomery's trick and
-    /// caller-provided `scratch` (which must have length at least `vals.len()`).
+    /// caller-provided `scratch`.
     ///
-    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
-    /// or if any entry of `vals` is zero.
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified. Overwrites `vals` in place; for the
+    /// out-of-place form that writes into a second slice, use
+    /// [`Goldilocks::batch_inv_into`].
     ///
     /// ```
     /// use solmath_fields::Goldilocks;
@@ -835,6 +839,11 @@ impl Goldilocks {
 
     /// [`Self::batch_inv`] with the base-field inversion done by
     /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    ///
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified.
     pub fn batch_inv_vartime(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -880,10 +889,11 @@ impl Goldilocks {
     /// Invert every element of `xs` into `out` using Montgomery's trick, using
     /// `out` as scratch so no separate scratch buffer is needed.
     ///
-    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
-    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
-    /// For the in-place form that overwrites its first argument, use
-    /// [`Goldilocks::batch_inv`].
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`; for the in-place form that overwrites
+    /// its first argument, use [`Goldilocks::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::Goldilocks;
@@ -1176,8 +1186,12 @@ impl GoldilocksExt2 {
     /// `vals.len()`).
     ///
     /// Reduces all inversions to a single base-field `Goldilocks::try_inv`.
-    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
-    /// or if any entry of `vals` is zero.
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified. Overwrites `vals` in place; for the
+    /// out-of-place form that writes into a second slice, use
+    /// [`GoldilocksExt2::batch_inv_into`].
     ///
     /// ```
     /// use solmath_fields::{Goldilocks, GoldilocksExt2};
@@ -1230,6 +1244,11 @@ impl GoldilocksExt2 {
 
     /// [`Self::batch_inv`] with the base-field inversion done by
     /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    ///
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified.
     pub fn batch_inv_vartime(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -1312,10 +1331,11 @@ impl GoldilocksExt2 {
     /// Invert every element of `xs` into `out` via base-field norms, using
     /// `out` as scratch so no separate scratch buffer is needed.
     ///
-    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
-    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
-    /// For the in-place form that overwrites its first argument, use
-    /// [`GoldilocksExt2::batch_inv`].
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`; for the in-place form that overwrites
+    /// its first argument, use [`GoldilocksExt2::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::{Goldilocks, GoldilocksExt2};
@@ -1953,8 +1973,12 @@ impl GoldilocksExt5 {
     /// Invert every element of `vals` in place using Montgomery's trick and
     /// caller-provided `scratch` (length at least `vals.len()`).
     ///
-    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
-    /// or if any entry of `vals` is zero.
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified. Overwrites `vals` in place; for the
+    /// out-of-place form that writes into a second slice, use
+    /// [`GoldilocksExt5::batch_inv_into`].
     ///
     /// ```
     /// use solmath_fields::{Goldilocks, GoldilocksExt5};
@@ -2003,6 +2027,11 @@ impl GoldilocksExt5 {
 
     /// [`Self::batch_inv`] with the base-field inversion done by
     /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    ///
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified.
     pub fn batch_inv_vartime(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -2100,10 +2129,11 @@ impl GoldilocksExt5 {
     /// Invert every element of `xs` into `out` using Montgomery's trick, using
     /// `out` as scratch so no separate scratch buffer is needed.
     ///
-    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
-    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
-    /// For the in-place form that overwrites its first argument, use
-    /// [`GoldilocksExt5::batch_inv`].
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`; for the in-place form that overwrites
+    /// its first argument, use [`GoldilocksExt5::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::{Goldilocks, GoldilocksExt5};
