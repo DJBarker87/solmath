@@ -1364,7 +1364,178 @@ theorem ext2_batch_inv_correct (vals scratch : Slice goldilocks.GoldilocksExt2)
         exact ⟨true, vals1, bk sc2, rfl, ⟨fun _ => Or.inr ⟨by omega, hall_nz⟩, fun _ => rfl⟩,
           (fun h => by cases h), fun _ => ⟨hv1_len, hv1_inv⟩⟩
 
-/-- Mathematical polynomial evaluation `∑_{j < n} coeffs[j] * x^j` in `EGL2`. -/
+/-- **`GoldilocksExt2::batch_inv_into`**: writes inverses of `xs` into `out`, returning `true` iff
+`out.len = xs.len` and every entry of `xs` is nonzero. -/
+theorem ext2_batch_inv_into_correct (xs out : Slice goldilocks.GoldilocksExt2)
+    (hxs : ∀ i < xs.val.length, CanonE2 (xs.val.getD i default)) :
+    ∃ (okb : Bool) (out' : Slice goldilocks.GoldilocksExt2),
+      goldilocks.GoldilocksExt2.batch_inv_into xs out = .ok (okb, out') ∧
+      (okb = true ↔ out.val.length = xs.val.length ∧
+        ∀ i < xs.val.length, absE2 (xs.val.getD i default) ≠ 0) ∧
+      (okb = true → out'.val.length = xs.val.length ∧
+        ∀ i < xs.val.length, CanonE2 (out'.val.getD i default) ∧
+          absE2 (out'.val.getD i default) * absE2 (xs.val.getD i default) = 1) := by
+  let N := xs.val.length
+  let n : Usize := Slice.len xs
+  have hn : n.val = N := by simp [n, N]
+  let nrm : ℕ → FGL := fun m =>
+    (c2 (xs.val.getD m default) 0 : FGL) ^ 2 - 7 * (c2 (xs.val.getD m default) 1 : FGL) ^ 2
+  unfold goldilocks.GoldilocksExt2.batch_inv_into goldilocks.GoldilocksExt2.batch_inv_into_loop0
+    goldilocks.GoldilocksExt2.batch_inv_into_loop1
+  by_cases hne_len : (Slice.len out != Slice.len xs) = true
+  · have hneq : out.val.length ≠ N := by
+      intro e; exact bne_iff_ne.mp hne_len (UScalar.eq_of_val_eq (by simpa [Slice.len_val, Slice.length, N] using e))
+    simp only [hne_len, ↓reduceIte]
+    exact ⟨false, out, rfl, ⟨(fun h => by cases h), fun h => absurd h.1 hneq⟩, (fun h => by cases h)⟩
+  · have heq_len : out.val.length = N := by
+      have h : Slice.len out = Slice.len xs := by by_contra h'; exact hne_len (bne_iff_ne.mpr h')
+      have hv := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length, N] using hv
+    simp only [hne_len, Bool.false_eq_true, ↓reduceIte]
+    by_cases h0 : N = 0
+    · have hn0 : n = 0#usize := UScalar.eq_of_val_eq (by rw [hn, h0]; rfl)
+      simp only [show Slice.len xs = 0#usize from hn0, ↓reduceIte]
+      exact ⟨true, out, rfl, ⟨fun _ => ⟨heq_len, fun i hi => by omega⟩, fun _ => rfl⟩,
+        fun _ => ⟨heq_len, fun i hi => by omega⟩⟩
+    · have hn0 : ¬ (Slice.len xs = 0#usize) := fun h =>
+        h0 (by have := congrArg UScalar.val h; simp only [Slice.len_val, Slice.length] at this; exact this)
+      simp only [hn0, ↓reduceIte]
+      let I0 : ℕ → (Slice goldilocks.GoldilocksExt2 × U64 × Usize) → Prop := fun k s =>
+        let (os, acc, i) := s
+        i.val ≤ N ∧ k = N - i.val ∧ os.val.length = N ∧ acc.val < pGL ∧
+        (acc.val : FGL) = ∏ m ∈ Finset.range i.val, nrm m ∧
+        ∀ m < i.val, (c2 (os.val.getD m default) 0 : FGL) = ∏ t ∈ Finset.range m, nrm t ∧
+          (c2 (os.val.getD m default) 1 : FGL) = nrm m
+      let P0 : (Slice goldilocks.GoldilocksExt2 × U64) → Prop := fun s =>
+        let (os, acc) := s
+        os.val.length = N ∧ acc.val < pGL ∧
+        (acc.val : FGL) = ∏ m ∈ Finset.range N, nrm m ∧
+        ∀ m < N, (c2 (os.val.getD m default) 0 : FGL) = ∏ t ∈ Finset.range m, nrm t ∧
+          (c2 (os.val.getD m default) 1 : FGL) = nrm m
+      obtain ⟨⟨out1, acc⟩, hl0, hout1_len, hacc, vacc, hpref⟩ :=
+        loop_spec (fun (os, acc, i) => goldilocks.GoldilocksExt2.batch_inv_into_loop0.body xs (Slice.len xs) os acc i) I0 P0
+          (by
+            rintro k ⟨os, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+            have hi : i < Slice.len xs := by change i.val < (Slice.len xs).val; simp only [Slice.len_val, Slice.length]; omega
+            have hiN : i.val < N := by omega
+            obtain ⟨s0, hs0, cs0, es0⟩ := square_raw_correct ((xs.val.getD i.val default).val.getD 0 default)
+            obtain ⟨s1, hs1, cs1, es1⟩ := square_raw_correct ((xs.val.getD i.val default).val.getD 1 default)
+            obtain ⟨m7, hm7, cm7, em7⟩ := mul7_raw_correct s1
+            obtain ⟨norm, hnorm, cnorm, enorm⟩ := sub_raw_correct s0 m7 cs0 cm7
+            have enorm' : (norm.val : FGL) = nrm i.val := by rw [enorm, em7, es0, es1]; dsimp only [nrm, c2]; ring
+            obtain ⟨os', hupd, hos'⟩ := slice_update_ok os i (Array.make 2#usize [acc, norm]) (by omega)
+            obtain ⟨acc1, hmul, hacc1_c, hacc1_v⟩ := mul_raw_correct acc norm
+            have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 :=
+              add_usize_val (L := n) (by change i.val + 1 ≤ n.val; rw [hn]; omega)
+            unfold goldilocks.GoldilocksExt2.batch_inv_into_loop0.body
+            simp only [hi, ↓reduceIte, slice_idx_ok xs i hiN, ix2_0, ix2_1, hs0, hs1, hm7, hnorm, hupd, hmul, lift, bind_ok]
+            refine ⟨_, rfl, by rw [his]; omega, by rw [his]; omega, by rw [hos', List.length_set]; exact hsl,
+              hacc1_c, by rw [hacc1_v, vacc, enorm', his, Finset.prod_range_succ], ?_⟩
+            intro m hm; rw [his] at hm; rw [hos']
+            by_cases hmi : m = i.val
+            · subst hmi
+              rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+              exact ⟨by rw [c2_0]; exact vacc, by rw [c2_1]; exact enorm'⟩
+            · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmi)]
+              exact hpref m (by omega))
+          (by
+            rintro ⟨os, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+            have hni : ¬ i < Slice.len xs := by change ¬ i.val < (Slice.len xs).val; simp only [Slice.len_val, Slice.length]; omega
+            have heq : i.val = N := by omega
+            unfold goldilocks.GoldilocksExt2.batch_inv_into_loop0.body
+            simp only [hni, ↓reduceIte]
+            exact ⟨(os, acc), rfl, hsl, hacc, by rw [← heq]; exact vacc, fun m hm => hpref m (by omega)⟩)
+          N (out, 1#u64, 0#usize)
+          ⟨Nat.zero_le _, by simp, heq_len, pGL_gt1, by simp, fun m hm => by change m < 0 at hm; omega⟩
+      simp only [hl0, Std.bind_tc_ok, bind_ok, uncurry_pair]
+      have hzero_iff : acc.val = 0 ↔ ∃ i < N, absE2 (xs.val.getD i default) = 0 := by
+        constructor
+        · intro hz
+          have hF : (∏ m ∈ Finset.range N, nrm m) = 0 := by rw [← vacc, hz, Nat.cast_zero]
+          obtain ⟨k, hk, hkf⟩ := prod_eq_zero_iffGL.mp hF
+          exact ⟨k, hk, (embed2_eq_zero_iff _ _).mpr ((norm2_eq_zero_iff _ _).mp hkf)⟩
+        · rintro ⟨k, hk, hkz⟩
+          have hF : (acc.val : FGL) = 0 := by
+            rw [vacc]; exact prod_eq_zero_iffGL.mpr ⟨k, hk, (norm2_eq_zero_iff _ _).mpr ((embed2_eq_zero_iff _ _).mp hkz)⟩
+          exact val_zeroGL hacc hF
+      by_cases haz : acc.val = 0
+      · rw [(try_inv_correct acc hacc).1 haz, bind_ok]
+        obtain ⟨k, hk, hkz⟩ := hzero_iff.mp haz
+        exact ⟨false, out1, rfl, ⟨(fun h => by cases h), fun h => absurd hkz (h.2 k hk)⟩, (fun h => by cases h)⟩
+      · obtain ⟨v, ev, bv, vv, -⟩ := (try_inv_correct acc hacc).2 haz
+        rw [ev, bind_ok]
+        have hall_nz : ∀ i < N, absE2 (xs.val.getD i default) ≠ 0 := fun i hi hiz => haz (hzero_iff.mpr ⟨i, hi, hiz⟩)
+        let I1 : ℕ → (Slice goldilocks.GoldilocksExt2 × U64 × Usize) → Prop := fun k s =>
+          let (os, inv, j) := s
+          j.val = k ∧ j.val ≤ N ∧ os.val.length = N ∧
+          (inv.val : FGL) * (∏ m ∈ Finset.range j.val, nrm m) = 1 ∧
+          (∀ m < j.val, (c2 (os.val.getD m default) 0 : FGL) = ∏ t ∈ Finset.range m, nrm t ∧
+            (c2 (os.val.getD m default) 1 : FGL) = nrm m) ∧
+          (∀ m, j.val ≤ m → m < N → CanonE2 (os.val.getD m default) ∧
+            absE2 (os.val.getD m default) * absE2 (xs.val.getD m default) = 1)
+        let P1 : Slice goldilocks.GoldilocksExt2 → Prop := fun os =>
+          os.val.length = N ∧ ∀ m < N, CanonE2 (os.val.getD m default) ∧
+            absE2 (os.val.getD m default) * absE2 (xs.val.getD m default) = 1
+        obtain ⟨out2, hl1, hout2_len, hout2_inv⟩ :=
+          loop_spec (fun (os, inv, j) => goldilocks.GoldilocksExt2.batch_inv_into_loop1.body xs os inv j) I1 P1
+            (by
+              rintro k ⟨os, inv, j⟩ ⟨hj, hle, hosl, vinv, hlo, hhi⟩
+              have hpos : j > 0#usize := by change 0 < j.val; omega
+              have hj1 : (core.num.Usize.wrapping_sub j 1#usize).val = k := by
+                rw [sub_usize_val (by change 1 ≤ j.val; omega)]; change j.val - 1 = k; omega
+              have hkN : k < N := by omega
+              obtain ⟨vp0, vp1⟩ := hlo k (by omega)
+              obtain ⟨invk, hinvk, _, vinvk⟩ := mul_raw_correct ((os.val.getD k default).val.getD 0 default) inv
+              obtain ⟨inv_next, hinvn, _, vinvn⟩ := mul_raw_correct inv ((os.val.getD k default).val.getD 1 default)
+              obtain ⟨r0, hr0, cr0, er0⟩ := mul_raw_correct ((xs.val.getD k default).val.getD 0 default) invk
+              obtain ⟨na1, hna1, _, ena1⟩ := neg_raw_correct ((xs.val.getD k default).val.getD 1 default) (hxs k hkN 1 (by decide))
+              obtain ⟨r1, hr1, cr1, er1⟩ := mul_raw_correct na1 invk
+              obtain ⟨os', hupd, hos'⟩ := slice_update_ok os (core.num.Usize.wrapping_sub j 1#usize) (Array.make 2#usize [r0, r1]) (by rw [hj1]; omega)
+              unfold goldilocks.GoldilocksExt2.batch_inv_into_loop1.body
+              simp only [hpos, ↓reduceIte, lift, bind_ok,
+                slice_idx_k os (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+                slice_idx_k xs (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+                ix2_0, ix2_1, hinvk, hinvn, hr0, hna1, hr1, hupd]
+              have hprod_step : (∏ m ∈ Finset.range (k + 1), nrm m) = (∏ m ∈ Finset.range k, nrm m) * nrm k :=
+                Finset.prod_range_succ _ k
+              rw [hj, hprod_step] at vinv
+              refine ⟨_, rfl, hj1, by omega, by rw [hos', List.length_set]; exact hosl, ?_, ?_, ?_⟩
+              · rw [hj1, vinvn]; change (inv.val : FGL) * (c2 (os.val.getD k default) 1 : FGL) * _ = 1
+                rw [vp1]; linear_combination vinv
+              · intro m hm; rw [hj1] at hm; rw [hos', hj1]
+                simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show k ≠ m by omega)]
+                exact hlo m (by omega)
+              · intro m hm hlt; rw [hj1] at hm; rw [hos', hj1]
+                by_cases hmk : m = k
+                · subst m
+                  rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+                  refine ⟨make2_spec r0 r1 cr0 cr1, ?_⟩
+                  have hinvk_nrm : (invk.val : FGL) * nrm k = 1 := by
+                    rw [vinvk]; change (c2 (os.val.getD k default) 0 : FGL) * (inv.val : FGL) * nrm k = 1
+                    rw [vp0]; linear_combination vinv
+                  unfold absE2
+                  rw [c2_0, c2_1, er0, er1, ena1, ← embed2_mul]
+                  have h0' : (c2 (xs.val.getD k default) 0 : FGL) * (invk.val : FGL) * (c2 (xs.val.getD k default) 0 : FGL) +
+                      7 * (-(c2 (xs.val.getD k default) 1 : FGL) * (invk.val : FGL) * (c2 (xs.val.getD k default) 1 : FGL)) = 1 := by
+                    dsimp only [nrm] at hinvk_nrm; linear_combination hinvk_nrm
+                  have h1' : (c2 (xs.val.getD k default) 0 : FGL) * (invk.val : FGL) * (c2 (xs.val.getD k default) 1 : FGL) +
+                      -(c2 (xs.val.getD k default) 1 : FGL) * (invk.val : FGL) * (c2 (xs.val.getD k default) 0 : FGL) = 0 := by ring
+                  change embed2 _ _ = 1
+                  rw [h0', h1']; simp [embed2]
+                · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmk)]
+                  exact hhi m (by omega) hlt)
+            (by
+              rintro ⟨os, inv, j⟩ ⟨hj, _, hosl, _, _, hhi⟩
+              have hnpos : ¬ (j > 0#usize) := by change ¬ 0 < j.val; omega
+              unfold goldilocks.GoldilocksExt2.batch_inv_into_loop1.body
+              simp only [hnpos, ↓reduceIte]
+              exact ⟨os, rfl, hosl, fun m hm => hhi m (by omega) hm⟩)
+            N (out1, v, Slice.len xs)
+            ⟨by simp [N], by simp [N], hout1_len, by simp only [Slice.len_val, Slice.length]; rw [← vacc, mul_comm]; exact vv,
+              fun m hm => hpref m (by simp only [Slice.len_val, Slice.length] at hm; exact hm),
+              fun m hm hlt => by simp only [Slice.len_val, Slice.length] at hm; omega⟩
+        simp only [hl1, bind_ok]
+        exact ⟨true, out2, rfl, ⟨fun _ => ⟨heq_len, hall_nz⟩, fun _ => rfl⟩,
+          fun _ => ⟨hout2_len, hout2_inv⟩⟩
 noncomputable def polyEvalE2 (coeffs : Slice goldilocks.GoldilocksExt2) (x : EGL2) : EGL2 :=
   ∑ j ∈ Finset.range coeffs.val.length, absE2 (coeffs.val.getD j default) * x ^ j
 
@@ -2934,6 +3105,143 @@ theorem ext5_batch_inv_correct (vals scratch : Slice goldilocks.GoldilocksExt5) 
         exact ⟨true, vals1, bk sc2, rfl, ⟨fun _ => Or.inr ⟨by omega, hall_nz⟩, fun _ => rfl⟩,
           (fun h => by cases h), fun _ => ⟨hv1_len, hv1_inv⟩⟩
 
+/-- **`GoldilocksExt5::batch_inv_into`**: writes inverses of `xs` into `out`, returning `true` iff
+`out.len = xs.len` and every entry of `xs` is nonzero. -/
+theorem ext5_batch_inv_into_correct (xs out : Slice goldilocks.GoldilocksExt5) :
+    ∃ (okb : Bool) (out' : Slice goldilocks.GoldilocksExt5),
+      goldilocks.GoldilocksExt5.batch_inv_into xs out = .ok (okb, out') ∧
+      (okb = true ↔ out.val.length = xs.val.length ∧
+        ∀ i < xs.val.length, absE5 (xs.val.getD i default) ≠ 0) ∧
+      (okb = true → out'.val.length = xs.val.length ∧
+        ∀ i < xs.val.length, CanonE5 (out'.val.getD i default) ∧
+          absE5 (out'.val.getD i default) * absE5 (xs.val.getD i default) = 1) := by
+  let N := xs.val.length
+  let n : Usize := Slice.len xs
+  have hn : n.val = N := by simp [n, N]
+  unfold goldilocks.GoldilocksExt5.batch_inv_into goldilocks.GoldilocksExt5.batch_inv_into_loop0
+    goldilocks.GoldilocksExt5.batch_inv_into_loop1
+  by_cases hne_len : (Slice.len out != Slice.len xs) = true
+  · have hneq : out.val.length ≠ N := by
+      intro e; exact bne_iff_ne.mp hne_len (UScalar.eq_of_val_eq (by simpa [Slice.len_val, Slice.length, N] using e))
+    simp only [hne_len, ↓reduceIte]
+    exact ⟨false, out, rfl, ⟨(fun h => by cases h), fun h => absurd h.1 hneq⟩, (fun h => by cases h)⟩
+  · have heq_len : out.val.length = N := by
+      have h : Slice.len out = Slice.len xs := by by_contra h'; exact hne_len (bne_iff_ne.mpr h')
+      have hv := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length, N] using hv
+    simp only [hne_len, Bool.false_eq_true, ↓reduceIte]
+    by_cases h0 : N = 0
+    · have hn0 : n = 0#usize := UScalar.eq_of_val_eq (by rw [hn, h0]; rfl)
+      simp only [show Slice.len xs = 0#usize from hn0, ↓reduceIte]
+      exact ⟨true, out, rfl, ⟨fun _ => ⟨heq_len, fun i hi => by omega⟩, fun _ => rfl⟩,
+        fun _ => ⟨heq_len, fun i hi => by omega⟩⟩
+    · have hn0 : ¬ (Slice.len xs = 0#usize) := fun h =>
+        h0 (by have := congrArg UScalar.val h; simp only [Slice.len_val, Slice.length] at this; exact this)
+      simp only [hn0, ↓reduceIte]
+      let I0 : ℕ → (Slice goldilocks.GoldilocksExt5 × goldilocks.GoldilocksExt5 × Usize) → Prop := fun k s =>
+        let (os, acc, i) := s
+        i.val ≤ N ∧ k = N - i.val ∧ os.val.length = N ∧ CanonE5 acc ∧
+        absE5 acc = ∏ m ∈ Finset.range i.val, absE5 (xs.val.getD m default) ∧
+        ∀ m < i.val, absE5 (os.val.getD m default) = ∏ t ∈ Finset.range m, absE5 (xs.val.getD t default)
+      let P0 : (Slice goldilocks.GoldilocksExt5 × goldilocks.GoldilocksExt5) → Prop := fun s =>
+        let (os, acc) := s
+        os.val.length = N ∧ CanonE5 acc ∧
+        absE5 acc = ∏ m ∈ Finset.range N, absE5 (xs.val.getD m default) ∧
+        ∀ m < N, absE5 (os.val.getD m default) = ∏ t ∈ Finset.range m, absE5 (xs.val.getD t default)
+      obtain ⟨⟨out1, acc⟩, hl0, hout1_len, hacc, vacc, hpref⟩ :=
+        loop_spec (fun (os, acc, i) => goldilocks.GoldilocksExt5.batch_inv_into_loop0.body xs (Slice.len xs) os acc i) I0 P0
+          (by
+            rintro k ⟨os, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+            have hi : i < Slice.len xs := by change i.val < (Slice.len xs).val; simp only [Slice.len_val, Slice.length]; omega
+            have hiN : i.val < N := by omega
+            obtain ⟨os', hupd, hos'⟩ := slice_update_ok os i acc (by omega)
+            obtain ⟨acc1, hmul, hacc1_c, hacc1_v⟩ := ext5_mul_correct acc (xs.val.getD i.val default)
+            have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 :=
+              add_usize_val (L := n) (by change i.val + 1 ≤ n.val; rw [hn]; omega)
+            unfold goldilocks.GoldilocksExt5.batch_inv_into_loop0.body
+            simp only [hi, ↓reduceIte, hupd, slice_idx_ok xs i hiN, hmul, lift, bind_ok]
+            refine ⟨_, rfl, by rw [his]; omega, by rw [his]; omega, by rw [hos', List.length_set]; exact hsl,
+              hacc1_c, by rw [hacc1_v, vacc, his, Finset.prod_range_succ], ?_⟩
+            intro m hm; rw [his] at hm; rw [hos']
+            by_cases hmi : m = i.val
+            · subst hmi; rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]; exact vacc
+            · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmi)]; exact hpref m (by omega))
+          (by
+            rintro ⟨os, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+            have hni : ¬ i < Slice.len xs := by change ¬ i.val < (Slice.len xs).val; simp only [Slice.len_val, Slice.length]; omega
+            have heq : i.val = N := by omega
+            unfold goldilocks.GoldilocksExt5.batch_inv_into_loop0.body
+            simp only [hni, ↓reduceIte]
+            exact ⟨(os, acc), rfl, hsl, hacc, by rw [← heq]; exact vacc, fun m hm => hpref m (by omega)⟩)
+          N (out, goldilocks.GoldilocksExt5.ONE, 0#usize)
+          ⟨Nat.zero_le _, by simp, heq_len, ext5_one_correct.1, by simp [ext5_one_correct.2],
+            fun m hm => by change m < 0 at hm; omega⟩
+      simp only [hl0, Std.bind_tc_ok, bind_ok, uncurry_pair]
+      have hzero_iff : absE5 acc = 0 ↔ ∃ i < N, absE5 (xs.val.getD i default) = 0 := by
+        rw [vacc, Finset.prod_eq_zero_iff]; simp only [Finset.mem_range]
+      by_cases haz : absE5 acc = 0
+      · rw [(ext5_try_inv_correct acc hacc).1 haz, bind_ok]
+        obtain ⟨k, hk, hkz⟩ := hzero_iff.mp haz
+        exact ⟨false, out1, rfl, ⟨(fun h => by cases h), fun h => absurd hkz (h.2 k hk)⟩, (fun h => by cases h)⟩
+      · obtain ⟨v, ev, _, vv, -⟩ := (ext5_try_inv_correct acc hacc).2 haz
+        rw [ev, bind_ok]
+        have hall_nz : ∀ i < N, absE5 (xs.val.getD i default) ≠ 0 := fun i hi hiz => haz (hzero_iff.mpr ⟨i, hi, hiz⟩)
+        let I1 : ℕ → (Slice goldilocks.GoldilocksExt5 × goldilocks.GoldilocksExt5 × Usize) → Prop := fun k s =>
+          let (os, inv, j) := s
+          j.val = k ∧ j.val ≤ N ∧ os.val.length = N ∧
+          absE5 inv * (∏ m ∈ Finset.range j.val, absE5 (xs.val.getD m default)) = 1 ∧
+          (∀ m < j.val, absE5 (os.val.getD m default) = ∏ t ∈ Finset.range m, absE5 (xs.val.getD t default)) ∧
+          (∀ m, j.val ≤ m → m < N → CanonE5 (os.val.getD m default) ∧
+            absE5 (os.val.getD m default) * absE5 (xs.val.getD m default) = 1)
+        let P1 : Slice goldilocks.GoldilocksExt5 → Prop := fun os =>
+          os.val.length = N ∧ ∀ m < N, CanonE5 (os.val.getD m default) ∧
+            absE5 (os.val.getD m default) * absE5 (xs.val.getD m default) = 1
+        obtain ⟨out2, hl1, hout2_len, hout2_inv⟩ :=
+          loop_spec (fun (os, inv, j) => goldilocks.GoldilocksExt5.batch_inv_into_loop1.body xs os inv j) I1 P1
+            (by
+              rintro k ⟨os, inv, j⟩ ⟨hj, hle, hosl, vinv, hlo, hhi⟩
+              have hpos : j > 0#usize := by change 0 < j.val; omega
+              have hj1 : (core.num.Usize.wrapping_sub j 1#usize).val = k := by
+                rw [sub_usize_val (by change 1 ≤ j.val; omega)]; change j.val - 1 = k; omega
+              have hkN : k < N := by omega
+              obtain ⟨val_k, hmk, cmk, vmk⟩ := ext5_mul_correct (os.val.getD k default) inv
+              obtain ⟨os', hupd, hos'⟩ := slice_update_ok os (core.num.Usize.wrapping_sub j 1#usize) val_k (by rw [hj1]; omega)
+              obtain ⟨inv1, hmi, _, vmi⟩ := ext5_mul_correct inv (xs.val.getD k default)
+              unfold goldilocks.GoldilocksExt5.batch_inv_into_loop1.body
+              simp only [hpos, ↓reduceIte, lift, bind_ok,
+                slice_idx_k os (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+                slice_idx_k xs (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+                hmk, hupd, hmi]
+              have hprod_step : (∏ m ∈ Finset.range (k + 1), absE5 (xs.val.getD m default)) =
+                  (∏ m ∈ Finset.range k, absE5 (xs.val.getD m default)) * absE5 (xs.val.getD k default) :=
+                Finset.prod_range_succ _ k
+              rw [hj, hprod_step] at vinv
+              refine ⟨_, rfl, hj1, by omega, by rw [hos', List.length_set]; exact hosl, ?_, ?_, ?_⟩
+              · rw [hj1, vmi]; linear_combination vinv
+              · intro m hm; rw [hj1] at hm; rw [hos', hj1]
+                simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show k ≠ m by omega)]
+                exact hlo m (by omega)
+              · intro m hm hlt; rw [hj1] at hm; rw [hos', hj1]
+                by_cases hmk' : m = k
+                · subst m
+                  rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+                  refine ⟨cmk, ?_⟩
+                  rw [vmk, hlo k (by omega)]; linear_combination vinv
+                · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmk')]
+                  exact hhi m (by omega) hlt)
+            (by
+              rintro ⟨os, inv, j⟩ ⟨hj, _, hosl, _, _, hhi⟩
+              have hnpos : ¬ (j > 0#usize) := by change ¬ 0 < j.val; omega
+              unfold goldilocks.GoldilocksExt5.batch_inv_into_loop1.body
+              simp only [hnpos, ↓reduceIte]
+              exact ⟨os, rfl, hosl, fun m hm => hhi m (by omega) hm⟩)
+            N (out1, v, Slice.len xs)
+            ⟨by simp [N], by simp [N], hout1_len, by simp only [Slice.len_val, Slice.length]; rw [← vacc, mul_comm]; exact vv,
+              fun m hm => hpref m (by simp only [Slice.len_val, Slice.length] at hm; exact hm),
+              fun m hm hlt => by simp only [Slice.len_val, Slice.length] at hm; omega⟩
+        simp only [hl1, bind_ok]
+        exact ⟨true, out2, rfl, ⟨fun _ => ⟨heq_len, hall_nz⟩, fun _ => rfl⟩,
+          fun _ => ⟨hout2_len, hout2_inv⟩⟩
+
 /-- Mathematical polynomial evaluation `∑_{j < n} coeffs[j] * x^j` in `EGL5`. -/
 noncomputable def polyEvalE5 (coeffs : Slice goldilocks.GoldilocksExt5) (x : EGL5) : EGL5 :=
   ∑ j ∈ Finset.range coeffs.val.length, absE5 (coeffs.val.getD j default) * x ^ j
@@ -3153,6 +3461,7 @@ theorem ext5_bytes_roundtrip (a : goldilocks.GoldilocksExt5) (ha : CanonE5 a) :
 #print axioms ext2_dot_base_correct
 #print axioms ext2_dot_product_correct
 #print axioms ext2_batch_inv_correct
+#print axioms ext2_batch_inv_into_correct
 #print axioms ext2_eval_poly_correct
 #print axioms ext2_from_le_bytes_correct
 #print axioms ext2_to_le_bytes_correct
@@ -3174,6 +3483,7 @@ theorem ext5_bytes_roundtrip (a : goldilocks.GoldilocksExt5) (ha : CanonE5 a) :
 #print axioms ext5_dot_base_correct
 #print axioms ext5_dot_product_correct
 #print axioms ext5_batch_inv_correct
+#print axioms ext5_batch_inv_into_correct
 #print axioms ext5_eval_poly_correct
 #print axioms ext5_from_le_bytes_correct
 #print axioms ext5_to_le_bytes_correct

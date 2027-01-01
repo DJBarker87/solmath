@@ -2496,4 +2496,499 @@ theorem w16_hash_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL
 #print axioms w16_compress_correct
 #print axioms w16_hash_correct
 
+/-! ## Merkle tree proofs (`w8`, `w12`, `w16`) -/
+
+/-- Mathematical Merkle root fold for any 4-lane Goldilocks node compression function. -/
+def merkleRootSpecGL (nodeFn : (ℕ → FGL) → (ℕ → FGL) → ℕ → FGL) :
+    (ℕ → FGL) → ℕ → List (ℕ → FGL) → ℕ → FGL
+  | cur, _, [] => cur
+  | cur, idx, sib :: rest =>
+    let nxt := if idx % 2 = 1 then nodeFn sib cur else nodeFn cur sib
+    merkleRootSpecGL nodeFn nxt (idx / 2) rest
+
+private theorem merkleRootSpecGL_congr
+    {nodeFn : (ℕ → FGL) → (ℕ → FGL) → ℕ → FGL}
+    (hnode_congr : ∀ {l1 l2 r1 r2 : ℕ → FGL},
+      (∀ k < 4, l1 k = l2 k) → (∀ k < 4, r1 k = r2 k) → ∀ k < 4, nodeFn l1 r1 k = nodeFn l2 r2 k)
+    (idx : ℕ) (sibs : List (ℕ → FGL)) {f g : ℕ → FGL}
+    (hfg : ∀ k < 4, f k = g k) :
+    ∀ k < 4, merkleRootSpecGL nodeFn f idx sibs k = merkleRootSpecGL nodeFn g idx sibs k := by
+  induction sibs generalizing f g idx with
+  | nil => exact hfg
+  | cons sib rest ih =>
+    intro k hk
+    unfold merkleRootSpecGL
+    split_ifs
+    · exact ih (idx / 2) (hnode_congr (fun _ _ => rfl) hfg) k hk
+    · exact ih (idx / 2) (hnode_congr hfg (fun _ _ => rfl)) k hk
+
+private theorem merkle_slice_idxGL (s : Slice (Array goldilocks.Goldilocks 4#usize))
+    (i : Usize) (h : i.val < s.val.length) :
+    Slice.index_usize s i = .ok (s.val.getD i.val (Array.repeat 4#usize 0#u64)) := by
+  unfold Slice.index_usize; simp [h, List.getD_eq_getElem]
+
+private theorem u64_and_one_valGL (x : U64) : (x &&& 1#u64).val = x.val % 2 := by
+  have h := and_pow2_sub_one x 1 (by decide) 1#u64 (by decide)
+  simp [h]
+
+private theorem cast_usize_u32GL (d : Usize) (hd : d.val < 64) : (UScalar.cast .U32 d).val = d.val := by
+  change (BitVec.setWidth 32 d.bv).toNat = d.bv.toNat
+  rw [BitVec.toNat_setWidth]
+  have hd' : d.bv.toNat < 64 := hd
+  exact Nat.mod_eq_of_lt (by omega)
+
+private theorem merkle_root_from_path_genericGL
+    (nodeSpec : (ℕ → FGL) → (ℕ → FGL) → ℕ → FGL)
+    (hnode_congr : ∀ {l1 l2 r1 r2 : ℕ → FGL},
+      (∀ k < 4, l1 k = l2 k) → (∀ k < 4, r1 k = r2 k) → ∀ k < 4, nodeSpec l1 r1 k = nodeSpec l2 r2 k)
+    (nodeFn : Array goldilocks.Goldilocks 4#usize → Array goldilocks.Goldilocks 4#usize →
+      Result (Array goldilocks.Goldilocks 4#usize))
+    (hnode : ∀ left right, (∀ k < 4, laneGL left k < pGL) → (∀ k < 4, laneGL right k < pGL) →
+      ∃ out, nodeFn left right = .ok out ∧ (∀ k < 4, laneGL out k < pGL) ∧
+        ∀ k < 4, (laneGL out k : FGL) = nodeSpec (fun j => (laneGL left j : FGL)) (fun j => (laneGL right j : FGL)) k)
+    (loopBody : Slice (Array goldilocks.Goldilocks 4#usize) →
+      Array goldilocks.Goldilocks 4#usize → U64 → Usize →
+      Result (ControlFlow (Array goldilocks.Goldilocks 4#usize × U64 × Usize) (Array goldilocks.Goldilocks 4#usize)))
+    (hbody : ∀ path cur idx i, loopBody path cur idx i =
+      (do
+        let i1 := Slice.len path
+        if i < i1 then
+          let i2 ← lift (idx &&& 1#u64)
+          let cur1 ← if i2 = 1#u64 then
+              do let a ← Slice.index_usize path i; nodeFn a cur
+            else
+              do let a ← Slice.index_usize path i; nodeFn cur a
+          let idx1 ← lift (U64.wrapping_shr idx 1#u32)
+          let i3 ← lift (core.num.Usize.wrapping_add i 1#usize)
+          ok (cont (cur1, idx1, i3))
+        else ok (done cur)))
+    (leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array goldilocks.Goldilocks 4#usize))
+    (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
+    (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
+    ∃ out : Array goldilocks.Goldilocks 4#usize,
+      loop (fun (cur, idx, i) => loopBody path cur idx i) (leaf_digest, index, 0#usize) = .ok out ∧
+      (∀ k < 4, laneGL out k < pGL) ∧
+      ∀ k < 4, (laneGL out k : FGL) =
+        merkleRootSpecGL nodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+          (path.val.map fun s m => (laneGL s m : FGL)) k := by
+  let L := path.val.length
+  let target : ℕ → FGL := merkleRootSpecGL nodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+    (path.val.map fun s m => (laneGL s m : FGL))
+  have hL : (Slice.len path).val = L := by rw [Slice.len_val, Slice.length]
+  refine loop_spec (fun (cur, idx, i) => loopBody path cur idx i)
+    (fun n x => x.2.2.val + n = L ∧ (∀ k < 4, laneGL x.1 k < pGL) ∧
+      ∀ k < 4, merkleRootSpecGL nodeSpec (fun m => (laneGL x.1 m : FGL)) x.2.1.val
+        ((path.val.drop x.2.2.val).map fun s m => (laneGL s m : FGL)) k = target k)
+    (fun out => (∀ k < 4, laneGL out k < pGL) ∧ ∀ k < 4, (laneGL out k : FGL) = target k)
+    ?_ ?_ L (leaf_digest, index, 0#usize) ⟨by simp, hleaf, fun k _ => by simp [target]⟩
+  · rintro n ⟨cur, idx, i⟩ ⟨hn, hcur, hinv⟩
+    dsimp only at hn hcur hinv ⊢
+    have hilt : i.val < L := by omega
+    have hlt : i < Slice.len path := by change i.val < (Slice.len path).val; rw [hL]; exact hilt
+    have hdrop : path.val.drop i.val = path.val.getD i.val (Array.repeat 4#usize 0#u64) :: path.val.drop (i.val + 1) := by
+      rw [List.drop_eq_getElem_cons hilt]; congr 1; exact (List.getD_eq_getElem _ _ hilt).symm
+    have hsib := hpath i.val hilt
+    have hi1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := succ_lt_valGL (L := Slice.len path) (by rw [hL]; exact hilt)
+    have hshr1 : (U64.wrapping_shr idx 1#u32).val = idx.val / 2 := by
+      rw [wshr_u64_val idx 1#u32 (by decide)]; rfl
+    have hbit : ((idx &&& 1#u64) = 1#u64) ↔ idx.val % 2 = 1 := by
+      constructor
+      · intro h; have := congrArg UScalar.val h; rwa [u64_and_one_valGL] at this
+      · intro h; apply UScalar.eq_of_val_eq; rw [u64_and_one_valGL]; exact h
+    by_cases hb : (idx &&& 1#u64) = 1#u64
+    · have hb1 : idx.val % 2 = 1 := hbit.mp hb
+      obtain ⟨nxt, hnxt, hnxt_c, hnxt_v⟩ := hnode (path.val.getD i.val (Array.repeat 4#usize 0#u64)) cur hsib hcur
+      refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, hnxt_c, ?_⟩
+      · rw [hbody]; simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idxGL path i hilt, hnxt]
+      · dsimp only; omega
+      · intro k hk; dsimp only; rw [hshr1, hi1]
+        rw [merkleRootSpecGL_congr hnode_congr (idx.val / 2) _ hnxt_v k hk]
+        have := hinv k hk; rw [hdrop, List.map_cons, merkleRootSpecGL, ite_eq_left hb1] at this; exact this
+    · have hb0 : idx.val % 2 ≠ 1 := fun h => hb (hbit.mpr h)
+      obtain ⟨nxt, hnxt, hnxt_c, hnxt_v⟩ := hnode cur (path.val.getD i.val (Array.repeat 4#usize 0#u64)) hcur hsib
+      refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, hnxt_c, ?_⟩
+      · rw [hbody]; simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idxGL path i hilt, hnxt]
+      · dsimp only; omega
+      · intro k hk; dsimp only; rw [hshr1, hi1]
+        rw [merkleRootSpecGL_congr hnode_congr (idx.val / 2) _ hnxt_v k hk]
+        have := hinv k hk; rw [hdrop, List.map_cons, merkleRootSpecGL, ite_eq_right hb0] at this; exact this
+  · rintro ⟨cur, idx, i⟩ ⟨hn, hcur, hinv⟩
+    dsimp only at hn hcur hinv ⊢
+    have hiL : i.val = L := by omega
+    have hge : ¬ i < Slice.len path := by change ¬ i.val < (Slice.len path).val; rw [hL]; omega
+    rw [hbody]; simp only [hge, ↓reduceIte]
+    refine ⟨cur, rfl, hcur, fun k hk => ?_⟩
+    have := hinv k hk; rw [hiL, List.drop_eq_nil_of_le (by omega), List.map_nil, merkleRootSpecGL] at this; exact this
+
+private theorem digest4_eq_loopGL
+    (body : Array goldilocks.Goldilocks 4#usize → Array goldilocks.Goldilocks 4#usize → Usize → Result (ControlFlow Usize Bool))
+    (hbody : ∀ r c i, body r c i =
+      (do
+        if i < 4#usize then
+          let g ← Array.index_usize c i
+          let g1 ← Array.index_usize r i
+          if g != g1 then ok (done false)
+          else let i1 ← lift (core.num.Usize.wrapping_add i 1#usize); ok (cont i1)
+        else ok (done true)))
+    (root computed : Array goldilocks.Goldilocks 4#usize) :
+    ∃ b : Bool, loop (body root computed) 0#usize = .ok b ∧
+      (b = true ↔ ∀ k < 4, laneGL computed k = laneGL root k) := by
+  have aux : ∀ n (i : Usize), i.val + n = 4 →
+      (∀ k < i.val, laneGL computed k = laneGL root k) →
+      ∃ b : Bool, loop (body root computed) i = .ok b ∧
+        (b = true ↔ ∀ k < 4, laneGL computed k = laneGL root k) := by
+    intro n; induction n with
+    | zero =>
+      intro i hn hprev
+      have hi : i.val = 4 := by omega
+      have hge : ¬ i < 4#usize := by change ¬ i.val < 4; omega
+      refine ⟨true, ?_, ⟨fun _ k hk => hprev k (by omega), fun _ => rfl⟩⟩
+      rw [loop.eq_1, hbody]; simp only [hge, ↓reduceIte, bind_ok]
+    | succ n ih =>
+      intro i hn hprev
+      have hi : i.val < 4 := by omega
+      have hlt : i < 4#usize := hi
+      have hc : Array.index_usize computed i = .ok (computed.val.getD i.val 0#u64) := by
+        rw [index_ok computed i hi, List.getD_eq_getElem]
+      have hr : Array.index_usize root i = .ok (root.val.getD i.val 0#u64) := by
+        rw [index_ok root i hi, List.getD_eq_getElem]
+      by_cases hne : (computed.val.getD i.val 0#u64 != root.val.getD i.val 0#u64) = true
+      · have hne' : laneGL computed i.val ≠ laneGL root i.val := by
+          intro e; exact (bne_iff_ne.mp hne) (UScalar.eq_of_val_eq e)
+        refine ⟨false, ?_, ⟨fun h => absurd h (by decide), fun h => absurd (h i.val hi) hne'⟩⟩
+        rw [loop.eq_1, hbody]; simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne]
+      · have heq : laneGL computed i.val = laneGL root i.val := by
+          have h : computed.val.getD i.val 0#u64 = root.val.getD i.val 0#u64 := by
+            by_contra hc'; exact hne (bne_iff_ne.mpr hc')
+          exact congrArg UScalar.val h
+        have hi1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := nextGL (W := 4#usize) (by decide) i hi
+        obtain ⟨b, hb, hbeq⟩ := ih (core.num.Usize.wrapping_add i 1#usize) (by omega) (fun k hk => by
+          by_cases hki : k = i.val
+          · subst hki; exact heq
+          · exact hprev k (by omega))
+        refine ⟨b, ?_, hbeq⟩
+        rw [loop.eq_1, hbody]; simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne, Bool.false_eq_true, lift]
+        exact hb
+  exact aux 4 0#usize rfl (fun k hk => by change k < 0 at hk; omega)
+
+private theorem merkle_verify_path_genericGL
+    (nodeSpec : (ℕ → FGL) → (ℕ → FGL) → ℕ → FGL)
+    (rootFn : Array goldilocks.Goldilocks 4#usize → U64 → Slice (Array goldilocks.Goldilocks 4#usize) →
+      Result (Array goldilocks.Goldilocks 4#usize))
+    (hrootFn : ∀ leaf index path, (∀ k < 4, laneGL leaf k < pGL) →
+      (∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) →
+      ∃ out, rootFn leaf index path = .ok out ∧ (∀ k < 4, laneGL out k < pGL) ∧
+        ∀ k < 4, (laneGL out k : FGL) =
+          merkleRootSpecGL nodeSpec (fun m => (laneGL leaf m : FGL)) index.val
+            (path.val.map fun s m => (laneGL s m : FGL)) k)
+    (body0 body1 : Array goldilocks.Goldilocks 4#usize → Array goldilocks.Goldilocks 4#usize → Usize →
+      Result (ControlFlow Usize Bool))
+    (hb0 : ∀ r c i, body0 r c i = (do
+        if i < 4#usize then
+          let g ← Array.index_usize c i; let g1 ← Array.index_usize r i
+          if g != g1 then ok (done false)
+          else let i1 ← lift (core.num.Usize.wrapping_add i 1#usize); ok (cont i1)
+        else ok (done true)))
+    (hb1 : ∀ r c i, body1 r c i = (do
+        if i < 4#usize then
+          let g ← Array.index_usize c i; let g1 ← Array.index_usize r i
+          if g != g1 then ok (done false)
+          else let i1 ← lift (core.num.Usize.wrapping_add i 1#usize); ok (cont i1)
+        else ok (done true)))
+    (verifyFn : Array goldilocks.Goldilocks 4#usize → Array goldilocks.Goldilocks 4#usize → U64 →
+      Slice (Array goldilocks.Goldilocks 4#usize) → Usize → Result Bool)
+    (hver : ∀ root leaf index path depth, verifyFn root leaf index path depth = (do
+      let i := Slice.len path
+      if i != depth then ok false
+      else if depth < 64#usize then
+        let i1 ← lift (UScalar.cast .U32 depth)
+        let i2 ← lift (U64.wrapping_shr index i1)
+        if i2 != 0#u64 then ok false
+        else let computed ← rootFn leaf index path; loop (body0 root computed) 0#usize
+      else let computed ← rootFn leaf index path; loop (body1 root computed) 0#usize))
+    (root leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array goldilocks.Goldilocks 4#usize)) (depth : Usize)
+    (hroot : ∀ k < 4, laneGL root k < pGL) (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
+    (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
+    ∃ b : Bool, verifyFn root leaf_digest index path depth = .ok b ∧
+      (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
+        ∀ k < 4, (laneGL root k : FGL) =
+          merkleRootSpecGL nodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+            (path.val.map fun s m => (laneGL s m : FGL)) k) := by
+  have hL : (Slice.len path).val = path.val.length := by rw [Slice.len_val, Slice.length]
+  rw [hver]
+  by_cases hlen : (Slice.len path != depth) = true
+  · have hneq : path.val.length ≠ depth.val := by
+      intro e; exact (bne_iff_ne.mp hlen) (UScalar.eq_of_val_eq (by rw [hL, e]))
+    simp only [hlen, ↓reduceIte]
+    exact ⟨false, rfl, ⟨fun h => absurd h (by decide), fun h => absurd h.1 hneq⟩⟩
+  · have hlen_eq : path.val.length = depth.val := by
+      have h : Slice.len path = depth := by by_contra hne; exact hlen (bne_iff_ne.mpr hne)
+      rw [← hL, h]
+    simp only [hlen, Bool.false_eq_true, ↓reduceIte]
+    obtain ⟨comp, hcomp, hcomp_c, hcomp_v⟩ := hrootFn leaf_digest index path hleaf hpath
+    have hcomp_iff : (∀ k < 4, laneGL comp k = laneGL root k) ↔
+        (∀ k < 4, (laneGL root k : FGL) =
+          merkleRootSpecGL nodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+            (path.val.map fun s m => (laneGL s m : FGL)) k) := by
+      constructor
+      · intro h k hk; rw [← h k hk]; exact hcomp_v k hk
+      · intro h k hk
+        have heqF : (laneGL comp k : FGL) = (laneGL root k : FGL) := (hcomp_v k hk).trans (h k hk).symm
+        have hv := congrArg ZMod.val heqF
+        rwa [ZMod.val_natCast_of_lt (hcomp_c k hk), ZMod.val_natCast_of_lt (hroot k hk)] at hv
+    by_cases hd64 : depth < 64#usize
+    · have hdlt : depth.val < 64 := hd64
+      have hcast : (UScalar.cast .U32 depth).val = depth.val := cast_usize_u32GL depth hdlt
+      have hshr : (U64.wrapping_shr index (UScalar.cast .U32 depth)).val = index.val / 2 ^ depth.val := by
+        rw [wshr_u64_val _ _ (by omega), hcast]
+      simp only [hd64, ↓reduceIte, lift, bind_ok]
+      by_cases hnz : (U64.wrapping_shr index (UScalar.cast .U32 depth) != 0#u64) = true
+      · have hge : ¬ index.val < 2 ^ depth.val := by
+          have hne0 : index.val / 2 ^ depth.val ≠ 0 := by
+            intro e; exact (bne_iff_ne.mp hnz) (UScalar.eq_of_val_eq (by rw [hshr, e]; rfl))
+          intro hlt; exact hne0 (Nat.div_eq_of_lt hlt)
+        simp only [hnz, ↓reduceIte]
+        exact ⟨false, rfl, ⟨fun h => absurd h (by decide), fun h => absurd h.2.1 hge⟩⟩
+      · have hlt_idx : index.val < 2 ^ depth.val := by
+          have h0 : index.val / 2 ^ depth.val = 0 := by
+            have h : U64.wrapping_shr index (UScalar.cast .U32 depth) = 0#u64 := by
+              by_contra hc; exact hnz (bne_iff_ne.mpr hc)
+            have hv := congrArg UScalar.val h; rwa [hshr] at hv
+          exact (Nat.div_eq_zero_iff.mp h0).resolve_left (Nat.ne_of_gt (Nat.two_pow_pos _))
+        simp only [hnz, Bool.false_eq_true, ↓reduceIte, hcomp, bind_ok]
+        obtain ⟨b, hb, hbeq⟩ := digest4_eq_loopGL body0 hb0 root comp
+        exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
+    · have hdge : 64 ≤ depth.val := by change ¬ depth.val < 64 at hd64; omega
+      have hlt_idx : index.val < 2 ^ depth.val := by
+        have h64 : index.val < 2 ^ 64 := by have h := index.hBounds; rwa [UScalarTy.U64_numBits_eq] at h
+        exact lt_of_lt_of_le h64 (Nat.pow_le_pow_right (by decide) hdge)
+      simp only [hd64, ↓reduceIte, hcomp, bind_ok]
+      obtain ⟨b, hb, hbeq⟩ := digest4_eq_loopGL body1 hb1 root comp
+      exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
+
+/-! ### Width-8 Goldilocks Merkle proofs -/
+
+noncomputable def w8MerkleNodeSpec (l r : ℕ → FGL) : ℕ → FGL :=
+  perm8Spec (fun j => if j < 4 then l j else if j < 8 then r (j - 4) else 0)
+
+private theorem w8MerkleNodeSpec_congr {l1 l2 r1 r2 : ℕ → FGL}
+    (hl : ∀ k < 4, l1 k = l2 k) (hr : ∀ k < 4, r1 k = r2 k) :
+    ∀ k < 4, w8MerkleNodeSpec l1 r1 k = w8MerkleNodeSpec l2 r2 k := by
+  intro k _; unfold w8MerkleNodeSpec; congr 1; funext j
+  split_ifs with h1 h2
+  · exact hl j h1
+  · exact hr (j - 4) (by omega)
+  · rfl
+
+theorem w8_merkle_leaf_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice goldilocks.Goldilocks)
+    (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
+    let xs := input.val.map fun x => (x.val : FGL)
+    ∃ d, goldilocks.poseidon2.w8.merkle.leaf domain input = .ok d ∧
+      ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = hashSpecGL 4 (by decide) perm8Spec domain.val xs k :=
+  w8_hash_correct domain hd input hinput
+
+theorem w8_merkle_node_correct (left right : Array goldilocks.Goldilocks 4#usize)
+    (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
+    ∃ out, goldilocks.poseidon2.w8.merkle.node left right = .ok out ∧
+      (∀ k < 4, laneGL out k < pGL) ∧
+      ∀ k < 4, (laneGL out k : FGL) = w8MerkleNodeSpec (fun j => (laneGL left j : FGL)) (fun j => (laneGL right j : FGL)) k := by
+  unfold goldilocks.poseidon2.w8.merkle.node
+  obtain ⟨out, hok, hpost⟩ := w8_compress_correct left right hl hr
+  exact ⟨out, hok, fun k hk => (hpost k hk).1, fun k hk => (hpost k hk).2⟩
+
+theorem w8_merkle_root_from_path_correct
+    (leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array goldilocks.Goldilocks 4#usize))
+    (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
+    (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
+    ∃ out, goldilocks.poseidon2.w8.merkle.root_from_path leaf_digest index path = .ok out ∧
+      (∀ k < 4, laneGL out k < pGL) ∧
+      ∀ k < 4, (laneGL out k : FGL) =
+        merkleRootSpecGL w8MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+          (path.val.map fun s m => (laneGL s m : FGL)) k :=
+  merkle_root_from_path_genericGL w8MerkleNodeSpec w8MerkleNodeSpec_congr
+    goldilocks.poseidon2.w8.merkle.node w8_merkle_node_correct
+    goldilocks.poseidon2.w8.merkle.root_from_path_loop.body
+    (fun _ _ _ _ => rfl) leaf_digest index path hleaf hpath
+
+theorem w8_merkle_verify_path_correct
+    (root leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array goldilocks.Goldilocks 4#usize)) (depth : Usize)
+    (hroot : ∀ k < 4, laneGL root k < pGL) (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
+    (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
+    ∃ b : Bool, goldilocks.poseidon2.w8.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+      (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
+        ∀ k < 4, (laneGL root k : FGL) =
+          merkleRootSpecGL w8MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+            (path.val.map fun s m => (laneGL s m : FGL)) k) :=
+  merkle_verify_path_genericGL w8MerkleNodeSpec
+    goldilocks.poseidon2.w8.merkle.root_from_path w8_merkle_root_from_path_correct
+    goldilocks.poseidon2.w8.merkle.verify_path_loop0.body
+    goldilocks.poseidon2.w8.merkle.verify_path_loop1.body
+    (fun _ _ _ => by unfold goldilocks.poseidon2.w8.merkle.verify_path_loop0.body goldilocks.poseidon2.w8.DIGEST; rfl)
+    (fun _ _ _ => by unfold goldilocks.poseidon2.w8.merkle.verify_path_loop1.body goldilocks.poseidon2.w8.DIGEST; rfl)
+    goldilocks.poseidon2.w8.merkle.verify_path
+    (fun _ _ _ _ _ => by unfold goldilocks.poseidon2.w8.merkle.verify_path goldilocks.poseidon2.w8.merkle.verify_path_loop0 goldilocks.poseidon2.w8.merkle.verify_path_loop1; rfl)
+    root leaf_digest index path depth hroot hleaf hpath
+
+/-! ### Width-12 Goldilocks Merkle proofs -/
+
+noncomputable def w12MerkleNodeSpec (l r : ℕ → FGL) : ℕ → FGL :=
+  perm12Spec (fun j => if j = 11 then (2 : FGL) else if j < 4 then l j else if j < 8 then r (j - 4) else 0)
+
+private theorem w12MerkleNodeSpec_congr {l1 l2 r1 r2 : ℕ → FGL}
+    (hl : ∀ k < 4, l1 k = l2 k) (hr : ∀ k < 4, r1 k = r2 k) :
+    ∀ k < 4, w12MerkleNodeSpec l1 r1 k = w12MerkleNodeSpec l2 r2 k := by
+  intro k _; unfold w12MerkleNodeSpec; congr 1; funext j
+  split_ifs with h0 h1 h2
+  · rfl
+  · exact hl j h1
+  · exact hr (j - 4) (by omega)
+  · rfl
+
+theorem w12_merkle_leaf_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice goldilocks.Goldilocks)
+    (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
+    let xs := input.val.map fun x => (x.val : FGL)
+    ∃ d, goldilocks.poseidon2.w12.merkle.leaf domain input = .ok d ∧
+      ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = hashSpecGL 8 (by decide) perm12Spec domain.val xs k :=
+  w12_hash_correct domain hd input hinput
+
+theorem w12_merkle_node_correct (left right : Array goldilocks.Goldilocks 4#usize)
+    (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
+    ∃ out, goldilocks.poseidon2.w12.merkle.node left right = .ok out ∧
+      (∀ k < 4, laneGL out k < pGL) ∧
+      ∀ k < 4, (laneGL out k : FGL) = w12MerkleNodeSpec (fun j => (laneGL left j : FGL)) (fun j => (laneGL right j : FGL)) k := by
+  unfold goldilocks.poseidon2.w12.merkle.node
+  have hdom : goldilocks.poseidon2.w12.merkle.NODE_DOMAIN.val < pGL := by
+    unfold goldilocks.poseidon2.w12.merkle.NODE_DOMAIN; decide
+  have hdom2 : (goldilocks.poseidon2.w12.merkle.NODE_DOMAIN.val : FGL) = 2 := by
+    unfold goldilocks.poseidon2.w12.merkle.NODE_DOMAIN; norm_num
+  obtain ⟨out, hok, hpost⟩ := w12_compress_correct goldilocks.poseidon2.w12.merkle.NODE_DOMAIN hdom left right hl hr
+  refine ⟨out, hok, fun k hk => (hpost k hk).1, fun k hk => (hpost k hk).2.trans ?_⟩
+  unfold w12MerkleNodeSpec; simp only [hdom2]
+
+theorem w12_merkle_root_from_path_correct
+    (leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array goldilocks.Goldilocks 4#usize))
+    (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
+    (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
+    ∃ out, goldilocks.poseidon2.w12.merkle.root_from_path leaf_digest index path = .ok out ∧
+      (∀ k < 4, laneGL out k < pGL) ∧
+      ∀ k < 4, (laneGL out k : FGL) =
+        merkleRootSpecGL w12MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+          (path.val.map fun s m => (laneGL s m : FGL)) k :=
+  merkle_root_from_path_genericGL w12MerkleNodeSpec w12MerkleNodeSpec_congr
+    goldilocks.poseidon2.w12.merkle.node w12_merkle_node_correct
+    goldilocks.poseidon2.w12.merkle.root_from_path_loop.body
+    (fun _ _ _ _ => rfl) leaf_digest index path hleaf hpath
+
+theorem w12_merkle_verify_path_correct
+    (root leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array goldilocks.Goldilocks 4#usize)) (depth : Usize)
+    (hroot : ∀ k < 4, laneGL root k < pGL) (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
+    (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
+    ∃ b : Bool, goldilocks.poseidon2.w12.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+      (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
+        ∀ k < 4, (laneGL root k : FGL) =
+          merkleRootSpecGL w12MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+            (path.val.map fun s m => (laneGL s m : FGL)) k) :=
+  merkle_verify_path_genericGL w12MerkleNodeSpec
+    goldilocks.poseidon2.w12.merkle.root_from_path w12_merkle_root_from_path_correct
+    goldilocks.poseidon2.w12.merkle.verify_path_loop0.body
+    goldilocks.poseidon2.w12.merkle.verify_path_loop1.body
+    (fun _ _ _ => by unfold goldilocks.poseidon2.w12.merkle.verify_path_loop0.body goldilocks.poseidon2.w12.DIGEST; rfl)
+    (fun _ _ _ => by unfold goldilocks.poseidon2.w12.merkle.verify_path_loop1.body goldilocks.poseidon2.w12.DIGEST; rfl)
+    goldilocks.poseidon2.w12.merkle.verify_path
+    (fun _ _ _ _ _ => by unfold goldilocks.poseidon2.w12.merkle.verify_path goldilocks.poseidon2.w12.merkle.verify_path_loop0 goldilocks.poseidon2.w12.merkle.verify_path_loop1; rfl)
+    root leaf_digest index path depth hroot hleaf hpath
+
+/-! ### Width-16 Goldilocks Merkle proofs -/
+
+noncomputable def w16MerkleNodeSpec (l r : ℕ → FGL) : ℕ → FGL :=
+  perm16Spec (fun j => if j = 15 then (2 : FGL) else if j < 4 then l j else if j < 8 then r (j - 4) else 0)
+
+private theorem w16MerkleNodeSpec_congr {l1 l2 r1 r2 : ℕ → FGL}
+    (hl : ∀ k < 4, l1 k = l2 k) (hr : ∀ k < 4, r1 k = r2 k) :
+    ∀ k < 4, w16MerkleNodeSpec l1 r1 k = w16MerkleNodeSpec l2 r2 k := by
+  intro k _; unfold w16MerkleNodeSpec; congr 1; funext j
+  split_ifs with h0 h1 h2
+  · rfl
+  · exact hl j h1
+  · exact hr (j - 4) (by omega)
+  · rfl
+
+theorem w16_merkle_leaf_correct (domain : goldilocks.Goldilocks) (hd : domain.val < pGL)
+    (input : Slice goldilocks.Goldilocks)
+    (hinput : ∀ i < input.val.length, (input.val.getD i 0#u64).val < pGL) :
+    let xs := input.val.map fun x => (x.val : FGL)
+    ∃ d, goldilocks.poseidon2.w16.merkle.leaf domain input = .ok d ∧
+      ∀ k < 4, laneGL d k < pGL ∧ (laneGL d k : FGL) = hashSpecGL 12 (by decide) perm16Spec domain.val xs k :=
+  w16_hash_correct domain hd input hinput
+
+theorem w16_merkle_node_correct (left right : Array goldilocks.Goldilocks 4#usize)
+    (hl : ∀ k < 4, laneGL left k < pGL) (hr : ∀ k < 4, laneGL right k < pGL) :
+    ∃ out, goldilocks.poseidon2.w16.merkle.node left right = .ok out ∧
+      (∀ k < 4, laneGL out k < pGL) ∧
+      ∀ k < 4, (laneGL out k : FGL) = w16MerkleNodeSpec (fun j => (laneGL left j : FGL)) (fun j => (laneGL right j : FGL)) k := by
+  unfold goldilocks.poseidon2.w16.merkle.node
+  have hdom : goldilocks.poseidon2.w16.merkle.NODE_DOMAIN.val < pGL := by
+    unfold goldilocks.poseidon2.w16.merkle.NODE_DOMAIN; decide
+  have hdom2 : (goldilocks.poseidon2.w16.merkle.NODE_DOMAIN.val : FGL) = 2 := by
+    unfold goldilocks.poseidon2.w16.merkle.NODE_DOMAIN; norm_num
+  obtain ⟨out, hok, hpost⟩ := w16_compress_correct goldilocks.poseidon2.w16.merkle.NODE_DOMAIN hdom left right hl hr
+  refine ⟨out, hok, fun k hk => (hpost k hk).1, fun k hk => (hpost k hk).2.trans ?_⟩
+  unfold w16MerkleNodeSpec; simp only [hdom2]
+
+theorem w16_merkle_root_from_path_correct
+    (leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array goldilocks.Goldilocks 4#usize))
+    (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
+    (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
+    ∃ out, goldilocks.poseidon2.w16.merkle.root_from_path leaf_digest index path = .ok out ∧
+      (∀ k < 4, laneGL out k < pGL) ∧
+      ∀ k < 4, (laneGL out k : FGL) =
+        merkleRootSpecGL w16MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+          (path.val.map fun s m => (laneGL s m : FGL)) k :=
+  merkle_root_from_path_genericGL w16MerkleNodeSpec w16MerkleNodeSpec_congr
+    goldilocks.poseidon2.w16.merkle.node w16_merkle_node_correct
+    goldilocks.poseidon2.w16.merkle.root_from_path_loop.body
+    (fun _ _ _ _ => rfl) leaf_digest index path hleaf hpath
+
+theorem w16_merkle_verify_path_correct
+    (root leaf_digest : Array goldilocks.Goldilocks 4#usize) (index : U64)
+    (path : Slice (Array goldilocks.Goldilocks 4#usize)) (depth : Usize)
+    (hroot : ∀ k < 4, laneGL root k < pGL) (hleaf : ∀ k < 4, laneGL leaf_digest k < pGL)
+    (hpath : ∀ j < path.val.length, ∀ k < 4, laneGL (path.val.getD j (Array.repeat 4#usize 0#u64)) k < pGL) :
+    ∃ b : Bool, goldilocks.poseidon2.w16.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+      (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
+        ∀ k < 4, (laneGL root k : FGL) =
+          merkleRootSpecGL w16MerkleNodeSpec (fun m => (laneGL leaf_digest m : FGL)) index.val
+            (path.val.map fun s m => (laneGL s m : FGL)) k) :=
+  merkle_verify_path_genericGL w16MerkleNodeSpec
+    goldilocks.poseidon2.w16.merkle.root_from_path w16_merkle_root_from_path_correct
+    goldilocks.poseidon2.w16.merkle.verify_path_loop0.body
+    goldilocks.poseidon2.w16.merkle.verify_path_loop1.body
+    (fun _ _ _ => by unfold goldilocks.poseidon2.w16.merkle.verify_path_loop0.body goldilocks.poseidon2.w16.DIGEST; rfl)
+    (fun _ _ _ => by unfold goldilocks.poseidon2.w16.merkle.verify_path_loop1.body goldilocks.poseidon2.w16.DIGEST; rfl)
+    goldilocks.poseidon2.w16.merkle.verify_path
+    (fun _ _ _ _ _ => by unfold goldilocks.poseidon2.w16.merkle.verify_path goldilocks.poseidon2.w16.merkle.verify_path_loop0 goldilocks.poseidon2.w16.merkle.verify_path_loop1; rfl)
+    root leaf_digest index path depth hroot hleaf hpath
+
+#print axioms w8_merkle_leaf_correct
+#print axioms w8_merkle_node_correct
+#print axioms w8_merkle_root_from_path_correct
+#print axioms w8_merkle_verify_path_correct
+#print axioms w12_merkle_leaf_correct
+#print axioms w12_merkle_node_correct
+#print axioms w12_merkle_root_from_path_correct
+#print axioms w12_merkle_verify_path_correct
+#print axioms w16_merkle_leaf_correct
+#print axioms w16_merkle_node_correct
+#print axioms w16_merkle_root_from_path_correct
+#print axioms w16_merkle_verify_path_correct
+
 end SolmathFields.Correct.GoldilocksPoseidon2

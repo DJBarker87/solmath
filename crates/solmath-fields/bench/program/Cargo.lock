@@ -36,6 +36,7 @@ dependencies = [
  "audren-stark-core",
  "p3-baby-bear",
  "p3-field 0.8.0",
+ "p3-goldilocks",
  "p3-koala-bear 0.8.0",
  "p3-mersenne-31",
  "p3-poseidon2 0.8.0",
@@ -405,6 +406,25 @@ dependencies = [
  "spin 0.12.3",
  "thiserror",
  "tracing",
+]
+
+[[package]]
+name = "p3-goldilocks"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "325a854e1232dd1ce270245d9c978b71897c286f072d2fa31740956a800e70c5"
+dependencies = [
+ "num-bigint",
+ "p3-dft 0.8.0",
+ "p3-field 0.8.0",
+ "p3-mds 0.8.0",
+ "p3-poseidon1 0.8.0",
+ "p3-poseidon2 0.8.0",
+ "p3-symmetric 0.8.0",
+ "p3-util 0.8.0",
+ "rand",
+ "serde",
+ "spin 0.12.3",
 ]
 
 [[package]]

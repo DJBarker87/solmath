@@ -3194,6 +3194,149 @@ theorem batch_inv_correct (vals scratch : Slice koala_bear.quintic.Quintic)
       simp only [hne, hsc_ge, ↓reduceIte]
       refine ok_bind him (ok_bind el0 (ok_bind eiv (ok_bind el1 rfl)))
 
+private theorem batch_inv_into_loop1_step
+    (xs out : Slice koala_bear.quintic.Quintic) (inv : koala_bear.quintic.Quintic) (j : Usize) :
+    koala_bear.quintic.Quintic.batch_inv_into_loop1 xs out inv j =
+      (do let r ← koala_bear.quintic.Quintic.batch_inv_into_loop1.body xs out inv j
+          match r with
+          | .cont (out1, inv1, j1) =>
+            koala_bear.quintic.Quintic.batch_inv_into_loop1 xs out1 inv1 j1
+          | .done res => ok res) := by
+  unfold koala_bear.quintic.Quintic.batch_inv_into_loop1; rw [loop.eq_1]
+  congr 1; funext r; cases r <;> rfl
+
+theorem batch_inv_into_correct (xs out : Slice koala_bear.quintic.Quintic)
+    (hxs : ∀ k < xs.val.length, Canon5 (xs.val.getD k default)) :
+    (out.val.length ≠ xs.val.length →
+      koala_bear.quintic.Quintic.batch_inv_into xs out = .ok (false, out)) ∧
+    (out.val.length = xs.val.length → xs.val.length = 0 →
+      koala_bear.quintic.Quintic.batch_inv_into xs out = .ok (true, out)) ∧
+    (out.val.length = xs.val.length → xs.val.length > 0 →
+      ((∃ k < xs.val.length, absF5 (xs.val.getD k default) = 0) →
+        ∃ out', koala_bear.quintic.Quintic.batch_inv_into xs out = .ok (false, out')) ∧
+      ((∀ k < xs.val.length, absF5 (xs.val.getD k default) ≠ 0) →
+        ∃ out', koala_bear.quintic.Quintic.batch_inv_into xs out = .ok (true, out') ∧
+          out'.val.length = xs.val.length ∧
+          (∀ k < xs.val.length, Canon5 (out'.val.getD k default) ∧
+            absF5 (xs.val.getD k default) * absF5 (out'.val.getD k default) = 1))) := by
+  have hlen_zero : Slice.len xs = 0#usize ↔ xs.val.length = 0 := by
+    constructor
+    · intro h; have := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length] using this
+    · intro h; apply UScalar.val_eq_imp; simpa [Slice.len_val, Slice.length] using h
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne_len
+    have hne : (Slice.len out != Slice.len xs) = true := by
+      apply bne_iff_ne.mpr
+      intro h; apply hne_len; have := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length] using this
+    unfold koala_bear.quintic.Quintic.batch_inv_into
+    simp [hne]
+  · intro heq_len h0
+    have heq : ¬((Slice.len out != Slice.len xs) = true) := by
+      intro h
+      exact bne_iff_ne.mp h (by apply UScalar.val_eq_imp; simpa [Slice.len_val, Slice.length] using heq_len)
+    unfold koala_bear.quintic.Quintic.batch_inv_into
+    simp only [heq, Bool.false_eq_true, ↓reduceIte]
+    simp only [hlen_zero.mpr h0, ↓reduceIte]
+  · intro heq_len hpos
+    have heq : ¬((Slice.len out != Slice.len xs) = true) := by
+      intro h
+      exact bne_iff_ne.mp h (by apply UScalar.val_eq_imp; simpa [Slice.len_val, Slice.length] using heq_len)
+    have hne0 : Slice.len xs ≠ 0#usize := fun h => by have := hlen_zero.mp h; omega
+    let n := Slice.len xs
+    have hn_val : n.val = xs.val.length := by simp [n, Slice.len_val, Slice.length]
+    have hloop0_eq :
+        koala_bear.quintic.Quintic.batch_inv_into_loop0 xs out n koala_bear.quintic.Quintic.ONE 0#usize =
+        koala_bear.quintic.Quintic.batch_inv_loop0 xs n out koala_bear.quintic.Quintic.ONE 0#usize := rfl
+    obtain ⟨out1, acc, el0, hout1_len, cacc, vacc, hpref⟩ :=
+      batch_inv_loop0_correct xs n hn_val (by simpa [hn_val] using hxs)
+        n.val 0#usize out koala_bear.quintic.Quintic.ONE (by simp) (by omega) one_correct.1
+        (by simp [one_correct.2]) (fun k hk => by simp at hk)
+    rw [← hloop0_eq] at el0
+    obtain ⟨hinv0, hinv1⟩ := inv_f_correct acc cacc
+    constructor
+    · rintro ⟨k, hk, hzk⟩
+      have hacc0 : absF5 acc = 0 := by
+        rw [vacc, hn_val]
+        exact Finset.prod_eq_zero (Finset.mem_range.mpr hk) hzk
+      refine ⟨out1, ?_⟩
+      unfold koala_bear.quintic.Quintic.batch_inv_into
+      simp only [heq, hne0, ↓reduceIte]
+      refine ok_bind el0 (ok_bind (hinv0 hacc0) rfl)
+    · intro hnz
+      have hacc_ne : absF5 acc ≠ 0 := by
+        rw [vacc, hn_val]
+        exact Finset.prod_ne_zero_iff.mpr (fun k hk => hnz k (Finset.mem_range.mp hk))
+      obtain ⟨iv, eiv, civ, viv⟩ := hinv1 hacc_ne
+      have hloop1 : ∀ (m : ℕ) (j : Usize) (os : Slice koala_bear.quintic.Quintic) (inv : koala_bear.quintic.Quintic),
+          j.val = m → j.val ≤ n.val → os.val.length = n.val →
+          (∀ k < j.val, Canon5 (os.val.getD k default) ∧
+            absF5 (os.val.getD k default) = ∏ r ∈ Finset.range k, absF5 (xs.val.getD r default)) →
+          (∀ k, j.val ≤ k → k < n.val → Canon5 (os.val.getD k default) ∧
+            absF5 (xs.val.getD k default) * absF5 (os.val.getD k default) = 1) →
+          Canon5 inv →
+          (∏ k ∈ Finset.range j.val, absF5 (xs.val.getD k default)) * absF5 inv = 1 →
+          ∃ os', koala_bear.quintic.Quintic.batch_inv_into_loop1 xs os inv j = .ok os' ∧
+            os'.val.length = n.val ∧
+            (∀ k < n.val, Canon5 (os'.val.getD k default) ∧
+              absF5 (xs.val.getD k default) * absF5 (os'.val.getD k default) = 1) := by
+        intro m
+        induction m with
+        | zero =>
+          intro j os inv hj _ hlen _ hdone _ _
+          rw [batch_inv_into_loop1_step]
+          unfold koala_bear.quintic.Quintic.batch_inv_into_loop1.body
+          have hnj : ¬(j > 0#usize) := by change ¬(j.val > 0); omega
+          refine ⟨os, ?_, hlen, fun k hk => hdone k (by omega) hk⟩
+          simp only [hnj, ↓reduceIte, bind_ok]
+        | succ m ih =>
+          intro j os inv hj hjn hlen hlo hhi hinv vinv
+          rw [batch_inv_into_loop1_step]
+          unfold koala_bear.quintic.Quintic.batch_inv_into_loop1.body
+          have hj0 : j > 0#usize := by change j.val > 0; omega
+          let j1 := core.num.Usize.wrapping_sub j 1#usize
+          have hj1 : j1.val = m := by
+            have h := sub_usize_val (a := j) (b := 1#usize) (by simp only [UScalar.ofNatCore_val_eq]; omega)
+            simpa [j1, hj] using h
+          obtain ⟨csc, vsc⟩ := hlo m (by omega)
+          obtain ⟨q1, eq1, cq1, vq1⟩ := mul_correct (os.val.getD m default) inv csc hinv
+          obtain ⟨inv1, einv1, cinv1, vinv1⟩ := mul_correct inv (xs.val.getD m default) hinv (hxs m (by omega))
+          let os1 := os.set j1 q1
+          have hos1_len : os1.val.length = n.val := by simp [os1, Slice.set, hlen]
+          have hprod_split :
+              (∏ k ∈ Finset.range (m + 1), absF5 (xs.val.getD k default)) =
+              (∏ k ∈ Finset.range m, absF5 (xs.val.getD k default)) * absF5 (xs.val.getD m default) :=
+            Finset.prod_range_succ _ m
+          rw [hj, hprod_split] at vinv
+          have hq1_inv : absF5 (xs.val.getD m default) * absF5 q1 = 1 := by
+            rw [vq1, vsc]; linear_combination vinv
+          have hinv1_prod : (∏ k ∈ Finset.range m, absF5 (xs.val.getD k default)) * absF5 inv1 = 1 := by
+            rw [vinv1]; linear_combination vinv
+          obtain ⟨os', heq', hlen', hdone'⟩ :=
+            ih j1 os1 inv1 hj1 (by omega) hos1_len
+              (fun k hk => by rw [slice_set_getD_ne os j1 q1 k (by omega)]; exact hlo k (by omega))
+              (fun k hk1 hk2 => by
+                by_cases hkm : k = m
+                · subst hkm
+                  have hget : os1.val.getD k default = q1 := by
+                    have h := slice_set_getD_self os j1 q1 (by omega)
+                    rwa [hj1] at h
+                  rw [hget]; exact ⟨cq1, hq1_inv⟩
+                · rw [slice_set_getD_ne os j1 q1 k (by omega)]; exact hhi k (by omega) hk2)
+              cinv1 (by rw [hj1]; exact hinv1_prod)
+          refine ⟨os', ?_, hlen', hdone'⟩
+          simp only [hj0, ↓reduceIte, lift, bind_ok]
+          rw [slice_idx_k os j1 m hj1 (by omega), bind_ok, eq1, bind_ok,
+            slice_upd_k os j1 q1 (by omega), bind_ok,
+            slice_idx_k xs j1 m hj1 (by omega), bind_ok, einv1, bind_ok, bind_ok]
+          exact heq'
+      obtain ⟨out2, el1, hout2_len, hdone⟩ :=
+        hloop1 n.val n out1 iv rfl le_rfl hout1_len hpref (fun _ h1 h2 => by omega)
+          civ (by rw [← vacc]; exact viv)
+      refine ⟨out2, ?_, by rw [hout2_len, hn_val], by simpa [hn_val] using hdone⟩
+      unfold koala_bear.quintic.Quintic.batch_inv_into
+      simp only [heq, hne0, ↓reduceIte]
+      refine ok_bind el0 (ok_bind eiv (ok_bind el1 rfl))
+
 /-! ## `eval_poly` -/
 
 private theorem eval_poly_loop_step
@@ -4235,6 +4378,7 @@ theorem gamma_sample_f_correct (block : Array U8 32#usize) :
 #print axioms dot_base_correct
 #print axioms dot_product_correct
 #print axioms batch_inv_correct
+#print axioms batch_inv_into_correct
 #print axioms eval_poly_correct
 #print axioms prepared_new_correct
 #print axioms prepared_mul_add_correct
