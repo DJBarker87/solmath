@@ -1,6 +1,6 @@
 # solmath-fields
 
-`solmath-fields` is the fastest small-field arithmetic and Poseidon2 library measured on Solana, about four times cheaper than [Plonky3](https://github.com/Plonky3/Plonky3) 0.8.0, with all 176 public functions machine-proved in Lean 4 against the actual Rust. The crate is built for zero-knowledge proof systems on Solana, including STARK and other proof verifiers, Merkle trees and Poseidon2 hashing on-chain. The Mersenne-31, BabyBear and KoalaBear fields, extensions and Poseidon2 permutations are `no_std` with `#![forbid(unsafe_code)]`, zero dependencies, no heap and a 288-byte maximum stack frame.
+`solmath-fields` implements [Plonky3](https://github.com/Plonky3/Plonky3)-compatible small-field arithmetic and Poseidon2 tuned for Solana, so programs can verify zero-knowledge proofs on-chain. The crate matches Plonky3 0.8.0 exactly at about a quarter of the compute, is the fastest measured on Solana and has all 176 public functions machine-proved in Lean 4 against the actual Rust. The Mersenne-31, BabyBear and KoalaBear fields, extensions and Poseidon2 permutations are `no_std` with `#![forbid(unsafe_code)]`, zero dependencies and no heap.
 
 | Operation | solmath-fields | Plonky3 0.8.0 | Starkraft | sbpf-stark-preview |
 |:--|--:|--:|--:|--:|
@@ -51,6 +51,10 @@ All three prime fields implement inner products, polynomial evaluation and alloc
 | `BabyBearExt4::batch_inv` | 64 | 7,352 | 115 |
 | `KoalaBearExt4::batch_inv` | 64 | 7,289 | 114 |
 
+## Why Solana needs its own field code
+
+Plonky3 is built to make proving fast on ordinary processors, where a remainder is many times slower than an addition. Proving libraries store numbers in Montgomery form to avoid remainders and batch arithmetic across vector instructions. Solana charges one compute unit per instruction and has no vector instructions, so a remainder is as cheap as an addition and the Montgomery and vector machinery is overhead. `solmath-fields` keeps Plonky3's exact values and computes directly with plain remainders.
+
 ## Why it is fast
 
 On Solana every instruction costs one compute unit, including a 64-bit remainder, so the crate is written to execute as few instructions as possible.
@@ -65,7 +69,7 @@ Instruction profiles, stack frames and per-kernel breakdowns are in [`bench/RESU
 
 ## Where solmath-fields pays off
 
-`solmath-fields` pays off most in programs built on Plonky3's field types or heavy on Poseidon2. Against Blueshift's [Starkraft](https://github.com/blueshift-gg/starkraft) `stark-field`, `solmath-fields` is level on `BabyBear` multiplication (2.88 CU) and ahead on addition, subtraction, inversion, quartic extension arithmetic and inner products. For hot loops, the slice routines amortise reductions and inversions across inner products, sums, polynomial evaluation and batch inversion, computing a 1,000-term inner product in 4,905 CU.
+`solmath-fields` pays off most in programs that verify proofs from Plonky3-based provers directly on Solana, and anything heavy on Poseidon2. Against Blueshift's [Starkraft](https://github.com/blueshift-gg/starkraft) `stark-field`, `solmath-fields` is level on `BabyBear` multiplication (2.88 CU) and ahead on addition, subtraction, inversion, quartic extension arithmetic and inner products. For hot loops, the slice routines amortise reductions and inversions across inner products, sums, polynomial evaluation and batch inversion, computing a 1,000-term inner product in 4,905 CU.
 
 ## What is proved
 

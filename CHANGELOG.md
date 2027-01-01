@@ -2,8 +2,8 @@
 
 ## solmath-fields 0.1.0 - 2027-01-01
 
-- Added `crates/solmath-fields` for zero-knowledge proof systems on Solana,
-  including STARK and other proof verifiers, Merkle trees, and Poseidon2 hashing
+- Added `crates/solmath-fields`, a Plonky3-compatible small-field arithmetic and
+  Poseidon2 crate tuned for Solana so programs can verify zero-knowledge proofs
   on-chain. The crate provides `no_std`, zero-dependency,
   `#![forbid(unsafe_code)]`, allocation-free prime fields, extension fields, and
   Poseidon2 for Solana sBPF (`M31` with `Qm31`, `Quintic`, `Decic`, and width-24
