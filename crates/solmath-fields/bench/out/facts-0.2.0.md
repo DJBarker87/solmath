@@ -1,15 +1,15 @@
 # solmath-fields 0.2.0 facts sheet
 
-Authoritative measured and verified facts for `solmath-fields` unreleased `0.2.0` (crate `Cargo.toml` version remains `0.1.0` until release). Every compute-unit (CU) figure below is measured in `mollusk-svm` 0.17.1 on `sbpfv3-solana-solana` from a single run of `bench/run.sh` against source commit `2ee820b21bc07221d22c0acf3bb45b661c4a3fd1`; none is estimated.
+Authoritative measured and verified facts for `solmath-fields` unreleased `0.2.0` (crate `Cargo.toml` version remains `0.1.0` until release). Every compute-unit (CU) figure below is measured in `mollusk-svm` 0.17.1 on `sbpfv3-solana-solana` from a single run of `bench/run.sh` against source commit `154e3f79dbc8327473e605f25d68fc1e9b32102b`; none is estimated.
 
 ## Provenance and toolchain
 
 | item | value |
 |:--|:--|
 | crate version in `Cargo.toml` | `0.1.0` (changes recorded under `Unreleased (0.2.0)`) |
-| source revision | `2ee820b21bc07221d22c0acf3bb45b661c4a3fd1` (`src_dirty = false`) |
-| `SolmathFields/Funs.lean` | 33,962 lines, sha256 `af497cdfaaee170ff45deb82b9314298106f1cf1c92f558fc6bddf04407a40ec` |
-| `SolmathFields/Types.lean` | 229 lines, sha256 `106cae78bed7afaf7709f1224bb55d222c016a6dcbb6cec4ef681caa6595f717` |
+| source revision | `154e3f79dbc8327473e605f25d68fc1e9b32102b` (`src_dirty = false`) |
+| `SolmathFields/Funs.lean` | 34,686 lines, sha256 `bca92599f1cf228e8893c8386af7acfe4790138ffbae2babe054d85a6916f563` |
+| `SolmathFields/Types.lean` | 229 lines, sha256 `ac34a8f1d4d1593f0c9513eb3cce1d78cb224a2f2d0888d8b523f2f33136f44e` |
 | `SolmathFields/FunsExternal.lean` | 48 lines (2 `Option` `?` definitions) |
 | sBPF target | `sbpfv3-solana-solana (sBPF v3)` |
 | platform-tools | ae660768afd467d131776918a1627e18920b230c (Anza platform-tools v1.57; anza-xyz/rust commit) (`rustc 1.95.0-dev (ae660768a 2026-08-17)`) |
@@ -25,17 +25,17 @@ Authoritative measured and verified facts for `solmath-fields` unreleased `0.2.0
 | Public functions | 459 | 100% covered in `proofs/coverage.tsv` (459/459) |
 | Coverage theorem references | 483 | verified by `proofs/coverage.sh` |
 | Lean proof files | 21 | excluding 3 generated files under `proofs/lean/SolmathFields/` |
-| Lean `theorem` / `lemma` declarations | 1,905 | 1,398 non-private, 507 private |
-| Total Lean declarations | 2,328 | `theorem`, `lemma`, `def`, `abbrev`, `structure`, `inductive`, `instance` |
+| Lean `theorem` / `lemma` declarations | 1,961 | 1,406 non-private, 555 private |
+| Total Lean declarations | 2,400 | `theorem`, `lemma`, `def`, `abbrev`, `structure`, `inductive`, `instance` |
 | Irreducibility theorems | 8 | M31 deg 5/10, BabyBear deg 5/10, KoalaBear deg 5/10, Goldilocks deg 2/5 |
-| `#print axioms` lines (`proofs/AXIOMS.txt`) | 522 | standard axioms (`propext`, `Classical.choice`, `Quot.sound`) only; 0 `sorryAx`, 0 custom axioms |
+| `#print axioms` lines (`proofs/AXIOMS.txt`) | 523 | standard axioms (`propext`, `Classical.choice`, `Quot.sound`) only; 0 `sorryAx`, 0 custom axioms |
 | Crate tests (per overflow setting) | 94 | 0 unit + 41 integration (`differential` 23, `domain_separation` 9, `ext5_ext10` 5, `m31_opt` 4) + 53 doctests; pass under both `overflow-checks = false` and `true` |
 | Bench runner comparator tests | 6 | differential checks against `ed25519-pokos`, `sbpf-stark-preview`, `aten-constraints`, `zk9-withdraw-arith`, `zqash-core`, `audren-stark-core` |
 | Combined tests (crate + runner) | 100 | 94 crate + 6 runner |
 | Measured benchmark CU rows | 504 | per overflow-check setting (1,008 measurements total) |
 | Overlapping benchmark operations | 138 | keys where both `solmath-fields` and at least one comparator have a measured row |
 | ELF size feature builds | 9 | `bench/out/size.tsv` |
-| Stack frame probes | 334 | max frame **728 bytes** (`goldilocksext5_batch_inv`), well below Solana's 4,096-byte sBPF limit |
+| Stack frame probes | 334 | max frame **800 bytes** (`bb5_batch_inv_into`), well below Solana's 4,096-byte sBPF limit |
 
 ### Public functions by module
 
@@ -62,10 +62,10 @@ Authoritative measured and verified facts for `solmath-fields` unreleased `0.2.0
 
 | file | `theorem`/`lemma` | non-private `theorem`/`lemma` | all declarations |
 |:--|--:|--:|--:|
-| `BabyBear.lean` | 93 | 78 | 104 |
-| `BabyBearDecic.lean` | 66 | 40 | 76 |
+| `BabyBear.lean` | 107 | 78 | 121 |
+| `BabyBearDecic.lean` | 75 | 40 | 88 |
 | `BabyBearPoseidon2.lean` | 191 | 177 | 254 |
-| `BabyBearQuintic.lean` | 178 | 124 | 208 |
+| `BabyBearQuintic.lean` | 197 | 132 | 232 |
 | `Bytes.lean` | 21 | 21 | 25 |
 | `Common.lean` | 23 | 23 | 25 |
 | `Decic.lean` | 48 | 32 | 55 |
@@ -74,7 +74,7 @@ Authoritative measured and verified facts for `solmath-fields` unreleased `0.2.0
 | `GoldilocksExt.lean` | 112 | 74 | 133 |
 | `GoldilocksPoseidon2.lean` | 102 | 51 | 135 |
 | `Inv.lean` | 24 | 8 | 27 |
-| `KoalaBear.lean` | 59 | 59 | 65 |
+| `KoalaBear.lean` | 73 | 59 | 84 |
 | `KoalaBearDecic.lean` | 63 | 39 | 73 |
 | `KoalaBearExt.lean` | 61 | 41 | 74 |
 | `KoalaBearPoseidon.lean` | 188 | 165 | 257 |
@@ -83,16 +83,16 @@ Authoritative measured and verified facts for `solmath-fields` unreleased `0.2.0
 | `Qm31.lean` | 22 | 22 | 29 |
 | `Quintic.lean` | 204 | 123 | 258 |
 | `Sponge.lean` | 36 | 31 | 44 |
-| **Total (21 files)** | **1,905** | **1,398** | **2,328** |
+| **Total (21 files)** | **1,961** | **1,406** | **2,400** |
 
 ### Verification runs (build host, capped memory scope `MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`)
 
 | command | exit | wall time | peak RSS |
 |:--|--:|--:|--:|
-| `proofs/translate.sh` | 0 | 269.08 s | 1,989,644 KiB |
-| `proofs/check.sh` (includes `coverage.sh`) | 0 | 586.17 s | 7,124,180 KiB |
-| `bench/run.sh` (both overflow settings, sizes, stack, profiles) | 0 | 340.89 s | 517,224 KiB |
-| `bench/runner` differential tests (`cargo test --release --locked`) | 0 | 1.48 s | 270,396 KiB |
+| `proofs/translate.sh` | 0 | 280.95 s | 1,789,116 KiB |
+| `proofs/coverage.sh`, then the 24 modules of `proofs/check.sh` compiled one at a time (`lean -j1`, one thread, `timeout 900` each) | 0 | 1,267.40 s (sum) | 6,997,296 KiB (largest module, `BabyBearPoseidon2`) |
+| `bench/run.sh` (both overflow settings, sizes, stack, profiles; runner binaries already built) | 0 | 125.61 s | 329,504 KiB |
+| `bench/runner` differential tests (`cargo test --release --locked`) | 0 | 4.44 s | 267,824 KiB |
 
 ## Standings against every comparator
 
@@ -324,11 +324,11 @@ Every key where both `solmath-fields` and at least one comparator have a measure
 | type | `batch_inv` (in-place, off / on) | `batch_inv_into` (out-of-place, off / on) |
 |:--|--:|--:|
 | `M31` | 1,073 / 1,073 | 1,079 / 1,079 |
-| `BabyBear` | 1,394 / 1,394 | 1,644 / 1,644 |
+| `BabyBear` | 1,072 / 1,072 | 1,078 / 1,078 |
 | `BabyBearExt4` | 7,352 / 7,352 | 7,409 / 7,409 |
-| `BabyBearExt5` | 27,103 / 27,103 | 24,722 / 24,850 |
-| `BabyBearExt10` | 57,246 / 57,246 | 55,058 / 55,058 |
-| `KoalaBear` | 1,394 / 1,394 | 1,644 / 1,644 |
+| `BabyBearExt5` | 20,930 / 20,930 | 20,248 / 20,248 |
+| `BabyBearExt10` | 49,210 / 49,210 | 49,455 / 49,455 |
+| `KoalaBear` | 1,072 / 1,072 | 1,078 / 1,078 |
 | `KoalaBearExt4` | 7,289 / 7,289 | 7,345 / 7,345 |
 | `KoalaBearExt5` | 30,217 / 30,217 | 28,028 / 27,644 |
 | `KoalaBearExt10` | 62,917 / 62,917 | 59,577 / 59,577 |
@@ -377,7 +377,7 @@ Every key where both `solmath-fields` and at least one comparator have a measure
 | `baby-bear` | 3,560 | 2,776 | 8 |
 | `baby-bear poseidon2` | 59,408 | 55,000 | 8 |
 | `koala-bear` | 3,072 | 2,192 | 8 |
-| `koala-bear poseidon2` | 48,632 | 44,056 | 8 |
+| `koala-bear poseidon2` | 48,592 | 44,056 | 8 |
 | `goldilocks` | 39,312 | 38,344 | 8 |
 | `goldilocks poseidon2` | 70,904 | 65,400 | 2,312 |
 
@@ -385,21 +385,21 @@ Every key where both `solmath-fields` and at least one comparator have a measure
 
 | function | frame bytes |
 |:--|--:|
+| `bb5_batch_inv_into` | 800 |
 | `goldilocksext5_batch_inv` | 728 |
 | `goldilocksext5_batch_inv_into` | 688 |
 | `p2_goldilocks_w16_hash64` | 648 |
 | `p2_goldilocks_w12_hash64` | 616 |
 | `kb10_batch_inv` | 608 |
-| `bb10_batch_inv` | 584 |
 | `kb10_batch_inv_into` | 584 |
-| `bb10_batch_inv_into` | 576 |
+| `bb10_batch_inv` | 504 |
+| `bb10_batch_inv_into` | 496 |
 | `goldilocksext5_dot_product` | 368 |
-| `bb5_batch_inv_into` | 360 |
 | `(own frame) goldilocks::14Gol::try_inv` | 344 |
 | `kb5_batch_inv_into` | 344 |
 | `(own frame) goldilocks::14Gol::eval_poly` | 320 |
 | `kb5_batch_inv` | 320 |
-| `bb5_batch_inv` | 304 |
+| `(own frame) poseidon2::permute` | 288 |
 ## Non-overlapping `solmath-fields` measured rows (no comparator on the same key)
 
 | key | operation | `solmath-fields` (off / on) | `wide` (off / on) |
@@ -432,20 +432,20 @@ Every key where both `solmath-fields` and at least one comparator have a measure
 | `m31.eval_poly` | M31 eval_poly, 1,000 terms | 4,788 / 4,788 | — |
 | `m31.batch_inv_into` | M31 batch_inv_into, 64 elements | 1,079 / 1,079 | — |
 | `m31.batch_inv` | M31 batch_inv, 64 elements | 1,073 / 1,073 | — |
-| `bb.batch_inv` | BabyBear batch_inv, 64 elements | 1,394 / 1,394 | — |
+| `bb.batch_inv` | BabyBear batch_inv, 64 elements | 1,072 / 1,072 | — |
 | `bb.eval_poly` | BabyBear eval_poly, 1,000 terms | 4,787 / 4,787 | — |
 | `bb4.dot_base` | BabyBear Ext4 dot_base, 256 terms | 4,860 / 4,860 | — |
 | `bb4.dot_product` | BabyBear Ext4 dot_product, 256 terms | 21,981 / 21,981 | — |
 | `bb4.batch_inv` | BabyBear Ext4 batch_inv, 64 elements | 7,352 / 7,352 | — |
 | `bb4.eval_poly` | BabyBear Ext4 eval_poly, 64 terms | 4,536 / 4,536 | — |
-| `kb.batch_inv` | KoalaBear batch_inv, 64 elements | 1,394 / 1,394 | — |
+| `kb.batch_inv` | KoalaBear batch_inv, 64 elements | 1,072 / 1,072 | — |
 | `kb.eval_poly` | KoalaBear eval_poly, 1,000 terms | 4,787 / 4,787 | — |
 | `kb4.dot_product` | KoalaBear Ext4 dot_product, 256 terms | 21,981 / 21,981 | — |
 | `kb4.batch_inv` | KoalaBear Ext4 batch_inv, 64 elements | 7,289 / 7,289 | — |
 | `kb4.eval_poly` | KoalaBear Ext4 eval_poly, 64 terms | 4,536 / 4,536 | — |
-| `bb.batch_inv_into` | BabyBear batch_inv_into, 64 elements | 1,644 / 1,644 | — |
+| `bb.batch_inv_into` | BabyBear batch_inv_into, 64 elements | 1,078 / 1,078 | — |
 | `bb4.batch_inv_into` | BabyBear Ext4 batch_inv_into, 64 elements | 7,409 / 7,409 | — |
-| `kb.batch_inv_into` | KoalaBear batch_inv_into, 64 elements | 1,644 / 1,644 | — |
+| `kb.batch_inv_into` | KoalaBear batch_inv_into, 64 elements | 1,078 / 1,078 | — |
 | `kb4.batch_inv_into` | KoalaBear Ext4 batch_inv_into, 64 elements | 7,345 / 7,345 | — |
 | `p2.m31w24.merkle20_verify` | M31 width 24 merkle::verify_path depth 20 | 172,541 / 172,541 | — |
 | `p2.bbw16.merkle20_verify` | BabyBear width 16 merkle::verify_path depth 20 | 93,192 / 93,192 | — |
@@ -457,7 +457,7 @@ Every key where both `solmath-fields` and at least one comparator have a measure
 | `bb5.bytes` | BabyBear Ext5 to/from_le_bytes round trip | 27.75 / 27.75 | — |
 | `bb5.dot_base` | BabyBear Ext5 dot_base, 256 terms | 6,141 / 6,141 | — |
 | `bb5.dot_product` | BabyBear Ext5 dot_product, 256 terms | 35,305 / 35,305 | — |
-| `bb5.batch_inv` | BabyBear Ext5 batch_inv, 64 elements | 27,103 / 27,103 | — |
+| `bb5.batch_inv` | BabyBear Ext5 batch_inv, 64 elements | 20,930 / 20,930 | — |
 | `bb5.eval_poly` | BabyBear Ext5 eval_poly, 64 terms | 8,646 / 8,646 | — |
 | `bb5.mul_add` | BabyBear Ext5 mul_add | 130.38 / 129.12 | — |
 | `bb5.mul_double` | BabyBear Ext5 mul_double | 125.38 / 125.38 | — |
@@ -472,7 +472,7 @@ Every key where both `solmath-fields` and at least one comparator have a measure
 | `bb10.bytes` | BabyBear Ext10 to/from_le_bytes round trip | 51.62 / 51.62 | — |
 | `bb10.dot_f` | BabyBear Ext10 dot_f, 64 terms | 18,742 / 18,742 | — |
 | `bb10.dot_product` | BabyBear Ext10 dot_product, 64 terms | 31,044 / 31,044 | — |
-| `bb10.batch_inv` | BabyBear Ext10 batch_inv, 64 elements | 57,246 / 57,246 | — |
+| `bb10.batch_inv` | BabyBear Ext10 batch_inv, 64 elements | 49,210 / 49,210 | — |
 | `bb10.dot_base` | BabyBear Ext10 dot_base, 64 terms | 4,995 / 4,995 | — |
 | `bb10.mul_add` | BabyBear Ext10 mul_add | 531.88 / 531.88 | — |
 | `kb5.neg` | KoalaBear Ext5 neg incl. black_box | 32.75 / 32.75 | — |
@@ -514,8 +514,8 @@ Every key where both `solmath-fields` and at least one comparator have a measure
 | `gl5.dot_product` | Goldilocks Ext5 dot_product, 256 terms | 260,640.75 / 260,642.5 | — |
 | `gl5.batch_inv` | Goldilocks Ext5 batch_inv, 64 elements | 201,705.5 / 201,705.5 | — |
 | `gl5.eval_poly` | Goldilocks Ext5 eval_poly, 64 terms | 62,349.75 / 62,349.75 | — |
-| `bb5.batch_inv_into` | BabyBear Ext5 batch_inv_into, 64 elements | 24,722 / 24,850 | — |
-| `bb10.batch_inv_into` | BabyBear Ext10 batch_inv_into, 64 elements | 55,058 / 55,058 | — |
+| `bb5.batch_inv_into` | BabyBear Ext5 batch_inv_into, 64 elements | 20,248 / 20,248 | — |
+| `bb10.batch_inv_into` | BabyBear Ext10 batch_inv_into, 64 elements | 49,455 / 49,455 | — |
 | `kb5.batch_inv_into` | KoalaBear Ext5 batch_inv_into, 64 elements | 28,028 / 27,644 | — |
 | `kb10.batch_inv_into` | KoalaBear Ext10 batch_inv_into, 64 elements | 59,577 / 59,577 | — |
 | `gl.batch_inv_into` | Goldilocks batch_inv_into, 64 elements | 11,836 / 11,836 | — |

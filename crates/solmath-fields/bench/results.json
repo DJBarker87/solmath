@@ -2,9 +2,9 @@
  "meta": {
   "measured": "all figures are measured compute units from Mollusk; none are estimated",
   "method": "CU(high step count) - CU(low step count), divided by (steps difference x operations per step); setup cancels",
-  "source_revision": "2ee820b21bc07221d22c0acf3bb45b661c4a3fd1",
-  "translation_funs_sha256": "af497cdfaaee170ff45deb82b9314298106f1cf1c92f558fc6bddf04407a40ec",
-  "translation_types_sha256": "106cae78bed7afaf7709f1224bb55d222c016a6dcbb6cec4ef681caa6595f717",
+  "source_revision": "154e3f79dbc8327473e605f25d68fc1e9b32102b",
+  "translation_funs_sha256": "bca92599f1cf228e8893c8386af7acfe4790138ffbae2babe054d85a6916f563",
+  "translation_types_sha256": "ac34a8f1d4d1593f0c9513eb3cce1d78cb224a2f2d0888d8b523f2f33136f44e",
   "src_dirty": false,
   "target": "sbpfv3-solana-solana (sBPF v3)",
   "platform_tools": "ae660768afd467d131776918a1627e18920b230c (Anza platform-tools v1.57; anza-xyz/rust commit)",
@@ -4827,21 +4827,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear batch_inv, 64 elements",
    "opcode": 229,
-   "cu_overflow_checks_off": 1394.0,
-   "cu_overflow_checks_on": 1394.0,
+   "cu_overflow_checks_off": 1072.0,
+   "cu_overflow_checks_on": 1072.0,
    "raw_off": [
     1,
     9,
     1,
-    3037,
-    14189
+    2724,
+    11300
    ],
    "raw_on": [
     1,
     9,
     1,
-    3037,
-    14189
+    2724,
+    11300
    ]
   },
   {
@@ -4959,21 +4959,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear batch_inv, 64 elements",
    "opcode": 235,
-   "cu_overflow_checks_off": 1394.0,
-   "cu_overflow_checks_on": 1394.0,
+   "cu_overflow_checks_off": 1072.0,
+   "cu_overflow_checks_on": 1072.0,
    "raw_off": [
     1,
     9,
     1,
-    3036,
-    14188
+    2723,
+    11299
    ],
    "raw_on": [
     1,
     9,
     1,
-    3036,
-    14188
+    2723,
+    11299
    ]
   },
   {
@@ -6873,21 +6873,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear batch_inv_into, 64 elements",
    "opcode": 363,
-   "cu_overflow_checks_off": 1644.0,
-   "cu_overflow_checks_on": 1644.0,
+   "cu_overflow_checks_off": 1078.0,
+   "cu_overflow_checks_on": 1078.0,
    "raw_off": [
     1,
     9,
     1,
-    3315,
-    16467
+    2750,
+    11374
    ],
    "raw_on": [
     1,
     9,
     1,
-    3316,
-    16468
+    2751,
+    11375
    ]
   },
   {
@@ -6917,21 +6917,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear batch_inv_into, 64 elements",
    "opcode": 365,
-   "cu_overflow_checks_off": 1644.0,
-   "cu_overflow_checks_on": 1644.0,
+   "cu_overflow_checks_off": 1078.0,
+   "cu_overflow_checks_on": 1078.0,
    "raw_off": [
     1,
     9,
     1,
-    3317,
-    16469
+    2752,
+    11376
    ],
    "raw_on": [
     1,
     9,
     1,
-    3318,
-    16470
+    2753,
+    11377
    ]
   },
   {
@@ -7313,21 +7313,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext5 batch_inv, 64 elements",
    "opcode": 411,
-   "cu_overflow_checks_off": 27103.0,
-   "cu_overflow_checks_on": 27103.0,
+   "cu_overflow_checks_off": 20930.0,
+   "cu_overflow_checks_on": 20930.0,
    "raw_off": [
     1,
     9,
     1,
-    34833,
-    251657
+    28660,
+    196100
    ],
    "raw_on": [
     1,
     9,
     1,
-    34574,
-    251398
+    28401,
+    195841
    ]
   },
   {
@@ -7775,21 +7775,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext10 batch_inv, 64 elements",
    "opcode": 435,
-   "cu_overflow_checks_off": 57246.0,
-   "cu_overflow_checks_on": 57246.0,
+   "cu_overflow_checks_off": 49210.0,
+   "cu_overflow_checks_on": 49210.0,
    "raw_off": [
     1,
     9,
     1,
-    73264,
-    531232
+    65228,
+    458908
    ],
    "raw_on": [
     1,
     9,
     1,
-    73134,
-    531102
+    65098,
+    458778
    ]
   },
   {
@@ -10899,21 +10899,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext5 batch_inv_into, 64 elements",
    "opcode": 610,
-   "cu_overflow_checks_off": 24722.0,
-   "cu_overflow_checks_on": 24850.0,
+   "cu_overflow_checks_off": 20248.0,
+   "cu_overflow_checks_on": 20248.0,
    "raw_off": [
     1,
     9,
     1,
-    32361,
-    230137
+    27888,
+    189872
    ],
    "raw_on": [
     1,
     9,
     1,
-    32226,
-    231026
+    27628,
+    189612
    ]
   },
   {
@@ -10921,21 +10921,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext10 batch_inv_into, 64 elements",
    "opcode": 611,
-   "cu_overflow_checks_off": 55058.0,
-   "cu_overflow_checks_on": 55058.0,
+   "cu_overflow_checks_off": 49455.0,
+   "cu_overflow_checks_on": 49455.0,
    "raw_off": [
     1,
     9,
     1,
-    70962,
-    511426
+    65360,
+    461000
    ],
    "raw_on": [
     1,
     9,
     1,
-    70578,
-    511042
+    64976,
+    460616
    ]
   },
   {
@@ -11154,7 +11154,7 @@
   },
   {
    "features": "koala-bear poseidon2",
-   "elf_bytes": 48632,
+   "elf_bytes": 48592,
    "text_bytes": 44056,
    "rodata_bytes": 8
   },
@@ -11172,6 +11172,11 @@
   }
  ],
  "stack_frames": [
+  {
+   "function": "bb5_batch_inv_into",
+   "frame_bytes": 800,
+   "llvm_stack_sizes": 832
+  },
   {
    "function": "goldilocksext5_batch_inv",
    "frame_bytes": 728,
@@ -11198,28 +11203,23 @@
    "llvm_stack_sizes": 640
   },
   {
-   "function": "bb10_batch_inv",
-   "frame_bytes": 584,
-   "llvm_stack_sizes": 640
-  },
-  {
    "function": "kb10_batch_inv_into",
    "frame_bytes": 584,
    "llvm_stack_sizes": 640
   },
   {
+   "function": "bb10_batch_inv",
+   "frame_bytes": 504,
+   "llvm_stack_sizes": 512
+  },
+  {
    "function": "bb10_batch_inv_into",
-   "frame_bytes": 576,
-   "llvm_stack_sizes": 576
+   "frame_bytes": 496,
+   "llvm_stack_sizes": 512
   },
   {
    "function": "goldilocksext5_dot_product",
    "frame_bytes": 368,
-   "llvm_stack_sizes": 384
-  },
-  {
-   "function": "bb5_batch_inv_into",
-   "frame_bytes": 360,
    "llvm_stack_sizes": 384
   },
   {
@@ -11243,17 +11243,17 @@
    "llvm_stack_sizes": 320
   },
   {
-   "function": "bb5_batch_inv",
-   "frame_bytes": 304,
-   "llvm_stack_sizes": 320
-  },
-  {
    "function": "(own frame) poseidon2::permute",
    "frame_bytes": 288,
    "llvm_stack_sizes": 320
   },
   {
    "function": "(own frame) goldilocks::dot_chunk",
+   "frame_bytes": 280,
+   "llvm_stack_sizes": 320
+  },
+  {
+   "function": "bb5_batch_inv",
    "frame_bytes": 280,
    "llvm_stack_sizes": 320
   },
