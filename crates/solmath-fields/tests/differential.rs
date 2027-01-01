@@ -5,15 +5,19 @@ use p3_baby_bear::{
     default_babybear_poseidon2_16, default_babybear_poseidon2_24, BabyBear as P3BabyBear,
 };
 use p3_field::extension::BinomialExtensionField;
-use p3_field::{BasedVectorSpace, Field, PrimeCharacteristicRing, PrimeField32};
+use p3_field::{BasedVectorSpace, Field, PrimeCharacteristicRing, PrimeField32, PrimeField64};
+use p3_goldilocks::{
+    default_goldilocks_poseidon2_12, default_goldilocks_poseidon2_16,
+    default_goldilocks_poseidon2_8, Goldilocks as P3Goldilocks,
+};
 use p3_koala_bear::{
     default_koalabear_poseidon2_16, default_koalabear_poseidon2_24, KoalaBear as P3KoalaBear,
 };
 use p3_mersenne_31::{default_mersenne31_poseidon2_24, Mersenne31};
 use p3_symmetric::Permutation;
 use solmath_fields::{
-    baby_bear, koala_bear, poseidon2, quintic, BabyBear, BabyBearExt4, Decic, KoalaBear,
-    KoalaBearExt4, Qm31, Quintic, M31, P,
+    baby_bear, goldilocks, koala_bear, poseidon2, quintic, BabyBear, BabyBearExt4, Decic,
+    Goldilocks, GoldilocksExt2, GoldilocksExt5, KoalaBear, KoalaBearExt4, Qm31, Quintic, M31, P,
 };
 
 const N: usize = 100_000;
@@ -1095,4 +1099,657 @@ fn koala_bear_fri_and_sumcheck_kernels_match_plonky3() {
             .map(|c| c.get()),
         from_p3(want_dp_max)
     );
+}
+
+fn gl(x: u64) -> Goldilocks {
+    Goldilocks::new(x).unwrap()
+}
+
+fn gl2(a: [u64; 2]) -> GoldilocksExt2 {
+    GoldilocksExt2::new(gl(a[0]), gl(a[1]))
+}
+
+fn gl5(a: [u64; 5]) -> GoldilocksExt5 {
+    GoldilocksExt5::new(gl(a[0]), gl(a[1]), gl(a[2]), gl(a[3]), gl(a[4]))
+}
+
+impl Rng {
+    fn limb_gl(&mut self) -> u64 {
+        let p = goldilocks::P;
+        match self.next() % 16 {
+            0 => 0,
+            1 => 1,
+            2 => p - 1,
+            3 => p - 2,
+            4 => 0xFFFF_FFFF,
+            5 => 0x1_0000_0000,
+            6 => 0xFFFF_FFFE_FFFF_FFFF,
+            7 => 1u64 << 63,
+            _ => self.next() % p,
+        }
+    }
+    fn limbs_gl<const K: usize>(&mut self) -> [u64; K] {
+        core::array::from_fn(|_| self.limb_gl())
+    }
+}
+
+#[test]
+fn goldilocks_matches_plonky3() {
+    let mut r = Rng(101);
+    let p = goldilocks::P;
+    let edges = [
+        0u64,
+        1,
+        2,
+        3,
+        7,
+        0xFFFF_FFFF,
+        0x1_0000_0000,
+        1u64 << 61,
+        1u64 << 62,
+        1u64 << 63,
+        p - 2,
+        p - 1,
+    ];
+    for &a in &edges {
+        for &b in &edges {
+            let (x, y) = (P3Goldilocks::new(a), P3Goldilocks::new(b));
+            assert_eq!(gl(a).add(gl(b)).get(), (x + y).as_canonical_u64());
+            assert_eq!(gl(a).sub(gl(b)).get(), (x - y).as_canonical_u64());
+            assert_eq!(gl(a).mul(gl(b)).get(), (x * y).as_canonical_u64());
+        }
+        let x = P3Goldilocks::new(a);
+        assert_eq!(gl(a).square().get(), (x * x).as_canonical_u64());
+        assert_eq!(gl(a).neg().get(), (-x).as_canonical_u64());
+        assert_eq!(Goldilocks::from_le_bytes(gl(a).to_le_bytes()), Some(gl(a)));
+        match gl(a).try_inv() {
+            Some(inv) => {
+                assert_eq!(inv.mul(gl(a)), Goldilocks::ONE);
+                assert_eq!(inv.get(), x.try_inverse().unwrap().as_canonical_u64());
+            }
+            None => assert_eq!(a, 0),
+        }
+    }
+    for &bad in &[p, p + 1, u64::MAX - 1, u64::MAX] {
+        assert_eq!(Goldilocks::new(bad), None);
+        assert_eq!(Goldilocks::from_le_bytes(bad.to_le_bytes()), None);
+        assert_eq!(Goldilocks::reduce(bad).get(), bad % p);
+    }
+
+    for _ in 0..N {
+        let (a, b) = (r.limb_gl(), r.limb_gl());
+        let (x, y) = (P3Goldilocks::new(a), P3Goldilocks::new(b));
+        assert_eq!(gl(a).add(gl(b)).get(), (x + y).as_canonical_u64());
+        assert_eq!(gl(a).sub(gl(b)).get(), (x - y).as_canonical_u64());
+        assert_eq!(gl(a).mul(gl(b)).get(), (x * y).as_canonical_u64());
+        assert_eq!(gl(a).square().get(), (x * x).as_canonical_u64());
+        assert_eq!(gl(a).neg().get(), (-x).as_canonical_u64());
+        assert_eq!(Goldilocks::from_le_bytes(gl(a).to_le_bytes()), Some(gl(a)));
+        let e = match r.next() % 8 {
+            0 => 0,
+            1 => 1,
+            2 => 2,
+            3 => 7,
+            4 => p - 1,
+            5 => p - 2,
+            6 => u64::MAX,
+            _ => r.next(),
+        };
+        assert_eq!(gl(a).pow(e).get(), x.exp_u64(e).as_canonical_u64());
+        match gl(a).try_inv() {
+            Some(inv) => {
+                assert_eq!(inv.mul(gl(a)), Goldilocks::ONE);
+                assert_eq!(inv.get(), x.try_inverse().unwrap().as_canonical_u64());
+            }
+            None => assert_eq!(a, 0),
+        }
+    }
+
+    // sum, dot_product, eval_poly, batch_inv
+    for &(la, lb) in &[
+        (0usize, 0usize),
+        (0, 5),
+        (5, 0),
+        (1, 1),
+        (2, 2),
+        (3, 3),
+        (4, 4),
+        (5, 5),
+        (7, 11),
+        (11, 7),
+        (8, 8),
+        (15, 15),
+        (16, 16),
+        (17, 17),
+        (100, 100),
+        (1000, 1000),
+    ] {
+        let a: Vec<Goldilocks> = (0..la).map(|_| gl(r.limb_gl())).collect();
+        let b: Vec<Goldilocks> = (0..lb).map(|_| gl(r.limb_gl())).collect();
+        let want_sum: P3Goldilocks = a.iter().map(|v| P3Goldilocks::new(v.get())).sum();
+        assert_eq!(Goldilocks::sum(&a).get(), want_sum.as_canonical_u64());
+        let want_dot: P3Goldilocks = a
+            .iter()
+            .zip(&b)
+            .map(|(u, v)| P3Goldilocks::new(u.get()) * P3Goldilocks::new(v.get()))
+            .sum();
+        assert_eq!(
+            Goldilocks::dot_product(&a, &b).get(),
+            want_dot.as_canonical_u64()
+        );
+    }
+    let amax = vec![gl(p - 1); 1000];
+    let want_sum_max: P3Goldilocks = amax.iter().map(|v| P3Goldilocks::new(v.get())).sum();
+    assert_eq!(
+        Goldilocks::sum(&amax).get(),
+        want_sum_max.as_canonical_u64()
+    );
+    let want_dot_max: P3Goldilocks = amax
+        .iter()
+        .map(|v| P3Goldilocks::new(v.get()) * P3Goldilocks::new(v.get()))
+        .sum();
+    assert_eq!(
+        Goldilocks::dot_product(&amax, &amax).get(),
+        want_dot_max.as_canonical_u64()
+    );
+
+    for n in [0usize, 1, 2, 3, 4, 5, 7, 8, 16, 64, 100] {
+        for edge in 0..4 {
+            let coeffs: Vec<Goldilocks> = (0..n)
+                .map(|_| {
+                    gl(match edge {
+                        0 => p - 1,
+                        1 => 0,
+                        _ => r.limb_gl(),
+                    })
+                })
+                .collect();
+            let x = gl(match edge {
+                0 => p - 1,
+                1 => 0,
+                2 => 1,
+                _ => r.limb_gl(),
+            });
+            let px = P3Goldilocks::new(x.get());
+            let mut want = P3Goldilocks::ZERO;
+            for c in coeffs.iter().rev() {
+                want = want * px + P3Goldilocks::new(c.get());
+            }
+            assert_eq!(
+                Goldilocks::eval_poly(&coeffs, x).get(),
+                want.as_canonical_u64()
+            );
+        }
+    }
+
+    let mut empty: [Goldilocks; 0] = [];
+    let mut empty_s: [Goldilocks; 0] = [];
+    assert!(Goldilocks::batch_inv(&mut empty, &mut empty_s));
+    let orig3 = [gl(3), gl(7), gl(p - 1)];
+    let mut v3 = orig3;
+    let mut s2 = [Goldilocks::ZERO; 2];
+    assert!(!Goldilocks::batch_inv(&mut v3, &mut s2));
+    assert_eq!(v3, orig3);
+    for zpos in 0..5 {
+        let mut vals = [gl(3), gl(7), gl(11), gl(p - 1), gl(1)];
+        vals[zpos] = Goldilocks::ZERO;
+        let saved = vals;
+        let mut scratch = [Goldilocks::ZERO; 5];
+        assert!(!Goldilocks::batch_inv(&mut vals, &mut scratch));
+        assert_eq!(vals, saved);
+    }
+    for n in [1usize, 2, 3, 4, 5, 8, 16, 64, 500] {
+        let mut vals: Vec<Goldilocks> = (0..n)
+            .map(|i| {
+                let mut v = if i == 0 { p - 1 } else { r.limb_gl() };
+                if v == 0 {
+                    v = 1;
+                }
+                gl(v)
+            })
+            .collect();
+        let orig = vals.clone();
+        let mut scratch = vec![Goldilocks::ZERO; n + 2];
+        assert!(Goldilocks::batch_inv(&mut vals, &mut scratch));
+        for (a, inv) in orig.iter().zip(&vals) {
+            assert_eq!(a.mul(*inv), Goldilocks::ONE);
+            assert_eq!(
+                inv.get(),
+                P3Goldilocks::new(a.get())
+                    .try_inverse()
+                    .unwrap()
+                    .as_canonical_u64()
+            );
+        }
+    }
+}
+
+#[test]
+fn goldilocks_ext2_matches_plonky3() {
+    type P3Ext2 = BinomialExtensionField<P3Goldilocks, 2>;
+    let to_p3 = |a: [u64; 2]| P3Ext2::new(a.map(P3Goldilocks::new));
+    let from_p3 = |x: P3Ext2| -> [u64; 2] {
+        let s: &[P3Goldilocks] = x.as_basis_coefficients_slice();
+        [s[0].as_canonical_u64(), s[1].as_canonical_u64()]
+    };
+    let mut r = Rng(102);
+    let p = goldilocks::P;
+
+    for _ in 0..N {
+        let (a, b) = (r.limbs_gl::<2>(), r.limbs_gl::<2>());
+        let k = r.limb_gl();
+        let (x, y) = (to_p3(a), to_p3(b));
+        assert_eq!(
+            gl2(a).add(gl2(b)).coords().map(Goldilocks::get),
+            from_p3(x + y)
+        );
+        assert_eq!(
+            gl2(a).sub(gl2(b)).coords().map(Goldilocks::get),
+            from_p3(x - y)
+        );
+        assert_eq!(gl2(a).neg().coords().map(Goldilocks::get), from_p3(-x));
+        assert_eq!(
+            gl2(a).mul(gl2(b)).coords().map(Goldilocks::get),
+            from_p3(x * y)
+        );
+        assert_eq!(
+            gl2(a).square().coords().map(Goldilocks::get),
+            from_p3(x * x)
+        );
+        assert_eq!(
+            gl2(a).mul_base(gl(k)).coords().map(Goldilocks::get),
+            from_p3(x * P3Goldilocks::new(k))
+        );
+        let bytes = gl2(a).to_le_bytes();
+        assert_eq!(GoldilocksExt2::from_le_bytes(&bytes), Some(gl2(a)));
+        match gl2(a).try_inv() {
+            Some(inv) => {
+                assert_eq!(inv.mul(gl2(a)), GoldilocksExt2::ONE);
+                assert_eq!(
+                    inv.coords().map(Goldilocks::get),
+                    from_p3(x.try_inverse().unwrap())
+                );
+            }
+            None => assert_eq!(a, [0, 0]),
+        }
+    }
+    // Non-canonical byte rejection
+    let mut bad = [0u8; 16];
+    bad[0..8].copy_from_slice(&p.to_le_bytes());
+    assert_eq!(GoldilocksExt2::from_le_bytes(&bad), None);
+    let mut bad2 = [0u8; 16];
+    bad2[8..16].copy_from_slice(&p.to_le_bytes());
+    assert_eq!(GoldilocksExt2::from_le_bytes(&bad2), None);
+
+    // dot_base, dot_product, eval_poly, batch_inv
+    for &(la, lb) in &[
+        (0usize, 0usize),
+        (0, 5),
+        (5, 0),
+        (1, 1),
+        (2, 2),
+        (4, 4),
+        (7, 11),
+        (17, 17),
+        (100, 100),
+    ] {
+        let ea: Vec<GoldilocksExt2> = (0..la).map(|_| gl2(r.limbs_gl())).collect();
+        let eb: Vec<GoldilocksExt2> = (0..lb).map(|_| gl2(r.limbs_gl())).collect();
+        let sb: Vec<Goldilocks> = (0..lb).map(|_| gl(r.limb_gl())).collect();
+        let want_db = ea.iter().zip(&sb).fold(P3Ext2::ZERO, |acc, (u, v)| {
+            acc + to_p3(u.coords().map(Goldilocks::get)) * P3Goldilocks::new(v.get())
+        });
+        assert_eq!(
+            GoldilocksExt2::dot_base(&ea, &sb)
+                .coords()
+                .map(Goldilocks::get),
+            from_p3(want_db)
+        );
+        let want_dp = ea.iter().zip(&eb).fold(P3Ext2::ZERO, |acc, (u, v)| {
+            acc + to_p3(u.coords().map(Goldilocks::get)) * to_p3(v.coords().map(Goldilocks::get))
+        });
+        assert_eq!(
+            GoldilocksExt2::dot_product(&ea, &eb)
+                .coords()
+                .map(Goldilocks::get),
+            from_p3(want_dp)
+        );
+    }
+    for n in [0usize, 1, 2, 4, 8, 32, 64] {
+        let coeffs: Vec<GoldilocksExt2> = (0..n).map(|_| gl2(r.limbs_gl())).collect();
+        let x = gl2(r.limbs_gl());
+        let px = to_p3(x.coords().map(Goldilocks::get));
+        let mut want = P3Ext2::ZERO;
+        for c in coeffs.iter().rev() {
+            want = want * px + to_p3(c.coords().map(Goldilocks::get));
+        }
+        assert_eq!(
+            GoldilocksExt2::eval_poly(&coeffs, x)
+                .coords()
+                .map(Goldilocks::get),
+            from_p3(want)
+        );
+    }
+    let mut e_empty: [GoldilocksExt2; 0] = [];
+    let mut s_empty: [GoldilocksExt2; 0] = [];
+    assert!(GoldilocksExt2::batch_inv(&mut e_empty, &mut s_empty));
+    for zpos in 0..4 {
+        let mut vals = [gl2([1, 2]), gl2([0, 1]), gl2([p - 1, p - 1]), gl2([7, 3])];
+        vals[zpos] = GoldilocksExt2::ZERO;
+        let saved = vals;
+        let mut scratch = [GoldilocksExt2::ZERO; 4];
+        assert!(!GoldilocksExt2::batch_inv(&mut vals, &mut scratch));
+        assert_eq!(vals, saved);
+    }
+    for n in [1usize, 2, 4, 8, 64, 200] {
+        let mut vals: Vec<GoldilocksExt2> = (0..n)
+            .map(|i| {
+                let mut l = if i == 0 { [p - 1, p - 1] } else { r.limbs_gl() };
+                if l == [0, 0] {
+                    l[0] = 1;
+                }
+                gl2(l)
+            })
+            .collect();
+        let orig = vals.clone();
+        let mut scratch = vec![GoldilocksExt2::ZERO; n + 1];
+        assert!(GoldilocksExt2::batch_inv(&mut vals, &mut scratch));
+        for (a, inv) in orig.iter().zip(&vals) {
+            assert_eq!(a.mul(*inv), GoldilocksExt2::ONE);
+            let want = from_p3(
+                to_p3(a.coords().map(Goldilocks::get))
+                    .try_inverse()
+                    .unwrap(),
+            );
+            assert_eq!(inv.coords().map(Goldilocks::get), want);
+        }
+    }
+}
+
+#[test]
+fn goldilocks_ext5_matches_plonky3() {
+    type P3Ext5 = BinomialExtensionField<P3Goldilocks, 5>;
+    let to_p3 = |a: [u64; 5]| P3Ext5::new(a.map(P3Goldilocks::new));
+    let from_p3 = |x: P3Ext5| -> [u64; 5] {
+        let s: &[P3Goldilocks] = x.as_basis_coefficients_slice();
+        [
+            s[0].as_canonical_u64(),
+            s[1].as_canonical_u64(),
+            s[2].as_canonical_u64(),
+            s[3].as_canonical_u64(),
+            s[4].as_canonical_u64(),
+        ]
+    };
+    let mut r = Rng(103);
+    let p = goldilocks::P;
+
+    for _ in 0..N {
+        let (a, b) = (r.limbs_gl::<5>(), r.limbs_gl::<5>());
+        let k = r.limb_gl();
+        let (x, y) = (to_p3(a), to_p3(b));
+        assert_eq!(
+            gl5(a).add(gl5(b)).coords().map(Goldilocks::get),
+            from_p3(x + y)
+        );
+        assert_eq!(
+            gl5(a).sub(gl5(b)).coords().map(Goldilocks::get),
+            from_p3(x - y)
+        );
+        assert_eq!(gl5(a).neg().coords().map(Goldilocks::get), from_p3(-x));
+        assert_eq!(
+            gl5(a).mul(gl5(b)).coords().map(Goldilocks::get),
+            from_p3(x * y)
+        );
+        assert_eq!(
+            gl5(a).square().coords().map(Goldilocks::get),
+            from_p3(x * x)
+        );
+        assert_eq!(
+            gl5(a).mul_base(gl(k)).coords().map(Goldilocks::get),
+            from_p3(x * P3Goldilocks::new(k))
+        );
+        let bytes = gl5(a).to_le_bytes();
+        assert_eq!(GoldilocksExt5::from_le_bytes(&bytes), Some(gl5(a)));
+        match gl5(a).try_inv() {
+            Some(inv) => {
+                assert_eq!(inv.mul(gl5(a)), GoldilocksExt5::ONE);
+                assert_eq!(
+                    inv.coords().map(Goldilocks::get),
+                    from_p3(x.try_inverse().unwrap())
+                );
+            }
+            None => assert_eq!(a, [0; 5]),
+        }
+    }
+    for limb in 0..5 {
+        let mut bad = [0u8; 40];
+        bad[8 * limb..8 * limb + 8].copy_from_slice(&p.to_le_bytes());
+        assert_eq!(GoldilocksExt5::from_le_bytes(&bad), None);
+    }
+
+    for &(la, lb) in &[
+        (0usize, 0usize),
+        (0, 5),
+        (5, 0),
+        (1, 1),
+        (2, 2),
+        (4, 4),
+        (7, 11),
+        (17, 17),
+        (64, 64),
+    ] {
+        let ea: Vec<GoldilocksExt5> = (0..la).map(|_| gl5(r.limbs_gl())).collect();
+        let eb: Vec<GoldilocksExt5> = (0..lb).map(|_| gl5(r.limbs_gl())).collect();
+        let sb: Vec<Goldilocks> = (0..lb).map(|_| gl(r.limb_gl())).collect();
+        let want_db = ea.iter().zip(&sb).fold(P3Ext5::ZERO, |acc, (u, v)| {
+            acc + to_p3(u.coords().map(Goldilocks::get)) * P3Goldilocks::new(v.get())
+        });
+        assert_eq!(
+            GoldilocksExt5::dot_base(&ea, &sb)
+                .coords()
+                .map(Goldilocks::get),
+            from_p3(want_db)
+        );
+        let want_dp = ea.iter().zip(&eb).fold(P3Ext5::ZERO, |acc, (u, v)| {
+            acc + to_p3(u.coords().map(Goldilocks::get)) * to_p3(v.coords().map(Goldilocks::get))
+        });
+        assert_eq!(
+            GoldilocksExt5::dot_product(&ea, &eb)
+                .coords()
+                .map(Goldilocks::get),
+            from_p3(want_dp)
+        );
+    }
+    for n in [0usize, 1, 2, 4, 8, 32, 64] {
+        let coeffs: Vec<GoldilocksExt5> = (0..n).map(|_| gl5(r.limbs_gl())).collect();
+        let x = gl5(r.limbs_gl());
+        let px = to_p3(x.coords().map(Goldilocks::get));
+        let mut want = P3Ext5::ZERO;
+        for c in coeffs.iter().rev() {
+            want = want * px + to_p3(c.coords().map(Goldilocks::get));
+        }
+        assert_eq!(
+            GoldilocksExt5::eval_poly(&coeffs, x)
+                .coords()
+                .map(Goldilocks::get),
+            from_p3(want)
+        );
+    }
+    let mut e_empty: [GoldilocksExt5; 0] = [];
+    let mut s_empty: [GoldilocksExt5; 0] = [];
+    assert!(GoldilocksExt5::batch_inv(&mut e_empty, &mut s_empty));
+    for zpos in 0..4 {
+        let mut vals = [
+            gl5([1, 2, 3, 4, 5]),
+            gl5([0, 1, 0, 0, 0]),
+            gl5([p - 1; 5]),
+            gl5([7, 3, 1, 0, 2]),
+        ];
+        vals[zpos] = GoldilocksExt5::ZERO;
+        let saved = vals;
+        let mut scratch = [GoldilocksExt5::ZERO; 4];
+        assert!(!GoldilocksExt5::batch_inv(&mut vals, &mut scratch));
+        assert_eq!(vals, saved);
+    }
+    for n in [1usize, 2, 4, 8, 64] {
+        let mut vals: Vec<GoldilocksExt5> = (0..n)
+            .map(|i| {
+                let mut l = if i == 0 { [p - 1; 5] } else { r.limbs_gl() };
+                if l == [0; 5] {
+                    l[0] = 1;
+                }
+                gl5(l)
+            })
+            .collect();
+        let orig = vals.clone();
+        let mut scratch = vec![GoldilocksExt5::ZERO; n + 1];
+        assert!(GoldilocksExt5::batch_inv(&mut vals, &mut scratch));
+        for (a, inv) in orig.iter().zip(&vals) {
+            assert_eq!(a.mul(*inv), GoldilocksExt5::ONE);
+            let want = from_p3(
+                to_p3(a.coords().map(Goldilocks::get))
+                    .try_inverse()
+                    .unwrap(),
+            );
+            assert_eq!(inv.coords().map(Goldilocks::get), want);
+        }
+    }
+}
+
+#[test]
+fn goldilocks_poseidon2_matches_plonky3() {
+    let p = goldilocks::P;
+    let p8 = default_goldilocks_poseidon2_8();
+    let p12 = default_goldilocks_poseidon2_12();
+    let p16 = default_goldilocks_poseidon2_16();
+    let mut r = Rng(104);
+
+    for k in 0..20_000 {
+        let a: [u64; 8] = match k {
+            0 => [0; 8],
+            1 => [p - 1; 8],
+            2 => [0, 1, 2, 3, 4, 5, 6, 7],
+            _ => r.limbs_gl(),
+        };
+        let mut got = a.map(gl);
+        goldilocks::poseidon2::permute_8(&mut got);
+        let want = p8.permute(a.map(P3Goldilocks::new));
+        assert_eq!(got.map(Goldilocks::get), want.map(|x| x.as_canonical_u64()));
+    }
+    for k in 0..20_000 {
+        let a: [u64; 12] = match k {
+            0 => [0; 12],
+            1 => [p - 1; 12],
+            2 => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+            _ => r.limbs_gl(),
+        };
+        let mut got = a.map(gl);
+        goldilocks::poseidon2::permute_12(&mut got);
+        let want = p12.permute(a.map(P3Goldilocks::new));
+        assert_eq!(got.map(Goldilocks::get), want.map(|x| x.as_canonical_u64()));
+    }
+    for k in 0..20_000 {
+        let a: [u64; 16] = match k {
+            0 => [0; 16],
+            1 => [p - 1; 16],
+            2 => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+            _ => r.limbs_gl(),
+        };
+        let mut got = a.map(gl);
+        goldilocks::poseidon2::permute_16(&mut got);
+        let want = p16.permute(a.map(P3Goldilocks::new));
+        assert_eq!(got.map(Goldilocks::get), want.map(|x| x.as_canonical_u64()));
+    }
+
+    // Verify compress and hash against direct permute definitions
+    let l: [Goldilocks; 4] = r.limbs_gl::<4>().map(gl);
+    let ri: [Goldilocks; 4] = r.limbs_gl::<4>().map(gl);
+    let dom = gl(r.limb_gl());
+    {
+        let mut st = [l[0], l[1], l[2], l[3], ri[0], ri[1], ri[2], ri[3]];
+        goldilocks::poseidon2::w8::permute(&mut st);
+        assert_eq!(
+            goldilocks::poseidon2::w8::compress(&l, &ri),
+            [st[0], st[1], st[2], st[3]]
+        );
+    }
+    {
+        let mut st = [Goldilocks::ZERO; 12];
+        st[0..4].copy_from_slice(&l);
+        st[4..8].copy_from_slice(&ri);
+        st[11] = dom;
+        goldilocks::poseidon2::w12::permute(&mut st);
+        assert_eq!(
+            goldilocks::poseidon2::w12::compress(dom, &l, &ri),
+            [st[0], st[1], st[2], st[3]]
+        );
+    }
+    {
+        let mut st = [Goldilocks::ZERO; 16];
+        st[0..4].copy_from_slice(&l);
+        st[4..8].copy_from_slice(&ri);
+        st[15] = dom;
+        goldilocks::poseidon2::w16::permute(&mut st);
+        assert_eq!(
+            goldilocks::poseidon2::w16::compress(dom, &l, &ri),
+            [st[0], st[1], st[2], st[3]]
+        );
+    }
+    for len in [0usize, 1, 3, 4, 5, 8, 9, 12, 13, 25] {
+        let inp: Vec<Goldilocks> = (0..len).map(|_| gl(r.limb_gl())).collect();
+        // w8
+        let mut st8 = [Goldilocks::ZERO; 8];
+        st8[4] = dom;
+        st8[5] = Goldilocks::reduce(len as u64);
+        if inp.is_empty() {
+            goldilocks::poseidon2::w8::permute(&mut st8);
+        } else {
+            for ch in inp.chunks(4) {
+                for (j, &v) in ch.iter().enumerate() {
+                    st8[j] = st8[j].add(v);
+                }
+                goldilocks::poseidon2::w8::permute(&mut st8);
+            }
+        }
+        assert_eq!(
+            goldilocks::poseidon2::w8::hash(dom, &inp),
+            [st8[0], st8[1], st8[2], st8[3]]
+        );
+        // w12
+        let mut st12 = [Goldilocks::ZERO; 12];
+        st12[8] = dom;
+        st12[9] = Goldilocks::reduce(len as u64);
+        if inp.is_empty() {
+            goldilocks::poseidon2::w12::permute(&mut st12);
+        } else {
+            for ch in inp.chunks(8) {
+                for (j, &v) in ch.iter().enumerate() {
+                    st12[j] = st12[j].add(v);
+                }
+                goldilocks::poseidon2::w12::permute(&mut st12);
+            }
+        }
+        assert_eq!(
+            goldilocks::poseidon2::w12::hash(dom, &inp),
+            [st12[0], st12[1], st12[2], st12[3]]
+        );
+        // w16
+        let mut st16 = [Goldilocks::ZERO; 16];
+        st16[12] = dom;
+        st16[13] = Goldilocks::reduce(len as u64);
+        if inp.is_empty() {
+            goldilocks::poseidon2::w16::permute(&mut st16);
+        } else {
+            for ch in inp.chunks(12) {
+                for (j, &v) in ch.iter().enumerate() {
+                    st16[j] = st16[j].add(v);
+                }
+                goldilocks::poseidon2::w16::permute(&mut st16);
+            }
+        }
+        assert_eq!(
+            goldilocks::poseidon2::w16::hash(dom, &inp),
+            [st16[0], st16[1], st16[2], st16[3]]
+        );
+    }
 }

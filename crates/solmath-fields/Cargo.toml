@@ -13,10 +13,11 @@ categories = ["cryptography", "no-std::no-alloc", "mathematics"]
 include = ["src/**", "tests/**", "README.md", "LICENSE-*"]
 
 [features]
-default = ["m31", "baby-bear", "koala-bear", "poseidon2"]
+default = ["m31", "baby-bear", "koala-bear", "goldilocks", "poseidon2"]
 m31 = []
 baby-bear = []
 koala-bear = []
+goldilocks = []
 poseidon2 = []
 
 [dependencies]
@@ -24,6 +25,7 @@ poseidon2 = []
 [dev-dependencies]
 p3-baby-bear = "=0.6.1"
 p3-field = "=0.6.1"
+p3-goldilocks = "=0.6.1"
 p3-koala-bear = "=0.6.1"
 p3-mersenne-31 = "=0.6.1"
 p3-poseidon2 = "=0.6.1"

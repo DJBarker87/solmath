@@ -1,0 +1,1130 @@
+//! Poseidon2 over Goldilocks at widths 8, 12, and 16 (`x^7`).
+//!
+//! Constants and matrices match Plonky3 0.6.1 (`default_goldilocks_poseidon2_8`,
+//! `default_goldilocks_poseidon2_12`, and `default_goldilocks_poseidon2_16`).
+
+use super::{add_raw, mul_raw, reduce_lo_hi, square_raw, EPS, P};
+
+pub use w12::permute as permute_12;
+pub use w16::permute as permute_16;
+pub use w8::permute as permute_8;
+
+const HALF_P_PLUS_1: u64 = 0x7FFF_FFFF_8000_0001;
+const PM1_SHR2: u64 = (P - 1) >> 2;
+const PM1_SHR3: u64 = (P - 1) >> 3;
+const PM1_SHR4: u64 = (P - 1) >> 4;
+const PM1_SHR5: u64 = (P - 1) >> 5;
+
+/// S-box `x^7 mod P` (2 squarings + 2 multiplications).
+#[inline(never)]
+pub(crate) fn sbox(x: u64) -> u64 {
+    let x2 = square_raw(x);
+    let x3 = mul_raw(x2, x);
+    let x6 = square_raw(x3);
+    mul_raw(x6, x)
+}
+
+/// Canonical `x / 2 mod P` for `x < P`.
+#[inline(always)]
+const fn div2(x: u64) -> u64 {
+    let r = x & 1;
+    (x >> 1).wrapping_add(r.wrapping_mul(HALF_P_PLUS_1))
+}
+
+/// Canonical `x / 4 mod P` for `x < P`.
+#[inline(always)]
+const fn div4(x: u64) -> u64 {
+    let r = x.wrapping_neg() & 3;
+    (x.wrapping_add(r) >> 2).wrapping_add(r.wrapping_mul(PM1_SHR2))
+}
+
+/// Canonical `x / 8 mod P` for `x < P`.
+#[inline(always)]
+const fn div8(x: u64) -> u64 {
+    let r = x.wrapping_neg() & 7;
+    (x.wrapping_add(r) >> 3).wrapping_add(r.wrapping_mul(PM1_SHR3))
+}
+
+/// Canonical `x / 16 mod P` for `x < P`.
+#[inline(always)]
+const fn div16(x: u64) -> u64 {
+    let r = x.wrapping_neg() & 15;
+    (x.wrapping_add(r) >> 4).wrapping_add(r.wrapping_mul(PM1_SHR4))
+}
+
+/// Canonical `x / 32 mod P` for `x < P`.
+#[inline(always)]
+const fn div32(x: u64) -> u64 {
+    let r = x.wrapping_neg() & 31;
+    (x.wrapping_add(r) >> 5).wrapping_add(r.wrapping_mul(PM1_SHR5))
+}
+
+/// Canonical `x / 2^32 mod P` for `x < P`.
+#[inline(always)]
+const fn div2_32(x: u64) -> u64 {
+    let r = x.wrapping_neg() & EPS;
+    (x.wrapping_add(r) >> 32).wrapping_add(r.wrapping_mul(EPS))
+}
+
+/// Reduce `s_raw` and `s_hi` representing the sum of at most 16 canonical `u64`
+/// elements (`s_raw = sum x mod 2^64`, `s_hi = sum (x >> 32)`).
+#[inline(always)]
+const fn reduce_sum(s_raw: u64, s_hi: u64) -> u64 {
+    let s_lo = s_raw.wrapping_sub(s_hi << 32);
+    let m1 = s_hi.wrapping_add(s_lo >> 32);
+    let lo = (s_lo & EPS) | (m1 << 32);
+    let hi = m1 >> 32;
+    reduce_lo_hi(lo, hi)
+}
+
+/// Apply the 4x4 MDS block `[2 3 1 1; 1 2 3 1; 1 1 2 3; 3 1 1 2]` to four
+/// canonical lanes.
+#[inline(never)]
+fn block4(a: u64, b: u64, c: u64, d: u64) -> [u64; 4] {
+    let t01 = add_raw(a, b);
+    let t23 = add_raw(c, d);
+    let t0123 = add_raw(t01, t23);
+    let t01123 = add_raw(t0123, b);
+    let t01233 = add_raw(t0123, d);
+    [
+        add_raw(t01123, t01),
+        add_raw(t01123, add_raw(c, c)),
+        add_raw(t01233, t23),
+        add_raw(t01233, add_raw(a, a)),
+    ]
+}
+
+/// Poseidon2 over Goldilocks at width 8: 8 full rounds, 22 partial rounds, `x^7`.
+///
+/// Matches Plonky3's `default_goldilocks_poseidon2_8`.
+pub mod w8 {
+    use super::super::{add_raw, sub_raw, Goldilocks};
+    use super::{block4, div2, reduce_sum, sbox};
+
+    /// Permutation state width in `Goldilocks` elements.
+    pub const WIDTH: usize = 8;
+    /// Sponge rate in field elements.
+    pub const RATE: usize = 4;
+    /// Digest length in field elements.
+    pub const DIGEST: usize = 4;
+    /// Four-element `Goldilocks` width-8 Poseidon2 digest.
+    pub type Digest = [Goldilocks; DIGEST];
+
+    const INITIAL: [[u64; 8]; 4] = [
+        [
+            0xdd5743e7f2a5a5d9,
+            0xcb3a864e58ada44b,
+            0xffa2449ed32f8cdc,
+            0x42025f65d6bd13ee,
+            0x7889175e25506323,
+            0x34b98bb03d24b737,
+            0xbdcc535ecc4faa2a,
+            0x5b20ad869fc0d033,
+        ],
+        [
+            0xf1dda5b9259dfcb4,
+            0x27515210be112d59,
+            0x4227d1718c766c3f,
+            0x26d333161a5bd794,
+            0x49b938957bf4b026,
+            0x4a56b5938b213669,
+            0x1120426b48c8353d,
+            0x6b323c3f10a56cad,
+        ],
+        [
+            0xce57d6245ddca6b2,
+            0xb1fc8d402bba1eb1,
+            0xb5c5096ca959bd04,
+            0x6db55cd306d31f7f,
+            0xc49d293a81cb9641,
+            0x1ce55a4fe979719f,
+            0xa92e60a9d178a4d1,
+            0x002cc64973bcfd8c,
+        ],
+        [
+            0xcea721cce82fb11b,
+            0xe5b55eb8098ece81,
+            0x4e30525c6f1ddd66,
+            0x43c6702827070987,
+            0xaca68430a7b5762a,
+            0x3674238634df9c93,
+            0x88cee1c825e33433,
+            0xde99ae8d74b57176,
+        ],
+    ];
+
+    const FINAL: [[u64; 8]; 4] = [
+        [
+            0x014ef1197d341346,
+            0x9725e20825d07394,
+            0xfdb25aef2c5bae3b,
+            0xbe5402dc598c971e,
+            0x93a5711f04cdca3d,
+            0xc45a9a5b2f8fb97b,
+            0xfe8946a924933545,
+            0x2af997a27369091c,
+        ],
+        [
+            0xaa62c88e0b294011,
+            0x058eb9d810ce9f74,
+            0xb3cb23eced349ae4,
+            0xa3648177a77b4a84,
+            0x43153d905992d95d,
+            0xf4e2a97cda44aa4b,
+            0x5baa2702b908682f,
+            0x082923bdf4f750d1,
+        ],
+        [
+            0x98ae09a325893803,
+            0xf8a6475077968838,
+            0xceb0735bf00b2c5f,
+            0x0a1a5d953888e072,
+            0x2fcb190489f94475,
+            0xb5be06270dec69fc,
+            0x739cb934b09acf8b,
+            0x537750b75ec7f25b,
+        ],
+        [
+            0xe9dd318bae1f3961,
+            0xf7462137299efe1a,
+            0xb1f6b8eee9adb940,
+            0xbdebcc8a809dfe6b,
+            0x40fc1f791b178113,
+            0x3ac1c3362d014864,
+            0x9a016184bdb8aeba,
+            0x95f2394459fbc25e,
+        ],
+    ];
+
+    const INTERNAL: [u64; 22] = [
+        0x488897d85ff51f56,
+        0x1140737ccb162218,
+        0xa7eeb9215866ed35,
+        0x9bd2976fee49fcc9,
+        0xc0c8f0de580a3fcc,
+        0x4fb2dae6ee8fc793,
+        0x343a89f35f37395b,
+        0x223b525a77ca72c8,
+        0x56ccb62574aaa918,
+        0xc4d507d8027af9ed,
+        0xa080673cf0b7e95c,
+        0xf0184884eb70dcf8,
+        0x044f10b0cb3d5c69,
+        0xe9e3f7993938f186,
+        0x1b761c80e772f459,
+        0x606cec607a1b5fac,
+        0x14a0c2e1d45f03cd,
+        0x4eace8855398574f,
+        0xf905ca7103eff3e6,
+        0xf8c8f8d20862c059,
+        0xb524fe8bdd678e5a,
+        0xfbb7865901a1ec41,
+    ];
+
+    #[inline(never)]
+    fn ext_linear(s: &mut [u64; WIDTH]) {
+        let b0 = block4(s[0], s[1], s[2], s[3]);
+        let b1 = block4(s[4], s[5], s[6], s[7]);
+        let mut c = 0usize;
+        while c < 4 {
+            let sum = add_raw(b0[c], b1[c]);
+            s[c] = add_raw(b0[c], sum);
+            s[c.wrapping_add(4)] = add_raw(b1[c], sum);
+            c = c.wrapping_add(1);
+        }
+    }
+
+    #[inline(never)]
+    fn full_round(s: &mut [u64; WIDTH], rc: &[u64; WIDTH]) {
+        let mut i = 0usize;
+        while i < WIDTH {
+            s[i] = sbox(add_raw(s[i], rc[i]));
+            i = i.wrapping_add(1);
+        }
+        ext_linear(s);
+    }
+
+    /// One partial round for width 8.
+    ///
+    /// Diagonal `V = [-2, 1, 2, 1/2, 3, -1/2, -3, -4]`.
+    #[inline(never)]
+    fn partial_step(s: &mut [u64; WIDTH], rest: u64, rc: u64) -> u64 {
+        let x0 = sbox(add_raw(s[0], rc));
+        let sum = add_raw(rest, x0);
+        s[0] = sub_raw(rest, x0);
+
+        let mut r_raw = 0u64;
+        let mut r_hi = 0u64;
+
+        let v1 = add_raw(sum, s[1]);
+        s[1] = v1;
+        r_raw = r_raw.wrapping_add(v1);
+        r_hi = r_hi.wrapping_add(v1 >> 32);
+
+        let s2 = s[2];
+        let v2 = add_raw(sum, add_raw(s2, s2));
+        s[2] = v2;
+        r_raw = r_raw.wrapping_add(v2);
+        r_hi = r_hi.wrapping_add(v2 >> 32);
+
+        let v3 = add_raw(sum, div2(s[3]));
+        s[3] = v3;
+        r_raw = r_raw.wrapping_add(v3);
+        r_hi = r_hi.wrapping_add(v3 >> 32);
+
+        let s4 = s[4];
+        let v4 = add_raw(sum, add_raw(add_raw(s4, s4), s4));
+        s[4] = v4;
+        r_raw = r_raw.wrapping_add(v4);
+        r_hi = r_hi.wrapping_add(v4 >> 32);
+
+        let v5 = sub_raw(sum, div2(s[5]));
+        s[5] = v5;
+        r_raw = r_raw.wrapping_add(v5);
+        r_hi = r_hi.wrapping_add(v5 >> 32);
+
+        let s6 = s[6];
+        let v6 = sub_raw(sum, add_raw(add_raw(s6, s6), s6));
+        s[6] = v6;
+        r_raw = r_raw.wrapping_add(v6);
+        r_hi = r_hi.wrapping_add(v6 >> 32);
+
+        let s7 = s[7];
+        let two_s7 = add_raw(s7, s7);
+        let v7 = sub_raw(sum, add_raw(two_s7, two_s7));
+        s[7] = v7;
+        r_raw = r_raw.wrapping_add(v7);
+        r_hi = r_hi.wrapping_add(v7 >> 32);
+
+        reduce_sum(r_raw, r_hi)
+    }
+
+    #[inline(never)]
+    fn sum_rest(s: &[u64; WIDTH]) -> u64 {
+        let mut r_raw = 0u64;
+        let mut r_hi = 0u64;
+        let mut i = 1usize;
+        while i < WIDTH {
+            let v = s[i];
+            r_raw = r_raw.wrapping_add(v);
+            r_hi = r_hi.wrapping_add(v >> 32);
+            i = i.wrapping_add(1);
+        }
+        reduce_sum(r_raw, r_hi)
+    }
+
+    /// The width-8 permutation.
+    #[inline(never)]
+    pub fn permute(state: &mut [Goldilocks; WIDTH]) {
+        let mut s = [0u64; WIDTH];
+        let mut i = 0usize;
+        while i < WIDTH {
+            s[i] = state[i].0;
+            i = i.wrapping_add(1);
+        }
+        ext_linear(&mut s);
+        full_round(&mut s, &INITIAL[0]);
+        full_round(&mut s, &INITIAL[1]);
+        full_round(&mut s, &INITIAL[2]);
+        full_round(&mut s, &INITIAL[3]);
+        let mut rest = sum_rest(&s);
+        let mut r = 0usize;
+        while r < 22 {
+            rest = partial_step(&mut s, rest, INTERNAL[r]);
+            r = r.wrapping_add(1);
+        }
+        full_round(&mut s, &FINAL[0]);
+        full_round(&mut s, &FINAL[1]);
+        full_round(&mut s, &FINAL[2]);
+        full_round(&mut s, &FINAL[3]);
+        let mut i = 0usize;
+        while i < WIDTH {
+            state[i] = Goldilocks(s[i]);
+            i = i.wrapping_add(1);
+        }
+    }
+
+    fn digest(st: &[Goldilocks; WIDTH]) -> Digest {
+        [st[0], st[1], st[2], st[3]]
+    }
+
+    /// Two-to-one compression: `permute(left || right)[..4]`.
+    pub fn compress(left: &Digest, right: &Digest) -> Digest {
+        let mut st = [Goldilocks::ZERO; WIDTH];
+        let mut i = 0usize;
+        while i < DIGEST {
+            st[i] = left[i];
+            st[i.wrapping_add(DIGEST)] = right[i];
+            i = i.wrapping_add(1);
+        }
+        permute(&mut st);
+        digest(&st)
+    }
+
+    /// Sponge hash. The domain and the input length are placed in the capacity.
+    pub fn hash(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
+        let mut st = [Goldilocks::ZERO; WIDTH];
+        st[RATE] = domain;
+        st[RATE + 1] = Goldilocks::reduce(input.len() as u64);
+        if input.is_empty() {
+            permute(&mut st);
+        }
+        let mut at = 0usize;
+        while at < input.len() {
+            let mut lane = 0usize;
+            while lane < RATE && at < input.len() {
+                st[lane] = st[lane].add(input[at]);
+                lane = lane.wrapping_add(1);
+                at = at.wrapping_add(1);
+            }
+            permute(&mut st);
+        }
+        digest(&st)
+    }
+}
+
+/// Poseidon2 over Goldilocks at width 12: 8 full rounds, 22 partial rounds, `x^7`.
+///
+/// Matches Plonky3's `default_goldilocks_poseidon2_12`.
+pub mod w12 {
+    use super::super::{add_raw, sub_raw, Goldilocks};
+    use super::{block4, div2, div4, div8, reduce_sum, sbox};
+
+    /// Permutation state width in `Goldilocks` elements.
+    pub const WIDTH: usize = 12;
+    /// Sponge rate in field elements.
+    pub const RATE: usize = 8;
+    /// Digest length in field elements.
+    pub const DIGEST: usize = 4;
+    /// Four-element `Goldilocks` width-12 Poseidon2 digest.
+    pub type Digest = [Goldilocks; DIGEST];
+
+    const INITIAL: [[u64; 12]; 4] = [
+        [
+            0x13dcf33aba214f46,
+            0x30b3b654a1da6d83,
+            0x1fc634ada6159b56,
+            0x937459964dc03466,
+            0xedd2ef2ca7949924,
+            0xede9affde0e22f68,
+            0x8515b9d6bac9282d,
+            0x6b5c07b4e9e900d8,
+            0x1ec66368838c8a08,
+            0x9042367d80d1fbab,
+            0x400283564a3c3799,
+            0x4a00be0466bca75e,
+        ],
+        [
+            0x7913beee58e3817f,
+            0xf545e88532237d90,
+            0x22f8cb8736042005,
+            0x6f04990e247a2623,
+            0xfe22e87ba37c38cd,
+            0xd20e32c85ffe2815,
+            0x117227674048fe73,
+            0x4e9fb7ea98a6b145,
+            0xe0866c232b8af08b,
+            0x00bbc77916884964,
+            0x7031c0fb990d7116,
+            0x240a9e87cf35108f,
+        ],
+        [
+            0x2e6363a5a12244b3,
+            0x5e1c3787d1b5011c,
+            0x4132660e2a196e8b,
+            0x3a013b648d3d4327,
+            0xf79839f49888ea43,
+            0xfe85658ebafe1439,
+            0xb6889825a14240bd,
+            0x578453605541382b,
+            0x4508cda8f6b63ce9,
+            0x9c3ef35848684c91,
+            0x0812bde23c87178c,
+            0xfe49638f7f722c14,
+        ],
+        [
+            0x8e3f688ce885cbf5,
+            0xb8e110acf746a87d,
+            0xb4b2e8973a6dabef,
+            0x9e714c5da3d462ec,
+            0x6438f9033d3d0c15,
+            0x24312f7cf1a27199,
+            0x23f843bb47acbf71,
+            0x9183f11a34be9f01,
+            0x839062fbb9d45dbf,
+            0x24b56e7e6c2e43fa,
+            0xe1683da61c962a72,
+            0xa95c63971a19bfa7,
+        ],
+    ];
+
+    const FINAL: [[u64; 12]; 4] = [
+        [
+            0xc68be7c94882a24d,
+            0xaf996d5d5cdaedd9,
+            0x9717f025e7daf6a5,
+            0x6436679e6e7216f4,
+            0x8a223d99047af267,
+            0xbb512e35a133ba9a,
+            0xfbbf44097671aa03,
+            0xf04058ebf6811e61,
+            0x5cca84703fac7ffb,
+            0x9b55c7945de6469f,
+            0x8e05bf09808e934f,
+            0x2ea900de876307d7,
+        ],
+        [
+            0x7748fff2b38dfb89,
+            0x6b99a676dd3b5d81,
+            0xac4bb7c627cf7c13,
+            0xadb6ebe5e9e2f5ba,
+            0x2d33378cafa24ae3,
+            0x1e5b73807543f8c2,
+            0x09208814bfebb10f,
+            0x782e64b6bb5b93dd,
+            0xadd5a48eac90b50f,
+            0xadd4c54c736ea4b1,
+            0xd58dbb86ed817fd8,
+            0x6d5ed1a533f34ddd,
+        ],
+        [
+            0x28686aa3e36b7cb9,
+            0x591abd3476689f36,
+            0x047d766678f13875,
+            0xa2a11112625f5b49,
+            0x21fd10a3f8304958,
+            0xf9b40711443b0280,
+            0xd2697eb8b2bde88e,
+            0x3493790b51731b3f,
+            0x11caf9dd73764023,
+            0x7acfb8f72878164e,
+            0x744ec4db23cefc26,
+            0x1e00e58f422c6340,
+        ],
+        [
+            0x21dd28d906a62dda,
+            0xf32a46ab5f465b5f,
+            0xbfce13201f3f7e6b,
+            0xf30d2e7adb5304e2,
+            0xecdf4ee4abad48e9,
+            0xf94e82182d395019,
+            0x4ee52e3744d887c5,
+            0xa1341c7cac0083b2,
+            0x2302fb26c30c834a,
+            0xaea3c587273bf7d3,
+            0xf798e24961823ec7,
+            0x962deba3e9a2cd94,
+        ],
+    ];
+
+    const INTERNAL: [u64; 22] = [
+        0x4adf842aa75d4316,
+        0xf8fbb871aa4ab4eb,
+        0x68e85b6eb2dd6aeb,
+        0x07a0b06b2d270380,
+        0xd94e0228bd282de4,
+        0x8bdd91d3250c5278,
+        0x209c68b88bba778f,
+        0xb5e18cdab77f3877,
+        0xb296a3e808da93fa,
+        0x8370ecbda11a327e,
+        0x3f9075283775dad8,
+        0xb78095bb23c6aa84,
+        0x3f36b9fe72ad4e5f,
+        0x69bc96780b10b553,
+        0x3f1d341f2eb7b881,
+        0x4e939e9815838818,
+        0xda366b3ae2a31604,
+        0xbc89db1e7287d509,
+        0x6102f411f9ef5659,
+        0x58725c5e7ac1f0ab,
+        0x0df5856c798883e7,
+        0xf7bb62a8da4c961b,
+    ];
+
+    #[inline(never)]
+    fn ext_linear(s: &mut [u64; WIDTH]) {
+        let b0 = block4(s[0], s[1], s[2], s[3]);
+        let b1 = block4(s[4], s[5], s[6], s[7]);
+        let b2 = block4(s[8], s[9], s[10], s[11]);
+        let mut c = 0usize;
+        while c < 4 {
+            let sum = add_raw(add_raw(b0[c], b1[c]), b2[c]);
+            s[c] = add_raw(b0[c], sum);
+            s[c.wrapping_add(4)] = add_raw(b1[c], sum);
+            s[c.wrapping_add(8)] = add_raw(b2[c], sum);
+            c = c.wrapping_add(1);
+        }
+    }
+
+    #[inline(never)]
+    fn full_round(s: &mut [u64; WIDTH], rc: &[u64; WIDTH]) {
+        let mut i = 0usize;
+        while i < WIDTH {
+            s[i] = sbox(add_raw(s[i], rc[i]));
+            i = i.wrapping_add(1);
+        }
+        ext_linear(s);
+    }
+
+    /// One partial round for width 12.
+    ///
+    /// Diagonal `V = [-2, 1, 2, 1/2, 3, 4, -1/2, -3, -4, 1/4, -1/4, 1/8]`.
+    #[inline(never)]
+    fn partial_step(s: &mut [u64; WIDTH], rest: u64, rc: u64) -> u64 {
+        let x0 = sbox(add_raw(s[0], rc));
+        let sum = add_raw(rest, x0);
+        s[0] = sub_raw(rest, x0);
+
+        let mut r_raw = 0u64;
+        let mut r_hi = 0u64;
+
+        let v1 = add_raw(sum, s[1]);
+        s[1] = v1;
+        r_raw = r_raw.wrapping_add(v1);
+        r_hi = r_hi.wrapping_add(v1 >> 32);
+
+        let s2 = s[2];
+        let v2 = add_raw(sum, add_raw(s2, s2));
+        s[2] = v2;
+        r_raw = r_raw.wrapping_add(v2);
+        r_hi = r_hi.wrapping_add(v2 >> 32);
+
+        let v3 = add_raw(sum, div2(s[3]));
+        s[3] = v3;
+        r_raw = r_raw.wrapping_add(v3);
+        r_hi = r_hi.wrapping_add(v3 >> 32);
+
+        let s4 = s[4];
+        let v4 = add_raw(sum, add_raw(add_raw(s4, s4), s4));
+        s[4] = v4;
+        r_raw = r_raw.wrapping_add(v4);
+        r_hi = r_hi.wrapping_add(v4 >> 32);
+
+        let s5 = s[5];
+        let two_s5 = add_raw(s5, s5);
+        let v5 = add_raw(sum, add_raw(two_s5, two_s5));
+        s[5] = v5;
+        r_raw = r_raw.wrapping_add(v5);
+        r_hi = r_hi.wrapping_add(v5 >> 32);
+
+        let v6 = sub_raw(sum, div2(s[6]));
+        s[6] = v6;
+        r_raw = r_raw.wrapping_add(v6);
+        r_hi = r_hi.wrapping_add(v6 >> 32);
+
+        let s7 = s[7];
+        let v7 = sub_raw(sum, add_raw(add_raw(s7, s7), s7));
+        s[7] = v7;
+        r_raw = r_raw.wrapping_add(v7);
+        r_hi = r_hi.wrapping_add(v7 >> 32);
+
+        let s8 = s[8];
+        let two_s8 = add_raw(s8, s8);
+        let v8 = sub_raw(sum, add_raw(two_s8, two_s8));
+        s[8] = v8;
+        r_raw = r_raw.wrapping_add(v8);
+        r_hi = r_hi.wrapping_add(v8 >> 32);
+
+        let v9 = add_raw(sum, div4(s[9]));
+        s[9] = v9;
+        r_raw = r_raw.wrapping_add(v9);
+        r_hi = r_hi.wrapping_add(v9 >> 32);
+
+        let v10 = sub_raw(sum, div4(s[10]));
+        s[10] = v10;
+        r_raw = r_raw.wrapping_add(v10);
+        r_hi = r_hi.wrapping_add(v10 >> 32);
+
+        let v11 = add_raw(sum, div8(s[11]));
+        s[11] = v11;
+        r_raw = r_raw.wrapping_add(v11);
+        r_hi = r_hi.wrapping_add(v11 >> 32);
+
+        reduce_sum(r_raw, r_hi)
+    }
+
+    #[inline(never)]
+    fn sum_rest(s: &[u64; WIDTH]) -> u64 {
+        let mut r_raw = 0u64;
+        let mut r_hi = 0u64;
+        let mut i = 1usize;
+        while i < WIDTH {
+            let v = s[i];
+            r_raw = r_raw.wrapping_add(v);
+            r_hi = r_hi.wrapping_add(v >> 32);
+            i = i.wrapping_add(1);
+        }
+        reduce_sum(r_raw, r_hi)
+    }
+
+    /// The width-12 permutation.
+    #[inline(never)]
+    pub fn permute(state: &mut [Goldilocks; WIDTH]) {
+        let mut s = [0u64; WIDTH];
+        let mut i = 0usize;
+        while i < WIDTH {
+            s[i] = state[i].0;
+            i = i.wrapping_add(1);
+        }
+        ext_linear(&mut s);
+        full_round(&mut s, &INITIAL[0]);
+        full_round(&mut s, &INITIAL[1]);
+        full_round(&mut s, &INITIAL[2]);
+        full_round(&mut s, &INITIAL[3]);
+        let mut rest = sum_rest(&s);
+        let mut r = 0usize;
+        while r < 22 {
+            rest = partial_step(&mut s, rest, INTERNAL[r]);
+            r = r.wrapping_add(1);
+        }
+        full_round(&mut s, &FINAL[0]);
+        full_round(&mut s, &FINAL[1]);
+        full_round(&mut s, &FINAL[2]);
+        full_round(&mut s, &FINAL[3]);
+        let mut i = 0usize;
+        while i < WIDTH {
+            state[i] = Goldilocks(s[i]);
+            i = i.wrapping_add(1);
+        }
+    }
+
+    fn digest(st: &[Goldilocks; WIDTH]) -> Digest {
+        [st[0], st[1], st[2], st[3]]
+    }
+
+    /// Two-to-one compression: `permute(left || right || 0 || .. || domain)[..4]`.
+    pub fn compress(domain: Goldilocks, left: &Digest, right: &Digest) -> Digest {
+        let mut st = [Goldilocks::ZERO; WIDTH];
+        let mut i = 0usize;
+        while i < DIGEST {
+            st[i] = left[i];
+            st[i.wrapping_add(DIGEST)] = right[i];
+            i = i.wrapping_add(1);
+        }
+        st[11] = domain;
+        permute(&mut st);
+        digest(&st)
+    }
+
+    /// Sponge hash. The domain and the input length are placed in the capacity.
+    pub fn hash(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
+        let mut st = [Goldilocks::ZERO; WIDTH];
+        st[RATE] = domain;
+        st[RATE + 1] = Goldilocks::reduce(input.len() as u64);
+        if input.is_empty() {
+            permute(&mut st);
+        }
+        let mut at = 0usize;
+        while at < input.len() {
+            let mut lane = 0usize;
+            while lane < RATE && at < input.len() {
+                st[lane] = st[lane].add(input[at]);
+                lane = lane.wrapping_add(1);
+                at = at.wrapping_add(1);
+            }
+            permute(&mut st);
+        }
+        digest(&st)
+    }
+}
+
+/// Poseidon2 over Goldilocks at width 16: 8 full rounds, 22 partial rounds, `x^7`.
+///
+/// Matches Plonky3's `default_goldilocks_poseidon2_16`.
+pub mod w16 {
+    use super::super::{add_raw, sub_raw, Goldilocks};
+    use super::{block4, div16, div2, div2_32, div32, div8, reduce_sum, sbox};
+
+    /// Permutation state width in `Goldilocks` elements.
+    pub const WIDTH: usize = 16;
+    /// Sponge rate in field elements.
+    pub const RATE: usize = 12;
+    /// Digest length in field elements.
+    pub const DIGEST: usize = 4;
+    /// Four-element `Goldilocks` width-16 Poseidon2 digest.
+    pub type Digest = [Goldilocks; DIGEST];
+
+    const INITIAL: [[u64; 16]; 4] = [
+        [
+            0x15ebea3fc73397c3,
+            0xd73cd9fbfe8e275c,
+            0x8c096bfce77f6c26,
+            0x4e128f68b53d8fea,
+            0x29b779a36b2763f6,
+            0xfe2adc6fb65acd08,
+            0x8d2520e725ad0955,
+            0x1c2392b214624d2a,
+            0x37482118206dcc6e,
+            0x2f829bed19be019a,
+            0x2fe298cb6f8159b0,
+            0x2bbad982deccdbbf,
+            0xbad568b8cc60a81e,
+            0xb86a814265baad10,
+            0xbec2005513b3acb3,
+            0x6bf89b59a07c2a94,
+        ],
+        [
+            0xa25deeb835e230f5,
+            0x3c5bad8512b8b12a,
+            0x7230f73c3cb7a4f2,
+            0xa70c87f095c74d0f,
+            0x6b7606b830bb2e80,
+            0x6cd467cfc4f24274,
+            0xfeed794df42a9b0a,
+            0x8cf7cf6163b7dbd3,
+            0x9a6e9dda597175a0,
+            0xaa52295a684faf7b,
+            0x017b811cc3589d8d,
+            0x55bfb699b6181648,
+            0xc2ccaf71501c2421,
+            0x1707950327596402,
+            0xdd2fcdcd42a8229f,
+            0x8b9d7d5b27778a21,
+        ],
+        [
+            0xac9a05525f9cf512,
+            0x2ba125c58627b5e8,
+            0xc74e91250a8147a5,
+            0xa3e64b640d5bb384,
+            0xf53047d18d1f9292,
+            0xbaaeddacae3a6374,
+            0xf2d0914a808b3db1,
+            0x18af1a3742bfa3b0,
+            0x9a621ef50c55bdb8,
+            0xc615f4d1cc5466f3,
+            0xb7fbac19a35cf793,
+            0xd2b1a15ba517e46d,
+            0x4a290c4d7fd26f6f,
+            0x4f0cf1bb1770c4c4,
+            0x548345386cd377f5,
+            0x33978d2789fddd42,
+        ],
+        [
+            0xab78c59deb77e211,
+            0xc485b2a933d2be7f,
+            0xbde3792c00c03c53,
+            0xab4cefe8f893d247,
+            0xc5c0e752eab7f85f,
+            0xdbf5a76f893bafea,
+            0xa91f6003e3d984de,
+            0x099539077f311e87,
+            0x097ec52232f9559e,
+            0x53641bdf8991e48c,
+            0x2afe9711d5ed9d7c,
+            0xa7b13d3661b5d117,
+            0x5a0e243fe7af6556,
+            0x1076fae8932d5f00,
+            0x9b53a83d434934e3,
+            0xed3fd595a3c0344a,
+        ],
+    ];
+
+    const FINAL: [[u64; 16]; 4] = [
+        [
+            0xdacf46dc1c31a045,
+            0x5d2e3c121eb387f2,
+            0x51f8b0658b124499,
+            0x1e7dbd1daa72167d,
+            0x8275015a25c55b88,
+            0xe8521c24ac7a70b3,
+            0x6521d121c40b3f67,
+            0xac12de797de135b0,
+            0xafa28ead79f6ed6a,
+            0x685174a7a8d26f0b,
+            0xeff92a08d35d9874,
+            0x3058734b76dd123a,
+            0xfa55dcfba429f79c,
+            0x559294d4324c7728,
+            0x7a770f53012dc178,
+            0xedd8f7c408f3883b,
+        ],
+        [
+            0x39b533cf8d795fa5,
+            0x160ef9de243a8c0a,
+            0x431d52da6215fe3f,
+            0x54c51a2a2ef6d528,
+            0x9b13892b46ff9d16,
+            0x263c46fcee210289,
+            0xb738c96d25aabdc4,
+            0x5c33a5203996d38f,
+            0x2626496e7c98d8dd,
+            0xc669e0a52785903a,
+            0xaecde726c8ae1f47,
+            0x039343ef3a81e999,
+            0x2615ceaf044a54f9,
+            0x7e41e834662b66e1,
+            0x4ca5fd4895335783,
+            0x64b334d02916f2b0,
+        ],
+        [
+            0x87268837389a6981,
+            0x034b75bcb20a6274,
+            0x58e658296cc2cd6e,
+            0xe2d0f759acc31df4,
+            0x81a652e435093e20,
+            0x0b72b6e0172eaf47,
+            0x4aec43cec577d66d,
+            0xde78365b028a84e6,
+            0x444e19569adc0ee4,
+            0x942b2451fa40d1da,
+            0xe24506623ea5bd6c,
+            0x082854bf2ef7c743,
+            0x69dbbc566f59d62e,
+            0x248c38d02a7b5cb2,
+            0x4f4e8f8c09d15edb,
+            0xd96682f188d310cf,
+        ],
+        [
+            0x6f9a25d56818b54c,
+            0xb6cefed606546cd9,
+            0x5bc07523da38a67b,
+            0x7df5a3c35b8111cf,
+            0xaaa2cc5d4db34bb0,
+            0x9e673ff22a4653f8,
+            0xbd8b278d60739c62,
+            0xe10d20f6925b8815,
+            0xf6c87b91dd4da2bf,
+            0xfed623e2f71b6f1a,
+            0xa0f02fa52a94d0d3,
+            0xbb5794711b39fa16,
+            0xd3b94fba9d005c7f,
+            0x15a26e89fad946c9,
+            0xf3cb87db8a67cf49,
+            0x400d2bf56aa2a577,
+        ],
+    ];
+
+    const INTERNAL: [u64; 22] = [
+        0x28eff4b01103d100,
+        0x60400ca3e2685a45,
+        0x1c8636beb3389b84,
+        0xac1332b60e13eff0,
+        0x2adafcc364e20f87,
+        0x79ffc2b14054ea0b,
+        0x3f98e4c0908f0a05,
+        0xcdb230bc4e8a06c4,
+        0x1bcaf7705b152a74,
+        0xd9bca249a82a7470,
+        0x91e24af19bf82551,
+        0xa62b43ba5cb78858,
+        0xb4898117472e797f,
+        0xb3228bca606cdaa0,
+        0x844461051bca39c9,
+        0xf3411581f6617d68,
+        0xf7fd50646782b533,
+        0x6ca664253c18fb48,
+        0x2d2fcdec0886a08f,
+        0x29da00dd799b575e,
+        0x47d966cc3b6e1e93,
+        0xde884e9a17ced59e,
+    ];
+
+    #[inline(never)]
+    fn ext_linear(s: &mut [u64; WIDTH]) {
+        let b0 = block4(s[0], s[1], s[2], s[3]);
+        let b1 = block4(s[4], s[5], s[6], s[7]);
+        let b2 = block4(s[8], s[9], s[10], s[11]);
+        let b3 = block4(s[12], s[13], s[14], s[15]);
+        let mut c = 0usize;
+        while c < 4 {
+            let sum = add_raw(add_raw(b0[c], b1[c]), add_raw(b2[c], b3[c]));
+            s[c] = add_raw(b0[c], sum);
+            s[c.wrapping_add(4)] = add_raw(b1[c], sum);
+            s[c.wrapping_add(8)] = add_raw(b2[c], sum);
+            s[c.wrapping_add(12)] = add_raw(b3[c], sum);
+            c = c.wrapping_add(1);
+        }
+    }
+
+    #[inline(never)]
+    fn full_round(s: &mut [u64; WIDTH], rc: &[u64; WIDTH]) {
+        let mut i = 0usize;
+        while i < WIDTH {
+            s[i] = sbox(add_raw(s[i], rc[i]));
+            i = i.wrapping_add(1);
+        }
+        ext_linear(s);
+    }
+
+    /// One partial round for width 16.
+    ///
+    /// Diagonal `V = [-2, 1, 2, 1/2, 3, 4, -1/2, -3, -4, 1/8, 1/16, 1/32, -1/8, -1/16, -1/32, 1/2^32]`.
+    #[inline(never)]
+    fn partial_step(s: &mut [u64; WIDTH], rest: u64, rc: u64) -> u64 {
+        let x0 = sbox(add_raw(s[0], rc));
+        let sum = add_raw(rest, x0);
+        s[0] = sub_raw(rest, x0);
+
+        let mut r_raw = 0u64;
+        let mut r_hi = 0u64;
+
+        let v1 = add_raw(sum, s[1]);
+        s[1] = v1;
+        r_raw = r_raw.wrapping_add(v1);
+        r_hi = r_hi.wrapping_add(v1 >> 32);
+
+        let s2 = s[2];
+        let v2 = add_raw(sum, add_raw(s2, s2));
+        s[2] = v2;
+        r_raw = r_raw.wrapping_add(v2);
+        r_hi = r_hi.wrapping_add(v2 >> 32);
+
+        let v3 = add_raw(sum, div2(s[3]));
+        s[3] = v3;
+        r_raw = r_raw.wrapping_add(v3);
+        r_hi = r_hi.wrapping_add(v3 >> 32);
+
+        let s4 = s[4];
+        let v4 = add_raw(sum, add_raw(add_raw(s4, s4), s4));
+        s[4] = v4;
+        r_raw = r_raw.wrapping_add(v4);
+        r_hi = r_hi.wrapping_add(v4 >> 32);
+
+        let s5 = s[5];
+        let two_s5 = add_raw(s5, s5);
+        let v5 = add_raw(sum, add_raw(two_s5, two_s5));
+        s[5] = v5;
+        r_raw = r_raw.wrapping_add(v5);
+        r_hi = r_hi.wrapping_add(v5 >> 32);
+
+        let v6 = sub_raw(sum, div2(s[6]));
+        s[6] = v6;
+        r_raw = r_raw.wrapping_add(v6);
+        r_hi = r_hi.wrapping_add(v6 >> 32);
+
+        let s7 = s[7];
+        let v7 = sub_raw(sum, add_raw(add_raw(s7, s7), s7));
+        s[7] = v7;
+        r_raw = r_raw.wrapping_add(v7);
+        r_hi = r_hi.wrapping_add(v7 >> 32);
+
+        let s8 = s[8];
+        let two_s8 = add_raw(s8, s8);
+        let v8 = sub_raw(sum, add_raw(two_s8, two_s8));
+        s[8] = v8;
+        r_raw = r_raw.wrapping_add(v8);
+        r_hi = r_hi.wrapping_add(v8 >> 32);
+
+        let v9 = add_raw(sum, div8(s[9]));
+        s[9] = v9;
+        r_raw = r_raw.wrapping_add(v9);
+        r_hi = r_hi.wrapping_add(v9 >> 32);
+
+        let v10 = add_raw(sum, div16(s[10]));
+        s[10] = v10;
+        r_raw = r_raw.wrapping_add(v10);
+        r_hi = r_hi.wrapping_add(v10 >> 32);
+
+        let v11 = add_raw(sum, div32(s[11]));
+        s[11] = v11;
+        r_raw = r_raw.wrapping_add(v11);
+        r_hi = r_hi.wrapping_add(v11 >> 32);
+
+        let v12 = sub_raw(sum, div8(s[12]));
+        s[12] = v12;
+        r_raw = r_raw.wrapping_add(v12);
+        r_hi = r_hi.wrapping_add(v12 >> 32);
+
+        let v13 = sub_raw(sum, div16(s[13]));
+        s[13] = v13;
+        r_raw = r_raw.wrapping_add(v13);
+        r_hi = r_hi.wrapping_add(v13 >> 32);
+
+        let v14 = sub_raw(sum, div32(s[14]));
+        s[14] = v14;
+        r_raw = r_raw.wrapping_add(v14);
+        r_hi = r_hi.wrapping_add(v14 >> 32);
+
+        let v15 = add_raw(sum, div2_32(s[15]));
+        s[15] = v15;
+        r_raw = r_raw.wrapping_add(v15);
+        r_hi = r_hi.wrapping_add(v15 >> 32);
+
+        reduce_sum(r_raw, r_hi)
+    }
+
+    #[inline(never)]
+    fn sum_rest(s: &[u64; WIDTH]) -> u64 {
+        let mut r_raw = 0u64;
+        let mut r_hi = 0u64;
+        let mut i = 1usize;
+        while i < WIDTH {
+            let v = s[i];
+            r_raw = r_raw.wrapping_add(v);
+            r_hi = r_hi.wrapping_add(v >> 32);
+            i = i.wrapping_add(1);
+        }
+        reduce_sum(r_raw, r_hi)
+    }
+
+    /// The width-16 permutation.
+    #[inline(never)]
+    pub fn permute(state: &mut [Goldilocks; WIDTH]) {
+        let mut s = [0u64; WIDTH];
+        let mut i = 0usize;
+        while i < WIDTH {
+            s[i] = state[i].0;
+            i = i.wrapping_add(1);
+        }
+        ext_linear(&mut s);
+        full_round(&mut s, &INITIAL[0]);
+        full_round(&mut s, &INITIAL[1]);
+        full_round(&mut s, &INITIAL[2]);
+        full_round(&mut s, &INITIAL[3]);
+        let mut rest = sum_rest(&s);
+        let mut r = 0usize;
+        while r < 22 {
+            rest = partial_step(&mut s, rest, INTERNAL[r]);
+            r = r.wrapping_add(1);
+        }
+        full_round(&mut s, &FINAL[0]);
+        full_round(&mut s, &FINAL[1]);
+        full_round(&mut s, &FINAL[2]);
+        full_round(&mut s, &FINAL[3]);
+        let mut i = 0usize;
+        while i < WIDTH {
+            state[i] = Goldilocks(s[i]);
+            i = i.wrapping_add(1);
+        }
+    }
+
+    fn digest(st: &[Goldilocks; WIDTH]) -> Digest {
+        [st[0], st[1], st[2], st[3]]
+    }
+
+    /// Two-to-one compression: `permute(left || right || 0 || .. || domain)[..4]`.
+    pub fn compress(domain: Goldilocks, left: &Digest, right: &Digest) -> Digest {
+        let mut st = [Goldilocks::ZERO; WIDTH];
+        let mut i = 0usize;
+        while i < DIGEST {
+            st[i] = left[i];
+            st[i.wrapping_add(DIGEST)] = right[i];
+            i = i.wrapping_add(1);
+        }
+        st[15] = domain;
+        permute(&mut st);
+        digest(&st)
+    }
+
+    /// Sponge hash. The domain and the input length are placed in the capacity.
+    pub fn hash(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
+        let mut st = [Goldilocks::ZERO; WIDTH];
+        st[RATE] = domain;
+        st[RATE + 1] = Goldilocks::reduce(input.len() as u64);
+        if input.is_empty() {
+            permute(&mut st);
+        }
+        let mut at = 0usize;
+        while at < input.len() {
+            let mut lane = 0usize;
+            while lane < RATE && at < input.len() {
+                st[lane] = st[lane].add(input[at]);
+                lane = lane.wrapping_add(1);
+                at = at.wrapping_add(1);
+            }
+            permute(&mut st);
+        }
+        digest(&st)
+    }
+}
