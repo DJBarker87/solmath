@@ -2,8 +2,9 @@
  "meta": {
   "measured": "all figures are measured compute units from Mollusk; none are estimated",
   "method": "CU(high step count) - CU(low step count), divided by (steps difference x operations per step); setup cancels",
-  "source_revision": "4496ed923bf7ee89a15ec28292c20ea5135b0a7b",
-  "translation_base": "4496ed923bf7ee89a15ec28292c20ea5135b0a7b",
+  "source_revision": "76d49176fca239fafff226af323e0757cbc5c07b",
+  "translation_funs_sha256": "bb81d6e2076494e85b259d113cdeb248d5bdae0a5bd1691756a420d61a339f4d",
+  "translation_types_sha256": "411e6ad15b93e482e6c762157d668fb52332302d006111bbb53787ad71b35b03",
   "src_dirty": false,
   "target": "sbpfv3-solana-solana (sBPF v3)",
   "platform_tools": "ae660768afd467d131776918a1627e18920b230c (Anza platform-tools v1.57; anza-xyz/rust commit)",
@@ -23,21 +24,21 @@
    "library": "solmath-fields",
    "operation": "M31 add",
    "opcode": 1,
-   "cu_overflow_checks_off": 5.34,
-   "cu_overflow_checks_on": 5.34,
+   "cu_overflow_checks_off": 3.12,
+   "cu_overflow_checks_on": 3.12,
    "raw_off": [
     20,
     120,
     8,
-    892,
-    5161
+    538,
+    3038
    ],
    "raw_on": [
     20,
     120,
     8,
-    892,
-    5161
+    538,
+    3038
    ]
   },
   {
@@ -45,21 +46,21 @@
    "library": "solmath-fields",
    "operation": "M31 sub",
    "opcode": 2,
-   "cu_overflow_checks_off": 6.11,
-   "cu_overflow_checks_on": 6.11,
+   "cu_overflow_checks_off": 3.88,
+   "cu_overflow_checks_on": 3.88,
    "raw_off": [
     20,
     120,
     8,
-    1017,
-    5901
+    658,
+    3758
    ],
    "raw_on": [
     20,
     120,
     8,
-    1017,
-    5901
+    658,
+    3758
    ]
   },
   {
@@ -139,15 +140,15 @@
     20,
     120,
     8,
-    494,
-    2794
+    495,
+    2795
    ],
    "raw_on": [
     20,
     120,
     8,
-    494,
-    2794
+    495,
+    2795
    ]
   },
   {
@@ -155,21 +156,21 @@
    "library": "solmath-fields",
    "operation": "M31 inverse",
    "opcode": 7,
-   "cu_overflow_checks_off": 93.62,
-   "cu_overflow_checks_on": 93.62,
+   "cu_overflow_checks_off": 89.62,
+   "cu_overflow_checks_on": 89.62,
    "raw_off": [
     1,
     3,
     8,
-    784,
-    2282
+    752,
+    2186
    ],
    "raw_on": [
     1,
     3,
     8,
-    784,
-    2282
+    752,
+    2186
    ]
   },
   {
@@ -375,21 +376,21 @@
    "library": "solmath-fields",
    "operation": "QM31 add",
    "opcode": 10,
-   "cu_overflow_checks_off": 20.93,
-   "cu_overflow_checks_on": 20.56,
+   "cu_overflow_checks_off": 16.12,
+   "cu_overflow_checks_on": 16.12,
    "raw_off": [
     20,
     120,
     8,
-    3462,
-    20209
+    2675,
+    15575
    ],
    "raw_on": [
     20,
     120,
     8,
-    3399,
-    19846
+    2672,
+    15572
    ]
   },
   {
@@ -397,21 +398,21 @@
    "library": "solmath-fields",
    "operation": "QM31 sub",
    "opcode": 11,
-   "cu_overflow_checks_off": 22.68,
-   "cu_overflow_checks_on": 24.18,
+   "cu_overflow_checks_off": 14.88,
+   "cu_overflow_checks_on": 15.0,
    "raw_off": [
     20,
     120,
     8,
-    3698,
-    21841
+    2473,
+    14373
    ],
    "raw_on": [
     20,
     120,
     8,
-    3937,
-    23280
+    2494,
+    14494
    ]
   },
   {
@@ -420,20 +421,20 @@
    "operation": "QM31 neg incl. black_box",
    "opcode": 15,
    "cu_overflow_checks_off": 22.62,
-   "cu_overflow_checks_on": 22.62,
+   "cu_overflow_checks_on": 23.12,
    "raw_off": [
     20,
     120,
     8,
-    3693,
-    21793
+    3689,
+    21789
    ],
    "raw_on": [
     20,
     120,
     8,
-    3690,
-    21790
+    3768,
+    22268
    ]
   },
   {
@@ -441,21 +442,43 @@
    "library": "solmath-fields",
    "operation": "QM31 mul",
    "opcode": 12,
-   "cu_overflow_checks_off": 80.0,
-   "cu_overflow_checks_on": 80.0,
+   "cu_overflow_checks_off": 79.38,
+   "cu_overflow_checks_on": 78.88,
    "raw_off": [
     20,
     120,
     8,
-    12893,
-    76893
+    12795,
+    76295
    ],
    "raw_on": [
     20,
     120,
     8,
-    12894,
-    76894
+    12706,
+    75806
+   ]
+  },
+  {
+   "key": "qm31.square",
+   "library": "solmath-fields",
+   "operation": "QM31 square",
+   "opcode": 223,
+   "cu_overflow_checks_off": 44.0,
+   "cu_overflow_checks_on": 44.0,
+   "raw_off": [
+    20,
+    120,
+    8,
+    7160,
+    42360
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    7160,
+    42360
    ]
   },
   {
@@ -469,15 +492,37 @@
     20,
     120,
     8,
-    1628,
-    9328
+    1624,
+    9324
    ],
    "raw_on": [
     20,
     120,
     8,
-    1625,
-    9325
+    1622,
+    9322
+   ]
+  },
+  {
+   "key": "qm31.inv",
+   "library": "solmath-fields",
+   "operation": "QM31 inverse",
+   "opcode": 224,
+   "cu_overflow_checks_off": 190.12,
+   "cu_overflow_checks_on": 190.12,
+   "raw_off": [
+    1,
+    3,
+    8,
+    1644,
+    4686
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    1644,
+    4686
    ]
   },
   {
@@ -485,21 +530,21 @@
    "library": "solmath-fields",
    "operation": "QM31 to/from_le_bytes round trip",
    "opcode": 14,
-   "cu_overflow_checks_off": 136.38,
-   "cu_overflow_checks_on": 137.0,
+   "cu_overflow_checks_off": 138.75,
+   "cu_overflow_checks_on": 140.5,
    "raw_off": [
     20,
     120,
     8,
-    21894,
-    130994
+    22273,
+    133273
    ],
    "raw_on": [
     20,
     120,
     8,
-    21991,
-    131591
+    22550,
+    134950
    ]
   },
   {
@@ -522,6 +567,28 @@
     8,
     6094,
     35818
+   ]
+  },
+  {
+   "key": "qm31.sub",
+   "library": "Plonky3 0.6.1",
+   "operation": "QM31 sub",
+   "opcode": 242,
+   "cu_overflow_checks_off": 44.74,
+   "cu_overflow_checks_on": 52.94,
+   "raw_off": [
+    20,
+    120,
+    8,
+    7364,
+    43157
+   ],
+   "raw_on": [
+    20,
+    120,
+    8,
+    8672,
+    51027
    ]
   },
   {
@@ -569,25 +636,47 @@
    ]
   },
   {
+   "key": "qm31.inv",
+   "library": "Plonky3 0.6.1",
+   "operation": "QM31 inverse",
+   "opcode": 241,
+   "cu_overflow_checks_off": 1385.75,
+   "cu_overflow_checks_on": 1854.25,
+   "raw_off": [
+    1,
+    3,
+    8,
+    11241,
+    33413
+   ],
+   "raw_on": [
+    1,
+    3,
+    8,
+    14989,
+    44657
+   ]
+  },
+  {
    "key": "quintic.add",
    "library": "solmath-fields",
    "operation": "Quintic add",
    "opcode": 16,
-   "cu_overflow_checks_off": 37.08,
-   "cu_overflow_checks_on": 56.12,
+   "cu_overflow_checks_off": 18.75,
+   "cu_overflow_checks_on": 18.75,
    "raw_off": [
     20,
     120,
     8,
-    6023,
-    35687
+    3092,
+    18092
    ],
    "raw_on": [
     20,
     120,
     8,
-    9039,
-    53936
+    3089,
+    18089
    ]
   },
   {
@@ -595,21 +684,21 @@
    "library": "solmath-fields",
    "operation": "Quintic sub",
    "opcode": 17,
-   "cu_overflow_checks_off": 33.16,
-   "cu_overflow_checks_on": 65.64,
+   "cu_overflow_checks_off": 23.75,
+   "cu_overflow_checks_on": 23.75,
    "raw_off": [
     20,
     120,
     8,
-    5376,
-    31904
+    3896,
+    22896
    ],
    "raw_on": [
     20,
     120,
     8,
-    10477,
-    62987
+    3890,
+    22890
    ]
   },
   {
@@ -617,21 +706,21 @@
    "library": "solmath-fields",
    "operation": "Quintic mul",
    "opcode": 18,
-   "cu_overflow_checks_off": 163.0,
-   "cu_overflow_checks_on": 181.62,
+   "cu_overflow_checks_off": 124.25,
+   "cu_overflow_checks_on": 126.0,
    "raw_off": [
     20,
     120,
     8,
-    26174,
-    156574
+    19971,
+    119371
    ],
    "raw_on": [
     20,
     120,
     8,
-    29144,
-    174444
+    20248,
+    121048
    ]
   },
   {
@@ -639,21 +728,21 @@
    "library": "solmath-fields",
    "operation": "Quintic square",
    "opcode": 19,
-   "cu_overflow_checks_off": 110.75,
-   "cu_overflow_checks_on": 112.25,
+   "cu_overflow_checks_off": 66.62,
+   "cu_overflow_checks_on": 68.12,
    "raw_off": [
     20,
     120,
     8,
-    17799,
-    106399
+    10743,
+    64043
    ],
    "raw_on": [
     20,
     120,
     8,
-    18043,
-    107843
+    10984,
+    65484
    ]
   },
   {
@@ -662,20 +751,20 @@
    "operation": "Quintic mul by M31",
    "opcode": 22,
    "cu_overflow_checks_off": 11.88,
-   "cu_overflow_checks_on": 12.12,
+   "cu_overflow_checks_on": 11.88,
    "raw_off": [
     20,
     120,
     8,
-    1981,
-    11481
+    1982,
+    11482
    ],
    "raw_on": [
     20,
     120,
     8,
-    2023,
-    11723
+    1985,
+    11485
    ]
   },
   {
@@ -683,21 +772,21 @@
    "library": "solmath-fields",
    "operation": "Quintic inverse",
    "opcode": 20,
-   "cu_overflow_checks_off": 769.12,
-   "cu_overflow_checks_on": 782.25,
+   "cu_overflow_checks_off": 589.0,
+   "cu_overflow_checks_on": 588.38,
    "raw_off": [
     1,
     3,
     8,
-    6233,
-    18539
+    4795,
+    14219
    ],
    "raw_on": [
     1,
     3,
     8,
-    6340,
-    18856
+    4792,
+    14206
    ]
   },
   {
@@ -705,21 +794,21 @@
    "library": "solmath-fields",
    "operation": "Quintic to/from_le_bytes round trip",
    "opcode": 21,
-   "cu_overflow_checks_off": 30.0,
-   "cu_overflow_checks_on": 29.88,
+   "cu_overflow_checks_off": 30.88,
+   "cu_overflow_checks_on": 30.62,
    "raw_off": [
     20,
     120,
     8,
-    4883,
-    28883
+    5022,
+    29722
    ],
    "raw_on": [
     20,
     120,
     8,
-    4862,
-    28762
+    4984,
+    29484
    ]
   },
   {
@@ -727,21 +816,21 @@
    "library": "solmath-fields",
    "operation": "Decic add",
    "opcode": 23,
-   "cu_overflow_checks_off": 84.43,
-   "cu_overflow_checks_on": 124.8,
+   "cu_overflow_checks_off": 40.0,
+   "cu_overflow_checks_on": 40.25,
    "raw_off": [
     20,
     120,
     8,
-    13630,
-    81173
+    6522,
+    38522
    ],
    "raw_on": [
     20,
     120,
     8,
-    20086,
-    119928
+    6564,
+    38764
    ]
   },
   {
@@ -749,21 +838,21 @@
    "library": "solmath-fields",
    "operation": "Decic sub",
    "opcode": 24,
-   "cu_overflow_checks_off": 67.59,
-   "cu_overflow_checks_on": 144.63,
+   "cu_overflow_checks_off": 49.75,
+   "cu_overflow_checks_on": 49.75,
    "raw_off": [
     20,
     120,
     8,
-    10927,
-    64997
+    8081,
+    47881
    ],
    "raw_on": [
     20,
     120,
     8,
-    23191,
-    138899
+    8083,
+    47883
    ]
   },
   {
@@ -771,21 +860,21 @@
    "library": "solmath-fields",
    "operation": "Decic mul",
    "opcode": 25,
-   "cu_overflow_checks_off": 712.74,
-   "cu_overflow_checks_on": 753.42,
+   "cu_overflow_checks_off": 507.88,
+   "cu_overflow_checks_on": 505.75,
    "raw_off": [
     20,
     120,
     8,
-    114159,
-    684348
+    81384,
+    487684
    ],
    "raw_on": [
     20,
     120,
     8,
-    120680,
-    723418
+    81041,
+    485641
    ]
   },
   {
@@ -793,21 +882,21 @@
    "library": "solmath-fields",
    "operation": "Decic square",
    "opcode": 26,
-   "cu_overflow_checks_off": 425.56,
-   "cu_overflow_checks_on": 504.65,
+   "cu_overflow_checks_off": 328.72,
+   "cu_overflow_checks_on": 324.61,
    "raw_off": [
     20,
     120,
     8,
-    68173,
-    408619
+    52680,
+    315653
    ],
    "raw_on": [
     20,
     120,
     8,
-    80742,
-    484465
+    52042,
+    311731
    ]
   },
   {
@@ -815,21 +904,21 @@
    "library": "solmath-fields",
    "operation": "Decic inverse",
    "opcode": 27,
-   "cu_overflow_checks_off": 1514.62,
-   "cu_overflow_checks_on": 1737.12,
+   "cu_overflow_checks_off": 1046.25,
+   "cu_overflow_checks_on": 1047.12,
    "raw_off": [
     1,
     3,
     8,
-    12210,
-    36444
+    8461,
+    25201
    ],
    "raw_on": [
     1,
     3,
     8,
-    13990,
-    41784
+    8471,
+    25225
    ]
   },
   {
@@ -837,21 +926,21 @@
    "library": "solmath-fields",
    "operation": "Decic to/from_le_bytes round trip",
    "opcode": 28,
-   "cu_overflow_checks_off": 64.38,
-   "cu_overflow_checks_on": 64.5,
+   "cu_overflow_checks_off": 65.25,
+   "cu_overflow_checks_on": 65.12,
    "raw_off": [
     20,
     120,
     8,
-    10397,
-    61897
+    10538,
+    62738
    ],
    "raw_on": [
     20,
     120,
     8,
-    10414,
-    62014
+    10517,
+    62617
    ]
   },
   {
@@ -991,21 +1080,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear inverse",
    "opcode": 36,
-   "cu_overflow_checks_off": 95.62,
-   "cu_overflow_checks_on": 95.62,
+   "cu_overflow_checks_off": 88.62,
+   "cu_overflow_checks_on": 88.62,
    "raw_off": [
     1,
     3,
     8,
-    810,
-    2340
+    754,
+    2172
    ],
    "raw_on": [
     1,
     3,
     8,
-    810,
-    2340
+    754,
+    2172
    ]
   },
   {
@@ -1233,21 +1322,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext4 add",
    "opcode": 40,
-   "cu_overflow_checks_off": 16.12,
-   "cu_overflow_checks_on": 16.12,
+   "cu_overflow_checks_off": 16.0,
+   "cu_overflow_checks_on": 16.0,
    "raw_off": [
     20,
     120,
     8,
-    2657,
-    15557
+    2642,
+    15442
    ],
    "raw_on": [
     20,
     120,
     8,
-    2657,
-    15557
+    2642,
+    15442
    ]
   },
   {
@@ -1255,21 +1344,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext4 sub",
    "opcode": 41,
-   "cu_overflow_checks_off": 14.88,
-   "cu_overflow_checks_on": 14.88,
+   "cu_overflow_checks_off": 15.0,
+   "cu_overflow_checks_on": 15.0,
    "raw_off": [
     20,
     120,
     8,
-    2456,
-    14356
+    2475,
+    14475
    ],
    "raw_on": [
     20,
     120,
     8,
-    2456,
-    14356
+    2475,
+    14475
    ]
   },
   {
@@ -1277,21 +1366,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext4 mul",
    "opcode": 42,
-   "cu_overflow_checks_off": 68.0,
-   "cu_overflow_checks_on": 68.0,
+   "cu_overflow_checks_off": 68.5,
+   "cu_overflow_checks_on": 68.5,
    "raw_off": [
     20,
     120,
     8,
-    10953,
-    65353
+    11040,
+    65840
    ],
    "raw_on": [
     20,
     120,
     8,
-    10953,
-    65353
+    11040,
+    65840
    ]
   },
   {
@@ -1299,21 +1388,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext4 square",
    "opcode": 43,
-   "cu_overflow_checks_off": 38.88,
-   "cu_overflow_checks_on": 38.88,
+   "cu_overflow_checks_off": 38.75,
+   "cu_overflow_checks_on": 38.75,
    "raw_off": [
     20,
     120,
     8,
-    6275,
-    37375
+    6254,
+    37254
    ],
    "raw_on": [
     20,
     120,
     8,
-    6275,
-    37375
+    6254,
+    37254
    ]
   },
   {
@@ -1327,15 +1416,15 @@
     20,
     120,
     8,
-    1597,
-    9297
+    1595,
+    9295
    ],
    "raw_on": [
     20,
     120,
     8,
-    1597,
-    9297
+    1595,
+    9295
    ]
   },
   {
@@ -1343,21 +1432,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext4 inverse",
    "opcode": 45,
-   "cu_overflow_checks_off": 237.38,
-   "cu_overflow_checks_on": 237.38,
+   "cu_overflow_checks_off": 171.38,
+   "cu_overflow_checks_on": 171.38,
    "raw_off": [
     1,
     3,
     8,
-    1955,
-    5753
+    1426,
+    4168
    ],
    "raw_on": [
     1,
     3,
     8,
-    1955,
-    5753
+    1426,
+    4168
    ]
   },
   {
@@ -1365,21 +1454,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear Ext4 to/from_le_bytes round trip",
    "opcode": 46,
-   "cu_overflow_checks_off": 136.25,
-   "cu_overflow_checks_on": 136.25,
+   "cu_overflow_checks_off": 23.0,
+   "cu_overflow_checks_on": 23.0,
    "raw_off": [
     20,
     120,
     8,
-    21856,
-    130856
+    3735,
+    22135
    ],
    "raw_on": [
     20,
     120,
     8,
-    21856,
-    130856
+    3735,
+    22135
    ]
   },
   {
@@ -1629,21 +1718,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear inverse",
    "opcode": 56,
-   "cu_overflow_checks_off": 96.62,
-   "cu_overflow_checks_on": 96.62,
+   "cu_overflow_checks_off": 88.62,
+   "cu_overflow_checks_on": 88.62,
    "raw_off": [
     1,
     3,
     8,
-    828,
-    2374
+    764,
+    2182
    ],
    "raw_on": [
     1,
     3,
     8,
-    828,
-    2374
+    764,
+    2182
    ]
   },
   {
@@ -1871,21 +1960,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear Ext4 add",
    "opcode": 60,
-   "cu_overflow_checks_off": 16.12,
-   "cu_overflow_checks_on": 16.12,
+   "cu_overflow_checks_off": 16.0,
+   "cu_overflow_checks_on": 16.0,
    "raw_off": [
     20,
     120,
     8,
-    2667,
-    15567
+    2652,
+    15452
    ],
    "raw_on": [
     20,
     120,
     8,
-    2667,
-    15567
+    2652,
+    15452
    ]
   },
   {
@@ -1893,21 +1982,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear Ext4 sub",
    "opcode": 61,
-   "cu_overflow_checks_off": 14.88,
-   "cu_overflow_checks_on": 14.88,
+   "cu_overflow_checks_off": 15.0,
+   "cu_overflow_checks_on": 15.0,
    "raw_off": [
     20,
     120,
     8,
-    2466,
-    14366
+    2485,
+    14485
    ],
    "raw_on": [
     20,
     120,
     8,
-    2466,
-    14366
+    2485,
+    14485
    ]
   },
   {
@@ -1915,21 +2004,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear Ext4 mul",
    "opcode": 62,
-   "cu_overflow_checks_off": 68.0,
-   "cu_overflow_checks_on": 68.0,
+   "cu_overflow_checks_off": 68.5,
+   "cu_overflow_checks_on": 68.5,
    "raw_off": [
     20,
     120,
     8,
-    10963,
-    65363
+    11050,
+    65850
    ],
    "raw_on": [
     20,
     120,
     8,
-    10963,
-    65363
+    11050,
+    65850
    ]
   },
   {
@@ -1937,21 +2026,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear Ext4 square",
    "opcode": 63,
-   "cu_overflow_checks_off": 38.88,
-   "cu_overflow_checks_on": 38.88,
+   "cu_overflow_checks_off": 38.75,
+   "cu_overflow_checks_on": 38.75,
    "raw_off": [
     20,
     120,
     8,
-    6285,
-    37385
+    6264,
+    37264
    ],
    "raw_on": [
     20,
     120,
     8,
-    6285,
-    37385
+    6264,
+    37264
    ]
   },
   {
@@ -1965,15 +2054,15 @@
     20,
     120,
     8,
-    1607,
-    9307
+    1605,
+    9305
    ],
    "raw_on": [
     20,
     120,
     8,
-    1607,
-    9307
+    1605,
+    9305
    ]
   },
   {
@@ -1981,21 +2070,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear Ext4 inverse",
    "opcode": 65,
-   "cu_overflow_checks_off": 238.38,
-   "cu_overflow_checks_on": 238.38,
+   "cu_overflow_checks_off": 170.0,
+   "cu_overflow_checks_on": 170.0,
    "raw_off": [
     1,
     3,
     8,
-    1973,
-    5787
+    1425,
+    4145
    ],
    "raw_on": [
     1,
     3,
     8,
-    1973,
-    5787
+    1425,
+    4145
    ]
   },
   {
@@ -2003,21 +2092,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear Ext4 to/from_le_bytes round trip",
    "opcode": 66,
-   "cu_overflow_checks_off": 136.25,
-   "cu_overflow_checks_on": 136.25,
+   "cu_overflow_checks_off": 23.0,
+   "cu_overflow_checks_on": 23.0,
    "raw_off": [
     20,
     120,
     8,
-    21866,
-    130866
+    3745,
+    22145
    ],
    "raw_on": [
     20,
     120,
     8,
-    21866,
-    130866
+    3745,
+    22145
    ]
   },
   {
@@ -2663,21 +2752,21 @@
    "library": "solmath-fields",
    "operation": "M31 width 24 Poseidon2 permutation",
    "opcode": 70,
-   "cu_overflow_checks_off": 11743.0,
-   "cu_overflow_checks_on": 11743.0,
+   "cu_overflow_checks_off": 8575.0,
+   "cu_overflow_checks_on": 8575.0,
    "raw_off": [
     1,
     9,
     1,
-    11991,
-    105935
+    8823,
+    77423
    ],
    "raw_on": [
     1,
     9,
     1,
-    11991,
-    105935
+    8823,
+    77423
    ]
   },
   {
@@ -2707,21 +2796,21 @@
    "library": "solmath-fields",
    "operation": "M31 width 24 hash of 8 elements",
    "opcode": 75,
-   "cu_overflow_checks_off": 11909.0,
-   "cu_overflow_checks_on": 11909.0,
+   "cu_overflow_checks_off": 8749.0,
+   "cu_overflow_checks_on": 8749.0,
    "raw_off": [
     1,
     9,
     1,
-    12201,
-    107473
+    9041,
+    79033
    ],
    "raw_on": [
     1,
     9,
     1,
-    12253,
-    107525
+    9093,
+    79085
    ]
   },
   {
@@ -2751,21 +2840,21 @@
    "library": "solmath-fields",
    "operation": "M31 width 24 hash of 16 elements",
    "opcode": 80,
-   "cu_overflow_checks_off": 23774.0,
-   "cu_overflow_checks_on": 23774.0,
+   "cu_overflow_checks_off": 17454.0,
+   "cu_overflow_checks_on": 17454.0,
    "raw_off": [
     1,
     9,
     1,
-    24226,
-    214418
+    17906,
+    157538
    ],
    "raw_on": [
     1,
     9,
     1,
-    24326,
-    214518
+    18006,
+    157638
    ]
   },
   {
@@ -2795,21 +2884,21 @@
    "library": "solmath-fields",
    "operation": "M31 width 24 hash of 64 elements",
    "opcode": 85,
-   "cu_overflow_checks_off": 59753.0,
-   "cu_overflow_checks_on": 59753.0,
+   "cu_overflow_checks_off": 43977.0,
+   "cu_overflow_checks_on": 43977.0,
    "raw_off": [
     1,
     5,
     1,
-    61165,
-    300177
+    45389,
+    221297
    ],
    "raw_on": [
     1,
     5,
     1,
-    61553,
-    300565
+    45777,
+    221685
    ]
   },
   {
@@ -2839,21 +2928,21 @@
    "library": "solmath-fields",
    "operation": "M31 width 24 2-to-1 compress",
    "opcode": 90,
-   "cu_overflow_checks_off": 11782.0,
-   "cu_overflow_checks_on": 11782.0,
+   "cu_overflow_checks_off": 8614.0,
+   "cu_overflow_checks_on": 8614.0,
    "raw_off": [
     1,
     9,
     1,
-    11990,
-    106246
+    8822,
+    77734
    ],
    "raw_on": [
     1,
     9,
     1,
-    11992,
-    106248
+    8824,
+    77736
    ]
   },
   {
@@ -2883,21 +2972,21 @@
    "library": "solmath-fields",
    "operation": "M31 width 24 depth-20 Merkle path",
    "opcode": 95,
-   "cu_overflow_checks_off": 235952.0,
-   "cu_overflow_checks_on": 235994.0,
+   "cu_overflow_checks_off": 172592.0,
+   "cu_overflow_checks_on": 172634.0,
    "raw_off": [
     1,
     3,
     1,
-    477933,
-    949837
+    351213,
+    696397
    ],
    "raw_on": [
     1,
     3,
     1,
-    488032,
-    960020
+    361312,
+    706580
    ]
   },
   {
@@ -2905,21 +2994,21 @@
    "library": "Plonky3 0.6.1",
    "operation": "M31 width 24 depth-20 Merkle path",
    "opcode": 170,
-   "cu_overflow_checks_off": 706311.0,
-   "cu_overflow_checks_on": 756951.0,
+   "cu_overflow_checks_off": 707592.0,
+   "cu_overflow_checks_on": 758232.0,
    "raw_off": [
     1,
     3,
     1,
-    1418854,
-    2831476
+    1421249,
+    2836433
    ],
    "raw_on": [
     1,
     3,
     1,
-    1530151,
-    3044053
+    1532575,
+    3049039
    ]
   },
   {
@@ -2927,21 +3016,21 @@
    "library": "solmath-fields",
    "operation": "M31 width 24 hash of two 32-byte values",
    "opcode": 100,
-   "cu_overflow_checks_off": 24006.0,
-   "cu_overflow_checks_on": 24006.0,
+   "cu_overflow_checks_off": 17692.0,
+   "cu_overflow_checks_on": 17692.0,
    "raw_off": [
     1,
     9,
     1,
-    24671,
-    216719
+    18357,
+    159893
    ],
    "raw_on": [
     1,
     9,
     1,
-    24672,
-    216720
+    18358,
+    159894
    ]
   },
   {
@@ -2971,21 +3060,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 16 Poseidon2 permutation",
    "opcode": 71,
-   "cu_overflow_checks_off": 6680.0,
-   "cu_overflow_checks_on": 6680.0,
+   "cu_overflow_checks_off": 4624.0,
+   "cu_overflow_checks_on": 4624.0,
    "raw_off": [
     1,
     9,
     1,
-    6873,
-    60313
+    4817,
+    41809
    ],
    "raw_on": [
     1,
     9,
     1,
-    6873,
-    60313
+    4817,
+    41809
    ]
   },
   {
@@ -3015,21 +3104,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 16 hash of 8 elements",
    "opcode": 76,
-   "cu_overflow_checks_off": 6841.0,
-   "cu_overflow_checks_on": 6841.0,
+   "cu_overflow_checks_off": 4785.0,
+   "cu_overflow_checks_on": 4785.0,
    "raw_off": [
     1,
     9,
     1,
-    7134,
-    61862
+    5078,
+    43358
    ],
    "raw_on": [
     1,
     9,
     1,
-    7186,
-    61914
+    5130,
+    43410
    ]
   },
   {
@@ -3059,21 +3148,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 16 hash of 16 elements",
    "opcode": 81,
-   "cu_overflow_checks_off": 13651.0,
-   "cu_overflow_checks_on": 13651.0,
+   "cu_overflow_checks_off": 9539.0,
+   "cu_overflow_checks_on": 9539.0,
    "raw_off": [
     1,
     9,
     1,
-    14104,
-    123312
+    9992,
+    86304
    ],
    "raw_on": [
     1,
     9,
     1,
-    14204,
-    123412
+    10092,
+    86404
    ]
   },
   {
@@ -3103,21 +3192,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 16 hash of 64 elements",
    "opcode": 86,
-   "cu_overflow_checks_off": 54511.0,
-   "cu_overflow_checks_on": 54511.0,
+   "cu_overflow_checks_off": 38063.0,
+   "cu_overflow_checks_on": 38063.0,
    "raw_off": [
     1,
     5,
     1,
-    55924,
-    273968
+    39476,
+    191728
    ],
    "raw_on": [
     1,
     5,
     1,
-    56312,
-    274356
+    39864,
+    192116
    ]
   },
   {
@@ -3147,21 +3236,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 16 2-to-1 compress",
    "opcode": 91,
-   "cu_overflow_checks_off": 6710.0,
-   "cu_overflow_checks_on": 6710.0,
+   "cu_overflow_checks_off": 4654.0,
+   "cu_overflow_checks_on": 4654.0,
    "raw_off": [
     1,
     9,
     1,
-    6889,
-    60569
+    4833,
+    42065
    ],
    "raw_on": [
     1,
     9,
     1,
-    6891,
-    60571
+    4835,
+    42067
    ]
   },
   {
@@ -3191,21 +3280,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 16 depth-20 Merkle path",
    "opcode": 96,
-   "cu_overflow_checks_off": 134366.0,
-   "cu_overflow_checks_on": 134407.0,
+   "cu_overflow_checks_off": 93246.0,
+   "cu_overflow_checks_on": 93287.0,
    "raw_off": [
     1,
     3,
     1,
-    273484,
-    542216
+    191244,
+    377736
    ],
    "raw_on": [
     1,
     3,
     1,
-    281954,
-    550768
+    199714,
+    386288
    ]
   },
   {
@@ -3235,21 +3324,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 16 hash of two 32-byte values",
    "opcode": 101,
-   "cu_overflow_checks_off": 20563.0,
-   "cu_overflow_checks_on": 20563.0,
+   "cu_overflow_checks_off": 14395.0,
+   "cu_overflow_checks_on": 14395.0,
    "raw_off": [
     1,
     9,
     1,
-    21229,
-    185733
+    15061,
+    130221
    ],
    "raw_on": [
     1,
     9,
     1,
-    21231,
-    185735
+    15063,
+    130223
    ]
   },
   {
@@ -3279,21 +3368,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 24 Poseidon2 permutation",
    "opcode": 72,
-   "cu_overflow_checks_off": 12179.0,
-   "cu_overflow_checks_on": 12179.0,
+   "cu_overflow_checks_off": 8224.0,
+   "cu_overflow_checks_on": 8224.0,
    "raw_off": [
     1,
     9,
     1,
-    12427,
-    109859
+    8472,
+    74264
    ],
    "raw_on": [
     1,
     9,
     1,
-    12428,
-    109860
+    8473,
+    74265
    ]
   },
   {
@@ -3323,21 +3412,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 24 hash of 8 elements",
    "opcode": 77,
-   "cu_overflow_checks_off": 12353.0,
-   "cu_overflow_checks_on": 12353.0,
+   "cu_overflow_checks_off": 8398.0,
+   "cu_overflow_checks_on": 8398.0,
    "raw_off": [
     1,
     9,
     1,
-    12645,
-    111469
+    8690,
+    75874
    ],
    "raw_on": [
     1,
     9,
     1,
-    12697,
-    111521
+    8742,
+    75926
    ]
   },
   {
@@ -3367,21 +3456,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 24 hash of 16 elements",
    "opcode": 82,
-   "cu_overflow_checks_off": 12488.0,
-   "cu_overflow_checks_on": 12488.0,
+   "cu_overflow_checks_off": 8533.0,
+   "cu_overflow_checks_on": 8533.0,
    "raw_off": [
     1,
     9,
     1,
-    12940,
-    112844
+    8985,
+    77249
    ],
    "raw_on": [
     1,
     9,
     1,
-    13040,
-    112944
+    9085,
+    77349
    ]
   },
   {
@@ -3411,21 +3500,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 24 hash of 64 elements",
    "opcode": 87,
-   "cu_overflow_checks_off": 49823.0,
-   "cu_overflow_checks_on": 49823.0,
+   "cu_overflow_checks_off": 34003.0,
+   "cu_overflow_checks_on": 34003.0,
    "raw_off": [
     1,
     5,
     1,
-    51235,
-    250527
+    35415,
+    171427
    ],
    "raw_on": [
     1,
     5,
     1,
-    51623,
-    250915
+    35803,
+    171815
    ]
   },
   {
@@ -3455,21 +3544,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 24 2-to-1 compress",
    "opcode": 92,
-   "cu_overflow_checks_off": 12214.0,
-   "cu_overflow_checks_on": 12214.0,
+   "cu_overflow_checks_off": 8259.0,
+   "cu_overflow_checks_on": 8259.0,
    "raw_off": [
     1,
     9,
     1,
-    12394,
-    110106
+    8439,
+    74511
    ],
    "raw_on": [
     1,
     9,
     1,
-    12396,
-    110108
+    8441,
+    74513
    ]
   },
   {
@@ -3499,21 +3588,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 24 depth-20 Merkle path",
    "opcode": 97,
-   "cu_overflow_checks_off": 244463.0,
-   "cu_overflow_checks_on": 244495.0,
+   "cu_overflow_checks_off": 165363.0,
+   "cu_overflow_checks_on": 165395.0,
    "raw_off": [
     1,
     3,
     1,
-    493683,
-    982609
+    335483,
+    666209
    ],
    "raw_on": [
     1,
     3,
     1,
-    502144,
-    991134
+    343944,
+    674734
    ]
   },
   {
@@ -3543,21 +3632,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear width 24 hash of two 32-byte values",
    "opcode": 102,
-   "cu_overflow_checks_off": 24900.0,
-   "cu_overflow_checks_on": 24900.0,
+   "cu_overflow_checks_off": 16990.0,
+   "cu_overflow_checks_on": 16990.0,
    "raw_off": [
     1,
     9,
     1,
-    25565,
-    224765
+    17655,
+    153575
    ],
    "raw_on": [
     1,
     9,
     1,
-    25567,
-    224767
+    17657,
+    153577
    ]
   },
   {
@@ -3587,21 +3676,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 16 Poseidon2 permutation",
    "opcode": 73,
-   "cu_overflow_checks_off": 6859.0,
-   "cu_overflow_checks_on": 6859.0,
+   "cu_overflow_checks_off": 4823.0,
+   "cu_overflow_checks_on": 4823.0,
    "raw_off": [
     1,
     9,
     1,
-    7052,
-    61924
+    5016,
+    43600
    ],
    "raw_on": [
     1,
     9,
     1,
-    7053,
-    61925
+    5017,
+    43601
    ]
   },
   {
@@ -3631,21 +3720,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 16 hash of 8 elements",
    "opcode": 78,
-   "cu_overflow_checks_off": 7020.0,
-   "cu_overflow_checks_on": 7020.0,
+   "cu_overflow_checks_off": 4984.0,
+   "cu_overflow_checks_on": 4984.0,
    "raw_off": [
     1,
     9,
     1,
-    7313,
-    63473
+    5277,
+    45149
    ],
    "raw_on": [
     1,
     9,
     1,
-    7365,
-    63525
+    5329,
+    45201
    ]
   },
   {
@@ -3675,21 +3764,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 16 hash of 16 elements",
    "opcode": 83,
-   "cu_overflow_checks_off": 14009.0,
-   "cu_overflow_checks_on": 14009.0,
+   "cu_overflow_checks_off": 9937.0,
+   "cu_overflow_checks_on": 9937.0,
    "raw_off": [
     1,
     9,
     1,
-    14462,
-    126534
+    10390,
+    89886
    ],
    "raw_on": [
     1,
     9,
     1,
-    14562,
-    126634
+    10490,
+    89986
    ]
   },
   {
@@ -3719,21 +3808,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 16 hash of 64 elements",
    "opcode": 88,
-   "cu_overflow_checks_off": 55943.0,
-   "cu_overflow_checks_on": 55943.0,
+   "cu_overflow_checks_off": 39655.0,
+   "cu_overflow_checks_on": 39655.0,
    "raw_off": [
     1,
     5,
     1,
-    57356,
-    281128
+    41068,
+    199688
    ],
    "raw_on": [
     1,
     5,
     1,
-    57744,
-    281516
+    41456,
+    200076
    ]
   },
   {
@@ -3763,21 +3852,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 16 2-to-1 compress",
    "opcode": 93,
-   "cu_overflow_checks_off": 6889.0,
-   "cu_overflow_checks_on": 6889.0,
+   "cu_overflow_checks_off": 4853.0,
+   "cu_overflow_checks_on": 4853.0,
    "raw_off": [
     1,
     9,
     1,
-    7068,
-    62180
+    5032,
+    43856
    ],
    "raw_on": [
     1,
     9,
     1,
-    7069,
-    62181
+    5033,
+    43857
    ]
   },
   {
@@ -3807,21 +3896,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 16 depth-20 Merkle path",
    "opcode": 98,
-   "cu_overflow_checks_off": 137973.0,
-   "cu_overflow_checks_on": 137988.0,
+   "cu_overflow_checks_off": 97253.0,
+   "cu_overflow_checks_on": 97268.0,
    "raw_off": [
     1,
     3,
     1,
-    280669,
-    556615
+    199229,
+    393735
    ],
    "raw_on": [
     1,
     3,
     1,
-    289121,
-    565097
+    207681,
+    402217
    ]
   },
   {
@@ -3851,21 +3940,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 16 hash of two 32-byte values",
    "opcode": 103,
-   "cu_overflow_checks_off": 21100.0,
-   "cu_overflow_checks_on": 21100.0,
+   "cu_overflow_checks_off": 14992.0,
+   "cu_overflow_checks_on": 14992.0,
    "raw_off": [
     1,
     9,
     1,
-    21766,
-    190566
+    15658,
+    135594
    ],
    "raw_on": [
     1,
     9,
     1,
-    21767,
-    190567
+    15659,
+    135595
    ]
   },
   {
@@ -3895,21 +3984,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 24 Poseidon2 permutation",
    "opcode": 74,
-   "cu_overflow_checks_off": 11441.0,
-   "cu_overflow_checks_on": 11441.0,
+   "cu_overflow_checks_off": 7680.0,
+   "cu_overflow_checks_on": 7680.0,
    "raw_off": [
     1,
     9,
     1,
-    11690,
-    103218
+    7929,
+    69369
    ],
    "raw_on": [
     1,
     9,
     1,
-    11691,
-    103219
+    7930,
+    69370
    ]
   },
   {
@@ -3939,21 +4028,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 24 hash of 8 elements",
    "opcode": 79,
-   "cu_overflow_checks_off": 11615.0,
-   "cu_overflow_checks_on": 11615.0,
+   "cu_overflow_checks_off": 7854.0,
+   "cu_overflow_checks_on": 7854.0,
    "raw_off": [
     1,
     9,
     1,
-    11908,
-    104828
+    8147,
+    70979
    ],
    "raw_on": [
     1,
     9,
     1,
-    11960,
-    104880
+    8199,
+    71031
    ]
   },
   {
@@ -3983,21 +4072,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 24 hash of 16 elements",
    "opcode": 84,
-   "cu_overflow_checks_off": 11750.0,
-   "cu_overflow_checks_on": 11750.0,
+   "cu_overflow_checks_off": 7989.0,
+   "cu_overflow_checks_on": 7989.0,
    "raw_off": [
     1,
     9,
     1,
-    12203,
-    106203
+    8442,
+    72354
    ],
    "raw_on": [
     1,
     9,
     1,
-    12303,
-    106303
+    8542,
+    72454
    ]
   },
   {
@@ -4027,21 +4116,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 24 hash of 64 elements",
    "opcode": 89,
-   "cu_overflow_checks_off": 46871.0,
-   "cu_overflow_checks_on": 46871.0,
+   "cu_overflow_checks_off": 31827.0,
+   "cu_overflow_checks_on": 31827.0,
    "raw_off": [
     1,
     5,
     1,
-    48284,
-    235768
+    33240,
+    160548
    ],
    "raw_on": [
     1,
     5,
     1,
-    48672,
-    236156
+    33628,
+    160936
    ]
   },
   {
@@ -4071,21 +4160,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 24 2-to-1 compress",
    "opcode": 94,
-   "cu_overflow_checks_off": 11476.0,
-   "cu_overflow_checks_on": 11476.0,
+   "cu_overflow_checks_off": 7715.0,
+   "cu_overflow_checks_on": 7715.0,
    "raw_off": [
     1,
     9,
     1,
-    11657,
-    103465
+    7896,
+    69616
    ],
    "raw_on": [
     1,
     9,
     1,
-    11659,
-    103467
+    7898,
+    69618
    ]
   },
   {
@@ -4115,21 +4204,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 24 depth-20 Merkle path",
    "opcode": 99,
-   "cu_overflow_checks_off": 229706.0,
-   "cu_overflow_checks_on": 229725.0,
+   "cu_overflow_checks_off": 154486.0,
+   "cu_overflow_checks_on": 154505.0,
    "raw_off": [
     1,
     3,
     1,
-    464151,
-    923563
+    313711,
+    622683
    ],
    "raw_on": [
     1,
     3,
     1,
-    472607,
-    932057
+    322167,
+    631177
    ]
   },
   {
@@ -4159,21 +4248,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear width 24 hash of two 32-byte values",
    "opcode": 104,
-   "cu_overflow_checks_off": 23424.0,
-   "cu_overflow_checks_on": 23424.0,
+   "cu_overflow_checks_off": 15902.0,
+   "cu_overflow_checks_on": 15902.0,
    "raw_off": [
     1,
     9,
     1,
-    24090,
-    211482
+    16568,
+    143784
    ],
    "raw_on": [
     1,
     9,
     1,
-    24092,
-    211484
+    16570,
+    143786
    ]
   },
   {
@@ -4275,15 +4364,15 @@
     1,
     9,
     1,
-    49149,
-    137389
+    50148,
+    138388
    ],
    "raw_on": [
     1,
     9,
     1,
-    49149,
-    137389
+    50148,
+    138388
    ]
   },
   {
@@ -4291,21 +4380,21 @@
    "library": "solmath-fields",
    "operation": "BabyBear 1,000-term inner product",
    "opcode": 106,
-   "cu_overflow_checks_off": 11028.0,
-   "cu_overflow_checks_on": 11028.0,
+   "cu_overflow_checks_off": 11030.0,
+   "cu_overflow_checks_on": 11030.0,
    "raw_off": [
     1,
     9,
     1,
-    49147,
-    137371
+    49149,
+    137389
    ],
    "raw_on": [
     1,
     9,
     1,
-    49147,
-    137371
+    49149,
+    137389
    ]
   },
   {
@@ -4313,21 +4402,21 @@
    "library": "solmath-fields",
    "operation": "KoalaBear 1,000-term inner product",
    "opcode": 107,
-   "cu_overflow_checks_off": 11028.0,
-   "cu_overflow_checks_on": 11028.0,
+   "cu_overflow_checks_off": 11030.0,
+   "cu_overflow_checks_on": 11030.0,
    "raw_off": [
     1,
     9,
     1,
-    49146,
-    137370
+    49148,
+    137388
    ],
    "raw_on": [
     1,
     9,
     1,
-    49146,
-    137370
+    49148,
+    137388
    ]
   },
   {
@@ -4419,25 +4508,47 @@
    ]
   },
   {
-   "key": "dot.bb",
+   "key": "dot.m31",
    "library": "solmath-fields",
-   "operation": "BabyBear dot_product, 1,000 terms",
-   "opcode": 221,
-   "cu_overflow_checks_off": 6699.0,
-   "cu_overflow_checks_on": 6699.0,
+   "operation": "M31 dot_product, 1,000 terms",
+   "opcode": 220,
+   "cu_overflow_checks_off": 4905.0,
+   "cu_overflow_checks_on": 4905.0,
    "raw_off": [
     1,
     9,
     1,
-    44850,
-    98442
+    43062,
+    82302
    ],
    "raw_on": [
     1,
     9,
     1,
-    44850,
-    98442
+    43062,
+    82302
+   ]
+  },
+  {
+   "key": "dot.bb",
+   "library": "solmath-fields",
+   "operation": "BabyBear dot_product, 1,000 terms",
+   "opcode": 221,
+   "cu_overflow_checks_off": 4905.0,
+   "cu_overflow_checks_on": 4905.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    43062,
+    82302
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    43062,
+    82302
    ]
   },
   {
@@ -4445,21 +4556,373 @@
    "library": "solmath-fields",
    "operation": "KoalaBear dot_product, 1,000 terms",
    "opcode": 222,
-   "cu_overflow_checks_off": 6699.0,
-   "cu_overflow_checks_on": 6699.0,
+   "cu_overflow_checks_off": 4905.0,
+   "cu_overflow_checks_on": 4905.0,
    "raw_off": [
     1,
     9,
     1,
-    44848,
-    98440
+    43062,
+    82302
    ],
    "raw_on": [
     1,
     9,
     1,
-    44848,
-    98440
+    43062,
+    82302
+   ]
+  },
+  {
+   "key": "m31.sum",
+   "library": "solmath-fields",
+   "operation": "M31 sum, 1,000 terms",
+   "opcode": 225,
+   "cu_overflow_checks_off": 2281.0,
+   "cu_overflow_checks_on": 2281.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    21413,
+    39661
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    21413,
+    39661
+   ]
+  },
+  {
+   "key": "m31.eval_poly",
+   "library": "solmath-fields",
+   "operation": "M31 eval_poly, 1,000 terms",
+   "opcode": 226,
+   "cu_overflow_checks_off": 4788.0,
+   "cu_overflow_checks_on": 4788.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    23920,
+    62224
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    23920,
+    62224
+   ]
+  },
+  {
+   "key": "m31.batch_inv",
+   "library": "solmath-fields",
+   "operation": "M31 batch_inv, 64 elements",
+   "opcode": 227,
+   "cu_overflow_checks_off": 1079.0,
+   "cu_overflow_checks_on": 1079.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    2726,
+    11358
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    2726,
+    11358
+   ]
+  },
+  {
+   "key": "m31.batch_inv_in_place",
+   "library": "solmath-fields",
+   "operation": "M31 batch_inv_in_place, 64 elements",
+   "opcode": 228,
+   "cu_overflow_checks_off": 1073.0,
+   "cu_overflow_checks_on": 1073.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    2734,
+    11318
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    2734,
+    11318
+   ]
+  },
+  {
+   "key": "bb.batch_inv",
+   "library": "solmath-fields",
+   "operation": "BabyBear batch_inv, 64 elements",
+   "opcode": 229,
+   "cu_overflow_checks_off": 1395.0,
+   "cu_overflow_checks_on": 1395.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    3049,
+    14209
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    3049,
+    14209
+   ]
+  },
+  {
+   "key": "bb.eval_poly",
+   "library": "solmath-fields",
+   "operation": "BabyBear eval_poly, 1,000 terms",
+   "opcode": 230,
+   "cu_overflow_checks_off": 4787.0,
+   "cu_overflow_checks_on": 4787.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    23919,
+    62215
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    23919,
+    62215
+   ]
+  },
+  {
+   "key": "bb4.dot_base",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 dot_base, 256 terms",
+   "opcode": 231,
+   "cu_overflow_checks_off": 4860.0,
+   "cu_overflow_checks_on": 4860.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    31655,
+    70535
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    31655,
+    70535
+   ]
+  },
+  {
+   "key": "bb4.dot_product",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 dot_product, 256 terms",
+   "opcode": 232,
+   "cu_overflow_checks_off": 21981.0,
+   "cu_overflow_checks_on": 21981.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    65677,
+    241525
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    65677,
+    241525
+   ]
+  },
+  {
+   "key": "bb4.batch_inv",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 batch_inv, 64 elements",
+   "opcode": 233,
+   "cu_overflow_checks_off": 7352.0,
+   "cu_overflow_checks_on": 7352.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    13560,
+    72376
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    13560,
+    72376
+   ]
+  },
+  {
+   "key": "bb4.eval_poly",
+   "library": "solmath-fields",
+   "operation": "BabyBear Ext4 eval_poly, 64 terms",
+   "opcode": 234,
+   "cu_overflow_checks_off": 4536.0,
+   "cu_overflow_checks_on": 4536.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    10065,
+    46353
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    10065,
+    46353
+   ]
+  },
+  {
+   "key": "kb.batch_inv",
+   "library": "solmath-fields",
+   "operation": "KoalaBear batch_inv, 64 elements",
+   "opcode": 235,
+   "cu_overflow_checks_off": 1395.0,
+   "cu_overflow_checks_on": 1395.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    3048,
+    14208
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    3048,
+    14208
+   ]
+  },
+  {
+   "key": "kb.eval_poly",
+   "library": "solmath-fields",
+   "operation": "KoalaBear eval_poly, 1,000 terms",
+   "opcode": 236,
+   "cu_overflow_checks_off": 4787.0,
+   "cu_overflow_checks_on": 4787.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    23920,
+    62216
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    23920,
+    62216
+   ]
+  },
+  {
+   "key": "kb4.dot_base",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 dot_base, 256 terms",
+   "opcode": 237,
+   "cu_overflow_checks_off": 4860.0,
+   "cu_overflow_checks_on": 4860.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    31655,
+    70535
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    31655,
+    70535
+   ]
+  },
+  {
+   "key": "kb4.dot_product",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 dot_product, 256 terms",
+   "opcode": 238,
+   "cu_overflow_checks_off": 21981.0,
+   "cu_overflow_checks_on": 21981.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    65677,
+    241525
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    65677,
+    241525
+   ]
+  },
+  {
+   "key": "kb4.batch_inv",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 batch_inv, 64 elements",
+   "opcode": 239,
+   "cu_overflow_checks_off": 7289.0,
+   "cu_overflow_checks_on": 7289.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    13497,
+    71809
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    13497,
+    71809
+   ]
+  },
+  {
+   "key": "kb4.eval_poly",
+   "library": "solmath-fields",
+   "operation": "KoalaBear Ext4 eval_poly, 64 terms",
+   "opcode": 240,
+   "cu_overflow_checks_off": 4536.0,
+   "cu_overflow_checks_on": 4536.0,
+   "raw_off": [
+    1,
+    9,
+    1,
+    10065,
+    46353
+   ],
+   "raw_on": [
+    1,
+    9,
+    1,
+    10065,
+    46353
    ]
   }
  ],
@@ -4472,71 +4935,46 @@
   },
   {
    "features": "m31",
-   "elf_bytes": 2536,
-   "text_bytes": 1752,
+   "elf_bytes": 2944,
+   "text_bytes": 2072,
    "rodata_bytes": 8
   },
   {
    "features": "m31 poseidon2",
-   "elf_bytes": 16224,
-   "text_bytes": 14208,
+   "elf_bytes": 17560,
+   "text_bytes": 14800,
    "rodata_bytes": 864
   },
   {
    "features": "baby-bear",
-   "elf_bytes": 3312,
-   "text_bytes": 2432,
+   "elf_bytes": 3560,
+   "text_bytes": 2776,
    "rodata_bytes": 8
   },
   {
    "features": "baby-bear poseidon2",
-   "elf_bytes": 26264,
-   "text_bytes": 23280,
-   "rodata_bytes": 1432
+   "elf_bytes": 59408,
+   "text_bytes": 55000,
+   "rodata_bytes": 8
   },
   {
    "features": "koala-bear",
-   "elf_bytes": 3320,
-   "text_bytes": 2440,
+   "elf_bytes": 3072,
+   "text_bytes": 2192,
    "rodata_bytes": 8
   },
   {
    "features": "koala-bear poseidon2",
-   "elf_bytes": 25848,
-   "text_bytes": 22816,
-   "rodata_bytes": 1464
+   "elf_bytes": 48632,
+   "text_bytes": 44056,
+   "rodata_bytes": 8
   }
  ],
  "stack_frames": [
   {
    "function": "(own frame) poseidon2::permute",
-   "frame_bytes": 392,
-   "llvm_stack_sizes": 1
-  },
-  {
-   "function": "(own frame) baby_bear::poseidon2::w24::permute",
-   "frame_bytes": 384,
-   "llvm_stack_sizes": 384
-  },
-  {
-   "function": "(own frame) koala_bear::poseidon2::w24::permute",
-   "frame_bytes": 376,
-   "llvm_stack_sizes": 384
-  },
-  {
-   "function": "(own frame) baby_bear::poseidon2::w16::permute",
-   "frame_bytes": 264,
+   "frame_bytes": 288,
    "llvm_stack_sizes": 320
-  },
-  {
-   "function": "(own frame) koala_bear::poseidon2::w16::permute",
-   "frame_bytes": 264,
-   "llvm_stack_sizes": 320
-  },
-  {
-   "function": "(own frame) decic::5D::try_inv",
-   "frame_bytes": 248,
-   "llvm_stack_sizes": 256
   },
   {
    "function": "p2_babybear_w24_permute",
@@ -4554,8 +4992,18 @@
    "llvm_stack_sizes": 256
   },
   {
+   "function": "(own frame) decic::5D::try_inv",
+   "frame_bytes": 184,
+   "llvm_stack_sizes": null
+  },
+  {
    "function": "p2_m31_w24_compress",
    "frame_bytes": 184,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "(own frame) poseidon2::add_col_reduce_init_partial",
+   "frame_bytes": 160,
    "llvm_stack_sizes": null
   },
   {
@@ -4569,14 +5017,19 @@
    "llvm_stack_sizes": null
   },
   {
-   "function": "(own frame) quintic::inv_f",
-   "frame_bytes": 144,
+   "function": "decic_mul",
+   "frame_bytes": 136,
    "llvm_stack_sizes": null
   },
   {
    "function": "quintic_pow",
-   "frame_bytes": 144,
-   "llvm_stack_sizes": null
+   "frame_bytes": 128,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "(own frame) quintic::inv_f",
+   "frame_bytes": 120,
+   "llvm_stack_sizes": 128
   },
   {
    "function": "p2_babybear_w16_compress",
@@ -4599,12 +5052,47 @@
    "llvm_stack_sizes": 128
   },
   {
+   "function": "babybearext4_batch_inv",
+   "frame_bytes": 112,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "koalabearext4_batch_inv",
+   "frame_bytes": 112,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "(own frame) baby_bear::12Ba::eval_poly",
+   "frame_bytes": 96,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "(own frame) koala_bear::13Ko::eval_poly",
+   "frame_bytes": 96,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "babybearext4_eval_poly",
+   "frame_bytes": 96,
+   "llvm_stack_sizes": 128
+  },
+  {
    "function": "decic_try_inv",
    "frame_bytes": 96,
    "llvm_stack_sizes": 128
   },
   {
-   "function": "decic_mul",
+   "function": "koalabearext4_eval_poly",
+   "frame_bytes": 96,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "babybearext4_dot_product",
+   "frame_bytes": 88,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "koalabearext4_dot_product",
    "frame_bytes": 88,
    "llvm_stack_sizes": 128
   },
@@ -4634,8 +5122,13 @@
    "llvm_stack_sizes": 384
   },
   {
-   "function": "decic_square",
-   "frame_bytes": 56,
+   "function": "(own frame) poseidon2::full_round_carry",
+   "frame_bytes": 48,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "(own frame) poseidon2::partial_k2_last",
+   "frame_bytes": 48,
    "llvm_stack_sizes": 64
   },
   {
@@ -4644,8 +5137,33 @@
    "llvm_stack_sizes": 64
   },
   {
-   "function": "quintic_mul",
+   "function": "babybear_batch_inv",
+   "frame_bytes": 40,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "decic_square",
+   "frame_bytes": 40,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "koalabear_batch_inv",
+   "frame_bytes": 40,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "m31_batch_inv_in_place",
+   "frame_bytes": 40,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "m31_batch_inv",
    "frame_bytes": 32,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::permute_lanes",
+   "frame_bytes": 24,
    "llvm_stack_sizes": 64
   },
   {
@@ -4664,6 +5182,21 @@
    "llvm_stack_sizes": 64
   },
   {
+   "function": "qm31_try_inv",
+   "frame_bytes": 24,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::permute_lanes",
+   "frame_bytes": 16,
+   "llvm_stack_sizes": 64
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::mix_all_cols",
+   "frame_bytes": 8,
+   "llvm_stack_sizes": 64
+  },
+  {
    "function": "babybearext4_mul",
    "frame_bytes": 8,
    "llvm_stack_sizes": 64
@@ -4674,12 +5207,352 @@
    "llvm_stack_sizes": 64
   },
   {
+   "function": "quintic_mul",
+   "frame_bytes": 8,
+   "llvm_stack_sizes": 64
+  },
+  {
    "function": "(own frame) baby_bear::8B::try_inv",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },
   {
+   "function": "(own frame) baby_bear::poseidon2::w16::block4_0",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::block4_12",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::block4_4",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::block4_8",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::col_to_partial_1",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::col_to_partial_2",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::col_to_partial_3",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::cols_to_partial",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::cols_to_state",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::last_partial_and_final0_blocks",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::partial_step",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::permute",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w16::permute_lanes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::block4_0",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::block4_12",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::block4_16",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::block4_20",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::block4_4",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::block4_8",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::col_to_partial_1",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::col_to_partial_2",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::col_to_partial_3",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::cols_to_partial",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::cols_to_state",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::last_partial_and_final0_blocks",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::partial_lanes_hi",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::partial_lanes_lo",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::partial_lanes_mid",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) baby_bear::poseidon2::w24::permute",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": null
+  },
+  {
    "function": "(own frame) koala_bear::9K::try_inv",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::block4_0",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::block4_12",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::block4_4",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::block4_8",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::col_to_partial_1",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::col_to_partial_2",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::col_to_partial_3",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::cols_to_partial",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::cols_to_state",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::init_blocks",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::last_partial_and_final0_blocks",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::partial_step",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::permute",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 128
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w16::permute_lanes",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::block4_0",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::block4_12",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::block4_16",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::block4_20",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::block4_4",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::block4_8",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::col_to_partial_1",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::col_to_partial_2",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::col_to_partial_3",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::cols_to_partial",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::cols_to_state",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::init_blocks",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::last_partial_and_final0_blocks",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::mix_all_cols",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::partial_lanes_hi",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::partial_lanes_lo",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::partial_lanes_mid",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) koala_bear::poseidon2::w24::permute",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": null
+  },
+  {
+   "function": "(own frame) m31::3M::try_inv",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) poseidon2::k2_g0",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) poseidon2::k2_g1",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) poseidon2::k2_g2",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) poseidon2::k2_g3",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "(own frame) poseidon2::k2_g4",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },
@@ -4690,6 +5563,11 @@
   },
   {
    "function": "babybear_dot_product",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybear_eval_poly",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },
@@ -4740,6 +5618,11 @@
   },
   {
    "function": "babybearext4_add",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "babybearext4_dot_base",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },
@@ -4804,6 +5687,11 @@
    "llvm_stack_sizes": 0
   },
   {
+   "function": "koalabear_eval_poly",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
    "function": "koalabear_from_monty",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
@@ -4854,6 +5742,11 @@
    "llvm_stack_sizes": 0
   },
   {
+   "function": "koalabearext4_dot_base",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
    "function": "koalabearext4_from_le_bytes",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
@@ -4889,6 +5782,16 @@
    "llvm_stack_sizes": 0
   },
   {
+   "function": "m31_dot_product",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_eval_poly",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
    "function": "m31_mul",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
@@ -4910,6 +5813,11 @@
   },
   {
    "function": "m31_sub",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "m31_sum",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },
@@ -4940,6 +5848,11 @@
   },
   {
    "function": "qm31_neg",
+   "frame_bytes": 0,
+   "llvm_stack_sizes": 0
+  },
+  {
+   "function": "qm31_square",
    "frame_bytes": 0,
    "llvm_stack_sizes": 0
   },
@@ -6531,6 +7444,6012 @@
    "key": "exp.dot.kb",
    "baseline": null,
    "patched": 7391.0
+  },
+  {
+   "patch": "m31-01-inv-37op-chain",
+   "overflow_checks": false,
+   "key": "m31.inv",
+   "baseline": 93.62,
+   "patched": 89.62
+  },
+  {
+   "patch": "m31-01-inv-37op-chain",
+   "overflow_checks": true,
+   "key": "m31.inv",
+   "baseline": 93.62,
+   "patched": 89.62
+  },
+  {
+   "patch": "m31-02a-dot-4wide-slice",
+   "overflow_checks": false,
+   "key": "exp.dot.m31",
+   "baseline": 7389.0,
+   "patched": 5529.0
+  },
+  {
+   "patch": "m31-02a-dot-4wide-slice",
+   "overflow_checks": true,
+   "key": "exp.dot.m31",
+   "baseline": 7389.0,
+   "patched": 5529.0
+  },
+  {
+   "patch": "m31-02b-dot-8wide-slice",
+   "overflow_checks": false,
+   "key": "exp.dot.m31",
+   "baseline": 5529.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m31-02b-dot-8wide-slice",
+   "overflow_checks": true,
+   "key": "exp.dot.m31",
+   "baseline": 5529.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m31-02c-dot-16wide-tail4-rejected",
+   "overflow_checks": false,
+   "key": "exp.dot.m31",
+   "baseline": 4905.0,
+   "patched": 5349.0
+  },
+  {
+   "patch": "m31-02c-dot-16wide-tail4-rejected",
+   "overflow_checks": true,
+   "key": "exp.dot.m31",
+   "baseline": 4905.0,
+   "patched": 5349.0
+  },
+  {
+   "patch": "m31-02d-dot-16wide-tail1-rejected",
+   "overflow_checks": false,
+   "key": "exp.dot.m31",
+   "baseline": 4905.0,
+   "patched": 5385.0
+  },
+  {
+   "patch": "m31-02d-dot-16wide-tail1-rejected",
+   "overflow_checks": true,
+   "key": "exp.dot.m31",
+   "baseline": 4905.0,
+   "patched": 5385.0
+  },
+  {
+   "patch": "m31-sum-8wide",
+   "overflow_checks": false,
+   "key": "m31.sum1000",
+   "baseline": null,
+   "patched": 2405.0
+  },
+  {
+   "patch": "m31-sum-8wide",
+   "overflow_checks": true,
+   "key": "m31.sum1000",
+   "baseline": null,
+   "patched": 2405.0
+  },
+  {
+   "patch": "m31-sum-16wide",
+   "overflow_checks": false,
+   "key": "m31.sum1000",
+   "baseline": 2405.0,
+   "patched": 2311.0
+  },
+  {
+   "patch": "m31-sum-16wide",
+   "overflow_checks": true,
+   "key": "m31.sum1000",
+   "baseline": 2405.0,
+   "patched": 2311.0
+  },
+  {
+   "patch": "m31-sum-32wide",
+   "overflow_checks": false,
+   "key": "m31.sum1000",
+   "baseline": 2311.0,
+   "patched": 2282.0
+  },
+  {
+   "patch": "m31-sum-32wide",
+   "overflow_checks": true,
+   "key": "m31.sum1000",
+   "baseline": 2311.0,
+   "patched": 2282.0
+  },
+  {
+   "patch": "m31-eval-deg4-indexed",
+   "overflow_checks": false,
+   "key": "m31.eval_poly1000",
+   "baseline": null,
+   "patched": 6297.0
+  },
+  {
+   "patch": "m31-eval-deg4-indexed",
+   "overflow_checks": true,
+   "key": "m31.eval_poly1000",
+   "baseline": null,
+   "patched": 6297.0
+  },
+  {
+   "patch": "m31-eval-deg4-slice",
+   "overflow_checks": false,
+   "key": "m31.eval_poly1000",
+   "baseline": 6297.0,
+   "patched": 4794.0
+  },
+  {
+   "patch": "m31-eval-deg4-slice",
+   "overflow_checks": true,
+   "key": "m31.eval_poly1000",
+   "baseline": 6297.0,
+   "patched": 4794.0
+  },
+  {
+   "patch": "m31-eval-deg4-8wide-rejected",
+   "overflow_checks": false,
+   "key": "m31.eval_poly1000",
+   "baseline": 4794.0,
+   "patched": 4798.0
+  },
+  {
+   "patch": "m31-eval-deg4-8wide-rejected",
+   "overflow_checks": true,
+   "key": "m31.eval_poly1000",
+   "baseline": 4794.0,
+   "patched": 4798.0
+  },
+  {
+   "patch": "m31-eval-deg2-slice-rejected",
+   "overflow_checks": false,
+   "key": "m31.eval_poly1000",
+   "baseline": 4794.0,
+   "patched": 5536.0
+  },
+  {
+   "patch": "m31-eval-deg2-slice-rejected",
+   "overflow_checks": true,
+   "key": "m31.eval_poly1000",
+   "baseline": 4794.0,
+   "patched": 5536.0
+  },
+  {
+   "patch": "m31-batch-inv-1wide-initial",
+   "overflow_checks": false,
+   "key": "m31.batch_inv64",
+   "baseline": null,
+   "patched": 1464.0
+  },
+  {
+   "patch": "m31-batch-inv-1wide-initial",
+   "overflow_checks": true,
+   "key": "m31.batch_inv64",
+   "baseline": null,
+   "patched": 1464.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-1wide-initial",
+   "overflow_checks": false,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": null,
+   "patched": 1467.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-1wide-initial",
+   "overflow_checks": true,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": null,
+   "patched": 1467.0
+  },
+  {
+   "patch": "m31-batch-inv-1wide-upward",
+   "overflow_checks": false,
+   "key": "m31.batch_inv64",
+   "baseline": 1464.0,
+   "patched": 1398.0
+  },
+  {
+   "patch": "m31-batch-inv-1wide-upward",
+   "overflow_checks": true,
+   "key": "m31.batch_inv64",
+   "baseline": 1464.0,
+   "patched": 1398.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-1wide-upward",
+   "overflow_checks": false,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": 1467.0,
+   "patched": 1401.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-1wide-upward",
+   "overflow_checks": true,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": 1467.0,
+   "patched": 1401.0
+  },
+  {
+   "patch": "m31-batch-inv-4wide-wrapping",
+   "overflow_checks": false,
+   "key": "m31.batch_inv64",
+   "baseline": 1398.0,
+   "patched": 1338.0
+  },
+  {
+   "patch": "m31-batch-inv-4wide-wrapping",
+   "overflow_checks": true,
+   "key": "m31.batch_inv64",
+   "baseline": 1398.0,
+   "patched": 1338.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-4wide-wrapping",
+   "overflow_checks": false,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": 1401.0,
+   "patched": 1339.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-4wide-wrapping",
+   "overflow_checks": true,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": 1401.0,
+   "patched": 1339.0
+  },
+  {
+   "patch": "m31-batch-inv-4wide-select-free",
+   "overflow_checks": false,
+   "key": "m31.batch_inv64",
+   "baseline": 1338.0,
+   "patched": 1284.0
+  },
+  {
+   "patch": "m31-batch-inv-4wide-select-free",
+   "overflow_checks": true,
+   "key": "m31.batch_inv64",
+   "baseline": 1338.0,
+   "patched": 1284.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-4wide-select-free",
+   "overflow_checks": false,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": 1339.0,
+   "patched": 1284.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-4wide-select-free",
+   "overflow_checks": true,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": 1339.0,
+   "patched": 1284.0
+  },
+  {
+   "patch": "m31-batch-inv-4wide-no-bcheck",
+   "overflow_checks": false,
+   "key": "m31.batch_inv64",
+   "baseline": 1284.0,
+   "patched": 1130.0
+  },
+  {
+   "patch": "m31-batch-inv-4wide-no-bcheck",
+   "overflow_checks": true,
+   "key": "m31.batch_inv64",
+   "baseline": 1284.0,
+   "patched": 1130.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-4wide-no-bcheck",
+   "overflow_checks": false,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": 1284.0,
+   "patched": 1131.0
+  },
+  {
+   "patch": "m31-batch-inv-in-place-4wide-no-bcheck",
+   "overflow_checks": true,
+   "key": "m31.batch_inv_in_place64",
+   "baseline": 1284.0,
+   "patched": 1131.0
+  },
+  {
+   "patch": "qm31-01-karatsuba-12mul-rejected",
+   "overflow_checks": false,
+   "key": "qm31.mul",
+   "baseline": 80.5,
+   "patched": 86.62
+  },
+  {
+   "patch": "qm31-01-karatsuba-12mul-rejected",
+   "overflow_checks": true,
+   "key": "qm31.mul",
+   "baseline": 80.0,
+   "patched": 87.12
+  },
+  {
+   "patch": "qm31-02a-zero-bias-rejected",
+   "overflow_checks": false,
+   "key": "qm31.mul",
+   "baseline": 80.5,
+   "patched": 80.38
+  },
+  {
+   "patch": "qm31-02a-zero-bias-rejected",
+   "overflow_checks": true,
+   "key": "qm31.mul",
+   "baseline": 80.0,
+   "patched": 79.5
+  },
+  {
+   "patch": "qm31-02b-premul-2pi-nobias-rejected",
+   "overflow_checks": false,
+   "key": "qm31.mul",
+   "baseline": 80.5,
+   "patched": 81.0
+  },
+  {
+   "patch": "qm31-02b-premul-2pi-nobias-rejected",
+   "overflow_checks": true,
+   "key": "qm31.mul",
+   "baseline": 80.0,
+   "patched": 81.75
+  },
+  {
+   "patch": "qm31-02c-premul-2pi-bias2-rejected",
+   "overflow_checks": false,
+   "key": "qm31.mul",
+   "baseline": 80.5,
+   "patched": 82.62
+  },
+  {
+   "patch": "qm31-02c-premul-2pi-bias2-rejected",
+   "overflow_checks": true,
+   "key": "qm31.mul",
+   "baseline": 80.0,
+   "patched": 81.25
+  },
+  {
+   "patch": "qm31-02d-tower-karatsuba-9mul-rejected",
+   "overflow_checks": false,
+   "key": "qm31.mul",
+   "baseline": 80.5,
+   "patched": 92.75
+  },
+  {
+   "patch": "qm31-02d-tower-karatsuba-9mul-rejected",
+   "overflow_checks": true,
+   "key": "qm31.mul",
+   "baseline": 80.0,
+   "patched": 93.38
+  },
+  {
+   "patch": "qm31-02e-wrapping-schoolbook-rejected",
+   "overflow_checks": false,
+   "key": "qm31.mul",
+   "baseline": 80.5,
+   "patched": 80.5
+  },
+  {
+   "patch": "qm31-02e-wrapping-schoolbook-rejected",
+   "overflow_checks": true,
+   "key": "qm31.mul",
+   "baseline": 80.0,
+   "patched": 80.88
+  },
+  {
+   "patch": "qm31-sq-8mul-bias",
+   "overflow_checks": false,
+   "key": "qm31.square",
+   "baseline": null,
+   "patched": 45.5
+  },
+  {
+   "patch": "qm31-sq-8mul-bias",
+   "overflow_checks": true,
+   "key": "qm31.square",
+   "baseline": null,
+   "patched": 45.5
+  },
+  {
+   "patch": "qm31-sq-8mul-shared-na1",
+   "overflow_checks": false,
+   "key": "qm31.square",
+   "baseline": 45.5,
+   "patched": 44.0
+  },
+  {
+   "patch": "qm31-sq-8mul-shared-na1",
+   "overflow_checks": true,
+   "key": "qm31.square",
+   "baseline": 45.5,
+   "patched": 44.0
+  },
+  {
+   "patch": "qm31-sq-7mul-karatsuba-rejected",
+   "overflow_checks": false,
+   "key": "qm31.square",
+   "baseline": 44.12,
+   "patched": 44.62
+  },
+  {
+   "patch": "qm31-sq-7mul-karatsuba-rejected",
+   "overflow_checks": true,
+   "key": "qm31.square",
+   "baseline": 44.12,
+   "patched": 44.62
+  },
+  {
+   "patch": "qm31-inv-initial",
+   "overflow_checks": false,
+   "key": "qm31.inv",
+   "baseline": null,
+   "patched": 194.12
+  },
+  {
+   "patch": "qm31-inv-initial",
+   "overflow_checks": true,
+   "key": "qm31.inv",
+   "baseline": null,
+   "patched": 194.12
+  },
+  {
+   "patch": "qm31-inv-no-lddw-mq",
+   "overflow_checks": false,
+   "key": "qm31.inv",
+   "baseline": 194.12,
+   "patched": 190.12
+  },
+  {
+   "patch": "qm31-inv-no-lddw-mq",
+   "overflow_checks": true,
+   "key": "qm31.inv",
+   "baseline": 194.12,
+   "patched": 190.12
+  },
+  {
+   "patch": "p2-01-1pass-full-sbox-small-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 10438.0,
+   "patched": 11536.0
+  },
+  {
+   "patch": "p2-01-1pass-full-sbox-small-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 10438.0,
+   "patched": 11536.0
+  },
+  {
+   "patch": "p2-02-unroll-full-partial-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 10438.0,
+   "patched": 10475.0
+  },
+  {
+   "patch": "p2-02-unroll-full-partial-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 10438.0,
+   "patched": 10475.0
+  },
+  {
+   "patch": "p2-03a-carry-full-k2-unroll",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 10438.0,
+   "patched": 9801.0
+  },
+  {
+   "patch": "p2-03a-carry-full-k2-unroll",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 10438.0,
+   "patched": 9801.0
+  },
+  {
+   "patch": "p2-03b-k2-lanes-unroll23-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 9843.0
+  },
+  {
+   "patch": "p2-03b-k2-lanes-unroll23-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 9843.0
+  },
+  {
+   "patch": "p2-03c-k2-2fwd-loops-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 9777.0
+  },
+  {
+   "patch": "p2-03c-k2-2fwd-loops-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 9524.0
+  },
+  {
+   "patch": "p2-03d-k2-horner-u32-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 11966.0
+  },
+  {
+   "patch": "p2-03d-k2-horner-u32-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 11966.0
+  },
+  {
+   "patch": "p2-03e-k2-horner-u64-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 10701.0
+  },
+  {
+   "patch": "p2-03e-k2-horner-u64-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 10701.0
+  },
+  {
+   "patch": "p2-03f-k2-2horner-unroll2",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 9315.0
+  },
+  {
+   "patch": "p2-03f-k2-2horner-unroll2",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 9801.0,
+   "patched": 9315.0
+  },
+  {
+   "patch": "p2-04a-k2-step4-dyn-shift-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 9315.0,
+   "patched": 10109.0
+  },
+  {
+   "patch": "p2-04a-k2-step4-dyn-shift-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 9315.0,
+   "patched": 10109.0
+  },
+  {
+   "patch": "p2-04b-separate-sum-cols",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 9315.0,
+   "patched": 9049.0
+  },
+  {
+   "patch": "p2-04b-separate-sum-cols",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 9315.0,
+   "patched": 9049.0
+  },
+  {
+   "patch": "p2-04c-k2-5chunks-4lane",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 9049.0,
+   "patched": 8875.0
+  },
+  {
+   "patch": "p2-04c-k2-5chunks-4lane",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 9049.0,
+   "patched": 8875.0
+  },
+  {
+   "patch": "p2-05-11op-block4-6lane-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 8875.0,
+   "patched": 9094.0
+  },
+  {
+   "patch": "p2-05-11op-block4-6lane-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 8875.0,
+   "patched": 9094.0
+  },
+  {
+   "patch": "p2-06-5reg-block4-5-5-5-4-4-loopinit-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 8875.0,
+   "patched": 8927.0
+  },
+  {
+   "patch": "p2-06-5reg-block4-5-5-5-4-4-loopinit-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 8875.0,
+   "patched": 8927.0
+  },
+  {
+   "patch": "p2-07-k2-5-5-5-4-4-unrollinit-last",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 8875.0,
+   "patched": 8619.0
+  },
+  {
+   "patch": "p2-07-k2-5-5-5-4-4-unrollinit-last",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 8875.0,
+   "patched": 8619.0
+  },
+  {
+   "patch": "p2-08-k3-partial-rejected",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 8619.0,
+   "patched": 8735.0
+  },
+  {
+   "patch": "p2-08-k3-partial-rejected",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 8619.0,
+   "patched": 8735.0
+  },
+  {
+   "patch": "p2-09-k2-shift-s0-inplace",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 8619.0,
+   "patched": 8585.0
+  },
+  {
+   "patch": "p2-09-k2-shift-s0-inplace",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 8619.0,
+   "patched": 8585.0
+  },
+  {
+   "patch": "p2-10-k2-horner4-init-partial",
+   "overflow_checks": false,
+   "key": "p2.m31w24.perm",
+   "baseline": 8585.0,
+   "patched": 8575.0
+  },
+  {
+   "patch": "p2-10-k2-horner4-init-partial",
+   "overflow_checks": true,
+   "key": "p2.m31w24.perm",
+   "baseline": 8585.0,
+   "patched": 8575.0
+  },
+  {
+   "patch": "p2-10-k2-horner4-init-partial",
+   "overflow_checks": false,
+   "key": "p2.m31w24.compress",
+   "baseline": 11782.0,
+   "patched": 8614.0
+  },
+  {
+   "patch": "p2-10-k2-horner4-init-partial",
+   "overflow_checks": true,
+   "key": "p2.m31w24.compress",
+   "baseline": 11782.0,
+   "patched": 8614.0
+  },
+  {
+   "patch": "p2-10-k2-horner4-init-partial",
+   "overflow_checks": false,
+   "key": "p2.m31w24.merkle20",
+   "baseline": 235952.0,
+   "patched": 172592.0
+  },
+  {
+   "patch": "p2-10-k2-horner4-init-partial",
+   "overflow_checks": true,
+   "key": "p2.m31w24.merkle20",
+   "baseline": 235976.0,
+   "patched": 172634.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw16.perm",
+   "baseline": 5456.0,
+   "patched": 5557.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash8",
+   "baseline": 5617.0,
+   "patched": 5718.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash16",
+   "baseline": 11203.0,
+   "patched": 11405.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash64",
+   "baseline": 44719.0,
+   "patched": 45527.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw16.compress",
+   "baseline": 5486.0,
+   "patched": 5587.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 109886.0,
+   "patched": 111906.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw16.pair32",
+   "baseline": 16891.0,
+   "patched": 17194.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 10783.0,
+   "patched": 10294.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 10957.0,
+   "patched": 10468.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 11092.0,
+   "patched": 10603.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 44239.0,
+   "patched": 42283.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 10818.0,
+   "patched": 10329.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 216543.0,
+   "patched": 206763.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 22108.0,
+   "patched": 21130.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw16.perm",
+   "baseline": 5496.0,
+   "patched": 5956.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5657.0,
+   "patched": 6117.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash16",
+   "baseline": 11283.0,
+   "patched": 12203.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash64",
+   "baseline": 45039.0,
+   "patched": 48719.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw16.compress",
+   "baseline": 5526.0,
+   "patched": 5986.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 110713.0,
+   "patched": 119913.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw16.pair32",
+   "baseline": 17011.0,
+   "patched": 18391.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 10402.0,
+   "patched": 9918.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 10576.0,
+   "patched": 10092.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 10711.0,
+   "patched": 10227.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 42715.0,
+   "patched": 40779.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 10437.0,
+   "patched": 9953.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 208926.0,
+   "patched": 199246.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 21346.0,
+   "patched": 20378.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw16.perm",
+   "baseline": 5456.0,
+   "patched": 5557.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash8",
+   "baseline": 5617.0,
+   "patched": 5718.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash16",
+   "baseline": 11203.0,
+   "patched": 11405.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash64",
+   "baseline": 44719.0,
+   "patched": 45527.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw16.compress",
+   "baseline": 5486.0,
+   "patched": 5587.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 109927.0,
+   "patched": 111947.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw16.pair32",
+   "baseline": 16891.0,
+   "patched": 17194.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 10783.0,
+   "patched": 10294.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 10957.0,
+   "patched": 10468.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 11092.0,
+   "patched": 10603.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 44239.0,
+   "patched": 42283.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 10818.0,
+   "patched": 10329.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 216575.0,
+   "patched": 206795.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 22108.0,
+   "patched": 21130.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw16.perm",
+   "baseline": 5496.0,
+   "patched": 5956.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5657.0,
+   "patched": 6117.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash16",
+   "baseline": 11283.0,
+   "patched": 12203.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash64",
+   "baseline": 45039.0,
+   "patched": 48719.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw16.compress",
+   "baseline": 5526.0,
+   "patched": 5986.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 110728.0,
+   "patched": 119928.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw16.pair32",
+   "baseline": 17011.0,
+   "patched": 18391.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 10402.0,
+   "patched": 9918.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 10576.0,
+   "patched": 10092.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 10711.0,
+   "patched": 10227.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 42715.0,
+   "patched": 40779.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 10437.0,
+   "patched": 9953.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 208945.0,
+   "patched": 199265.0
+  },
+  {
+   "patch": "p2-b1-colcarry-unroll-fuse",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 21346.0,
+   "patched": 20378.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw16.perm",
+   "baseline": 5456.0,
+   "patched": 4824.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash8",
+   "baseline": 5617.0,
+   "patched": 4985.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash16",
+   "baseline": 11203.0,
+   "patched": 9939.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash64",
+   "baseline": 44719.0,
+   "patched": 39663.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw16.compress",
+   "baseline": 5486.0,
+   "patched": 4854.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 109886.0,
+   "patched": 97246.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw16.pair32",
+   "baseline": 16891.0,
+   "patched": 14995.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 10783.0,
+   "patched": 9946.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 10957.0,
+   "patched": 10120.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 11092.0,
+   "patched": 10255.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 44239.0,
+   "patched": 40891.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 10818.0,
+   "patched": 9981.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 216543.0,
+   "patched": 199803.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 22108.0,
+   "patched": 20434.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw16.perm",
+   "baseline": 5496.0,
+   "patched": 4951.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5657.0,
+   "patched": 5112.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash16",
+   "baseline": 11283.0,
+   "patched": 10193.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash64",
+   "baseline": 45039.0,
+   "patched": 40679.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw16.compress",
+   "baseline": 5526.0,
+   "patched": 4981.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 110713.0,
+   "patched": 99813.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw16.pair32",
+   "baseline": 17011.0,
+   "patched": 15376.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 10402.0,
+   "patched": 9494.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 10576.0,
+   "patched": 9668.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 10711.0,
+   "patched": 9803.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 42715.0,
+   "patched": 39083.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 10437.0,
+   "patched": 9529.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 208926.0,
+   "patched": 190766.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 21346.0,
+   "patched": 19530.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw16.perm",
+   "baseline": 5456.0,
+   "patched": 4824.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash8",
+   "baseline": 5617.0,
+   "patched": 4985.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash16",
+   "baseline": 11203.0,
+   "patched": 9939.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash64",
+   "baseline": 44719.0,
+   "patched": 39663.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw16.compress",
+   "baseline": 5486.0,
+   "patched": 4854.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 109927.0,
+   "patched": 97287.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw16.pair32",
+   "baseline": 16891.0,
+   "patched": 14995.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 10783.0,
+   "patched": 9946.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 10957.0,
+   "patched": 10120.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 11092.0,
+   "patched": 10255.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 44239.0,
+   "patched": 40891.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 10818.0,
+   "patched": 9981.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 216575.0,
+   "patched": 199835.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 22108.0,
+   "patched": 20434.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw16.perm",
+   "baseline": 5496.0,
+   "patched": 4951.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5657.0,
+   "patched": 5112.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash16",
+   "baseline": 11283.0,
+   "patched": 10193.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash64",
+   "baseline": 45039.0,
+   "patched": 40679.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw16.compress",
+   "baseline": 5526.0,
+   "patched": 4981.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 110728.0,
+   "patched": 99828.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw16.pair32",
+   "baseline": 17011.0,
+   "patched": 15376.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 10402.0,
+   "patched": 9494.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 10576.0,
+   "patched": 9668.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 10711.0,
+   "patched": 9803.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 42715.0,
+   "patched": 39083.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 10437.0,
+   "patched": 9529.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 208945.0,
+   "patched": 190785.0
+  },
+  {
+   "patch": "p2-b2-outofline-steps",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 21346.0,
+   "patched": 19530.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw16.perm",
+   "baseline": 4824.0,
+   "patched": 5111.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash8",
+   "baseline": 4985.0,
+   "patched": 5272.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash16",
+   "baseline": 9939.0,
+   "patched": 10513.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash64",
+   "baseline": 39663.0,
+   "patched": 41959.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw16.compress",
+   "baseline": 4854.0,
+   "patched": 5141.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 97246.0,
+   "patched": 102986.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw16.pair32",
+   "baseline": 14995.0,
+   "patched": 15856.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 9946.0,
+   "patched": 9102.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 10120.0,
+   "patched": 9276.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 10255.0,
+   "patched": 9411.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 40891.0,
+   "patched": 37515.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 9981.0,
+   "patched": 9137.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 199803.0,
+   "patched": 182923.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 20434.0,
+   "patched": 18746.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw16.perm",
+   "baseline": 4951.0,
+   "patched": 5491.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5112.0,
+   "patched": 5652.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash16",
+   "baseline": 10193.0,
+   "patched": 11273.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash64",
+   "baseline": 40679.0,
+   "patched": 44999.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw16.compress",
+   "baseline": 4981.0,
+   "patched": 5521.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 99813.0,
+   "patched": 110613.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw16.pair32",
+   "baseline": 15376.0,
+   "patched": 16996.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 9494.0,
+   "patched": 8677.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 9668.0,
+   "patched": 8851.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 9803.0,
+   "patched": 8986.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 39083.0,
+   "patched": 35815.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 9529.0,
+   "patched": 8712.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 190766.0,
+   "patched": 174426.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 19530.0,
+   "patched": 17896.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw16.perm",
+   "baseline": 4824.0,
+   "patched": 5111.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash8",
+   "baseline": 4985.0,
+   "patched": 5272.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash16",
+   "baseline": 9939.0,
+   "patched": 10513.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash64",
+   "baseline": 39663.0,
+   "patched": 41959.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw16.compress",
+   "baseline": 4854.0,
+   "patched": 5141.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 97287.0,
+   "patched": 103027.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw16.pair32",
+   "baseline": 14995.0,
+   "patched": 15856.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 9946.0,
+   "patched": 9102.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 10120.0,
+   "patched": 9276.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 10255.0,
+   "patched": 9411.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 40891.0,
+   "patched": 37515.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 9981.0,
+   "patched": 9137.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 199835.0,
+   "patched": 182955.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 20434.0,
+   "patched": 18746.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw16.perm",
+   "baseline": 4951.0,
+   "patched": 5491.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5112.0,
+   "patched": 5652.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash16",
+   "baseline": 10193.0,
+   "patched": 11273.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash64",
+   "baseline": 40679.0,
+   "patched": 44999.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw16.compress",
+   "baseline": 4981.0,
+   "patched": 5521.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 99828.0,
+   "patched": 110628.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw16.pair32",
+   "baseline": 15376.0,
+   "patched": 16996.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 9494.0,
+   "patched": 8677.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 9668.0,
+   "patched": 8851.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 9803.0,
+   "patched": 8986.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 39083.0,
+   "patched": 35815.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 9529.0,
+   "patched": 8712.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 190785.0,
+   "patched": 174445.0
+  },
+  {
+   "patch": "p2-b3-clean-cols-split24",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 19530.0,
+   "patched": 17896.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw16.perm",
+   "baseline": 5111.0,
+   "patched": 4727.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash8",
+   "baseline": 5272.0,
+   "patched": 4888.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash16",
+   "baseline": 10513.0,
+   "patched": 9745.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash64",
+   "baseline": 41959.0,
+   "patched": 38887.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw16.compress",
+   "baseline": 5141.0,
+   "patched": 4757.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 102986.0,
+   "patched": 95306.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw16.pair32",
+   "baseline": 15856.0,
+   "patched": 14704.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 9102.0,
+   "patched": 8792.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 9276.0,
+   "patched": 8966.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 9411.0,
+   "patched": 9101.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 37515.0,
+   "patched": 36275.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 9137.0,
+   "patched": 8827.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 182923.0,
+   "patched": 176723.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 18746.0,
+   "patched": 18126.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw16.perm",
+   "baseline": 5491.0,
+   "patched": 4929.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5652.0,
+   "patched": 5090.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash16",
+   "baseline": 11273.0,
+   "patched": 10149.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash64",
+   "baseline": 44999.0,
+   "patched": 40503.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw16.compress",
+   "baseline": 5521.0,
+   "patched": 4959.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 110613.0,
+   "patched": 99373.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw16.pair32",
+   "baseline": 16996.0,
+   "patched": 15310.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 8677.0,
+   "patched": 8200.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8851.0,
+   "patched": 8374.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8986.0,
+   "patched": 8509.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 35815.0,
+   "patched": 33907.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 8712.0,
+   "patched": 8235.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 174426.0,
+   "patched": 164886.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 17896.0,
+   "patched": 16942.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw16.perm",
+   "baseline": 5111.0,
+   "patched": 4727.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash8",
+   "baseline": 5272.0,
+   "patched": 4888.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash16",
+   "baseline": 10513.0,
+   "patched": 9745.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash64",
+   "baseline": 41959.0,
+   "patched": 38887.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw16.compress",
+   "baseline": 5141.0,
+   "patched": 4757.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 103027.0,
+   "patched": 95347.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw16.pair32",
+   "baseline": 15856.0,
+   "patched": 14704.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 9102.0,
+   "patched": 8792.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 9276.0,
+   "patched": 8966.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 9411.0,
+   "patched": 9101.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 37515.0,
+   "patched": 36275.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 9137.0,
+   "patched": 8827.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 182955.0,
+   "patched": 176755.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 18746.0,
+   "patched": 18126.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw16.perm",
+   "baseline": 5491.0,
+   "patched": 4929.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5652.0,
+   "patched": 5090.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash16",
+   "baseline": 11273.0,
+   "patched": 10149.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash64",
+   "baseline": 44999.0,
+   "patched": 40503.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw16.compress",
+   "baseline": 5521.0,
+   "patched": 4959.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 110628.0,
+   "patched": 99388.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw16.pair32",
+   "baseline": 16996.0,
+   "patched": 15310.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 8677.0,
+   "patched": 8200.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8851.0,
+   "patched": 8374.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8986.0,
+   "patched": 8509.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 35815.0,
+   "patched": 33907.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 8712.0,
+   "patched": 8235.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 174445.0,
+   "patched": 164905.0
+  },
+  {
+   "patch": "p2-b4-zerospill-partial-and-cols",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 17896.0,
+   "patched": 16942.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 8792.0,
+   "patched": 8576.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8966.0,
+   "patched": 8750.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 9101.0,
+   "patched": 8885.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 36275.0,
+   "patched": 35411.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 8827.0,
+   "patched": 8611.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 176723.0,
+   "patched": 172403.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 18126.0,
+   "patched": 17694.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 8200.0,
+   "patched": 8072.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8374.0,
+   "patched": 8246.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8509.0,
+   "patched": 8381.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 33907.0,
+   "patched": 33395.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 8235.0,
+   "patched": 8107.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 164886.0,
+   "patched": 162326.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 16942.0,
+   "patched": 16686.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 8792.0,
+   "patched": 8576.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8966.0,
+   "patched": 8750.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 9101.0,
+   "patched": 8885.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 36275.0,
+   "patched": 35411.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 8827.0,
+   "patched": 8611.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 176755.0,
+   "patched": 172435.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 18126.0,
+   "patched": 17694.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 8200.0,
+   "patched": 8072.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8374.0,
+   "patched": 8246.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8509.0,
+   "patched": 8381.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 33907.0,
+   "patched": 33395.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 8235.0,
+   "patched": 8107.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 164905.0,
+   "patched": 162345.0
+  },
+  {
+   "patch": "p2-b5-w24-3leaf-partial",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 16942.0,
+   "patched": 16686.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw16.perm",
+   "baseline": 4727.0,
+   "patched": 4725.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash8",
+   "baseline": 4888.0,
+   "patched": 4886.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash16",
+   "baseline": 9745.0,
+   "patched": 9741.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash64",
+   "baseline": 38887.0,
+   "patched": 38871.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw16.compress",
+   "baseline": 4757.0,
+   "patched": 4755.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 95306.0,
+   "patched": 95266.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw16.pair32",
+   "baseline": 14704.0,
+   "patched": 14698.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 8576.0,
+   "patched": 8477.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8750.0,
+   "patched": 8651.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 8885.0,
+   "patched": 8786.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 35411.0,
+   "patched": 35015.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 8611.0,
+   "patched": 8512.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 172403.0,
+   "patched": 170423.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 17694.0,
+   "patched": 17496.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw16.perm",
+   "baseline": 4929.0,
+   "patched": 4938.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5090.0,
+   "patched": 5099.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash16",
+   "baseline": 10149.0,
+   "patched": 10167.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash64",
+   "baseline": 40503.0,
+   "patched": 40575.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw16.compress",
+   "baseline": 4959.0,
+   "patched": 4968.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 99373.0,
+   "patched": 99553.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw16.pair32",
+   "baseline": 15310.0,
+   "patched": 15337.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 8072.0,
+   "patched": 7967.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8246.0,
+   "patched": 8141.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8381.0,
+   "patched": 8276.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 33395.0,
+   "patched": 32975.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 8107.0,
+   "patched": 8002.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 162326.0,
+   "patched": 160226.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 16686.0,
+   "patched": 16476.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw16.perm",
+   "baseline": 4727.0,
+   "patched": 4725.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash8",
+   "baseline": 4888.0,
+   "patched": 4886.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash16",
+   "baseline": 9745.0,
+   "patched": 9741.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash64",
+   "baseline": 38887.0,
+   "patched": 38871.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw16.compress",
+   "baseline": 4757.0,
+   "patched": 4755.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 95347.0,
+   "patched": 95307.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw16.pair32",
+   "baseline": 14704.0,
+   "patched": 14698.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 8576.0,
+   "patched": 8477.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8750.0,
+   "patched": 8651.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 8885.0,
+   "patched": 8786.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 35411.0,
+   "patched": 35015.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 8611.0,
+   "patched": 8512.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 172435.0,
+   "patched": 170455.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 17694.0,
+   "patched": 17496.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw16.perm",
+   "baseline": 4929.0,
+   "patched": 4938.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5090.0,
+   "patched": 5099.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash16",
+   "baseline": 10149.0,
+   "patched": 10167.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash64",
+   "baseline": 40503.0,
+   "patched": 40575.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw16.compress",
+   "baseline": 4959.0,
+   "patched": 4968.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 99388.0,
+   "patched": 99568.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw16.pair32",
+   "baseline": 15310.0,
+   "patched": 15337.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 8072.0,
+   "patched": 7967.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8246.0,
+   "patched": 8141.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8381.0,
+   "patched": 8276.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 33395.0,
+   "patched": 32975.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 8107.0,
+   "patched": 8002.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 162345.0,
+   "patched": 160245.0
+  },
+  {
+   "patch": "p2-b6-inline-rc-immediates",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 16686.0,
+   "patched": 16476.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw16.perm",
+   "baseline": 4725.0,
+   "patched": 4624.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash8",
+   "baseline": 4886.0,
+   "patched": 4785.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash16",
+   "baseline": 9741.0,
+   "patched": 9539.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw16.hash64",
+   "baseline": 38871.0,
+   "patched": 38063.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw16.compress",
+   "baseline": 4755.0,
+   "patched": 4654.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 95266.0,
+   "patched": 93246.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw16.pair32",
+   "baseline": 14698.0,
+   "patched": 14395.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 8477.0,
+   "patched": 8224.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8651.0,
+   "patched": 8398.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 8786.0,
+   "patched": 8533.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 35015.0,
+   "patched": 34003.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 8512.0,
+   "patched": 8259.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 170423.0,
+   "patched": 165363.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 17496.0,
+   "patched": 16990.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw16.perm",
+   "baseline": 4938.0,
+   "patched": 4823.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5099.0,
+   "patched": 4984.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash16",
+   "baseline": 10167.0,
+   "patched": 9937.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw16.hash64",
+   "baseline": 40575.0,
+   "patched": 39655.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw16.compress",
+   "baseline": 4968.0,
+   "patched": 4853.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 99553.0,
+   "patched": 97253.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw16.pair32",
+   "baseline": 15337.0,
+   "patched": 14992.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 7967.0,
+   "patched": 7680.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8141.0,
+   "patched": 7854.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8276.0,
+   "patched": 7989.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 32975.0,
+   "patched": 31827.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 8002.0,
+   "patched": 7715.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 160226.0,
+   "patched": 154486.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 16476.0,
+   "patched": 15902.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw16.perm",
+   "baseline": 4725.0,
+   "patched": 4624.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash8",
+   "baseline": 4886.0,
+   "patched": 4785.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash16",
+   "baseline": 9741.0,
+   "patched": 9539.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw16.hash64",
+   "baseline": 38871.0,
+   "patched": 38063.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw16.compress",
+   "baseline": 4755.0,
+   "patched": 4654.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw16.merkle20",
+   "baseline": 95307.0,
+   "patched": 93287.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw16.pair32",
+   "baseline": 14698.0,
+   "patched": 14395.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 8477.0,
+   "patched": 8224.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8651.0,
+   "patched": 8398.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 8786.0,
+   "patched": 8533.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 35015.0,
+   "patched": 34003.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 8512.0,
+   "patched": 8259.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 170455.0,
+   "patched": 165395.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 17496.0,
+   "patched": 16990.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw16.perm",
+   "baseline": 4938.0,
+   "patched": 4823.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash8",
+   "baseline": 5099.0,
+   "patched": 4984.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash16",
+   "baseline": 10167.0,
+   "patched": 9937.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw16.hash64",
+   "baseline": 40575.0,
+   "patched": 39655.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw16.compress",
+   "baseline": 4968.0,
+   "patched": 4853.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw16.merkle20",
+   "baseline": 99568.0,
+   "patched": 97268.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw16.pair32",
+   "baseline": 15337.0,
+   "patched": 14992.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 7967.0,
+   "patched": 7680.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8141.0,
+   "patched": 7854.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8276.0,
+   "patched": 7989.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 32975.0,
+   "patched": 31827.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 8002.0,
+   "patched": 7715.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 160245.0,
+   "patched": 154505.0
+  },
+  {
+   "patch": "p2-b7-block4-barriers",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 16476.0,
+   "patched": 15902.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 8224.0,
+   "patched": 8423.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8398.0,
+   "patched": 8597.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 8533.0,
+   "patched": 8732.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 34003.0,
+   "patched": 34799.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 8259.0,
+   "patched": 8458.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 165363.0,
+   "patched": 169343.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 16990.0,
+   "patched": 17388.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 7680.0,
+   "patched": 7920.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 7854.0,
+   "patched": 8094.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 7989.0,
+   "patched": 8229.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 31827.0,
+   "patched": 32787.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 7715.0,
+   "patched": 7955.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 154486.0,
+   "patched": 159286.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 15902.0,
+   "patched": 16382.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 8224.0,
+   "patched": 8423.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8398.0,
+   "patched": 8597.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 8533.0,
+   "patched": 8732.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 34003.0,
+   "patched": 34799.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 8259.0,
+   "patched": 8458.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 165395.0,
+   "patched": 169375.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 16990.0,
+   "patched": 17388.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 7680.0,
+   "patched": 7920.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 7854.0,
+   "patched": 8094.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 7989.0,
+   "patched": 8229.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 31827.0,
+   "patched": 32787.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 7715.0,
+   "patched": 7955.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 154505.0,
+   "patched": 159305.0
+  },
+  {
+   "patch": "p2-b8-w24-partial-step-outline",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 15902.0,
+   "patched": 16382.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.bbw24.perm",
+   "baseline": 8423.0,
+   "patched": 8243.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8597.0,
+   "patched": 8417.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash16",
+   "baseline": 8732.0,
+   "patched": 8552.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.bbw24.hash64",
+   "baseline": 34799.0,
+   "patched": 34079.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.bbw24.compress",
+   "baseline": 8458.0,
+   "patched": 8278.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 169343.0,
+   "patched": 165743.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.bbw24.pair32",
+   "baseline": 17388.0,
+   "patched": 17028.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.kbw24.perm",
+   "baseline": 7920.0,
+   "patched": 7722.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8094.0,
+   "patched": 7896.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8229.0,
+   "patched": 8031.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.kbw24.hash64",
+   "baseline": 32787.0,
+   "patched": 31995.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.kbw24.compress",
+   "baseline": 7955.0,
+   "patched": 7757.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 159286.0,
+   "patched": 155326.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": false,
+   "key": "p2.kbw24.pair32",
+   "baseline": 16382.0,
+   "patched": 15986.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.bbw24.perm",
+   "baseline": 8423.0,
+   "patched": 8243.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash8",
+   "baseline": 8597.0,
+   "patched": 8417.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash16",
+   "baseline": 8732.0,
+   "patched": 8552.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.bbw24.hash64",
+   "baseline": 34799.0,
+   "patched": 34079.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.bbw24.compress",
+   "baseline": 8458.0,
+   "patched": 8278.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.bbw24.merkle20",
+   "baseline": 169375.0,
+   "patched": 165775.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.bbw24.pair32",
+   "baseline": 17388.0,
+   "patched": 17028.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.kbw24.perm",
+   "baseline": 7920.0,
+   "patched": 7722.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash8",
+   "baseline": 8094.0,
+   "patched": 7896.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash16",
+   "baseline": 8229.0,
+   "patched": 8031.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.kbw24.hash64",
+   "baseline": 32787.0,
+   "patched": 31995.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.kbw24.compress",
+   "baseline": 7955.0,
+   "patched": 7757.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.kbw24.merkle20",
+   "baseline": 159305.0,
+   "patched": 155345.0
+  },
+  {
+   "patch": "p2-b9-w24-thread-acc",
+   "overflow_checks": true,
+   "key": "p2.kbw24.pair32",
+   "baseline": 16382.0,
+   "patched": 15986.0
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": false,
+   "key": "bb4.square",
+   "baseline": 38.88,
+   "patched": 39.12
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": false,
+   "key": "bb4.mul_base",
+   "baseline": 9.62,
+   "patched": 9.88
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": false,
+   "key": "bb4.inv",
+   "baseline": 237.38,
+   "patched": 239.12
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": false,
+   "key": "bb4.bytes",
+   "baseline": 136.25,
+   "patched": 135.5
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": false,
+   "key": "kb4.square",
+   "baseline": 38.88,
+   "patched": 39.12
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": false,
+   "key": "kb4.mul_base",
+   "baseline": 9.62,
+   "patched": 9.88
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": false,
+   "key": "kb4.inv",
+   "baseline": 238.38,
+   "patched": 240.12
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": false,
+   "key": "kb4.bytes",
+   "baseline": 136.25,
+   "patched": 135.5
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": true,
+   "key": "bb4.square",
+   "baseline": 38.88,
+   "patched": 39.12
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": true,
+   "key": "bb4.mul_base",
+   "baseline": 9.62,
+   "patched": 9.88
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": true,
+   "key": "bb4.inv",
+   "baseline": 237.38,
+   "patched": 239.12
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": true,
+   "key": "bb4.bytes",
+   "baseline": 136.25,
+   "patched": 135.5
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": true,
+   "key": "kb4.square",
+   "baseline": 38.88,
+   "patched": 39.12
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": true,
+   "key": "kb4.mul_base",
+   "baseline": 9.62,
+   "patched": 9.88
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": true,
+   "key": "kb4.inv",
+   "baseline": 238.38,
+   "patched": 240.12
+  },
+  {
+   "patch": "m1a-ext4-from-le-bytes",
+   "overflow_checks": true,
+   "key": "kb4.bytes",
+   "baseline": 136.25,
+   "patched": 135.5
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "bb4.sub",
+   "baseline": 14.88,
+   "patched": 15.0
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "bb4.mul",
+   "baseline": 68.0,
+   "patched": 67.75
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "bb4.square",
+   "baseline": 39.12,
+   "patched": 38.88
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "bb4.mul_base",
+   "baseline": 9.88,
+   "patched": 9.62
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "bb4.inv",
+   "baseline": 239.12,
+   "patched": 237.38
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "bb4.bytes",
+   "baseline": 135.5,
+   "patched": 32.0
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "kb4.sub",
+   "baseline": 14.88,
+   "patched": 15.0
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "kb4.mul",
+   "baseline": 68.0,
+   "patched": 67.75
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "kb4.square",
+   "baseline": 39.12,
+   "patched": 38.88
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "kb4.mul_base",
+   "baseline": 9.88,
+   "patched": 9.62
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "kb4.inv",
+   "baseline": 240.12,
+   "patched": 238.38
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": false,
+   "key": "kb4.bytes",
+   "baseline": 135.5,
+   "patched": 32.0
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "bb4.sub",
+   "baseline": 14.88,
+   "patched": 15.0
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "bb4.mul",
+   "baseline": 68.0,
+   "patched": 67.75
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "bb4.square",
+   "baseline": 39.12,
+   "patched": 38.88
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "bb4.mul_base",
+   "baseline": 9.88,
+   "patched": 9.62
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "bb4.inv",
+   "baseline": 239.12,
+   "patched": 237.38
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "bb4.bytes",
+   "baseline": 135.5,
+   "patched": 32.0
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "kb4.sub",
+   "baseline": 14.88,
+   "patched": 15.0
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "kb4.mul",
+   "baseline": 68.0,
+   "patched": 67.75
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "kb4.square",
+   "baseline": 39.12,
+   "patched": 38.88
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "kb4.mul_base",
+   "baseline": 9.88,
+   "patched": 9.62
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "kb4.inv",
+   "baseline": 240.12,
+   "patched": 238.38
+  },
+  {
+   "patch": "m1b-ext4-u128-bytes",
+   "overflow_checks": true,
+   "key": "kb4.bytes",
+   "baseline": 135.5,
+   "patched": 32.0
+  },
+  {
+   "patch": "m1c-ext4-u128-from-bytes",
+   "overflow_checks": false,
+   "key": "bb4.bytes",
+   "baseline": 32.0,
+   "patched": 41.25
+  },
+  {
+   "patch": "m1c-ext4-u128-from-bytes",
+   "overflow_checks": false,
+   "key": "kb4.bytes",
+   "baseline": 32.0,
+   "patched": 41.25
+  },
+  {
+   "patch": "m1c-ext4-u128-from-bytes",
+   "overflow_checks": true,
+   "key": "bb4.bytes",
+   "baseline": 32.0,
+   "patched": 41.25
+  },
+  {
+   "patch": "m1c-ext4-u128-from-bytes",
+   "overflow_checks": true,
+   "key": "kb4.bytes",
+   "baseline": 32.0,
+   "patched": 41.25
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": false,
+   "key": "bb4.sub",
+   "baseline": 15.0,
+   "patched": 14.88
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": false,
+   "key": "bb4.mul",
+   "baseline": 67.75,
+   "patched": 68.62
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": false,
+   "key": "bb4.inv",
+   "baseline": 237.38,
+   "patched": 239.12
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": false,
+   "key": "bb4.bytes",
+   "baseline": 41.25,
+   "patched": 23.12
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": false,
+   "key": "kb4.sub",
+   "baseline": 15.0,
+   "patched": 14.88
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": false,
+   "key": "kb4.mul",
+   "baseline": 67.75,
+   "patched": 68.62
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": false,
+   "key": "kb4.inv",
+   "baseline": 238.38,
+   "patched": 240.12
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": false,
+   "key": "kb4.bytes",
+   "baseline": 41.25,
+   "patched": 23.12
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": true,
+   "key": "bb4.sub",
+   "baseline": 15.0,
+   "patched": 14.88
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": true,
+   "key": "bb4.mul",
+   "baseline": 67.75,
+   "patched": 68.12
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": true,
+   "key": "bb4.inv",
+   "baseline": 237.38,
+   "patched": 239.12
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": true,
+   "key": "bb4.bytes",
+   "baseline": 41.25,
+   "patched": 23.12
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": true,
+   "key": "kb4.sub",
+   "baseline": 15.0,
+   "patched": 14.88
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": true,
+   "key": "kb4.mul",
+   "baseline": 67.75,
+   "patched": 68.12
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": true,
+   "key": "kb4.inv",
+   "baseline": 238.38,
+   "patched": 240.12
+  },
+  {
+   "patch": "m1d-ext4-copy-from-slice",
+   "overflow_checks": true,
+   "key": "kb4.bytes",
+   "baseline": 41.25,
+   "patched": 23.12
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "bb4.sub",
+   "baseline": 14.88,
+   "patched": 15.0
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "bb4.mul",
+   "baseline": 68.62,
+   "patched": 68.0
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "bb4.square",
+   "baseline": 38.88,
+   "patched": 39.25
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "bb4.mul_base",
+   "baseline": 9.62,
+   "patched": 9.88
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "bb4.bytes",
+   "baseline": 23.12,
+   "patched": 138.5
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "kb4.sub",
+   "baseline": 14.88,
+   "patched": 15.0
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "kb4.mul",
+   "baseline": 68.62,
+   "patched": 68.0
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "kb4.square",
+   "baseline": 38.88,
+   "patched": 39.25
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "kb4.mul_base",
+   "baseline": 9.62,
+   "patched": 9.88
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": false,
+   "key": "kb4.bytes",
+   "baseline": 23.12,
+   "patched": 138.5
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": true,
+   "key": "bb4.mul",
+   "baseline": 68.12,
+   "patched": 69.88
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": true,
+   "key": "bb4.square",
+   "baseline": 38.88,
+   "patched": 39.12
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": true,
+   "key": "bb4.mul_base",
+   "baseline": 9.62,
+   "patched": 9.88
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": true,
+   "key": "bb4.bytes",
+   "baseline": 23.12,
+   "patched": 135.5
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": true,
+   "key": "kb4.mul",
+   "baseline": 68.12,
+   "patched": 69.88
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": true,
+   "key": "kb4.square",
+   "baseline": 38.88,
+   "patched": 39.12
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": true,
+   "key": "kb4.mul_base",
+   "baseline": 9.62,
+   "patched": 9.88
+  },
+  {
+   "patch": "m1e-ext4-const-loop-bytes",
+   "overflow_checks": true,
+   "key": "kb4.bytes",
+   "baseline": 23.12,
+   "patched": 135.5
+  },
+  {
+   "patch": "m2a-base-inv-37ops",
+   "overflow_checks": false,
+   "key": "bb.inv",
+   "baseline": 95.62,
+   "patched": 88.62
+  },
+  {
+   "patch": "m2a-base-inv-37ops",
+   "overflow_checks": false,
+   "key": "bb4.inv",
+   "baseline": 239.12,
+   "patched": 217.12
+  },
+  {
+   "patch": "m2a-base-inv-37ops",
+   "overflow_checks": false,
+   "key": "kb.inv",
+   "baseline": 96.62,
+   "patched": 88.62
+  },
+  {
+   "patch": "m2a-base-inv-37ops",
+   "overflow_checks": false,
+   "key": "kb4.inv",
+   "baseline": 240.12,
+   "patched": 232.12
+  },
+  {
+   "patch": "m2a-base-inv-37ops",
+   "overflow_checks": true,
+   "key": "bb.inv",
+   "baseline": 95.62,
+   "patched": 88.62
+  },
+  {
+   "patch": "m2a-base-inv-37ops",
+   "overflow_checks": true,
+   "key": "bb4.inv",
+   "baseline": 239.12,
+   "patched": 217.12
+  },
+  {
+   "patch": "m2a-base-inv-37ops",
+   "overflow_checks": true,
+   "key": "kb.inv",
+   "baseline": 96.62,
+   "patched": 88.62
+  },
+  {
+   "patch": "m2a-base-inv-37ops",
+   "overflow_checks": true,
+   "key": "kb4.inv",
+   "baseline": 240.12,
+   "patched": 232.12
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": false,
+   "key": "bb4.inv",
+   "baseline": 217.12,
+   "patched": 176.12
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": false,
+   "key": "kb4.add",
+   "baseline": 16.12,
+   "patched": 16.0
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": false,
+   "key": "kb4.sub",
+   "baseline": 14.88,
+   "patched": 15.0
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": false,
+   "key": "kb4.mul",
+   "baseline": 68.62,
+   "patched": 68.5
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": false,
+   "key": "kb4.square",
+   "baseline": 38.88,
+   "patched": 38.75
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": false,
+   "key": "kb4.inv",
+   "baseline": 232.12,
+   "patched": 170.0
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": false,
+   "key": "kb4.bytes",
+   "baseline": 23.12,
+   "patched": 23.0
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": true,
+   "key": "bb4.inv",
+   "baseline": 217.12,
+   "patched": 176.12
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": true,
+   "key": "kb4.add",
+   "baseline": 16.12,
+   "patched": 16.0
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": true,
+   "key": "kb4.sub",
+   "baseline": 14.88,
+   "patched": 15.0
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": true,
+   "key": "kb4.mul",
+   "baseline": 68.12,
+   "patched": 68.5
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": true,
+   "key": "kb4.square",
+   "baseline": 38.88,
+   "patched": 38.75
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": true,
+   "key": "kb4.inv",
+   "baseline": 232.12,
+   "patched": 170.0
+  },
+  {
+   "patch": "m2b-ext4-inv-lazy-u64",
+   "overflow_checks": true,
+   "key": "kb4.bytes",
+   "baseline": 23.12,
+   "patched": 23.0
+  },
+  {
+   "patch": "m3a-dot-4terms-idx",
+   "overflow_checks": false,
+   "key": "dot.bb",
+   "baseline": 6699.0,
+   "patched": 8793.0
+  },
+  {
+   "patch": "m3a-dot-4terms-idx",
+   "overflow_checks": false,
+   "key": "dot.kb",
+   "baseline": 6699.0,
+   "patched": 8543.0
+  },
+  {
+   "patch": "m3a-dot-4terms-idx",
+   "overflow_checks": true,
+   "key": "dot.bb",
+   "baseline": 6699.0,
+   "patched": 8793.0
+  },
+  {
+   "patch": "m3a-dot-4terms-idx",
+   "overflow_checks": true,
+   "key": "dot.kb",
+   "baseline": 6699.0,
+   "patched": 8543.0
+  },
+  {
+   "patch": "m3b-dot-4terms-slice",
+   "overflow_checks": false,
+   "key": "dot.bb",
+   "baseline": 8793.0,
+   "patched": 6028.0
+  },
+  {
+   "patch": "m3b-dot-4terms-slice",
+   "overflow_checks": false,
+   "key": "dot.kb",
+   "baseline": 8543.0,
+   "patched": 6028.0
+  },
+  {
+   "patch": "m3b-dot-4terms-slice",
+   "overflow_checks": true,
+   "key": "dot.bb",
+   "baseline": 8793.0,
+   "patched": 6028.0
+  },
+  {
+   "patch": "m3b-dot-4terms-slice",
+   "overflow_checks": true,
+   "key": "dot.kb",
+   "baseline": 8543.0,
+   "patched": 6028.0
+  },
+  {
+   "patch": "m3c-dot-8terms-slice",
+   "overflow_checks": false,
+   "key": "dot.bb",
+   "baseline": 6028.0,
+   "patched": 5155.0
+  },
+  {
+   "patch": "m3c-dot-8terms-slice",
+   "overflow_checks": false,
+   "key": "dot.kb",
+   "baseline": 6028.0,
+   "patched": 5155.0
+  },
+  {
+   "patch": "m3c-dot-8terms-slice",
+   "overflow_checks": true,
+   "key": "dot.bb",
+   "baseline": 6028.0,
+   "patched": 5155.0
+  },
+  {
+   "patch": "m3c-dot-8terms-slice",
+   "overflow_checks": true,
+   "key": "dot.kb",
+   "baseline": 6028.0,
+   "patched": 5155.0
+  },
+  {
+   "patch": "m3d-dot-16terms-slice",
+   "overflow_checks": false,
+   "key": "dot.bb",
+   "baseline": 5155.0,
+   "patched": 5601.0
+  },
+  {
+   "patch": "m3d-dot-16terms-slice",
+   "overflow_checks": false,
+   "key": "dot.kb",
+   "baseline": 5155.0,
+   "patched": 5601.0
+  },
+  {
+   "patch": "m3d-dot-16terms-slice",
+   "overflow_checks": true,
+   "key": "dot.bb",
+   "baseline": 5155.0,
+   "patched": 5601.0
+  },
+  {
+   "patch": "m3d-dot-16terms-slice",
+   "overflow_checks": true,
+   "key": "dot.kb",
+   "baseline": 5155.0,
+   "patched": 5601.0
+  },
+  {
+   "patch": "m3e-dot-8terms-subslice",
+   "overflow_checks": false,
+   "key": "dot.bb",
+   "baseline": 5601.0,
+   "patched": 5541.0
+  },
+  {
+   "patch": "m3e-dot-8terms-subslice",
+   "overflow_checks": false,
+   "key": "dot.kb",
+   "baseline": 5601.0,
+   "patched": 5541.0
+  },
+  {
+   "patch": "m3e-dot-8terms-subslice",
+   "overflow_checks": true,
+   "key": "dot.bb",
+   "baseline": 5601.0,
+   "patched": 4916.0
+  },
+  {
+   "patch": "m3e-dot-8terms-subslice",
+   "overflow_checks": true,
+   "key": "dot.kb",
+   "baseline": 5601.0,
+   "patched": 5166.0
+  },
+  {
+   "patch": "m3f-dot-8terms-eqlen",
+   "overflow_checks": false,
+   "key": "dot.bb",
+   "baseline": 5541.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m3f-dot-8terms-eqlen",
+   "overflow_checks": false,
+   "key": "dot.kb",
+   "baseline": 5541.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m3f-dot-8terms-eqlen",
+   "overflow_checks": true,
+   "key": "dot.bb",
+   "baseline": 4916.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m3f-dot-8terms-eqlen",
+   "overflow_checks": true,
+   "key": "dot.kb",
+   "baseline": 5166.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m3g-dot-12terms-eqlen",
+   "overflow_checks": false,
+   "key": "dot.bb",
+   "baseline": 4905.0,
+   "patched": 5037.0
+  },
+  {
+   "patch": "m3g-dot-12terms-eqlen",
+   "overflow_checks": false,
+   "key": "dot.kb",
+   "baseline": 4905.0,
+   "patched": 5037.0
+  },
+  {
+   "patch": "m3g-dot-12terms-eqlen",
+   "overflow_checks": true,
+   "key": "dot.bb",
+   "baseline": 4905.0,
+   "patched": 5037.0
+  },
+  {
+   "patch": "m3g-dot-12terms-eqlen",
+   "overflow_checks": true,
+   "key": "dot.kb",
+   "baseline": 4905.0,
+   "patched": 5037.0
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "bb.sub",
+   "baseline": 3.88,
+   "patched": 6.31
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "bb4.add",
+   "baseline": 16.12,
+   "patched": 16.0
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "bb4.sub",
+   "baseline": 14.88,
+   "patched": 23.38
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "bb4.mul",
+   "baseline": 68.62,
+   "patched": 70.38
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "bb4.square",
+   "baseline": 38.88,
+   "patched": 39.0
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "bb4.bytes",
+   "baseline": 23.12,
+   "patched": 23.0
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "kb.sub",
+   "baseline": 3.88,
+   "patched": 6.3
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "kb4.add",
+   "baseline": 16.0,
+   "patched": 16.12
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "kb4.sub",
+   "baseline": 15.0,
+   "patched": 24.08
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "kb4.mul",
+   "baseline": 68.5,
+   "patched": 70.88
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "kb4.square",
+   "baseline": 38.75,
+   "patched": 39.12
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "kb4.inv",
+   "baseline": 170.0,
+   "patched": 166.5
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "dot.bb",
+   "baseline": 5037.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": false,
+   "key": "dot.kb",
+   "baseline": 5037.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "bb.sub",
+   "baseline": 3.88,
+   "patched": 6.31
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "bb4.sub",
+   "baseline": 14.88,
+   "patched": 23.51
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "bb4.mul",
+   "baseline": 68.12,
+   "patched": 69.38
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "bb4.bytes",
+   "baseline": 23.12,
+   "patched": 22.12
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "kb.sub",
+   "baseline": 3.88,
+   "patched": 6.3
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "kb4.add",
+   "baseline": 16.0,
+   "patched": 16.12
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "kb4.sub",
+   "baseline": 15.0,
+   "patched": 23.58
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "kb4.mul",
+   "baseline": 68.5,
+   "patched": 68.62
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "kb4.square",
+   "baseline": 38.75,
+   "patched": 39.12
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "kb4.inv",
+   "baseline": 170.0,
+   "patched": 166.5
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "dot.bb",
+   "baseline": 5037.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m4-sub-add-p64",
+   "overflow_checks": true,
+   "key": "dot.kb",
+   "baseline": 5037.0,
+   "patched": 4905.0
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "bb.sub",
+   "baseline": 6.31,
+   "patched": 3.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "bb4.add",
+   "baseline": 16.0,
+   "patched": 16.12
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "bb4.sub",
+   "baseline": 23.38,
+   "patched": 14.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "bb4.mul",
+   "baseline": 70.38,
+   "patched": 72.5
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "bb4.square",
+   "baseline": 39.0,
+   "patched": 38.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "bb4.bytes",
+   "baseline": 23.0,
+   "patched": 22.12
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "kb.sub",
+   "baseline": 6.3,
+   "patched": 3.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "kb4.sub",
+   "baseline": 24.08,
+   "patched": 14.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "kb4.mul",
+   "baseline": 70.88,
+   "patched": 72.25
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "kb4.square",
+   "baseline": 39.12,
+   "patched": 38.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": false,
+   "key": "kb4.inv",
+   "baseline": 166.5,
+   "patched": 167.25
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "bb.sub",
+   "baseline": 6.31,
+   "patched": 3.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "bb4.sub",
+   "baseline": 23.51,
+   "patched": 14.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "bb4.mul",
+   "baseline": 69.38,
+   "patched": 71.0
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "bb4.square",
+   "baseline": 38.88,
+   "patched": 38.62
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "bb4.bytes",
+   "baseline": 22.12,
+   "patched": 23.12
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "kb.sub",
+   "baseline": 6.3,
+   "patched": 3.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "kb4.sub",
+   "baseline": 23.58,
+   "patched": 15.25
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "kb4.mul",
+   "baseline": 68.62,
+   "patched": 70.75
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "kb4.square",
+   "baseline": 39.12,
+   "patched": 38.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "kb4.mul_base",
+   "baseline": 9.62,
+   "patched": 9.88
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "kb4.inv",
+   "baseline": 166.5,
+   "patched": 167.38
+  },
+  {
+   "patch": "m5a-ext4-mul-prescale",
+   "overflow_checks": true,
+   "key": "kb4.bytes",
+   "baseline": 23.0,
+   "patched": 22.88
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": false,
+   "key": "bb4.mul",
+   "baseline": 72.5,
+   "patched": 83.25
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": false,
+   "key": "bb4.square",
+   "baseline": 38.88,
+   "patched": 38.5
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": false,
+   "key": "bb4.bytes",
+   "baseline": 22.12,
+   "patched": 23.12
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": false,
+   "key": "kb4.mul",
+   "baseline": 72.25,
+   "patched": 83.12
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": false,
+   "key": "kb4.bytes",
+   "baseline": 23.0,
+   "patched": 22.12
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": true,
+   "key": "bb4.mul",
+   "baseline": 71.0,
+   "patched": 84.0
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": true,
+   "key": "bb4.square",
+   "baseline": 38.62,
+   "patched": 38.5
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": true,
+   "key": "kb4.sub",
+   "baseline": 15.25,
+   "patched": 14.88
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": true,
+   "key": "kb4.mul",
+   "baseline": 70.75,
+   "patched": 83.5
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": true,
+   "key": "kb4.mul_base",
+   "baseline": 9.88,
+   "patched": 9.62
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": true,
+   "key": "kb4.inv",
+   "baseline": 167.38,
+   "patched": 167.25
+  },
+  {
+   "patch": "m5b-ext4-mul-karatsuba",
+   "overflow_checks": true,
+   "key": "kb4.bytes",
+   "baseline": 22.88,
+   "patched": 22.12
+  },
+  {
+   "patch": "new-ext4-dot-twopass",
+   "overflow_checks": false,
+   "key": "bb4.dot256",
+   "baseline": 24889.0,
+   "patched": 21213.0
+  },
+  {
+   "patch": "new-ext4-dot-twopass",
+   "overflow_checks": false,
+   "key": "kb4.dot256",
+   "baseline": 24889.0,
+   "patched": 21213.0
+  },
+  {
+   "patch": "new-ext4-eval-poly-outline",
+   "overflow_checks": false,
+   "key": "bb4.eval_poly64",
+   "baseline": 4683.0,
+   "patched": 4560.0
+  },
+  {
+   "patch": "new-ext4-eval-poly-outline",
+   "overflow_checks": false,
+   "key": "kb4.eval_poly64",
+   "baseline": 4683.0,
+   "patched": 4560.0
+  },
+  {
+   "patch": "new-ext4-dot-twopass",
+   "overflow_checks": true,
+   "key": "bb4.dot256",
+   "baseline": 24889.0,
+   "patched": 21213.0
+  },
+  {
+   "patch": "new-ext4-dot-twopass",
+   "overflow_checks": true,
+   "key": "kb4.dot256",
+   "baseline": 24889.0,
+   "patched": 21213.0
+  },
+  {
+   "patch": "new-ext4-eval-poly-outline",
+   "overflow_checks": true,
+   "key": "bb4.eval_poly64",
+   "baseline": 4683.0,
+   "patched": 4560.0
+  },
+  {
+   "patch": "new-ext4-eval-poly-outline",
+   "overflow_checks": true,
+   "key": "kb4.eval_poly64",
+   "baseline": 4683.0,
+   "patched": 4560.0
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "quintic.add",
+   "baseline": 37.08,
+   "patched": 36.94
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "quintic.sub",
+   "baseline": 33.16,
+   "patched": 34.93
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "quintic.mul",
+   "baseline": 163.0,
+   "patched": 125.75
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "quintic.square",
+   "baseline": 110.75,
+   "patched": 68.12
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "quintic.mul_base",
+   "baseline": 11.88,
+   "patched": 12.12
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "quintic.inv",
+   "baseline": 769.12,
+   "patched": 614.88
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "quintic.bytes",
+   "baseline": 30.0,
+   "patched": 28.88
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "decic.add",
+   "baseline": 84.43,
+   "patched": 83.22
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "decic.sub",
+   "baseline": 67.59,
+   "patched": 68.59
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 712.74,
+   "patched": 589.35
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 425.56,
+   "patched": 356.75
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1514.62,
+   "patched": 1156.88
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": false,
+   "key": "decic.bytes",
+   "baseline": 64.38,
+   "patched": 64.25
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "quintic.add",
+   "baseline": 56.12,
+   "patched": 55.58
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "quintic.sub",
+   "baseline": 65.64,
+   "patched": 66.32
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "quintic.mul",
+   "baseline": 181.62,
+   "patched": 148.0
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "quintic.square",
+   "baseline": 112.25,
+   "patched": 78.62
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "quintic.mul_base",
+   "baseline": 12.12,
+   "patched": 11.88
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "quintic.inv",
+   "baseline": 782.25,
+   "patched": 643.25
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "quintic.bytes",
+   "baseline": 29.88,
+   "patched": 28.88
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "decic.add",
+   "baseline": 124.8,
+   "patched": 125.74
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "decic.sub",
+   "baseline": 144.63,
+   "patched": 145.11
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 753.42,
+   "patched": 654.68
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 504.65,
+   "patched": 479.33
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1737.12,
+   "patched": 1536.5
+  },
+  {
+   "patch": "q01-foldsave-ab",
+   "overflow_checks": true,
+   "key": "decic.bytes",
+   "baseline": 64.5,
+   "patched": 64.25
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "quintic.add",
+   "baseline": 36.94,
+   "patched": 18.75
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "quintic.sub",
+   "baseline": 34.93,
+   "patched": 23.5
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "quintic.mul",
+   "baseline": 125.75,
+   "patched": 127.75
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "quintic.square",
+   "baseline": 68.12,
+   "patched": 66.75
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "quintic.inv",
+   "baseline": 614.88,
+   "patched": 616.12
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "decic.add",
+   "baseline": 83.22,
+   "patched": 40.0
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "decic.sub",
+   "baseline": 68.59,
+   "patched": 66.62
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 589.35,
+   "patched": 560.75
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 356.75,
+   "patched": 362.88
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1156.88,
+   "patched": 1145.88
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "quintic.add",
+   "baseline": 55.58,
+   "patched": 18.75
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "quintic.sub",
+   "baseline": 66.32,
+   "patched": 23.62
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "quintic.mul",
+   "baseline": 148.0,
+   "patched": 149.5
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "quintic.square",
+   "baseline": 78.62,
+   "patched": 79.12
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "quintic.inv",
+   "baseline": 643.25,
+   "patched": 643.5
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "decic.add",
+   "baseline": 125.74,
+   "patched": 40.0
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "decic.sub",
+   "baseline": 145.11,
+   "patched": 68.12
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 654.68,
+   "patched": 564.38
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 479.33,
+   "patched": 364.75
+  },
+  {
+   "patch": "q02-foldsave-ab-04q",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1536.5,
+   "patched": 1530.38
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": false,
+   "key": "quintic.add",
+   "baseline": 18.75,
+   "patched": 20.38
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": false,
+   "key": "quintic.sub",
+   "baseline": 23.5,
+   "patched": 32.5
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": false,
+   "key": "decic.add",
+   "baseline": 40.0,
+   "patched": 43.38
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": false,
+   "key": "decic.sub",
+   "baseline": 66.62,
+   "patched": 79.88
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 362.88,
+   "patched": 368.38
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": true,
+   "key": "quintic.add",
+   "baseline": 18.75,
+   "patched": 20.38
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": true,
+   "key": "quintic.sub",
+   "baseline": 23.62,
+   "patched": 32.88
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": true,
+   "key": "decic.add",
+   "baseline": 40.0,
+   "patched": 43.38
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": true,
+   "key": "decic.sub",
+   "baseline": 68.12,
+   "patched": 79.5
+  },
+  {
+   "patch": "q03a-straightline-xor-sub",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 364.75,
+   "patched": 379.0
+  },
+  {
+   "patch": "q03b-while-single-p-sub",
+   "overflow_checks": false,
+   "key": "quintic.sub",
+   "baseline": 23.5,
+   "patched": 28.9
+  },
+  {
+   "patch": "q03b-while-single-p-sub",
+   "overflow_checks": false,
+   "key": "decic.sub",
+   "baseline": 66.62,
+   "patched": 66.18
+  },
+  {
+   "patch": "q03b-while-single-p-sub",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 362.88,
+   "patched": 349.23
+  },
+  {
+   "patch": "q03b-while-single-p-sub",
+   "overflow_checks": true,
+   "key": "quintic.sub",
+   "baseline": 23.62,
+   "patched": 30.3
+  },
+  {
+   "patch": "q03b-while-single-p-sub",
+   "overflow_checks": true,
+   "key": "decic.sub",
+   "baseline": 68.12,
+   "patched": 66.4
+  },
+  {
+   "patch": "q03b-while-single-p-sub",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 364.75,
+   "patched": 341.04
+  },
+  {
+   "patch": "q03c-while-xor-sub",
+   "overflow_checks": false,
+   "key": "quintic.sub",
+   "baseline": 23.5,
+   "patched": 31.88
+  },
+  {
+   "patch": "q03c-while-xor-sub",
+   "overflow_checks": false,
+   "key": "decic.sub",
+   "baseline": 66.62,
+   "patched": 77.12
+  },
+  {
+   "patch": "q03c-while-xor-sub",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 362.88,
+   "patched": 372.38
+  },
+  {
+   "patch": "q03c-while-xor-sub",
+   "overflow_checks": true,
+   "key": "quintic.sub",
+   "baseline": 23.62,
+   "patched": 32.12
+  },
+  {
+   "patch": "q03c-while-xor-sub",
+   "overflow_checks": true,
+   "key": "decic.sub",
+   "baseline": 68.12,
+   "patched": 77.12
+  },
+  {
+   "patch": "q03c-while-xor-sub",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 364.75,
+   "patched": 372.75
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": false,
+   "key": "m31.inv",
+   "baseline": 93.62,
+   "patched": 92.62
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": false,
+   "key": "quintic.inv",
+   "baseline": 616.12,
+   "patched": 605.12
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1145.88,
+   "patched": 1129.88
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": true,
+   "key": "m31.inv",
+   "baseline": 93.62,
+   "patched": 92.62
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": true,
+   "key": "quintic.mul",
+   "baseline": 149.5,
+   "patched": 127.75
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": true,
+   "key": "quintic.square",
+   "baseline": 79.12,
+   "patched": 66.75
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": true,
+   "key": "quintic.inv",
+   "baseline": 643.5,
+   "patched": 605.12
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": true,
+   "key": "decic.sub",
+   "baseline": 68.12,
+   "patched": 66.62
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 564.38,
+   "patched": 560.75
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 364.75,
+   "patched": 362.88
+  },
+  {
+   "patch": "q04-wrapping-frob-m31inv",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1530.38,
+   "patched": 1129.88
+  },
+  {
+   "patch": "q05a-decic-square-3sq",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 362.88,
+   "patched": 349.88
+  },
+  {
+   "patch": "q05a-decic-square-3sq",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 362.88,
+   "patched": 349.88
+  },
+  {
+   "patch": "q05b-decic-square-outlined",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 349.88,
+   "patched": 404.88
+  },
+  {
+   "patch": "q05b-decic-square-outlined",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 349.88,
+   "patched": 404.88
+  },
+  {
+   "patch": "q06a-decic-mul-lazy-karatsuba",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 558.88,
+   "patched": 509.75
+  },
+  {
+   "patch": "q06a-decic-mul-lazy-karatsuba",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 349.88,
+   "patched": 348.5
+  },
+  {
+   "patch": "q06a-decic-mul-lazy-karatsuba",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 558.88,
+   "patched": 508.75
+  },
+  {
+   "patch": "q06a-decic-mul-lazy-karatsuba",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 349.88,
+   "patched": 348.5
+  },
+  {
+   "patch": "q07a-inv-f-sequential-itoh",
+   "overflow_checks": false,
+   "key": "quintic.inv",
+   "baseline": 605.75,
+   "patched": 588.75
+  },
+  {
+   "patch": "q07a-inv-f-sequential-itoh",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1130.38,
+   "patched": 1113.38
+  },
+  {
+   "patch": "q07a-inv-f-sequential-itoh",
+   "overflow_checks": true,
+   "key": "quintic.inv",
+   "baseline": 605.75,
+   "patched": 588.75
+  },
+  {
+   "patch": "q07a-inv-f-sequential-itoh",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1130.75,
+   "patched": 1113.75
+  },
+  {
+   "patch": "q08-decic-inv-sum-of-squares",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1113.38,
+   "patched": 1046.38
+  },
+  {
+   "patch": "q08-decic-inv-sum-of-squares",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1113.75,
+   "patched": 1046.75
+  },
+  {
+   "patch": "q06b-decic-mul-noinline",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 509.75,
+   "patched": 622.38
+  },
+  {
+   "patch": "q06b-decic-mul-noinline",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 508.75,
+   "patched": 622.38
+  },
+  {
+   "patch": "q09c-quintic-mul-karatsuba15",
+   "overflow_checks": false,
+   "key": "quintic.mul",
+   "baseline": 126.38,
+   "patched": 155.25
+  },
+  {
+   "patch": "q09c-quintic-mul-karatsuba15",
+   "overflow_checks": false,
+   "key": "quintic.inv",
+   "baseline": 588.75,
+   "patched": 706.12
+  },
+  {
+   "patch": "q09c-quintic-mul-karatsuba15",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 509.75,
+   "patched": 607.12
+  },
+  {
+   "patch": "q09c-quintic-mul-karatsuba15",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1046.38,
+   "patched": 1264.38
+  },
+  {
+   "patch": "q09c-quintic-mul-karatsuba15",
+   "overflow_checks": true,
+   "key": "quintic.mul",
+   "baseline": 126.38,
+   "patched": 155.25
+  },
+  {
+   "patch": "q09c-quintic-mul-karatsuba15",
+   "overflow_checks": true,
+   "key": "quintic.inv",
+   "baseline": 588.75,
+   "patched": 706.12
+  },
+  {
+   "patch": "q09c-quintic-mul-karatsuba15",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 508.75,
+   "patched": 607.75
+  },
+  {
+   "patch": "q09c-quintic-mul-karatsuba15",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1046.75,
+   "patched": 1264.25
+  },
+  {
+   "patch": "q05c-decic-square-2mul-double",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 348.5,
+   "patched": 354.38
+  },
+  {
+   "patch": "q05c-decic-square-2mul-double",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 348.5,
+   "patched": 355.5
+  },
+  {
+   "patch": "q05d-decic-square-singlep-diff",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 354.38,
+   "patched": 337.59
+  },
+  {
+   "patch": "q05d-decic-square-singlep-diff",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1047.12,
+   "patched": 1088.62
+  },
+  {
+   "patch": "q05d-decic-square-singlep-diff",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 355.5,
+   "patched": 338.22
+  },
+  {
+   "patch": "q05d-decic-square-singlep-diff",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1046.75,
+   "patched": 1089.88
+  },
+  {
+   "patch": "q03e-lsh31-sub",
+   "overflow_checks": false,
+   "key": "quintic.sub",
+   "baseline": 24.12,
+   "patched": 23.75
+  },
+  {
+   "patch": "q03e-lsh31-sub",
+   "overflow_checks": false,
+   "key": "decic.sub",
+   "baseline": 68.0,
+   "patched": 49.62
+  },
+  {
+   "patch": "q03e-lsh31-sub",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1088.62,
+   "patched": 1046.88
+  },
+  {
+   "patch": "q03e-lsh31-sub",
+   "overflow_checks": true,
+   "key": "quintic.sub",
+   "baseline": 24.12,
+   "patched": 23.75
+  },
+  {
+   "patch": "q03e-lsh31-sub",
+   "overflow_checks": true,
+   "key": "decic.sub",
+   "baseline": 66.12,
+   "patched": 49.75
+  },
+  {
+   "patch": "q03e-lsh31-sub",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1089.88,
+   "patched": 1046.88
+  },
+  {
+   "patch": "q05e-decic-square-lsh31-and-neg-lsh31",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 338.22,
+   "patched": 354.12
+  },
+  {
+   "patch": "q05e-decic-square-lsh31-and-neg-lsh31",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1046.88,
+   "patched": 1092.5
+  },
+  {
+   "patch": "q05e-decic-square-lsh31-and-neg-lsh31",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 338.22,
+   "patched": 354.12
+  },
+  {
+   "patch": "q05e-decic-square-lsh31-and-neg-lsh31",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1046.88,
+   "patched": 1092.5
+  },
+  {
+   "patch": "q06d-decic-mul-reduced-s",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 521.5
+  },
+  {
+   "patch": "q06d-decic-mul-reduced-s",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 521.5
+  },
+  {
+   "patch": "q06c-decic-mul-4mul-fused",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 623.62
+  },
+  {
+   "patch": "q06c-decic-mul-4mul-fused",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 623.25
+  },
+  {
+   "patch": "q06e-decic-mul-u32-sum",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 541.62
+  },
+  {
+   "patch": "q06e-decic-mul-u32-sum",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 541.62
+  },
+  {
+   "patch": "q10b-quintic-square-predouble",
+   "overflow_checks": false,
+   "key": "quintic.square",
+   "baseline": 66.12,
+   "patched": 73.12
+  },
+  {
+   "patch": "q10b-quintic-square-predouble",
+   "overflow_checks": true,
+   "key": "quintic.square",
+   "baseline": 66.12,
+   "patched": 73.12
+  },
+  {
+   "patch": "q11-decic-inv-prepared",
+   "overflow_checks": false,
+   "key": "decic.inv",
+   "baseline": 1046.88,
+   "patched": 1062.88
+  },
+  {
+   "patch": "q11-decic-inv-prepared",
+   "overflow_checks": true,
+   "key": "decic.inv",
+   "baseline": 1046.88,
+   "patched": 1187.88
+  },
+  {
+   "patch": "q12-decic-bytes-direct",
+   "overflow_checks": false,
+   "key": "decic.bytes",
+   "baseline": 65.0,
+   "patched": 65.0
+  },
+  {
+   "patch": "q12-decic-bytes-direct",
+   "overflow_checks": true,
+   "key": "decic.bytes",
+   "baseline": 65.0,
+   "patched": 65.0
+  },
+  {
+   "patch": "q15-decic-mul-outlined-ref",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 588.75
+  },
+  {
+   "patch": "q15-decic-mul-outlined-ref",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 588.75
+  },
+  {
+   "patch": "q16-decic-square-nooffset-sum",
+   "overflow_checks": false,
+   "key": "decic.square",
+   "baseline": 338.22,
+   "patched": 336.08
+  },
+  {
+   "patch": "q16-decic-square-nooffset-sum",
+   "overflow_checks": false,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 514.12
+  },
+  {
+   "patch": "q16-decic-square-nooffset-sum",
+   "overflow_checks": true,
+   "key": "decic.square",
+   "baseline": 338.22,
+   "patched": 331.39
+  },
+  {
+   "patch": "q16-decic-square-nooffset-sum",
+   "overflow_checks": true,
+   "key": "decic.mul",
+   "baseline": 509.88,
+   "patched": 510.5
   }
  ]
 }

@@ -53,11 +53,15 @@ fn rows() -> Vec<Row> {
         r!("qm31.sub", OURS, "QM31 sub", 11, C),
         r!("qm31.neg", OURS, "QM31 neg incl. black_box", 15, C),
         r!("qm31.mul", OURS, "QM31 mul", 12, C),
+        r!("qm31.square", OURS, "QM31 square", 223, C),
         r!("qm31.mul_base", OURS, "QM31 mul by M31", 13, C),
+        r!("qm31.inv", OURS, "QM31 inverse", 224, I),
         r!("qm31.bytes", OURS, "QM31 to/from_le_bytes round trip", 14, C),
         r!("qm31.add", P3, "QM31 add", 117, C),
+        r!("qm31.sub", P3, "QM31 sub", 242, C),
         r!("qm31.mul", P3, "QM31 mul", 118, C),
         r!("qm31.square", P3, "QM31 square", 119, C),
+        r!("qm31.inv", P3, "QM31 inverse", 241, I),
         // Quintic, Decic
         r!("quintic.add", OURS, "Quintic add", 16, C),
         r!("quintic.sub", OURS, "Quintic sub", 17, C),
@@ -182,10 +186,25 @@ fn rows() -> Vec<Row> {
         r!("ip.bb", P3, "BabyBear 1,000-term inner product", 181, P),
         r!("ip.kb", P3, "KoalaBear 1,000-term inner product", 182, P),
         r!("ip.bb", SR, "BabyBear 1,000-term inner product", 198, P),
+        r!("dot.m31", OURS, "M31 dot_product, 1,000 terms", 220, P),
         r!("dot.bb", OURS, "BabyBear dot_product, 1,000 terms", 221, P),
         r!("dot.kb", OURS, "KoalaBear dot_product, 1,000 terms", 222, P),
-        // Present only when the bench program is built with an experiment feature.
-        r!("exp.dot.m31", OURS, "M31 dot_product, 1,000 terms (experiment 03F)", 220, P),
+        r!("m31.sum", OURS, "M31 sum, 1,000 terms", 225, P),
+        r!("m31.eval_poly", OURS, "M31 eval_poly, 1,000 terms", 226, P),
+        r!("m31.batch_inv", OURS, "M31 batch_inv, 64 elements", 227, P),
+        r!("m31.batch_inv_in_place", OURS, "M31 batch_inv_in_place, 64 elements", 228, P),
+        r!("bb.batch_inv", OURS, "BabyBear batch_inv, 64 elements", 229, P),
+        r!("bb.eval_poly", OURS, "BabyBear eval_poly, 1,000 terms", 230, P),
+        r!("bb4.dot_base", OURS, "BabyBear Ext4 dot_base, 256 terms", 231, P),
+        r!("bb4.dot_product", OURS, "BabyBear Ext4 dot_product, 256 terms", 232, P),
+        r!("bb4.batch_inv", OURS, "BabyBear Ext4 batch_inv, 64 elements", 233, P),
+        r!("bb4.eval_poly", OURS, "BabyBear Ext4 eval_poly, 64 terms", 234, P),
+        r!("kb.batch_inv", OURS, "KoalaBear batch_inv, 64 elements", 235, P),
+        r!("kb.eval_poly", OURS, "KoalaBear eval_poly, 1,000 terms", 236, P),
+        r!("kb4.dot_base", OURS, "KoalaBear Ext4 dot_base, 256 terms", 237, P),
+        r!("kb4.dot_product", OURS, "KoalaBear Ext4 dot_product, 256 terms", 238, P),
+        r!("kb4.batch_inv", OURS, "KoalaBear Ext4 batch_inv, 64 elements", 239, P),
+        r!("kb4.eval_poly", OURS, "KoalaBear Ext4 eval_poly, 64 terms", 240, P),
     ]);
     v
 }
@@ -221,9 +240,6 @@ fn main() {
         "bench" => {
             for (key, lib, name, op, per, lo, hi) in rows() {
                 let (x, y) = (run(&m, op, lo), run(&m, op, hi));
-                if op >= 220 && !x.0 {
-                    continue; // experiment kernel not built in
-                }
                 assert!(x.0 && y.0, "{lib} {name} (op {op}) failed: {:?} {:?}", x.2, y.2);
                 let cu = (y.1 - x.1) as f64 / ((hi - lo) as u64 * per) as f64;
                 println!("{key}\t{lib}\t{name}\t{op}\t{per}\t{lo}\t{hi}\t{}\t{}\t{cu:.2}", x.1, y.1);

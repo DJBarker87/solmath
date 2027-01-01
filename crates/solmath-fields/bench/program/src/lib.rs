@@ -179,7 +179,8 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         200..=205 => risc0(op - 200, n, &i),
         210..=212 => pool(op - 210, n, &i),
         215..=218 => monty_ref(op - 215, n, &i),
-        220..=222 => exp_dot(op - 220, n, &i),
+        220..=240 => ours_new(op - 220, n, &i),
+        241..=242 => p3_qm31_extra(op - 241, n, &i),
         _ => false,
     };
     if ok {
@@ -758,11 +759,15 @@ fn monty_ref(k: u8, n: u32, i: &In) -> bool {
     true
 }
 
-// ---------------------------------------------------------------- experiments
+// ---------------------------------------------------------------- batch / poly / ext4 / qm31 kernels
 
-/// `dot_product` benchmarks: BabyBear and KoalaBear are public API; M31 is gated on `exp-dot`.
+const BATCH_LEN: usize = 64;
+const EXT_DOT_LEN: usize = 256;
+const EXT_POLY_LEN: usize = 64;
+
 #[inline(never)]
-fn exp_dot(k: u8, n: u32, i: &In) -> bool {
+fn ours_new(k: u8, n: u32, i: &In) -> bool {
+    use solmath_fields::{BabyBear, BabyBearExt4, KoalaBear, KoalaBearExt4, Qm31, M31};
     macro_rules! dp {
         ($T:ty) => {{
             let a: Vec<$T> = (0..IP_LEN).map(|j| <$T>::reduce(i.s(j) as u64)).collect();
@@ -774,12 +779,205 @@ fn exp_dot(k: u8, n: u32, i: &In) -> bool {
             let _ = black_box(acc);
         }};
     }
+    macro_rules! base_eval_poly {
+        ($T:ty) => {{
+            let c: Vec<$T> = (0..IP_LEN).map(|j| <$T>::reduce(i.s(j) as u64)).collect();
+            let mut x = <$T>::reduce(i.w(0) as u64);
+            for _ in 0..n {
+                x = <$T>::eval_poly(black_box(&c[..]), black_box(x));
+            }
+            let _ = black_box(x);
+        }};
+    }
+    macro_rules! base_batch_inv {
+        ($T:ty) => {{
+            let mut vals: Vec<$T> = (0..BATCH_LEN)
+                .map(|j| {
+                    let v = i.s(j);
+                    <$T>::reduce(if v == 0 { 1 } else { v as u64 })
+                })
+                .collect();
+            let mut scratch = alloc::vec![<$T>::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !<$T>::batch_inv(black_box(&mut vals[..]), &mut scratch[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&vals);
+        }};
+    }
+    macro_rules! ext4_dot_base {
+        ($B:ty, $E:ty) => {{
+            let a: Vec<$E> = (0..EXT_DOT_LEN)
+                .map(|j| {
+                    <$E>::new(
+                        <$B>::reduce(i.s(4 * j) as u64),
+                        <$B>::reduce(i.s(4 * j + 1) as u64),
+                        <$B>::reduce(i.s(4 * j + 2) as u64),
+                        <$B>::reduce(i.s(4 * j + 3) as u64),
+                    )
+                })
+                .collect();
+            let b: Vec<$B> = (0..EXT_DOT_LEN).map(|j| <$B>::reduce(i.s(j + 13) as u64)).collect();
+            let mut acc = <$E>::ZERO;
+            for _ in 0..n {
+                acc = acc.add(<$E>::dot_base(black_box(&a[..]), black_box(&b[..])));
+            }
+            let _ = black_box(acc);
+        }};
+    }
+    macro_rules! ext4_dot_product {
+        ($B:ty, $E:ty) => {{
+            let a: Vec<$E> = (0..EXT_DOT_LEN)
+                .map(|j| {
+                    <$E>::new(
+                        <$B>::reduce(i.s(4 * j) as u64),
+                        <$B>::reduce(i.s(4 * j + 1) as u64),
+                        <$B>::reduce(i.s(4 * j + 2) as u64),
+                        <$B>::reduce(i.s(4 * j + 3) as u64),
+                    )
+                })
+                .collect();
+            let b: Vec<$E> = (0..EXT_DOT_LEN)
+                .map(|j| {
+                    <$E>::new(
+                        <$B>::reduce(i.s(4 * j + 17) as u64),
+                        <$B>::reduce(i.s(4 * j + 18) as u64),
+                        <$B>::reduce(i.s(4 * j + 19) as u64),
+                        <$B>::reduce(i.s(4 * j + 20) as u64),
+                    )
+                })
+                .collect();
+            let mut acc = <$E>::ZERO;
+            for _ in 0..n {
+                acc = acc.add(<$E>::dot_product(black_box(&a[..]), black_box(&b[..])));
+            }
+            let _ = black_box(acc);
+        }};
+    }
+    macro_rules! ext4_batch_inv {
+        ($B:ty, $E:ty) => {{
+            let mut vals: Vec<$E> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.s(4 * j);
+                    <$E>::new(
+                        <$B>::reduce(if c0 == 0 { 1 } else { c0 as u64 }),
+                        <$B>::reduce(i.s(4 * j + 1) as u64),
+                        <$B>::reduce(i.s(4 * j + 2) as u64),
+                        <$B>::reduce(i.s(4 * j + 3) as u64),
+                    )
+                })
+                .collect();
+            let mut scratch = alloc::vec![<$E>::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !<$E>::batch_inv(black_box(&mut vals[..]), &mut scratch[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&vals);
+        }};
+    }
+    macro_rules! ext4_eval_poly {
+        ($B:ty, $E:ty) => {{
+            let c: Vec<$E> = (0..EXT_POLY_LEN)
+                .map(|j| {
+                    <$E>::new(
+                        <$B>::reduce(i.s(4 * j) as u64),
+                        <$B>::reduce(i.s(4 * j + 1) as u64),
+                        <$B>::reduce(i.s(4 * j + 2) as u64),
+                        <$B>::reduce(i.s(4 * j + 3) as u64),
+                    )
+                })
+                .collect();
+            let mut x = <$E>::new(
+                <$B>::reduce(i.w(0) as u64),
+                <$B>::reduce(i.w(1) as u64),
+                <$B>::reduce(i.w(2) as u64),
+                <$B>::reduce(i.w(3) as u64),
+            );
+            for _ in 0..n {
+                x = <$E>::eval_poly(black_box(&c[..]), black_box(x));
+            }
+            let _ = black_box(x);
+        }};
+    }
     match k {
-        #[cfg(feature = "exp-dot")]
-        0 => dp!(solmath_fields::M31),
-        1 => dp!(solmath_fields::BabyBear),
-        2 => dp!(solmath_fields::KoalaBear),
+        0 => dp!(M31),
+        1 => dp!(BabyBear),
+        2 => dp!(KoalaBear),
+        3 => {
+            let v = |m| M31::reduce(i.w(m) as u64);
+            let mut a = Qm31::new(v(0), v(1), v(2), v(3));
+            chain!(n, a, a.square());
+        }
+        4 => {
+            let v = |m| M31::reduce(i.w(m) as u64);
+            let mut a = Qm31::new(v(0), v(1), v(2), v(3));
+            chain!(n, a, a.try_inv().unwrap_or(a));
+        }
+        5 => {
+            let xs: Vec<M31> = (0..IP_LEN).map(|j| M31::reduce(i.s(j) as u64)).collect();
+            let mut acc = M31::ZERO;
+            for _ in 0..n {
+                acc = acc.add(M31::sum(black_box(&xs[..])));
+            }
+            let _ = black_box(acc);
+        }
+        6 => base_eval_poly!(M31),
+        7 => {
+            let mut xs: Vec<M31> = (0..BATCH_LEN)
+                .map(|j| {
+                    let v = i.s(j);
+                    M31::reduce(if v == 0 { 1 } else { v as u64 })
+                })
+                .collect();
+            let mut out = alloc::vec![M31::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !M31::batch_inv(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+                xs[0] = out[0];
+            }
+            let _ = black_box(&out);
+        }
+        8 => {
+            let mut xs: Vec<M31> = (0..BATCH_LEN)
+                .map(|j| {
+                    let v = i.s(j);
+                    M31::reduce(if v == 0 { 1 } else { v as u64 })
+                })
+                .collect();
+            let mut scratch = alloc::vec![M31::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !M31::batch_inv_in_place(black_box(&mut xs[..]), &mut scratch[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&xs);
+        }
+        9 => base_batch_inv!(BabyBear),
+        10 => base_eval_poly!(BabyBear),
+        11 => ext4_dot_base!(BabyBear, BabyBearExt4),
+        12 => ext4_dot_product!(BabyBear, BabyBearExt4),
+        13 => ext4_batch_inv!(BabyBear, BabyBearExt4),
+        14 => ext4_eval_poly!(BabyBear, BabyBearExt4),
+        15 => base_batch_inv!(KoalaBear),
+        16 => base_eval_poly!(KoalaBear),
+        17 => ext4_dot_base!(KoalaBear, KoalaBearExt4),
+        18 => ext4_dot_product!(KoalaBear, KoalaBearExt4),
+        19 => ext4_batch_inv!(KoalaBear, KoalaBearExt4),
+        20 => ext4_eval_poly!(KoalaBear, KoalaBearExt4),
         _ => return false,
     }
     true
+}
+
+#[inline(never)]
+fn p3_qm31_extra(k: u8, n: u32, i: &In) -> bool {
+    use p3_mersenne_31::{Mersenne31, QM31};
+    match k {
+        0 => p3_ext_ops::<Mersenne31, QM31>(3, n, i), // try_inverse
+        1 => p3_ext_ops::<Mersenne31, QM31>(4, n, i), // sub
+        _ => false,
+    }
 }

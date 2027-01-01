@@ -17,21 +17,32 @@ for T, ext, mod in [("M31", "Qm31", None), ("BabyBear", "BabyBearExt4", "baby_be
     P(f"{t}_try_inv", f"let a={T}::reduce(rd(i,0)); wr(o, a.try_inv().map(|x| x.get()).unwrap_or(0) as u64)")
     P(f"{t}_from_le_bytes", f"wr(o, {T}::from_le_bytes((rd(i,0) as u32).to_le_bytes()).map(|x| x.get()).unwrap_or(0) as u64)")
     P(f"{t}_to_le_bytes", f"let a={T}::reduce(rd(i,0)); wr(o, u32::from_le_bytes(a.to_le_bytes()) as u64)")
+    P(f"{t}_dot_product", f"let a:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); let b:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k+8))); wr(o, {T}::dot_product(&a, &b).get() as u64)")
+    P(f"{t}_eval_poly", f"let c:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); wr(o, {T}::eval_poly(&c, {T}::reduce(rd(i,8))).get() as u64)")
     if mod:
         P(f"{t}_to_monty", f"let a={T}::reduce(rd(i,0)); wr(o, a.to_monty() as u64)")
         P(f"{t}_from_monty", f"wr(o, {T}::from_monty(rd(i,0) as u32).map(|x| x.get()).unwrap_or(0) as u64)")
-        P(f"{t}_dot_product", f"let a:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); let b:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k+8))); wr(o, {T}::dot_product(&a, &b).get() as u64)")
+        P(f"{t}_batch_inv", f"let mut a:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k)|1)); let mut s=[{T}::ZERO;8]; let ok={T}::batch_inv(&mut a, &mut s); wr(o, (a[0].get() as u64) ^ (ok as u64))")
+    else:
+        P(f"{t}_sum", f"let a:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k))); wr(o, {T}::sum(&a).get() as u64)")
+        P(f"{t}_batch_inv", f"let a:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k)|1)); let mut s=[{T}::ZERO;8]; let ok={T}::batch_inv(&a, &mut s); wr(o, (s[0].get() as u64) ^ (ok as u64))")
+        P(f"{t}_batch_inv_in_place", f"let mut a:[{T};8]=core::array::from_fn(|k| {T}::reduce(rd(i,k)|1)); let mut s=[{T}::ZERO;8]; let ok={T}::batch_inv_in_place(&mut a, &mut s); wr(o, (a[0].get() as u64) ^ (ok as u64))")
     e = ext.lower()
     mk = lambda k: f"{ext}::new({T}::reduce(rd(i,{k})),{T}::reduce(rd(i,{k+1})),{T}::reduce(rd(i,{k+2})),{T}::reduce(rd(i,{k+3})))"
     out = "wr(o, {x}.coords()[0].get() as u64 ^ {x}.coords()[3].get() as u64)"
-    ops = [("add", f"{mk(0)}.add({mk(4)})"), ("sub", f"{mk(0)}.sub({mk(4)})"), ("neg", f"{mk(0)}.neg()"), ("mul", f"{mk(0)}.mul({mk(4)})")]
+    ops = [("add", f"{mk(0)}.add({mk(4)})"), ("sub", f"{mk(0)}.sub({mk(4)})"), ("neg", f"{mk(0)}.neg()"), ("mul", f"{mk(0)}.mul({mk(4)})"),
+           ("square", f"{mk(0)}.square()"), ("try_inv", f"{mk(0)}.try_inv().unwrap_or({ext}::ZERO)")]
     if mod:
-        ops += [("square", f"{mk(0)}.square()"), ("mul_base", f"{mk(0)}.mul_base({T}::reduce(rd(i,4)))"),
-                ("try_inv", f"{mk(0)}.try_inv().unwrap_or({ext}::ZERO)")]
+        ops += [("mul_base", f"{mk(0)}.mul_base({T}::reduce(rd(i,4)))")]
     else:
         ops += [("mul_m31", f"{mk(0)}.mul_m31(M31::reduce(rd(i,4)))")]
     for op, expr in ops:
         P(f"{e}_{op}", f"let x={expr}; " + out.format(x="x"))
+    if mod:
+        P(f"{e}_dot_base", f"let a:[{ext};4]=core::array::from_fn(|k| {ext}::new({T}::reduce(rd(i,k)),{T}::reduce(rd(i,k+1)),{T}::reduce(rd(i,k+2)),{T}::reduce(rd(i,k+3)))); let b:[{T};4]=core::array::from_fn(|k| {T}::reduce(rd(i,k+8))); let x={ext}::dot_base(&a, &b); " + out.format(x="x"))
+        P(f"{e}_dot_product", f"let a:[{ext};4]=core::array::from_fn(|k| {ext}::new({T}::reduce(rd(i,k)),{T}::reduce(rd(i,k+1)),{T}::reduce(rd(i,k+2)),{T}::reduce(rd(i,k+3)))); let b:[{ext};4]=core::array::from_fn(|k| {ext}::new({T}::reduce(rd(i,k+4)),{T}::reduce(rd(i,k+5)),{T}::reduce(rd(i,k+6)),{T}::reduce(rd(i,k+7)))); let x={ext}::dot_product(&a, &b); " + out.format(x="x"))
+        P(f"{e}_batch_inv", f"let mut a:[{ext};4]=core::array::from_fn(|k| {ext}::new({T}::reduce(rd(i,k)|1),{T}::reduce(rd(i,k+1)),{T}::reduce(rd(i,k+2)),{T}::reduce(rd(i,k+3)))); let mut s=[{ext}::ZERO;4]; let ok={ext}::batch_inv(&mut a, &mut s); wr(o, (a[0].coords()[0].get() as u64) ^ (ok as u64))")
+        P(f"{e}_eval_poly", f"let c:[{ext};4]=core::array::from_fn(|k| {ext}::new({T}::reduce(rd(i,k)),{T}::reduce(rd(i,k+1)),{T}::reduce(rd(i,k+2)),{T}::reduce(rd(i,k+3)))); let x={ext}::eval_poly(&c, {mk(4)}); " + out.format(x="x"))
     P(f"{e}_from_le_bytes", f"let mut b=[0u8;16]; for k in 0..16 {{ b[k]=rd(i,k) as u8; }} let x={ext}::from_le_bytes(&b).unwrap_or({ext}::ZERO); " + out.format(x="x"))
     P(f"{e}_to_le_bytes", f"let b={mk(0)}.to_le_bytes(); wr(o, b[0] as u64 ^ b[15] as u64)")
 q = lambda k: f"Quintic([rd(i,{k}) as u32 & 0x3fffffff,rd(i,{k+1}) as u32 & 0x3fffffff,rd(i,{k+2}) as u32 & 0x3fffffff,rd(i,{k+3}) as u32 & 0x3fffffff,rd(i,{k+4}) as u32 & 0x3fffffff])"

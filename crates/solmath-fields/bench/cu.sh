@@ -8,7 +8,7 @@ here=$(pwd)
 t=sbpfv3-solana-solana
 (cd program && RUSTC_BOOTSTRAP=1 PATH="$tools/rust/bin:$PATH" RUSTC="$tools/rust/bin/rustc" \
   CC="$tools/llvm/bin/clang" AR="$tools/llvm/bin/llvm-ar" CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS="$of" \
-  CARGO_TARGET_DIR="target/oc-$of${BENCH_FEATURES:+-$BENCH_FEATURES}" "$tools/rust/bin/cargo" build --release --locked --target $t --quiet -j3 ${BENCH_FEATURES:+--features "$BENCH_FEATURES"} >&2)
+  CARGO_TARGET_DIR="target/oc-$of${BENCH_FEATURES:+-$BENCH_FEATURES}" "$tools/rust/bin/cargo" build --release --locked --target $t --quiet -j2 ${BENCH_FEATURES:+--features "$BENCH_FEATURES"} >&2)
 elf="$here/program/target/oc-$of${BENCH_FEATURES:+-$BENCH_FEATURES}/$t/release/bench_program.so"
 runner=${3:-}
 if [ -z "$runner" ]; then

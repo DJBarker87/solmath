@@ -39,6 +39,8 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
             10 => e.mul(f),
             11 => e.mul_m31(x),
             12 => Qm31::from_le_bytes(&(rd(d, 4) as u128 | (rd(d, 5) as u128) << 64).to_le_bytes()).unwrap_or(e),
+            13 => e.square(),
+            14 => e.try_inv().unwrap_or(e),
             _ => e.neg(),
         };
         r ^= x.get() as u64 ^ y.to_le_bytes()[0] as u64;
