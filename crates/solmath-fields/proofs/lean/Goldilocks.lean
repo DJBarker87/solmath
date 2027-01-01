@@ -1439,7 +1439,109 @@ theorem dot_product_correct (a b : Slice goldilocks.Goldilocks) :
 theorem acc_sub_correct (acc p : U64) (hp : p.val ≤ 2 ^ 64 - 2 ^ 32) :
     ∃ r : U64, goldilocks.acc_sub acc p = .ok r ∧
       (r.val : FGL) = (acc.val : FGL) - (p.val : FGL) := by
-  sorry
+  unfold goldilocks.acc_sub
+  simp only [lift, bind_ok]
+  have ha := u64v acc
+  have hpb := u64v p
+  by_cases h : acc < p
+  · -- A borrow leaves `acc - p + 2^64`; adding `P` modulo `2^64` gives `acc - p + pGL`.
+    have h' : acc.val < p.val := h
+    simp only [h, ↓reduceIte]
+    have hd : (core.num.U64.wrapping_sub acc p).val = acc.val + 2 ^ 64 - p.val := by
+      rw [wsub]; omega
+    have hv : (core.num.U64.wrapping_add (core.num.U64.wrapping_sub acc p) goldilocks.P).val =
+        acc.val + pGL - p.val := by
+      rw [wadd, hd, p_val]; omgGL
+    refine ⟨_, rfl, ?_⟩
+    rw [hv]
+    have hadd : (acc.val + pGL - p.val) + p.val = acc.val + pGL := by omgGL
+    have hc : (((acc.val + pGL - p.val : ℕ) : FGL)) + (p.val : FGL) =
+        (acc.val : FGL) + (pGL : FGL) := by
+      rw [← Nat.cast_add, hadd, Nat.cast_add]
+    rw [pGL_cast_zero, add_zero] at hc
+    linear_combination hc
+  · have h' : p.val ≤ acc.val := by change ¬ acc.val < p.val at h; omega
+    simp only [h, ↓reduceIte]
+    have hv : (core.num.U64.wrapping_sub acc p).val = acc.val - p.val := by
+      rw [wsub]; omega
+    refine ⟨_, rfl, ?_⟩
+    rw [hv]
+    have hadd : (acc.val - p.val) + p.val = acc.val := by omega
+    have hc : (((acc.val - p.val : ℕ) : FGL)) + (p.val : FGL) = (acc.val : FGL) := by
+      rw [← Nat.cast_add, hadd]
+    linear_combination hc
+
+/-- Column form of a product with the weight kept symbolic (so that no numeral is reduced
+modulo the characteristic on one side only). -/
+theorem cols_identity {R : Type} [CommRing R] (n0 n1 n2 x0 x1 y0 y1 w : R) :
+    (n0 - x0 * y0) + (n1 - x0 * y1 - x1 * y0) * w + (n2 - x1 * y1) * (w * w) =
+      n0 + n1 * w + n2 * (w * w) - (x0 + x1 * w) * (y0 + y1 * w) := by
+  ring
+
+/-- One term of a fixed dot product: subtracting the four 32x32 products of `x` and `y` from the
+three negated columns lowers `n0 + n1 * 2^32 + n2 * 2^64` by `x * y` in `FGL`. -/
+theorem acc_cols_step (x y n0 n1 n2 : U64) :
+    ∃ m0 m1' m1 m2 : U64,
+      goldilocks.acc_sub n0
+        (core.num.U64.wrapping_mul (x &&& goldilocks.EPS) (y &&& goldilocks.EPS)) = .ok m0 ∧
+      goldilocks.acc_sub n1
+        (core.num.U64.wrapping_mul (x &&& goldilocks.EPS) (Std.U64.wrapping_shr y 32#u32)) = .ok m1' ∧
+      goldilocks.acc_sub m1'
+        (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32) (y &&& goldilocks.EPS)) = .ok m1 ∧
+      goldilocks.acc_sub n2
+        (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32) (Std.U64.wrapping_shr y 32#u32)) =
+          .ok m2 ∧
+      (m0.val : FGL) + (m1.val : FGL) * (2 ^ 32 : FGL) + (m2.val : FGL) * (2 ^ 64 : FGL) =
+        (n0.val : FGL) + (n1.val : FGL) * (2 ^ 32 : FGL) + (n2.val : FGL) * (2 ^ 64 : FGL) -
+          (x.val : FGL) * (y.val : FGL) := by
+  have hx := u64v x
+  have hy := u64v y
+  have hxe : x.val = x.val % 2 ^ 32 + x.val / 2 ^ 32 * 2 ^ 32 := by omega
+  have hye : y.val = y.val % 2 ^ 32 + y.val / 2 ^ 32 * 2 ^ 32 := by omega
+  have hxf : (x.val : FGL) = ((x.val % 2 ^ 32 : ℕ) : FGL) + ((x.val / 2 ^ 32 : ℕ) : FGL) * 2 ^ 32 := by
+    have h2 := congrArg (Nat.cast (R := FGL)) hxe
+    rw [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] at h2
+    exact h2
+  have hyf : (y.val : FGL) = ((y.val % 2 ^ 32 : ℕ) : FGL) + ((y.val / 2 ^ 32 : ℕ) : FGL) * 2 ^ 32 := by
+    have h2 := congrArg (Nat.cast (R := FGL)) hye
+    rw [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] at h2
+    exact h2
+  set x0 := x.val % 2 ^ 32
+  set x1 := x.val / 2 ^ 32
+  set y0 := y.val % 2 ^ 32
+  set y1 := y.val / 2 ^ 32
+  have hx0 : x0 < 2 ^ 32 := Nat.mod_lt _ (by positivity)
+  have hx1 : x1 < 2 ^ 32 := by omega
+  have hy0 : y0 < 2 ^ 32 := Nat.mod_lt _ (by positivity)
+  have hy1 : y1 < 2 ^ 32 := by omega
+  have vx0 : (x &&& goldilocks.EPS).val = x0 := and_eps_val x
+  have vx1 : (Std.U64.wrapping_shr x 32#u32).val = x1 := wshr32_val x
+  have vy0 : (y &&& goldilocks.EPS).val = y0 := and_eps_val y
+  have vy1 : (Std.U64.wrapping_shr y 32#u32).val = y1 := wshr32_val y
+  have hK : (2 ^ 32 - 1) * (2 ^ 32 - 1) = 18446744065119617025 := by norm_num
+  have b00 : x0 * y0 ≤ 18446744065119617025 := hK ▸ Nat.mul_le_mul (by omega) (by omega)
+  have b01 : x0 * y1 ≤ 18446744065119617025 := hK ▸ Nat.mul_le_mul (by omega) (by omega)
+  have b10 : x1 * y0 ≤ 18446744065119617025 := hK ▸ Nat.mul_le_mul (by omega) (by omega)
+  have b11 : x1 * y1 ≤ 18446744065119617025 := hK ▸ Nat.mul_le_mul (by omega) (by omega)
+  have v00 : (core.num.U64.wrapping_mul (x &&& goldilocks.EPS) (y &&& goldilocks.EPS)).val =
+      x0 * y0 := by rw [wmul, vx0, vy0]; exact Nat.mod_eq_of_lt (by omega)
+  have v01 : (core.num.U64.wrapping_mul (x &&& goldilocks.EPS) (Std.U64.wrapping_shr y 32#u32)).val =
+      x0 * y1 := by rw [wmul, vx0, vy1]; exact Nat.mod_eq_of_lt (by omega)
+  have v10 : (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32) (y &&& goldilocks.EPS)).val =
+      x1 * y0 := by rw [wmul, vx1, vy0]; exact Nat.mod_eq_of_lt (by omega)
+  have v11 : (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32)
+      (Std.U64.wrapping_shr y 32#u32)).val = x1 * y1 := by
+    rw [wmul, vx1, vy1]; exact Nat.mod_eq_of_lt (by omega)
+  -- Every product is at most (2^32 - 1)^2 <= 2^64 - 2^32, as `acc_sub` requires.
+  obtain ⟨m0, h0, e0⟩ := acc_sub_correct n0 _ (by rw [v00]; omega)
+  obtain ⟨m1', h1', e1'⟩ := acc_sub_correct n1 _ (by rw [v01]; omega)
+  obtain ⟨m1, h1, e1⟩ := acc_sub_correct m1' _ (by rw [v10]; omega)
+  obtain ⟨m2, h2, e2⟩ := acc_sub_correct n2 _ (by rw [v11]; omega)
+  refine ⟨m0, m1', m1, m2, h0, h1', h1, h2, ?_⟩
+  have h64 : (2 ^ 64 : FGL) = 2 ^ 32 * 2 ^ 32 := pow_add (2 : FGL) 32 32
+  rw [e0, e1, e1', e2, v00, v01, v10, v11, h64, hxf, hyf]
+  simp only [Nat.cast_mul]
+  exact cols_identity _ _ _ _ _ _ _ _
 
 /-- `finish_neg_cols n0 n1 n2` is the canonical residue of `-(n0 + n1 * 2^32 + n2 * 2^64)`, for
 all `n0, n1, n2 : U64`. -/
@@ -1447,7 +1549,26 @@ theorem finish_neg_cols_correct (n0 n1 n2 : U64) :
     ∃ r : U64, goldilocks.finish_neg_cols n0 n1 n2 = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = -((n0.val : FGL) + (n1.val : FGL) * (2 ^ 32 : FGL) +
         (n2.val : FGL) * (2 ^ 64 : FGL)) := by
-  sorry
+  unfold goldilocks.finish_neg_cols
+  simp only [lift, bind_ok]
+  have hn1 := u64v n1
+  have hshr : (Std.U64.wrapping_shr n1 32#u32).val = n1.val / 2 ^ 32 := wshr32_val n1
+  have hshl : (Std.U64.wrapping_shl n1 32#u32).val = (n1.val * 2 ^ 32) % 2 ^ 64 := wshl32_val n1
+  obtain ⟨mid, hmid, cmid, vmid⟩ := reduce_lo_hi_correct (Std.U64.wrapping_shl n1 32#u32)
+    (Std.U64.wrapping_shr n1 32#u32) (by rw [hshr]; omega)
+  obtain ⟨w, hw, cw, vw⟩ := reduce_wide_correct n0 n2
+  obtain ⟨t, ht, ct, vt⟩ := add_raw_correct w mid cw cmid
+  obtain ⟨r, hr, cr, vr⟩ := neg_raw_correct t ct
+  refine ⟨r, by simp only [hmid, hw, ht, bind_ok]; exact hr, cr, ?_⟩
+  rw [vr, vt, vw, vmid, hshr, hshl, ← two64_zmod]
+  -- n1 * 2^32 = (n1 * 2^32 mod 2^64) + (n1 >> 32) * 2^64.
+  have hsplit : (n1.val * 2 ^ 32) % 2 ^ 64 + n1.val / 2 ^ 32 * 2 ^ 64 = n1.val * 2 ^ 32 := by omega
+  have hc : (((n1.val * 2 ^ 32) % 2 ^ 64 : ℕ) : FGL) + ((n1.val / 2 ^ 32 : ℕ) : FGL) * (2 : FGL) ^ 64 =
+      (n1.val : FGL) * (2 : FGL) ^ 32 := by
+    have h2 := congrArg (Nat.cast (R := FGL)) hsplit
+    rw [Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, Nat.cast_ofNat] at h2
+    exact h2
+  linear_combination (-1 : FGL) * hc
 
 /-- `dot3_raw a b` computes the exact canonical 3-term inner product in `FGL`. -/
 theorem dot3_raw_correct (a b : Array U64 3#usize) :
@@ -1456,7 +1577,44 @@ theorem dot3_raw_correct (a b : Array U64 3#usize) :
         ((a.val.getD 0 default).val : FGL) * ((b.val.getD 0 default).val : FGL) +
         ((a.val.getD 1 default).val : FGL) * ((b.val.getD 1 default).val : FGL) +
         ((a.val.getD 2 default).val : FGL) * ((b.val.getD 2 default).val : FGL) := by
-  sorry
+  let T : ℕ → FGL := fun m => ∑ j ∈ Finset.range m,
+    ((a.val.getD j default).val : FGL) * ((b.val.getD j default).val : FGL)
+  let I : ℕ → (U64 × U64 × U64 × Usize) → Prop := fun k s =>
+    let (n0, n1, n2, i) := s
+    i.val ≤ 3 ∧ 3 - i.val = k ∧
+    (n0.val : FGL) + (n1.val : FGL) * (2 ^ 32 : FGL) + (n2.val : FGL) * (2 ^ 64 : FGL) =
+      0 - T i.val
+  let P : (U64 × U64 × U64) → Prop := fun s =>
+    let (n0, n1, n2) := s
+    (n0.val : FGL) + (n1.val : FGL) * (2 ^ 32 : FGL) + (n2.val : FGL) * (2 ^ 64 : FGL) =
+      0 - T 3
+  unfold goldilocks.dot3_raw goldilocks.dot3_raw_loop
+  obtain ⟨⟨n0, n1, n2⟩, hloop, hT⟩ :=
+    loop_spec (fun (n01, n11, n21, i1) => goldilocks.dot3_raw_loop.body a b n01 n11 n21 i1) I P
+      (by
+        rintro k ⟨n0, n1, n2, i⟩ ⟨hle, hk, hT⟩
+        have hilt : i < 3#usize := by change i.val < 3; omega
+        have hiN : i.val < 3 := by omega
+        obtain ⟨m0, m1', m1, m2, h0, h1', h1, h2, hm⟩ :=
+          acc_cols_step (a.val.getD i.val default) (b.val.getD i.val default) n0 n1 n2
+        have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 :=
+          add_usize_val (L := 3#usize) (by change i.val + 1 ≤ 3; omega)
+        unfold goldilocks.dot3_raw_loop.body
+        simp only [hilt, ↓reduceIte, idxD a i hiN, idxD b i hiN, lift, bind_ok, h0, h1', h1, h2]
+        refine ⟨_, rfl, by rw [his]; omega, by rw [his]; omega, ?_⟩
+        rw [his, hm, hT]; simp only [T, Finset.sum_range_succ]; ring)
+      (by
+        rintro ⟨n0, n1, n2, i⟩ ⟨hle, hk, hT⟩
+        have hiN : i.val = 3 := by omega
+        have hng : ¬ i < 3#usize := by change ¬ i.val < 3; omega
+        unfold goldilocks.dot3_raw_loop.body
+        simp only [hng, ↓reduceIte]
+        exact ⟨_, rfl, by rwa [hiN] at hT⟩)
+      3 (0#u64, 0#u64, 0#u64, 0#usize) ⟨by decide, rfl, by simp [T]⟩
+  rw [hloop, bind_ok]
+  obtain ⟨r, hr, hrc, hrv⟩ := finish_neg_cols_correct n0 n1 n2
+  refine ⟨r, hr, hrc, ?_⟩
+  rw [hrv, hT]; simp only [T, Finset.sum_range_succ, Finset.sum_range_zero]; ring
 
 /-- `dot5_raw a b` computes the exact canonical 5-term inner product in `FGL`. -/
 theorem dot5_raw_correct (a b : Array U64 5#usize) :
@@ -1467,7 +1625,44 @@ theorem dot5_raw_correct (a b : Array U64 5#usize) :
         ((a.val.getD 2 default).val : FGL) * ((b.val.getD 2 default).val : FGL) +
         ((a.val.getD 3 default).val : FGL) * ((b.val.getD 3 default).val : FGL) +
         ((a.val.getD 4 default).val : FGL) * ((b.val.getD 4 default).val : FGL) := by
-  sorry
+  let T : ℕ → FGL := fun m => ∑ j ∈ Finset.range m,
+    ((a.val.getD j default).val : FGL) * ((b.val.getD j default).val : FGL)
+  let I : ℕ → (U64 × U64 × U64 × Usize) → Prop := fun k s =>
+    let (n0, n1, n2, i) := s
+    i.val ≤ 5 ∧ 5 - i.val = k ∧
+    (n0.val : FGL) + (n1.val : FGL) * (2 ^ 32 : FGL) + (n2.val : FGL) * (2 ^ 64 : FGL) =
+      0 - T i.val
+  let P : (U64 × U64 × U64) → Prop := fun s =>
+    let (n0, n1, n2) := s
+    (n0.val : FGL) + (n1.val : FGL) * (2 ^ 32 : FGL) + (n2.val : FGL) * (2 ^ 64 : FGL) =
+      0 - T 5
+  unfold goldilocks.dot5_raw goldilocks.dot5_raw_loop
+  obtain ⟨⟨n0, n1, n2⟩, hloop, hT⟩ :=
+    loop_spec (fun (n01, n11, n21, i1) => goldilocks.dot5_raw_loop.body a b n01 n11 n21 i1) I P
+      (by
+        rintro k ⟨n0, n1, n2, i⟩ ⟨hle, hk, hT⟩
+        have hilt : i < 5#usize := by change i.val < 5; omega
+        have hiN : i.val < 5 := by omega
+        obtain ⟨m0, m1', m1, m2, h0, h1', h1, h2, hm⟩ :=
+          acc_cols_step (a.val.getD i.val default) (b.val.getD i.val default) n0 n1 n2
+        have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 :=
+          add_usize_val (L := 5#usize) (by change i.val + 1 ≤ 5; omega)
+        unfold goldilocks.dot5_raw_loop.body
+        simp only [hilt, ↓reduceIte, idxD a i hiN, idxD b i hiN, lift, bind_ok, h0, h1', h1, h2]
+        refine ⟨_, rfl, by rw [his]; omega, by rw [his]; omega, ?_⟩
+        rw [his, hm, hT]; simp only [T, Finset.sum_range_succ]; ring)
+      (by
+        rintro ⟨n0, n1, n2, i⟩ ⟨hle, hk, hT⟩
+        have hiN : i.val = 5 := by omega
+        have hng : ¬ i < 5#usize := by change ¬ i.val < 5; omega
+        unfold goldilocks.dot5_raw_loop.body
+        simp only [hng, ↓reduceIte]
+        exact ⟨_, rfl, by rwa [hiN] at hT⟩)
+      5 (0#u64, 0#u64, 0#u64, 0#usize) ⟨by decide, rfl, by simp [T]⟩
+  rw [hloop, bind_ok]
+  obtain ⟨r, hr, hrc, hrv⟩ := finish_neg_cols_correct n0 n1 n2
+  refine ⟨r, hr, hrc, ?_⟩
+  rw [hrv, hT]; simp only [T, Finset.sum_range_succ, Finset.sum_range_zero]; ring
 
 /-- `dot4_add_raw a b c` is the canonical residue of `a[0] b[0] + a[1] b[1] + a[2] b[2] +
 a[3] b[3] + c`, for any `u64` factors and `c <= pGL`. -/
@@ -1479,7 +1674,58 @@ theorem dot4_add_raw_correct (a b : Array U64 4#usize) (c : U64) (hc : c.val ≤
         ((a.val.getD 2 default).val : FGL) * ((b.val.getD 2 default).val : FGL) +
         ((a.val.getD 3 default).val : FGL) * ((b.val.getD 3 default).val : FGL) +
         (c.val : FGL) := by
-  sorry
+  let T : ℕ → FGL := fun m => ∑ j ∈ Finset.range m,
+    ((a.val.getD j default).val : FGL) * ((b.val.getD j default).val : FGL)
+  let I : ℕ → (U64 × U64 × U64 × Usize) → Prop := fun k s =>
+    let (n0, n1, n2, i) := s
+    i.val ≤ 4 ∧ 4 - i.val = k ∧
+    (n0.val : FGL) + (n1.val : FGL) * (2 ^ 32 : FGL) + (n2.val : FGL) * (2 ^ 64 : FGL) =
+      -(c.val : FGL) - T i.val
+  let P : (U64 × U64 × U64) → Prop := fun s =>
+    let (n0, n1, n2) := s
+    (n0.val : FGL) + (n1.val : FGL) * (2 ^ 32 : FGL) + (n2.val : FGL) * (2 ^ 64 : FGL) =
+      -(c.val : FGL) - T 4
+  have hcb := u64v c
+  have vn0 : (core.num.U64.wrapping_sub goldilocks.P c).val = pGL - c.val := by
+    rw [wsub, p_val]; omgGL
+  have en0 : ((core.num.U64.wrapping_sub goldilocks.P c).val : FGL) = -(c.val : FGL) := by
+    rw [vn0]
+    have hadd : (pGL - c.val) + c.val = pGL := by omega
+    have h2 : (((pGL - c.val : ℕ) : FGL)) + (c.val : FGL) = (pGL : FGL) := by
+      rw [← Nat.cast_add, hadd]
+    rw [pGL_cast_zero] at h2
+    linear_combination h2
+  unfold goldilocks.dot4_add_raw goldilocks.dot4_add_raw_loop
+  simp only [lift, bind_ok]
+  obtain ⟨⟨n0, n1, n2⟩, hloop, hT⟩ :=
+    loop_spec (fun (n01, n11, n21, i1) => goldilocks.dot4_add_raw_loop.body a b n01 n11 n21 i1) I P
+      (by
+        rintro k ⟨n0, n1, n2, i⟩ ⟨hle, hk, hT⟩
+        have hilt : i < 4#usize := by change i.val < 4; omega
+        have hiN : i.val < 4 := by omega
+        obtain ⟨m0, m1', m1, m2, h0, h1', h1, h2, hm⟩ :=
+          acc_cols_step (a.val.getD i.val default) (b.val.getD i.val default) n0 n1 n2
+        have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 :=
+          add_usize_val (L := 4#usize) (by change i.val + 1 ≤ 4; omega)
+        unfold goldilocks.dot4_add_raw_loop.body
+        simp only [hilt, ↓reduceIte, idxD a i hiN, idxD b i hiN, lift, bind_ok, h0, h1', h1, h2]
+        refine ⟨_, rfl, by rw [his]; omega, by rw [his]; omega, ?_⟩
+        rw [his, hm, hT]; simp only [T, Finset.sum_range_succ]; ring)
+      (by
+        rintro ⟨n0, n1, n2, i⟩ ⟨hle, hk, hT⟩
+        have hiN : i.val = 4 := by omega
+        have hng : ¬ i < 4#usize := by change ¬ i.val < 4; omega
+        unfold goldilocks.dot4_add_raw_loop.body
+        simp only [hng, ↓reduceIte]
+        exact ⟨_, rfl, by rwa [hiN] at hT⟩)
+      4 (core.num.U64.wrapping_sub goldilocks.P c, 0#u64, 0#u64, 0#usize) ⟨by decide, rfl, by
+        change ((core.num.U64.wrapping_sub goldilocks.P c).val : FGL) + ((0#u64).val : FGL) * (2 ^ 32 : FGL) +
+          ((0#u64).val : FGL) * (2 ^ 64 : FGL) = -(c.val : FGL) - T 0
+        rw [en0]; simp [T]⟩
+  rw [hloop, bind_ok]
+  obtain ⟨r, hr, hrc, hrv⟩ := finish_neg_cols_correct n0 n1 n2
+  refine ⟨r, hr, hrc, ?_⟩
+  rw [hrv, hT]; simp only [T, Finset.sum_range_succ, Finset.sum_range_zero]; ring
 
 /-- **`Goldilocks::sum`** sums all slice elements in `FGL` using chunked 2-pass 32-bit accumulation. -/
 theorem sum_correct (xs : Slice goldilocks.Goldilocks) :
@@ -1500,7 +1746,143 @@ theorem eval_poly_correct (coeffs : Slice goldilocks.Goldilocks) (x : goldilocks
     (hc : ∀ i < coeffs.val.length, (coeffs.val.getD i default).val < pGL) :
     ∃ r : goldilocks.Goldilocks, goldilocks.Goldilocks.eval_poly coeffs x = .ok r ∧
       r.val < pGL ∧ (r.val : FGL) = polyEvalGL coeffs (x.val : FGL) := by
-  sorry
+  let xf : FGL := (x.val : FGL)
+  unfold goldilocks.Goldilocks.eval_poly goldilocks.Goldilocks.eval_poly_loop0 goldilocks.Goldilocks.eval_poly_loop1
+  obtain ⟨x2, hx2, _, vx2⟩ := square_raw_correct x
+  obtain ⟨x3, hx3, _, vx3⟩ := mul_raw_correct x2 x
+  obtain ⟨x4, hx4, _, vx4⟩ := square_raw_correct x2
+  have fx2 : (x2.val : FGL) = xf ^ 2 := by rw [vx2]; ring
+  have fx3 : (x3.val : FGL) = xf ^ 3 := by rw [vx3, fx2]; ring
+  have fx4 : (x4.val : FGL) = xf ^ 4 := by rw [vx4, fx2]; ring
+  set xs : Array U64 4#usize := Array.make 4#usize [x4, x3, x2, x]
+  let I0 : ℕ → (U64 × Slice goldilocks.Goldilocks) → Prop := fun q s =>
+    let (acc, rem) := s
+    q = rem.val.length / 4 ∧ rem.val.length ≤ coeffs.val.length ∧ rem.val = coeffs.val.take rem.val.length ∧
+    acc.val < pGL ∧ (acc.val : FGL) * xf ^ rem.val.length + polyEvalGL rem xf = polyEvalGL coeffs xf
+  let P0 : (U64 × Slice goldilocks.Goldilocks) → Prop := fun s =>
+    let (acc, rem) := s
+    rem.val.length ≤ coeffs.val.length ∧ rem.val = coeffs.val.take rem.val.length ∧
+    acc.val < pGL ∧ (acc.val : FGL) * xf ^ rem.val.length + polyEvalGL rem xf = polyEvalGL coeffs xf
+  obtain ⟨⟨acc0, rem0⟩, hl0, hle0, htk0, hacc0, vacc0⟩ :=
+    loop_spec (fun (acc1, rem1) => goldilocks.Goldilocks.eval_poly_loop0.body xs acc1 rem1) I0 P0
+      (by
+        rintro q ⟨acc, rem⟩ ⟨hq, hle, htk, hacc, vacc⟩
+        have hlen4 : 4 ≤ rem.val.length := by omega
+        have hge4 : Slice.len rem ≥ 4#usize := by change 4 ≤ (Slice.len rem).val; simp only [Slice.len_val, Slice.length]; exact hlen4
+        set base : Usize := core.num.Usize.wrapping_sub (Slice.len rem) 4#usize
+        have hbase : base.val = rem.val.length - 4 := by
+          simp only [base]; rw [sub_usize_val (by simp only [Slice.len_val, Slice.length, val_4usize]; omega)]
+          simp only [Slice.len_val, Slice.length, val_4usize]
+        have hdrop := slice_drop_ok rem base (by rw [hbase]; omega)
+        obtain ⟨rem1, htake, hrem1_val⟩ := slice_take_ok rem base (by rw [hbase]; omega)
+        have hch_len : (rem.drop base).val.length = 4 := by rw [slice_drop_val, List.length_drop, hbase]; omega
+        have hrem1_len : rem1.val.length = rem.val.length - 4 := by rw [hrem1_val, List.length_take, hbase]; omega
+        have hch_get : ∀ j < 4, (rem.drop base).val.getD j default = rem.val.getD (base.val + j) default := fun j _ => by
+          rw [slice_drop_val]; simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
+        have hc0 : ((rem.drop base).val.getD 0 default).val < pGL := by
+          rw [hch_get 0 (by omega), htk]
+          simp only [List.getD_eq_getElem?_getD, List.getElem?_take, show base.val + 0 < rem.val.length by omega, ↓reduceIte]
+          exact hc _ (by omega)
+        -- One Horner step folds four coefficients: acc * x^4 + c3 * x^3 + c2 * x^2 + c1 * x + c0.
+        obtain ⟨acc1, hdot, hacc1_c, hdot_v⟩ := dot4_add_raw_correct
+          (Array.make 4#usize [acc, (rem.drop base).val.getD 3 default,
+            (rem.drop base).val.getD 2 default, (rem.drop base).val.getD 1 default])
+          xs ((rem.drop base).val.getD 0 default) (le_of_lt hc0)
+        have hacc1_v : (acc1.val : FGL) = (acc.val : FGL) * (x4.val : FGL) +
+            (((rem.drop base).val.getD 3 default).val : FGL) * (x3.val : FGL) +
+            (((rem.drop base).val.getD 2 default).val : FGL) * (x2.val : FGL) +
+            (((rem.drop base).val.getD 1 default).val : FGL) * (x.val : FGL) +
+            (((rem.drop base).val.getD 0 default).val : FGL) := hdot_v
+        have hbody : goldilocks.Goldilocks.eval_poly_loop0.body xs acc rem = .ok (.cont (acc1, rem1)) := by
+          unfold goldilocks.Goldilocks.eval_poly_loop0.body
+          dsimp only
+          simp only [hge4, ↓reduceIte, lift, bind_ok]
+          rw [show core.num.Usize.wrapping_sub (Slice.len rem) 4#usize = base from rfl, hdrop, bind_ok,
+            slice_idx_k (rem.drop base) 3#usize 3 rfl (by omega), bind_ok,
+            slice_idx_k (rem.drop base) 2#usize 2 rfl (by omega), bind_ok,
+            slice_idx_k (rem.drop base) 1#usize 1 rfl (by omega), bind_ok,
+            slice_idx_k (rem.drop base) 0#usize 0 rfl (by omega), bind_ok,
+            hdot, bind_ok, htake, bind_ok]
+        refine ⟨(acc1, rem1), hbody, by omega, by omega, ?_, hacc1_c, ?_⟩
+        · rw [hrem1_val, hbase, List.length_take, Nat.min_eq_left (by omega)]
+          conv_lhs => arg 2; rw [htk]
+          rw [List.take_take, Nat.min_eq_left (by omega)]
+        · rw [hacc1_v, fx4, fx3, fx2,
+            hch_get 3 (by omega), hch_get 2 (by omega), hch_get 1 (by omega), hch_get 0 (by omega)]
+          have hpoly_split : polyEvalGL rem xf = polyEvalGL rem1 xf +
+              ((rem.val.getD base.val default).val : FGL) * xf ^ base.val +
+              ((rem.val.getD (base.val + 1) default).val : FGL) * xf ^ (base.val + 1) +
+              ((rem.val.getD (base.val + 2) default).val : FGL) * xf ^ (base.val + 2) +
+              ((rem.val.getD (base.val + 3) default).val : FGL) * xf ^ (base.val + 3) := by
+            unfold polyEvalGL
+            rw [show rem.val.length = base.val + 4 by omega, Finset.sum_range_succ, Finset.sum_range_succ,
+              Finset.sum_range_succ, Finset.sum_range_succ, hrem1_len, hbase]
+            have hsum_eq : ∑ j ∈ Finset.range (rem.val.length - 4), ((rem.val.getD j default).val : FGL) * xf ^ j =
+                ∑ j ∈ Finset.range (rem.val.length - 4), ((rem1.val.getD j default).val : FGL) * xf ^ j := by
+              refine Finset.sum_congr rfl fun j hj => ?_
+              have hj' : j < rem.val.length - 4 := Finset.mem_range.mp hj
+              rw [hrem1_val, hbase]; simp only [List.getD_eq_getElem?_getD, List.getElem?_take, hj', ↓reduceIte]
+            rw [hsum_eq]
+          rw [← vacc, hpoly_split, hrem1_len, ← hbase, show rem.val.length = base.val + 4 by omega]
+          simp only [Nat.add_zero, pow_add]; ring)
+      (by
+        rintro ⟨acc, rem⟩ ⟨hq, hle, htk, hacc, vacc⟩
+        have hlt : ¬ Slice.len rem ≥ 4#usize := by
+          intro h; change 4 ≤ (Slice.len rem).val at h; simp only [Slice.len_val, Slice.length] at h; omega
+        unfold goldilocks.Goldilocks.eval_poly_loop0.body
+        simp only [hlt, ↓reduceIte]
+        exact ⟨(acc, rem), rfl, hle, htk, hacc, vacc⟩)
+      (coeffs.val.length / 4) (0#u64, coeffs) ⟨rfl, le_refl _, by simp, by decide, by simp⟩
+  let I1 : ℕ → (U64 × Slice goldilocks.Goldilocks) → Prop := fun k s =>
+    let (acc, rem) := s
+    rem.val.length = k ∧ rem.val.length ≤ coeffs.val.length ∧ rem.val = coeffs.val.take rem.val.length ∧
+    acc.val < pGL ∧ (acc.val : FGL) * xf ^ rem.val.length + polyEvalGL rem xf = polyEvalGL coeffs xf
+  let P1 : U64 → Prop := fun r => r.val < pGL ∧ (r.val : FGL) = polyEvalGL coeffs xf
+  obtain ⟨r, hl1, hrc, hrv⟩ :=
+    loop_spec (fun (acc1, rem1) => goldilocks.Goldilocks.eval_poly_loop1.body x acc1 rem1) I1 P1
+      (by
+        rintro k ⟨acc, rem⟩ ⟨hk, hle, htk, hacc, vacc⟩
+        have hpos : 0 < rem.val.length := by omega
+        set last : Usize := core.num.Usize.wrapping_sub (Slice.len rem) 1#usize
+        have hlast : last.val = k := by
+          simp only [last]; rw [sub_usize_val (by simp only [Slice.len_val, Slice.length, val_1usize]; omega)]
+          simp only [Slice.len_val, Slice.length, val_1usize]; omega
+        obtain ⟨m, hm, hm_c, hm_v⟩ := mul_raw_correct acc x
+        have hgl : (rem.val.getD k default).val < pGL := by
+          rw [htk]; simp only [List.getD_eq_getElem?_getD, List.getElem?_take, show k < rem.val.length by omega, ↓reduceIte]
+          exact hc k (by omega)
+        obtain ⟨acc1, hacc1, hacc1_c, hacc1_v⟩ := add_raw_correct m (rem.val.getD k default) hm_c hgl
+        obtain ⟨rem1, htake, hrem1_val⟩ := slice_take_ok rem last (by rw [hlast]; omega)
+        have hrem1_len : rem1.val.length = k := by rw [hrem1_val, List.length_take, hlast]; omega
+        have hbody : goldilocks.Goldilocks.eval_poly_loop1.body x acc rem = .ok (.cont (acc1, rem1)) := by
+          unfold goldilocks.Goldilocks.eval_poly_loop1.body
+          dsimp only
+          simp only [slice_is_empty_eq, show rem.val.length ≠ 0 by omega, decide_false, Bool.false_eq_true, ↓reduceIte, lift, bind_ok]
+          rw [show core.num.Usize.wrapping_sub (Slice.len rem) 1#usize = last from rfl,
+            hm, bind_ok, slice_idx_k rem last k hlast (by omega), bind_ok, hacc1, bind_ok, htake, bind_ok]
+        refine ⟨(acc1, rem1), hbody, hrem1_len, by omega, ?_, hacc1_c, ?_⟩
+        · rw [hrem1_val, hlast, List.length_take, Nat.min_eq_left (by omega)]
+          conv_lhs => arg 2; rw [htk]
+          rw [List.take_take, Nat.min_eq_left (by omega)]
+        · rw [hrem1_len, hacc1_v, hm_v, ← vacc, hk]
+          unfold polyEvalGL
+          rw [hk, Finset.sum_range_succ, hrem1_len]
+          have hsum_eq : ∑ j ∈ Finset.range k, ((rem1.val.getD j default).val : FGL) * xf ^ j =
+              ∑ j ∈ Finset.range k, ((rem.val.getD j default).val : FGL) * xf ^ j := by
+            refine Finset.sum_congr rfl fun j hj => ?_
+            have hj' : j < k := Finset.mem_range.mp hj
+            rw [hrem1_val, hlast]; simp only [List.getD_eq_getElem?_getD, List.getElem?_take, hj', ↓reduceIte]
+          rw [hsum_eq, pow_succ]; ring)
+      (by
+        rintro ⟨acc, rem⟩ ⟨hk, _, _, hacc, vacc⟩
+        unfold goldilocks.Goldilocks.eval_poly_loop1.body
+        simp only [slice_is_empty_eq, hk, decide_true, ↓reduceIte, bind_ok]
+        exact ⟨acc, rfl, hacc, by simpa [polyEvalGL, hk] using vacc⟩)
+      rem0.val.length (acc0, rem0) ⟨rfl, hle0, htk0, hacc0, vacc0⟩
+  refine ⟨r, ?_, hrc, hrv⟩
+  dsimp only [xs] at hl0
+  simp only at hl0 hl1
+  simp only [hx2, hx3, hx4, hl0, hl1, bind_ok, uncurry_pair]
 
 /-! ## Batch inversion (`batch_inv`) -/
 
