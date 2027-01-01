@@ -274,7 +274,7 @@ pub const fn red_k(lo: u64, hi: u64) -> u64 {
     if z < v {
         z = z.wrapping_add(EPS);
     }
-    if z >= P - 1 {
+    if z >= P {
         z = z.wrapping_add(EPS);
     }
     z
@@ -408,3 +408,344 @@ comb!(sq1p, sq_wide, red_p, 1);
 comb!(sq1q, sq_wide, red_q, 1);
 comb!(mul1p, mul_wide_br, red_p, 2);
 comb!(mul1q, mul_wide_br, red_q, 2);
+
+// ---------------------------------------------------------------------------
+// Variable-time inverse candidates. Every wrapper maps x to a fresh nonzero
+// canonical input first; that overhead is the same for all of them.
+// ---------------------------------------------------------------------------
+const XK: u64 = 0x1234_5678_9abc_def1;
+#[inline(always)]
+fn fresh(x: u64) -> u64 {
+    let a = (x ^ XK) % P;
+    if a == 0 {
+        1
+    } else {
+        a
+    }
+}
+/// Overhead only.
+pub fn inv_none(x: u64) -> u64 {
+    fresh(x)
+}
+/// V0: q = r0 / r1; r0 %= r1 (the compiler rewrites the remainder as r0 - q * r1).
+#[inline(never)]
+fn euclid0(a: u64) -> u64 {
+    let mut r0 = P;
+    let mut r1 = a;
+    let mut t0 = 0u64;
+    let mut t1 = 1u64;
+    loop {
+        let q = r0 / r1;
+        r0 %= r1;
+        if r0 == 0 {
+            return t1;
+        }
+        t0 = t0.wrapping_add(q.wrapping_mul(t1));
+        let q = r1 / r0;
+        r1 %= r0;
+        if r1 == 0 {
+            return P.wrapping_sub(t0);
+        }
+        t1 = t1.wrapping_add(q.wrapping_mul(t0));
+    }
+}
+pub fn inv_v0(x: u64) -> u64 {
+    euclid0(fresh(x))
+}
+/// V1: remainder first, quotient as (r0 - r) / r1.
+#[inline(never)]
+fn euclid1(a: u64) -> u64 {
+    let mut r0 = P;
+    let mut r1 = a;
+    let mut t0 = 0u64;
+    let mut t1 = 1u64;
+    loop {
+        let r = r0 % r1;
+        let q = r0.wrapping_sub(r) / r1;
+        r0 = r;
+        if r0 == 0 {
+            return t1;
+        }
+        t0 = t0.wrapping_add(q.wrapping_mul(t1));
+        let r = r1 % r0;
+        let q = r1.wrapping_sub(r) / r0;
+        r1 = r;
+        if r1 == 0 {
+            return P.wrapping_sub(t0);
+        }
+        t1 = t1.wrapping_add(q.wrapping_mul(t0));
+    }
+}
+pub fn inv_v1(x: u64) -> u64 {
+    euclid1(fresh(x))
+}
+/// V2: as V1 with six division steps per loop iteration.
+#[inline(never)]
+fn euclid2(a: u64) -> u64 {
+    let mut r0 = P;
+    let mut r1 = a;
+    let mut t0 = 0u64;
+    let mut t1 = 1u64;
+    loop {
+        let mut k = 0u32;
+        while k < 3 {
+            let r = r0 % r1;
+            let q = r0.wrapping_sub(r) / r1;
+            r0 = r;
+            if r0 == 0 {
+                return t1;
+            }
+            t0 = t0.wrapping_add(q.wrapping_mul(t1));
+            let r = r1 % r0;
+            let q = r1.wrapping_sub(r) / r0;
+            r1 = r;
+            if r1 == 0 {
+                return P.wrapping_sub(t0);
+            }
+            t1 = t1.wrapping_add(q.wrapping_mul(t0));
+            k += 1;
+        }
+    }
+}
+pub fn inv_v2(x: u64) -> u64 {
+    euclid2(fresh(x))
+}
+/// V3: the subtraction written out: q = r0 / r1; r0 -= q * r1.
+#[inline(never)]
+fn euclid3(a: u64) -> u64 {
+    let mut r0 = P;
+    let mut r1 = a;
+    let mut t0 = 0u64;
+    let mut t1 = 1u64;
+    loop {
+        let q = r0 / r1;
+        r0 = r0.wrapping_sub(q.wrapping_mul(r1));
+        if r0 == 0 {
+            return t1;
+        }
+        t0 = t0.wrapping_add(q.wrapping_mul(t1));
+        let q = r1 / r0;
+        r1 = r1.wrapping_sub(q.wrapping_mul(r0));
+        if r1 == 0 {
+            return P.wrapping_sub(t0);
+        }
+        t1 = t1.wrapping_add(q.wrapping_mul(t0));
+    }
+}
+pub fn inv_v3(x: u64) -> u64 {
+    euclid3(fresh(x))
+}
+/// V4: one division step per iteration with an explicit swap and a parity flag.
+#[inline(never)]
+fn euclid4(a: u64) -> u64 {
+    let mut r0 = P;
+    let mut r1 = a;
+    let mut t0 = 0u64;
+    let mut t1 = 1u64;
+    let mut neg = false;
+    loop {
+        let r = r0 % r1;
+        if r == 0 {
+            return if neg { P.wrapping_sub(t1) } else { t1 };
+        }
+        let q = r0.wrapping_sub(r) / r1;
+        let t = t0.wrapping_add(q.wrapping_mul(t1));
+        r0 = r1;
+        r1 = r;
+        t0 = t1;
+        t1 = t;
+        neg = !neg;
+    }
+}
+pub fn inv_v4(x: u64) -> u64 {
+    euclid4(fresh(x))
+}
+/// V5: remainder first; after the exit test r != 0, so q = (r0 - 1) / r1.
+#[inline(never)]
+fn euclid5(a: u64) -> u64 {
+    let mut r0 = P;
+    let mut r1 = a;
+    let mut t0 = 0u64;
+    let mut t1 = 1u64;
+    loop {
+        let r = r0 % r1;
+        if r == 0 {
+            return t1;
+        }
+        let q = r0.wrapping_sub(1) / r1;
+        r0 = r;
+        t0 = t0.wrapping_add(q.wrapping_mul(t1));
+        let r = r1 % r0;
+        if r == 0 {
+            return P.wrapping_sub(t0);
+        }
+        let q = r1.wrapping_sub(1) / r0;
+        r1 = r;
+        t1 = t1.wrapping_add(q.wrapping_mul(t0));
+    }
+}
+pub fn inv_v5(x: u64) -> u64 {
+    euclid5(fresh(x))
+}
+macro_rules! estep {
+    ($r0:ident, $r1:ident, $t0:ident, $t1:ident, $ret:expr) => {
+        let r = $r0 % $r1;
+        if r == 0 {
+            return $ret;
+        }
+        let q = $r0.wrapping_sub(1) / $r1;
+        $r0 = r;
+        $t0 = $t0.wrapping_add(q.wrapping_mul($t1));
+    };
+}
+/// V6: V5 with six division steps per loop iteration.
+#[inline(never)]
+fn euclid6(a: u64) -> u64 {
+    let mut r0 = P;
+    let mut r1 = a;
+    let mut t0 = 0u64;
+    let mut t1 = 1u64;
+    loop {
+        estep!(r0, r1, t0, t1, t1);
+        estep!(r1, r0, t1, t0, P.wrapping_sub(t0));
+        estep!(r0, r1, t0, t1, t1);
+        estep!(r1, r0, t1, t0, P.wrapping_sub(t0));
+        estep!(r0, r1, t0, t1, t1);
+        estep!(r1, r0, t1, t0, P.wrapping_sub(t0));
+    }
+}
+pub fn inv_v6(x: u64) -> u64 {
+    euclid6(fresh(x))
+}
+/// V7: V6 with twelve steps per iteration.
+#[inline(never)]
+fn euclid7(a: u64) -> u64 {
+    let mut r0 = P;
+    let mut r1 = a;
+    let mut t0 = 0u64;
+    let mut t1 = 1u64;
+    loop {
+        estep!(r0, r1, t0, t1, t1);
+        estep!(r1, r0, t1, t0, P.wrapping_sub(t0));
+        estep!(r0, r1, t0, t1, t1);
+        estep!(r1, r0, t1, t0, P.wrapping_sub(t0));
+        estep!(r0, r1, t0, t1, t1);
+        estep!(r1, r0, t1, t0, P.wrapping_sub(t0));
+        estep!(r0, r1, t0, t1, t1);
+        estep!(r1, r0, t1, t0, P.wrapping_sub(t0));
+        estep!(r0, r1, t0, t1, t1);
+        estep!(r1, r0, t1, t0, P.wrapping_sub(t0));
+        estep!(r0, r1, t0, t1, t1);
+        estep!(r1, r0, t1, t0, P.wrapping_sub(t0));
+    }
+}
+pub fn inv_v7(x: u64) -> u64 {
+    euclid7(fresh(x))
+}
+
+// ---------------------------------------------------------------------------
+// Addition and S-box candidates.
+// ---------------------------------------------------------------------------
+#[inline(always)]
+pub const fn add0(a: u64, b: u64) -> u64 {
+    let t = P.wrapping_sub(b);
+    if a >= t {
+        a.wrapping_sub(t)
+    } else {
+        a.wrapping_add(b)
+    }
+}
+/// Wrapping add, +EPS on wrap, then one conditional subtraction.
+#[inline(always)]
+pub const fn add1(a: u64, b: u64) -> u64 {
+    let mut s = a.wrapping_add(b);
+    if s < a {
+        s = s.wrapping_add(EPS);
+    }
+    if s >= P {
+        s = s.wrapping_add(EPS);
+    }
+    s
+}
+/// Same with the two cases exclusive.
+#[inline(always)]
+pub const fn add2(a: u64, b: u64) -> u64 {
+    let mut s = a.wrapping_add(b);
+    if s < a {
+        s = s.wrapping_add(EPS);
+    } else if s >= P {
+        s = s.wrapping_sub(P);
+    }
+    s
+}
+/// Lazy add: any a, canonical b, any output.
+#[inline(always)]
+pub const fn add_lazy(a: u64, b: u64) -> u64 {
+    let mut s = a.wrapping_add(b);
+    if s < a {
+        s = s.wrapping_add(EPS);
+    }
+    s
+}
+#[inline(always)]
+pub const fn mul_k(a: u64, b: u64) -> u64 {
+    let (lo, hi) = mul_wide_br(a, b);
+    red_k(lo, hi)
+}
+#[inline(always)]
+pub const fn sq_k(a: u64) -> u64 {
+    let (lo, hi) = sq_wide(a);
+    red_k(lo, hi)
+}
+#[inline(always)]
+pub const fn mul_l(a: u64, b: u64) -> u64 {
+    let (lo, hi) = mul_wide_br(a, b);
+    red_lazy(lo, hi)
+}
+#[inline(always)]
+pub const fn sq_l(a: u64) -> u64 {
+    let (lo, hi) = sq_wide(a);
+    red_lazy(lo, hi)
+}
+/// S0: the shipped chain x2, x3, x6, x7 with canonical kernels, as a call.
+#[inline(never)]
+pub fn sbox0(x: u64) -> u64 {
+    let x2 = sq_k(x);
+    let x3 = mul_k(x2, x);
+    let x6 = sq_k(x3);
+    mul_k(x6, x)
+}
+/// S1: same chain inlined.
+#[inline(always)]
+pub fn sbox1(x: u64) -> u64 {
+    let x2 = sq_k(x);
+    let x3 = mul_k(x2, x);
+    let x6 = sq_k(x3);
+    mul_k(x6, x)
+}
+/// S2: lazy intermediates, inlined.
+#[inline(always)]
+pub fn sbox2(x: u64) -> u64 {
+    let x2 = sq_l(x);
+    let x3 = mul_l(x2, x);
+    let x6 = sq_l(x3);
+    mul_k(x6, x)
+}
+/// S3: chain x2, x3, x4, x7 with lazy intermediates, inlined.
+#[inline(always)]
+pub fn sbox3(x: u64) -> u64 {
+    let x2 = sq_l(x);
+    let x3 = mul_l(x2, x);
+    let x4 = sq_l(x2);
+    mul_k(x4, x3)
+}
+/// S4: S2 as a call.
+#[inline(never)]
+pub fn sbox4(x: u64) -> u64 {
+    sbox2(x)
+}
+/// S5: S3 as a call.
+#[inline(never)]
+pub fn sbox5(x: u64) -> u64 {
+    sbox3(x)
+}

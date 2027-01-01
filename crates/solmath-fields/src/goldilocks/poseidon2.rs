@@ -3,7 +3,7 @@
 //! Constants and matrices match Plonky3 0.6.1 (`default_goldilocks_poseidon2_8`,
 //! `default_goldilocks_poseidon2_12`, and `default_goldilocks_poseidon2_16`).
 
-use super::{add_raw, mul_raw, reduce_lo_hi, square_raw, EPS, P};
+use super::{add_raw, mul_lazy, mul_raw, reduce_lo_hi, square_lazy, EPS, P};
 
 pub use w12::permute as permute_12;
 pub use w16::permute as permute_16;
@@ -15,12 +15,14 @@ const PM1_SHR3: u64 = (P - 1) >> 3u32;
 const PM1_SHR4: u64 = (P - 1) >> 4u32;
 const PM1_SHR5: u64 = (P - 1) >> 5u32;
 
-/// S-box `x^7 mod P` (2 squarings + 2 multiplications).
-#[inline(never)]
-pub(crate) fn sbox(x: u64) -> u64 {
-    let x2 = square_raw(x);
-    let x3 = mul_raw(x2, x);
-    let x6 = square_raw(x3);
+/// S-box: canonical `x^7 mod P` for every `x` (2 squarings + 2
+/// multiplications). The three intermediate powers are left unreduced in
+/// `[0, 2^64)`; only the last product takes the final conditional subtraction.
+#[inline(always)]
+pub(crate) const fn sbox(x: u64) -> u64 {
+    let x2 = square_lazy(x);
+    let x3 = mul_lazy(x2, x);
+    let x6 = square_lazy(x3);
     mul_raw(x6, x)
 }
 

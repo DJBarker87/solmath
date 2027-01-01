@@ -58,4 +58,25 @@ ops! {
     37 chain sq1q;
     38 fib mul1p;
     39 fib mul1q;
+    40 chain inv_none;
+    41 chain inv_v0;
+    42 chain inv_v1;
+    43 chain inv_v2;
+    44 chain inv_v3;
+    45 chain inv_v4;
+    46 chain inv_v5;
+    47 chain inv_v6;
+    48 chain inv_v7;
+    50 fib add0;
+    51 fib add1;
+    52 fib add2;
+    53 fib add_lazy;
+    54 chain sbox0;
+    55 chain sbox1;
+    56 chain sbox2;
+    57 chain sbox3;
+    58 chain sbox4;
+    59 chain sbox5;
+    60 chain sq_k;
+    61 chain sq_l;
 }

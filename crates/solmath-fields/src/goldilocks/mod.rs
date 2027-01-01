@@ -532,22 +532,45 @@ impl Goldilocks {
     ///
     /// Uses a fixed 72-operation addition chain for
     /// `P - 2 = 2^64 - 2^32 - 1 = ((2^31 - 1) * (2^32 + 1)) * 2 + 1`
-    /// (63 squarings and 9 multiplications) with no data-dependent branches on
-    /// nonzero inputs.
+    /// (63 squarings and 9 multiplications): the same sequence of field
+    /// operations for every nonzero input.
     pub fn try_inv(self) -> Option<Self> {
         if self.0 == 0 {
             return None;
         }
         let x = self.0;
-        let a2 = mul_raw(square_raw(x), x); // x^(2^2 - 1)
-        let a3 = mul_raw(square_raw(a2), x); // x^(2^3 - 1)
-        let a6 = mul_raw(pow2_raw(a3, 3), a3); // x^(2^6 - 1)
-        let a12 = mul_raw(pow2_raw(a6, 6), a6); // x^(2^12 - 1)
-        let a24 = mul_raw(pow2_raw(a12, 12), a12); // x^(2^24 - 1)
-        let a30 = mul_raw(pow2_raw(a24, 6), a6); // x^(2^30 - 1)
-        let a31 = mul_raw(square_raw(a30), x); // x^(2^31 - 1)
-        let b = mul_raw(pow2_raw(a31, 32), a31); // x^((2^31 - 1) * (2^32 + 1))
-        Some(Self(mul_raw(square_raw(b), x))) // x^(P - 2)
+        // Every intermediate power is an unreduced representative in
+        // `[0, 2^64)`; the last multiplication returns the canonical one.
+        let a2 = mul_lazy(square_lazy(x), x); // x^(2^2 - 1)
+        let a3 = mul_lazy(square_lazy(a2), x); // x^(2^3 - 1)
+        let a6 = mul_lazy(pow2_raw(a3, 3), a3); // x^(2^6 - 1)
+        let a12 = mul_lazy(pow2_raw(a6, 6), a6); // x^(2^12 - 1)
+        let a24 = mul_lazy(pow2_raw(a12, 12), a12); // x^(2^24 - 1)
+        let a30 = mul_lazy(pow2_raw(a24, 6), a6); // x^(2^30 - 1)
+        let a31 = mul_lazy(square_lazy(a30), x); // x^(2^31 - 1)
+        let b = mul_lazy(pow2_raw(a31, 32), a31); // x^((2^31 - 1) * (2^32 + 1))
+        Some(Self(mul_raw(square_lazy(b), x))) // x^(P - 2)
+    }
+
+    /// Multiplicative inverse by the classical Euclidean algorithm, or `None`
+    /// for zero. **Variable time**: the number of division steps (about 37 on
+    /// average, at most 92) depends on the value, so use it on public data
+    /// only. [`Self::try_inv`] is the fixed chain.
+    ///
+    /// On sBPF a 64-bit `div64` or `mod64` costs one compute unit, so a
+    /// division step is seven instructions.
+    ///
+    /// ```
+    /// use solmath_fields::Goldilocks;
+    /// let x = Goldilocks::reduce(7);
+    /// assert_eq!(x.try_inv_vartime(), x.try_inv());
+    /// assert_eq!(Goldilocks::ZERO.try_inv_vartime(), None);
+    /// ```
+    pub fn try_inv_vartime(self) -> Option<Self> {
+        if self.0 == 0 {
+            return None;
+        }
+        Some(Self(inv_vartime_raw(self.0)))
     }
 
     /// Inner product over the common length of `a` and `b`.
@@ -769,6 +792,38 @@ impl Goldilocks {
         true
     }
 
+    /// [`Self::batch_inv`] with the base-field inversion done by
+    /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    pub fn batch_inv_vartime(vals: &mut [Self], scratch: &mut [Self]) -> bool {
+        let n = vals.len();
+        if n == 0 {
+            return true;
+        }
+        if scratch.len() < n {
+            return false;
+        }
+        let scratch = &mut scratch[..n];
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            scratch[i] = Self(acc);
+            acc = mul_raw(acc, vals[i].0);
+            i = i.wrapping_add(1);
+        }
+        let mut inv = match Self(acc).try_inv_vartime() {
+            Some(v) => v.0,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let cur = vals[j].0;
+            vals[j] = Self(mul_raw(scratch[j].0, inv));
+            inv = mul_raw(inv, cur);
+        }
+        true
+    }
+
     /// Decode eight little-endian bytes, rejecting values that are not below `P`.
     #[inline(always)]
     pub const fn from_le_bytes(b: [u8; 8]) -> Option<Self> {
@@ -782,15 +837,67 @@ impl Goldilocks {
     }
 }
 
+/// One division step of [`inv_vartime_raw`]: replace `(r0, t0)` by
+/// `(r0 mod r1, t0 + (r0 div r1) * t1)`, or return `$done` when `r1` divides
+/// `r0`.
+///
+/// The quotient is taken as `(r0 - 1) / r1`, which equals `r0 / r1` because
+/// the remainder is nonzero at that point. Written as `r0 / r1` next to
+/// `r0 % r1`, the compiler replaces the `mod64` by a multiply and a subtract
+/// (eight instructions per step instead of seven).
+macro_rules! euclid_step {
+    ($r0:ident, $r1:ident, $t0:ident, $t1:ident, $done:expr) => {
+        let r = $r0 % $r1;
+        if r == 0 {
+            return $done;
+        }
+        let q = $r0.wrapping_sub(1) / $r1;
+        $r0 = r;
+        $t0 = $t0.wrapping_add(q.wrapping_mul($t1));
+    };
+}
+
+/// Canonical `a^-1 mod P` for `0 < a < P` by the classical Euclidean algorithm
+/// on `(P, a)` with unsigned cofactors (variable time).
+///
+/// Invariants before every division step, with `x` the input:
+///
+/// * `x * t1 = r1` and `x * t0 = -r0` (mod `P`);
+/// * `t0 * r1 + t1 * r0 = P` as integers, so a cofactor is at most `P` while
+///   the other remainder is nonzero: no cofactor update can wrap;
+/// * the divisor of the step is nonzero.
+///
+/// When a remainder reaches zero the divisor divides `P` and is below `P`, so
+/// it is `1` and its cofactor is the inverse up to the recorded sign.
+///
+/// The loop body holds six steps so that the four values rotate through
+/// registers without a copy at the loop edge.
+#[inline(never)]
+fn inv_vartime_raw(a: u64) -> u64 {
+    let mut r0 = P;
+    let mut r1 = a;
+    let mut t0 = 0u64;
+    let mut t1 = 1u64;
+    loop {
+        euclid_step!(r0, r1, t0, t1, t1);
+        euclid_step!(r1, r0, t1, t0, P.wrapping_sub(t0));
+        euclid_step!(r0, r1, t0, t1, t1);
+        euclid_step!(r1, r0, t1, t0, P.wrapping_sub(t0));
+        euclid_step!(r0, r1, t0, t1, t1);
+        euclid_step!(r1, r0, t1, t0, P.wrapping_sub(t0));
+    }
+}
+
+/// `x^(2^k) mod P` up to a multiple of `P`: any `u64` in, any `u64` out.
 #[inline(never)]
 fn pow2_raw(mut x: u64, mut k: usize) -> u64 {
     while k >= 2 {
-        x = square_raw(x);
-        x = square_raw(x);
+        x = square_lazy(x);
+        x = square_lazy(x);
         k = k.wrapping_sub(2);
     }
     if k != 0 {
-        x = square_raw(x);
+        x = square_lazy(x);
     }
     x
 }
@@ -900,6 +1007,21 @@ impl GoldilocksExt2 {
         Some(Self([c0, c1]))
     }
 
+    /// [`Self::try_inv`] with the base-field inversion done by
+    /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    pub fn try_inv_vartime(self) -> Option<Self> {
+        let a0 = self.0[0];
+        let a1 = self.0[1];
+        let norm = sub_raw(square_raw(a0), mul7_raw(square_raw(a1)));
+        let inv = match Goldilocks(norm).try_inv_vartime() {
+            Some(v) => v.0,
+            None => return None,
+        };
+        let c0 = mul_raw(a0, inv);
+        let c1 = mul_raw(neg_raw(a1), inv);
+        Some(Self([c0, c1]))
+    }
+
     /// Inner product of an extension slice with a base-field slice over their
     /// common length.
     ///
@@ -992,6 +1114,45 @@ impl GoldilocksExt2 {
             i = i.wrapping_add(1);
         }
         let mut inv_acc = match Goldilocks(acc).try_inv() {
+            Some(v) => v.0,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let prefix = scratch[j].0[0];
+            let norm = scratch[j].0[1];
+            let inv = mul_raw(prefix, inv_acc);
+            inv_acc = mul_raw(inv_acc, norm);
+            let a0 = vals[j].0[0];
+            let a1 = vals[j].0[1];
+            vals[j] = Self([mul_raw(a0, inv), mul_raw(neg_raw(a1), inv)]);
+        }
+        true
+    }
+
+    /// [`Self::batch_inv`] with the base-field inversion done by
+    /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    pub fn batch_inv_vartime(vals: &mut [Self], scratch: &mut [Self]) -> bool {
+        let n = vals.len();
+        if n == 0 {
+            return true;
+        }
+        if scratch.len() < n {
+            return false;
+        }
+        let scratch = &mut scratch[..n];
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            let a0 = vals[i].0[0];
+            let a1 = vals[i].0[1];
+            let norm = sub_raw(square_raw(a0), mul7_raw(square_raw(a1)));
+            scratch[i] = Self([acc, norm]);
+            acc = mul_raw(acc, norm);
+            i = i.wrapping_add(1);
+        }
+        let mut inv_acc = match Goldilocks(acc).try_inv_vartime() {
             Some(v) => v.0,
             None => return false,
         };
@@ -1462,6 +1623,31 @@ impl GoldilocksExt5 {
         Some(conj.mul_base(Goldilocks(inv)))
     }
 
+    /// [`Self::try_inv`] with the base-field inversion done by
+    /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    pub fn try_inv_vartime(self) -> Option<Self> {
+        let f1 = frob1(self);
+        let f2 = frob2(self);
+        let p12 = f1.mul(f2);
+        let p34 = frob2(p12);
+        let conj = p12.mul(p34);
+        let norm = dot5_raw(
+            self.0,
+            [
+                conj.0[0],
+                mul3_raw(conj.0[4]),
+                mul3_raw(conj.0[3]),
+                mul3_raw(conj.0[2]),
+                mul3_raw(conj.0[1]),
+            ],
+        );
+        let inv = match Goldilocks(norm).try_inv_vartime() {
+            Some(v) => v.0,
+            None => return None,
+        };
+        Some(conj.mul_base(Goldilocks(inv)))
+    }
+
     /// Inner product of an extension slice with a base-field slice over their
     /// common length.
     ///
@@ -1561,6 +1747,38 @@ impl GoldilocksExt5 {
             i = i.wrapping_add(1);
         }
         let mut inv = match acc.try_inv() {
+            Some(v) => v,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let cur = vals[j];
+            vals[j] = scratch[j].mul(inv);
+            inv = inv.mul(cur);
+        }
+        true
+    }
+
+    /// [`Self::batch_inv`] with the base-field inversion done by
+    /// [`Goldilocks::try_inv_vartime`]. **Variable time**: public data only.
+    pub fn batch_inv_vartime(vals: &mut [Self], scratch: &mut [Self]) -> bool {
+        let n = vals.len();
+        if n == 0 {
+            return true;
+        }
+        if scratch.len() < n {
+            return false;
+        }
+        let scratch = &mut scratch[..n];
+        let mut acc = Self::ONE;
+        let mut i = 0usize;
+        while i < n {
+            scratch[i] = acc;
+            acc = acc.mul(vals[i]);
+            i = i.wrapping_add(1);
+        }
+        let mut inv = match acc.try_inv_vartime() {
             Some(v) => v,
             None => return false,
         };

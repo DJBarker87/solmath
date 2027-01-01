@@ -226,6 +226,7 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         310..=329 => p3_gl((op - 310) as u8, n, &i),
         330..=351 => p3_gl_hash((op - 330) as u8, n, &i),
         352..=353 => gl_ref((op - 352) as u8, n, &i),
+        354..=361 => ours_gl_vartime((op - 354) as u8, n, &i),
         _ => false,
     };
     if ok {
@@ -1475,6 +1476,83 @@ fn p3_gl_hash(rel: u8, n: u32, i: &In) -> bool {
         2 => p3_p2_gl::<_, 16, 12>(k, n, i, p3_goldilocks::default_goldilocks_poseidon2_16()),
         _ => false,
     }
+}
+
+/// The variable-time (Euclidean) Goldilocks inversions.
+#[inline(never)]
+fn ours_gl_vartime(k: u8, n: u32, i: &In) -> bool {
+    use solmath_fields::{Goldilocks, GoldilocksExt2, GoldilocksExt5};
+    let v = |j| Goldilocks::reduce(i.w64(j));
+    let mut x = v(0);
+    match k {
+        // Same chain as `gl.inv` (alternates between a value and its inverse).
+        0 => chain!(n, x, x.try_inv_vartime().unwrap_or(x)),
+        // A fresh pseudo-random input each time; costs one `reduce(x ^ XK)` more.
+        1 => chain!(n, x, Goldilocks::reduce(x.try_inv_vartime().unwrap_or(x).get() ^ XK)),
+        2 => {
+            let mut x = GoldilocksExt2::new(v(0), v(1));
+            chain!(n, x, x.try_inv_vartime().unwrap_or(x))
+        }
+        3 => {
+            let mut x = GoldilocksExt5::new(v(0), v(1), v(2), v(3), v(4));
+            chain!(n, x, x.try_inv_vartime().unwrap_or(x))
+        }
+        4 => {
+            let mut vals: Vec<Goldilocks> = (0..BATCH_LEN)
+                .map(|j| {
+                    let v = i.w64(j);
+                    Goldilocks::reduce(if v == 0 { 1 } else { v })
+                })
+                .collect();
+            let mut scratch = alloc::vec![Goldilocks::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !Goldilocks::batch_inv_vartime(black_box(&mut vals[..]), &mut scratch[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&vals);
+        }
+        5 => {
+            let mut vals: Vec<GoldilocksExt2> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.w64(2 * j);
+                    GoldilocksExt2::new(Goldilocks::reduce(if c0 == 0 { 1 } else { c0 }), v(2 * j + 1))
+                })
+                .collect();
+            let mut scratch = alloc::vec![GoldilocksExt2::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !GoldilocksExt2::batch_inv_vartime(black_box(&mut vals[..]), &mut scratch[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&vals);
+        }
+        6 => {
+            let mut vals: Vec<GoldilocksExt5> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.w64(5 * j);
+                    GoldilocksExt5::new(
+                        Goldilocks::reduce(if c0 == 0 { 1 } else { c0 }),
+                        v(5 * j + 1),
+                        v(5 * j + 2),
+                        v(5 * j + 3),
+                        v(5 * j + 4),
+                    )
+                })
+                .collect();
+            let mut scratch = alloc::vec![GoldilocksExt5::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !GoldilocksExt5::batch_inv_vartime(black_box(&mut vals[..]), &mut scratch[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&vals);
+        }
+        // The fixed-chain inverse on the same fresh-input sequence as case 1.
+        7 => chain!(n, x, Goldilocks::reduce(x.try_inv().unwrap_or(x).get() ^ XK)),
+        _ => return false,
+    }
+    true
 }
 
 #[inline(never)]

@@ -24,3 +24,24 @@ k-21	square	red_m / red_n: rare path behind a #[cold] call	27.28 / 29.16	27.28 /
 k-22	mul	red_m / red_n	38.56 / 40.26	38.56 / 40.26	rejected
 k-23	square	red_p / red_q: +1 form with early cold exit	29.28 / 27.75	29.28 / 27.75	rejected
 k-24	mul	red_p / red_q	42.39 / 39.40	42.39 / 39.40	rejected
+i-00	inverse	baseline fixed chain (63 squarings + 9 multiplications)	2566.62	2566.62	baseline	bench program gl.inv
+i-01	inverse	fixed chain with the new kernels	1933.25	1933.25	superseded
+i-02	inverse	fixed chain with unreduced intermediates (square_lazy / mul_lazy, pow2_raw lazy)	1878.75	1878.75	KEPT (try_inv)
+i-03	inverse-vartime	Euclid, q = r0 / r1 then r0 %= r1, two steps per iteration	342.3	342.3	rejected	compiler rewrites % as mul+sub and adds copies at the loop edge: about 9 instructions per step; glx, fresh inputs, overhead 3.62 removed
+i-04	inverse-vartime	Euclid, q = (r0 - r) / r1	342.3	342.3	rejected	folded back to r0 / r1 by the compiler
+i-05	inverse-vartime	as i-04, six steps per iteration	313.7	313.7	rejected	8 instructions per step
+i-06	inverse-vartime	Euclid, r0 -= q * r1 written out	363.9	363.9	rejected
+i-07	inverse-vartime	Euclid, one step per iteration with swap and parity flag	529.2	529.2	rejected
+i-08	inverse-vartime	Euclid, q = (r0 - 1) / r1 after the exit test, two steps per iteration	359.9	359.9	rejected	copies at the loop edge
+i-09	inverse-vartime	as i-08, six steps per iteration	268.9	268.9	KEPT (try_inv_vartime)	7 instructions per step: mov, mod64, jeq, add -1, div64, mul64, add64
+i-10	inverse-vartime	as i-08, twelve steps per iteration	268.9	268.9	rejected	no gain over six
+a-00	add	baseline add_raw: t = P - b; a >= t ? a - t : a + b	6.68	6.68	KEPT (unchanged)	glx fib loop
+a-01	add	wrapping add, +EPS on wrap, then conditional subtraction	7.62	7.62	rejected	wrap test becomes a 0/1 value
+a-02	add	same with exclusive cases	8.56	8.56	rejected
+a-03	add	lazy add (no final subtraction)	6.74	6.74	rejected
+s-00	sbox	baseline (old kernels, call)	147.5	147.5	baseline	profile of the width-8 permutation
+s-01	sbox	new kernels, canonical, call	122.96	122.96	superseded	glx chain
+s-02	sbox	new kernels, canonical, inlined	114.33	114.33	superseded
+s-03	sbox	x2, x3, x6, x7 with unreduced intermediates, inlined	111.46	111.46	KEPT (sbox)
+s-04	sbox	x2, x3, x4, x7 with unreduced intermediates, inlined	112.39	112.39	rejected
+s-05	sbox	s-03 as a call / s-04 as a call	120.49 / 123.42	120.49 / 123.42	rejected
