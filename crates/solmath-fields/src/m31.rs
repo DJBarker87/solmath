@@ -70,6 +70,19 @@ impl M31 {
         self.mul(self)
     }
 
+    /// Field doubling `2 * self mod P`. Accepts any canonical `M31` (`< P`)
+    /// and returns a canonical `M31` strictly below `P`.
+    ///
+    /// ```
+    /// use solmath_fields::{M31, P};
+    /// assert_eq!(M31::reduce(7).double().get(), 14);
+    /// assert_eq!(M31::reduce(P as u64 - 1).double().get(), P - 2);
+    /// ```
+    #[inline(always)]
+    pub const fn double(self) -> Self {
+        self.add(self)
+    }
+
     /// Inner product over the common length of `a` and `b`. Four products
     /// and the running residue are summed before each reduction, which keeps
     /// the sum below `4 (P - 1)^2 + P < 2^64`.

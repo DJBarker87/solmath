@@ -33,7 +33,7 @@ def baby_bear.BabyBear := Std.U32
 def baby_bear.BabyBearExt4 := Array Std.U32 4#usize
 
 /-- [solmath_fields::quintic::Quintic]
-    Source: 'src/quintic.rs', lines 32:0-32:33
+    Source: 'src/quintic.rs', lines 78:0-78:33
     Visibility: public -/
 @[reducible]
 def quintic.Quintic := Array Std.U32 5#usize
@@ -52,7 +52,7 @@ structure decic.Decic where
 def m31.M31 := Std.U32
 
 /-- [solmath_fields::quintic::DenseDot]
-    Source: 'src/quintic.rs', lines 635:0-637:1
+    Source: 'src/quintic.rs', lines 729:0-731:1
     Visibility: public -/
 structure quintic.DenseDot where
   sums : Array Std.U64 5#usize
@@ -83,7 +83,7 @@ def koala_bear.KoalaBearExt4 := Array Std.U32 4#usize
 def qm31.Qm31 := Array Std.U32 4#usize
 
 /-- [solmath_fields::quintic::Prepared]
-    Source: 'src/quintic.rs', lines 451:0-462:1
+    Source: 'src/quintic.rs', lines 545:0-556:1
     Visibility: public -/
 structure quintic.Prepared where
   value : quintic.Quintic
@@ -97,14 +97,14 @@ structure quintic.Prepared where
   s3 : Std.U32
 
 /-- [solmath_fields::quintic::ScalarDot]
-    Source: 'src/quintic.rs', lines 672:0-675:1
+    Source: 'src/quintic.rs', lines 766:0-769:1
     Visibility: public -/
 structure quintic.ScalarDot where
   sums : Array Std.U64 5#usize
   count : Std.Usize
 
 /-- [solmath_fields::quintic::QuinticCirclePoint]
-    Source: 'src/quintic.rs', lines 934:0-939:1
+    Source: 'src/quintic.rs', lines 1064:0-1069:1
     Visibility: public -/
 structure quintic.QuinticCirclePoint where
   x : quintic.Quintic
