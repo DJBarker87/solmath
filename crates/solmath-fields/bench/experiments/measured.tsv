@@ -1109,3 +1109,141 @@ ext05-decic-mul-canonical-p0	false	bb10.mul	507.50	517.38
 ext05-decic-mul-canonical-p0	false	kb10.mul	544.75	553.00
 ext05-decic-mul-canonical-p0	true	bb10.mul	508.50	517.38
 ext05-decic-mul-canonical-p0	true	kb10.mul	544.75	552.88
+gl-01a-mul-u128-rem-rejected	false	gl.mul		579.12
+gl-01a-mul-u128-rem-rejected	true	gl.mul		579.12
+gl-01b-mul-u128-reduce128-rejected	false	gl.mul	579.12	64.49
+gl-01b-mul-u128-reduce128-rejected	true	gl.mul	579.12	64.49
+gl-01c-mul-s1-split5-multi3-rejected	false	gl.mul	64.49	66.49
+gl-01c-mul-s1-split5-multi3-rejected	true	gl.mul	64.49	66.49
+gl-01d-mul-s1-fast-multi3-rejected	false	gl.mul	64.49	64.77
+gl-01d-mul-s1-fast-multi3-rejected	true	gl.mul	64.49	64.77
+gl-01e-mul-s2-4mul-else	false	gl.mul	64.49	46.04
+gl-01e-mul-s2-4mul-else	true	gl.mul	64.49	46.04
+gl-01f-mul-s2-4mul-flat	false	gl.mul	46.04	45.42
+gl-01f-mul-s2-4mul-flat	true	gl.mul	46.04	45.42
+gl-01g-mul-s2-4mul-reduce-parts	false	gl.mul	45.42	42.27
+gl-01g-mul-s2-4mul-reduce-parts	true	gl.mul	45.42	42.27
+gl-01h-mul-s2-lomul-reduce-parts	false	gl.mul	42.27	41.14
+gl-01h-mul-s2-lomul-reduce-parts	true	gl.mul	42.27	41.14
+gl-02a-sq-via-mul	false	gl.square		38.93
+gl-02a-sq-via-mul	true	gl.square		39.06
+gl-02b-sq-3mul-fast	false	gl.square	38.93	35.88
+gl-02b-sq-3mul-fast	true	gl.square	39.06	35.88
+gl-02c-sq-lomul-fast	false	gl.square	35.88	33.88
+gl-02c-sq-lomul-fast	true	gl.square	35.88	33.88
+gl-02d-sq-4limb-fast	false	gl.square	33.88	33.28
+gl-02d-sq-4limb-fast	true	gl.square	33.88	33.28
+gl-03a-add-wrap-eps-rejected	false	gl.add		11.68
+gl-03a-add-wrap-eps-rejected	true	gl.add		11.68
+gl-03b-add-sub-p	false	gl.add	11.68	6.75
+gl-03b-add-sub-p	true	gl.add	11.68	6.75
+gl-03c-sub-branch	false	gl.sub		4.27
+gl-03c-sub-branch	true	gl.sub		4.27
+gl-03d-neg-branch-rejected	false	gl.neg		8.75
+gl-03d-neg-branch-rejected	true	gl.neg		8.75
+gl-03e-neg-rem	false	gl.neg	8.75	7.62
+gl-03e-neg-rem	true	gl.neg	8.75	7.62
+gl-03f-reduce-if-rejected	false	gl.reduce		3.50
+gl-03f-reduce-if-rejected	true	gl.reduce		3.50
+gl-03g-reduce-rem	false	gl.reduce	3.50	3.00
+gl-03g-reduce-rem	true	gl.reduce	3.50	3.00
+gl-04a-sum-lazy-carry-rejected	false	gl.sum		7747.0
+gl-04a-sum-lazy-carry-rejected	true	gl.sum		7747.0
+gl-04b-sum-zerobranch-rejected	false	gl.sum	7747.0	5551.0
+gl-04b-sum-zerobranch-rejected	true	gl.sum	7747.0	5551.0
+gl-04c-sum-2pass-ldxw	false	gl.sum	5551.0	5047.0
+gl-04c-sum-2pass-ldxw	true	gl.sum	5551.0	5047.0
+gl-05a-dot-naive-rejected	false	dot.gl		67758.0
+gl-05a-dot-naive-rejected	true	dot.gl		67758.0
+gl-05b-dot-lazy-4limb-rejected	false	dot.gl	67758.0	61347.0
+gl-05b-dot-lazy-4limb-rejected	true	dot.gl	67758.0	61347.0
+gl-05c-dot-lazy-unroll2-rejected	false	dot.gl	61347.0	58349.0
+gl-05c-dot-lazy-unroll2-rejected	true	dot.gl	61347.0	58349.0
+gl-05d-dot-4acc-1pass-rejected	false	dot.gl	58349.0	55069.0
+gl-05d-dot-4acc-1pass-rejected	true	dot.gl	58349.0	55069.0
+gl-05e-dot-2pass-nomask-rejected	false	dot.gl	55069.0	57092.0
+gl-05e-dot-2pass-nomask-rejected	true	dot.gl	55069.0	57092.0
+gl-05f-dot-2pass-unroll2-rejected	false	dot.gl	55069.0	47109.0
+gl-05f-dot-2pass-unroll2-rejected	true	dot.gl	55069.0	47109.0
+gl-05g-dot-2pass-by-a-rejected	false	dot.gl	47109.0	41103.0
+gl-05g-dot-2pass-by-a-rejected	true	dot.gl	47109.0	41103.0
+gl-05h-dot-4pass-ldxw	false	dot.gl	41103.0	34606.0
+gl-05h-dot-4pass-ldxw	true	dot.gl	41103.0	34606.0
+gl-06a-inv-pow2-u32-rejected	false	gl.inv		2814.25
+gl-06a-inv-pow2-u32-rejected	true	gl.inv		2814.25
+gl-06b-inv-pow2-usize	false	gl.inv	2814.25	2694.12
+gl-06b-inv-pow2-usize	true	gl.inv	2814.25	2694.12
+gl-06c-inv-pow2-unroll2	false	gl.inv	2694.12	2566.62
+gl-06c-inv-pow2-unroll2	true	gl.inv	2694.12	2566.62
+gl-06d-inv-pow2-unroll4-rejected	false	gl.inv	2562.62	2561.12
+gl-06d-inv-pow2-unroll4-rejected	true	gl.inv	2562.62	2561.12
+gl-06e-inv-pow2-unroll2-mul-fn-rejected	false	gl.inv	2562.62	2593.62
+gl-06e-inv-pow2-unroll2-mul-fn-rejected	true	gl.inv	2562.62	2593.62
+gl-07a-gl2-mul-schoolbook-rejected	false	gl2.mul		204.88
+gl-07a-gl2-mul-schoolbook-rejected	true	gl2.mul		204.88
+gl-07b-gl2-mul-karatsuba	false	gl2.mul	204.88	169.42
+gl-07b-gl2-mul-karatsuba	true	gl2.mul	204.88	169.42
+gl-07c-gl2-mul-outofline-mul-rejected	false	gl2.mul	169.42	198.50
+gl-07c-gl2-mul-outofline-mul-rejected	true	gl2.mul	169.42	198.50
+gl-07d-gl2-mul-dot2-outofline-rejected	false	gl2.mul	169.42	224.28
+gl-07d-gl2-mul-dot2-outofline-rejected	true	gl2.mul	169.42	224.28
+gl-07e-gl2-mul-dot2-inline-rejected	false	gl2.mul	169.42	187.78
+gl-07e-gl2-mul-dot2-inline-rejected	true	gl2.mul	169.42	187.78
+gl-07f-gl2-sq-outofline-rejected	false	gl2.square	132.50	157.31
+gl-07f-gl2-sq-outofline-rejected	true	gl2.square	132.50	157.31
+gl-07g-gl2-sq-3sq-inline-rejected	false	gl2.square	132.50	132.98
+gl-07g-gl2-sq-3sq-inline-rejected	true	gl2.square	132.50	132.98
+gl-07h-gl2-sq-3sq-outofline-rejected	false	gl2.square	132.50	158.37
+gl-07h-gl2-sq-3sq-outofline-rejected	true	gl2.square	132.50	158.37
+gl-08a-gl5-mul-dot5-4pass-outofline-rejected	false	gl5.mul	970.16	1324.41
+gl-08a-gl5-mul-dot5-4pass-outofline-rejected	true	gl5.mul	970.16	1324.41
+gl-08b-gl5-mul-dot5-unroll-outofline-rejected	false	gl5.mul	970.16	1214.66
+gl-08b-gl5-mul-dot5-unroll-outofline-rejected	true	gl5.mul	970.16	1214.66
+gl-08c-gl5-mul-kara14-outofline-rejected	false	gl5.mul	970.16	1074.94
+gl-08c-gl5-mul-kara14-outofline-rejected	true	gl5.mul	970.16	1074.94
+gl-08d-gl5-mul-kara14-inline-rejected	false	gl5.mul	970.16	1006.49
+gl-08d-gl5-mul-kara14-inline-rejected	true	gl5.mul	970.16	1006.49
+gl-08e-gl5-mul-presplit-rejected	false	gl5.mul	970.16	968.45
+gl-08e-gl5-mul-presplit-rejected	true	gl5.mul	970.16	968.45
+gl-08f-gl5-sq-dot3-4pass-outofline-rejected	false	gl5.square	645.03	851.33
+gl-08f-gl5-sq-dot3-4pass-outofline-rejected	true	gl5.square	645.03	851.33
+gl-08g-gl5-sq-kara14-outofline-rejected	false	gl5.square	645.03	850.72
+gl-08g-gl5-sq-kara14-outofline-rejected	true	gl5.square	645.03	850.72
+gl-08h-gl5-sq-kara14-inline-rejected	false	gl5.square	645.03	839.79
+gl-08h-gl5-sq-kara14-inline-rejected	true	gl5.square	645.03	839.79
+gl-08i-gl5-sq-presplit-rejected	false	gl5.square	645.03	642.23
+gl-08i-gl5-sq-presplit-rejected	true	gl5.square	645.03	642.23
+gl-09a-eval-poly-horner1	false	gl.eval_poly		49269.25
+gl-09a-eval-poly-horner1	true	gl.eval_poly		49270.25
+gl-09b-eval-poly-h4-dot5-outofline-rejected	false	gl.eval_poly	49269.25	67274.62
+gl-09b-eval-poly-h4-dot5-outofline-rejected	true	gl.eval_poly	49270.25	67274.62
+gl-09c-eval-poly-h4-dot4-outofline-rejected	false	gl.eval_poly	49269.25	56147.88
+gl-09c-eval-poly-h4-dot4-outofline-rejected	true	gl.eval_poly	49270.25	56147.88
+gl-09d-eval-poly-h4-inline	false	gl.eval_poly	49269.25	42784.25
+gl-09d-eval-poly-h4-inline	true	gl.eval_poly	49270.25	42534.25
+gl-09e-eval-poly-h4-ldxw	false	gl.eval_poly	42784.25	40031.25
+gl-09e-eval-poly-h4-ldxw	true	gl.eval_poly	42534.25	40031.25
+gl-09f-eval-poly-h8-loop-rejected	false	gl.eval_poly	40031.25	46151.12
+gl-09f-eval-poly-h8-loop-rejected	true	gl.eval_poly	40031.25	46151.12
+gl-09g-eval-poly-h8-unroll-rejected	false	gl.eval_poly	40031.25	45898.50
+gl-09g-eval-poly-h8-unroll-rejected	true	gl.eval_poly	40031.25	45898.50
+gl-10a-ext-dot-unroll4-hoist	false	gl2.dot_base	36545.38	20531.38
+gl-10a-ext-dot-unroll4-hoist	true	gl2.dot_base	36545.38	20531.38
+gl-10a-ext-dot-unroll4-hoist	false	gl2.dot_product	73095.25	41743.25
+gl-10a-ext-dot-unroll4-hoist	true	gl2.dot_product	73095.25	41743.25
+gl-10a-ext-dot-unroll4-hoist	false	gl5.dot_base	91308.25	51273.25
+gl-10a-ext-dot-unroll4-hoist	true	gl5.dot_base	91317.00	51282.00
+gl-10a-ext-dot-unroll4-hoist	false	gl5.dot_product	456590.75	260640.75
+gl-10a-ext-dot-unroll4-hoist	true	gl5.dot_product	456592.50	260642.50
+gl-11a-p2-w16-ext-linear-lazy-rejected	false	p2.glw16.ext_linear	511.33	787.00
+gl-11a-p2-w16-ext-linear-lazy-rejected	true	p2.glw16.ext_linear	511.33	787.00
+gl-11b-p2-w16-partial-ldxw-rejected	false	p2.glw16.partial_step	522.20	566.25
+gl-11b-p2-w16-partial-ldxw-rejected	true	p2.glw16.partial_step	522.20	566.25
+gl-11c-p2-w16-partial-add-fixed-rejected	false	p2.glw16.partial_step	522.20	533.50
+gl-11c-p2-w16-partial-add-fixed-rejected	true	p2.glw16.partial_step	522.20	533.50
+gl-11d-p2-w16-partial-split-rejected	false	p2.glw16.partial_step	522.20	534.50
+gl-11d-p2-w16-partial-split-rejected	true	p2.glw16.partial_step	522.20	534.50
+gl-11e-p2-w16-partial-ab-rejected	false	p2.glw16.partial_step	522.20	512.12
+gl-11e-p2-w16-partial-ab-rejected	true	p2.glw16.partial_step	522.20	512.12
+gl-11f-p2-w16-partial-ab-fixed-rejected	false	p2.glw16.partial_step	522.20	512.88
+gl-11f-p2-w16-partial-ab-fixed-rejected	true	p2.glw16.partial_step	522.20	512.88

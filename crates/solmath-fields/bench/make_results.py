@@ -66,7 +66,7 @@ meta = dict(
     profile="opt-level 3, lto fat, codegen-units 1, panic abort",
     mollusk="mollusk-svm 0.17.1, loader v3, compute_unit_limit 40,000,000 (per-op figures are differences)",
     competitors={
-        "Plonky3": "p3-* 0.8.0 from crates.io (p3-baby-bear, p3-koala-bear, p3-mersenne-31, p3-field, p3-poseidon2, p3-symmetric)",
+        "Plonky3": "p3-* 0.8.0 from crates.io (p3-baby-bear, p3-goldilocks, p3-koala-bear, p3-mersenne-31, p3-field, p3-poseidon2, p3-symmetric)",
         "Starkraft": "stark-field, github.com/blueshift-gg/starkraft rev 447769e3bcf8faa72374bd6f17f6032a1df48454 (MIT), used as a dependency, nothing copied",
         "sbpf-stark-preview": "sbpf-stark-preview, github.com/Impius-Lab/sbpf-zk-bilinear rev 8a8839bb91c61b7afa2a813e6a27468b867ce688 (MIT OR Apache-2.0), used as a dependency, nothing copied",
         "risc0-core": "3.0.2 from crates.io",
@@ -147,9 +147,15 @@ md.append("|:--|:--|--:|")
 for k in order:
     if not k.endswith(".neg") and not k.endswith("_neg"):
         continue
-    if k.startswith("bb8"):
+    if k.startswith(("bb8", "bb5.", "kb5.")):
         continue
-    base = by["baseline.black_box16" if (k.startswith("qm31") or k.startswith("kb4")) else "baseline.black_box"]["reference kernel"]
+    bkey = (
+        "baseline.black_box16" if k.startswith(("qm31", "kb4", "gl2."))
+        else "baseline.black_box40" if k.startswith(("gl5.", "bb10.", "kb10."))
+        else "baseline.black_box8" if k.startswith("gl.")
+        else "baseline.black_box"
+    )
+    base = by[bkey]["reference kernel"]
     for lib, r in by[k].items():
         a = r["cu_overflow_checks_off"] - base["cu_overflow_checks_off"]
         b = r["cu_overflow_checks_on"] - base["cu_overflow_checks_on"]

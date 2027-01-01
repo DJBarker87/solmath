@@ -378,6 +378,90 @@ fn rows() -> Vec<Row> {
             v.push(r!(leak(format!("{f}10.{k}")), OURS, leak(format!("{name} Ext10 {o}")), o10 + d, c));
         }
     }
+    // Goldilocks (opcodes 500..=603, shifted +250 from standalone goldilocks branch)
+    v.extend([
+        // Goldilocks base
+        r!("gl.add", OURS, "Goldilocks add", 500, C),
+        r!("gl.sub", OURS, "Goldilocks sub", 501, C),
+        r!("gl.neg", OURS, "Goldilocks neg incl. black_box", 502, C),
+        r!("gl.mul", OURS, "Goldilocks mul", 503, C),
+        r!("gl.square", OURS, "Goldilocks square", 504, C),
+        r!("gl.reduce", OURS, "Goldilocks reduce(u64) incl. one xor", 505, C),
+        r!("gl.inv", OURS, "Goldilocks inverse", 506, I),
+        r!("gl.pow", OURS, "Goldilocks pow(64-bit exp)", 507, I),
+        r!("gl.bytes", OURS, "Goldilocks to/from_le_bytes round trip", 508, C),
+        r!("gl.u64", OURS, "Goldilocks get/new round trip", 509, C),
+        r!("gl.add", P3, "Goldilocks add", 560, C),
+        r!("gl.sub", P3, "Goldilocks sub", 561, C),
+        r!("gl.neg", P3, "Goldilocks neg incl. black_box", 562, C),
+        r!("gl.mul", P3, "Goldilocks mul", 563, C),
+        r!("gl.square", P3, "Goldilocks square", 564, C),
+        r!("gl.inv", P3, "Goldilocks inverse", 565, I),
+        r!("gl.u64", P3, "Goldilocks as_canonical_u64/from_u64 round trip", 566, C),
+        r!("gl.pow", P3, "Goldilocks pow(64-bit exp)", 567, I),
+        // Goldilocks Ext2
+        r!("gl2.add", OURS, "Goldilocks Ext2 add", 510, C),
+        r!("gl2.sub", OURS, "Goldilocks Ext2 sub", 511, C),
+        r!("gl2.neg", OURS, "Goldilocks Ext2 neg incl. black_box", 512, C),
+        r!("gl2.mul", OURS, "Goldilocks Ext2 mul", 513, C),
+        r!("gl2.square", OURS, "Goldilocks Ext2 square", 514, C),
+        r!("gl2.mul_base", OURS, "Goldilocks Ext2 mul by base", 515, C),
+        r!("gl2.inv", OURS, "Goldilocks Ext2 inverse", 516, I),
+        r!("gl2.bytes", OURS, "Goldilocks Ext2 to/from_le_bytes round trip", 517, C),
+        r!("gl2.add", P3, "Goldilocks Ext2 add", 568, C),
+        r!("gl2.sub", P3, "Goldilocks Ext2 sub", 569, C),
+        r!("gl2.neg", P3, "Goldilocks Ext2 neg incl. black_box", 570, C),
+        r!("gl2.mul", P3, "Goldilocks Ext2 mul", 571, C),
+        r!("gl2.square", P3, "Goldilocks Ext2 square", 572, C),
+        r!("gl2.inv", P3, "Goldilocks Ext2 inverse", 573, I),
+        // Goldilocks Ext5
+        r!("gl5.add", OURS, "Goldilocks Ext5 add", 518, C),
+        r!("gl5.sub", OURS, "Goldilocks Ext5 sub", 519, C),
+        r!("gl5.neg", OURS, "Goldilocks Ext5 neg incl. black_box", 520, C),
+        r!("gl5.mul", OURS, "Goldilocks Ext5 mul", 521, C),
+        r!("gl5.square", OURS, "Goldilocks Ext5 square", 522, C),
+        r!("gl5.mul_base", OURS, "Goldilocks Ext5 mul by base", 523, C),
+        r!("gl5.inv", OURS, "Goldilocks Ext5 inverse", 524, I),
+        r!("gl5.bytes", OURS, "Goldilocks Ext5 to/from_le_bytes round trip", 525, C),
+        r!("gl5.add", P3, "Goldilocks Ext5 add", 574, C),
+        r!("gl5.sub", P3, "Goldilocks Ext5 sub", 575, C),
+        r!("gl5.neg", P3, "Goldilocks Ext5 neg incl. black_box", 576, C),
+        r!("gl5.mul", P3, "Goldilocks Ext5 mul", 577, C),
+        r!("gl5.square", P3, "Goldilocks Ext5 square", 578, C),
+        r!("gl5.inv", P3, "Goldilocks Ext5 inverse", 579, I),
+        // Goldilocks batch / inner products / poly
+        r!("ip.gl", OURS, "Goldilocks 1,000-term inner product", 526, P),
+        r!("ip.gl", P3, "Goldilocks 1,000-term inner product", 601, P),
+        r!("dot.gl", OURS, "Goldilocks dot_product, 1,000 terms", 527, P),
+        r!("gl.sum", OURS, "Goldilocks sum, 1,000 terms", 528, P),
+        r!("gl.eval_poly", OURS, "Goldilocks eval_poly, 1,000 terms", 529, P),
+        r!("gl.batch_inv", OURS, "Goldilocks batch_inv, 64 elements", 530, P),
+        r!("gl2.dot_base", OURS, "Goldilocks Ext2 dot_base, 256 terms", 531, P),
+        r!("gl2.dot_product", OURS, "Goldilocks Ext2 dot_product, 256 terms", 532, P),
+        r!("gl2.batch_inv", OURS, "Goldilocks Ext2 batch_inv, 64 elements", 533, P),
+        r!("gl2.eval_poly", OURS, "Goldilocks Ext2 eval_poly, 64 terms", 534, P),
+        r!("gl5.dot_base", OURS, "Goldilocks Ext5 dot_base, 256 terms", 535, P),
+        r!("gl5.dot_product", OURS, "Goldilocks Ext5 dot_product, 256 terms", 536, P),
+        r!("gl5.batch_inv", OURS, "Goldilocks Ext5 batch_inv, 64 elements", 537, P),
+        r!("gl5.eval_poly", OURS, "Goldilocks Ext5 eval_poly, 64 terms", 538, P),
+        r!("baseline.black_box8", REF, "black_box of an 8-byte value (Goldilocks neg baseline)", 602, C),
+        r!("baseline.black_box40", REF, "black_box of a 40-byte value (Goldilocks Ext5 neg baseline)", 603, C),
+    ]);
+    let gl_fams = [
+        ("glw8", "Goldilocks width 8"),
+        ("glw12", "Goldilocks width 12"),
+        ("glw16", "Goldilocks width 16"),
+    ];
+    for (fi, (fk, fname)) in gl_fams.iter().enumerate() {
+        for (ki, (kk, kname, c)) in kinds.iter().enumerate() {
+            let ours = (539 + 7 * fi + ki) as u16;
+            let p3 = (580 + 7 * fi + ki) as u16;
+            let key = leak(format!("p2.{fk}.{kk}"));
+            let name = leak(format!("{fname} {kname}"));
+            v.push(r!(key, OURS, name, ours, *c));
+            v.push(r!(key, P3, name, p3, *c));
+        }
+    }
     v
 }
 

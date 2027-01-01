@@ -15,6 +15,7 @@ crate-type = ["cdylib"]
 m31 = ["solmath-fields/m31"]
 baby-bear = ["solmath-fields/baby-bear"]
 koala-bear = ["solmath-fields/koala-bear"]
+goldilocks = ["solmath-fields/goldilocks"]
 poseidon2 = ["solmath-fields/poseidon2"]
 
 [dependencies]

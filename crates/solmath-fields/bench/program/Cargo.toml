@@ -17,6 +17,7 @@ exp-dot = []
 solmath-fields = { path = "../.." }
 p3-baby-bear = { version = "=0.8.0", default-features = false }
 p3-field = { version = "=0.8.0", default-features = false }
+p3-goldilocks = { version = "=0.8.0", default-features = false }
 p3-koala-bear = { version = "=0.8.0", default-features = false }
 p3-mersenne-31 = { version = "=0.8.0", default-features = false }
 p3-poseidon2 = { version = "=0.8.0", default-features = false }

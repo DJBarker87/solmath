@@ -4,7 +4,7 @@
 set -euo pipefail
 tools=$(cd "$1" && pwd); cd "$(dirname "$0")/size"
 t=sbpfv3-solana-solana
-for feat in "" m31 "m31 poseidon2" baby-bear "baby-bear poseidon2" koala-bear "koala-bear poseidon2"; do
+for feat in "" m31 "m31 poseidon2" baby-bear "baby-bear poseidon2" koala-bear "koala-bear poseidon2" goldilocks "goldilocks poseidon2"; do
   dir="target/f-$(echo "${feat:-none}" | tr ' ' '+')"
   RUSTC_BOOTSTRAP=1 PATH="$tools/rust/bin:$PATH" RUSTC="$tools/rust/bin/rustc" CC="$tools/llvm/bin/clang" \
     AR="$tools/llvm/bin/llvm-ar" CARGO_TARGET_DIR="$dir" "$tools/rust/bin/cargo" build --release --target $t \

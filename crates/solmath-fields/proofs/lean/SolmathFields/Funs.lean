@@ -7537,6 +7537,7658 @@ def decic.gamma_sample_g
   let q1 ← quintic.ordinary_sample_f block1
   ok { lo := q, hi := q1 }
 
+/-- [solmath_fields::goldilocks::P]
+    Source: 'src/goldilocks/mod.rs', lines 9:0-9:41
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.P : Std.U64 := 18446744069414584321#u64
+
+/-- [solmath_fields::goldilocks::EPS]
+    Source: 'src/goldilocks/mod.rs', lines 12:0-12:40 -/
+@[global_simps, irreducible] def goldilocks.EPS : Std.U64 := 4294967295#u64
+
+/-- [solmath_fields::goldilocks::W2]
+    Source: 'src/goldilocks/mod.rs', lines 15:0-15:41
+    Visibility: public -/
+@[global_simps, irreducible] def goldilocks.W2 : goldilocks.Goldilocks := 7#u64
+
+/-- [solmath_fields::goldilocks::W5]
+    Source: 'src/goldilocks/mod.rs', lines 18:0-18:41
+    Visibility: public -/
+@[global_simps, irreducible] def goldilocks.W5 : goldilocks.Goldilocks := 3#u64
+
+/-- [solmath_fields::goldilocks::ZETA]
+    Source: 'src/goldilocks/mod.rs', lines 21:0-21:40 -/
+@[global_simps, irreducible]
+def goldilocks.ZETA : Std.U64 := 1041288259238279555#u64
+
+/-- [solmath_fields::goldilocks::ZETA2]
+    Source: 'src/goldilocks/mod.rs', lines 22:0-22:41 -/
+@[global_simps, irreducible]
+def goldilocks.ZETA2 : Std.U64 := 15820824984080659046#u64
+
+/-- [solmath_fields::goldilocks::ZETA3]
+    Source: 'src/goldilocks/mod.rs', lines 23:0-23:41 -/
+@[global_simps, irreducible]
+def goldilocks.ZETA3 : Std.U64 := 211587555138949697#u64
+
+/-- [solmath_fields::goldilocks::ZETA4]
+    Source: 'src/goldilocks/mod.rs', lines 24:0-24:41 -/
+@[global_simps, irreducible]
+def goldilocks.ZETA4 : Std.U64 := 1373043270956696022#u64
+
+/-- [solmath_fields::goldilocks::reduce_parts]:
+    Source: 'src/goldilocks/mod.rs', lines 33:0-45:1 -/
+def goldilocks.reduce_parts
+  (lo : Std.U64) (hi_lo : Std.U64) (hi_hi : Std.U64) : Result Std.U64 := do
+  let t0 ← lift (core.num.U64.wrapping_sub lo hi_hi)
+  let t01 ←
+    if lo < hi_hi
+    then ok (core.num.U64.wrapping_sub t0 goldilocks.EPS)
+    else ok t0
+  let t1 ← lift (core.num.U64.wrapping_mul hi_lo goldilocks.EPS)
+  let c ← lift (core.num.U64.wrapping_sub goldilocks.P t1)
+  if t01 >= c
+  then ok (core.num.U64.wrapping_sub t01 c)
+  else ok (core.num.U64.wrapping_add t01 t1)
+
+/-- [solmath_fields::goldilocks::reduce_lo_hi]:
+    Source: 'src/goldilocks/mod.rs', lines 49:0-57:1 -/
+def goldilocks.reduce_lo_hi
+  (lo : Std.U64) (hi : Std.U64) : Result Std.U64 := do
+  let t1 ← lift (core.num.U64.wrapping_mul hi goldilocks.EPS)
+  let c ← lift (core.num.U64.wrapping_sub goldilocks.P t1)
+  if lo >= c
+  then ok (core.num.U64.wrapping_sub lo c)
+  else ok (core.num.U64.wrapping_add lo t1)
+
+/-- [solmath_fields::goldilocks::add_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 61:0-68:1 -/
+def goldilocks.add_raw (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  let t ← lift (core.num.U64.wrapping_sub goldilocks.P b)
+  if a >= t
+  then ok (core.num.U64.wrapping_sub a t)
+  else ok (core.num.U64.wrapping_add a b)
+
+/-- [solmath_fields::goldilocks::sub_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 72:0-79:1 -/
+def goldilocks.sub_raw (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  let d ← lift (core.num.U64.wrapping_sub a b)
+  if a < b
+  then ok (core.num.U64.wrapping_add d goldilocks.P)
+  else ok d
+
+/-- [solmath_fields::goldilocks::neg_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 83:0-85:1 -/
+def goldilocks.neg_raw (a : Std.U64) : Result Std.U64 := do
+  let i ← lift (core.num.U64.wrapping_sub goldilocks.P a)
+  i % goldilocks.P
+
+/-- [solmath_fields::goldilocks::mul_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 94:0-114:1 -/
+def goldilocks.mul_raw (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  let lo ← lift (core.num.U64.wrapping_mul a b)
+  let a0 ← lift (a &&& goldilocks.EPS)
+  let a1 ← lift (Std.U64.wrapping_shr a 32#u32)
+  let b0 ← lift (b &&& goldilocks.EPS)
+  let b1 ← lift (Std.U64.wrapping_shr b 32#u32)
+  let p00 ← lift (core.num.U64.wrapping_mul a0 b0)
+  let p01 ← lift (core.num.U64.wrapping_mul a0 b1)
+  let p10 ← lift (core.num.U64.wrapping_mul a1 b0)
+  let p11 ← lift (core.num.U64.wrapping_mul a1 b1)
+  let mid ← lift (core.num.U64.wrapping_add p01 p10)
+  let i ← lift (Std.U64.wrapping_shr mid 32#u32)
+  let hi ← lift (core.num.U64.wrapping_add p11 i)
+  let hi1 ←
+    if lo < p00
+    then ok (core.num.U64.wrapping_add hi 1#u64)
+    else ok hi
+  let hi_hi ← lift (Std.U64.wrapping_shr hi1 32#u32)
+  let hi_hi1 ←
+    if mid < p01
+    then ok (core.num.U64.wrapping_add hi_hi 1#u64)
+    else ok hi_hi
+  let i1 ← lift (hi1 &&& goldilocks.EPS)
+  goldilocks.reduce_parts lo i1 hi_hi1
+
+/-- [solmath_fields::goldilocks::square_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 119:0-131:1 -/
+def goldilocks.square_raw (a : Std.U64) : Result Std.U64 := do
+  let lo ← lift (core.num.U64.wrapping_mul a a)
+  let a0 ← lift (a &&& goldilocks.EPS)
+  let a1 ← lift (Std.U64.wrapping_shr a 32#u32)
+  let i ← lift (core.num.U64.wrapping_mul a0 a0)
+  let p00_hi ← lift (Std.U64.wrapping_shr i 32#u32)
+  let p01 ← lift (core.num.U64.wrapping_mul a0 a1)
+  let p11 ← lift (core.num.U64.wrapping_mul a1 a1)
+  let i1 ← lift (p01 &&& goldilocks.EPS)
+  let i2 ← lift (Std.U64.wrapping_shl i1 1#u32)
+  let m ← lift (core.num.U64.wrapping_add p00_hi i2)
+  let i3 ← lift (Std.U64.wrapping_shr p01 32#u32)
+  let i4 ← lift (Std.U64.wrapping_shl i3 1#u32)
+  let i5 ← lift (core.num.U64.wrapping_add p11 i4)
+  let i6 ← lift (Std.U64.wrapping_shr m 32#u32)
+  let hi ← lift (core.num.U64.wrapping_add i5 i6)
+  let i7 ← lift (hi &&& goldilocks.EPS)
+  let i8 ← lift (Std.U64.wrapping_shr hi 32#u32)
+  goldilocks.reduce_parts lo i7 i8
+
+/-- [solmath_fields::goldilocks::mul3_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 135:0-143:1 -/
+def goldilocks.mul3_raw (x : Std.U64) : Result Std.U64 := do
+  let x4 ← lift (Std.U64.wrapping_shl x 2#u32)
+  let lo ← lift (core.num.U64.wrapping_sub x4 x)
+  let hi ← lift (Std.U64.wrapping_shr x 62#u32)
+  let hi1 ← if x4 < x
+              then ok (core.num.U64.wrapping_sub hi 1#u64)
+              else ok hi
+  goldilocks.reduce_lo_hi lo hi1
+
+/-- [solmath_fields::goldilocks::mul7_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 147:0-155:1 -/
+def goldilocks.mul7_raw (x : Std.U64) : Result Std.U64 := do
+  let x8 ← lift (Std.U64.wrapping_shl x 3#u32)
+  let lo ← lift (core.num.U64.wrapping_sub x8 x)
+  let hi ← lift (Std.U64.wrapping_shr x 61#u32)
+  let hi1 ← if x8 < x
+              then ok (core.num.U64.wrapping_sub hi 1#u64)
+              else ok hi
+  goldilocks.reduce_lo_hi lo hi1
+
+/-- [solmath_fields::goldilocks::reduce_4limb]:
+    Source: 'src/goldilocks/mod.rs', lines 160:0-168:1 -/
+def goldilocks.reduce_4limb
+  (s0 : Std.U64) (s1 : Std.U64) (s2 : Std.U64) (s3 : Std.U64) :
+  Result Std.U64
+  := do
+  let i ← lift (Std.U64.wrapping_shr s0 32#u32)
+  let m1 ← lift (core.num.U64.wrapping_add s1 i)
+  let i1 ← lift (s0 &&& goldilocks.EPS)
+  let i2 ← lift (Std.U64.wrapping_shl m1 32#u32)
+  let lo ← lift (i1 ||| i2)
+  let i3 ← lift (Std.U64.wrapping_shr m1 32#u32)
+  let m2 ← lift (core.num.U64.wrapping_add s2 i3)
+  let hi_lo ← lift (m2 &&& goldilocks.EPS)
+  let i4 ← lift (Std.U64.wrapping_shr m2 32#u32)
+  let hi_hi ← lift (core.num.U64.wrapping_add s3 i4)
+  let r ← goldilocks.reduce_lo_hi lo hi_lo
+  let i5 ← hi_hi % goldilocks.P
+  goldilocks.sub_raw r i5
+
+/-- [solmath_fields::goldilocks::finish_4pass]:
+    Source: 'src/goldilocks/mod.rs', lines 173:0-178:1 -/
+def goldilocks.finish_4pass
+  (r0 : Std.U64) (h1 : Std.U64) (r1 : Std.U64) (h2 : Std.U64) (r2 : Std.U64)
+  (h3 : Std.U64) :
+  Result Std.U64
+  := do
+  let i ← lift (Std.U64.wrapping_shl h1 32#u32)
+  let s0 ← lift (core.num.U64.wrapping_sub r0 i)
+  let i1 ← lift (Std.U64.wrapping_shl h2 32#u32)
+  let i2 ← lift (core.num.U64.wrapping_sub r1 i1)
+  let s1 ← lift (core.num.U64.wrapping_add h1 i2)
+  let i3 ← lift (Std.U64.wrapping_shl h3 32#u32)
+  let i4 ← lift (core.num.U64.wrapping_sub r2 i3)
+  let s2 ← lift (core.num.U64.wrapping_add h2 i4)
+  goldilocks.reduce_4limb s0 s1 s2 h3
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 188:4-203:5 -/
+@[rust_loop_body]
+def goldilocks.dot_chunk_loop0.body
+  (r0 : Std.U64) (h1 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) ×
+    (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.Goldilocks) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let g ← Slice.index_usize pa 0#usize
+      let i2 ← lift (UScalar.cast .U32 g)
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let g1 ← Slice.index_usize pb 0#usize
+      let i4 ← lift (UScalar.cast .U32 g1)
+      let i5 ← lift (UScalar.cast .U64 i4)
+      let p ← lift (core.num.U64.wrapping_mul i3 i5)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i6 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i6)
+      let g2 ← Slice.index_usize pa 1#usize
+      let i7 ← lift (UScalar.cast .U32 g2)
+      let i8 ← lift (UScalar.cast .U64 i7)
+      let g3 ← Slice.index_usize pb 1#usize
+      let i9 ← lift (UScalar.cast .U32 g3)
+      let i10 ← lift (UScalar.cast .U64 i9)
+      let p1 ← lift (core.num.U64.wrapping_mul i8 i10)
+      let r02 ← lift (core.num.U64.wrapping_add r01 p1)
+      let i11 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h12 ← lift (core.num.U64.wrapping_add h11 i11)
+      let g4 ← Slice.index_usize pa 2#usize
+      let i12 ← lift (UScalar.cast .U32 g4)
+      let i13 ← lift (UScalar.cast .U64 i12)
+      let g5 ← Slice.index_usize pb 2#usize
+      let i14 ← lift (UScalar.cast .U32 g5)
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let p2 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let r03 ← lift (core.num.U64.wrapping_add r02 p2)
+      let i16 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h13 ← lift (core.num.U64.wrapping_add h12 i16)
+      let g6 ← Slice.index_usize pa 3#usize
+      let i17 ← lift (UScalar.cast .U32 g6)
+      let i18 ← lift (UScalar.cast .U64 i17)
+      let g7 ← Slice.index_usize pb 3#usize
+      let i19 ← lift (UScalar.cast .U32 g7)
+      let i20 ← lift (UScalar.cast .U64 i19)
+      let p3 ← lift (core.num.U64.wrapping_mul i18 i20)
+      let r04 ← lift (core.num.U64.wrapping_add r03 p3)
+      let i21 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h14 ← lift (core.num.U64.wrapping_add h13 i21)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r04, h14, pa1, pb1))
+    else ok (done (r0, h1, pa, pb))
+  else ok (done (r0, h1, pa, pb))
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 188:4-203:5 -/
+@[rust_loop]
+def goldilocks.dot_chunk_loop0
+  (r0 : Std.U64) (h1 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.dot_chunk_loop0.body r01 h11 pa1
+      pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 204:4-210:5 -/
+@[rust_loop_body]
+def goldilocks.dot_chunk_loop1.body
+  (r0 : Std.U64) (h1 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) ×
+    (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r0, h1))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r0, h1))
+    else
+      let g ← Slice.index_usize pa 0#usize
+      let i ← lift (UScalar.cast .U32 g)
+      let i1 ← lift (UScalar.cast .U64 i)
+      let g1 ← Slice.index_usize pb 0#usize
+      let i2 ← lift (UScalar.cast .U32 g1)
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let p ← lift (core.num.U64.wrapping_mul i1 i3)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i4 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i4)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r01, h11, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 204:4-210:5 -/
+@[rust_loop]
+def goldilocks.dot_chunk_loop1
+  (r0 : Std.U64) (h1 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.dot_chunk_loop1.body r01 h11 pa1
+      pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop body 2:
+    Source: 'src/goldilocks/mod.rs', lines 216:4-231:5 -/
+@[rust_loop_body]
+def goldilocks.dot_chunk_loop2.body
+  (r1 : Std.U64) (h2 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) ×
+    (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.Goldilocks) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let g ← Slice.index_usize pa 0#usize
+      let i2 ← lift (UScalar.cast .U32 g)
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let g1 ← Slice.index_usize pb 0#usize
+      let i4 ← lift (Std.U64.wrapping_shr g1 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i3 i4)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i5)
+      let g2 ← Slice.index_usize pa 1#usize
+      let i6 ← lift (UScalar.cast .U32 g2)
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let g3 ← Slice.index_usize pb 1#usize
+      let i8 ← lift (Std.U64.wrapping_shr g3 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i7 i8)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i9 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i9)
+      let g4 ← Slice.index_usize pa 2#usize
+      let i10 ← lift (UScalar.cast .U32 g4)
+      let i11 ← lift (UScalar.cast .U64 i10)
+      let g5 ← Slice.index_usize pb 2#usize
+      let i12 ← lift (Std.U64.wrapping_shr g5 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i11 i12)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i13 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i13)
+      let g6 ← Slice.index_usize pa 3#usize
+      let i14 ← lift (UScalar.cast .U32 g6)
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let g7 ← Slice.index_usize pb 3#usize
+      let i16 ← lift (Std.U64.wrapping_shr g7 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i15 i16)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i17 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i17)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop 2:
+    Source: 'src/goldilocks/mod.rs', lines 216:4-231:5 -/
+@[rust_loop]
+def goldilocks.dot_chunk_loop2
+  (r1 : Std.U64) (h2 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.dot_chunk_loop2.body r11 h21 pa1
+      pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop body 3:
+    Source: 'src/goldilocks/mod.rs', lines 232:4-238:5 -/
+@[rust_loop_body]
+def goldilocks.dot_chunk_loop3.body
+  (r1 : Std.U64) (h2 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) ×
+    (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let g ← Slice.index_usize pa 0#usize
+      let i ← lift (UScalar.cast .U32 g)
+      let i1 ← lift (UScalar.cast .U64 i)
+      let g1 ← Slice.index_usize pb 0#usize
+      let i2 ← lift (Std.U64.wrapping_shr g1 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i1 i2)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i3 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i3)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop 3:
+    Source: 'src/goldilocks/mod.rs', lines 232:4-238:5 -/
+@[rust_loop]
+def goldilocks.dot_chunk_loop3
+  (r1 : Std.U64) (h2 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.dot_chunk_loop3.body r11 h21 pa1
+      pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop body 4:
+    Source: 'src/goldilocks/mod.rs', lines 242:4-257:5 -/
+@[rust_loop_body]
+def goldilocks.dot_chunk_loop4.body
+  (r1 : Std.U64) (h2 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) ×
+    (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.Goldilocks) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let g ← Slice.index_usize pa 0#usize
+      let i2 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let g1 ← Slice.index_usize pb 0#usize
+      let i3 ← lift (UScalar.cast .U32 g1)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let p ← lift (core.num.U64.wrapping_mul i2 i4)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i5)
+      let g2 ← Slice.index_usize pa 1#usize
+      let i6 ← lift (Std.U64.wrapping_shr g2 32#u32)
+      let g3 ← Slice.index_usize pb 1#usize
+      let i7 ← lift (UScalar.cast .U32 g3)
+      let i8 ← lift (UScalar.cast .U64 i7)
+      let p1 ← lift (core.num.U64.wrapping_mul i6 i8)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i9 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i9)
+      let g4 ← Slice.index_usize pa 2#usize
+      let i10 ← lift (Std.U64.wrapping_shr g4 32#u32)
+      let g5 ← Slice.index_usize pb 2#usize
+      let i11 ← lift (UScalar.cast .U32 g5)
+      let i12 ← lift (UScalar.cast .U64 i11)
+      let p2 ← lift (core.num.U64.wrapping_mul i10 i12)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i13 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i13)
+      let g6 ← Slice.index_usize pa 3#usize
+      let i14 ← lift (Std.U64.wrapping_shr g6 32#u32)
+      let g7 ← Slice.index_usize pb 3#usize
+      let i15 ← lift (UScalar.cast .U32 g7)
+      let i16 ← lift (UScalar.cast .U64 i15)
+      let p3 ← lift (core.num.U64.wrapping_mul i14 i16)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i17 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i17)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop 4:
+    Source: 'src/goldilocks/mod.rs', lines 242:4-257:5 -/
+@[rust_loop]
+def goldilocks.dot_chunk_loop4
+  (r1 : Std.U64) (h2 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.dot_chunk_loop4.body r11 h21 pa1
+      pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop body 5:
+    Source: 'src/goldilocks/mod.rs', lines 258:4-264:5 -/
+@[rust_loop_body]
+def goldilocks.dot_chunk_loop5.body
+  (r1 : Std.U64) (h2 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) ×
+    (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let g ← Slice.index_usize pa 0#usize
+      let i ← lift (Std.U64.wrapping_shr g 32#u32)
+      let g1 ← Slice.index_usize pb 0#usize
+      let i1 ← lift (UScalar.cast .U32 g1)
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let p ← lift (core.num.U64.wrapping_mul i i2)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i3 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i3)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop 5:
+    Source: 'src/goldilocks/mod.rs', lines 258:4-264:5 -/
+@[rust_loop]
+def goldilocks.dot_chunk_loop5
+  (r1 : Std.U64) (h2 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.dot_chunk_loop5.body r11 h21 pa1
+      pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop body 6:
+    Source: 'src/goldilocks/mod.rs', lines 270:4-285:5 -/
+@[rust_loop_body]
+def goldilocks.dot_chunk_loop6.body
+  (r2 : Std.U64) (h3 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) ×
+    (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.Goldilocks) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let g ← Slice.index_usize pa 0#usize
+      let i2 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let g1 ← Slice.index_usize pb 0#usize
+      let i3 ← lift (Std.U64.wrapping_shr g1 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i2 i3)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i4 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i4)
+      let g2 ← Slice.index_usize pa 1#usize
+      let i5 ← lift (Std.U64.wrapping_shr g2 32#u32)
+      let g3 ← Slice.index_usize pb 1#usize
+      let i6 ← lift (Std.U64.wrapping_shr g3 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i5 i6)
+      let r22 ← lift (core.num.U64.wrapping_add r21 p1)
+      let i7 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h32 ← lift (core.num.U64.wrapping_add h31 i7)
+      let g4 ← Slice.index_usize pa 2#usize
+      let i8 ← lift (Std.U64.wrapping_shr g4 32#u32)
+      let g5 ← Slice.index_usize pb 2#usize
+      let i9 ← lift (Std.U64.wrapping_shr g5 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i8 i9)
+      let r23 ← lift (core.num.U64.wrapping_add r22 p2)
+      let i10 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h33 ← lift (core.num.U64.wrapping_add h32 i10)
+      let g6 ← Slice.index_usize pa 3#usize
+      let i11 ← lift (Std.U64.wrapping_shr g6 32#u32)
+      let g7 ← Slice.index_usize pb 3#usize
+      let i12 ← lift (Std.U64.wrapping_shr g7 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i11 i12)
+      let r24 ← lift (core.num.U64.wrapping_add r23 p3)
+      let i13 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h34 ← lift (core.num.U64.wrapping_add h33 i13)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r24, h34, pa1, pb1))
+    else ok (done (r2, h3, pa, pb))
+  else ok (done (r2, h3, pa, pb))
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop 6:
+    Source: 'src/goldilocks/mod.rs', lines 270:4-285:5 -/
+@[rust_loop]
+def goldilocks.dot_chunk_loop6
+  (r2 : Std.U64) (h3 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.dot_chunk_loop6.body r21 h31 pa1
+      pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop body 7:
+    Source: 'src/goldilocks/mod.rs', lines 286:4-292:5 -/
+@[rust_loop_body]
+def goldilocks.dot_chunk_loop7.body
+  (r2 : Std.U64) (h3 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.Goldilocks) ×
+    (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r2, h3))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r2, h3))
+    else
+      let g ← Slice.index_usize pa 0#usize
+      let i ← lift (Std.U64.wrapping_shr g 32#u32)
+      let g1 ← Slice.index_usize pb 0#usize
+      let i1 ← lift (Std.U64.wrapping_shr g1 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i i1)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i2 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i2)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r21, h31, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::dot_chunk]: loop 7:
+    Source: 'src/goldilocks/mod.rs', lines 286:4-292:5 -/
+@[rust_loop]
+def goldilocks.dot_chunk_loop7
+  (r2 : Std.U64) (h3 : Std.U64) (pa : Slice goldilocks.Goldilocks)
+  (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.dot_chunk_loop7.body r21 h31 pa1
+      pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::dot_chunk]:
+    Source: 'src/goldilocks/mod.rs', lines 183:0-295:1 -/
+def goldilocks.dot_chunk
+  (a : Slice goldilocks.Goldilocks) (b : Slice goldilocks.Goldilocks) :
+  Result Std.U64
+  := do
+  let (r0, h1, pa, pb) ← goldilocks.dot_chunk_loop0 0#u64 0#u64 a b
+  let (r01, h11) ← goldilocks.dot_chunk_loop1 r0 h1 pa pb
+  let (r1, h2, pa1, pb1) ← goldilocks.dot_chunk_loop2 0#u64 0#u64 a b
+  let (r11, h21) ← goldilocks.dot_chunk_loop3 r1 h2 pa1 pb1
+  let (r12, h22, pa2, pb2) ← goldilocks.dot_chunk_loop4 r11 h21 a b
+  let (r13, h23) ← goldilocks.dot_chunk_loop5 r12 h22 pa2 pb2
+  let (r2, h3, pa3, pb3) ← goldilocks.dot_chunk_loop6 0#u64 0#u64 a b
+  let (r21, h31) ← goldilocks.dot_chunk_loop7 r2 h3 pa3 pb3
+  goldilocks.finish_4pass r01 h11 r13 h23 r21 h31
+
+/-- [solmath_fields::goldilocks::dot3_raw]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 307:4-323:5 -/
+@[rust_loop_body]
+def goldilocks.dot3_raw_loop.body
+  (a : Array Std.U64 3#usize) (b : Array Std.U64 3#usize) (r0 : Std.U64)
+  (h1 : Std.U64) (r1 : Std.U64) (h2 : Std.U64) (r2 : Std.U64) (h3 : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64 ×
+    Std.U64 × Std.Usize) (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64
+    × Std.U64))
+  := do
+  if i < 3#usize
+  then
+    let i1 ← Array.index_usize a i
+    let a0 ← lift (i1 &&& goldilocks.EPS)
+    let a1 ← lift (Std.U64.wrapping_shr i1 32#u32)
+    let i2 ← Array.index_usize b i
+    let b0 ← lift (i2 &&& goldilocks.EPS)
+    let b1 ← lift (Std.U64.wrapping_shr i2 32#u32)
+    let p00 ← lift (core.num.U64.wrapping_mul a0 b0)
+    let p01 ← lift (core.num.U64.wrapping_mul a0 b1)
+    let p10 ← lift (core.num.U64.wrapping_mul a1 b0)
+    let p11 ← lift (core.num.U64.wrapping_mul a1 b1)
+    let r01 ← lift (core.num.U64.wrapping_add r0 p00)
+    let i3 ← lift (Std.U64.wrapping_shr p00 32#u32)
+    let h11 ← lift (core.num.U64.wrapping_add h1 i3)
+    let i4 ← lift (core.num.U64.wrapping_add r1 p01)
+    let r11 ← lift (core.num.U64.wrapping_add i4 p10)
+    let i5 ← lift (Std.U64.wrapping_shr p01 32#u32)
+    let i6 ← lift (core.num.U64.wrapping_add h2 i5)
+    let i7 ← lift (Std.U64.wrapping_shr p10 32#u32)
+    let h21 ← lift (core.num.U64.wrapping_add i6 i7)
+    let r21 ← lift (core.num.U64.wrapping_add r2 p11)
+    let i8 ← lift (Std.U64.wrapping_shr p11 32#u32)
+    let h31 ← lift (core.num.U64.wrapping_add h3 i8)
+    let i9 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (r01, h11, r11, h21, r21, h31, i9))
+  else ok (done (r0, h1, r1, h2, r2, h3))
+
+/-- [solmath_fields::goldilocks::dot3_raw]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 307:4-323:5 -/
+@[rust_loop]
+def goldilocks.dot3_raw_loop
+  (a : Array Std.U64 3#usize) (b : Array Std.U64 3#usize) (r0 : Std.U64)
+  (h1 : Std.U64) (r1 : Std.U64) (h2 : Std.U64) (r2 : Std.U64) (h3 : Std.U64)
+  (i : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r01, h11, r11, h21, r21, h31, i1) => goldilocks.dot3_raw_loop.body a
+      b r01 h11 r11 h21 r21 h31 i1)
+    (r0, h1, r1, h2, r2, h3, i)
+
+/-- [solmath_fields::goldilocks::dot3_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 299:0-325:1 -/
+def goldilocks.dot3_raw
+  (a : Array Std.U64 3#usize) (b : Array Std.U64 3#usize) :
+  Result Std.U64
+  := do
+  let (r0, h1, r1, h2, r2, h3) ←
+    goldilocks.dot3_raw_loop a b 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#usize
+  goldilocks.finish_4pass r0 h1 r1 h2 r2 h3
+
+/-- [solmath_fields::goldilocks::dot5_raw]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 337:4-353:5 -/
+@[rust_loop_body]
+def goldilocks.dot5_raw_loop.body
+  (a : Array Std.U64 5#usize) (b : Array Std.U64 5#usize) (r0 : Std.U64)
+  (h1 : Std.U64) (r1 : Std.U64) (h2 : Std.U64) (r2 : Std.U64) (h3 : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64 ×
+    Std.U64 × Std.Usize) (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64
+    × Std.U64))
+  := do
+  if i < 5#usize
+  then
+    let i1 ← Array.index_usize a i
+    let a0 ← lift (i1 &&& goldilocks.EPS)
+    let a1 ← lift (Std.U64.wrapping_shr i1 32#u32)
+    let i2 ← Array.index_usize b i
+    let b0 ← lift (i2 &&& goldilocks.EPS)
+    let b1 ← lift (Std.U64.wrapping_shr i2 32#u32)
+    let p00 ← lift (core.num.U64.wrapping_mul a0 b0)
+    let p01 ← lift (core.num.U64.wrapping_mul a0 b1)
+    let p10 ← lift (core.num.U64.wrapping_mul a1 b0)
+    let p11 ← lift (core.num.U64.wrapping_mul a1 b1)
+    let r01 ← lift (core.num.U64.wrapping_add r0 p00)
+    let i3 ← lift (Std.U64.wrapping_shr p00 32#u32)
+    let h11 ← lift (core.num.U64.wrapping_add h1 i3)
+    let i4 ← lift (core.num.U64.wrapping_add r1 p01)
+    let r11 ← lift (core.num.U64.wrapping_add i4 p10)
+    let i5 ← lift (Std.U64.wrapping_shr p01 32#u32)
+    let i6 ← lift (core.num.U64.wrapping_add h2 i5)
+    let i7 ← lift (Std.U64.wrapping_shr p10 32#u32)
+    let h21 ← lift (core.num.U64.wrapping_add i6 i7)
+    let r21 ← lift (core.num.U64.wrapping_add r2 p11)
+    let i8 ← lift (Std.U64.wrapping_shr p11 32#u32)
+    let h31 ← lift (core.num.U64.wrapping_add h3 i8)
+    let i9 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (r01, h11, r11, h21, r21, h31, i9))
+  else ok (done (r0, h1, r1, h2, r2, h3))
+
+/-- [solmath_fields::goldilocks::dot5_raw]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 337:4-353:5 -/
+@[rust_loop]
+def goldilocks.dot5_raw_loop
+  (a : Array Std.U64 5#usize) (b : Array Std.U64 5#usize) (r0 : Std.U64)
+  (h1 : Std.U64) (r1 : Std.U64) (h2 : Std.U64) (r2 : Std.U64) (h3 : Std.U64)
+  (i : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r01, h11, r11, h21, r21, h31, i1) => goldilocks.dot5_raw_loop.body a
+      b r01 h11 r11 h21 r21 h31 i1)
+    (r0, h1, r1, h2, r2, h3, i)
+
+/-- [solmath_fields::goldilocks::dot5_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 329:0-355:1 -/
+def goldilocks.dot5_raw
+  (a : Array Std.U64 5#usize) (b : Array Std.U64 5#usize) :
+  Result Std.U64
+  := do
+  let (r0, h1, r1, h2, r2, h3) ←
+    goldilocks.dot5_raw_loop a b 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#usize
+  goldilocks.finish_4pass r0 h1 r1 h2 r2 h3
+
+/-- [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::Goldilocks}::clone]:
+    Source: 'src/goldilocks/mod.rs', lines 358:9-358:14
+    Visibility: public -/
+def goldilocks.Goldilocks.Insts.CoreCloneClone.clone
+  (self : goldilocks.Goldilocks) : Result goldilocks.Goldilocks := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::Goldilocks}]
+    Source: 'src/goldilocks/mod.rs', lines 358:9-358:14 -/
+@[reducible]
+def goldilocks.Goldilocks.Insts.CoreCloneClone : core.clone.Clone
+  goldilocks.Goldilocks := {
+  clone := goldilocks.Goldilocks.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::Copy for solmath_fields::goldilocks::Goldilocks}]
+    Source: 'src/goldilocks/mod.rs', lines 358:16-358:20 -/
+@[reducible]
+def goldilocks.Goldilocks.Insts.CoreMarkerCopy : core.marker.Copy
+  goldilocks.Goldilocks := {
+  cloneInst := goldilocks.Goldilocks.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::StructuralPartialEq for solmath_fields::goldilocks::Goldilocks}]
+    Source: 'src/goldilocks/mod.rs', lines 358:22-358:31 -/
+@[reducible]
+def goldilocks.Goldilocks.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq goldilocks.Goldilocks := {
+}
+
+/-- [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::Goldilocks> for solmath_fields::goldilocks::Goldilocks}::eq]:
+    Source: 'src/goldilocks/mod.rs', lines 358:22-358:31
+    Visibility: public -/
+def goldilocks.Goldilocks.Insts.CoreCmpPartialEqGoldilocks.eq
+  (self : goldilocks.Goldilocks) (other : goldilocks.Goldilocks) :
+  Result Bool
+  := do
+  ok (self = other)
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::Goldilocks> for solmath_fields::goldilocks::Goldilocks}]
+    Source: 'src/goldilocks/mod.rs', lines 358:22-358:31 -/
+@[reducible]
+def goldilocks.Goldilocks.Insts.CoreCmpPartialEqGoldilocks : core.cmp.PartialEq
+  goldilocks.Goldilocks goldilocks.Goldilocks := {
+  eq := goldilocks.Goldilocks.Insts.CoreCmpPartialEqGoldilocks.eq
+}
+
+/-- [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::Goldilocks}::assert_fields_are_eq]:
+    Source: 'src/goldilocks/mod.rs', lines 358:33-358:35
+    Visibility: public -/
+def goldilocks.Goldilocks.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : goldilocks.Goldilocks) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::Goldilocks}]
+    Source: 'src/goldilocks/mod.rs', lines 358:33-358:35 -/
+@[reducible]
+def goldilocks.Goldilocks.Insts.CoreCmpEq : core.cmp.Eq goldilocks.Goldilocks
+  := {
+  partialEqInst := goldilocks.Goldilocks.Insts.CoreCmpPartialEqGoldilocks
+  assert_fields_are_eq :=
+    goldilocks.Goldilocks.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::Goldilocks}::fmt]:
+    Source: 'src/goldilocks/mod.rs', lines 358:37-358:42
+    Visibility: public -/
+def goldilocks.Goldilocks.Insts.CoreFmtDebug.fmt
+  (self : goldilocks.Goldilocks) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  let dyn := Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugU64) self
+  core.fmt.Formatter.debug_tuple_field1_finish f (toStr "Goldilocks") dyn
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::Goldilocks}]
+    Source: 'src/goldilocks/mod.rs', lines 358:37-358:42 -/
+@[reducible]
+def goldilocks.Goldilocks.Insts.CoreFmtDebug : core.fmt.Debug
+  goldilocks.Goldilocks := {
+  fmt := goldilocks.Goldilocks.Insts.CoreFmtDebug.fmt
+}
+
+/-- [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::Goldilocks}::default]:
+    Source: 'src/goldilocks/mod.rs', lines 358:44-358:51
+    Visibility: public -/
+def goldilocks.Goldilocks.Insts.CoreDefaultDefault.default
+  : Result goldilocks.Goldilocks := do
+  ok (core.default.DefaultU64.default)
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::Goldilocks}]
+    Source: 'src/goldilocks/mod.rs', lines 358:44-358:51 -/
+@[reducible]
+def goldilocks.Goldilocks.Insts.CoreDefaultDefault : core.default.Default
+  goldilocks.Goldilocks := {
+  default := goldilocks.Goldilocks.Insts.CoreDefaultDefault.default
+}
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::ZERO]
+    Source: 'src/goldilocks/mod.rs', lines 365:4-365:35
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.Goldilocks.ZERO : goldilocks.Goldilocks := 0#u64
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::ONE]
+    Source: 'src/goldilocks/mod.rs', lines 367:4-367:34
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.Goldilocks.ONE : goldilocks.Goldilocks := 1#u64
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::new]:
+    Source: 'src/goldilocks/mod.rs', lines 371:4-377:5
+    Visibility: public -/
+def goldilocks.Goldilocks.new
+  (x : Std.U64) : Result (Option goldilocks.Goldilocks) := do
+  if x < goldilocks.P
+  then ok (some x)
+  else ok none
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::reduce]:
+    Source: 'src/goldilocks/mod.rs', lines 381:4-383:5
+    Visibility: public -/
+def goldilocks.Goldilocks.reduce
+  (x : Std.U64) : Result goldilocks.Goldilocks := do
+  let i ← x % goldilocks.P
+  ok i
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::get]:
+    Source: 'src/goldilocks/mod.rs', lines 387:4-389:5
+    Visibility: public -/
+def goldilocks.Goldilocks.get
+  (self : goldilocks.Goldilocks) : Result Std.U64 := do
+  ok self
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::add]:
+    Source: 'src/goldilocks/mod.rs', lines 393:4-395:5
+    Visibility: public -/
+def goldilocks.Goldilocks.add
+  (self : goldilocks.Goldilocks) (rhs : goldilocks.Goldilocks) :
+  Result goldilocks.Goldilocks
+  := do
+  let i ← goldilocks.add_raw self rhs
+  ok i
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sub]:
+    Source: 'src/goldilocks/mod.rs', lines 399:4-401:5
+    Visibility: public -/
+def goldilocks.Goldilocks.sub
+  (self : goldilocks.Goldilocks) (rhs : goldilocks.Goldilocks) :
+  Result goldilocks.Goldilocks
+  := do
+  let i ← goldilocks.sub_raw self rhs
+  ok i
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::neg]:
+    Source: 'src/goldilocks/mod.rs', lines 405:4-407:5
+    Visibility: public -/
+def goldilocks.Goldilocks.neg
+  (self : goldilocks.Goldilocks) : Result goldilocks.Goldilocks := do
+  let i ← goldilocks.neg_raw self
+  ok i
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::mul]:
+    Source: 'src/goldilocks/mod.rs', lines 411:4-413:5
+    Visibility: public -/
+def goldilocks.Goldilocks.mul
+  (self : goldilocks.Goldilocks) (rhs : goldilocks.Goldilocks) :
+  Result goldilocks.Goldilocks
+  := do
+  let i ← goldilocks.mul_raw self rhs
+  ok i
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::square]:
+    Source: 'src/goldilocks/mod.rs', lines 417:4-419:5
+    Visibility: public -/
+def goldilocks.Goldilocks.square
+  (self : goldilocks.Goldilocks) : Result goldilocks.Goldilocks := do
+  let i ← goldilocks.square_raw self
+  ok i
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::pow]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 430:8-438:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.pow_loop.body
+  (exp : Std.U64) (acc : Std.U64) (base : Std.U64) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64) Std.U64)
+  := do
+  if exp > 0#u64
+  then
+    let i ← lift (exp &&& 1#u64)
+    let acc1 ← if i != 0#u64
+                 then goldilocks.mul_raw acc base
+                 else ok acc
+    let exp1 ← lift (Std.U64.wrapping_shr exp 1#u32)
+    if exp1 > 0#u64
+    then let base1 ← goldilocks.square_raw base
+         ok (cont (exp1, acc1, base1))
+    else ok (cont (exp1, acc1, base))
+  else ok (done acc)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::pow]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 430:8-438:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.pow_loop
+  (exp : Std.U64) (acc : Std.U64) (base : Std.U64) : Result Std.U64 := do
+  loop
+    (fun (exp1, acc1, base1) => goldilocks.Goldilocks.pow_loop.body exp1 acc1
+      base1)
+    (exp, acc, base)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::pow]:
+    Source: 'src/goldilocks/mod.rs', lines 427:4-440:5
+    Visibility: public -/
+def goldilocks.Goldilocks.pow
+  (self : goldilocks.Goldilocks) (exp : Std.U64) :
+  Result goldilocks.Goldilocks
+  := do
+  let acc ← goldilocks.Goldilocks.pow_loop exp 1#u64 self
+  ok acc
+
+/-- [solmath_fields::goldilocks::pow2_raw]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 698:4-702:5 -/
+@[rust_loop_body]
+def goldilocks.pow2_raw_loop.body
+  (x : Std.U64) (k : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) (Std.U64 × Std.Usize))
+  := do
+  if k >= 2#usize
+  then
+    let x1 ← goldilocks.square_raw x
+    let x2 ← goldilocks.square_raw x1
+    let k1 ← lift (core.num.Usize.wrapping_sub k 2#usize)
+    ok (cont (x2, k1))
+  else ok (done (x, k))
+
+/-- [solmath_fields::goldilocks::pow2_raw]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 698:4-702:5 -/
+@[rust_loop]
+def goldilocks.pow2_raw_loop
+  (x : Std.U64) (k : Std.Usize) : Result (Std.U64 × Std.Usize) := do
+  loop
+    (fun (x1, k1) => goldilocks.pow2_raw_loop.body x1 k1)
+    (x, k)
+
+/-- [solmath_fields::goldilocks::pow2_raw]:
+    Source: 'src/goldilocks/mod.rs', lines 697:0-707:1 -/
+def goldilocks.pow2_raw (x : Std.U64) (k : Std.Usize) : Result Std.U64 := do
+  let (x1, k1) ← goldilocks.pow2_raw_loop x k
+  if k1 != 0#usize
+  then goldilocks.square_raw x1
+  else ok x1
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::try_inv]:
+    Source: 'src/goldilocks/mod.rs', lines 448:4-462:5
+    Visibility: public -/
+def goldilocks.Goldilocks.try_inv
+  (self : goldilocks.Goldilocks) : Result (Option goldilocks.Goldilocks) := do
+  if self = 0#u64
+  then ok none
+  else
+    let i ← goldilocks.square_raw self
+    let a2 ← goldilocks.mul_raw i self
+    let i1 ← goldilocks.square_raw a2
+    let a3 ← goldilocks.mul_raw i1 self
+    let i2 ← goldilocks.pow2_raw a3 3#usize
+    let a6 ← goldilocks.mul_raw i2 a3
+    let i3 ← goldilocks.pow2_raw a6 6#usize
+    let a12 ← goldilocks.mul_raw i3 a6
+    let i4 ← goldilocks.pow2_raw a12 12#usize
+    let a24 ← goldilocks.mul_raw i4 a12
+    let i5 ← goldilocks.pow2_raw a24 6#usize
+    let a30 ← goldilocks.mul_raw i5 a6
+    let i6 ← goldilocks.square_raw a30
+    let a31 ← goldilocks.mul_raw i6 self
+    let i7 ← goldilocks.pow2_raw a31 32#usize
+    let b ← goldilocks.mul_raw i7 a31
+    let i8 ← goldilocks.square_raw b
+    let i9 ← goldilocks.mul_raw i8 self
+    ok (some i9)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::dot_product]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 480:8-490:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.dot_product_loop.body
+  (a : Slice goldilocks.Goldilocks) (b : Slice goldilocks.Goldilocks)
+  (acc : Std.U64) :
+  Result (ControlFlow ((Slice goldilocks.Goldilocks) × (Slice
+    goldilocks.Goldilocks) × Std.U64) Std.U64)
+  := do
+  let b1 ← core.slice.Slice.is_empty a
+  if b1
+  then ok (done acc)
+  else
+    let b2 ← core.slice.Slice.is_empty b
+    if b2
+    then ok (done acc)
+    else
+      let i := Slice.len a
+      let chunk ←
+        if i > 1048576#usize
+        then ok 1048576#usize
+        else ok (Slice.len a)
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeToUsizeSlice goldilocks.Goldilocks)
+          a { «end» := chunk }
+      let s1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeToUsizeSlice goldilocks.Goldilocks)
+          b { «end» := chunk }
+      let part ← goldilocks.dot_chunk s s1
+      let acc1 ← goldilocks.add_raw acc part
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) a { start := chunk }
+      let b3 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) b { start := chunk }
+      ok (cont (a1, b3, acc1))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::dot_product]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 480:8-490:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.dot_product_loop
+  (a : Slice goldilocks.Goldilocks) (b : Slice goldilocks.Goldilocks)
+  (acc : Std.U64) :
+  Result Std.U64
+  := do
+  loop
+    (fun (a1, b1, acc1) => goldilocks.Goldilocks.dot_product_loop.body a1 b1
+      acc1)
+    (a, b, acc)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::dot_product]:
+    Source: 'src/goldilocks/mod.rs', lines 475:4-492:5
+    Visibility: public -/
+def goldilocks.Goldilocks.dot_product
+  (a : Slice goldilocks.Goldilocks) (b : Slice goldilocks.Goldilocks) :
+  Result goldilocks.Goldilocks
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.Goldilocks) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.Goldilocks) b { «end» := n }
+  let acc ← goldilocks.Goldilocks.dot_product_loop a1 b1 0#u64
+  ok acc
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 515:12-526:13
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.sum_loop0_loop0.body
+  (s_lo : Std.U64) (s : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × (Slice goldilocks.Goldilocks)) (Std.U64 ×
+    (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len s
+  if i >= 8#usize
+  then
+    let g ← Slice.index_usize s 0#usize
+    let i1 ← lift (UScalar.cast .U32 g)
+    let i2 ← lift (UScalar.cast .U64 i1)
+    let i3 ← lift (core.num.U64.wrapping_add s_lo i2)
+    let g1 ← Slice.index_usize s 1#usize
+    let i4 ← lift (UScalar.cast .U32 g1)
+    let i5 ← lift (UScalar.cast .U64 i4)
+    let i6 ← lift (core.num.U64.wrapping_add i3 i5)
+    let g2 ← Slice.index_usize s 2#usize
+    let i7 ← lift (UScalar.cast .U32 g2)
+    let i8 ← lift (UScalar.cast .U64 i7)
+    let i9 ← lift (core.num.U64.wrapping_add i6 i8)
+    let g3 ← Slice.index_usize s 3#usize
+    let i10 ← lift (UScalar.cast .U32 g3)
+    let i11 ← lift (UScalar.cast .U64 i10)
+    let i12 ← lift (core.num.U64.wrapping_add i9 i11)
+    let g4 ← Slice.index_usize s 4#usize
+    let i13 ← lift (UScalar.cast .U32 g4)
+    let i14 ← lift (UScalar.cast .U64 i13)
+    let i15 ← lift (core.num.U64.wrapping_add i12 i14)
+    let g5 ← Slice.index_usize s 5#usize
+    let i16 ← lift (UScalar.cast .U32 g5)
+    let i17 ← lift (UScalar.cast .U64 i16)
+    let i18 ← lift (core.num.U64.wrapping_add i15 i17)
+    let g6 ← Slice.index_usize s 6#usize
+    let i19 ← lift (UScalar.cast .U32 g6)
+    let i20 ← lift (UScalar.cast .U64 i19)
+    let i21 ← lift (core.num.U64.wrapping_add i18 i20)
+    let g7 ← Slice.index_usize s 7#usize
+    let i22 ← lift (UScalar.cast .U32 g7)
+    let i23 ← lift (UScalar.cast .U64 i22)
+    let s_lo1 ← lift (core.num.U64.wrapping_add i21 i23)
+    let s1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice goldilocks.Goldilocks)
+        s { start := 8#usize }
+    ok (cont (s_lo1, s1))
+  else ok (done (s_lo, s))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 515:12-526:13
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.sum_loop0_loop0
+  (s_lo : Std.U64) (s : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × (Slice goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (s_lo1, s1) => goldilocks.Goldilocks.sum_loop0_loop0.body s_lo1 s1)
+    (s_lo, s)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop body 2:
+    Source: 'src/goldilocks/mod.rs', lines 527:12-530:13
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.sum_loop0_loop1.body
+  (s_lo : Std.U64) (s : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × (Slice goldilocks.Goldilocks)) Std.U64)
+  := do
+  let b ← core.slice.Slice.is_empty s
+  if b
+  then ok (done s_lo)
+  else
+    let g ← Slice.index_usize s 0#usize
+    let i ← lift (UScalar.cast .U32 g)
+    let i1 ← lift (UScalar.cast .U64 i)
+    let s_lo1 ← lift (core.num.U64.wrapping_add s_lo i1)
+    let s1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice goldilocks.Goldilocks)
+        s { start := 1#usize }
+    ok (cont (s_lo1, s1))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop 2:
+    Source: 'src/goldilocks/mod.rs', lines 527:12-530:13
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.sum_loop0_loop1
+  (s_lo : Std.U64) (s : Slice goldilocks.Goldilocks) : Result Std.U64 := do
+  loop
+    (fun (s_lo1, s1) => goldilocks.Goldilocks.sum_loop0_loop1.body s_lo1 s1)
+    (s_lo, s)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop body 3:
+    Source: 'src/goldilocks/mod.rs', lines 533:12-544:13
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.sum_loop0_loop2.body
+  (s_hi : Std.U64) (s : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × (Slice goldilocks.Goldilocks)) (Std.U64 ×
+    (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len s
+  if i >= 8#usize
+  then
+    let g ← Slice.index_usize s 0#usize
+    let i1 ← lift (Std.U64.wrapping_shr g 32#u32)
+    let i2 ← lift (core.num.U64.wrapping_add s_hi i1)
+    let g1 ← Slice.index_usize s 1#usize
+    let i3 ← lift (Std.U64.wrapping_shr g1 32#u32)
+    let i4 ← lift (core.num.U64.wrapping_add i2 i3)
+    let g2 ← Slice.index_usize s 2#usize
+    let i5 ← lift (Std.U64.wrapping_shr g2 32#u32)
+    let i6 ← lift (core.num.U64.wrapping_add i4 i5)
+    let g3 ← Slice.index_usize s 3#usize
+    let i7 ← lift (Std.U64.wrapping_shr g3 32#u32)
+    let i8 ← lift (core.num.U64.wrapping_add i6 i7)
+    let g4 ← Slice.index_usize s 4#usize
+    let i9 ← lift (Std.U64.wrapping_shr g4 32#u32)
+    let i10 ← lift (core.num.U64.wrapping_add i8 i9)
+    let g5 ← Slice.index_usize s 5#usize
+    let i11 ← lift (Std.U64.wrapping_shr g5 32#u32)
+    let i12 ← lift (core.num.U64.wrapping_add i10 i11)
+    let g6 ← Slice.index_usize s 6#usize
+    let i13 ← lift (Std.U64.wrapping_shr g6 32#u32)
+    let i14 ← lift (core.num.U64.wrapping_add i12 i13)
+    let g7 ← Slice.index_usize s 7#usize
+    let i15 ← lift (Std.U64.wrapping_shr g7 32#u32)
+    let s_hi1 ← lift (core.num.U64.wrapping_add i14 i15)
+    let s1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice goldilocks.Goldilocks)
+        s { start := 8#usize }
+    ok (cont (s_hi1, s1))
+  else ok (done (s_hi, s))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop 3:
+    Source: 'src/goldilocks/mod.rs', lines 533:12-544:13
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.sum_loop0_loop2
+  (s_hi : Std.U64) (s : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × (Slice goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (s_hi1, s1) => goldilocks.Goldilocks.sum_loop0_loop2.body s_hi1 s1)
+    (s_hi, s)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop body 4:
+    Source: 'src/goldilocks/mod.rs', lines 545:12-548:13
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.sum_loop0_loop3.body
+  (s_hi : Std.U64) (s : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × (Slice goldilocks.Goldilocks)) Std.U64)
+  := do
+  let b ← core.slice.Slice.is_empty s
+  if b
+  then ok (done s_hi)
+  else
+    let g ← Slice.index_usize s 0#usize
+    let i ← lift (Std.U64.wrapping_shr g 32#u32)
+    let s_hi1 ← lift (core.num.U64.wrapping_add s_hi i)
+    let s1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice goldilocks.Goldilocks)
+        s { start := 1#usize }
+    ok (cont (s_hi1, s1))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop 4:
+    Source: 'src/goldilocks/mod.rs', lines 545:12-548:13
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.sum_loop0_loop3
+  (s_hi : Std.U64) (s : Slice goldilocks.Goldilocks) : Result Std.U64 := do
+  loop
+    (fun (s_hi1, s1) => goldilocks.Goldilocks.sum_loop0_loop3.body s_hi1 s1)
+    (s_hi, s)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 506:8-552:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.sum_loop0.body
+  (xs : Slice goldilocks.Goldilocks) (acc : Std.U64) :
+  Result (ControlFlow ((Slice goldilocks.Goldilocks) × Std.U64) Std.U64)
+  := do
+  let b ← core.slice.Slice.is_empty xs
+  if b
+  then ok (done acc)
+  else
+    let i := Slice.len xs
+    let chunk_len ←
+      if i > 1048576#usize
+      then ok 1048576#usize
+      else ok (Slice.len xs)
+    let chunk ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice goldilocks.Goldilocks) xs
+        { «end» := chunk_len }
+    let (s_lo, s) ← goldilocks.Goldilocks.sum_loop0_loop0 0#u64 chunk
+    let s_lo1 ← goldilocks.Goldilocks.sum_loop0_loop1 s_lo s
+    let (s_hi, s1) ← goldilocks.Goldilocks.sum_loop0_loop2 0#u64 chunk
+    let s_hi1 ← goldilocks.Goldilocks.sum_loop0_loop3 s_hi s1
+    let part ← goldilocks.reduce_4limb s_lo1 s_hi1 0#u64 0#u64
+    let acc1 ← goldilocks.add_raw acc part
+    let xs1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice goldilocks.Goldilocks)
+        xs { start := chunk_len }
+    ok (cont (xs1, acc1))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 506:8-552:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.sum_loop0
+  (xs : Slice goldilocks.Goldilocks) (acc : Std.U64) : Result Std.U64 := do
+  loop
+    (fun (xs1, acc1) => goldilocks.Goldilocks.sum_loop0.body xs1 acc1)
+    (xs, acc)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::sum]:
+    Source: 'src/goldilocks/mod.rs', lines 504:4-554:5
+    Visibility: public -/
+def goldilocks.Goldilocks.sum
+  (xs : Slice goldilocks.Goldilocks) : Result goldilocks.Goldilocks := do
+  let acc ← goldilocks.Goldilocks.sum_loop0 xs 0#u64
+  ok acc
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::eval_poly]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 574:8-629:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.eval_poly_loop0.body
+  (xs : Array Std.U64 4#usize) (acc : Std.U64)
+  (rem : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × (Slice goldilocks.Goldilocks)) (Std.U64 ×
+    (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len rem
+  if i >= 4#usize
+  then
+    let i1 := Slice.len rem
+    let base ← lift (core.num.Usize.wrapping_sub i1 4#usize)
+    let ch ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeFromUsizeSlice goldilocks.Goldilocks)
+        rem { start := base }
+    let al ← lift (acc &&& goldilocks.EPS)
+    let ah ← lift (Std.U64.wrapping_shr acc 32#u32)
+    let i2 ← Array.index_usize xs 3#usize
+    let i3 ← lift (UScalar.cast .U32 i2)
+    let i4 ← lift (UScalar.cast .U64 i3)
+    let p0 ← lift (core.num.U64.wrapping_mul al i4)
+    let g ← Slice.index_usize ch 3#usize
+    let i5 ← lift (UScalar.cast .U32 g)
+    let i6 ← lift (UScalar.cast .U64 i5)
+    let i7 ← Array.index_usize xs 2#usize
+    let i8 ← lift (UScalar.cast .U32 i7)
+    let i9 ← lift (UScalar.cast .U64 i8)
+    let p1 ← lift (core.num.U64.wrapping_mul i6 i9)
+    let g1 ← Slice.index_usize ch 2#usize
+    let i10 ← lift (UScalar.cast .U32 g1)
+    let i11 ← lift (UScalar.cast .U64 i10)
+    let i12 ← Array.index_usize xs 1#usize
+    let i13 ← lift (UScalar.cast .U32 i12)
+    let i14 ← lift (UScalar.cast .U64 i13)
+    let p2 ← lift (core.num.U64.wrapping_mul i11 i14)
+    let g2 ← Slice.index_usize ch 1#usize
+    let i15 ← lift (UScalar.cast .U32 g2)
+    let i16 ← lift (UScalar.cast .U64 i15)
+    let i17 ← Array.index_usize xs 0#usize
+    let i18 ← lift (UScalar.cast .U32 i17)
+    let i19 ← lift (UScalar.cast .U64 i18)
+    let p3 ← lift (core.num.U64.wrapping_mul i16 i19)
+    let i20 ← lift (core.num.U64.wrapping_add p0 p1)
+    let i21 ← lift (core.num.U64.wrapping_add i20 p2)
+    let r0 ← lift (core.num.U64.wrapping_add i21 p3)
+    let i22 ← lift (Std.U64.wrapping_shr p0 32#u32)
+    let i23 ← lift (Std.U64.wrapping_shr p1 32#u32)
+    let i24 ← lift (core.num.U64.wrapping_add i22 i23)
+    let i25 ← lift (Std.U64.wrapping_shr p2 32#u32)
+    let i26 ← lift (core.num.U64.wrapping_add i24 i25)
+    let i27 ← lift (Std.U64.wrapping_shr p3 32#u32)
+    let h1 ← lift (core.num.U64.wrapping_add i26 i27)
+    let i28 ← lift (Std.U64.wrapping_shr i2 32#u32)
+    let q ← lift (core.num.U64.wrapping_mul al i28)
+    let r1 ← lift (core.num.U64.wrapping_add 0#u64 q)
+    let i29 ← lift (Std.U64.wrapping_shr q 32#u32)
+    let h2 ← lift (core.num.U64.wrapping_add 0#u64 i29)
+    let i30 ← lift (UScalar.cast .U32 i2)
+    let i31 ← lift (UScalar.cast .U64 i30)
+    let q1 ← lift (core.num.U64.wrapping_mul ah i31)
+    let r11 ← lift (core.num.U64.wrapping_add r1 q1)
+    let i32 ← lift (Std.U64.wrapping_shr q1 32#u32)
+    let h21 ← lift (core.num.U64.wrapping_add h2 i32)
+    let i33 ← lift (UScalar.cast .U32 g)
+    let i34 ← lift (UScalar.cast .U64 i33)
+    let i35 ← lift (Std.U64.wrapping_shr i7 32#u32)
+    let q2 ← lift (core.num.U64.wrapping_mul i34 i35)
+    let r12 ← lift (core.num.U64.wrapping_add r11 q2)
+    let i36 ← lift (Std.U64.wrapping_shr q2 32#u32)
+    let h22 ← lift (core.num.U64.wrapping_add h21 i36)
+    let i37 ← lift (Std.U64.wrapping_shr g 32#u32)
+    let i38 ← lift (UScalar.cast .U32 i7)
+    let i39 ← lift (UScalar.cast .U64 i38)
+    let q3 ← lift (core.num.U64.wrapping_mul i37 i39)
+    let r13 ← lift (core.num.U64.wrapping_add r12 q3)
+    let i40 ← lift (Std.U64.wrapping_shr q3 32#u32)
+    let h23 ← lift (core.num.U64.wrapping_add h22 i40)
+    let i41 ← lift (UScalar.cast .U32 g1)
+    let i42 ← lift (UScalar.cast .U64 i41)
+    let i43 ← lift (Std.U64.wrapping_shr i12 32#u32)
+    let q4 ← lift (core.num.U64.wrapping_mul i42 i43)
+    let r14 ← lift (core.num.U64.wrapping_add r13 q4)
+    let i44 ← lift (Std.U64.wrapping_shr q4 32#u32)
+    let h24 ← lift (core.num.U64.wrapping_add h23 i44)
+    let i45 ← lift (Std.U64.wrapping_shr g1 32#u32)
+    let i46 ← lift (UScalar.cast .U32 i12)
+    let i47 ← lift (UScalar.cast .U64 i46)
+    let q5 ← lift (core.num.U64.wrapping_mul i45 i47)
+    let r15 ← lift (core.num.U64.wrapping_add r14 q5)
+    let i48 ← lift (Std.U64.wrapping_shr q5 32#u32)
+    let h25 ← lift (core.num.U64.wrapping_add h24 i48)
+    let i49 ← lift (UScalar.cast .U32 g2)
+    let i50 ← lift (UScalar.cast .U64 i49)
+    let i51 ← lift (Std.U64.wrapping_shr i17 32#u32)
+    let q6 ← lift (core.num.U64.wrapping_mul i50 i51)
+    let r16 ← lift (core.num.U64.wrapping_add r15 q6)
+    let i52 ← lift (Std.U64.wrapping_shr q6 32#u32)
+    let h26 ← lift (core.num.U64.wrapping_add h25 i52)
+    let i53 ← lift (Std.U64.wrapping_shr g2 32#u32)
+    let i54 ← lift (UScalar.cast .U32 i17)
+    let i55 ← lift (UScalar.cast .U64 i54)
+    let q7 ← lift (core.num.U64.wrapping_mul i53 i55)
+    let r17 ← lift (core.num.U64.wrapping_add r16 q7)
+    let i56 ← lift (Std.U64.wrapping_shr q7 32#u32)
+    let h27 ← lift (core.num.U64.wrapping_add h26 i56)
+    let i57 ← lift (Std.U64.wrapping_shr i2 32#u32)
+    let u0 ← lift (core.num.U64.wrapping_mul ah i57)
+    let i58 ← lift (Std.U64.wrapping_shr g 32#u32)
+    let i59 ← lift (Std.U64.wrapping_shr i7 32#u32)
+    let u1 ← lift (core.num.U64.wrapping_mul i58 i59)
+    let i60 ← lift (Std.U64.wrapping_shr g1 32#u32)
+    let i61 ← lift (Std.U64.wrapping_shr i12 32#u32)
+    let u2 ← lift (core.num.U64.wrapping_mul i60 i61)
+    let i62 ← lift (Std.U64.wrapping_shr g2 32#u32)
+    let i63 ← lift (Std.U64.wrapping_shr i17 32#u32)
+    let u3 ← lift (core.num.U64.wrapping_mul i62 i63)
+    let i64 ← lift (core.num.U64.wrapping_add u0 u1)
+    let i65 ← lift (core.num.U64.wrapping_add i64 u2)
+    let r2 ← lift (core.num.U64.wrapping_add i65 u3)
+    let i66 ← lift (Std.U64.wrapping_shr u0 32#u32)
+    let i67 ← lift (Std.U64.wrapping_shr u1 32#u32)
+    let i68 ← lift (core.num.U64.wrapping_add i66 i67)
+    let i69 ← lift (Std.U64.wrapping_shr u2 32#u32)
+    let i70 ← lift (core.num.U64.wrapping_add i68 i69)
+    let i71 ← lift (Std.U64.wrapping_shr u3 32#u32)
+    let h3 ← lift (core.num.U64.wrapping_add i70 i71)
+    let i72 ← goldilocks.finish_4pass r0 h1 r17 h27 r2 h3
+    let g3 ← Slice.index_usize ch 0#usize
+    let acc1 ← goldilocks.add_raw i72 g3
+    let rem1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice goldilocks.Goldilocks)
+        rem { «end» := base }
+    ok (cont (acc1, rem1))
+  else ok (done (acc, rem))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::eval_poly]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 574:8-629:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.eval_poly_loop0
+  (xs : Array Std.U64 4#usize) (acc : Std.U64)
+  (rem : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × (Slice goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (acc1, rem1) => goldilocks.Goldilocks.eval_poly_loop0.body xs acc1
+      rem1)
+    (acc, rem)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::eval_poly]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 630:8-634:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.eval_poly_loop1.body
+  (xv : Std.U64) (acc : Std.U64) (rem : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × (Slice goldilocks.Goldilocks)) Std.U64)
+  := do
+  let b ← core.slice.Slice.is_empty rem
+  if b
+  then ok (done acc)
+  else
+    let i := Slice.len rem
+    let last ← lift (core.num.Usize.wrapping_sub i 1#usize)
+    let i1 ← goldilocks.mul_raw acc xv
+    let g ← Slice.index_usize rem last
+    let acc1 ← goldilocks.add_raw i1 g
+    let rem1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice goldilocks.Goldilocks)
+        rem { «end» := last }
+    ok (cont (acc1, rem1))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::eval_poly]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 630:8-634:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.eval_poly_loop1
+  (xv : Std.U64) (acc : Std.U64) (rem : Slice goldilocks.Goldilocks) :
+  Result Std.U64
+  := do
+  loop
+    (fun (acc1, rem1) => goldilocks.Goldilocks.eval_poly_loop1.body xv acc1
+      rem1)
+    (acc, rem)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::eval_poly]:
+    Source: 'src/goldilocks/mod.rs', lines 566:4-636:5
+    Visibility: public -/
+def goldilocks.Goldilocks.eval_poly
+  (coeffs : Slice goldilocks.Goldilocks) (x : goldilocks.Goldilocks) :
+  Result goldilocks.Goldilocks
+  := do
+  let x2 ← goldilocks.square_raw x
+  let x3 ← goldilocks.mul_raw x2 x
+  let x4 ← goldilocks.square_raw x2
+  let (acc, rem) ←
+    goldilocks.Goldilocks.eval_poly_loop0
+      (Array.make 4#usize [ x, x2, x3, x4 ]) 0#u64 coeffs
+  let acc1 ← goldilocks.Goldilocks.eval_poly_loop1 x acc rem
+  ok acc1
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 664:8-668:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.batch_inv_loop0.body
+  (vals : Slice goldilocks.Goldilocks) (n : Std.Usize)
+  (scratch : Slice goldilocks.Goldilocks) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice goldilocks.Goldilocks) × Std.U64 × Std.Usize)
+    ((Slice goldilocks.Goldilocks) × Std.U64))
+  := do
+  if i < n
+  then
+    let s ← Slice.update scratch i acc
+    let g ← Slice.index_usize vals i
+    let acc1 ← goldilocks.mul_raw acc g
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i1))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 664:8-668:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.batch_inv_loop0
+  (vals : Slice goldilocks.Goldilocks) (n : Std.Usize)
+  (scratch : Slice goldilocks.Goldilocks) (acc : Std.U64) (i : Std.Usize) :
+  Result ((Slice goldilocks.Goldilocks) × Std.U64)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => goldilocks.Goldilocks.batch_inv_loop0.body
+      vals n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 674:8-679:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.Goldilocks.batch_inv_loop1.body
+  (scratch : Slice goldilocks.Goldilocks) (vals : Slice goldilocks.Goldilocks)
+  (inv : Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((Slice goldilocks.Goldilocks) × Std.U64 × Std.Usize)
+    (Slice goldilocks.Goldilocks))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let g ← Slice.index_usize vals j1
+    let g1 ← Slice.index_usize scratch j1
+    let i ← goldilocks.mul_raw g1 inv
+    let s ← Slice.update vals j1 i
+    let inv1 ← goldilocks.mul_raw inv g
+    ok (cont (s, inv1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 674:8-679:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.Goldilocks.batch_inv_loop1
+  (vals : Slice goldilocks.Goldilocks) (scratch : Slice goldilocks.Goldilocks)
+  (inv : Std.U64) (j : Std.Usize) :
+  Result (Slice goldilocks.Goldilocks)
+  := do
+  loop
+    (fun (vals1, inv1, j1) => goldilocks.Goldilocks.batch_inv_loop1.body
+      scratch vals1 inv1 j1)
+    (vals, inv, j)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::batch_inv]:
+    Source: 'src/goldilocks/mod.rs', lines 653:4-681:5
+    Visibility: public -/
+def goldilocks.Goldilocks.batch_inv
+  (vals : Slice goldilocks.Goldilocks) (scratch : Slice goldilocks.Goldilocks)
+  :
+  Result (Bool × (Slice goldilocks.Goldilocks) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice goldilocks.Goldilocks)
+          scratch { «end» := n }
+      let (scratch2, acc) ←
+        goldilocks.Goldilocks.batch_inv_loop0 vals n scratch1 1#u64 0#usize
+      let o ← goldilocks.Goldilocks.try_inv acc
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let vals1 ← goldilocks.Goldilocks.batch_inv_loop1 vals scratch2 v n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::from_le_bytes]:
+    Source: 'src/goldilocks/mod.rs', lines 685:4-687:5
+    Visibility: public -/
+def goldilocks.Goldilocks.from_le_bytes
+  (b : Array Std.U8 8#usize) : Result (Option goldilocks.Goldilocks) := do
+  let i ← lift (core.num.U64.from_le_bytes b)
+  goldilocks.Goldilocks.new i
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::to_le_bytes]:
+    Source: 'src/goldilocks/mod.rs', lines 691:4-693:5
+    Visibility: public -/
+def goldilocks.Goldilocks.to_le_bytes
+  (self : goldilocks.Goldilocks) : Result (Array Std.U8 8#usize) := do
+  ok (core.num.U64.to_le_bytes self)
+
+/-- [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::GoldilocksExt2}::clone]:
+    Source: 'src/goldilocks/mod.rs', lines 711:9-711:14
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.Insts.CoreCloneClone.clone
+  (self : goldilocks.GoldilocksExt2) : Result goldilocks.GoldilocksExt2 := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::GoldilocksExt2}]
+    Source: 'src/goldilocks/mod.rs', lines 711:9-711:14 -/
+@[reducible]
+def goldilocks.GoldilocksExt2.Insts.CoreCloneClone : core.clone.Clone
+  goldilocks.GoldilocksExt2 := {
+  clone := goldilocks.GoldilocksExt2.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::Copy for solmath_fields::goldilocks::GoldilocksExt2}]
+    Source: 'src/goldilocks/mod.rs', lines 711:16-711:20 -/
+@[reducible]
+def goldilocks.GoldilocksExt2.Insts.CoreMarkerCopy : core.marker.Copy
+  goldilocks.GoldilocksExt2 := {
+  cloneInst := goldilocks.GoldilocksExt2.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::StructuralPartialEq for solmath_fields::goldilocks::GoldilocksExt2}]
+    Source: 'src/goldilocks/mod.rs', lines 711:22-711:31 -/
+@[reducible]
+def goldilocks.GoldilocksExt2.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq goldilocks.GoldilocksExt2 := {
+}
+
+/-- [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::GoldilocksExt2> for solmath_fields::goldilocks::GoldilocksExt2}::eq]:
+    Source: 'src/goldilocks/mod.rs', lines 711:22-711:31
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.Insts.CoreCmpPartialEqGoldilocksExt2.eq
+  (self : goldilocks.GoldilocksExt2) (other : goldilocks.GoldilocksExt2) :
+  Result Bool
+  := do
+  core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 self other
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::GoldilocksExt2> for solmath_fields::goldilocks::GoldilocksExt2}]
+    Source: 'src/goldilocks/mod.rs', lines 711:22-711:31 -/
+@[reducible]
+def goldilocks.GoldilocksExt2.Insts.CoreCmpPartialEqGoldilocksExt2 :
+  core.cmp.PartialEq goldilocks.GoldilocksExt2 goldilocks.GoldilocksExt2 := {
+  eq := goldilocks.GoldilocksExt2.Insts.CoreCmpPartialEqGoldilocksExt2.eq
+}
+
+/-- [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::GoldilocksExt2}::assert_fields_are_eq]:
+    Source: 'src/goldilocks/mod.rs', lines 711:33-711:35
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : goldilocks.GoldilocksExt2) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::GoldilocksExt2}]
+    Source: 'src/goldilocks/mod.rs', lines 711:33-711:35 -/
+@[reducible]
+def goldilocks.GoldilocksExt2.Insts.CoreCmpEq : core.cmp.Eq
+  goldilocks.GoldilocksExt2 := {
+  partialEqInst :=
+    goldilocks.GoldilocksExt2.Insts.CoreCmpPartialEqGoldilocksExt2
+  assert_fields_are_eq :=
+    goldilocks.GoldilocksExt2.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::GoldilocksExt2}::fmt]:
+    Source: 'src/goldilocks/mod.rs', lines 711:37-711:42
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.Insts.CoreFmtDebug.fmt
+  (self : goldilocks.GoldilocksExt2) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  let dyn :=
+    Dyn.mk _ (core.fmt.DebugShared (Array.Insts.CoreFmtDebug 2#usize
+      core.fmt.DebugU64)) self
+  core.fmt.Formatter.debug_tuple_field1_finish f (toStr "GoldilocksExt2") dyn
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::GoldilocksExt2}]
+    Source: 'src/goldilocks/mod.rs', lines 711:37-711:42 -/
+@[reducible]
+def goldilocks.GoldilocksExt2.Insts.CoreFmtDebug : core.fmt.Debug
+  goldilocks.GoldilocksExt2 := {
+  fmt := goldilocks.GoldilocksExt2.Insts.CoreFmtDebug.fmt
+}
+
+/-- [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::GoldilocksExt2}::default]:
+    Source: 'src/goldilocks/mod.rs', lines 711:44-711:51
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.Insts.CoreDefaultDefault.default
+  : Result goldilocks.GoldilocksExt2 := do
+  let a ← core.default.DefaultArray.default 2#usize core.default.DefaultU64
+  ok a
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::GoldilocksExt2}]
+    Source: 'src/goldilocks/mod.rs', lines 711:44-711:51 -/
+@[reducible]
+def goldilocks.GoldilocksExt2.Insts.CoreDefaultDefault : core.default.Default
+  goldilocks.GoldilocksExt2 := {
+  default := goldilocks.GoldilocksExt2.Insts.CoreDefaultDefault.default
+}
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::ZERO]
+    Source: 'src/goldilocks/mod.rs', lines 721:4-721:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.GoldilocksExt2.ZERO : goldilocks.GoldilocksExt2 :=
+  let a := Array.repeat 2#usize 0#u64
+  a
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::ONE]
+    Source: 'src/goldilocks/mod.rs', lines 723:4-723:39
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.GoldilocksExt2.ONE : goldilocks.GoldilocksExt2 :=
+  Array.make 2#usize [ 1#u64, 0#u64 ]
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::new]:
+    Source: 'src/goldilocks/mod.rs', lines 727:4-729:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.new
+  (a : goldilocks.Goldilocks) (b : goldilocks.Goldilocks) :
+  Result goldilocks.GoldilocksExt2
+  := do
+  ok (Array.make 2#usize [ a, b ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::coords]:
+    Source: 'src/goldilocks/mod.rs', lines 733:4-735:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.coords
+  (self : goldilocks.GoldilocksExt2) :
+  Result (Array goldilocks.Goldilocks 2#usize)
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← Array.index_usize self 1#usize
+  ok (Array.make 2#usize [ i, i1 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::from_base]:
+    Source: 'src/goldilocks/mod.rs', lines 739:4-741:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.from_base
+  (v : goldilocks.Goldilocks) : Result goldilocks.GoldilocksExt2 := do
+  ok (Array.make 2#usize [ v, 0#u64 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::add]:
+    Source: 'src/goldilocks/mod.rs', lines 745:4-747:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.add
+  (self : goldilocks.GoldilocksExt2) (r : goldilocks.GoldilocksExt2) :
+  Result goldilocks.GoldilocksExt2
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← Array.index_usize r 0#usize
+  let i2 ← goldilocks.add_raw i i1
+  let i3 ← Array.index_usize self 1#usize
+  let i4 ← Array.index_usize r 1#usize
+  let i5 ← goldilocks.add_raw i3 i4
+  ok (Array.make 2#usize [ i2, i5 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::sub]:
+    Source: 'src/goldilocks/mod.rs', lines 751:4-753:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.sub
+  (self : goldilocks.GoldilocksExt2) (r : goldilocks.GoldilocksExt2) :
+  Result goldilocks.GoldilocksExt2
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← Array.index_usize r 0#usize
+  let i2 ← goldilocks.sub_raw i i1
+  let i3 ← Array.index_usize self 1#usize
+  let i4 ← Array.index_usize r 1#usize
+  let i5 ← goldilocks.sub_raw i3 i4
+  ok (Array.make 2#usize [ i2, i5 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::neg]:
+    Source: 'src/goldilocks/mod.rs', lines 757:4-759:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.neg
+  (self : goldilocks.GoldilocksExt2) : Result goldilocks.GoldilocksExt2 := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← goldilocks.neg_raw i
+  let i2 ← Array.index_usize self 1#usize
+  let i3 ← goldilocks.neg_raw i2
+  ok (Array.make 2#usize [ i1, i3 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::mul]:
+    Source: 'src/goldilocks/mod.rs', lines 764:4-777:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.mul
+  (self : goldilocks.GoldilocksExt2) (r : goldilocks.GoldilocksExt2) :
+  Result goldilocks.GoldilocksExt2
+  := do
+  let a0 ← Array.index_usize self 0#usize
+  let a1 ← Array.index_usize self 1#usize
+  let b0 ← Array.index_usize r 0#usize
+  let b1 ← Array.index_usize r 1#usize
+  let v0 ← goldilocks.mul_raw a0 b0
+  let v1 ← goldilocks.mul_raw a1 b1
+  let sa ← goldilocks.add_raw a0 a1
+  let sb ← goldilocks.add_raw b0 b1
+  let v2 ← goldilocks.mul_raw sa sb
+  let i ← goldilocks.mul7_raw v1
+  let c0 ← goldilocks.add_raw v0 i
+  let i1 ← goldilocks.sub_raw v2 v0
+  let c1 ← goldilocks.sub_raw i1 v1
+  ok (Array.make 2#usize [ c0, c1 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::square]:
+    Source: 'src/goldilocks/mod.rs', lines 781:4-790:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.square
+  (self : goldilocks.GoldilocksExt2) : Result goldilocks.GoldilocksExt2 := do
+  let a0 ← Array.index_usize self 0#usize
+  let a1 ← Array.index_usize self 1#usize
+  let s0 ← goldilocks.square_raw a0
+  let s1 ← goldilocks.square_raw a1
+  let p ← goldilocks.mul_raw a0 a1
+  let i ← goldilocks.mul7_raw s1
+  let c0 ← goldilocks.add_raw s0 i
+  let c1 ← goldilocks.add_raw p p
+  ok (Array.make 2#usize [ c0, c1 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::mul_base]:
+    Source: 'src/goldilocks/mod.rs', lines 794:4-796:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.mul_base
+  (self : goldilocks.GoldilocksExt2) (r : goldilocks.Goldilocks) :
+  Result goldilocks.GoldilocksExt2
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← goldilocks.mul_raw i r
+  let i2 ← Array.index_usize self 1#usize
+  let i3 ← goldilocks.mul_raw i2 r
+  ok (Array.make 2#usize [ i1, i3 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::try_inv]:
+    Source: 'src/goldilocks/mod.rs', lines 801:4-812:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.try_inv
+  (self : goldilocks.GoldilocksExt2) :
+  Result (Option goldilocks.GoldilocksExt2)
+  := do
+  let a0 ← Array.index_usize self 0#usize
+  let a1 ← Array.index_usize self 1#usize
+  let i ← goldilocks.square_raw a0
+  let i1 ← goldilocks.square_raw a1
+  let i2 ← goldilocks.mul7_raw i1
+  let norm ← goldilocks.sub_raw i i2
+  let o ← goldilocks.Goldilocks.try_inv norm
+  match o with
+  | none => ok none
+  | some v =>
+    let c0 ← goldilocks.mul_raw a0 v
+    let i3 ← goldilocks.neg_raw a1
+    let c1 ← goldilocks.mul_raw i3 v
+    ok (some (Array.make 2#usize [ c0, c1 ]))
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 976:4-991:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_coord_base_loop0.body
+  (k : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt2) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge k
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let g ← Slice.index_usize pb 0#usize
+      let i5 ← lift (UScalar.cast .U32 g)
+      let i6 ← lift (UScalar.cast .U64 i5)
+      let p ← lift (core.num.U64.wrapping_mul i4 i6)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i7 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i7)
+      let ge1 ← Slice.index_usize pa 1#usize
+      let i8 ← Array.index_usize ge1 k
+      let i9 ← lift (UScalar.cast .U32 i8)
+      let i10 ← lift (UScalar.cast .U64 i9)
+      let g1 ← Slice.index_usize pb 1#usize
+      let i11 ← lift (UScalar.cast .U32 g1)
+      let i12 ← lift (UScalar.cast .U64 i11)
+      let p1 ← lift (core.num.U64.wrapping_mul i10 i12)
+      let r02 ← lift (core.num.U64.wrapping_add r01 p1)
+      let i13 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h12 ← lift (core.num.U64.wrapping_add h11 i13)
+      let ge2 ← Slice.index_usize pa 2#usize
+      let i14 ← Array.index_usize ge2 k
+      let i15 ← lift (UScalar.cast .U32 i14)
+      let i16 ← lift (UScalar.cast .U64 i15)
+      let g2 ← Slice.index_usize pb 2#usize
+      let i17 ← lift (UScalar.cast .U32 g2)
+      let i18 ← lift (UScalar.cast .U64 i17)
+      let p2 ← lift (core.num.U64.wrapping_mul i16 i18)
+      let r03 ← lift (core.num.U64.wrapping_add r02 p2)
+      let i19 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h13 ← lift (core.num.U64.wrapping_add h12 i19)
+      let ge3 ← Slice.index_usize pa 3#usize
+      let i20 ← Array.index_usize ge3 k
+      let i21 ← lift (UScalar.cast .U32 i20)
+      let i22 ← lift (UScalar.cast .U64 i21)
+      let g3 ← Slice.index_usize pb 3#usize
+      let i23 ← lift (UScalar.cast .U32 g3)
+      let i24 ← lift (UScalar.cast .U64 i23)
+      let p3 ← lift (core.num.U64.wrapping_mul i22 i24)
+      let r04 ← lift (core.num.U64.wrapping_add r03 p3)
+      let i25 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h14 ← lift (core.num.U64.wrapping_add h13 i25)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r04, h14, pa1, pb1))
+    else ok (done (r0, h1, pa, pb))
+  else ok (done (r0, h1, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 976:4-991:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_coord_base_loop0
+  (k : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.ext2_dot_coord_base_loop0.body k
+      r01 h11 pa1 pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 992:4-998:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_coord_base_loop1.body
+  (k : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r0, h1))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r0, h1))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge k
+      let i1 ← lift (UScalar.cast .U32 i)
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let g ← Slice.index_usize pb 0#usize
+      let i3 ← lift (UScalar.cast .U32 g)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let p ← lift (core.num.U64.wrapping_mul i2 i4)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i5)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r01, h11, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 992:4-998:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_coord_base_loop1
+  (k : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.ext2_dot_coord_base_loop1.body k
+      r01 h11 pa1 pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 2:
+    Source: 'src/goldilocks/mod.rs', lines 1003:4-1018:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_coord_base_loop2.body
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt2) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge k
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let g ← Slice.index_usize pb 0#usize
+      let i5 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i4 i5)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i6 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i6)
+      let ge1 ← Slice.index_usize pa 1#usize
+      let i7 ← Array.index_usize ge1 k
+      let i8 ← lift (UScalar.cast .U32 i7)
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let g1 ← Slice.index_usize pb 1#usize
+      let i10 ← lift (Std.U64.wrapping_shr g1 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i9 i10)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i11 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i11)
+      let ge2 ← Slice.index_usize pa 2#usize
+      let i12 ← Array.index_usize ge2 k
+      let i13 ← lift (UScalar.cast .U32 i12)
+      let i14 ← lift (UScalar.cast .U64 i13)
+      let g2 ← Slice.index_usize pb 2#usize
+      let i15 ← lift (Std.U64.wrapping_shr g2 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i14 i15)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i16 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i16)
+      let ge3 ← Slice.index_usize pa 3#usize
+      let i17 ← Array.index_usize ge3 k
+      let i18 ← lift (UScalar.cast .U32 i17)
+      let i19 ← lift (UScalar.cast .U64 i18)
+      let g3 ← Slice.index_usize pb 3#usize
+      let i20 ← lift (Std.U64.wrapping_shr g3 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i19 i20)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i21 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i21)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 2:
+    Source: 'src/goldilocks/mod.rs', lines 1003:4-1018:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_coord_base_loop2
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext2_dot_coord_base_loop2.body k
+      r11 h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 3:
+    Source: 'src/goldilocks/mod.rs', lines 1019:4-1025:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_coord_base_loop3.body
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge k
+      let i1 ← lift (UScalar.cast .U32 i)
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let g ← Slice.index_usize pb 0#usize
+      let i3 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i2 i3)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i4 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i4)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 3:
+    Source: 'src/goldilocks/mod.rs', lines 1019:4-1025:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_coord_base_loop3
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext2_dot_coord_base_loop3.body k
+      r11 h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 4:
+    Source: 'src/goldilocks/mod.rs', lines 1028:4-1043:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_coord_base_loop4.body
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt2) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge k
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let g ← Slice.index_usize pb 0#usize
+      let i4 ← lift (UScalar.cast .U32 g)
+      let i5 ← lift (UScalar.cast .U64 i4)
+      let p ← lift (core.num.U64.wrapping_mul i3 i5)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i6 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i6)
+      let ge1 ← Slice.index_usize pa 1#usize
+      let i7 ← Array.index_usize ge1 k
+      let i8 ← lift (Std.U64.wrapping_shr i7 32#u32)
+      let g1 ← Slice.index_usize pb 1#usize
+      let i9 ← lift (UScalar.cast .U32 g1)
+      let i10 ← lift (UScalar.cast .U64 i9)
+      let p1 ← lift (core.num.U64.wrapping_mul i8 i10)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i11 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i11)
+      let ge2 ← Slice.index_usize pa 2#usize
+      let i12 ← Array.index_usize ge2 k
+      let i13 ← lift (Std.U64.wrapping_shr i12 32#u32)
+      let g2 ← Slice.index_usize pb 2#usize
+      let i14 ← lift (UScalar.cast .U32 g2)
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let p2 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i16 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i16)
+      let ge3 ← Slice.index_usize pa 3#usize
+      let i17 ← Array.index_usize ge3 k
+      let i18 ← lift (Std.U64.wrapping_shr i17 32#u32)
+      let g3 ← Slice.index_usize pb 3#usize
+      let i19 ← lift (UScalar.cast .U32 g3)
+      let i20 ← lift (UScalar.cast .U64 i19)
+      let p3 ← lift (core.num.U64.wrapping_mul i18 i20)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i21 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i21)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 4:
+    Source: 'src/goldilocks/mod.rs', lines 1028:4-1043:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_coord_base_loop4
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext2_dot_coord_base_loop4.body k
+      r11 h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 5:
+    Source: 'src/goldilocks/mod.rs', lines 1044:4-1050:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_coord_base_loop5.body
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge k
+      let i1 ← lift (Std.U64.wrapping_shr i 32#u32)
+      let g ← Slice.index_usize pb 0#usize
+      let i2 ← lift (UScalar.cast .U32 g)
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let p ← lift (core.num.U64.wrapping_mul i1 i3)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i4 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i4)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 5:
+    Source: 'src/goldilocks/mod.rs', lines 1044:4-1050:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_coord_base_loop5
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext2_dot_coord_base_loop5.body k
+      r11 h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 6:
+    Source: 'src/goldilocks/mod.rs', lines 1055:4-1070:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_coord_base_loop6.body
+  (k : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt2) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge k
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let g ← Slice.index_usize pb 0#usize
+      let i4 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i3 i4)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i5)
+      let ge1 ← Slice.index_usize pa 1#usize
+      let i6 ← Array.index_usize ge1 k
+      let i7 ← lift (Std.U64.wrapping_shr i6 32#u32)
+      let g1 ← Slice.index_usize pb 1#usize
+      let i8 ← lift (Std.U64.wrapping_shr g1 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i7 i8)
+      let r22 ← lift (core.num.U64.wrapping_add r21 p1)
+      let i9 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h32 ← lift (core.num.U64.wrapping_add h31 i9)
+      let ge2 ← Slice.index_usize pa 2#usize
+      let i10 ← Array.index_usize ge2 k
+      let i11 ← lift (Std.U64.wrapping_shr i10 32#u32)
+      let g2 ← Slice.index_usize pb 2#usize
+      let i12 ← lift (Std.U64.wrapping_shr g2 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i11 i12)
+      let r23 ← lift (core.num.U64.wrapping_add r22 p2)
+      let i13 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h33 ← lift (core.num.U64.wrapping_add h32 i13)
+      let ge3 ← Slice.index_usize pa 3#usize
+      let i14 ← Array.index_usize ge3 k
+      let i15 ← lift (Std.U64.wrapping_shr i14 32#u32)
+      let g3 ← Slice.index_usize pb 3#usize
+      let i16 ← lift (Std.U64.wrapping_shr g3 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i15 i16)
+      let r24 ← lift (core.num.U64.wrapping_add r23 p3)
+      let i17 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h34 ← lift (core.num.U64.wrapping_add h33 i17)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r24, h34, pa1, pb1))
+    else ok (done (r2, h3, pa, pb))
+  else ok (done (r2, h3, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 6:
+    Source: 'src/goldilocks/mod.rs', lines 1055:4-1070:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_coord_base_loop6
+  (k : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.ext2_dot_coord_base_loop6.body k
+      r21 h31 pa1 pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop body 7:
+    Source: 'src/goldilocks/mod.rs', lines 1071:4-1077:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_coord_base_loop7.body
+  (k : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r2, h3))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r2, h3))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge k
+      let i1 ← lift (Std.U64.wrapping_shr i 32#u32)
+      let g ← Slice.index_usize pb 0#usize
+      let i2 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i1 i2)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i3 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i3)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r21, h31, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]: loop 7:
+    Source: 'src/goldilocks/mod.rs', lines 1071:4-1077:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_coord_base_loop7
+  (k : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.ext2_dot_coord_base_loop7.body k
+      r21 h31 pa1 pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_coord_base]:
+    Source: 'src/goldilocks/mod.rs', lines 968:0-1079:1 -/
+def goldilocks.ext2_dot_coord_base
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.Goldilocks)
+  (k : Std.Usize) :
+  Result Std.U64
+  := do
+  if k >= 2#usize
+  then ok 0#u64
+  else
+    let (r0, h1, pa, pb) ←
+      goldilocks.ext2_dot_coord_base_loop0 k 0#u64 0#u64 a b
+    let (r01, h11) ← goldilocks.ext2_dot_coord_base_loop1 k r0 h1 pa pb
+    let (r1, h2, pa1, pb1) ←
+      goldilocks.ext2_dot_coord_base_loop2 k 0#u64 0#u64 a b
+    let (r11, h21) ← goldilocks.ext2_dot_coord_base_loop3 k r1 h2 pa1 pb1
+    let (r12, h22, pa2, pb2) ←
+      goldilocks.ext2_dot_coord_base_loop4 k r11 h21 a b
+    let (r13, h23) ← goldilocks.ext2_dot_coord_base_loop5 k r12 h22 pa2 pb2
+    let (r2, h3, pa3, pb3) ←
+      goldilocks.ext2_dot_coord_base_loop6 k 0#u64 0#u64 a b
+    let (r21, h31) ← goldilocks.ext2_dot_coord_base_loop7 k r2 h3 pa3 pb3
+    goldilocks.finish_4pass r01 h11 r13 h23 r21 h31
+
+/-- [solmath_fields::goldilocks::ext2_dot_base_chunk]:
+    Source: 'src/goldilocks/mod.rs', lines 1082:0-1084:1 -/
+def goldilocks.ext2_dot_base_chunk
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  let i ← goldilocks.ext2_dot_coord_base a b 0#usize
+  let i1 ← goldilocks.ext2_dot_coord_base a b 1#usize
+  ok (i, i1)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_base]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 828:8-839:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt2.dot_base_loop.body
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.Goldilocks)
+  (c0 : Std.U64) (c1 : Std.U64) :
+  Result (ControlFlow ((Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.Goldilocks) × Std.U64 × Std.U64) (Std.U64 × Std.U64))
+  := do
+  let b1 ← core.slice.Slice.is_empty a
+  if b1
+  then ok (done (c0, c1))
+  else
+    let b2 ← core.slice.Slice.is_empty b
+    if b2
+    then ok (done (c0, c1))
+    else
+      let i := Slice.len a
+      let chunk ←
+        if i > 1048576#usize
+        then ok 1048576#usize
+        else ok (Slice.len a)
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          goldilocks.GoldilocksExt2) a { «end» := chunk }
+      let s1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeToUsizeSlice goldilocks.Goldilocks)
+          b { «end» := chunk }
+      let (p0, p1) ← goldilocks.ext2_dot_base_chunk s s1
+      let c01 ← goldilocks.add_raw c0 p0
+      let c11 ← goldilocks.add_raw c1 p1
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) a { start := chunk }
+      let b3 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) b { start := chunk }
+      ok (cont (a1, b3, c01, c11))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_base]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 828:8-839:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt2.dot_base_loop
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.Goldilocks)
+  (c0 : Std.U64) (c1 : Std.U64) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (a1, b1, c01, c11) => goldilocks.GoldilocksExt2.dot_base_loop.body a1
+      b1 c01 c11)
+    (a, b, c0, c1)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_base]:
+    Source: 'src/goldilocks/mod.rs', lines 822:4-841:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.dot_base
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.Goldilocks) :
+  Result goldilocks.GoldilocksExt2
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.GoldilocksExt2) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.Goldilocks) b { «end» := n }
+  let (c0, c1) ← goldilocks.GoldilocksExt2.dot_base_loop a1 b1 0#u64 0#u64
+  ok (Array.make 2#usize [ c0, c1 ])
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 1096:4-1111:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_pair_loop0.body
+  (ka : Std.Usize) (kb : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.GoldilocksExt2)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt2) × (Slice goldilocks.GoldilocksExt2)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge ka
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i5 ← Array.index_usize ge1 kb
+      let i6 ← lift (UScalar.cast .U32 i5)
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let p ← lift (core.num.U64.wrapping_mul i4 i7)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i8 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i8)
+      let ge2 ← Slice.index_usize pa 1#usize
+      let i9 ← Array.index_usize ge2 ka
+      let i10 ← lift (UScalar.cast .U32 i9)
+      let i11 ← lift (UScalar.cast .U64 i10)
+      let ge3 ← Slice.index_usize pb 1#usize
+      let i12 ← Array.index_usize ge3 kb
+      let i13 ← lift (UScalar.cast .U32 i12)
+      let i14 ← lift (UScalar.cast .U64 i13)
+      let p1 ← lift (core.num.U64.wrapping_mul i11 i14)
+      let r02 ← lift (core.num.U64.wrapping_add r01 p1)
+      let i15 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h12 ← lift (core.num.U64.wrapping_add h11 i15)
+      let ge4 ← Slice.index_usize pa 2#usize
+      let i16 ← Array.index_usize ge4 ka
+      let i17 ← lift (UScalar.cast .U32 i16)
+      let i18 ← lift (UScalar.cast .U64 i17)
+      let ge5 ← Slice.index_usize pb 2#usize
+      let i19 ← Array.index_usize ge5 kb
+      let i20 ← lift (UScalar.cast .U32 i19)
+      let i21 ← lift (UScalar.cast .U64 i20)
+      let p2 ← lift (core.num.U64.wrapping_mul i18 i21)
+      let r03 ← lift (core.num.U64.wrapping_add r02 p2)
+      let i22 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h13 ← lift (core.num.U64.wrapping_add h12 i22)
+      let ge6 ← Slice.index_usize pa 3#usize
+      let i23 ← Array.index_usize ge6 ka
+      let i24 ← lift (UScalar.cast .U32 i23)
+      let i25 ← lift (UScalar.cast .U64 i24)
+      let ge7 ← Slice.index_usize pb 3#usize
+      let i26 ← Array.index_usize ge7 kb
+      let i27 ← lift (UScalar.cast .U32 i26)
+      let i28 ← lift (UScalar.cast .U64 i27)
+      let p3 ← lift (core.num.U64.wrapping_mul i25 i28)
+      let r04 ← lift (core.num.U64.wrapping_add r03 p3)
+      let i29 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h14 ← lift (core.num.U64.wrapping_add h13 i29)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pb { start := 4#usize }
+      ok (cont (r04, h14, pa1, pb1))
+    else ok (done (r0, h1, pa, pb))
+  else ok (done (r0, h1, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 1096:4-1111:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_pair_loop0
+  (ka : Std.Usize) (kb : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.GoldilocksExt2))
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.ext2_dot_pair_loop0.body ka kb r01
+      h11 pa1 pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 1112:4-1118:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_pair_loop1.body
+  (ka : Std.Usize) (kb : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.GoldilocksExt2)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r0, h1))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r0, h1))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge ka
+      let i1 ← lift (UScalar.cast .U32 i)
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i3 ← Array.index_usize ge1 kb
+      let i4 ← lift (UScalar.cast .U32 i3)
+      let i5 ← lift (UScalar.cast .U64 i4)
+      let p ← lift (core.num.U64.wrapping_mul i2 i5)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i6 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i6)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pb { start := 1#usize }
+      ok (cont (r01, h11, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 1112:4-1118:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_pair_loop1
+  (ka : Std.Usize) (kb : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.ext2_dot_pair_loop1.body ka kb r01
+      h11 pa1 pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 2:
+    Source: 'src/goldilocks/mod.rs', lines 1123:4-1138:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_pair_loop2.body
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.GoldilocksExt2)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt2) × (Slice goldilocks.GoldilocksExt2)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge ka
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i5 ← Array.index_usize ge1 kb
+      let i6 ← lift (Std.U64.wrapping_shr i5 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i4 i6)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i7 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i7)
+      let ge2 ← Slice.index_usize pa 1#usize
+      let i8 ← Array.index_usize ge2 ka
+      let i9 ← lift (UScalar.cast .U32 i8)
+      let i10 ← lift (UScalar.cast .U64 i9)
+      let ge3 ← Slice.index_usize pb 1#usize
+      let i11 ← Array.index_usize ge3 kb
+      let i12 ← lift (Std.U64.wrapping_shr i11 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i10 i12)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i13 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i13)
+      let ge4 ← Slice.index_usize pa 2#usize
+      let i14 ← Array.index_usize ge4 ka
+      let i15 ← lift (UScalar.cast .U32 i14)
+      let i16 ← lift (UScalar.cast .U64 i15)
+      let ge5 ← Slice.index_usize pb 2#usize
+      let i17 ← Array.index_usize ge5 kb
+      let i18 ← lift (Std.U64.wrapping_shr i17 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i16 i18)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i19 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i19)
+      let ge6 ← Slice.index_usize pa 3#usize
+      let i20 ← Array.index_usize ge6 ka
+      let i21 ← lift (UScalar.cast .U32 i20)
+      let i22 ← lift (UScalar.cast .U64 i21)
+      let ge7 ← Slice.index_usize pb 3#usize
+      let i23 ← Array.index_usize ge7 kb
+      let i24 ← lift (Std.U64.wrapping_shr i23 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i22 i24)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i25 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i25)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 2:
+    Source: 'src/goldilocks/mod.rs', lines 1123:4-1138:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_pair_loop2
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.GoldilocksExt2))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext2_dot_pair_loop2.body ka kb r11
+      h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 3:
+    Source: 'src/goldilocks/mod.rs', lines 1139:4-1145:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_pair_loop3.body
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.GoldilocksExt2)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge ka
+      let i1 ← lift (UScalar.cast .U32 i)
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i3 ← Array.index_usize ge1 kb
+      let i4 ← lift (Std.U64.wrapping_shr i3 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i2 i4)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i5)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 3:
+    Source: 'src/goldilocks/mod.rs', lines 1139:4-1145:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_pair_loop3
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext2_dot_pair_loop3.body ka kb r11
+      h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 4:
+    Source: 'src/goldilocks/mod.rs', lines 1148:4-1163:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_pair_loop4.body
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.GoldilocksExt2)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt2) × (Slice goldilocks.GoldilocksExt2)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge ka
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i4 ← Array.index_usize ge1 kb
+      let i5 ← lift (UScalar.cast .U32 i4)
+      let i6 ← lift (UScalar.cast .U64 i5)
+      let p ← lift (core.num.U64.wrapping_mul i3 i6)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i7 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i7)
+      let ge2 ← Slice.index_usize pa 1#usize
+      let i8 ← Array.index_usize ge2 ka
+      let i9 ← lift (Std.U64.wrapping_shr i8 32#u32)
+      let ge3 ← Slice.index_usize pb 1#usize
+      let i10 ← Array.index_usize ge3 kb
+      let i11 ← lift (UScalar.cast .U32 i10)
+      let i12 ← lift (UScalar.cast .U64 i11)
+      let p1 ← lift (core.num.U64.wrapping_mul i9 i12)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i13 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i13)
+      let ge4 ← Slice.index_usize pa 2#usize
+      let i14 ← Array.index_usize ge4 ka
+      let i15 ← lift (Std.U64.wrapping_shr i14 32#u32)
+      let ge5 ← Slice.index_usize pb 2#usize
+      let i16 ← Array.index_usize ge5 kb
+      let i17 ← lift (UScalar.cast .U32 i16)
+      let i18 ← lift (UScalar.cast .U64 i17)
+      let p2 ← lift (core.num.U64.wrapping_mul i15 i18)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i19 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i19)
+      let ge6 ← Slice.index_usize pa 3#usize
+      let i20 ← Array.index_usize ge6 ka
+      let i21 ← lift (Std.U64.wrapping_shr i20 32#u32)
+      let ge7 ← Slice.index_usize pb 3#usize
+      let i22 ← Array.index_usize ge7 kb
+      let i23 ← lift (UScalar.cast .U32 i22)
+      let i24 ← lift (UScalar.cast .U64 i23)
+      let p3 ← lift (core.num.U64.wrapping_mul i21 i24)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i25 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i25)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 4:
+    Source: 'src/goldilocks/mod.rs', lines 1148:4-1163:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_pair_loop4
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.GoldilocksExt2))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext2_dot_pair_loop4.body ka kb r11
+      h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 5:
+    Source: 'src/goldilocks/mod.rs', lines 1164:4-1170:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_pair_loop5.body
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.GoldilocksExt2)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge ka
+      let i1 ← lift (Std.U64.wrapping_shr i 32#u32)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize ge1 kb
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let p ← lift (core.num.U64.wrapping_mul i1 i4)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i5)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 5:
+    Source: 'src/goldilocks/mod.rs', lines 1164:4-1170:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_pair_loop5
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext2_dot_pair_loop5.body ka kb r11
+      h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 6:
+    Source: 'src/goldilocks/mod.rs', lines 1175:4-1190:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_pair_loop6.body
+  (ka : Std.Usize) (kb : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.GoldilocksExt2)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt2) × (Slice goldilocks.GoldilocksExt2)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge ka
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i4 ← Array.index_usize ge1 kb
+      let i5 ← lift (Std.U64.wrapping_shr i4 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i3 i5)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i6 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i6)
+      let ge2 ← Slice.index_usize pa 1#usize
+      let i7 ← Array.index_usize ge2 ka
+      let i8 ← lift (Std.U64.wrapping_shr i7 32#u32)
+      let ge3 ← Slice.index_usize pb 1#usize
+      let i9 ← Array.index_usize ge3 kb
+      let i10 ← lift (Std.U64.wrapping_shr i9 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i8 i10)
+      let r22 ← lift (core.num.U64.wrapping_add r21 p1)
+      let i11 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h32 ← lift (core.num.U64.wrapping_add h31 i11)
+      let ge4 ← Slice.index_usize pa 2#usize
+      let i12 ← Array.index_usize ge4 ka
+      let i13 ← lift (Std.U64.wrapping_shr i12 32#u32)
+      let ge5 ← Slice.index_usize pb 2#usize
+      let i14 ← Array.index_usize ge5 kb
+      let i15 ← lift (Std.U64.wrapping_shr i14 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let r23 ← lift (core.num.U64.wrapping_add r22 p2)
+      let i16 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h33 ← lift (core.num.U64.wrapping_add h32 i16)
+      let ge6 ← Slice.index_usize pa 3#usize
+      let i17 ← Array.index_usize ge6 ka
+      let i18 ← lift (Std.U64.wrapping_shr i17 32#u32)
+      let ge7 ← Slice.index_usize pb 3#usize
+      let i19 ← Array.index_usize ge7 kb
+      let i20 ← lift (Std.U64.wrapping_shr i19 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i18 i20)
+      let r24 ← lift (core.num.U64.wrapping_add r23 p3)
+      let i21 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h34 ← lift (core.num.U64.wrapping_add h33 i21)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pb { start := 4#usize }
+      ok (cont (r24, h34, pa1, pb1))
+    else ok (done (r2, h3, pa, pb))
+  else ok (done (r2, h3, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 6:
+    Source: 'src/goldilocks/mod.rs', lines 1175:4-1190:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_pair_loop6
+  (ka : Std.Usize) (kb : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.GoldilocksExt2))
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.ext2_dot_pair_loop6.body ka kb r21
+      h31 pa1 pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop body 7:
+    Source: 'src/goldilocks/mod.rs', lines 1191:4-1197:5 -/
+@[rust_loop_body]
+def goldilocks.ext2_dot_pair_loop7.body
+  (ka : Std.Usize) (kb : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt2)
+    × (Slice goldilocks.GoldilocksExt2)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r2, h3))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r2, h3))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge ka
+      let i1 ← lift (Std.U64.wrapping_shr i 32#u32)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize ge1 kb
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i1 i3)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i4 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i4)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) pb { start := 1#usize }
+      ok (cont (r21, h31, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]: loop 7:
+    Source: 'src/goldilocks/mod.rs', lines 1191:4-1197:5 -/
+@[rust_loop]
+def goldilocks.ext2_dot_pair_loop7
+  (ka : Std.Usize) (kb : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt2) (pb : Slice goldilocks.GoldilocksExt2)
+  :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.ext2_dot_pair_loop7.body ka kb r21
+      h31 pa1 pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext2_dot_pair]:
+    Source: 'src/goldilocks/mod.rs', lines 1088:0-1199:1 -/
+def goldilocks.ext2_dot_pair
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.GoldilocksExt2)
+  (ka : Std.Usize) (kb : Std.Usize) :
+  Result Std.U64
+  := do
+  if ka >= 2#usize
+  then ok 0#u64
+  else
+    if kb >= 2#usize
+    then ok 0#u64
+    else
+      let (r0, h1, pa, pb) ←
+        goldilocks.ext2_dot_pair_loop0 ka kb 0#u64 0#u64 a b
+      let (r01, h11) ← goldilocks.ext2_dot_pair_loop1 ka kb r0 h1 pa pb
+      let (r1, h2, pa1, pb1) ←
+        goldilocks.ext2_dot_pair_loop2 ka kb 0#u64 0#u64 a b
+      let (r11, h21) ← goldilocks.ext2_dot_pair_loop3 ka kb r1 h2 pa1 pb1
+      let (r12, h22, pa2, pb2) ←
+        goldilocks.ext2_dot_pair_loop4 ka kb r11 h21 a b
+      let (r13, h23) ← goldilocks.ext2_dot_pair_loop5 ka kb r12 h22 pa2 pb2
+      let (r2, h3, pa3, pb3) ←
+        goldilocks.ext2_dot_pair_loop6 ka kb 0#u64 0#u64 a b
+      let (r21, h31) ← goldilocks.ext2_dot_pair_loop7 ka kb r2 h3 pa3 pb3
+      goldilocks.finish_4pass r01 h11 r13 h23 r21 h31
+
+/-- [solmath_fields::goldilocks::ext2_dot_chunk]:
+    Source: 'src/goldilocks/mod.rs', lines 1202:0-1208:1 -/
+def goldilocks.ext2_dot_chunk
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.GoldilocksExt2) :
+  Result (Std.U64 × Std.U64)
+  := do
+  let d0 ← goldilocks.ext2_dot_pair a b 0#usize 0#usize
+  let d2 ← goldilocks.ext2_dot_pair a b 1#usize 1#usize
+  let d1a ← goldilocks.ext2_dot_pair a b 0#usize 1#usize
+  let d1b ← goldilocks.ext2_dot_pair a b 1#usize 0#usize
+  let i ← goldilocks.mul7_raw d2
+  let i1 ← goldilocks.add_raw d0 i
+  let i2 ← goldilocks.add_raw d1a d1b
+  ok (i1, i2)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_product]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 859:8-866:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt2.dot_product_loop.body
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.GoldilocksExt2)
+  (c0 : Std.U64) (c1 : Std.U64) :
+  Result (ControlFlow ((Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.GoldilocksExt2) × Std.U64 × Std.U64) (Std.U64 × Std.U64))
+  := do
+  let b1 ← core.slice.Slice.is_empty a
+  if b1
+  then ok (done (c0, c1))
+  else
+    let b2 ← core.slice.Slice.is_empty b
+    if b2
+    then ok (done (c0, c1))
+    else
+      let i := Slice.len a
+      let chunk ←
+        if i > 524288#usize
+        then ok 524288#usize
+        else ok (Slice.len a)
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          goldilocks.GoldilocksExt2) a { «end» := chunk }
+      let s1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          goldilocks.GoldilocksExt2) b { «end» := chunk }
+      let (p0, p1) ← goldilocks.ext2_dot_chunk s s1
+      let c01 ← goldilocks.add_raw c0 p0
+      let c11 ← goldilocks.add_raw c1 p1
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) a { start := chunk }
+      let b3 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt2) b { start := chunk }
+      ok (cont (a1, b3, c01, c11))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_product]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 859:8-866:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt2.dot_product_loop
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.GoldilocksExt2)
+  (c0 : Std.U64) (c1 : Std.U64) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (a1, b1, c01, c11) => goldilocks.GoldilocksExt2.dot_product_loop.body
+      a1 b1 c01 c11)
+    (a, b, c0, c1)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::dot_product]:
+    Source: 'src/goldilocks/mod.rs', lines 853:4-868:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.dot_product
+  (a : Slice goldilocks.GoldilocksExt2) (b : Slice goldilocks.GoldilocksExt2) :
+  Result goldilocks.GoldilocksExt2
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.GoldilocksExt2) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.GoldilocksExt2) b { «end» := n }
+  let (c0, c1) ← goldilocks.GoldilocksExt2.dot_product_loop a1 b1 0#u64 0#u64
+  ok (Array.make 2#usize [ c0, c1 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 897:8-904:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt2.batch_inv_loop0.body
+  (vals : Slice goldilocks.GoldilocksExt2) (n : Std.Usize)
+  (scratch : Slice goldilocks.GoldilocksExt2) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Slice goldilocks.GoldilocksExt2) × Std.U64 ×
+    Std.Usize) ((Slice goldilocks.GoldilocksExt2) × Std.U64))
+  := do
+  if i < n
+  then
+    let ge ← Slice.index_usize vals i
+    let a0 ← Array.index_usize ge 0#usize
+    let a1 ← Array.index_usize ge 1#usize
+    let i1 ← goldilocks.square_raw a0
+    let i2 ← goldilocks.square_raw a1
+    let i3 ← goldilocks.mul7_raw i2
+    let norm ← goldilocks.sub_raw i1 i3
+    let s ←
+      Slice.update scratch i (Array.make 2#usize [ acc, norm ] : Array Std.U64
+        2#usize)
+    let acc1 ← goldilocks.mul_raw acc norm
+    let i4 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i4))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 897:8-904:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt2.batch_inv_loop0
+  (vals : Slice goldilocks.GoldilocksExt2) (n : Std.Usize)
+  (scratch : Slice goldilocks.GoldilocksExt2) (acc : Std.U64) (i : Std.Usize) :
+  Result ((Slice goldilocks.GoldilocksExt2) × Std.U64)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => goldilocks.GoldilocksExt2.batch_inv_loop0.body
+      vals n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 910:8-919:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt2.batch_inv_loop1.body
+  (scratch : Slice goldilocks.GoldilocksExt2)
+  (vals : Slice goldilocks.GoldilocksExt2) (inv_acc : Std.U64) (j : Std.Usize)
+  :
+  Result (ControlFlow ((Slice goldilocks.GoldilocksExt2) × Std.U64 ×
+    Std.Usize) (Slice goldilocks.GoldilocksExt2))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let ge ← Slice.index_usize scratch j1
+    let «prefix» ← Array.index_usize ge 0#usize
+    let norm ← Array.index_usize ge 1#usize
+    let inv ← goldilocks.mul_raw «prefix» inv_acc
+    let inv_acc1 ← goldilocks.mul_raw inv_acc norm
+    let ge1 ← Slice.index_usize vals j1
+    let a0 ← Array.index_usize ge1 0#usize
+    let a1 ← Array.index_usize ge1 1#usize
+    let i ← goldilocks.mul_raw a0 inv
+    let i1 ← goldilocks.neg_raw a1
+    let i2 ← goldilocks.mul_raw i1 inv
+    let s ←
+      Slice.update vals j1 (Array.make 2#usize [ i, i2 ] : Array Std.U64
+        2#usize)
+    ok (cont (s, inv_acc1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 910:8-919:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt2.batch_inv_loop1
+  (vals : Slice goldilocks.GoldilocksExt2)
+  (scratch : Slice goldilocks.GoldilocksExt2) (inv_acc : Std.U64)
+  (j : Std.Usize) :
+  Result (Slice goldilocks.GoldilocksExt2)
+  := do
+  loop
+    (fun (vals1, inv_acc1, j1) =>
+      goldilocks.GoldilocksExt2.batch_inv_loop1.body scratch vals1 inv_acc1 j1)
+    (vals, inv_acc, j)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::batch_inv]:
+    Source: 'src/goldilocks/mod.rs', lines 886:4-921:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.batch_inv
+  (vals : Slice goldilocks.GoldilocksExt2)
+  (scratch : Slice goldilocks.GoldilocksExt2) :
+  Result (Bool × (Slice goldilocks.GoldilocksExt2) × (Slice
+    goldilocks.GoldilocksExt2))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          goldilocks.GoldilocksExt2) scratch { «end» := n }
+      let (scratch2, acc) ←
+        goldilocks.GoldilocksExt2.batch_inv_loop0 vals n scratch1 1#u64 0#usize
+      let o ← goldilocks.Goldilocks.try_inv acc
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let vals1 ←
+          goldilocks.GoldilocksExt2.batch_inv_loop1 vals scratch2 v n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::eval_poly]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 937:8-940:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt2.eval_poly_loop.body
+  (coeffs : Slice goldilocks.GoldilocksExt2) (x : goldilocks.GoldilocksExt2)
+  (acc : goldilocks.GoldilocksExt2) (i : Std.Usize) :
+  Result (ControlFlow (goldilocks.GoldilocksExt2 × Std.Usize)
+    goldilocks.GoldilocksExt2)
+  := do
+  if i > 0#usize
+  then
+    let i1 ← lift (core.num.Usize.wrapping_sub i 1#usize)
+    let ge ← goldilocks.GoldilocksExt2.mul acc x
+    let ge1 ← Slice.index_usize coeffs i1
+    let acc1 ← goldilocks.GoldilocksExt2.add ge ge1
+    ok (cont (acc1, i1))
+  else ok (done acc)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::eval_poly]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 937:8-940:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt2.eval_poly_loop
+  (coeffs : Slice goldilocks.GoldilocksExt2) (x : goldilocks.GoldilocksExt2)
+  (acc : goldilocks.GoldilocksExt2) (i : Std.Usize) :
+  Result goldilocks.GoldilocksExt2
+  := do
+  loop
+    (fun (acc1, i1) => goldilocks.GoldilocksExt2.eval_poly_loop.body coeffs x
+      acc1 i1)
+    (acc, i)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::eval_poly]:
+    Source: 'src/goldilocks/mod.rs', lines 934:4-942:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.eval_poly
+  (coeffs : Slice goldilocks.GoldilocksExt2) (x : goldilocks.GoldilocksExt2) :
+  Result goldilocks.GoldilocksExt2
+  := do
+  let i := Slice.len coeffs
+  goldilocks.GoldilocksExt2.eval_poly_loop coeffs x
+    goldilocks.GoldilocksExt2.ZERO i
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::from_le_bytes]:
+    Source: 'src/goldilocks/mod.rs', lines 946:4-954:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.from_le_bytes
+  (b : Array Std.U8 16#usize) : Result (Option goldilocks.GoldilocksExt2) := do
+  let i ← Array.index_usize b 0#usize
+  let i1 ← Array.index_usize b 1#usize
+  let i2 ← Array.index_usize b 2#usize
+  let i3 ← Array.index_usize b 3#usize
+  let i4 ← Array.index_usize b 4#usize
+  let i5 ← Array.index_usize b 5#usize
+  let i6 ← Array.index_usize b 6#usize
+  let i7 ← Array.index_usize b 7#usize
+  let a ←
+    lift (core.num.U64.from_le_bytes
+      (Array.make 8#usize [ i, i1, i2, i3, i4, i5, i6, i7 ]))
+  let i8 ← Array.index_usize b 8#usize
+  let i9 ← Array.index_usize b 9#usize
+  let i10 ← Array.index_usize b 10#usize
+  let i11 ← Array.index_usize b 11#usize
+  let i12 ← Array.index_usize b 12#usize
+  let i13 ← Array.index_usize b 13#usize
+  let i14 ← Array.index_usize b 14#usize
+  let i15 ← Array.index_usize b 15#usize
+  let c ←
+    lift (core.num.U64.from_le_bytes
+      (Array.make 8#usize [ i8, i9, i10, i11, i12, i13, i14, i15 ]))
+  if a < goldilocks.P
+  then
+    if c < goldilocks.P
+    then ok (some (Array.make 2#usize [ a, c ]))
+    else ok none
+  else ok none
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt2}::to_le_bytes]:
+    Source: 'src/goldilocks/mod.rs', lines 958:4-963:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt2.to_le_bytes
+  (self : goldilocks.GoldilocksExt2) : Result (Array Std.U8 16#usize) := do
+  let out := Array.repeat 16#usize 0#u8
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out
+      { start := 0#usize, «end» := 8#usize }
+  let i ← Array.index_usize self 0#usize
+  let a ← lift (core.num.U64.to_le_bytes i)
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let out1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out1
+      { start := 8#usize, «end» := 16#usize }
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (core.num.U64.to_le_bytes i1)
+  let s4 ← lift (Array.to_slice a1)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  ok (index_mut_back1 s5)
+
+/-- [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::GoldilocksExt5}::clone]:
+    Source: 'src/goldilocks/mod.rs', lines 1212:9-1212:14
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.Insts.CoreCloneClone.clone
+  (self : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
+  ok self
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::GoldilocksExt5}]
+    Source: 'src/goldilocks/mod.rs', lines 1212:9-1212:14 -/
+@[reducible]
+def goldilocks.GoldilocksExt5.Insts.CoreCloneClone : core.clone.Clone
+  goldilocks.GoldilocksExt5 := {
+  clone := goldilocks.GoldilocksExt5.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::Copy for solmath_fields::goldilocks::GoldilocksExt5}]
+    Source: 'src/goldilocks/mod.rs', lines 1212:16-1212:20 -/
+@[reducible]
+def goldilocks.GoldilocksExt5.Insts.CoreMarkerCopy : core.marker.Copy
+  goldilocks.GoldilocksExt5 := {
+  cloneInst := goldilocks.GoldilocksExt5.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::marker::StructuralPartialEq for solmath_fields::goldilocks::GoldilocksExt5}]
+    Source: 'src/goldilocks/mod.rs', lines 1212:22-1212:31 -/
+@[reducible]
+def goldilocks.GoldilocksExt5.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq goldilocks.GoldilocksExt5 := {
+}
+
+/-- [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::GoldilocksExt5> for solmath_fields::goldilocks::GoldilocksExt5}::eq]:
+    Source: 'src/goldilocks/mod.rs', lines 1212:22-1212:31
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.Insts.CoreCmpPartialEqGoldilocksExt5.eq
+  (self : goldilocks.GoldilocksExt5) (other : goldilocks.GoldilocksExt5) :
+  Result Bool
+  := do
+  core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 self other
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::PartialEq<solmath_fields::goldilocks::GoldilocksExt5> for solmath_fields::goldilocks::GoldilocksExt5}]
+    Source: 'src/goldilocks/mod.rs', lines 1212:22-1212:31 -/
+@[reducible]
+def goldilocks.GoldilocksExt5.Insts.CoreCmpPartialEqGoldilocksExt5 :
+  core.cmp.PartialEq goldilocks.GoldilocksExt5 goldilocks.GoldilocksExt5 := {
+  eq := goldilocks.GoldilocksExt5.Insts.CoreCmpPartialEqGoldilocksExt5.eq
+}
+
+/-- [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::GoldilocksExt5}::assert_fields_are_eq]:
+    Source: 'src/goldilocks/mod.rs', lines 1212:33-1212:35
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : goldilocks.GoldilocksExt5) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::cmp::Eq for solmath_fields::goldilocks::GoldilocksExt5}]
+    Source: 'src/goldilocks/mod.rs', lines 1212:33-1212:35 -/
+@[reducible]
+def goldilocks.GoldilocksExt5.Insts.CoreCmpEq : core.cmp.Eq
+  goldilocks.GoldilocksExt5 := {
+  partialEqInst :=
+    goldilocks.GoldilocksExt5.Insts.CoreCmpPartialEqGoldilocksExt5
+  assert_fields_are_eq :=
+    goldilocks.GoldilocksExt5.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::GoldilocksExt5}::fmt]:
+    Source: 'src/goldilocks/mod.rs', lines 1212:37-1212:42
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.Insts.CoreFmtDebug.fmt
+  (self : goldilocks.GoldilocksExt5) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  let dyn :=
+    Dyn.mk _ (core.fmt.DebugShared (Array.Insts.CoreFmtDebug 5#usize
+      core.fmt.DebugU64)) self
+  core.fmt.Formatter.debug_tuple_field1_finish f (toStr "GoldilocksExt5") dyn
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::fmt::Debug for solmath_fields::goldilocks::GoldilocksExt5}]
+    Source: 'src/goldilocks/mod.rs', lines 1212:37-1212:42 -/
+@[reducible]
+def goldilocks.GoldilocksExt5.Insts.CoreFmtDebug : core.fmt.Debug
+  goldilocks.GoldilocksExt5 := {
+  fmt := goldilocks.GoldilocksExt5.Insts.CoreFmtDebug.fmt
+}
+
+/-- [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::GoldilocksExt5}::default]:
+    Source: 'src/goldilocks/mod.rs', lines 1212:44-1212:51
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.Insts.CoreDefaultDefault.default
+  : Result goldilocks.GoldilocksExt5 := do
+  let a ← core.default.DefaultArray.default 5#usize core.default.DefaultU64
+  ok a
+
+/-- Trait implementation: [solmath_fields::goldilocks::{impl core::default::Default for solmath_fields::goldilocks::GoldilocksExt5}]
+    Source: 'src/goldilocks/mod.rs', lines 1212:44-1212:51 -/
+@[reducible]
+def goldilocks.GoldilocksExt5.Insts.CoreDefaultDefault : core.default.Default
+  goldilocks.GoldilocksExt5 := {
+  default := goldilocks.GoldilocksExt5.Insts.CoreDefaultDefault.default
+}
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::ZERO]
+    Source: 'src/goldilocks/mod.rs', lines 1222:4-1222:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.GoldilocksExt5.ZERO : goldilocks.GoldilocksExt5 :=
+  let a := Array.repeat 5#usize 0#u64
+  a
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::ONE]
+    Source: 'src/goldilocks/mod.rs', lines 1224:4-1224:48
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.GoldilocksExt5.ONE : goldilocks.GoldilocksExt5 :=
+  Array.make 5#usize [ 1#u64, 0#u64, 0#u64, 0#u64, 0#u64 ]
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::new]:
+    Source: 'src/goldilocks/mod.rs', lines 1228:4-1236:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.new
+  (a : goldilocks.Goldilocks) (b : goldilocks.Goldilocks)
+  (c : goldilocks.Goldilocks) (d : goldilocks.Goldilocks)
+  (e : goldilocks.Goldilocks) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  ok (Array.make 5#usize [ a, b, c, d, e ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::coords]:
+    Source: 'src/goldilocks/mod.rs', lines 1240:4-1248:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.coords
+  (self : goldilocks.GoldilocksExt5) :
+  Result (Array goldilocks.Goldilocks 5#usize)
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← Array.index_usize self 1#usize
+  let i2 ← Array.index_usize self 2#usize
+  let i3 ← Array.index_usize self 3#usize
+  let i4 ← Array.index_usize self 4#usize
+  ok (Array.make 5#usize [ i, i1, i2, i3, i4 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::from_base]:
+    Source: 'src/goldilocks/mod.rs', lines 1252:4-1254:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.from_base
+  (v : goldilocks.Goldilocks) : Result goldilocks.GoldilocksExt5 := do
+  ok (Array.make 5#usize [ v, 0#u64, 0#u64, 0#u64, 0#u64 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::add]:
+    Source: 'src/goldilocks/mod.rs', lines 1258:4-1266:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.add
+  (self : goldilocks.GoldilocksExt5) (r : goldilocks.GoldilocksExt5) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← Array.index_usize r 0#usize
+  let i2 ← goldilocks.add_raw i i1
+  let i3 ← Array.index_usize self 1#usize
+  let i4 ← Array.index_usize r 1#usize
+  let i5 ← goldilocks.add_raw i3 i4
+  let i6 ← Array.index_usize self 2#usize
+  let i7 ← Array.index_usize r 2#usize
+  let i8 ← goldilocks.add_raw i6 i7
+  let i9 ← Array.index_usize self 3#usize
+  let i10 ← Array.index_usize r 3#usize
+  let i11 ← goldilocks.add_raw i9 i10
+  let i12 ← Array.index_usize self 4#usize
+  let i13 ← Array.index_usize r 4#usize
+  let i14 ← goldilocks.add_raw i12 i13
+  ok (Array.make 5#usize [ i2, i5, i8, i11, i14 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::sub]:
+    Source: 'src/goldilocks/mod.rs', lines 1270:4-1278:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.sub
+  (self : goldilocks.GoldilocksExt5) (r : goldilocks.GoldilocksExt5) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← Array.index_usize r 0#usize
+  let i2 ← goldilocks.sub_raw i i1
+  let i3 ← Array.index_usize self 1#usize
+  let i4 ← Array.index_usize r 1#usize
+  let i5 ← goldilocks.sub_raw i3 i4
+  let i6 ← Array.index_usize self 2#usize
+  let i7 ← Array.index_usize r 2#usize
+  let i8 ← goldilocks.sub_raw i6 i7
+  let i9 ← Array.index_usize self 3#usize
+  let i10 ← Array.index_usize r 3#usize
+  let i11 ← goldilocks.sub_raw i9 i10
+  let i12 ← Array.index_usize self 4#usize
+  let i13 ← Array.index_usize r 4#usize
+  let i14 ← goldilocks.sub_raw i12 i13
+  ok (Array.make 5#usize [ i2, i5, i8, i11, i14 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::neg]:
+    Source: 'src/goldilocks/mod.rs', lines 1282:4-1290:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.neg
+  (self : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← goldilocks.neg_raw i
+  let i2 ← Array.index_usize self 1#usize
+  let i3 ← goldilocks.neg_raw i2
+  let i4 ← Array.index_usize self 2#usize
+  let i5 ← goldilocks.neg_raw i4
+  let i6 ← Array.index_usize self 3#usize
+  let i7 ← goldilocks.neg_raw i6
+  let i8 ← Array.index_usize self 4#usize
+  let i9 ← goldilocks.neg_raw i8
+  ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::mul]:
+    Source: 'src/goldilocks/mod.rs', lines 1295:4-1312:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.mul
+  (self : goldilocks.GoldilocksExt5) (r : goldilocks.GoldilocksExt5) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  let b0 ← Array.index_usize r 0#usize
+  let b1 ← Array.index_usize r 1#usize
+  let b2 ← Array.index_usize r 2#usize
+  let b3 ← Array.index_usize r 3#usize
+  let b4 ← Array.index_usize r 4#usize
+  let tb1 ← goldilocks.mul3_raw b1
+  let tb2 ← goldilocks.mul3_raw b2
+  let tb3 ← goldilocks.mul3_raw b3
+  let tb4 ← goldilocks.mul3_raw b4
+  let c0 ←
+    goldilocks.dot5_raw self (Array.make 5#usize [ b0, tb4, tb3, tb2, tb1 ])
+  let c1 ←
+    goldilocks.dot5_raw self (Array.make 5#usize [ b1, b0, tb4, tb3, tb2 ])
+  let c2 ←
+    goldilocks.dot5_raw self (Array.make 5#usize [ b2, b1, b0, tb4, tb3 ])
+  let c3 ←
+    goldilocks.dot5_raw self (Array.make 5#usize [ b3, b2, b1, b0, tb4 ])
+  let c4 ←
+    goldilocks.dot5_raw self (Array.make 5#usize [ b4, b3, b2, b1, b0 ])
+  ok (Array.make 5#usize [ c0, c1, c2, c3, c4 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::square]:
+    Source: 'src/goldilocks/mod.rs', lines 1316:4-1334:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.square
+  (self : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
+  let a0 ← Array.index_usize self 0#usize
+  let a1 ← Array.index_usize self 1#usize
+  let a2 ← Array.index_usize self 2#usize
+  let a3 ← Array.index_usize self 3#usize
+  let a4 ← Array.index_usize self 4#usize
+  let d0 ← goldilocks.add_raw a0 a0
+  let d1 ← goldilocks.add_raw a1 a1
+  let d2 ← goldilocks.add_raw a2 a2
+  let d3 ← goldilocks.add_raw a3 a3
+  let t3 ← goldilocks.mul3_raw a3
+  let t4 ← goldilocks.mul3_raw a4
+  let c0 ←
+    goldilocks.dot3_raw (Array.make 3#usize [ a0, d1, d2 ])
+      (Array.make 3#usize [ a0, t4, t3 ])
+  let c1 ←
+    goldilocks.dot3_raw (Array.make 3#usize [ d0, d2, a3 ])
+      (Array.make 3#usize [ a1, t4, t3 ])
+  let c2 ←
+    goldilocks.dot3_raw (Array.make 3#usize [ d0, a1, d3 ])
+      (Array.make 3#usize [ a2, a1, t4 ])
+  let c3 ←
+    goldilocks.dot3_raw (Array.make 3#usize [ d0, d1, a4 ])
+      (Array.make 3#usize [ a3, a2, t4 ])
+  let c4 ←
+    goldilocks.dot3_raw (Array.make 3#usize [ d0, d1, a2 ])
+      (Array.make 3#usize [ a4, a3, a2 ])
+  ok (Array.make 5#usize [ c0, c1, c2, c3, c4 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::mul_base]:
+    Source: 'src/goldilocks/mod.rs', lines 1338:4-1346:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.mul_base
+  (self : goldilocks.GoldilocksExt5) (r : goldilocks.Goldilocks) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  let i ← Array.index_usize self 0#usize
+  let i1 ← goldilocks.mul_raw i r
+  let i2 ← Array.index_usize self 1#usize
+  let i3 ← goldilocks.mul_raw i2 r
+  let i4 ← Array.index_usize self 2#usize
+  let i5 ← goldilocks.mul_raw i4 r
+  let i6 ← Array.index_usize self 3#usize
+  let i7 ← goldilocks.mul_raw i6 r
+  let i8 ← Array.index_usize self 4#usize
+  let i9 ← goldilocks.mul_raw i8 r
+  ok (Array.make 5#usize [ i1, i3, i5, i7, i9 ])
+
+/-- [solmath_fields::goldilocks::frob2]:
+    Source: 'src/goldilocks/mod.rs', lines 1567:0-1575:1 -/
+def goldilocks.frob2
+  (a : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
+  let i ← Array.index_usize a 0#usize
+  let i1 ← Array.index_usize a 1#usize
+  let i2 ← goldilocks.mul_raw i1 goldilocks.ZETA2
+  let i3 ← Array.index_usize a 2#usize
+  let i4 ← goldilocks.mul_raw i3 goldilocks.ZETA4
+  let i5 ← Array.index_usize a 3#usize
+  let i6 ← goldilocks.mul_raw i5 goldilocks.ZETA
+  let i7 ← Array.index_usize a 4#usize
+  let i8 ← goldilocks.mul_raw i7 goldilocks.ZETA3
+  ok (Array.make 5#usize [ i, i2, i4, i6, i8 ])
+
+/-- [solmath_fields::goldilocks::frob1]:
+    Source: 'src/goldilocks/mod.rs', lines 1555:0-1563:1 -/
+def goldilocks.frob1
+  (a : goldilocks.GoldilocksExt5) : Result goldilocks.GoldilocksExt5 := do
+  let i ← Array.index_usize a 0#usize
+  let i1 ← Array.index_usize a 1#usize
+  let i2 ← goldilocks.mul_raw i1 goldilocks.ZETA
+  let i3 ← Array.index_usize a 2#usize
+  let i4 ← goldilocks.mul_raw i3 goldilocks.ZETA2
+  let i5 ← Array.index_usize a 3#usize
+  let i6 ← goldilocks.mul_raw i5 goldilocks.ZETA3
+  let i7 ← Array.index_usize a 4#usize
+  let i8 ← goldilocks.mul_raw i7 goldilocks.ZETA4
+  ok (Array.make 5#usize [ i, i2, i4, i6, i8 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::try_inv]:
+    Source: 'src/goldilocks/mod.rs', lines 1353:4-1374:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.try_inv
+  (self : goldilocks.GoldilocksExt5) :
+  Result (Option goldilocks.GoldilocksExt5)
+  := do
+  let f1 ← goldilocks.frob1 self
+  let f2 ← goldilocks.frob2 self
+  let p12 ← goldilocks.GoldilocksExt5.mul f1 f2
+  let p34 ← goldilocks.frob2 p12
+  let conj ← goldilocks.GoldilocksExt5.mul p12 p34
+  let i ← Array.index_usize conj 0#usize
+  let i1 ← Array.index_usize conj 4#usize
+  let i2 ← goldilocks.mul3_raw i1
+  let i3 ← Array.index_usize conj 3#usize
+  let i4 ← goldilocks.mul3_raw i3
+  let i5 ← Array.index_usize conj 2#usize
+  let i6 ← goldilocks.mul3_raw i5
+  let i7 ← Array.index_usize conj 1#usize
+  let i8 ← goldilocks.mul3_raw i7
+  let norm ←
+    goldilocks.dot5_raw self (Array.make 5#usize [ i, i2, i4, i6, i8 ])
+  let o ← goldilocks.Goldilocks.try_inv norm
+  match o with
+  | none => ok none
+  | some v => let ge ← goldilocks.GoldilocksExt5.mul_base conj v
+              ok (some ge)
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 1587:4-1602:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_coord_base_loop0.body
+  (k : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt5) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge k
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let g ← Slice.index_usize pb 0#usize
+      let i5 ← lift (UScalar.cast .U32 g)
+      let i6 ← lift (UScalar.cast .U64 i5)
+      let p ← lift (core.num.U64.wrapping_mul i4 i6)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i7 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i7)
+      let ge1 ← Slice.index_usize pa 1#usize
+      let i8 ← Array.index_usize ge1 k
+      let i9 ← lift (UScalar.cast .U32 i8)
+      let i10 ← lift (UScalar.cast .U64 i9)
+      let g1 ← Slice.index_usize pb 1#usize
+      let i11 ← lift (UScalar.cast .U32 g1)
+      let i12 ← lift (UScalar.cast .U64 i11)
+      let p1 ← lift (core.num.U64.wrapping_mul i10 i12)
+      let r02 ← lift (core.num.U64.wrapping_add r01 p1)
+      let i13 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h12 ← lift (core.num.U64.wrapping_add h11 i13)
+      let ge2 ← Slice.index_usize pa 2#usize
+      let i14 ← Array.index_usize ge2 k
+      let i15 ← lift (UScalar.cast .U32 i14)
+      let i16 ← lift (UScalar.cast .U64 i15)
+      let g2 ← Slice.index_usize pb 2#usize
+      let i17 ← lift (UScalar.cast .U32 g2)
+      let i18 ← lift (UScalar.cast .U64 i17)
+      let p2 ← lift (core.num.U64.wrapping_mul i16 i18)
+      let r03 ← lift (core.num.U64.wrapping_add r02 p2)
+      let i19 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h13 ← lift (core.num.U64.wrapping_add h12 i19)
+      let ge3 ← Slice.index_usize pa 3#usize
+      let i20 ← Array.index_usize ge3 k
+      let i21 ← lift (UScalar.cast .U32 i20)
+      let i22 ← lift (UScalar.cast .U64 i21)
+      let g3 ← Slice.index_usize pb 3#usize
+      let i23 ← lift (UScalar.cast .U32 g3)
+      let i24 ← lift (UScalar.cast .U64 i23)
+      let p3 ← lift (core.num.U64.wrapping_mul i22 i24)
+      let r04 ← lift (core.num.U64.wrapping_add r03 p3)
+      let i25 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h14 ← lift (core.num.U64.wrapping_add h13 i25)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r04, h14, pa1, pb1))
+    else ok (done (r0, h1, pa, pb))
+  else ok (done (r0, h1, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 1587:4-1602:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_coord_base_loop0
+  (k : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.ext5_dot_coord_base_loop0.body k
+      r01 h11 pa1 pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 1603:4-1609:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_coord_base_loop1.body
+  (k : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r0, h1))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r0, h1))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge k
+      let i1 ← lift (UScalar.cast .U32 i)
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let g ← Slice.index_usize pb 0#usize
+      let i3 ← lift (UScalar.cast .U32 g)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let p ← lift (core.num.U64.wrapping_mul i2 i4)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i5)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r01, h11, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 1603:4-1609:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_coord_base_loop1
+  (k : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.ext5_dot_coord_base_loop1.body k
+      r01 h11 pa1 pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 2:
+    Source: 'src/goldilocks/mod.rs', lines 1614:4-1629:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_coord_base_loop2.body
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt5) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge k
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let g ← Slice.index_usize pb 0#usize
+      let i5 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i4 i5)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i6 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i6)
+      let ge1 ← Slice.index_usize pa 1#usize
+      let i7 ← Array.index_usize ge1 k
+      let i8 ← lift (UScalar.cast .U32 i7)
+      let i9 ← lift (UScalar.cast .U64 i8)
+      let g1 ← Slice.index_usize pb 1#usize
+      let i10 ← lift (Std.U64.wrapping_shr g1 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i9 i10)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i11 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i11)
+      let ge2 ← Slice.index_usize pa 2#usize
+      let i12 ← Array.index_usize ge2 k
+      let i13 ← lift (UScalar.cast .U32 i12)
+      let i14 ← lift (UScalar.cast .U64 i13)
+      let g2 ← Slice.index_usize pb 2#usize
+      let i15 ← lift (Std.U64.wrapping_shr g2 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i14 i15)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i16 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i16)
+      let ge3 ← Slice.index_usize pa 3#usize
+      let i17 ← Array.index_usize ge3 k
+      let i18 ← lift (UScalar.cast .U32 i17)
+      let i19 ← lift (UScalar.cast .U64 i18)
+      let g3 ← Slice.index_usize pb 3#usize
+      let i20 ← lift (Std.U64.wrapping_shr g3 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i19 i20)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i21 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i21)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 2:
+    Source: 'src/goldilocks/mod.rs', lines 1614:4-1629:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_coord_base_loop2
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext5_dot_coord_base_loop2.body k
+      r11 h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 3:
+    Source: 'src/goldilocks/mod.rs', lines 1630:4-1636:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_coord_base_loop3.body
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge k
+      let i1 ← lift (UScalar.cast .U32 i)
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let g ← Slice.index_usize pb 0#usize
+      let i3 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i2 i3)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i4 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i4)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 3:
+    Source: 'src/goldilocks/mod.rs', lines 1630:4-1636:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_coord_base_loop3
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext5_dot_coord_base_loop3.body k
+      r11 h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 4:
+    Source: 'src/goldilocks/mod.rs', lines 1639:4-1654:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_coord_base_loop4.body
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt5) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge k
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let g ← Slice.index_usize pb 0#usize
+      let i4 ← lift (UScalar.cast .U32 g)
+      let i5 ← lift (UScalar.cast .U64 i4)
+      let p ← lift (core.num.U64.wrapping_mul i3 i5)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i6 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i6)
+      let ge1 ← Slice.index_usize pa 1#usize
+      let i7 ← Array.index_usize ge1 k
+      let i8 ← lift (Std.U64.wrapping_shr i7 32#u32)
+      let g1 ← Slice.index_usize pb 1#usize
+      let i9 ← lift (UScalar.cast .U32 g1)
+      let i10 ← lift (UScalar.cast .U64 i9)
+      let p1 ← lift (core.num.U64.wrapping_mul i8 i10)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i11 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i11)
+      let ge2 ← Slice.index_usize pa 2#usize
+      let i12 ← Array.index_usize ge2 k
+      let i13 ← lift (Std.U64.wrapping_shr i12 32#u32)
+      let g2 ← Slice.index_usize pb 2#usize
+      let i14 ← lift (UScalar.cast .U32 g2)
+      let i15 ← lift (UScalar.cast .U64 i14)
+      let p2 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i16 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i16)
+      let ge3 ← Slice.index_usize pa 3#usize
+      let i17 ← Array.index_usize ge3 k
+      let i18 ← lift (Std.U64.wrapping_shr i17 32#u32)
+      let g3 ← Slice.index_usize pb 3#usize
+      let i19 ← lift (UScalar.cast .U32 g3)
+      let i20 ← lift (UScalar.cast .U64 i19)
+      let p3 ← lift (core.num.U64.wrapping_mul i18 i20)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i21 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i21)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 4:
+    Source: 'src/goldilocks/mod.rs', lines 1639:4-1654:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_coord_base_loop4
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext5_dot_coord_base_loop4.body k
+      r11 h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 5:
+    Source: 'src/goldilocks/mod.rs', lines 1655:4-1661:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_coord_base_loop5.body
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge k
+      let i1 ← lift (Std.U64.wrapping_shr i 32#u32)
+      let g ← Slice.index_usize pb 0#usize
+      let i2 ← lift (UScalar.cast .U32 g)
+      let i3 ← lift (UScalar.cast .U64 i2)
+      let p ← lift (core.num.U64.wrapping_mul i1 i3)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i4 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i4)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 5:
+    Source: 'src/goldilocks/mod.rs', lines 1655:4-1661:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_coord_base_loop5
+  (k : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext5_dot_coord_base_loop5.body k
+      r11 h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 6:
+    Source: 'src/goldilocks/mod.rs', lines 1666:4-1681:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_coord_base_loop6.body
+  (k : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt5) × (Slice goldilocks.Goldilocks)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge k
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let g ← Slice.index_usize pb 0#usize
+      let i4 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i3 i4)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i5)
+      let ge1 ← Slice.index_usize pa 1#usize
+      let i6 ← Array.index_usize ge1 k
+      let i7 ← lift (Std.U64.wrapping_shr i6 32#u32)
+      let g1 ← Slice.index_usize pb 1#usize
+      let i8 ← lift (Std.U64.wrapping_shr g1 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i7 i8)
+      let r22 ← lift (core.num.U64.wrapping_add r21 p1)
+      let i9 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h32 ← lift (core.num.U64.wrapping_add h31 i9)
+      let ge2 ← Slice.index_usize pa 2#usize
+      let i10 ← Array.index_usize ge2 k
+      let i11 ← lift (Std.U64.wrapping_shr i10 32#u32)
+      let g2 ← Slice.index_usize pb 2#usize
+      let i12 ← lift (Std.U64.wrapping_shr g2 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i11 i12)
+      let r23 ← lift (core.num.U64.wrapping_add r22 p2)
+      let i13 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h33 ← lift (core.num.U64.wrapping_add h32 i13)
+      let ge3 ← Slice.index_usize pa 3#usize
+      let i14 ← Array.index_usize ge3 k
+      let i15 ← lift (Std.U64.wrapping_shr i14 32#u32)
+      let g3 ← Slice.index_usize pb 3#usize
+      let i16 ← lift (Std.U64.wrapping_shr g3 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i15 i16)
+      let r24 ← lift (core.num.U64.wrapping_add r23 p3)
+      let i17 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h34 ← lift (core.num.U64.wrapping_add h33 i17)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 4#usize }
+      ok (cont (r24, h34, pa1, pb1))
+    else ok (done (r2, h3, pa, pb))
+  else ok (done (r2, h3, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 6:
+    Source: 'src/goldilocks/mod.rs', lines 1666:4-1681:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_coord_base_loop6
+  (k : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.Goldilocks))
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.ext5_dot_coord_base_loop6.body k
+      r21 h31 pa1 pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop body 7:
+    Source: 'src/goldilocks/mod.rs', lines 1682:4-1688:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_coord_base_loop7.body
+  (k : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.Goldilocks)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r2, h3))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r2, h3))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge k
+      let i1 ← lift (Std.U64.wrapping_shr i 32#u32)
+      let g ← Slice.index_usize pb 0#usize
+      let i2 ← lift (Std.U64.wrapping_shr g 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i1 i2)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i3 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i3)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) pb { start := 1#usize }
+      ok (cont (r21, h31, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]: loop 7:
+    Source: 'src/goldilocks/mod.rs', lines 1682:4-1688:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_coord_base_loop7
+  (k : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.Goldilocks) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.ext5_dot_coord_base_loop7.body k
+      r21 h31 pa1 pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_coord_base]:
+    Source: 'src/goldilocks/mod.rs', lines 1579:0-1690:1 -/
+def goldilocks.ext5_dot_coord_base
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.Goldilocks)
+  (k : Std.Usize) :
+  Result Std.U64
+  := do
+  if k >= 5#usize
+  then ok 0#u64
+  else
+    let (r0, h1, pa, pb) ←
+      goldilocks.ext5_dot_coord_base_loop0 k 0#u64 0#u64 a b
+    let (r01, h11) ← goldilocks.ext5_dot_coord_base_loop1 k r0 h1 pa pb
+    let (r1, h2, pa1, pb1) ←
+      goldilocks.ext5_dot_coord_base_loop2 k 0#u64 0#u64 a b
+    let (r11, h21) ← goldilocks.ext5_dot_coord_base_loop3 k r1 h2 pa1 pb1
+    let (r12, h22, pa2, pb2) ←
+      goldilocks.ext5_dot_coord_base_loop4 k r11 h21 a b
+    let (r13, h23) ← goldilocks.ext5_dot_coord_base_loop5 k r12 h22 pa2 pb2
+    let (r2, h3, pa3, pb3) ←
+      goldilocks.ext5_dot_coord_base_loop6 k 0#u64 0#u64 a b
+    let (r21, h31) ← goldilocks.ext5_dot_coord_base_loop7 k r2 h3 pa3 pb3
+    goldilocks.finish_4pass r01 h11 r13 h23 r21 h31
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 1399:12-1403:13
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt5.dot_base_loop0_loop0.body
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.Goldilocks)
+  (chunk : Std.Usize) (acc : Array Std.U64 5#usize) (k : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 5#usize) × Std.Usize) (Array Std.U64
+    5#usize))
+  := do
+  if k < 5#usize
+  then
+    let s ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice
+        goldilocks.GoldilocksExt5) a { «end» := chunk }
+    let s1 ←
+      core.slice.index.Slice.index
+        (core.slice.index.SliceIndexRangeToUsizeSlice goldilocks.Goldilocks) b
+        { «end» := chunk }
+    let part ← goldilocks.ext5_dot_coord_base s s1 k
+    let i ← Array.index_usize acc k
+    let i1 ← goldilocks.add_raw i part
+    let a1 ← Array.update acc k i1
+    let k1 ← lift (core.num.Usize.wrapping_add k 1#usize)
+    ok (cont (a1, k1))
+  else ok (done acc)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 1399:12-1403:13
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt5.dot_base_loop0_loop0
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.Goldilocks)
+  (acc : Array Std.U64 5#usize) (chunk : Std.Usize) (k : Std.Usize) :
+  Result (Array Std.U64 5#usize)
+  := do
+  loop
+    (fun (acc1, k1) => goldilocks.GoldilocksExt5.dot_base_loop0_loop0.body a b
+      chunk acc1 k1)
+    (acc, k)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 1392:8-1406:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt5.dot_base_loop0.body
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.Goldilocks)
+  (acc : Array Std.U64 5#usize) :
+  Result (ControlFlow ((Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.Goldilocks) × (Array Std.U64 5#usize)) (Array Std.U64 5#usize))
+  := do
+  let b1 ← core.slice.Slice.is_empty a
+  if b1
+  then ok (done acc)
+  else
+    let b2 ← core.slice.Slice.is_empty b
+    if b2
+    then ok (done acc)
+    else
+      let i := Slice.len a
+      let chunk ←
+        if i > 1048576#usize
+        then ok 1048576#usize
+        else ok (Slice.len a)
+      let acc1 ←
+        goldilocks.GoldilocksExt5.dot_base_loop0_loop0 a b acc chunk 0#usize
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) a { start := chunk }
+      let b3 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.Goldilocks) b { start := chunk }
+      ok (cont (a1, b3, acc1))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 1392:8-1406:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt5.dot_base_loop0
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.Goldilocks)
+  (acc : Array Std.U64 5#usize) :
+  Result (Array Std.U64 5#usize)
+  := do
+  loop
+    (fun (a1, b1, acc1) => goldilocks.GoldilocksExt5.dot_base_loop0.body a1 b1
+      acc1)
+    (a, b, acc)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_base]:
+    Source: 'src/goldilocks/mod.rs', lines 1387:4-1408:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.dot_base
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.Goldilocks) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.GoldilocksExt5) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.Goldilocks) b { «end» := n }
+  let acc := Array.repeat 5#usize 0#u64
+  let acc1 ← goldilocks.GoldilocksExt5.dot_base_loop0 a1 b1 acc
+  ok acc1
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 1702:4-1717:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_pair_loop0.body
+  (ka : Std.Usize) (kb : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.GoldilocksExt5)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt5) × (Slice goldilocks.GoldilocksExt5)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge ka
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i5 ← Array.index_usize ge1 kb
+      let i6 ← lift (UScalar.cast .U32 i5)
+      let i7 ← lift (UScalar.cast .U64 i6)
+      let p ← lift (core.num.U64.wrapping_mul i4 i7)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i8 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i8)
+      let ge2 ← Slice.index_usize pa 1#usize
+      let i9 ← Array.index_usize ge2 ka
+      let i10 ← lift (UScalar.cast .U32 i9)
+      let i11 ← lift (UScalar.cast .U64 i10)
+      let ge3 ← Slice.index_usize pb 1#usize
+      let i12 ← Array.index_usize ge3 kb
+      let i13 ← lift (UScalar.cast .U32 i12)
+      let i14 ← lift (UScalar.cast .U64 i13)
+      let p1 ← lift (core.num.U64.wrapping_mul i11 i14)
+      let r02 ← lift (core.num.U64.wrapping_add r01 p1)
+      let i15 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h12 ← lift (core.num.U64.wrapping_add h11 i15)
+      let ge4 ← Slice.index_usize pa 2#usize
+      let i16 ← Array.index_usize ge4 ka
+      let i17 ← lift (UScalar.cast .U32 i16)
+      let i18 ← lift (UScalar.cast .U64 i17)
+      let ge5 ← Slice.index_usize pb 2#usize
+      let i19 ← Array.index_usize ge5 kb
+      let i20 ← lift (UScalar.cast .U32 i19)
+      let i21 ← lift (UScalar.cast .U64 i20)
+      let p2 ← lift (core.num.U64.wrapping_mul i18 i21)
+      let r03 ← lift (core.num.U64.wrapping_add r02 p2)
+      let i22 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h13 ← lift (core.num.U64.wrapping_add h12 i22)
+      let ge6 ← Slice.index_usize pa 3#usize
+      let i23 ← Array.index_usize ge6 ka
+      let i24 ← lift (UScalar.cast .U32 i23)
+      let i25 ← lift (UScalar.cast .U64 i24)
+      let ge7 ← Slice.index_usize pb 3#usize
+      let i26 ← Array.index_usize ge7 kb
+      let i27 ← lift (UScalar.cast .U32 i26)
+      let i28 ← lift (UScalar.cast .U64 i27)
+      let p3 ← lift (core.num.U64.wrapping_mul i25 i28)
+      let r04 ← lift (core.num.U64.wrapping_add r03 p3)
+      let i29 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h14 ← lift (core.num.U64.wrapping_add h13 i29)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pb { start := 4#usize }
+      ok (cont (r04, h14, pa1, pb1))
+    else ok (done (r0, h1, pa, pb))
+  else ok (done (r0, h1, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 1702:4-1717:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_pair_loop0
+  (ka : Std.Usize) (kb : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.GoldilocksExt5))
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.ext5_dot_pair_loop0.body ka kb r01
+      h11 pa1 pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 1718:4-1724:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_pair_loop1.body
+  (ka : Std.Usize) (kb : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.GoldilocksExt5)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r0, h1))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r0, h1))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge ka
+      let i1 ← lift (UScalar.cast .U32 i)
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i3 ← Array.index_usize ge1 kb
+      let i4 ← lift (UScalar.cast .U32 i3)
+      let i5 ← lift (UScalar.cast .U64 i4)
+      let p ← lift (core.num.U64.wrapping_mul i2 i5)
+      let r01 ← lift (core.num.U64.wrapping_add r0 p)
+      let i6 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h11 ← lift (core.num.U64.wrapping_add h1 i6)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pb { start := 1#usize }
+      ok (cont (r01, h11, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 1718:4-1724:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_pair_loop1
+  (ka : Std.Usize) (kb : Std.Usize) (r0 : Std.U64) (h1 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r01, h11, pa1, pb1) => goldilocks.ext5_dot_pair_loop1.body ka kb r01
+      h11 pa1 pb1)
+    (r0, h1, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 2:
+    Source: 'src/goldilocks/mod.rs', lines 1729:4-1744:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_pair_loop2.body
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.GoldilocksExt5)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt5) × (Slice goldilocks.GoldilocksExt5)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge ka
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i5 ← Array.index_usize ge1 kb
+      let i6 ← lift (Std.U64.wrapping_shr i5 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i4 i6)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i7 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i7)
+      let ge2 ← Slice.index_usize pa 1#usize
+      let i8 ← Array.index_usize ge2 ka
+      let i9 ← lift (UScalar.cast .U32 i8)
+      let i10 ← lift (UScalar.cast .U64 i9)
+      let ge3 ← Slice.index_usize pb 1#usize
+      let i11 ← Array.index_usize ge3 kb
+      let i12 ← lift (Std.U64.wrapping_shr i11 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i10 i12)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i13 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i13)
+      let ge4 ← Slice.index_usize pa 2#usize
+      let i14 ← Array.index_usize ge4 ka
+      let i15 ← lift (UScalar.cast .U32 i14)
+      let i16 ← lift (UScalar.cast .U64 i15)
+      let ge5 ← Slice.index_usize pb 2#usize
+      let i17 ← Array.index_usize ge5 kb
+      let i18 ← lift (Std.U64.wrapping_shr i17 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i16 i18)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i19 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i19)
+      let ge6 ← Slice.index_usize pa 3#usize
+      let i20 ← Array.index_usize ge6 ka
+      let i21 ← lift (UScalar.cast .U32 i20)
+      let i22 ← lift (UScalar.cast .U64 i21)
+      let ge7 ← Slice.index_usize pb 3#usize
+      let i23 ← Array.index_usize ge7 kb
+      let i24 ← lift (Std.U64.wrapping_shr i23 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i22 i24)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i25 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i25)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 2:
+    Source: 'src/goldilocks/mod.rs', lines 1729:4-1744:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_pair_loop2
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.GoldilocksExt5))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext5_dot_pair_loop2.body ka kb r11
+      h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 3:
+    Source: 'src/goldilocks/mod.rs', lines 1745:4-1751:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_pair_loop3.body
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.GoldilocksExt5)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge ka
+      let i1 ← lift (UScalar.cast .U32 i)
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i3 ← Array.index_usize ge1 kb
+      let i4 ← lift (Std.U64.wrapping_shr i3 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i2 i4)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i5)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 3:
+    Source: 'src/goldilocks/mod.rs', lines 1745:4-1751:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_pair_loop3
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext5_dot_pair_loop3.body ka kb r11
+      h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 4:
+    Source: 'src/goldilocks/mod.rs', lines 1754:4-1769:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_pair_loop4.body
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.GoldilocksExt5)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt5) × (Slice goldilocks.GoldilocksExt5)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge ka
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i4 ← Array.index_usize ge1 kb
+      let i5 ← lift (UScalar.cast .U32 i4)
+      let i6 ← lift (UScalar.cast .U64 i5)
+      let p ← lift (core.num.U64.wrapping_mul i3 i6)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i7 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i7)
+      let ge2 ← Slice.index_usize pa 1#usize
+      let i8 ← Array.index_usize ge2 ka
+      let i9 ← lift (Std.U64.wrapping_shr i8 32#u32)
+      let ge3 ← Slice.index_usize pb 1#usize
+      let i10 ← Array.index_usize ge3 kb
+      let i11 ← lift (UScalar.cast .U32 i10)
+      let i12 ← lift (UScalar.cast .U64 i11)
+      let p1 ← lift (core.num.U64.wrapping_mul i9 i12)
+      let r12 ← lift (core.num.U64.wrapping_add r11 p1)
+      let i13 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h22 ← lift (core.num.U64.wrapping_add h21 i13)
+      let ge4 ← Slice.index_usize pa 2#usize
+      let i14 ← Array.index_usize ge4 ka
+      let i15 ← lift (Std.U64.wrapping_shr i14 32#u32)
+      let ge5 ← Slice.index_usize pb 2#usize
+      let i16 ← Array.index_usize ge5 kb
+      let i17 ← lift (UScalar.cast .U32 i16)
+      let i18 ← lift (UScalar.cast .U64 i17)
+      let p2 ← lift (core.num.U64.wrapping_mul i15 i18)
+      let r13 ← lift (core.num.U64.wrapping_add r12 p2)
+      let i19 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h23 ← lift (core.num.U64.wrapping_add h22 i19)
+      let ge6 ← Slice.index_usize pa 3#usize
+      let i20 ← Array.index_usize ge6 ka
+      let i21 ← lift (Std.U64.wrapping_shr i20 32#u32)
+      let ge7 ← Slice.index_usize pb 3#usize
+      let i22 ← Array.index_usize ge7 kb
+      let i23 ← lift (UScalar.cast .U32 i22)
+      let i24 ← lift (UScalar.cast .U64 i23)
+      let p3 ← lift (core.num.U64.wrapping_mul i21 i24)
+      let r14 ← lift (core.num.U64.wrapping_add r13 p3)
+      let i25 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h24 ← lift (core.num.U64.wrapping_add h23 i25)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pb { start := 4#usize }
+      ok (cont (r14, h24, pa1, pb1))
+    else ok (done (r1, h2, pa, pb))
+  else ok (done (r1, h2, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 4:
+    Source: 'src/goldilocks/mod.rs', lines 1754:4-1769:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_pair_loop4
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.GoldilocksExt5))
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext5_dot_pair_loop4.body ka kb r11
+      h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 5:
+    Source: 'src/goldilocks/mod.rs', lines 1770:4-1776:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_pair_loop5.body
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.GoldilocksExt5)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r1, h2))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r1, h2))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge ka
+      let i1 ← lift (Std.U64.wrapping_shr i 32#u32)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize ge1 kb
+      let i3 ← lift (UScalar.cast .U32 i2)
+      let i4 ← lift (UScalar.cast .U64 i3)
+      let p ← lift (core.num.U64.wrapping_mul i1 i4)
+      let r11 ← lift (core.num.U64.wrapping_add r1 p)
+      let i5 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h21 ← lift (core.num.U64.wrapping_add h2 i5)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pb { start := 1#usize }
+      ok (cont (r11, h21, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 5:
+    Source: 'src/goldilocks/mod.rs', lines 1770:4-1776:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_pair_loop5
+  (ka : Std.Usize) (kb : Std.Usize) (r1 : Std.U64) (h2 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r11, h21, pa1, pb1) => goldilocks.ext5_dot_pair_loop5.body ka kb r11
+      h21 pa1 pb1)
+    (r1, h2, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 6:
+    Source: 'src/goldilocks/mod.rs', lines 1781:4-1796:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_pair_loop6.body
+  (ka : Std.Usize) (kb : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.GoldilocksExt5)) (Std.U64 × Std.U64 × (Slice
+    goldilocks.GoldilocksExt5) × (Slice goldilocks.GoldilocksExt5)))
+  := do
+  let i := Slice.len pa
+  if i >= 4#usize
+  then
+    let i1 := Slice.len pb
+    if i1 >= 4#usize
+    then
+      let ge ← Slice.index_usize pa 0#usize
+      let i2 ← Array.index_usize ge ka
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i4 ← Array.index_usize ge1 kb
+      let i5 ← lift (Std.U64.wrapping_shr i4 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i3 i5)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i6 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i6)
+      let ge2 ← Slice.index_usize pa 1#usize
+      let i7 ← Array.index_usize ge2 ka
+      let i8 ← lift (Std.U64.wrapping_shr i7 32#u32)
+      let ge3 ← Slice.index_usize pb 1#usize
+      let i9 ← Array.index_usize ge3 kb
+      let i10 ← lift (Std.U64.wrapping_shr i9 32#u32)
+      let p1 ← lift (core.num.U64.wrapping_mul i8 i10)
+      let r22 ← lift (core.num.U64.wrapping_add r21 p1)
+      let i11 ← lift (Std.U64.wrapping_shr p1 32#u32)
+      let h32 ← lift (core.num.U64.wrapping_add h31 i11)
+      let ge4 ← Slice.index_usize pa 2#usize
+      let i12 ← Array.index_usize ge4 ka
+      let i13 ← lift (Std.U64.wrapping_shr i12 32#u32)
+      let ge5 ← Slice.index_usize pb 2#usize
+      let i14 ← Array.index_usize ge5 kb
+      let i15 ← lift (Std.U64.wrapping_shr i14 32#u32)
+      let p2 ← lift (core.num.U64.wrapping_mul i13 i15)
+      let r23 ← lift (core.num.U64.wrapping_add r22 p2)
+      let i16 ← lift (Std.U64.wrapping_shr p2 32#u32)
+      let h33 ← lift (core.num.U64.wrapping_add h32 i16)
+      let ge6 ← Slice.index_usize pa 3#usize
+      let i17 ← Array.index_usize ge6 ka
+      let i18 ← lift (Std.U64.wrapping_shr i17 32#u32)
+      let ge7 ← Slice.index_usize pb 3#usize
+      let i19 ← Array.index_usize ge7 kb
+      let i20 ← lift (Std.U64.wrapping_shr i19 32#u32)
+      let p3 ← lift (core.num.U64.wrapping_mul i18 i20)
+      let r24 ← lift (core.num.U64.wrapping_add r23 p3)
+      let i21 ← lift (Std.U64.wrapping_shr p3 32#u32)
+      let h34 ← lift (core.num.U64.wrapping_add h33 i21)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 4#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pb { start := 4#usize }
+      ok (cont (r24, h34, pa1, pb1))
+    else ok (done (r2, h3, pa, pb))
+  else ok (done (r2, h3, pa, pb))
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 6:
+    Source: 'src/goldilocks/mod.rs', lines 1781:4-1796:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_pair_loop6
+  (ka : Std.Usize) (kb : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.GoldilocksExt5))
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.ext5_dot_pair_loop6.body ka kb r21
+      h31 pa1 pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop body 7:
+    Source: 'src/goldilocks/mod.rs', lines 1797:4-1803:5 -/
+@[rust_loop_body]
+def goldilocks.ext5_dot_pair_loop7.body
+  (ka : Std.Usize) (kb : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (ControlFlow (Std.U64 × Std.U64 × (Slice goldilocks.GoldilocksExt5)
+    × (Slice goldilocks.GoldilocksExt5)) (Std.U64 × Std.U64))
+  := do
+  let b ← core.slice.Slice.is_empty pa
+  if b
+  then ok (done (r2, h3))
+  else
+    let b1 ← core.slice.Slice.is_empty pb
+    if b1
+    then ok (done (r2, h3))
+    else
+      let ge ← Slice.index_usize pa 0#usize
+      let i ← Array.index_usize ge ka
+      let i1 ← lift (Std.U64.wrapping_shr i 32#u32)
+      let ge1 ← Slice.index_usize pb 0#usize
+      let i2 ← Array.index_usize ge1 kb
+      let i3 ← lift (Std.U64.wrapping_shr i2 32#u32)
+      let p ← lift (core.num.U64.wrapping_mul i1 i3)
+      let r21 ← lift (core.num.U64.wrapping_add r2 p)
+      let i4 ← lift (Std.U64.wrapping_shr p 32#u32)
+      let h31 ← lift (core.num.U64.wrapping_add h3 i4)
+      let pa1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pa { start := 1#usize }
+      let pb1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) pb { start := 1#usize }
+      ok (cont (r21, h31, pa1, pb1))
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]: loop 7:
+    Source: 'src/goldilocks/mod.rs', lines 1797:4-1803:5 -/
+@[rust_loop]
+def goldilocks.ext5_dot_pair_loop7
+  (ka : Std.Usize) (kb : Std.Usize) (r2 : Std.U64) (h3 : Std.U64)
+  (pa : Slice goldilocks.GoldilocksExt5) (pb : Slice goldilocks.GoldilocksExt5)
+  :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r21, h31, pa1, pb1) => goldilocks.ext5_dot_pair_loop7.body ka kb r21
+      h31 pa1 pb1)
+    (r2, h3, pa, pb)
+
+/-- [solmath_fields::goldilocks::ext5_dot_pair]:
+    Source: 'src/goldilocks/mod.rs', lines 1694:0-1805:1 -/
+def goldilocks.ext5_dot_pair
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.GoldilocksExt5)
+  (ka : Std.Usize) (kb : Std.Usize) :
+  Result Std.U64
+  := do
+  if ka >= 5#usize
+  then ok 0#u64
+  else
+    if kb >= 5#usize
+    then ok 0#u64
+    else
+      let (r0, h1, pa, pb) ←
+        goldilocks.ext5_dot_pair_loop0 ka kb 0#u64 0#u64 a b
+      let (r01, h11) ← goldilocks.ext5_dot_pair_loop1 ka kb r0 h1 pa pb
+      let (r1, h2, pa1, pb1) ←
+        goldilocks.ext5_dot_pair_loop2 ka kb 0#u64 0#u64 a b
+      let (r11, h21) ← goldilocks.ext5_dot_pair_loop3 ka kb r1 h2 pa1 pb1
+      let (r12, h22, pa2, pb2) ←
+        goldilocks.ext5_dot_pair_loop4 ka kb r11 h21 a b
+      let (r13, h23) ← goldilocks.ext5_dot_pair_loop5 ka kb r12 h22 pa2 pb2
+      let (r2, h3, pa3, pb3) ←
+        goldilocks.ext5_dot_pair_loop6 ka kb 0#u64 0#u64 a b
+      let (r21, h31) ← goldilocks.ext5_dot_pair_loop7 ka kb r2 h3 pa3 pb3
+      goldilocks.finish_4pass r01 h11 r13 h23 r21 h31
+
+/-- [solmath_fields::goldilocks::ext5_dot_chunk]:
+    Source: 'src/goldilocks/mod.rs', lines 1808:0-1843:1 -/
+def goldilocks.ext5_dot_chunk
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.GoldilocksExt5) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  let d0 ← goldilocks.ext5_dot_pair a b 0#usize 0#usize
+  let i ← goldilocks.ext5_dot_pair a b 0#usize 1#usize
+  let i1 ← goldilocks.ext5_dot_pair a b 1#usize 0#usize
+  let d1 ← goldilocks.add_raw i i1
+  let i2 ← goldilocks.ext5_dot_pair a b 0#usize 2#usize
+  let i3 ← goldilocks.ext5_dot_pair a b 1#usize 1#usize
+  let i4 ← goldilocks.add_raw i2 i3
+  let i5 ← goldilocks.ext5_dot_pair a b 2#usize 0#usize
+  let d2 ← goldilocks.add_raw i4 i5
+  let i6 ← goldilocks.ext5_dot_pair a b 0#usize 3#usize
+  let i7 ← goldilocks.ext5_dot_pair a b 1#usize 2#usize
+  let i8 ← goldilocks.add_raw i6 i7
+  let i9 ← goldilocks.ext5_dot_pair a b 2#usize 1#usize
+  let i10 ← goldilocks.ext5_dot_pair a b 3#usize 0#usize
+  let i11 ← goldilocks.add_raw i9 i10
+  let d3 ← goldilocks.add_raw i8 i11
+  let i12 ← goldilocks.ext5_dot_pair a b 0#usize 4#usize
+  let i13 ← goldilocks.ext5_dot_pair a b 1#usize 3#usize
+  let i14 ← goldilocks.add_raw i12 i13
+  let i15 ← goldilocks.ext5_dot_pair a b 2#usize 2#usize
+  let i16 ← goldilocks.ext5_dot_pair a b 3#usize 1#usize
+  let i17 ← goldilocks.add_raw i15 i16
+  let i18 ← goldilocks.add_raw i14 i17
+  let i19 ← goldilocks.ext5_dot_pair a b 4#usize 0#usize
+  let d4 ← goldilocks.add_raw i18 i19
+  let i20 ← goldilocks.ext5_dot_pair a b 1#usize 4#usize
+  let i21 ← goldilocks.ext5_dot_pair a b 2#usize 3#usize
+  let i22 ← goldilocks.add_raw i20 i21
+  let i23 ← goldilocks.ext5_dot_pair a b 3#usize 2#usize
+  let i24 ← goldilocks.ext5_dot_pair a b 4#usize 1#usize
+  let i25 ← goldilocks.add_raw i23 i24
+  let d5 ← goldilocks.add_raw i22 i25
+  let i26 ← goldilocks.ext5_dot_pair a b 2#usize 4#usize
+  let i27 ← goldilocks.ext5_dot_pair a b 3#usize 3#usize
+  let i28 ← goldilocks.add_raw i26 i27
+  let i29 ← goldilocks.ext5_dot_pair a b 4#usize 2#usize
+  let d6 ← goldilocks.add_raw i28 i29
+  let i30 ← goldilocks.ext5_dot_pair a b 3#usize 4#usize
+  let i31 ← goldilocks.ext5_dot_pair a b 4#usize 3#usize
+  let d7 ← goldilocks.add_raw i30 i31
+  let d8 ← goldilocks.ext5_dot_pair a b 4#usize 4#usize
+  let i32 ← goldilocks.mul3_raw d5
+  let i33 ← goldilocks.add_raw d0 i32
+  let i34 ← goldilocks.mul3_raw d6
+  let i35 ← goldilocks.add_raw d1 i34
+  let i36 ← goldilocks.mul3_raw d7
+  let i37 ← goldilocks.add_raw d2 i36
+  let i38 ← goldilocks.mul3_raw d8
+  let i39 ← goldilocks.add_raw d3 i38
+  ok (Array.make 5#usize [ i33, i35, i37, i39, d4 ])
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_product]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 1431:8-1437:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt5.dot_product_loop.body
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.GoldilocksExt5)
+  (acc : goldilocks.GoldilocksExt5) :
+  Result (ControlFlow ((Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.GoldilocksExt5) × goldilocks.GoldilocksExt5)
+    goldilocks.GoldilocksExt5)
+  := do
+  let b1 ← core.slice.Slice.is_empty a
+  if b1
+  then ok (done acc)
+  else
+    let b2 ← core.slice.Slice.is_empty b
+    if b2
+    then ok (done acc)
+    else
+      let i := Slice.len a
+      let chunk ←
+        if i > 524288#usize
+        then ok 524288#usize
+        else ok (Slice.len a)
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          goldilocks.GoldilocksExt5) a { «end» := chunk }
+      let s1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          goldilocks.GoldilocksExt5) b { «end» := chunk }
+      let part ← goldilocks.ext5_dot_chunk s s1
+      let acc1 ← goldilocks.GoldilocksExt5.add acc part
+      let a1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) a { start := chunk }
+      let b3 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice
+          goldilocks.GoldilocksExt5) b { start := chunk }
+      ok (cont (a1, b3, acc1))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_product]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 1431:8-1437:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt5.dot_product_loop
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.GoldilocksExt5)
+  (acc : goldilocks.GoldilocksExt5) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  loop
+    (fun (a1, b1, acc1) => goldilocks.GoldilocksExt5.dot_product_loop.body a1
+      b1 acc1)
+    (a, b, acc)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::dot_product]:
+    Source: 'src/goldilocks/mod.rs', lines 1426:4-1439:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.dot_product
+  (a : Slice goldilocks.GoldilocksExt5) (b : Slice goldilocks.GoldilocksExt5) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  let n ← if i < i1
+            then ok (Slice.len a)
+            else ok (Slice.len b)
+  let a1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.GoldilocksExt5) a { «end» := n }
+  let b1 ←
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
+      goldilocks.GoldilocksExt5) b { «end» := n }
+  goldilocks.GoldilocksExt5.dot_product_loop a1 b1
+    goldilocks.GoldilocksExt5.ZERO
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 1469:8-1473:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt5.batch_inv_loop0.body
+  (vals : Slice goldilocks.GoldilocksExt5) (n : Std.Usize)
+  (scratch : Slice goldilocks.GoldilocksExt5) (acc : goldilocks.GoldilocksExt5)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Slice goldilocks.GoldilocksExt5) ×
+    goldilocks.GoldilocksExt5 × Std.Usize) ((Slice goldilocks.GoldilocksExt5)
+    × goldilocks.GoldilocksExt5))
+  := do
+  if i < n
+  then
+    let s ← Slice.update scratch i acc
+    let ge ← Slice.index_usize vals i
+    let acc1 ← goldilocks.GoldilocksExt5.mul acc ge
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (s, acc1, i1))
+  else ok (done (scratch, acc))
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 1469:8-1473:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt5.batch_inv_loop0
+  (vals : Slice goldilocks.GoldilocksExt5) (n : Std.Usize)
+  (scratch : Slice goldilocks.GoldilocksExt5) (acc : goldilocks.GoldilocksExt5)
+  (i : Std.Usize) :
+  Result ((Slice goldilocks.GoldilocksExt5) × goldilocks.GoldilocksExt5)
+  := do
+  loop
+    (fun (scratch1, acc1, i1) => goldilocks.GoldilocksExt5.batch_inv_loop0.body
+      vals n scratch1 acc1 i1)
+    (scratch, acc, i)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]: loop body 1:
+    Source: 'src/goldilocks/mod.rs', lines 1479:8-1484:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt5.batch_inv_loop1.body
+  (scratch : Slice goldilocks.GoldilocksExt5)
+  (vals : Slice goldilocks.GoldilocksExt5) (inv : goldilocks.GoldilocksExt5)
+  (j : Std.Usize) :
+  Result (ControlFlow ((Slice goldilocks.GoldilocksExt5) ×
+    goldilocks.GoldilocksExt5 × Std.Usize) (Slice goldilocks.GoldilocksExt5))
+  := do
+  if j > 0#usize
+  then
+    let j1 ← lift (core.num.Usize.wrapping_sub j 1#usize)
+    let cur ← Slice.index_usize vals j1
+    let ge ← Slice.index_usize scratch j1
+    let ge1 ← goldilocks.GoldilocksExt5.mul ge inv
+    let s ← Slice.update vals j1 ge1
+    let inv1 ← goldilocks.GoldilocksExt5.mul inv cur
+    ok (cont (s, inv1, j1))
+  else ok (done vals)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]: loop 1:
+    Source: 'src/goldilocks/mod.rs', lines 1479:8-1484:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt5.batch_inv_loop1
+  (vals : Slice goldilocks.GoldilocksExt5)
+  (scratch : Slice goldilocks.GoldilocksExt5) (inv : goldilocks.GoldilocksExt5)
+  (j : Std.Usize) :
+  Result (Slice goldilocks.GoldilocksExt5)
+  := do
+  loop
+    (fun (vals1, inv1, j1) => goldilocks.GoldilocksExt5.batch_inv_loop1.body
+      scratch vals1 inv1 j1)
+    (vals, inv, j)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::batch_inv]:
+    Source: 'src/goldilocks/mod.rs', lines 1458:4-1486:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.batch_inv
+  (vals : Slice goldilocks.GoldilocksExt5)
+  (scratch : Slice goldilocks.GoldilocksExt5) :
+  Result (Bool × (Slice goldilocks.GoldilocksExt5) × (Slice
+    goldilocks.GoldilocksExt5))
+  := do
+  let n := Slice.len vals
+  if n = 0#usize
+  then ok (true, vals, scratch)
+  else
+    let i := Slice.len scratch
+    if i < n
+    then ok (false, vals, scratch)
+    else
+      let (scratch1, index_mut_back) ←
+        core.slice.index.Slice.index_mut
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          goldilocks.GoldilocksExt5) scratch { «end» := n }
+      let (scratch2, acc) ←
+        goldilocks.GoldilocksExt5.batch_inv_loop0 vals n scratch1
+          goldilocks.GoldilocksExt5.ONE 0#usize
+      let o ← goldilocks.GoldilocksExt5.try_inv acc
+      match o with
+      | none =>
+        let scratch3 := index_mut_back scratch2
+        ok (false, vals, scratch3)
+      | some v =>
+        let vals1 ←
+          goldilocks.GoldilocksExt5.batch_inv_loop1 vals scratch2 v n
+        let scratch3 := index_mut_back scratch2
+        ok (true, vals1, scratch3)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::eval_poly]: loop body 0:
+    Source: 'src/goldilocks/mod.rs', lines 1512:8-1521:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.GoldilocksExt5.eval_poly_loop.body
+  (coeffs : Slice goldilocks.GoldilocksExt5) (b0 : Std.U64) (b1 : Std.U64)
+  (b2 : Std.U64) (b3 : Std.U64) (b4 : Std.U64) (tb1 : Std.U64) (tb2 : Std.U64)
+  (tb3 : Std.U64) (tb4 : Std.U64) (a : Array Std.U64 5#usize) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 5#usize) × Std.Usize) (Array Std.U64
+    5#usize))
+  := do
+  if i > 0#usize
+  then
+    let i1 ← lift (core.num.Usize.wrapping_sub i 1#usize)
+    let ge ← Slice.index_usize coeffs i1
+    let i2 ←
+      goldilocks.dot5_raw a (Array.make 5#usize [ b0, tb4, tb3, tb2, tb1 ])
+    let i3 ← Array.index_usize ge 0#usize
+    let c0 ← goldilocks.add_raw i2 i3
+    let i4 ←
+      goldilocks.dot5_raw a (Array.make 5#usize [ b1, b0, tb4, tb3, tb2 ])
+    let i5 ← Array.index_usize ge 1#usize
+    let c1 ← goldilocks.add_raw i4 i5
+    let i6 ←
+      goldilocks.dot5_raw a (Array.make 5#usize [ b2, b1, b0, tb4, tb3 ])
+    let i7 ← Array.index_usize ge 2#usize
+    let c2 ← goldilocks.add_raw i6 i7
+    let i8 ←
+      goldilocks.dot5_raw a (Array.make 5#usize [ b3, b2, b1, b0, tb4 ])
+    let i9 ← Array.index_usize ge 3#usize
+    let c3 ← goldilocks.add_raw i8 i9
+    let i10 ←
+      goldilocks.dot5_raw a (Array.make 5#usize [ b4, b3, b2, b1, b0 ])
+    let i11 ← Array.index_usize ge 4#usize
+    let c4 ← goldilocks.add_raw i10 i11
+    ok (cont (Array.make 5#usize [ c0, c1, c2, c3, c4 ], i1))
+  else ok (done a)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::eval_poly]: loop 0:
+    Source: 'src/goldilocks/mod.rs', lines 1512:8-1521:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.GoldilocksExt5.eval_poly_loop
+  (coeffs : Slice goldilocks.GoldilocksExt5) (b0 : Std.U64) (b1 : Std.U64)
+  (b2 : Std.U64) (b3 : Std.U64) (b4 : Std.U64) (tb1 : Std.U64) (tb2 : Std.U64)
+  (tb3 : Std.U64) (tb4 : Std.U64) (a : Array Std.U64 5#usize) (i : Std.Usize) :
+  Result (Array Std.U64 5#usize)
+  := do
+  loop
+    (fun (a1, i1) => goldilocks.GoldilocksExt5.eval_poly_loop.body coeffs b0 b1
+      b2 b3 b4 tb1 tb2 tb3 tb4 a1 i1)
+    (a, i)
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::eval_poly]:
+    Source: 'src/goldilocks/mod.rs', lines 1500:4-1523:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.eval_poly
+  (coeffs : Slice goldilocks.GoldilocksExt5) (x : goldilocks.GoldilocksExt5) :
+  Result goldilocks.GoldilocksExt5
+  := do
+  let b0 ← Array.index_usize x 0#usize
+  let b1 ← Array.index_usize x 1#usize
+  let b2 ← Array.index_usize x 2#usize
+  let b3 ← Array.index_usize x 3#usize
+  let b4 ← Array.index_usize x 4#usize
+  let tb1 ← goldilocks.mul3_raw b1
+  let tb2 ← goldilocks.mul3_raw b2
+  let tb3 ← goldilocks.mul3_raw b3
+  let tb4 ← goldilocks.mul3_raw b4
+  let a := Array.repeat 5#usize 0#u64
+  let i := Slice.len coeffs
+  let a1 ←
+    goldilocks.GoldilocksExt5.eval_poly_loop coeffs b0 b1 b2 b3 b4 tb1 tb2 tb3
+      tb4 a i
+  ok a1
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::from_le_bytes]:
+    Source: 'src/goldilocks/mod.rs', lines 1527:4-1538:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.from_le_bytes
+  (b : Array Std.U8 40#usize) : Result (Option goldilocks.GoldilocksExt5) := do
+  let i ← Array.index_usize b 0#usize
+  let i1 ← Array.index_usize b 1#usize
+  let i2 ← Array.index_usize b 2#usize
+  let i3 ← Array.index_usize b 3#usize
+  let i4 ← Array.index_usize b 4#usize
+  let i5 ← Array.index_usize b 5#usize
+  let i6 ← Array.index_usize b 6#usize
+  let i7 ← Array.index_usize b 7#usize
+  let a0 ←
+    lift (core.num.U64.from_le_bytes
+      (Array.make 8#usize [ i, i1, i2, i3, i4, i5, i6, i7 ]))
+  let i8 ← Array.index_usize b 8#usize
+  let i9 ← Array.index_usize b 9#usize
+  let i10 ← Array.index_usize b 10#usize
+  let i11 ← Array.index_usize b 11#usize
+  let i12 ← Array.index_usize b 12#usize
+  let i13 ← Array.index_usize b 13#usize
+  let i14 ← Array.index_usize b 14#usize
+  let i15 ← Array.index_usize b 15#usize
+  let a1 ←
+    lift (core.num.U64.from_le_bytes
+      (Array.make 8#usize [ i8, i9, i10, i11, i12, i13, i14, i15 ]))
+  let i16 ← Array.index_usize b 16#usize
+  let i17 ← Array.index_usize b 17#usize
+  let i18 ← Array.index_usize b 18#usize
+  let i19 ← Array.index_usize b 19#usize
+  let i20 ← Array.index_usize b 20#usize
+  let i21 ← Array.index_usize b 21#usize
+  let i22 ← Array.index_usize b 22#usize
+  let i23 ← Array.index_usize b 23#usize
+  let a2 ←
+    lift (core.num.U64.from_le_bytes
+      (Array.make 8#usize [ i16, i17, i18, i19, i20, i21, i22, i23 ]))
+  let i24 ← Array.index_usize b 24#usize
+  let i25 ← Array.index_usize b 25#usize
+  let i26 ← Array.index_usize b 26#usize
+  let i27 ← Array.index_usize b 27#usize
+  let i28 ← Array.index_usize b 28#usize
+  let i29 ← Array.index_usize b 29#usize
+  let i30 ← Array.index_usize b 30#usize
+  let i31 ← Array.index_usize b 31#usize
+  let a3 ←
+    lift (core.num.U64.from_le_bytes
+      (Array.make 8#usize [ i24, i25, i26, i27, i28, i29, i30, i31 ]))
+  let i32 ← Array.index_usize b 32#usize
+  let i33 ← Array.index_usize b 33#usize
+  let i34 ← Array.index_usize b 34#usize
+  let i35 ← Array.index_usize b 35#usize
+  let i36 ← Array.index_usize b 36#usize
+  let i37 ← Array.index_usize b 37#usize
+  let i38 ← Array.index_usize b 38#usize
+  let i39 ← Array.index_usize b 39#usize
+  let a4 ←
+    lift (core.num.U64.from_le_bytes
+      (Array.make 8#usize [ i32, i33, i34, i35, i36, i37, i38, i39 ]))
+  if a0 < goldilocks.P
+  then
+    if a1 < goldilocks.P
+    then
+      if a2 < goldilocks.P
+      then
+        if a3 < goldilocks.P
+        then
+          if a4 < goldilocks.P
+          then ok (some (Array.make 5#usize [ a0, a1, a2, a3, a4 ]))
+          else ok none
+        else ok none
+      else ok none
+    else ok none
+  else ok none
+
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::GoldilocksExt5}::to_le_bytes]:
+    Source: 'src/goldilocks/mod.rs', lines 1542:4-1550:5
+    Visibility: public -/
+def goldilocks.GoldilocksExt5.to_le_bytes
+  (self : goldilocks.GoldilocksExt5) : Result (Array Std.U8 40#usize) := do
+  let out := Array.repeat 40#usize 0#u8
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out
+      { start := 0#usize, «end» := 8#usize }
+  let i ← Array.index_usize self 0#usize
+  let a ← lift (core.num.U64.to_le_bytes i)
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let out1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out1
+      { start := 8#usize, «end» := 16#usize }
+  let i1 ← Array.index_usize self 1#usize
+  let a1 ← lift (core.num.U64.to_le_bytes i1)
+  let s4 ← lift (Array.to_slice a1)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  let out2 := index_mut_back1 s5
+  let (s6, index_mut_back2) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out2
+      { start := 16#usize, «end» := 24#usize }
+  let i2 ← Array.index_usize self 2#usize
+  let a2 ← lift (core.num.U64.to_le_bytes i2)
+  let s7 ← lift (Array.to_slice a2)
+  let s8 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s6 s7
+  let out3 := index_mut_back2 s8
+  let (s9, index_mut_back3) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out3
+      { start := 24#usize, «end» := 32#usize }
+  let i3 ← Array.index_usize self 3#usize
+  let a3 ← lift (core.num.U64.to_le_bytes i3)
+  let s10 ← lift (Array.to_slice a3)
+  let s11 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s9 s10
+  let out4 := index_mut_back3 s11
+  let (s12, index_mut_back4) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) out4
+      { start := 32#usize, «end» := 40#usize }
+  let i4 ← Array.index_usize self 4#usize
+  let a4 ← lift (core.num.U64.to_le_bytes i4)
+  let s13 ← lift (Array.to_slice a4)
+  let s14 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s12 s13
+  ok (index_mut_back4 s14)
+
+/-- [solmath_fields::goldilocks::poseidon2::HALF_P_PLUS_1]
+    Source: 'src/goldilocks/poseidon2.rs', lines 12:0-12:49 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.HALF_P_PLUS_1 : Std.U64 := 9223372034707292161#u64
+
+/-- [solmath_fields::goldilocks::poseidon2::PM1_SHR2]
+    Source: 'src/goldilocks/poseidon2.rs', lines 13:0-13:38 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.PM1_SHR2 : Result Std.U64 := do
+  let i ← goldilocks.P - 1#u64
+  i >>> 2#u32
+
+/-- [solmath_fields::goldilocks::poseidon2::PM1_SHR3]
+    Source: 'src/goldilocks/poseidon2.rs', lines 14:0-14:38 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.PM1_SHR3 : Result Std.U64 := do
+  let i ← goldilocks.P - 1#u64
+  i >>> 3#u32
+
+/-- [solmath_fields::goldilocks::poseidon2::PM1_SHR4]
+    Source: 'src/goldilocks/poseidon2.rs', lines 15:0-15:38 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.PM1_SHR4 : Result Std.U64 := do
+  let i ← goldilocks.P - 1#u64
+  i >>> 4#u32
+
+/-- [solmath_fields::goldilocks::poseidon2::PM1_SHR5]
+    Source: 'src/goldilocks/poseidon2.rs', lines 16:0-16:38 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.PM1_SHR5 : Result Std.U64 := do
+  let i ← goldilocks.P - 1#u64
+  i >>> 5#u32
+
+/-- [solmath_fields::goldilocks::poseidon2::sbox]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 20:0-25:1 -/
+def goldilocks.poseidon2.sbox (x : Std.U64) : Result Std.U64 := do
+  let x2 ← goldilocks.square_raw x
+  let x3 ← goldilocks.mul_raw x2 x
+  let x6 ← goldilocks.square_raw x3
+  goldilocks.mul_raw x6 x
+
+/-- [solmath_fields::goldilocks::poseidon2::div2]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 29:0-32:1 -/
+def goldilocks.poseidon2.div2 (x : Std.U64) : Result Std.U64 := do
+  let r ← lift (x &&& 1#u64)
+  let i ← lift (Std.U64.wrapping_shr x 1#u32)
+  let i1 ←
+    lift (core.num.U64.wrapping_mul r goldilocks.poseidon2.HALF_P_PLUS_1)
+  ok (core.num.U64.wrapping_add i i1)
+
+/-- [solmath_fields::goldilocks::poseidon2::div4]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 36:0-39:1 -/
+def goldilocks.poseidon2.div4 (x : Std.U64) : Result Std.U64 := do
+  let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
+  let r ← lift (i &&& 3#u64)
+  let i1 ← lift (core.num.U64.wrapping_add x r)
+  let i2 ← lift (Std.U64.wrapping_shr i1 2#u32)
+  let i3 ← goldilocks.poseidon2.PM1_SHR2
+  let i4 ← lift (core.num.U64.wrapping_mul r i3)
+  ok (core.num.U64.wrapping_add i2 i4)
+
+/-- [solmath_fields::goldilocks::poseidon2::div8]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 43:0-46:1 -/
+def goldilocks.poseidon2.div8 (x : Std.U64) : Result Std.U64 := do
+  let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
+  let r ← lift (i &&& 7#u64)
+  let i1 ← lift (core.num.U64.wrapping_add x r)
+  let i2 ← lift (Std.U64.wrapping_shr i1 3#u32)
+  let i3 ← goldilocks.poseidon2.PM1_SHR3
+  let i4 ← lift (core.num.U64.wrapping_mul r i3)
+  ok (core.num.U64.wrapping_add i2 i4)
+
+/-- [solmath_fields::goldilocks::poseidon2::div16]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 50:0-53:1 -/
+def goldilocks.poseidon2.div16 (x : Std.U64) : Result Std.U64 := do
+  let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
+  let r ← lift (i &&& 15#u64)
+  let i1 ← lift (core.num.U64.wrapping_add x r)
+  let i2 ← lift (Std.U64.wrapping_shr i1 4#u32)
+  let i3 ← goldilocks.poseidon2.PM1_SHR4
+  let i4 ← lift (core.num.U64.wrapping_mul r i3)
+  ok (core.num.U64.wrapping_add i2 i4)
+
+/-- [solmath_fields::goldilocks::poseidon2::div32]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 57:0-60:1 -/
+def goldilocks.poseidon2.div32 (x : Std.U64) : Result Std.U64 := do
+  let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
+  let r ← lift (i &&& 31#u64)
+  let i1 ← lift (core.num.U64.wrapping_add x r)
+  let i2 ← lift (Std.U64.wrapping_shr i1 5#u32)
+  let i3 ← goldilocks.poseidon2.PM1_SHR5
+  let i4 ← lift (core.num.U64.wrapping_mul r i3)
+  ok (core.num.U64.wrapping_add i2 i4)
+
+/-- [solmath_fields::goldilocks::poseidon2::div2_32]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 64:0-67:1 -/
+def goldilocks.poseidon2.div2_32 (x : Std.U64) : Result Std.U64 := do
+  let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
+  let r ← lift (i &&& goldilocks.EPS)
+  let i1 ← lift (core.num.U64.wrapping_add x r)
+  let i2 ← lift (Std.U64.wrapping_shr i1 32#u32)
+  let i3 ← lift (core.num.U64.wrapping_mul r goldilocks.EPS)
+  ok (core.num.U64.wrapping_add i2 i3)
+
+/-- [solmath_fields::goldilocks::poseidon2::reduce_sum]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 72:0-78:1 -/
+def goldilocks.poseidon2.reduce_sum
+  (s_raw : Std.U64) (s_hi : Std.U64) : Result Std.U64 := do
+  let i ← lift (Std.U64.wrapping_shl s_hi 32#u32)
+  let s_lo ← lift (core.num.U64.wrapping_sub s_raw i)
+  let i1 ← lift (Std.U64.wrapping_shr s_lo 32#u32)
+  let m1 ← lift (core.num.U64.wrapping_add s_hi i1)
+  let i2 ← lift (s_lo &&& goldilocks.EPS)
+  let i3 ← lift (Std.U64.wrapping_shl m1 32#u32)
+  let lo ← lift (i2 ||| i3)
+  let hi ← lift (Std.U64.wrapping_shr m1 32#u32)
+  goldilocks.reduce_lo_hi lo hi
+
+/-- [solmath_fields::goldilocks::poseidon2::block4]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 83:0-95:1 -/
+def goldilocks.poseidon2.block4
+  (a : Std.U64) (b : Std.U64) (c : Std.U64) (d : Std.U64) :
+  Result (Array Std.U64 4#usize)
+  := do
+  let t01 ← goldilocks.add_raw a b
+  let t23 ← goldilocks.add_raw c d
+  let t0123 ← goldilocks.add_raw t01 t23
+  let t01123 ← goldilocks.add_raw t0123 b
+  let t01233 ← goldilocks.add_raw t0123 d
+  let i ← goldilocks.add_raw t01123 t01
+  let i1 ← goldilocks.add_raw c c
+  let i2 ← goldilocks.add_raw t01123 i1
+  let i3 ← goldilocks.add_raw t01233 t23
+  let i4 ← goldilocks.add_raw a a
+  let i5 ← goldilocks.add_raw t01233 i4
+  ok (Array.make 4#usize [ i, i2, i3, i5 ])
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::WIDTH]
+    Source: 'src/goldilocks/poseidon2.rs', lines 105:4-105:31
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w8.WIDTH : Std.Usize := 8#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::RATE]
+    Source: 'src/goldilocks/poseidon2.rs', lines 107:4-107:30
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w8.RATE : Std.Usize := 4#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::DIGEST]
+    Source: 'src/goldilocks/poseidon2.rs', lines 109:4-109:32
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w8.DIGEST : Std.Usize := 4#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::INITIAL]
+    Source: 'src/goldilocks/poseidon2.rs', lines 113:4-154:6 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w8.INITIAL : Array (Array Std.U64 8#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 8#usize [
+      15949291268843349465#u64, 14644164809401934923#u64,
+      18420360874837380316#u64, 4756469047455716334#u64,
+      8685499049481102115#u64, 3799221349720045367#u64,
+      13676397835037157930#u64, 6566439050423619635#u64
+      ],
+    Array.make 8#usize [
+      17428268347612331188#u64, 2833135872454503769#u64,
+      4767009016213040191#u64, 2797635963551733652#u64,
+      5312339450141126694#u64, 5356668452102813289#u64,
+      1234059326449530173#u64, 7724302552453704877#u64
+      ],
+    Array.make 8#usize [
+      14868588146468890290#u64, 12825281145595371185#u64,
+      13097885453579304196#u64, 7905326782341128063#u64,
+      14167525334039893569#u64, 2082169701994688927#u64,
+      12190787523818595537#u64, 12602917751946636#u64
+      ],
+    Array.make 8#usize [
+      14890907856876319003#u64, 16552240149997473409#u64,
+      5634093690795187558#u64, 4883714163685656967#u64,
+      12440776365164557866#u64, 3923800234666204307#u64,
+      9858064884105950259#u64, 16040043470428402038#u64
+      ]
+    ]
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::FINAL]
+    Source: 'src/goldilocks/poseidon2.rs', lines 156:4-197:6 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w8.FINAL : Array (Array Std.U64 8#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 8#usize [
+      94277733998400326#u64, 10891359798487446420#u64,
+      18280773820738154043#u64, 13714589910668449566#u64,
+      10639034072771185213#u64, 14148790895768484219#u64,
+      18341268649720100165#u64, 3096672942770686236#u64
+      ],
+    Array.make 8#usize [
+      12277596046563557393#u64, 400461754528604020#u64,
+      12955488253560265444#u64, 11773677676764285572#u64,
+      4833837465239476573#u64, 17645852643693996619#u64,
+      6605134696140007471#u64, 588040525114200273#u64
+      ],
+    Array.make 8#usize [
+      11001741536026769411#u64, 17917086578469406776#u64,
+      14893530806420712543#u64, 727997185253761138#u64,
+      3443873847340254325#u64, 13095911531247069692#u64,
+      8330737046680948619#u64, 6014364575875986011#u64
+      ],
+    Array.make 8#usize [
+      16851679856681761121#u64, 17817965496543149594#u64,
+      12823640325246269760#u64, 13685256787930775147#u64,
+      4682652317564502291#u64, 4233879762155685988#u64,
+      11097258179564187322#u64, 10804761421745472094#u64
+      ]
+    ]
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::INTERNAL]
+    Source: 'src/goldilocks/poseidon2.rs', lines 199:4-222:6 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w8.INTERNAL : Array Std.U64 22#usize :=
+  Array.make 22#usize [
+    5226594323142090582#u64, 1243120476974621208#u64, 12100812801659301173#u64,
+    11228203327983058121#u64, 13891617888374767564#u64,
+    5742893160230537107#u64, 3763472116988983643#u64, 2466655769425769160#u64,
+    6254574254498162968#u64, 14183251225809189357#u64,
+    11565357354521717084#u64, 17300657704266685688#u64, 310485250821938281#u64,
+    16853586468012618118#u64, 1978800426240373849#u64, 6948188224235462572#u64,
+    1486402152218690509#u64, 5669161690283398991#u64, 17943970877073781734#u64,
+    17926851897715769433#u64, 13052837496695000666#u64,
+    18138113741095562305#u64
+    ]
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::ext_linear]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 225:4-240:5 -/
+def goldilocks.poseidon2.w8.ext_linear
+  (s : Array Std.U64 8#usize) : Result (Array Std.U64 8#usize) := do
+  let i ← Array.index_usize s 0#usize
+  let i1 ← Array.index_usize s 1#usize
+  let i2 ← Array.index_usize s 2#usize
+  let i3 ← Array.index_usize s 3#usize
+  let b0 ← goldilocks.poseidon2.block4 i i1 i2 i3
+  let i4 ← Array.index_usize s 4#usize
+  let i5 ← Array.index_usize s 5#usize
+  let i6 ← Array.index_usize s 6#usize
+  let i7 ← Array.index_usize s 7#usize
+  let b1 ← goldilocks.poseidon2.block4 i4 i5 i6 i7
+  let i8 ← Array.index_usize b0 0#usize
+  let i9 ← Array.index_usize b1 0#usize
+  let sum0 ← goldilocks.add_raw i8 i9
+  let i10 ← goldilocks.add_raw i8 sum0
+  let s1 ← Array.update s 0#usize i10
+  let i11 ← goldilocks.add_raw i9 sum0
+  let s2 ← Array.update s1 4#usize i11
+  let i12 ← Array.index_usize b0 1#usize
+  let i13 ← Array.index_usize b1 1#usize
+  let sum1 ← goldilocks.add_raw i12 i13
+  let i14 ← goldilocks.add_raw i12 sum1
+  let s3 ← Array.update s2 1#usize i14
+  let i15 ← goldilocks.add_raw i13 sum1
+  let s4 ← Array.update s3 5#usize i15
+  let i16 ← Array.index_usize b0 2#usize
+  let i17 ← Array.index_usize b1 2#usize
+  let sum2 ← goldilocks.add_raw i16 i17
+  let i18 ← goldilocks.add_raw i16 sum2
+  let s5 ← Array.update s4 2#usize i18
+  let i19 ← goldilocks.add_raw i17 sum2
+  let s6 ← Array.update s5 6#usize i19
+  let i20 ← Array.index_usize b0 3#usize
+  let i21 ← Array.index_usize b1 3#usize
+  let sum3 ← goldilocks.add_raw i20 i21
+  let i22 ← goldilocks.add_raw i20 sum3
+  let s7 ← Array.update s6 3#usize i22
+  let i23 ← goldilocks.add_raw i21 sum3
+  Array.update s7 7#usize i23
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::full_round]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 245:8-248:9 -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w8.full_round_loop.body
+  (rc : Array Std.U64 8#usize) (s : Array Std.U64 8#usize) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 8#usize) × Std.Usize) (Array Std.U64
+    8#usize))
+  := do
+  if i < goldilocks.poseidon2.w8.WIDTH
+  then
+    let i1 ← Array.index_usize s i
+    let i2 ← Array.index_usize rc i
+    let i3 ← goldilocks.add_raw i1 i2
+    let i4 ← goldilocks.poseidon2.sbox i3
+    let a ← Array.update s i i4
+    let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i5))
+  else ok (done s)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::full_round]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 245:8-248:9 -/
+@[rust_loop]
+def goldilocks.poseidon2.w8.full_round_loop
+  (s : Array Std.U64 8#usize) (rc : Array Std.U64 8#usize) (i : Std.Usize) :
+  Result (Array Std.U64 8#usize)
+  := do
+  loop
+    (fun (s1, i1) => goldilocks.poseidon2.w8.full_round_loop.body rc s1 i1)
+    (s, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::full_round]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 243:4-250:5 -/
+def goldilocks.poseidon2.w8.full_round
+  (s : Array Std.U64 8#usize) (rc : Array Std.U64 8#usize) :
+  Result (Array Std.U64 8#usize)
+  := do
+  let s1 ← goldilocks.poseidon2.w8.full_round_loop s rc 0#usize
+  goldilocks.poseidon2.w8.ext_linear s1
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::partial_step]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 256:4-305:5 -/
+def goldilocks.poseidon2.w8.partial_step
+  (s : Array Std.U64 8#usize) (rest : Std.U64) (rc : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 8#usize))
+  := do
+  let i ← Array.index_usize s 0#usize
+  let i1 ← goldilocks.add_raw i rc
+  let x0 ← goldilocks.poseidon2.sbox i1
+  let sum ← goldilocks.add_raw rest x0
+  let i2 ← goldilocks.sub_raw rest x0
+  let s1 ← Array.update s 0#usize i2
+  let i3 ← Array.index_usize s1 1#usize
+  let v1 ← goldilocks.add_raw sum i3
+  let s2 ← Array.update s1 1#usize v1
+  let r_raw ← lift (core.num.U64.wrapping_add 0#u64 v1)
+  let i4 ← lift (Std.U64.wrapping_shr v1 32#u32)
+  let r_hi ← lift (core.num.U64.wrapping_add 0#u64 i4)
+  let s21 ← Array.index_usize s2 2#usize
+  let i5 ← goldilocks.add_raw s21 s21
+  let v2 ← goldilocks.add_raw sum i5
+  let s3 ← Array.update s2 2#usize v2
+  let r_raw1 ← lift (core.num.U64.wrapping_add r_raw v2)
+  let i6 ← lift (Std.U64.wrapping_shr v2 32#u32)
+  let r_hi1 ← lift (core.num.U64.wrapping_add r_hi i6)
+  let i7 ← Array.index_usize s3 3#usize
+  let i8 ← goldilocks.poseidon2.div2 i7
+  let v3 ← goldilocks.add_raw sum i8
+  let s4 ← Array.update s3 3#usize v3
+  let r_raw2 ← lift (core.num.U64.wrapping_add r_raw1 v3)
+  let i9 ← lift (Std.U64.wrapping_shr v3 32#u32)
+  let r_hi2 ← lift (core.num.U64.wrapping_add r_hi1 i9)
+  let s41 ← Array.index_usize s4 4#usize
+  let i10 ← goldilocks.add_raw s41 s41
+  let i11 ← goldilocks.add_raw i10 s41
+  let v4 ← goldilocks.add_raw sum i11
+  let s5 ← Array.update s4 4#usize v4
+  let r_raw3 ← lift (core.num.U64.wrapping_add r_raw2 v4)
+  let i12 ← lift (Std.U64.wrapping_shr v4 32#u32)
+  let r_hi3 ← lift (core.num.U64.wrapping_add r_hi2 i12)
+  let i13 ← Array.index_usize s5 5#usize
+  let i14 ← goldilocks.poseidon2.div2 i13
+  let v5 ← goldilocks.sub_raw sum i14
+  let s6 ← Array.update s5 5#usize v5
+  let r_raw4 ← lift (core.num.U64.wrapping_add r_raw3 v5)
+  let i15 ← lift (Std.U64.wrapping_shr v5 32#u32)
+  let r_hi4 ← lift (core.num.U64.wrapping_add r_hi3 i15)
+  let s61 ← Array.index_usize s6 6#usize
+  let i16 ← goldilocks.add_raw s61 s61
+  let i17 ← goldilocks.add_raw i16 s61
+  let v6 ← goldilocks.sub_raw sum i17
+  let s7 ← Array.update s6 6#usize v6
+  let r_raw5 ← lift (core.num.U64.wrapping_add r_raw4 v6)
+  let i18 ← lift (Std.U64.wrapping_shr v6 32#u32)
+  let r_hi5 ← lift (core.num.U64.wrapping_add r_hi4 i18)
+  let s71 ← Array.index_usize s7 7#usize
+  let two_s7 ← goldilocks.add_raw s71 s71
+  let i19 ← goldilocks.add_raw two_s7 two_s7
+  let v7 ← goldilocks.sub_raw sum i19
+  let s8 ← Array.update s7 7#usize v7
+  let r_raw6 ← lift (core.num.U64.wrapping_add r_raw5 v7)
+  let i20 ← lift (Std.U64.wrapping_shr v7 32#u32)
+  let r_hi6 ← lift (core.num.U64.wrapping_add r_hi5 i20)
+  let i21 ← goldilocks.poseidon2.reduce_sum r_raw6 r_hi6
+  ok (i21, s8)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::sum_rest]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 312:8-317:9 -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w8.sum_rest_loop.body
+  (s : Array Std.U64 8#usize) (r_raw : Std.U64) (r_hi : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.Usize) (Std.U64 × Std.U64))
+  := do
+  if i < goldilocks.poseidon2.w8.WIDTH
+  then
+    let v ← Array.index_usize s i
+    let r_raw1 ← lift (core.num.U64.wrapping_add r_raw v)
+    let i1 ← lift (Std.U64.wrapping_shr v 32#u32)
+    let r_hi1 ← lift (core.num.U64.wrapping_add r_hi i1)
+    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (r_raw1, r_hi1, i2))
+  else ok (done (r_raw, r_hi))
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::sum_rest]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 312:8-317:9 -/
+@[rust_loop]
+def goldilocks.poseidon2.w8.sum_rest_loop
+  (s : Array Std.U64 8#usize) (r_raw : Std.U64) (r_hi : Std.U64)
+  (i : Std.Usize) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r_raw1, r_hi1, i1) => goldilocks.poseidon2.w8.sum_rest_loop.body s
+      r_raw1 r_hi1 i1)
+    (r_raw, r_hi, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::sum_rest]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 308:4-319:5 -/
+def goldilocks.poseidon2.w8.sum_rest
+  (s : Array Std.U64 8#usize) : Result Std.U64 := do
+  let (r_raw, r_hi) ←
+    goldilocks.poseidon2.w8.sum_rest_loop s 0#u64 0#u64 1#usize
+  goldilocks.poseidon2.reduce_sum r_raw r_hi
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 326:8-329:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w8.permute_loop0.body
+  (state : Array goldilocks.Goldilocks 8#usize) (s : Array Std.U64 8#usize)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 8#usize) × Std.Usize) (Array Std.U64
+    8#usize))
+  := do
+  if i < goldilocks.poseidon2.w8.WIDTH
+  then
+    let g ← Array.index_usize state i
+    let a ← Array.update s i g
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i1))
+  else ok (done s)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 326:8-329:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w8.permute_loop0
+  (state : Array goldilocks.Goldilocks 8#usize) (s : Array Std.U64 8#usize)
+  (i : Std.Usize) :
+  Result (Array Std.U64 8#usize)
+  := do
+  loop
+    (fun (s1, i1) => goldilocks.poseidon2.w8.permute_loop0.body state s1 i1)
+    (s, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop body 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 337:8-340:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w8.permute_loop1.body
+  (s : Array Std.U64 8#usize) (rest : Std.U64) (r : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 8#usize) × Std.U64 × Std.Usize) (Array
+    Std.U64 8#usize))
+  := do
+  if r < 22#usize
+  then
+    let i ← Array.index_usize goldilocks.poseidon2.w8.INTERNAL r
+    let (rest1, s1) ← goldilocks.poseidon2.w8.partial_step s rest i
+    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
+    ok (cont (s1, rest1, r1))
+  else ok (done s)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 337:8-340:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w8.permute_loop1
+  (s : Array Std.U64 8#usize) (rest : Std.U64) (r : Std.Usize) :
+  Result (Array Std.U64 8#usize)
+  := do
+  loop
+    (fun (s1, rest1, r1) => goldilocks.poseidon2.w8.permute_loop1.body s1 rest1
+      r1)
+    (s, rest, r)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop body 2:
+    Source: 'src/goldilocks/poseidon2.rs', lines 346:8-349:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w8.permute_loop2.body
+  (s : Array Std.U64 8#usize) (state : Array goldilocks.Goldilocks 8#usize)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 8#usize) × Std.Usize)
+    (Array goldilocks.Goldilocks 8#usize))
+  := do
+  if i < goldilocks.poseidon2.w8.WIDTH
+  then
+    let i1 ← Array.index_usize s i
+    let a ← Array.update state i i1
+    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i2))
+  else ok (done state)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::permute]: loop 2:
+    Source: 'src/goldilocks/poseidon2.rs', lines 346:8-349:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w8.permute_loop2
+  (state : Array goldilocks.Goldilocks 8#usize) (s : Array Std.U64 8#usize)
+  (i : Std.Usize) :
+  Result (Array goldilocks.Goldilocks 8#usize)
+  := do
+  loop
+    (fun (state1, i1) => goldilocks.poseidon2.w8.permute_loop2.body s state1
+      i1)
+    (state, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::permute]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 323:4-350:5
+    Visibility: public -/
+def goldilocks.poseidon2.w8.permute
+  (state : Array goldilocks.Goldilocks 8#usize) :
+  Result (Array goldilocks.Goldilocks 8#usize)
+  := do
+  let s := Array.repeat 8#usize 0#u64
+  let s1 ← goldilocks.poseidon2.w8.permute_loop0 state s 0#usize
+  let s2 ← goldilocks.poseidon2.w8.ext_linear s1
+  let a ← Array.index_usize goldilocks.poseidon2.w8.INITIAL 0#usize
+  let s3 ← goldilocks.poseidon2.w8.full_round s2 a
+  let a1 ← Array.index_usize goldilocks.poseidon2.w8.INITIAL 1#usize
+  let s4 ← goldilocks.poseidon2.w8.full_round s3 a1
+  let a2 ← Array.index_usize goldilocks.poseidon2.w8.INITIAL 2#usize
+  let s5 ← goldilocks.poseidon2.w8.full_round s4 a2
+  let a3 ← Array.index_usize goldilocks.poseidon2.w8.INITIAL 3#usize
+  let s6 ← goldilocks.poseidon2.w8.full_round s5 a3
+  let rest ← goldilocks.poseidon2.w8.sum_rest s6
+  let s7 ← goldilocks.poseidon2.w8.permute_loop1 s6 rest 0#usize
+  let a4 ← Array.index_usize goldilocks.poseidon2.w8.FINAL 0#usize
+  let s8 ← goldilocks.poseidon2.w8.full_round s7 a4
+  let a5 ← Array.index_usize goldilocks.poseidon2.w8.FINAL 1#usize
+  let s9 ← goldilocks.poseidon2.w8.full_round s8 a5
+  let a6 ← Array.index_usize goldilocks.poseidon2.w8.FINAL 2#usize
+  let s10 ← goldilocks.poseidon2.w8.full_round s9 a6
+  let a7 ← Array.index_usize goldilocks.poseidon2.w8.FINAL 3#usize
+  let s11 ← goldilocks.poseidon2.w8.full_round s10 a7
+  goldilocks.poseidon2.w8.permute_loop2 state s11 0#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::digest]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 352:4-354:5 -/
+def goldilocks.poseidon2.w8.digest
+  (st : Array goldilocks.Goldilocks 8#usize) :
+  Result (Array goldilocks.Goldilocks 4#usize)
+  := do
+  let g ← Array.index_usize st 0#usize
+  let g1 ← Array.index_usize st 1#usize
+  let g2 ← Array.index_usize st 2#usize
+  let g3 ← Array.index_usize st 3#usize
+  ok (Array.make 4#usize [ g, g1, g2, g3 ])
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::compress]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 360:8-364:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w8.compress_loop.body
+  (left : Array goldilocks.Goldilocks 4#usize)
+  (right : Array goldilocks.Goldilocks 4#usize)
+  (st : Array goldilocks.Goldilocks 8#usize) (i : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 8#usize) × Std.Usize)
+    (Array goldilocks.Goldilocks 8#usize))
+  := do
+  if i < goldilocks.poseidon2.w8.DIGEST
+  then
+    let g ← Array.index_usize left i
+    let st1 ← Array.update st i g
+    let g1 ← Array.index_usize right i
+    let i1 ←
+      lift (core.num.Usize.wrapping_add i goldilocks.poseidon2.w8.DIGEST)
+    let a ← Array.update st1 i1 g1
+    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i2))
+  else ok (done st)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::compress]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 360:8-364:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w8.compress_loop
+  (left : Array goldilocks.Goldilocks 4#usize)
+  (right : Array goldilocks.Goldilocks 4#usize)
+  (st : Array goldilocks.Goldilocks 8#usize) (i : Std.Usize) :
+  Result (Array goldilocks.Goldilocks 8#usize)
+  := do
+  loop
+    (fun (st1, i1) => goldilocks.poseidon2.w8.compress_loop.body left right st1
+      i1)
+    (st, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::compress]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 357:4-367:5
+    Visibility: public -/
+def goldilocks.poseidon2.w8.compress
+  (left : Array goldilocks.Goldilocks 4#usize)
+  (right : Array goldilocks.Goldilocks 4#usize) :
+  Result (Array goldilocks.Goldilocks 4#usize)
+  := do
+  let st := Array.repeat 8#usize goldilocks.Goldilocks.ZERO
+  let st1 ← goldilocks.poseidon2.w8.compress_loop left right st 0#usize
+  let st2 ← goldilocks.poseidon2.w8.permute st1
+  goldilocks.poseidon2.w8.digest st2
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::hash]: loop body 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 380:12-384:13
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w8.hash_loop0_loop0.body
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 8#usize) («at» : Std.Usize)
+  (lane : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 8#usize) × Std.Usize ×
+    Std.Usize) ((Array goldilocks.Goldilocks 8#usize) × Std.Usize))
+  := do
+  if lane < goldilocks.poseidon2.w8.RATE
+  then
+    let i := Slice.len input
+    if «at» < i
+    then
+      let g ← Array.index_usize st lane
+      let g1 ← Slice.index_usize input «at»
+      let g2 ← goldilocks.Goldilocks.add g g1
+      let a ← Array.update st lane g2
+      let lane1 ← lift (core.num.Usize.wrapping_add lane 1#usize)
+      let at1 ← lift (core.num.Usize.wrapping_add «at» 1#usize)
+      ok (cont (a, at1, lane1))
+    else ok (done (st, «at»))
+  else ok (done (st, «at»))
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::hash]: loop 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 380:12-384:13
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w8.hash_loop0_loop0
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 8#usize) («at» : Std.Usize)
+  (lane : Std.Usize) :
+  Result ((Array goldilocks.Goldilocks 8#usize) × Std.Usize)
+  := do
+  loop
+    (fun (st1, at1, lane1) => goldilocks.poseidon2.w8.hash_loop0_loop0.body
+      input st1 at1 lane1)
+    (st, «at», lane)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::hash]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 378:8-386:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w8.hash_loop0.body
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 8#usize) («at» : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 8#usize) × Std.Usize)
+    (Array goldilocks.Goldilocks 8#usize))
+  := do
+  let i := Slice.len input
+  if «at» < i
+  then
+    let (st1, at1) ←
+      goldilocks.poseidon2.w8.hash_loop0_loop0 input st «at» 0#usize
+    let st2 ← goldilocks.poseidon2.w8.permute st1
+    ok (cont (st2, at1))
+  else ok (done st)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::hash]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 378:8-386:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w8.hash_loop0
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 8#usize) («at» : Std.Usize) :
+  Result (Array goldilocks.Goldilocks 8#usize)
+  := do
+  loop
+    (fun (st1, at1) => goldilocks.poseidon2.w8.hash_loop0.body input st1 at1)
+    (st, «at»)
+
+/-- [solmath_fields::goldilocks::poseidon2::w8::hash]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 370:4-388:5
+    Visibility: public -/
+def goldilocks.poseidon2.w8.hash
+  (domain : goldilocks.Goldilocks) (input : Slice goldilocks.Goldilocks) :
+  Result (Array goldilocks.Goldilocks 4#usize)
+  := do
+  let st := Array.repeat 8#usize goldilocks.Goldilocks.ZERO
+  let st1 ← Array.update st goldilocks.poseidon2.w8.RATE domain
+  let i := Slice.len input
+  let i1 ← lift (UScalar.cast .U64 i)
+  let g ← goldilocks.Goldilocks.reduce i1
+  let i2 ← lift (Std.Usize.wrapping_add goldilocks.poseidon2.w8.RATE 1#usize)
+  let (_, index_mut_back) ← Array.index_mut_usize st1 i2
+  let b ← core.slice.Slice.is_empty input
+  let st2 ←
+    if b
+    then let st3 := index_mut_back g
+         goldilocks.poseidon2.w8.permute st3
+    else ok (index_mut_back g)
+  let st3 ← goldilocks.poseidon2.w8.hash_loop0 input st2 0#usize
+  goldilocks.poseidon2.w8.digest st3
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::WIDTH]
+    Source: 'src/goldilocks/poseidon2.rs', lines 399:4-399:32
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w12.WIDTH : Std.Usize := 12#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::RATE]
+    Source: 'src/goldilocks/poseidon2.rs', lines 401:4-401:30
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w12.RATE : Std.Usize := 8#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::DIGEST]
+    Source: 'src/goldilocks/poseidon2.rs', lines 403:4-403:32
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w12.DIGEST : Std.Usize := 4#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::INITIAL]
+    Source: 'src/goldilocks/poseidon2.rs', lines 407:4-464:6 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w12.INITIAL
+  : Array (Array Std.U64 12#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 12#usize [
+      1431286215153372998#u64, 3509349009260703107#u64,
+      2289575380984896342#u64, 10625215922958251110#u64,
+      17137022507167291684#u64, 17143426961497010024#u64,
+      9589775313463224365#u64, 7736066733515538648#u64,
+      2217569167061322248#u64, 10394930802584583083#u64,
+      4612393375016695705#u64, 5332470884919453534#u64
+      ],
+    Array.make 12#usize [
+      8724526834049581439#u64, 17673787971454860688#u64,
+      2519987773101056005#u64, 7999687124137420323#u64,
+      18312454652563306701#u64, 15136091233824155669#u64,
+      1257110570403430003#u64, 5665449074466664773#u64,
+      16178737609685266571#u64, 52855143527893348#u64, 8084454992943870230#u64,
+      2597062441266647183#u64
+      ],
+    Array.make 12#usize [
+      3342624911463171251#u64, 6781356195391537436#u64,
+      4697929572322733707#u64, 4179687232228901671#u64,
+      17841073646522133059#u64, 18340176721233187897#u64,
+      13152929999122219197#u64, 6306257051437840427#u64,
+      4974451914008050921#u64, 11258703678970285201#u64,
+      581736081259960204#u64, 18323286026903235604#u64
+      ],
+    Array.make 12#usize [
+      10250026231324330997#u64, 13321947507807660157#u64,
+      13020725208899496943#u64, 11416990495425192684#u64,
+      7221795794796219413#u64, 2607917872900632985#u64,
+      2591896057192169329#u64, 10485489452304998145#u64,
+      9480186048908910015#u64, 2645141845409940474#u64,
+      16242299839765162610#u64, 12203738590896308135#u64
+      ]
+    ]
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::FINAL]
+    Source: 'src/goldilocks/poseidon2.rs', lines 466:4-523:6 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w12.FINAL : Array (Array Std.U64 12#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 12#usize [
+      14306783492963476045#u64, 12653264875831356889#u64,
+      10887434669785806501#u64, 7221072982690633460#u64,
+      9953585853856674407#u64, 13497620366078753434#u64,
+      18140292631504202243#u64, 17311934738088402529#u64,
+      6686302214424395771#u64, 11193071888943695519#u64,
+      10233795775801758543#u64, 3362219552562939863#u64
+      ],
+    Array.make 12#usize [
+      8595401306696186761#u64, 7753411262943026561#u64,
+      12415218859476220947#u64, 12517451587026875834#u64,
+      3257008032900598499#u64, 2187469039578904770#u64, 657675168296710415#u64,
+      8659969869470208989#u64, 12526098871288378639#u64,
+      12525853395769009329#u64, 15388161689979551704#u64,
+      7880966905416338909#u64
+      ],
+    Array.make 12#usize [
+      2911694411222711481#u64, 6420652251792580406#u64, 323544930728360053#u64,
+      11718666476052241225#u64, 2449132068789045592#u64,
+      17993014181992530560#u64, 15161788952257357966#u64,
+      3788504801066818367#u64, 1282111773460545571#u64,
+      8849495164481705550#u64, 8380852402060721190#u64, 2161980224591127360#u64
+      ],
+    Array.make 12#usize [
+      2440151485689245146#u64, 17521895002090134367#u64,
+      13821005335130766955#u64, 17513705631114265826#u64,
+      17068447856797239529#u64, 17964439003977043993#u64,
+      5685000919538239429#u64, 11615940660682589106#u64,
+      2522854885180605258#u64, 12584118968072796115#u64,
+      17841258728624635591#u64, 10821564568873127316#u64
+      ]
+    ]
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::INTERNAL]
+    Source: 'src/goldilocks/poseidon2.rs', lines 525:4-548:6 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w12.INTERNAL : Array Std.U64 22#usize :=
+  Array.make 22#usize [
+    5395176197344543510#u64, 17941136338888340715#u64, 7559392505546762987#u64,
+    549633128904721280#u64, 15658455328409267684#u64, 10078371877170729592#u64,
+    2349868247408080783#u64, 13105911261634181239#u64,
+    12868653202234053626#u64, 9471330315555975806#u64, 4580289636625406680#u64,
+    13222733136951421572#u64, 4555032575628627551#u64, 7619130111929922899#u64,
+    4547848507246491777#u64, 5662043532568004632#u64, 15723873049665279492#u64,
+    13585630674756818185#u64, 6990417929677264473#u64, 6373257983538884779#u64,
+    1005856792729125863#u64, 17850970025369572891#u64
+    ]
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::ext_linear]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 551:4-571:5 -/
+def goldilocks.poseidon2.w12.ext_linear
+  (s : Array Std.U64 12#usize) : Result (Array Std.U64 12#usize) := do
+  let i ← Array.index_usize s 0#usize
+  let i1 ← Array.index_usize s 1#usize
+  let i2 ← Array.index_usize s 2#usize
+  let i3 ← Array.index_usize s 3#usize
+  let b0 ← goldilocks.poseidon2.block4 i i1 i2 i3
+  let i4 ← Array.index_usize s 4#usize
+  let i5 ← Array.index_usize s 5#usize
+  let i6 ← Array.index_usize s 6#usize
+  let i7 ← Array.index_usize s 7#usize
+  let b1 ← goldilocks.poseidon2.block4 i4 i5 i6 i7
+  let i8 ← Array.index_usize s 8#usize
+  let i9 ← Array.index_usize s 9#usize
+  let i10 ← Array.index_usize s 10#usize
+  let i11 ← Array.index_usize s 11#usize
+  let b2 ← goldilocks.poseidon2.block4 i8 i9 i10 i11
+  let i12 ← Array.index_usize b0 0#usize
+  let i13 ← Array.index_usize b1 0#usize
+  let i14 ← goldilocks.add_raw i12 i13
+  let i15 ← Array.index_usize b2 0#usize
+  let sum0 ← goldilocks.add_raw i14 i15
+  let i16 ← goldilocks.add_raw i12 sum0
+  let s1 ← Array.update s 0#usize i16
+  let i17 ← goldilocks.add_raw i13 sum0
+  let s2 ← Array.update s1 4#usize i17
+  let i18 ← goldilocks.add_raw i15 sum0
+  let s3 ← Array.update s2 8#usize i18
+  let i19 ← Array.index_usize b0 1#usize
+  let i20 ← Array.index_usize b1 1#usize
+  let i21 ← goldilocks.add_raw i19 i20
+  let i22 ← Array.index_usize b2 1#usize
+  let sum1 ← goldilocks.add_raw i21 i22
+  let i23 ← goldilocks.add_raw i19 sum1
+  let s4 ← Array.update s3 1#usize i23
+  let i24 ← goldilocks.add_raw i20 sum1
+  let s5 ← Array.update s4 5#usize i24
+  let i25 ← goldilocks.add_raw i22 sum1
+  let s6 ← Array.update s5 9#usize i25
+  let i26 ← Array.index_usize b0 2#usize
+  let i27 ← Array.index_usize b1 2#usize
+  let i28 ← goldilocks.add_raw i26 i27
+  let i29 ← Array.index_usize b2 2#usize
+  let sum2 ← goldilocks.add_raw i28 i29
+  let i30 ← goldilocks.add_raw i26 sum2
+  let s7 ← Array.update s6 2#usize i30
+  let i31 ← goldilocks.add_raw i27 sum2
+  let s8 ← Array.update s7 6#usize i31
+  let i32 ← goldilocks.add_raw i29 sum2
+  let s9 ← Array.update s8 10#usize i32
+  let i33 ← Array.index_usize b0 3#usize
+  let i34 ← Array.index_usize b1 3#usize
+  let i35 ← goldilocks.add_raw i33 i34
+  let i36 ← Array.index_usize b2 3#usize
+  let sum3 ← goldilocks.add_raw i35 i36
+  let i37 ← goldilocks.add_raw i33 sum3
+  let s10 ← Array.update s9 3#usize i37
+  let i38 ← goldilocks.add_raw i34 sum3
+  let s11 ← Array.update s10 7#usize i38
+  let i39 ← goldilocks.add_raw i36 sum3
+  Array.update s11 11#usize i39
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::full_round]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 576:8-579:9 -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w12.full_round_loop.body
+  (rc : Array Std.U64 12#usize) (s : Array Std.U64 12#usize) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 12#usize) × Std.Usize) (Array Std.U64
+    12#usize))
+  := do
+  if i < goldilocks.poseidon2.w12.WIDTH
+  then
+    let i1 ← Array.index_usize s i
+    let i2 ← Array.index_usize rc i
+    let i3 ← goldilocks.add_raw i1 i2
+    let i4 ← goldilocks.poseidon2.sbox i3
+    let a ← Array.update s i i4
+    let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i5))
+  else ok (done s)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::full_round]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 576:8-579:9 -/
+@[rust_loop]
+def goldilocks.poseidon2.w12.full_round_loop
+  (s : Array Std.U64 12#usize) (rc : Array Std.U64 12#usize) (i : Std.Usize) :
+  Result (Array Std.U64 12#usize)
+  := do
+  loop
+    (fun (s1, i1) => goldilocks.poseidon2.w12.full_round_loop.body rc s1 i1)
+    (s, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::full_round]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 574:4-581:5 -/
+def goldilocks.poseidon2.w12.full_round
+  (s : Array Std.U64 12#usize) (rc : Array Std.U64 12#usize) :
+  Result (Array Std.U64 12#usize)
+  := do
+  let s1 ← goldilocks.poseidon2.w12.full_round_loop s rc 0#usize
+  goldilocks.poseidon2.w12.ext_linear s1
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::partial_step]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 587:4-658:5 -/
+def goldilocks.poseidon2.w12.partial_step
+  (s : Array Std.U64 12#usize) (rest : Std.U64) (rc : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 12#usize))
+  := do
+  let i ← Array.index_usize s 0#usize
+  let i1 ← goldilocks.add_raw i rc
+  let x0 ← goldilocks.poseidon2.sbox i1
+  let sum ← goldilocks.add_raw rest x0
+  let i2 ← goldilocks.sub_raw rest x0
+  let s1 ← Array.update s 0#usize i2
+  let i3 ← Array.index_usize s1 1#usize
+  let v1 ← goldilocks.add_raw sum i3
+  let s2 ← Array.update s1 1#usize v1
+  let r_raw ← lift (core.num.U64.wrapping_add 0#u64 v1)
+  let i4 ← lift (Std.U64.wrapping_shr v1 32#u32)
+  let r_hi ← lift (core.num.U64.wrapping_add 0#u64 i4)
+  let s21 ← Array.index_usize s2 2#usize
+  let i5 ← goldilocks.add_raw s21 s21
+  let v2 ← goldilocks.add_raw sum i5
+  let s3 ← Array.update s2 2#usize v2
+  let r_raw1 ← lift (core.num.U64.wrapping_add r_raw v2)
+  let i6 ← lift (Std.U64.wrapping_shr v2 32#u32)
+  let r_hi1 ← lift (core.num.U64.wrapping_add r_hi i6)
+  let i7 ← Array.index_usize s3 3#usize
+  let i8 ← goldilocks.poseidon2.div2 i7
+  let v3 ← goldilocks.add_raw sum i8
+  let s4 ← Array.update s3 3#usize v3
+  let r_raw2 ← lift (core.num.U64.wrapping_add r_raw1 v3)
+  let i9 ← lift (Std.U64.wrapping_shr v3 32#u32)
+  let r_hi2 ← lift (core.num.U64.wrapping_add r_hi1 i9)
+  let s41 ← Array.index_usize s4 4#usize
+  let i10 ← goldilocks.add_raw s41 s41
+  let i11 ← goldilocks.add_raw i10 s41
+  let v4 ← goldilocks.add_raw sum i11
+  let s5 ← Array.update s4 4#usize v4
+  let r_raw3 ← lift (core.num.U64.wrapping_add r_raw2 v4)
+  let i12 ← lift (Std.U64.wrapping_shr v4 32#u32)
+  let r_hi3 ← lift (core.num.U64.wrapping_add r_hi2 i12)
+  let s51 ← Array.index_usize s5 5#usize
+  let two_s5 ← goldilocks.add_raw s51 s51
+  let i13 ← goldilocks.add_raw two_s5 two_s5
+  let v5 ← goldilocks.add_raw sum i13
+  let s6 ← Array.update s5 5#usize v5
+  let r_raw4 ← lift (core.num.U64.wrapping_add r_raw3 v5)
+  let i14 ← lift (Std.U64.wrapping_shr v5 32#u32)
+  let r_hi4 ← lift (core.num.U64.wrapping_add r_hi3 i14)
+  let i15 ← Array.index_usize s6 6#usize
+  let i16 ← goldilocks.poseidon2.div2 i15
+  let v6 ← goldilocks.sub_raw sum i16
+  let s7 ← Array.update s6 6#usize v6
+  let r_raw5 ← lift (core.num.U64.wrapping_add r_raw4 v6)
+  let i17 ← lift (Std.U64.wrapping_shr v6 32#u32)
+  let r_hi5 ← lift (core.num.U64.wrapping_add r_hi4 i17)
+  let s71 ← Array.index_usize s7 7#usize
+  let i18 ← goldilocks.add_raw s71 s71
+  let i19 ← goldilocks.add_raw i18 s71
+  let v7 ← goldilocks.sub_raw sum i19
+  let s8 ← Array.update s7 7#usize v7
+  let r_raw6 ← lift (core.num.U64.wrapping_add r_raw5 v7)
+  let i20 ← lift (Std.U64.wrapping_shr v7 32#u32)
+  let r_hi6 ← lift (core.num.U64.wrapping_add r_hi5 i20)
+  let s81 ← Array.index_usize s8 8#usize
+  let two_s8 ← goldilocks.add_raw s81 s81
+  let i21 ← goldilocks.add_raw two_s8 two_s8
+  let v8 ← goldilocks.sub_raw sum i21
+  let s9 ← Array.update s8 8#usize v8
+  let r_raw7 ← lift (core.num.U64.wrapping_add r_raw6 v8)
+  let i22 ← lift (Std.U64.wrapping_shr v8 32#u32)
+  let r_hi7 ← lift (core.num.U64.wrapping_add r_hi6 i22)
+  let i23 ← Array.index_usize s9 9#usize
+  let i24 ← goldilocks.poseidon2.div4 i23
+  let v9 ← goldilocks.add_raw sum i24
+  let s10 ← Array.update s9 9#usize v9
+  let r_raw8 ← lift (core.num.U64.wrapping_add r_raw7 v9)
+  let i25 ← lift (Std.U64.wrapping_shr v9 32#u32)
+  let r_hi8 ← lift (core.num.U64.wrapping_add r_hi7 i25)
+  let i26 ← Array.index_usize s10 10#usize
+  let i27 ← goldilocks.poseidon2.div4 i26
+  let v10 ← goldilocks.sub_raw sum i27
+  let s11 ← Array.update s10 10#usize v10
+  let r_raw9 ← lift (core.num.U64.wrapping_add r_raw8 v10)
+  let i28 ← lift (Std.U64.wrapping_shr v10 32#u32)
+  let r_hi9 ← lift (core.num.U64.wrapping_add r_hi8 i28)
+  let i29 ← Array.index_usize s11 11#usize
+  let i30 ← goldilocks.poseidon2.div8 i29
+  let v11 ← goldilocks.add_raw sum i30
+  let s12 ← Array.update s11 11#usize v11
+  let r_raw10 ← lift (core.num.U64.wrapping_add r_raw9 v11)
+  let i31 ← lift (Std.U64.wrapping_shr v11 32#u32)
+  let r_hi10 ← lift (core.num.U64.wrapping_add r_hi9 i31)
+  let i32 ← goldilocks.poseidon2.reduce_sum r_raw10 r_hi10
+  ok (i32, s12)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::sum_rest]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 665:8-670:9 -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w12.sum_rest_loop.body
+  (s : Array Std.U64 12#usize) (r_raw : Std.U64) (r_hi : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.Usize) (Std.U64 × Std.U64))
+  := do
+  if i < goldilocks.poseidon2.w12.WIDTH
+  then
+    let v ← Array.index_usize s i
+    let r_raw1 ← lift (core.num.U64.wrapping_add r_raw v)
+    let i1 ← lift (Std.U64.wrapping_shr v 32#u32)
+    let r_hi1 ← lift (core.num.U64.wrapping_add r_hi i1)
+    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (r_raw1, r_hi1, i2))
+  else ok (done (r_raw, r_hi))
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::sum_rest]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 665:8-670:9 -/
+@[rust_loop]
+def goldilocks.poseidon2.w12.sum_rest_loop
+  (s : Array Std.U64 12#usize) (r_raw : Std.U64) (r_hi : Std.U64)
+  (i : Std.Usize) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r_raw1, r_hi1, i1) => goldilocks.poseidon2.w12.sum_rest_loop.body s
+      r_raw1 r_hi1 i1)
+    (r_raw, r_hi, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::sum_rest]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 661:4-672:5 -/
+def goldilocks.poseidon2.w12.sum_rest
+  (s : Array Std.U64 12#usize) : Result Std.U64 := do
+  let (r_raw, r_hi) ←
+    goldilocks.poseidon2.w12.sum_rest_loop s 0#u64 0#u64 1#usize
+  goldilocks.poseidon2.reduce_sum r_raw r_hi
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 679:8-682:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w12.permute_loop0.body
+  (state : Array goldilocks.Goldilocks 12#usize) (s : Array Std.U64 12#usize)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 12#usize) × Std.Usize) (Array Std.U64
+    12#usize))
+  := do
+  if i < goldilocks.poseidon2.w12.WIDTH
+  then
+    let g ← Array.index_usize state i
+    let a ← Array.update s i g
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i1))
+  else ok (done s)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 679:8-682:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w12.permute_loop0
+  (state : Array goldilocks.Goldilocks 12#usize) (s : Array Std.U64 12#usize)
+  (i : Std.Usize) :
+  Result (Array Std.U64 12#usize)
+  := do
+  loop
+    (fun (s1, i1) => goldilocks.poseidon2.w12.permute_loop0.body state s1 i1)
+    (s, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop body 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 690:8-693:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w12.permute_loop1.body
+  (s : Array Std.U64 12#usize) (rest : Std.U64) (r : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 12#usize) × Std.U64 × Std.Usize) (Array
+    Std.U64 12#usize))
+  := do
+  if r < 22#usize
+  then
+    let i ← Array.index_usize goldilocks.poseidon2.w12.INTERNAL r
+    let (rest1, s1) ← goldilocks.poseidon2.w12.partial_step s rest i
+    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
+    ok (cont (s1, rest1, r1))
+  else ok (done s)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 690:8-693:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w12.permute_loop1
+  (s : Array Std.U64 12#usize) (rest : Std.U64) (r : Std.Usize) :
+  Result (Array Std.U64 12#usize)
+  := do
+  loop
+    (fun (s1, rest1, r1) => goldilocks.poseidon2.w12.permute_loop1.body s1
+      rest1 r1)
+    (s, rest, r)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop body 2:
+    Source: 'src/goldilocks/poseidon2.rs', lines 699:8-702:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w12.permute_loop2.body
+  (s : Array Std.U64 12#usize) (state : Array goldilocks.Goldilocks 12#usize)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 12#usize) × Std.Usize)
+    (Array goldilocks.Goldilocks 12#usize))
+  := do
+  if i < goldilocks.poseidon2.w12.WIDTH
+  then
+    let i1 ← Array.index_usize s i
+    let a ← Array.update state i i1
+    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i2))
+  else ok (done state)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::permute]: loop 2:
+    Source: 'src/goldilocks/poseidon2.rs', lines 699:8-702:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w12.permute_loop2
+  (state : Array goldilocks.Goldilocks 12#usize) (s : Array Std.U64 12#usize)
+  (i : Std.Usize) :
+  Result (Array goldilocks.Goldilocks 12#usize)
+  := do
+  loop
+    (fun (state1, i1) => goldilocks.poseidon2.w12.permute_loop2.body s state1
+      i1)
+    (state, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::permute]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 676:4-703:5
+    Visibility: public -/
+def goldilocks.poseidon2.w12.permute
+  (state : Array goldilocks.Goldilocks 12#usize) :
+  Result (Array goldilocks.Goldilocks 12#usize)
+  := do
+  let s := Array.repeat 12#usize 0#u64
+  let s1 ← goldilocks.poseidon2.w12.permute_loop0 state s 0#usize
+  let s2 ← goldilocks.poseidon2.w12.ext_linear s1
+  let a ← Array.index_usize goldilocks.poseidon2.w12.INITIAL 0#usize
+  let s3 ← goldilocks.poseidon2.w12.full_round s2 a
+  let a1 ← Array.index_usize goldilocks.poseidon2.w12.INITIAL 1#usize
+  let s4 ← goldilocks.poseidon2.w12.full_round s3 a1
+  let a2 ← Array.index_usize goldilocks.poseidon2.w12.INITIAL 2#usize
+  let s5 ← goldilocks.poseidon2.w12.full_round s4 a2
+  let a3 ← Array.index_usize goldilocks.poseidon2.w12.INITIAL 3#usize
+  let s6 ← goldilocks.poseidon2.w12.full_round s5 a3
+  let rest ← goldilocks.poseidon2.w12.sum_rest s6
+  let s7 ← goldilocks.poseidon2.w12.permute_loop1 s6 rest 0#usize
+  let a4 ← Array.index_usize goldilocks.poseidon2.w12.FINAL 0#usize
+  let s8 ← goldilocks.poseidon2.w12.full_round s7 a4
+  let a5 ← Array.index_usize goldilocks.poseidon2.w12.FINAL 1#usize
+  let s9 ← goldilocks.poseidon2.w12.full_round s8 a5
+  let a6 ← Array.index_usize goldilocks.poseidon2.w12.FINAL 2#usize
+  let s10 ← goldilocks.poseidon2.w12.full_round s9 a6
+  let a7 ← Array.index_usize goldilocks.poseidon2.w12.FINAL 3#usize
+  let s11 ← goldilocks.poseidon2.w12.full_round s10 a7
+  goldilocks.poseidon2.w12.permute_loop2 state s11 0#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::digest]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 705:4-707:5 -/
+def goldilocks.poseidon2.w12.digest
+  (st : Array goldilocks.Goldilocks 12#usize) :
+  Result (Array goldilocks.Goldilocks 4#usize)
+  := do
+  let g ← Array.index_usize st 0#usize
+  let g1 ← Array.index_usize st 1#usize
+  let g2 ← Array.index_usize st 2#usize
+  let g3 ← Array.index_usize st 3#usize
+  ok (Array.make 4#usize [ g, g1, g2, g3 ])
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::compress]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 713:8-717:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w12.compress_loop.body
+  (left : Array goldilocks.Goldilocks 4#usize)
+  (right : Array goldilocks.Goldilocks 4#usize)
+  (st : Array goldilocks.Goldilocks 12#usize) (i : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 12#usize) × Std.Usize)
+    (Array goldilocks.Goldilocks 12#usize))
+  := do
+  if i < goldilocks.poseidon2.w12.DIGEST
+  then
+    let g ← Array.index_usize left i
+    let st1 ← Array.update st i g
+    let g1 ← Array.index_usize right i
+    let i1 ←
+      lift (core.num.Usize.wrapping_add i goldilocks.poseidon2.w12.DIGEST)
+    let a ← Array.update st1 i1 g1
+    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i2))
+  else ok (done st)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::compress]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 713:8-717:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w12.compress_loop
+  (left : Array goldilocks.Goldilocks 4#usize)
+  (right : Array goldilocks.Goldilocks 4#usize)
+  (st : Array goldilocks.Goldilocks 12#usize) (i : Std.Usize) :
+  Result (Array goldilocks.Goldilocks 12#usize)
+  := do
+  loop
+    (fun (st1, i1) => goldilocks.poseidon2.w12.compress_loop.body left right
+      st1 i1)
+    (st, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::compress]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 710:4-721:5
+    Visibility: public -/
+def goldilocks.poseidon2.w12.compress
+  (domain : goldilocks.Goldilocks) (left : Array goldilocks.Goldilocks 4#usize)
+  (right : Array goldilocks.Goldilocks 4#usize) :
+  Result (Array goldilocks.Goldilocks 4#usize)
+  := do
+  let st := Array.repeat 12#usize goldilocks.Goldilocks.ZERO
+  let st1 ← goldilocks.poseidon2.w12.compress_loop left right st 0#usize
+  let st2 ← Array.update st1 11#usize domain
+  let st3 ← goldilocks.poseidon2.w12.permute st2
+  goldilocks.poseidon2.w12.digest st3
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::hash]: loop body 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 734:12-738:13
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w12.hash_loop0_loop0.body
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 12#usize) («at» : Std.Usize)
+  (lane : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 12#usize) × Std.Usize ×
+    Std.Usize) ((Array goldilocks.Goldilocks 12#usize) × Std.Usize))
+  := do
+  if lane < goldilocks.poseidon2.w12.RATE
+  then
+    let i := Slice.len input
+    if «at» < i
+    then
+      let g ← Array.index_usize st lane
+      let g1 ← Slice.index_usize input «at»
+      let g2 ← goldilocks.Goldilocks.add g g1
+      let a ← Array.update st lane g2
+      let lane1 ← lift (core.num.Usize.wrapping_add lane 1#usize)
+      let at1 ← lift (core.num.Usize.wrapping_add «at» 1#usize)
+      ok (cont (a, at1, lane1))
+    else ok (done (st, «at»))
+  else ok (done (st, «at»))
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::hash]: loop 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 734:12-738:13
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w12.hash_loop0_loop0
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 12#usize) («at» : Std.Usize)
+  (lane : Std.Usize) :
+  Result ((Array goldilocks.Goldilocks 12#usize) × Std.Usize)
+  := do
+  loop
+    (fun (st1, at1, lane1) => goldilocks.poseidon2.w12.hash_loop0_loop0.body
+      input st1 at1 lane1)
+    (st, «at», lane)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::hash]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 732:8-740:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w12.hash_loop0.body
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 12#usize) («at» : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 12#usize) × Std.Usize)
+    (Array goldilocks.Goldilocks 12#usize))
+  := do
+  let i := Slice.len input
+  if «at» < i
+  then
+    let (st1, at1) ←
+      goldilocks.poseidon2.w12.hash_loop0_loop0 input st «at» 0#usize
+    let st2 ← goldilocks.poseidon2.w12.permute st1
+    ok (cont (st2, at1))
+  else ok (done st)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::hash]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 732:8-740:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w12.hash_loop0
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 12#usize) («at» : Std.Usize) :
+  Result (Array goldilocks.Goldilocks 12#usize)
+  := do
+  loop
+    (fun (st1, at1) => goldilocks.poseidon2.w12.hash_loop0.body input st1 at1)
+    (st, «at»)
+
+/-- [solmath_fields::goldilocks::poseidon2::w12::hash]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 724:4-742:5
+    Visibility: public -/
+def goldilocks.poseidon2.w12.hash
+  (domain : goldilocks.Goldilocks) (input : Slice goldilocks.Goldilocks) :
+  Result (Array goldilocks.Goldilocks 4#usize)
+  := do
+  let st := Array.repeat 12#usize goldilocks.Goldilocks.ZERO
+  let st1 ← Array.update st goldilocks.poseidon2.w12.RATE domain
+  let i := Slice.len input
+  let i1 ← lift (UScalar.cast .U64 i)
+  let g ← goldilocks.Goldilocks.reduce i1
+  let i2 ←
+    lift (Std.Usize.wrapping_add goldilocks.poseidon2.w12.RATE 1#usize)
+  let (_, index_mut_back) ← Array.index_mut_usize st1 i2
+  let b ← core.slice.Slice.is_empty input
+  let st2 ←
+    if b
+    then let st3 := index_mut_back g
+         goldilocks.poseidon2.w12.permute st3
+    else ok (index_mut_back g)
+  let st3 ← goldilocks.poseidon2.w12.hash_loop0 input st2 0#usize
+  goldilocks.poseidon2.w12.digest st3
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::WIDTH]
+    Source: 'src/goldilocks/poseidon2.rs', lines 753:4-753:32
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w16.WIDTH : Std.Usize := 16#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::RATE]
+    Source: 'src/goldilocks/poseidon2.rs', lines 755:4-755:31
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w16.RATE : Std.Usize := 12#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::DIGEST]
+    Source: 'src/goldilocks/poseidon2.rs', lines 757:4-757:32
+    Visibility: public -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w16.DIGEST : Std.Usize := 4#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::INITIAL]
+    Source: 'src/goldilocks/poseidon2.rs', lines 761:4-834:6 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w16.INITIAL
+  : Array (Array Std.U64 16#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 16#usize [
+      1579613653969377219#u64, 15509510893087893340#u64,
+      10090715174060125222#u64, 5625716564419252202#u64,
+      3006005019077469174#u64, 18314693207014427912#u64,
+      10170571510627764565#u64, 2027625550790675754#u64,
+      3983470257916202094#u64, 3423470109396435354#u64,
+      3450488264035752368#u64, 3151070045406026687#u64,
+      13462781804006123550#u64, 13288575772684627216#u64,
+      13745549378090937523#u64, 7780139165529418388#u64
+      ],
+    Array.make 16#usize [
+      11699769881923825909#u64, 4349260652212695338#u64,
+      8228348357294662898#u64, 12037145371429260559#u64,
+      7743383997471469184#u64, 7842006993218978420#u64,
+      18369471830829996810#u64, 10157815501749214163#u64,
+      11128005290408113568#u64, 12272917402811871099#u64,
+      106820976709770637#u64, 6178857985076893256#u64,
+      14036787039817180193#u64, 1659458828486927362#u64,
+      15938183887757779615#u64, 10060334973073197601#u64
+      ],
+    Array.make 16#usize [
+      12437259172286625042#u64, 3143835545170851304#u64,
+      14361575850007152549#u64, 11810209965918630788#u64,
+      17667700303515849362#u64, 13451932870729425780#u64,
+      17496644301504593329#u64, 1778669202480014256#u64,
+      11124488067381312952#u64, 14273583775934080755#u64,
+      13257379154210125715#u64, 15182093233826554989#u64,
+      5343815959848316783#u64, 5696193414571279556#u64,
+      6089787229781325813#u64, 3717595218375990594#u64
+      ],
+    Array.make 16#usize [
+      12355842859741995537#u64, 14160921043125059199#u64,
+      13682913322779819091#u64, 12343504462597575239#u64,
+      14249643564311509087#u64, 15849758561085927402#u64,
+      12186564686511703262#u64, 690520822232718983#u64, 684200944081655198#u64,
+      6008958449718781068#u64, 3098079696536837500#u64,
+      12083506578988585239#u64, 6489163969976034646#u64,
+      1186411428667285248#u64, 11192474480021157091#u64,
+      17095617549195818058#u64
+      ]
+    ]
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::FINAL]
+    Source: 'src/goldilocks/poseidon2.rs', lines 836:4-909:6 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w16.FINAL : Array (Array Std.U64 16#usize) 4#usize :=
+  Array.make 4#usize [
+    Array.make 16#usize [
+      15766898731627159621#u64, 6714370142978148338#u64,
+      5906664861467821209#u64, 2197120128337974909#u64,
+      9400421283898153864#u64, 16740473708727660723#u64,
+      7287335615015370599#u64, 12399217337488717232#u64,
+      12655834778591227242#u64, 7516917516498792203#u64,
+      17291898461659961460#u64, 3483661079725019706#u64,
+      18038566855851505564#u64, 6166154478921479976#u64,
+      8824538844032254328#u64, 17138720803294251067#u64
+      ],
+    Array.make 16#usize [
+      4158286797471309733#u64, 1589482450994236426#u64,
+      4836112672767737407#u64, 6108317238076822824#u64,
+      11174425919404088598#u64, 2755155124184744585#u64,
+      13202523778257173956#u64, 6643835433125335951#u64,
+      2748965361441888477#u64, 14297205492001640506#u64,
+      12595977886586773319#u64, 257624298448087449#u64,
+      2744326799038764281#u64, 9097808034015176417#u64,
+      5523099006222423939#u64, 7256201493271212720#u64
+      ],
+    Array.make 16#usize [
+      9738621014989498753#u64, 237412858668409460#u64, 6405904454922718574#u64,
+      16343835012250148340#u64, 9342245617122491936#u64,
+      824922755340087111#u64, 5398764608665671277#u64,
+      16030622638137836774#u64, 4921899302518525668#u64,
+      10676667276121395674#u64, 16304445044992359788#u64,
+      587812931475326787#u64, 7627897473303434798#u64, 2633542348821978290#u64,
+      5714662808802647771#u64, 15665352327749112015#u64
+      ],
+    Array.make 16#usize [
+      8041781683128153420#u64, 13172746155287932121#u64,
+      6611413049825339003#u64, 9076340683484238287#u64,
+      12295614633782496176#u64, 11414162089917699064#u64,
+      13658053783093222498#u64, 16216654076620539925#u64,
+      17782598995085730495#u64, 18362903988365127450#u64,
+      11596821426909532371#u64, 13499421621575350806#u64,
+      15256312875610823807#u64, 1558929959921731273#u64,
+      17567284148478398281#u64, 4615393526180652407#u64
+      ]
+    ]
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::INTERNAL]
+    Source: 'src/goldilocks/poseidon2.rs', lines 911:4-934:6 -/
+@[global_simps, irreducible]
+def goldilocks.poseidon2.w16.INTERNAL : Array Std.U64 22#usize :=
+  Array.make 22#usize [
+    2949845317987848448#u64, 6935557324168256069#u64, 2055390472619727748#u64,
+    12399309956582731760#u64, 3088058410657255303#u64, 8790959064194804235#u64,
+    4582664136559626757#u64, 14821962908959377092#u64, 2002685046256118388#u64,
+    15689593639089632368#u64, 10512046881800463697#u64,
+    11973738501993105496#u64, 13009070935614847359#u64,
+    12908033183314664096#u64, 9530849385991780809#u64,
+    17528314872631229800#u64, 17869527288639567155#u64,
+    7829055113315023688#u64, 3256047469251174543#u64, 3015723851705964382#u64,
+    5177282273995529875#u64, 16035152896984012190#u64
+    ]
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::ext_linear]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 937:4-962:5 -/
+def goldilocks.poseidon2.w16.ext_linear
+  (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
+  let i ← Array.index_usize s 0#usize
+  let i1 ← Array.index_usize s 1#usize
+  let i2 ← Array.index_usize s 2#usize
+  let i3 ← Array.index_usize s 3#usize
+  let b0 ← goldilocks.poseidon2.block4 i i1 i2 i3
+  let i4 ← Array.index_usize s 4#usize
+  let i5 ← Array.index_usize s 5#usize
+  let i6 ← Array.index_usize s 6#usize
+  let i7 ← Array.index_usize s 7#usize
+  let b1 ← goldilocks.poseidon2.block4 i4 i5 i6 i7
+  let i8 ← Array.index_usize s 8#usize
+  let i9 ← Array.index_usize s 9#usize
+  let i10 ← Array.index_usize s 10#usize
+  let i11 ← Array.index_usize s 11#usize
+  let b2 ← goldilocks.poseidon2.block4 i8 i9 i10 i11
+  let i12 ← Array.index_usize s 12#usize
+  let i13 ← Array.index_usize s 13#usize
+  let i14 ← Array.index_usize s 14#usize
+  let i15 ← Array.index_usize s 15#usize
+  let b3 ← goldilocks.poseidon2.block4 i12 i13 i14 i15
+  let i16 ← Array.index_usize b0 0#usize
+  let i17 ← Array.index_usize b1 0#usize
+  let i18 ← goldilocks.add_raw i16 i17
+  let i19 ← Array.index_usize b2 0#usize
+  let i20 ← Array.index_usize b3 0#usize
+  let i21 ← goldilocks.add_raw i19 i20
+  let sum0 ← goldilocks.add_raw i18 i21
+  let i22 ← goldilocks.add_raw i16 sum0
+  let s1 ← Array.update s 0#usize i22
+  let i23 ← goldilocks.add_raw i17 sum0
+  let s2 ← Array.update s1 4#usize i23
+  let i24 ← goldilocks.add_raw i19 sum0
+  let s3 ← Array.update s2 8#usize i24
+  let i25 ← goldilocks.add_raw i20 sum0
+  let s4 ← Array.update s3 12#usize i25
+  let i26 ← Array.index_usize b0 1#usize
+  let i27 ← Array.index_usize b1 1#usize
+  let i28 ← goldilocks.add_raw i26 i27
+  let i29 ← Array.index_usize b2 1#usize
+  let i30 ← Array.index_usize b3 1#usize
+  let i31 ← goldilocks.add_raw i29 i30
+  let sum1 ← goldilocks.add_raw i28 i31
+  let i32 ← goldilocks.add_raw i26 sum1
+  let s5 ← Array.update s4 1#usize i32
+  let i33 ← goldilocks.add_raw i27 sum1
+  let s6 ← Array.update s5 5#usize i33
+  let i34 ← goldilocks.add_raw i29 sum1
+  let s7 ← Array.update s6 9#usize i34
+  let i35 ← goldilocks.add_raw i30 sum1
+  let s8 ← Array.update s7 13#usize i35
+  let i36 ← Array.index_usize b0 2#usize
+  let i37 ← Array.index_usize b1 2#usize
+  let i38 ← goldilocks.add_raw i36 i37
+  let i39 ← Array.index_usize b2 2#usize
+  let i40 ← Array.index_usize b3 2#usize
+  let i41 ← goldilocks.add_raw i39 i40
+  let sum2 ← goldilocks.add_raw i38 i41
+  let i42 ← goldilocks.add_raw i36 sum2
+  let s9 ← Array.update s8 2#usize i42
+  let i43 ← goldilocks.add_raw i37 sum2
+  let s10 ← Array.update s9 6#usize i43
+  let i44 ← goldilocks.add_raw i39 sum2
+  let s11 ← Array.update s10 10#usize i44
+  let i45 ← goldilocks.add_raw i40 sum2
+  let s12 ← Array.update s11 14#usize i45
+  let i46 ← Array.index_usize b0 3#usize
+  let i47 ← Array.index_usize b1 3#usize
+  let i48 ← goldilocks.add_raw i46 i47
+  let i49 ← Array.index_usize b2 3#usize
+  let i50 ← Array.index_usize b3 3#usize
+  let i51 ← goldilocks.add_raw i49 i50
+  let sum3 ← goldilocks.add_raw i48 i51
+  let i52 ← goldilocks.add_raw i46 sum3
+  let s13 ← Array.update s12 3#usize i52
+  let i53 ← goldilocks.add_raw i47 sum3
+  let s14 ← Array.update s13 7#usize i53
+  let i54 ← goldilocks.add_raw i49 sum3
+  let s15 ← Array.update s14 11#usize i54
+  let i55 ← goldilocks.add_raw i50 sum3
+  Array.update s15 15#usize i55
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::full_round]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 967:8-970:9 -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w16.full_round_loop.body
+  (rc : Array Std.U64 16#usize) (s : Array Std.U64 16#usize) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
+    16#usize))
+  := do
+  if i < goldilocks.poseidon2.w16.WIDTH
+  then
+    let i1 ← Array.index_usize s i
+    let i2 ← Array.index_usize rc i
+    let i3 ← goldilocks.add_raw i1 i2
+    let i4 ← goldilocks.poseidon2.sbox i3
+    let a ← Array.update s i i4
+    let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i5))
+  else ok (done s)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::full_round]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 967:8-970:9 -/
+@[rust_loop]
+def goldilocks.poseidon2.w16.full_round_loop
+  (s : Array Std.U64 16#usize) (rc : Array Std.U64 16#usize) (i : Std.Usize) :
+  Result (Array Std.U64 16#usize)
+  := do
+  loop
+    (fun (s1, i1) => goldilocks.poseidon2.w16.full_round_loop.body rc s1 i1)
+    (s, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::full_round]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 965:4-972:5 -/
+def goldilocks.poseidon2.w16.full_round
+  (s : Array Std.U64 16#usize) (rc : Array Std.U64 16#usize) :
+  Result (Array Std.U64 16#usize)
+  := do
+  let s1 ← goldilocks.poseidon2.w16.full_round_loop s rc 0#usize
+  goldilocks.poseidon2.w16.ext_linear s1
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::partial_step]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 978:4-1069:5 -/
+def goldilocks.poseidon2.w16.partial_step
+  (s : Array Std.U64 16#usize) (rest : Std.U64) (rc : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 16#usize))
+  := do
+  let i ← Array.index_usize s 0#usize
+  let i1 ← goldilocks.add_raw i rc
+  let x0 ← goldilocks.poseidon2.sbox i1
+  let sum ← goldilocks.add_raw rest x0
+  let i2 ← goldilocks.sub_raw rest x0
+  let s1 ← Array.update s 0#usize i2
+  let i3 ← Array.index_usize s1 1#usize
+  let v1 ← goldilocks.add_raw sum i3
+  let s2 ← Array.update s1 1#usize v1
+  let r_raw ← lift (core.num.U64.wrapping_add 0#u64 v1)
+  let i4 ← lift (Std.U64.wrapping_shr v1 32#u32)
+  let r_hi ← lift (core.num.U64.wrapping_add 0#u64 i4)
+  let s21 ← Array.index_usize s2 2#usize
+  let i5 ← goldilocks.add_raw s21 s21
+  let v2 ← goldilocks.add_raw sum i5
+  let s3 ← Array.update s2 2#usize v2
+  let r_raw1 ← lift (core.num.U64.wrapping_add r_raw v2)
+  let i6 ← lift (Std.U64.wrapping_shr v2 32#u32)
+  let r_hi1 ← lift (core.num.U64.wrapping_add r_hi i6)
+  let i7 ← Array.index_usize s3 3#usize
+  let i8 ← goldilocks.poseidon2.div2 i7
+  let v3 ← goldilocks.add_raw sum i8
+  let s4 ← Array.update s3 3#usize v3
+  let r_raw2 ← lift (core.num.U64.wrapping_add r_raw1 v3)
+  let i9 ← lift (Std.U64.wrapping_shr v3 32#u32)
+  let r_hi2 ← lift (core.num.U64.wrapping_add r_hi1 i9)
+  let s41 ← Array.index_usize s4 4#usize
+  let i10 ← goldilocks.add_raw s41 s41
+  let i11 ← goldilocks.add_raw i10 s41
+  let v4 ← goldilocks.add_raw sum i11
+  let s5 ← Array.update s4 4#usize v4
+  let r_raw3 ← lift (core.num.U64.wrapping_add r_raw2 v4)
+  let i12 ← lift (Std.U64.wrapping_shr v4 32#u32)
+  let r_hi3 ← lift (core.num.U64.wrapping_add r_hi2 i12)
+  let s51 ← Array.index_usize s5 5#usize
+  let two_s5 ← goldilocks.add_raw s51 s51
+  let i13 ← goldilocks.add_raw two_s5 two_s5
+  let v5 ← goldilocks.add_raw sum i13
+  let s6 ← Array.update s5 5#usize v5
+  let r_raw4 ← lift (core.num.U64.wrapping_add r_raw3 v5)
+  let i14 ← lift (Std.U64.wrapping_shr v5 32#u32)
+  let r_hi4 ← lift (core.num.U64.wrapping_add r_hi3 i14)
+  let i15 ← Array.index_usize s6 6#usize
+  let i16 ← goldilocks.poseidon2.div2 i15
+  let v6 ← goldilocks.sub_raw sum i16
+  let s7 ← Array.update s6 6#usize v6
+  let r_raw5 ← lift (core.num.U64.wrapping_add r_raw4 v6)
+  let i17 ← lift (Std.U64.wrapping_shr v6 32#u32)
+  let r_hi5 ← lift (core.num.U64.wrapping_add r_hi4 i17)
+  let s71 ← Array.index_usize s7 7#usize
+  let i18 ← goldilocks.add_raw s71 s71
+  let i19 ← goldilocks.add_raw i18 s71
+  let v7 ← goldilocks.sub_raw sum i19
+  let s8 ← Array.update s7 7#usize v7
+  let r_raw6 ← lift (core.num.U64.wrapping_add r_raw5 v7)
+  let i20 ← lift (Std.U64.wrapping_shr v7 32#u32)
+  let r_hi6 ← lift (core.num.U64.wrapping_add r_hi5 i20)
+  let s81 ← Array.index_usize s8 8#usize
+  let two_s8 ← goldilocks.add_raw s81 s81
+  let i21 ← goldilocks.add_raw two_s8 two_s8
+  let v8 ← goldilocks.sub_raw sum i21
+  let s9 ← Array.update s8 8#usize v8
+  let r_raw7 ← lift (core.num.U64.wrapping_add r_raw6 v8)
+  let i22 ← lift (Std.U64.wrapping_shr v8 32#u32)
+  let r_hi7 ← lift (core.num.U64.wrapping_add r_hi6 i22)
+  let i23 ← Array.index_usize s9 9#usize
+  let i24 ← goldilocks.poseidon2.div8 i23
+  let v9 ← goldilocks.add_raw sum i24
+  let s10 ← Array.update s9 9#usize v9
+  let r_raw8 ← lift (core.num.U64.wrapping_add r_raw7 v9)
+  let i25 ← lift (Std.U64.wrapping_shr v9 32#u32)
+  let r_hi8 ← lift (core.num.U64.wrapping_add r_hi7 i25)
+  let i26 ← Array.index_usize s10 10#usize
+  let i27 ← goldilocks.poseidon2.div16 i26
+  let v10 ← goldilocks.add_raw sum i27
+  let s11 ← Array.update s10 10#usize v10
+  let r_raw9 ← lift (core.num.U64.wrapping_add r_raw8 v10)
+  let i28 ← lift (Std.U64.wrapping_shr v10 32#u32)
+  let r_hi9 ← lift (core.num.U64.wrapping_add r_hi8 i28)
+  let i29 ← Array.index_usize s11 11#usize
+  let i30 ← goldilocks.poseidon2.div32 i29
+  let v11 ← goldilocks.add_raw sum i30
+  let s12 ← Array.update s11 11#usize v11
+  let r_raw10 ← lift (core.num.U64.wrapping_add r_raw9 v11)
+  let i31 ← lift (Std.U64.wrapping_shr v11 32#u32)
+  let r_hi10 ← lift (core.num.U64.wrapping_add r_hi9 i31)
+  let i32 ← Array.index_usize s12 12#usize
+  let i33 ← goldilocks.poseidon2.div8 i32
+  let v12 ← goldilocks.sub_raw sum i33
+  let s13 ← Array.update s12 12#usize v12
+  let r_raw11 ← lift (core.num.U64.wrapping_add r_raw10 v12)
+  let i34 ← lift (Std.U64.wrapping_shr v12 32#u32)
+  let r_hi11 ← lift (core.num.U64.wrapping_add r_hi10 i34)
+  let i35 ← Array.index_usize s13 13#usize
+  let i36 ← goldilocks.poseidon2.div16 i35
+  let v13 ← goldilocks.sub_raw sum i36
+  let s14 ← Array.update s13 13#usize v13
+  let r_raw12 ← lift (core.num.U64.wrapping_add r_raw11 v13)
+  let i37 ← lift (Std.U64.wrapping_shr v13 32#u32)
+  let r_hi12 ← lift (core.num.U64.wrapping_add r_hi11 i37)
+  let i38 ← Array.index_usize s14 14#usize
+  let i39 ← goldilocks.poseidon2.div32 i38
+  let v14 ← goldilocks.sub_raw sum i39
+  let s15 ← Array.update s14 14#usize v14
+  let r_raw13 ← lift (core.num.U64.wrapping_add r_raw12 v14)
+  let i40 ← lift (Std.U64.wrapping_shr v14 32#u32)
+  let r_hi13 ← lift (core.num.U64.wrapping_add r_hi12 i40)
+  let i41 ← Array.index_usize s15 15#usize
+  let i42 ← goldilocks.poseidon2.div2_32 i41
+  let v15 ← goldilocks.add_raw sum i42
+  let s16 ← Array.update s15 15#usize v15
+  let r_raw14 ← lift (core.num.U64.wrapping_add r_raw13 v15)
+  let i43 ← lift (Std.U64.wrapping_shr v15 32#u32)
+  let r_hi14 ← lift (core.num.U64.wrapping_add r_hi13 i43)
+  let i44 ← goldilocks.poseidon2.reduce_sum r_raw14 r_hi14
+  ok (i44, s16)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::sum_rest]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1076:8-1081:9 -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w16.sum_rest_loop.body
+  (s : Array Std.U64 16#usize) (r_raw : Std.U64) (r_hi : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.Usize) (Std.U64 × Std.U64))
+  := do
+  if i < goldilocks.poseidon2.w16.WIDTH
+  then
+    let v ← Array.index_usize s i
+    let r_raw1 ← lift (core.num.U64.wrapping_add r_raw v)
+    let i1 ← lift (Std.U64.wrapping_shr v 32#u32)
+    let r_hi1 ← lift (core.num.U64.wrapping_add r_hi i1)
+    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (r_raw1, r_hi1, i2))
+  else ok (done (r_raw, r_hi))
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::sum_rest]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1076:8-1081:9 -/
+@[rust_loop]
+def goldilocks.poseidon2.w16.sum_rest_loop
+  (s : Array Std.U64 16#usize) (r_raw : Std.U64) (r_hi : Std.U64)
+  (i : Std.Usize) :
+  Result (Std.U64 × Std.U64)
+  := do
+  loop
+    (fun (r_raw1, r_hi1, i1) => goldilocks.poseidon2.w16.sum_rest_loop.body s
+      r_raw1 r_hi1 i1)
+    (r_raw, r_hi, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::sum_rest]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1072:4-1083:5 -/
+def goldilocks.poseidon2.w16.sum_rest
+  (s : Array Std.U64 16#usize) : Result Std.U64 := do
+  let (r_raw, r_hi) ←
+    goldilocks.poseidon2.w16.sum_rest_loop s 0#u64 0#u64 1#usize
+  goldilocks.poseidon2.reduce_sum r_raw r_hi
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1090:8-1093:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w16.permute_loop0.body
+  (state : Array goldilocks.Goldilocks 16#usize) (s : Array Std.U64 16#usize)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 16#usize) × Std.Usize) (Array Std.U64
+    16#usize))
+  := do
+  if i < goldilocks.poseidon2.w16.WIDTH
+  then
+    let g ← Array.index_usize state i
+    let a ← Array.update s i g
+    let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i1))
+  else ok (done s)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1090:8-1093:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w16.permute_loop0
+  (state : Array goldilocks.Goldilocks 16#usize) (s : Array Std.U64 16#usize)
+  (i : Std.Usize) :
+  Result (Array Std.U64 16#usize)
+  := do
+  loop
+    (fun (s1, i1) => goldilocks.poseidon2.w16.permute_loop0.body state s1 i1)
+    (s, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop body 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1101:8-1104:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w16.permute_loop1.body
+  (s : Array Std.U64 16#usize) (rest : Std.U64) (r : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 16#usize) × Std.U64 × Std.Usize) (Array
+    Std.U64 16#usize))
+  := do
+  if r < 22#usize
+  then
+    let i ← Array.index_usize goldilocks.poseidon2.w16.INTERNAL r
+    let (rest1, s1) ← goldilocks.poseidon2.w16.partial_step s rest i
+    let r1 ← lift (core.num.Usize.wrapping_add r 1#usize)
+    ok (cont (s1, rest1, r1))
+  else ok (done s)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1101:8-1104:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w16.permute_loop1
+  (s : Array Std.U64 16#usize) (rest : Std.U64) (r : Std.Usize) :
+  Result (Array Std.U64 16#usize)
+  := do
+  loop
+    (fun (s1, rest1, r1) => goldilocks.poseidon2.w16.permute_loop1.body s1
+      rest1 r1)
+    (s, rest, r)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop body 2:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1110:8-1113:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w16.permute_loop2.body
+  (s : Array Std.U64 16#usize) (state : Array goldilocks.Goldilocks 16#usize)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 16#usize) × Std.Usize)
+    (Array goldilocks.Goldilocks 16#usize))
+  := do
+  if i < goldilocks.poseidon2.w16.WIDTH
+  then
+    let i1 ← Array.index_usize s i
+    let a ← Array.update state i i1
+    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i2))
+  else ok (done state)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::permute]: loop 2:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1110:8-1113:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w16.permute_loop2
+  (state : Array goldilocks.Goldilocks 16#usize) (s : Array Std.U64 16#usize)
+  (i : Std.Usize) :
+  Result (Array goldilocks.Goldilocks 16#usize)
+  := do
+  loop
+    (fun (state1, i1) => goldilocks.poseidon2.w16.permute_loop2.body s state1
+      i1)
+    (state, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::permute]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1087:4-1114:5
+    Visibility: public -/
+def goldilocks.poseidon2.w16.permute
+  (state : Array goldilocks.Goldilocks 16#usize) :
+  Result (Array goldilocks.Goldilocks 16#usize)
+  := do
+  let s := Array.repeat 16#usize 0#u64
+  let s1 ← goldilocks.poseidon2.w16.permute_loop0 state s 0#usize
+  let s2 ← goldilocks.poseidon2.w16.ext_linear s1
+  let a ← Array.index_usize goldilocks.poseidon2.w16.INITIAL 0#usize
+  let s3 ← goldilocks.poseidon2.w16.full_round s2 a
+  let a1 ← Array.index_usize goldilocks.poseidon2.w16.INITIAL 1#usize
+  let s4 ← goldilocks.poseidon2.w16.full_round s3 a1
+  let a2 ← Array.index_usize goldilocks.poseidon2.w16.INITIAL 2#usize
+  let s5 ← goldilocks.poseidon2.w16.full_round s4 a2
+  let a3 ← Array.index_usize goldilocks.poseidon2.w16.INITIAL 3#usize
+  let s6 ← goldilocks.poseidon2.w16.full_round s5 a3
+  let rest ← goldilocks.poseidon2.w16.sum_rest s6
+  let s7 ← goldilocks.poseidon2.w16.permute_loop1 s6 rest 0#usize
+  let a4 ← Array.index_usize goldilocks.poseidon2.w16.FINAL 0#usize
+  let s8 ← goldilocks.poseidon2.w16.full_round s7 a4
+  let a5 ← Array.index_usize goldilocks.poseidon2.w16.FINAL 1#usize
+  let s9 ← goldilocks.poseidon2.w16.full_round s8 a5
+  let a6 ← Array.index_usize goldilocks.poseidon2.w16.FINAL 2#usize
+  let s10 ← goldilocks.poseidon2.w16.full_round s9 a6
+  let a7 ← Array.index_usize goldilocks.poseidon2.w16.FINAL 3#usize
+  let s11 ← goldilocks.poseidon2.w16.full_round s10 a7
+  goldilocks.poseidon2.w16.permute_loop2 state s11 0#usize
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::digest]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1116:4-1118:5 -/
+def goldilocks.poseidon2.w16.digest
+  (st : Array goldilocks.Goldilocks 16#usize) :
+  Result (Array goldilocks.Goldilocks 4#usize)
+  := do
+  let g ← Array.index_usize st 0#usize
+  let g1 ← Array.index_usize st 1#usize
+  let g2 ← Array.index_usize st 2#usize
+  let g3 ← Array.index_usize st 3#usize
+  ok (Array.make 4#usize [ g, g1, g2, g3 ])
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::compress]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1124:8-1128:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w16.compress_loop.body
+  (left : Array goldilocks.Goldilocks 4#usize)
+  (right : Array goldilocks.Goldilocks 4#usize)
+  (st : Array goldilocks.Goldilocks 16#usize) (i : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 16#usize) × Std.Usize)
+    (Array goldilocks.Goldilocks 16#usize))
+  := do
+  if i < goldilocks.poseidon2.w16.DIGEST
+  then
+    let g ← Array.index_usize left i
+    let st1 ← Array.update st i g
+    let g1 ← Array.index_usize right i
+    let i1 ←
+      lift (core.num.Usize.wrapping_add i goldilocks.poseidon2.w16.DIGEST)
+    let a ← Array.update st1 i1 g1
+    let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
+    ok (cont (a, i2))
+  else ok (done st)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::compress]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1124:8-1128:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w16.compress_loop
+  (left : Array goldilocks.Goldilocks 4#usize)
+  (right : Array goldilocks.Goldilocks 4#usize)
+  (st : Array goldilocks.Goldilocks 16#usize) (i : Std.Usize) :
+  Result (Array goldilocks.Goldilocks 16#usize)
+  := do
+  loop
+    (fun (st1, i1) => goldilocks.poseidon2.w16.compress_loop.body left right
+      st1 i1)
+    (st, i)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::compress]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1121:4-1132:5
+    Visibility: public -/
+def goldilocks.poseidon2.w16.compress
+  (domain : goldilocks.Goldilocks) (left : Array goldilocks.Goldilocks 4#usize)
+  (right : Array goldilocks.Goldilocks 4#usize) :
+  Result (Array goldilocks.Goldilocks 4#usize)
+  := do
+  let st := Array.repeat 16#usize goldilocks.Goldilocks.ZERO
+  let st1 ← goldilocks.poseidon2.w16.compress_loop left right st 0#usize
+  let st2 ← Array.update st1 15#usize domain
+  let st3 ← goldilocks.poseidon2.w16.permute st2
+  goldilocks.poseidon2.w16.digest st3
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::hash]: loop body 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1145:12-1149:13
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w16.hash_loop0_loop0.body
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 16#usize) («at» : Std.Usize)
+  (lane : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 16#usize) × Std.Usize ×
+    Std.Usize) ((Array goldilocks.Goldilocks 16#usize) × Std.Usize))
+  := do
+  if lane < goldilocks.poseidon2.w16.RATE
+  then
+    let i := Slice.len input
+    if «at» < i
+    then
+      let g ← Array.index_usize st lane
+      let g1 ← Slice.index_usize input «at»
+      let g2 ← goldilocks.Goldilocks.add g g1
+      let a ← Array.update st lane g2
+      let lane1 ← lift (core.num.Usize.wrapping_add lane 1#usize)
+      let at1 ← lift (core.num.Usize.wrapping_add «at» 1#usize)
+      ok (cont (a, at1, lane1))
+    else ok (done (st, «at»))
+  else ok (done (st, «at»))
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::hash]: loop 1:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1145:12-1149:13
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w16.hash_loop0_loop0
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 16#usize) («at» : Std.Usize)
+  (lane : Std.Usize) :
+  Result ((Array goldilocks.Goldilocks 16#usize) × Std.Usize)
+  := do
+  loop
+    (fun (st1, at1, lane1) => goldilocks.poseidon2.w16.hash_loop0_loop0.body
+      input st1 at1 lane1)
+    (st, «at», lane)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::hash]: loop body 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1143:8-1151:9
+    Visibility: public -/
+@[rust_loop_body]
+def goldilocks.poseidon2.w16.hash_loop0.body
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 16#usize) («at» : Std.Usize) :
+  Result (ControlFlow ((Array goldilocks.Goldilocks 16#usize) × Std.Usize)
+    (Array goldilocks.Goldilocks 16#usize))
+  := do
+  let i := Slice.len input
+  if «at» < i
+  then
+    let (st1, at1) ←
+      goldilocks.poseidon2.w16.hash_loop0_loop0 input st «at» 0#usize
+    let st2 ← goldilocks.poseidon2.w16.permute st1
+    ok (cont (st2, at1))
+  else ok (done st)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::hash]: loop 0:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1143:8-1151:9
+    Visibility: public -/
+@[rust_loop]
+def goldilocks.poseidon2.w16.hash_loop0
+  (input : Slice goldilocks.Goldilocks)
+  (st : Array goldilocks.Goldilocks 16#usize) («at» : Std.Usize) :
+  Result (Array goldilocks.Goldilocks 16#usize)
+  := do
+  loop
+    (fun (st1, at1) => goldilocks.poseidon2.w16.hash_loop0.body input st1 at1)
+    (st, «at»)
+
+/-- [solmath_fields::goldilocks::poseidon2::w16::hash]:
+    Source: 'src/goldilocks/poseidon2.rs', lines 1135:4-1153:5
+    Visibility: public -/
+def goldilocks.poseidon2.w16.hash
+  (domain : goldilocks.Goldilocks) (input : Slice goldilocks.Goldilocks) :
+  Result (Array goldilocks.Goldilocks 4#usize)
+  := do
+  let st := Array.repeat 16#usize goldilocks.Goldilocks.ZERO
+  let st1 ← Array.update st goldilocks.poseidon2.w16.RATE domain
+  let i := Slice.len input
+  let i1 ← lift (UScalar.cast .U64 i)
+  let g ← goldilocks.Goldilocks.reduce i1
+  let i2 ←
+    lift (Std.Usize.wrapping_add goldilocks.poseidon2.w16.RATE 1#usize)
+  let (_, index_mut_back) ← Array.index_mut_usize st1 i2
+  let b ← core.slice.Slice.is_empty input
+  let st2 ←
+    if b
+    then let st3 := index_mut_back g
+         goldilocks.poseidon2.w16.permute st3
+    else ok (index_mut_back g)
+  let st3 ← goldilocks.poseidon2.w16.hash_loop0 input st2 0#usize
+  goldilocks.poseidon2.w16.digest st3
+
 /-- [solmath_fields::koala_bear::P]
     Source: 'src/koala_bear/mod.rs', lines 8:0-8:31
     Visibility: public -/
