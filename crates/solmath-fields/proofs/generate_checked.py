@@ -189,6 +189,9 @@ set_option linter.unusedSimpArgs false
             s += f"\ntheorem {new} :\n    checked_statement% {old} := by\n"
             if old.endswith(".qm31_mul_field"):
                 s += f"  intro a b ha hb\n  rw [Refinement.qm31.Qm31.mul a b ha hb]\n  exact {old} a b ha hb\n"
+            elif old.endswith(("Decic.from_le_bytes_correct", ".decic_from_le_bytes_correct")):
+                # Keep the let-bound decoder shared across the ten coordinates.
+                s += f"  rewrite [Refinement.{function(r)}]\n  exact {old}\n"
             else:
                 s += f"  transfer_from {old}\n"
             s += f"#print axioms {new}\n"

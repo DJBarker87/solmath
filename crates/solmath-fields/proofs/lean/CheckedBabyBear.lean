@@ -655,7 +655,8 @@ theorem SolmathFieldsChecked.Correct.BabyBearDecic.from_base_correct :
 
 theorem SolmathFieldsChecked.Correct.BabyBearDecic.from_le_bytes_correct :
     checked_statement% SolmathFields.Correct.BabyBearDecic.from_le_bytes_correct := by
-  transfer_from SolmathFields.Correct.BabyBearDecic.from_le_bytes_correct
+  rewrite [Refinement.baby_bear.decic.Decic.from_le_bytes]
+  exact SolmathFields.Correct.BabyBearDecic.from_le_bytes_correct
 #print axioms SolmathFieldsChecked.Correct.BabyBearDecic.from_le_bytes_correct
 #covers SolmathFieldsChecked.baby_bear.decic.Decic.from_le_bytes by SolmathFieldsChecked.Correct.BabyBearDecic.from_le_bytes_correct
 

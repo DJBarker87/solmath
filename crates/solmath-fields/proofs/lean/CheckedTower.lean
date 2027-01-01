@@ -350,7 +350,8 @@ theorem SolmathFieldsChecked.Correct.decic_from_m31_correct :
 
 theorem SolmathFieldsChecked.Correct.decic_from_le_bytes_correct :
     checked_statement% SolmathFields.Correct.decic_from_le_bytes_correct := by
-  transfer_from SolmathFields.Correct.decic_from_le_bytes_correct
+  rewrite [Refinement.decic.Decic.from_le_bytes]
+  exact SolmathFields.Correct.decic_from_le_bytes_correct
 #print axioms SolmathFieldsChecked.Correct.decic_from_le_bytes_correct
 #covers SolmathFieldsChecked.decic.Decic.from_le_bytes by SolmathFieldsChecked.Correct.decic_from_le_bytes_correct
 
