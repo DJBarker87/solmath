@@ -488,4 +488,329 @@ theorem hash_correct (domain : m31.M31) (input : Slice m31.M31) (hd : domain.val
 
 #print axioms hash_correct
 
+/-! ## Merkle tree operations (`poseidon2::merkle`) -/
+
+/-- Mathematical Merkle root obtained by folding `cur` upward along `path` using the low bits of `idx`. -/
+def merkleRootSpec (nodeFn : (ℕ → F) → (ℕ → F) → ℕ → F) :
+    (ℕ → F) → ℕ → List (ℕ → F) → ℕ → F
+  | cur, _, [] => cur
+  | cur, idx, sib :: rest =>
+    let next := if idx % 2 = 1 then nodeFn sib cur else nodeFn cur sib
+    merkleRootSpec nodeFn next (idx / 2) rest
+
+private theorem u64_and_one_val (x : U64) : (x &&& 1#u64).val = x.val % 2 := by
+  have h : (x &&& 1#u64).val = x.val &&& (1#u64).val := by
+    change (BitVec.and x.bv (1#u64).bv).toNat = _
+    exact BitVec.toNat_and _ _
+  rw [h]
+  change x.val &&& 1 = x.val % 2
+  exact Nat.and_one_is_mod x.val
+
+private theorem u64_shr_val (x : U64) (s : U32) (hs : s.val < 64) :
+    (U64.wrapping_shr x s).val = x.val / 2 ^ s.val := by
+  simp only [U64.wrapping_shr, UScalar.wrapping_shr, UScalar.val, UScalarTy.U64_numBits_eq]
+  change (x.bv >>> (s.val % 64)).toNat = x.bv.toNat / 2 ^ s.val
+  rw [Nat.mod_eq_of_lt hs, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
+
+/-- **`poseidon2::merkle::leaf`** delegates directly to `poseidon2::hash`. -/
+theorem merkle_leaf_correct (domain : m31.M31) (hd : domain.val < p) (input : Slice m31.M31)
+    (hin : ∀ j < input.val.length, (input.val.getD j 0#u32).val < p) :
+    let xs := input.val.map fun x => (x.val : F)
+    ∃ d, poseidon2.merkle.leaf domain input = .ok d ∧
+      ∀ k < 10, (d.val.getD k 0#u32).val < p ∧ ((d.val.getD k 0#u32).val : F) = hashSpec domain.val xs k := by
+  unfold poseidon2.merkle.leaf
+  exact hash_correct domain input hd hin
+
+/-- **`poseidon2::merkle::node`** compresses with the fixed non-zero `NODE_DOMAIN = 2`. -/
+theorem merkle_node_correct (left right : Array m31.M31 10#usize)
+    (hl : ∀ k < 10, (left.val.getD k 0#u32).val < p)
+    (hr : ∀ k < 10, (right.val.getD k 0#u32).val < p) :
+    ∃ d, poseidon2.merkle.node left right = .ok d ∧
+      ∀ k < 10, (d.val.getD k 0#u32).val < p ∧
+        ((d.val.getD k 0#u32).val : F) =
+          compressSpec (2 : F) (fun k => ((left.val.getD k 0#u32).val : F))
+            (fun k => ((right.val.getD k 0#u32).val : F)) k := by
+  unfold poseidon2.merkle.node poseidon2.merkle.NODE_DOMAIN
+  exact compress_correct 2#u32 left right (by decide) hl hr
+
+private theorem merkle_node_rep (left right : Array m31.M31 10#usize)
+    {zl zr : ℕ → F}
+    (hl : ∀ k < 10, (left.val.getD k 0#u32).val < p ∧ ((left.val.getD k 0#u32).val : F) = zl k)
+    (hr : ∀ k < 10, (right.val.getD k 0#u32).val < p ∧ ((right.val.getD k 0#u32).val : F) = zr k) :
+    ∃ d, poseidon2.merkle.node left right = .ok d ∧
+      ∀ k < 10, (d.val.getD k 0#u32).val < p ∧
+        ((d.val.getD k 0#u32).val : F) = compressSpec (2 : F) zl zr k := by
+  obtain ⟨d, hd, hdk⟩ := merkle_node_correct left right (fun k hk => (hl k hk).1) (fun k hk => (hr k hk).1)
+  refine ⟨d, hd, fun k hk => ⟨(hdk k hk).1, (hdk k hk).2.trans ?_⟩⟩
+  apply permutation_agree (fun j hj => ?_) k (by omega)
+  split_ifs with h10 h20
+  · exact (hl j h10).2
+  · exact (hr (j - 10) (by omega)).2
+  · rfl
+  · rfl
+
+private theorem merkle_slice_idx (path : Slice (Array m31.M31 10#usize)) (i : Usize) (h : i.val < path.val.length) :
+    Slice.index_usize path i = .ok (path.val.getD i.val (Array.repeat 10#usize 0#u32)) := by
+  unfold Slice.index_usize
+  have h1 : path[i]? = some (path.val.getD i.val (Array.repeat 10#usize 0#u32)) := by
+    simp [Slice.getElem?_Usize_eq, List.getElem?_eq_getElem h]
+  rw [h1]
+
+/-- **`poseidon2::merkle::root_from_path`** folds `leaf_digest` along `path` using the bits of `index`. -/
+theorem merkle_root_from_path_correct
+    (leaf_digest : Array m31.M31 10#usize) (index : U64) (path : Slice (Array m31.M31 10#usize))
+    (hleaf : ∀ k < 10, (leaf_digest.val.getD k 0#u32).val < p)
+    (hpath : ∀ j < path.val.length, ∀ k < 10, ((path.val.getD j (Array.repeat 10#usize 0#u32)).val.getD k 0#u32).val < p) :
+    ∃ d, poseidon2.merkle.root_from_path leaf_digest index path = .ok d ∧
+      ∀ k < 10, (d.val.getD k 0#u32).val < p ∧
+        ((d.val.getD k 0#u32).val : F) =
+          merkleRootSpec (compressSpec (2 : F))
+            (fun m => ((leaf_digest.val.getD m 0#u32).val : F)) index.val
+            (path.val.map fun s m => ((s.val.getD m 0#u32).val : F)) k := by
+  let L := path.val.length
+  let target : ℕ → F := merkleRootSpec (compressSpec (2 : F))
+    (fun m => ((leaf_digest.val.getD m 0#u32).val : F)) index.val
+    (path.val.map fun s m => ((s.val.getD m 0#u32).val : F))
+  have hL : (Slice.len path).val = L := by rw [Slice.len_val, Slice.length]
+  have hLlt : L < UScalar.size .Usize := by
+    have := (Slice.len path).hBounds; rw [← UScalar.size_def] at this; omega
+  unfold poseidon2.merkle.root_from_path poseidon2.merkle.root_from_path_loop
+  refine loop_spec (fun x => poseidon2.merkle.root_from_path_loop.body path x.1 x.2.1 x.2.2)
+    (fun n x => x.2.2.val + n = L ∧
+      (∀ k < 10, (x.1.val.getD k 0#u32).val < p) ∧
+      ∀ k < 10, merkleRootSpec (compressSpec (2 : F))
+        (fun m => ((x.1.val.getD m 0#u32).val : F)) x.2.1.val
+        ((path.val.drop x.2.2.val).map fun s m => ((s.val.getD m 0#u32).val : F)) k = target k)
+    (fun d => ∀ k < 10, (d.val.getD k 0#u32).val < p ∧ ((d.val.getD k 0#u32).val : F) = target k)
+    ?_ ?_ L (leaf_digest, index, 0#usize) ⟨by simp, hleaf, fun k _ => by simp [target]⟩
+  · rintro n ⟨cur, idx, i⟩ ⟨hn, hcur, hinv⟩
+    dsimp only at hn hcur hinv ⊢
+    have hilt : i.val < L := by omega
+    have hlt : i < Slice.len path := by change i.val < (Slice.len path).val; rw [hL]; exact hilt
+    have hdrop : path.val.drop i.val = path.val.getD i.val (Array.repeat 10#usize 0#u32) :: path.val.drop (i.val + 1) := by
+      rw [List.drop_eq_getElem_cons hilt]; congr 1
+      exact (List.getD_eq_getElem _ _ hilt).symm
+    have hsib : ∀ k < 10, ((path.val.getD i.val (Array.repeat 10#usize 0#u32)).val.getD k 0#u32).val < p :=
+      hpath i.val hilt
+    have hi1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+      rw [core.num.Usize.wrapping_add_val_eq]
+      have h1v : (1#usize).val = 1 := rfl
+      rw [h1v]; exact Nat.mod_eq_of_lt (by omega)
+    have hbit : ((idx &&& 1#u64) = 1#u64) ↔ idx.val % 2 = 1 := by
+      constructor
+      · intro h; have := congrArg UScalar.val h; rwa [u64_and_one_val] at this
+      · intro h; apply UScalar.eq_of_val_eq; rw [u64_and_one_val]; exact h
+    by_cases hb : (idx &&& 1#u64) = 1#u64
+    · have hb1 : idx.val % 2 = 1 := hbit.mp hb
+      obtain ⟨nxt, hnxt, hnxt_spec⟩ := merkle_node_rep (path.val.getD i.val (Array.repeat 10#usize 0#u32)) cur
+        (fun k hk => ⟨hsib k hk, rfl⟩) (fun k hk => ⟨hcur k hk, rfl⟩)
+      refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, fun k hk => (hnxt_spec k hk).1, ?_⟩
+      · unfold poseidon2.merkle.root_from_path_loop.body
+        simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idx path i hilt, hnxt]
+      · dsimp only; omega
+      · intro k hk
+        dsimp only
+        rw [shr64_1, hi1]
+        have heq_fn : ∀ (m : ℕ) (rest : List (ℕ → F)) (f g : ℕ → F),
+            (∀ j < 10, f j = g j) →
+            ∀ j < 10, merkleRootSpec (compressSpec (2 : F)) f m rest j =
+              merkleRootSpec (compressSpec (2 : F)) g m rest j := by
+          intro m rest
+          induction rest generalizing m with
+          | nil => intro f g hfg j hj; exact hfg j hj
+          | cons s rs ih =>
+            intro f g hfg j hj
+            unfold merkleRootSpec
+            apply ih (m / 2) _ _ (fun r hr => ?_) j hj
+            split_ifs
+            · apply permutation_agree (fun t ht => ?_) r (by omega)
+              split_ifs with h10 h20
+              · rfl
+              · exact hfg (t - 10) (by omega)
+              · rfl
+              · rfl
+            · apply permutation_agree (fun t ht => ?_) r (by omega)
+              split_ifs with h10 h20
+              · exact hfg t h10
+              · rfl
+              · rfl
+              · rfl
+        rw [heq_fn (idx.val / 2) _ _ _ (fun j hj => (hnxt_spec j hj).2) k hk]
+        have := hinv k hk
+        rw [hdrop, List.map_cons, merkleRootSpec, if_pos hb1] at this
+        exact this
+    · have hb0 : idx.val % 2 ≠ 1 := fun h => hb (hbit.mpr h)
+      obtain ⟨nxt, hnxt, hnxt_spec⟩ := merkle_node_rep cur (path.val.getD i.val (Array.repeat 10#usize 0#u32))
+        (fun k hk => ⟨hcur k hk, rfl⟩) (fun k hk => ⟨hsib k hk, rfl⟩)
+      refine ⟨(nxt, U64.wrapping_shr idx 1#u32, core.num.Usize.wrapping_add i 1#usize), ?_, ?_, fun k hk => (hnxt_spec k hk).1, ?_⟩
+      · unfold poseidon2.merkle.root_from_path_loop.body
+        simp only [hlt, ↓reduceIte, lift, bind_ok, hb, merkle_slice_idx path i hilt, hnxt]
+      · dsimp only; omega
+      · intro k hk
+        dsimp only
+        rw [shr64_1, hi1]
+        have heq_fn : ∀ (m : ℕ) (rest : List (ℕ → F)) (f g : ℕ → F),
+            (∀ j < 10, f j = g j) →
+            ∀ j < 10, merkleRootSpec (compressSpec (2 : F)) f m rest j =
+              merkleRootSpec (compressSpec (2 : F)) g m rest j := by
+          intro m rest
+          induction rest generalizing m with
+          | nil => intro f g hfg j hj; exact hfg j hj
+          | cons s rs ih =>
+            intro f g hfg j hj
+            unfold merkleRootSpec
+            apply ih (m / 2) _ _ (fun r hr => ?_) j hj
+            split_ifs
+            · apply permutation_agree (fun t ht => ?_) r (by omega)
+              split_ifs with h10 h20
+              · rfl
+              · exact hfg (t - 10) (by omega)
+              · rfl
+              · rfl
+            · apply permutation_agree (fun t ht => ?_) r (by omega)
+              split_ifs with h10 h20
+              · exact hfg t h10
+              · rfl
+              · rfl
+              · rfl
+        rw [heq_fn (idx.val / 2) _ _ _ (fun j hj => (hnxt_spec j hj).2) k hk]
+        have := hinv k hk
+        rw [hdrop, List.map_cons, merkleRootSpec, if_neg hb0] at this
+        exact this
+  · rintro ⟨cur, idx, i⟩ ⟨hn, hcur, hinv⟩
+    dsimp only at hn hcur hinv ⊢
+    have hiL : i.val = L := by omega
+    have hge : ¬ i < Slice.len path := by change ¬ i.val < (Slice.len path).val; rw [hL]; omega
+    unfold poseidon2.merkle.root_from_path_loop.body
+    simp only [hge, ↓reduceIte]
+    refine ⟨cur, rfl, fun k hk => ⟨hcur k hk, ?_⟩⟩
+    have := hinv k hk
+    rw [hiL, List.drop_eq_nil_of_le (by omega), List.map_nil, merkleRootSpec] at this
+    exact this
+
+private theorem digest10_eq_loop (body : Array m31.M31 10#usize → Array m31.M31 10#usize → Usize → Result (ControlFlow Usize Bool))
+    (hbody : ∀ r c i, body r c i = poseidon2.merkle.verify_path_loop0.body r c i)
+    (root computed : Array m31.M31 10#usize) :
+    ∃ b : Bool, loop (body root computed) 0#usize = .ok b ∧
+      (b = true ↔ ∀ k < 10, (computed.val.getD k 0#u32).val = (root.val.getD k 0#u32).val) := by
+  have hd10 : poseidon2.DIGEST.val = 10 := by unfold poseidon2.DIGEST; rfl
+  have aux : ∀ n (i : Usize), i.val + n = 10 →
+      (∀ k < i.val, (computed.val.getD k 0#u32).val = (root.val.getD k 0#u32).val) →
+      ∃ b : Bool, loop (body root computed) i = .ok b ∧
+        (b = true ↔ ∀ k < 10, (computed.val.getD k 0#u32).val = (root.val.getD k 0#u32).val) := by
+    intro n
+    induction n with
+    | zero =>
+      intro i hn hprev
+      have hi : i.val = 10 := by omega
+      have hge : ¬ i < poseidon2.DIGEST := by change ¬ i.val < poseidon2.DIGEST.val; rw [hd10]; omega
+      refine ⟨true, ?_, ⟨fun _ k hk => hprev k (by omega), fun _ => rfl⟩⟩
+      rw [loop.eq_1, hbody]; unfold poseidon2.merkle.verify_path_loop0.body
+      simp only [hge, ↓reduceIte, bind_ok]
+    | succ n ih =>
+      intro i hn hprev
+      have hi : i.val < 10 := by omega
+      have hlt : i < poseidon2.DIGEST := by change i.val < poseidon2.DIGEST.val; rw [hd10]; exact hi
+      have hc : Array.index_usize computed i = .ok (computed.val.getD i.val 0#u32) := by
+        rw [index_ok computed i (by change i.val < 10; exact hi), List.getD_eq_getElem]
+      have hr : Array.index_usize root i = .ok (root.val.getD i.val 0#u32) := by
+        rw [index_ok root i (by change i.val < 10; exact hi), List.getD_eq_getElem]
+      by_cases hne : (computed.val.getD i.val 0#u32 != root.val.getD i.val 0#u32) = true
+      · have hne' : (computed.val.getD i.val 0#u32).val ≠ (root.val.getD i.val 0#u32).val := by
+          intro e; exact (bne_iff_ne.mp hne) (UScalar.eq_of_val_eq e)
+        refine ⟨false, ?_, ⟨fun h => absurd h (by decide), fun h => absurd (h i.val hi) hne'⟩⟩
+        rw [loop.eq_1, hbody]; unfold poseidon2.merkle.verify_path_loop0.body
+        simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne]
+      · have heq : (computed.val.getD i.val 0#u32).val = (root.val.getD i.val 0#u32).val := by
+          have h : computed.val.getD i.val 0#u32 = root.val.getD i.val 0#u32 := by
+            by_contra hc'; exact hne (bne_iff_ne.mpr hc')
+          exact congrArg UScalar.val h
+        have hi1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := addU (by
+          have h1v : (1#usize).val = 1 := rfl; omega)
+        obtain ⟨b, hb, hbeq⟩ := ih (core.num.Usize.wrapping_add i 1#usize) (by omega) (fun k hk => by
+          by_cases hki : k = i.val
+          · subst hki; exact heq
+          · exact hprev k (by omega))
+        refine ⟨b, ?_, hbeq⟩
+        rw [loop.eq_1, hbody]; unfold poseidon2.merkle.verify_path_loop0.body
+        simp only [hlt, ↓reduceIte, hc, hr, bind_ok, hne, Bool.false_eq_true, lift]
+        exact hb
+  exact aux 10 0#usize rfl (fun k hk => by change k < 0 at hk; omega)
+
+/-- **`poseidon2::merkle::verify_path`** returns `true` iff `path.len == depth`, `index < 2^depth`,
+and the computed Merkle root equals `root`. -/
+theorem merkle_verify_path_correct
+    (root leaf_digest : Array m31.M31 10#usize) (index : U64)
+    (path : Slice (Array m31.M31 10#usize)) (depth : Usize)
+    (hroot : ∀ k < 10, (root.val.getD k 0#u32).val < p)
+    (hleaf : ∀ k < 10, (leaf_digest.val.getD k 0#u32).val < p)
+    (hpath : ∀ j < path.val.length, ∀ k < 10, ((path.val.getD j (Array.repeat 10#usize 0#u32)).val.getD k 0#u32).val < p) :
+    ∃ b : Bool, poseidon2.merkle.verify_path root leaf_digest index path depth = .ok b ∧
+      (b = true ↔ path.val.length = depth.val ∧ index.val < 2 ^ depth.val ∧
+        ∀ k < 10, ((root.val.getD k 0#u32).val : F) =
+          merkleRootSpec (compressSpec (2 : F))
+            (fun m => ((leaf_digest.val.getD m 0#u32).val : F)) index.val
+            (path.val.map fun s m => ((s.val.getD m 0#u32).val : F)) k) := by
+  have hL : (Slice.len path).val = path.val.length := by rw [Slice.len_val, Slice.length]
+  unfold poseidon2.merkle.verify_path
+  by_cases hlen : (Slice.len path != depth) = true
+  · have hneq : path.val.length ≠ depth.val := by
+      intro e; exact (bne_iff_ne.mp hlen) (UScalar.eq_of_val_eq (by rw [hL, e]))
+    simp only [hlen, ↓reduceIte]
+    exact ⟨false, rfl, ⟨fun h => absurd h (by decide), fun h => absurd h.1 hneq⟩⟩
+  · have hlen_eq : path.val.length = depth.val := by
+      have h : Slice.len path = depth := by by_contra hne; exact hlen (bne_iff_ne.mpr hne)
+      rw [← hL, h]
+    simp only [hlen, Bool.false_eq_true, ↓reduceIte]
+    obtain ⟨comp, hcomp, hcomp_spec⟩ := merkle_root_from_path_correct leaf_digest index path hleaf hpath
+    have hcomp_iff : (∀ k < 10, (comp.val.getD k 0#u32).val = (root.val.getD k 0#u32).val) ↔
+        (∀ k < 10, ((root.val.getD k 0#u32).val : F) =
+          merkleRootSpec (compressSpec (2 : F))
+            (fun m => ((leaf_digest.val.getD m 0#u32).val : F)) index.val
+            (path.val.map fun s m => ((s.val.getD m 0#u32).val : F)) k) := by
+      constructor
+      · intro h k hk; rw [← h k hk]; exact (hcomp_spec k hk).2
+      · intro h k hk
+        have heqF : ((comp.val.getD k 0#u32).val : F) = ((root.val.getD k 0#u32).val : F) :=
+          (hcomp_spec k hk).2.trans (h k hk).symm
+        have hv := congrArg ZMod.val heqF
+        rwa [ZMod.val_natCast_of_lt (hcomp_spec k hk).1, ZMod.val_natCast_of_lt (hroot k hk)] at hv
+    by_cases hd64 : depth < 64#usize
+    · have hdlt : depth.val < 64 := hd64
+      have hcast : (UScalar.cast .U32 depth).val = depth.val := castU32 (by omega)
+      have hshr : (U64.wrapping_shr index (UScalar.cast .U32 depth)).val = index.val / 2 ^ depth.val := by
+        rw [u64_shr_val _ _ (by omega), hcast]
+      simp only [hd64, ↓reduceIte, lift, bind_ok]
+      by_cases hnz : (U64.wrapping_shr index (UScalar.cast .U32 depth) != 0#u64) = true
+      · have hge : ¬ index.val < 2 ^ depth.val := by
+          have hne0 : index.val / 2 ^ depth.val ≠ 0 := by
+            intro e; exact (bne_iff_ne.mp hnz) (UScalar.eq_of_val_eq (by rw [hshr, e]; rfl))
+          intro hlt; exact hne0 (Nat.div_eq_of_lt hlt)
+        simp only [hnz, ↓reduceIte]
+        exact ⟨false, rfl, ⟨fun h => absurd h (by decide), fun h => absurd h.2.1 hge⟩⟩
+      · have hlt_idx : index.val < 2 ^ depth.val := by
+          have h0 : index.val / 2 ^ depth.val = 0 := by
+            have h : U64.wrapping_shr index (UScalar.cast .U32 depth) = 0#u64 := by
+              by_contra hc; exact hnz (bne_iff_ne.mpr hc)
+            have hv := congrArg UScalar.val h; rwa [hshr] at hv
+          exact (Nat.div_eq_zero_iff.mp h0).resolve_left (Nat.ne_of_gt (Nat.two_pow_pos _))
+        simp only [hnz, Bool.false_eq_true, ↓reduceIte, hcomp, bind_ok]
+        unfold poseidon2.merkle.verify_path_loop0
+        obtain ⟨b, hb, hbeq⟩ := digest10_eq_loop poseidon2.merkle.verify_path_loop0.body (fun _ _ _ => rfl) root comp
+        exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
+    · have hdge : 64 ≤ depth.val := by change ¬ depth.val < 64 at hd64; omega
+      have hlt_idx : index.val < 2 ^ depth.val := by
+        have h64 : index.val < 2 ^ 64 := by have h := index.hBounds; rwa [UScalarTy.U64_numBits_eq] at h
+        exact lt_of_lt_of_le h64 (Nat.pow_le_pow_right (by decide) hdge)
+      simp only [hd64, ↓reduceIte, hcomp, bind_ok]
+      unfold poseidon2.merkle.verify_path_loop1
+      obtain ⟨b, hb, hbeq⟩ := digest10_eq_loop poseidon2.merkle.verify_path_loop1.body (fun r c i => by
+        unfold poseidon2.merkle.verify_path_loop1.body poseidon2.merkle.verify_path_loop0.body; rfl) root comp
+      exact ⟨b, hb, by rw [hbeq, hcomp_iff]; exact ⟨fun h => ⟨hlen_eq, hlt_idx, h⟩, fun h => h.2.2⟩⟩
+
+#print axioms merkle_leaf_correct
+#print axioms merkle_node_correct
+#print axioms merkle_root_from_path_correct
+#print axioms merkle_verify_path_correct
+
 end SolmathFields.Correct

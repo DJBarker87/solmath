@@ -53,9 +53,13 @@ impl M31 {
     }
 
     /// Additive inverse `-self mod P`.
+    ///
+    /// Because `P = 2^31 - 1`, every canonical `x < P` satisfies
+    /// `x ^ P = P - x`, so reducing `(self.0 as u64) ^ P64` maps `0` to `0`
+    /// and every non-zero `x` to `P - x` in two sBPF instructions.
     #[inline(always)]
     pub const fn neg(self) -> Self {
-        Self::reduce(P64.wrapping_sub(self.0 as u64))
+        Self::reduce((self.0 as u64) ^ P64)
     }
 
     /// Field multiplication `(self * rhs) mod P`.
@@ -64,10 +68,53 @@ impl M31 {
         Self::reduce((self.0 as u64).wrapping_mul(rhs.0 as u64))
     }
 
+    /// Wide field addition `(a + b) mod P` on `u64` operands for hot loops,
+    /// avoiding `u32 -> u64` zero-extension shifts across loop headers.
+    ///
+    /// Requires `a < P` and `b < P` (valid for any `a, b` with `a + b + P < 2^64`).
+    /// Returns a canonical residue in `[0, P)`.
+    #[inline(always)]
+    pub const fn add_wide(a: u64, b: u64) -> u64 {
+        a.wrapping_add(b).wrapping_add(P64) % P64
+    }
+
+    /// Wide field subtraction `(a - b) mod P` on `u64` operands for hot loops,
+    /// avoiding `u32 -> u64` zero-extension shifts across loop headers.
+    ///
+    /// Requires `a < P` and `b < P` (valid for any `a, b` with `b <= a + 2 P`
+    /// and `a + 2 P < 2^64`). Returns a canonical residue in `[0, P)`.
+    #[inline(always)]
+    pub const fn sub_wide(a: u64, b: u64) -> u64 {
+        a.wrapping_add(2 * P64).wrapping_sub(b) % P64
+    }
+
+    /// Wide field multiplication `(a * b) mod P` on `u64` operands for hot loops,
+    /// avoiding `u32 -> u64` zero-extension shifts across loop headers.
+    ///
+    /// Requires `a < P` and `b < P` (valid for any `a, b` with `a * b < 2^64`).
+    /// Returns a canonical residue in `[0, P)`.
+    #[inline(always)]
+    pub const fn mul_wide(a: u64, b: u64) -> u64 {
+        a.wrapping_mul(b) % P64
+    }
+
     /// Field squaring `self^2 mod P`.
     #[inline(always)]
     pub const fn square(self) -> Self {
         self.mul(self)
+    }
+
+    /// Field doubling `2 * self mod P`. Accepts any canonical `M31` (`< P`)
+    /// and returns a canonical `M31` strictly below `P`.
+    ///
+    /// ```
+    /// use solmath_fields::{M31, P};
+    /// assert_eq!(M31::reduce(7).double().get(), 14);
+    /// assert_eq!(M31::reduce(P as u64 - 1).double().get(), P - 2);
+    /// ```
+    #[inline(always)]
+    pub const fn double(self) -> Self {
+        self.add(self)
     }
 
     /// Inner product over the common length of `a` and `b`. Four products
@@ -186,15 +233,19 @@ impl M31 {
     /// scratch space (no heap). Returns `false` if lengths differ or any entry
     /// of `xs` is zero.
     ///
+    /// Writes the inverses into `out` and leaves `xs` unchanged; for the
+    /// in-place form that overwrites its first argument, use
+    /// [`M31::batch_inv`].
+    ///
     /// ```
     /// use solmath_fields::M31;
     /// let xs = [M31::reduce(3), M31::reduce(7)];
     /// let mut out = [M31::ZERO; 2];
-    /// assert!(M31::batch_inv(&xs, &mut out));
+    /// assert!(M31::batch_inv_into(&xs, &mut out));
     /// assert_eq!(xs[0].mul(out[0]), M31::ONE);
     /// assert_eq!(xs[1].mul(out[1]), M31::ONE);
     /// ```
-    pub fn batch_inv(xs: &[Self], out: &mut [Self]) -> bool {
+    pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
         let n = xs.len();
         if out.len() != n {
             return false;
@@ -239,33 +290,37 @@ impl M31 {
     }
 
     /// In-place Montgomery batch inversion using caller-provided `scratch`
-    /// (`scratch.len() >= xs.len()`), with one [`M31::try_inv`] and `3 (n - 1)`
-    /// multiplications (no heap). Returns `false` (leaving `xs` unchanged) if
-    /// `scratch` is too short or any entry of `xs` is zero.
+    /// (`scratch.len() >= vals.len()`), with one [`M31::try_inv`] and `3 (n - 1)`
+    /// multiplications (no heap). Returns `false` (leaving `vals` unchanged) if
+    /// `scratch` is too short or any entry of `vals` is zero.
+    ///
+    /// Writes the inverses into `vals` and uses `scratch` as temporary storage;
+    /// for the out-of-place form that writes into a second slice, use
+    /// [`M31::batch_inv_into`].
     ///
     /// ```
     /// use solmath_fields::M31;
     /// let orig = [M31::reduce(3), M31::reduce(7)];
-    /// let mut xs = orig;
+    /// let mut vals = orig;
     /// let mut scratch = [M31::ZERO; 2];
-    /// assert!(M31::batch_inv_in_place(&mut xs, &mut scratch));
-    /// assert_eq!(orig[0].mul(xs[0]), M31::ONE);
-    /// assert_eq!(orig[1].mul(xs[1]), M31::ONE);
+    /// assert!(M31::batch_inv(&mut vals, &mut scratch));
+    /// assert_eq!(orig[0].mul(vals[0]), M31::ONE);
+    /// assert_eq!(orig[1].mul(vals[1]), M31::ONE);
     /// ```
-    pub fn batch_inv_in_place(xs: &mut [Self], scratch: &mut [Self]) -> bool {
-        let n = xs.len();
+    pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
+        let n = vals.len();
         if scratch.len() < n {
             return false;
         }
         if n == 0 {
             return true;
         }
-        let acc = batch_inv_prefixes(xs, scratch);
+        let acc = batch_inv_prefixes(vals, scratch);
         let inv_all = match Self(acc).try_inv() {
             Some(v) => v,
             None => return false,
         };
-        batch_inv_finish_in_place(xs, scratch, inv_all);
+        batch_inv_finish_in_place(vals, scratch, inv_all);
         true
     }
 

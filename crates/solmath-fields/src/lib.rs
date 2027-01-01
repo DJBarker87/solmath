@@ -9,8 +9,8 @@ pub mod poseidon2;
 #[cfg(feature = "m31")]
 mod qm31;
 
-// These two files are byte-identical to the ones in the Aspis verifier, whose
-// Lean proofs refer to them. The only `unwrap`s convert fixed-size slices of a
+// These two files are derived from the Aspis verifier, with additional public
+// helpers and documentation. The only `unwrap`s convert fixed-size slices of a
 // `[u8; 32]` and cannot fail.
 #[cfg(feature = "m31")]
 #[allow(clippy::all, clippy::unwrap_used, rustdoc::broken_intra_doc_links)]
@@ -29,13 +29,13 @@ pub mod goldilocks;
 pub mod koala_bear;
 
 #[cfg(feature = "baby-bear")]
-pub use baby_bear::{BabyBear, BabyBearExt4};
+pub use baby_bear::{BabyBear, BabyBearExt10, BabyBearExt4, BabyBearExt4Wide, BabyBearExt5};
 #[cfg(feature = "m31")]
 pub use decic::Decic;
 #[cfg(feature = "goldilocks")]
 pub use goldilocks::{Goldilocks, GoldilocksExt2, GoldilocksExt5};
 #[cfg(feature = "koala-bear")]
-pub use koala_bear::{KoalaBear, KoalaBearExt4};
+pub use koala_bear::{KoalaBear, KoalaBearExt10, KoalaBearExt4, KoalaBearExt4Wide, KoalaBearExt5};
 #[cfg(feature = "m31")]
 pub use m31::{M31, P};
 #[cfg(feature = "m31")]

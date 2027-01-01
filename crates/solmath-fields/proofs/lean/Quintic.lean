@@ -498,6 +498,11 @@ theorem fold_m31_correct (x : U64) :
   refine ⟨fold64 x, fold_eq x, ?_, fold_residue x⟩
   have h := fold_lt_p x; unfold p at h; omega
 
+/-- **`fold_m31`** reduces any `u64` to its canonical residue strictly below `p`. -/
+theorem fold_m31_canonical (x : U64) :
+    ∃ y : U64, quintic.fold_m31 x = Result.ok y ∧ y.val < p ∧ (y.val : F) = x.val :=
+  ⟨fold64 x, fold_eq x, fold_lt_p x, fold_residue x⟩
+
 /-- **`red1`** reduces any `u64` to its canonical residue modulo `p`. -/
 theorem red1_correct (x : U64) :
     ∃ z : U32, quintic.red1 x = Result.ok z ∧ CanonM31 z ∧ absM31 z = (x.val : F) := by
@@ -1384,8 +1389,8 @@ theorem m31_inv_chain_correct (x : m31.M31) (hx : CanonM31 x) :
 
 /-! ### Frobenius tables `FROB1`, `FROB2`, and `frob_apply` -/
 
-private abbrev FrobRow := Array U64 5#usize
-private abbrev FrobMat := Array FrobRow 4#usize
+abbrev FrobRow := Array U64 5#usize
+abbrev FrobMat := Array FrobRow 4#usize
 
 private def fcol (m : FrobMat) (i : ℕ) : FrobRow :=
   m.val[i]?.getD (Array.repeat 5#usize 0#u64)
@@ -1545,6 +1550,35 @@ private theorem frob_power (x : quintic.Quintic) (m : FrobMat) (k : ℕ)
     rw [h]
   simp only [add_pow_char_pow, mul_pow, fixed]
   rw [pow_right_comm _ 2, pow_right_comm _ 3, pow_right_comm _ 4]
+
+/-- **`frob_apply`** applies any `4 × 5` matrix with entries strictly below `p` to limbs `1..5` of a
+canonical `Quintic`, adding limb `0` to coordinate `0`. -/
+theorem frob_apply_correct (x : quintic.Quintic) (m : FrobMat)
+    (hx : Canon5 x)
+    (hm : ∀ i < 4, ∀ j < 5, (q5Limb (m.val[i]?.getD (Array.repeat 5#usize 0#u64)) j).val < p) :
+    let j := algebraMap F F5
+    let rowVal (i : ℕ) : F5 :=
+      let r := m.val[i]?.getD (Array.repeat 5#usize 0#u64)
+      eval5 ((q5Limb r 0).val : F) ((q5Limb r 1).val : F) ((q5Limb r 2).val : F)
+        ((q5Limb r 3).val : F) ((q5Limb r 4).val : F)
+    ∃ z, quintic.frob_apply x m = Result.ok z ∧ Canon5 z ∧
+      absF5 z = j (absM31 (q5Limb x 0)) +
+        j (absM31 (q5Limb x 1)) * rowVal 0 +
+        j (absM31 (q5Limb x 2)) * rowVal 1 +
+        j (absM31 (q5Limb x 3)) * rowVal 2 +
+        j (absM31 (q5Limb x 4)) * rowVal 3 := by
+  have hgood : fgood m :=
+    ⟨⟨hm 0 (by decide) 0 (by decide), hm 0 (by decide) 1 (by decide), hm 0 (by decide) 2 (by decide),
+      hm 0 (by decide) 3 (by decide), hm 0 (by decide) 4 (by decide)⟩,
+     ⟨hm 1 (by decide) 0 (by decide), hm 1 (by decide) 1 (by decide), hm 1 (by decide) 2 (by decide),
+      hm 1 (by decide) 3 (by decide), hm 1 (by decide) 4 (by decide)⟩,
+     ⟨hm 2 (by decide) 0 (by decide), hm 2 (by decide) 1 (by decide), hm 2 (by decide) 2 (by decide),
+      hm 2 (by decide) 3 (by decide), hm 2 (by decide) 4 (by decide)⟩,
+     ⟨hm 3 (by decide) 0 (by decide), hm 3 (by decide) 1 (by decide), hm 3 (by decide) 2 (by decide),
+      hm 3 (by decide) 3 (by decide), hm 3 (by decide) 4 (by decide)⟩⟩
+  obtain ⟨z, ez, cz, rz⟩ := frob_matrix_apply x m hx hgood
+  refine ⟨z, ez, cz, ?_⟩
+  simpa only [vec5Val, fvec, fcol, eval5, map_natCast] using rz
 
 /-- **`frob_apply` with `FROB1`** computes the Frobenius endomorphism `x ↦ x^p` on `F5`. -/
 theorem frob1_correct (x : quintic.Quintic) (hx : Canon5 x) :
@@ -3874,6 +3908,7 @@ theorem gamma_sample_f_correct (block : Array U8 32#usize) :
 #print axioms quintic_irreducible
 #print axioms card_f5
 #print axioms fold_m31_correct
+#print axioms fold_m31_canonical
 #print axioms red1_correct
 #print axioms red_u64_correct
 #print axioms quintic_zero_correct
@@ -3900,6 +3935,7 @@ theorem gamma_sample_f_correct (block : Array U8 32#usize) :
 #print axioms prepared_mul_correct
 #print axioms prepared_mul_add_correct
 #print axioms m31_inv_chain_correct
+#print axioms frob_apply_correct
 #print axioms frob1_correct
 #print axioms frob2_correct
 #print axioms inv_f_correct

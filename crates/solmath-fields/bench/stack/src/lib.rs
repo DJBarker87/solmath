@@ -85,12 +85,12 @@ pub extern "C" fn probe_m31_sum(i: *const u64, o: *mut u64) {
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn probe_m31_batch_inv(i: *const u64, o: *mut u64) {
-    let a:[M31;8]=core::array::from_fn(|k| M31::reduce(rd(i,k)|1)); let mut s=[M31::ZERO;8]; let ok=M31::batch_inv(&a, &mut s); wr(o, (s[0].get() as u64) ^ (ok as u64));
+    let mut a:[M31;8]=core::array::from_fn(|k| M31::reduce(rd(i,k)|1)); let mut s=[M31::ZERO;8]; let ok=M31::batch_inv(&mut a, &mut s); wr(o, (a[0].get() as u64) ^ (ok as u64));
 }
 #[no_mangle]
 #[inline(never)]
-pub extern "C" fn probe_m31_batch_inv_in_place(i: *const u64, o: *mut u64) {
-    let mut a:[M31;8]=core::array::from_fn(|k| M31::reduce(rd(i,k)|1)); let mut s=[M31::ZERO;8]; let ok=M31::batch_inv_in_place(&mut a, &mut s); wr(o, (a[0].get() as u64) ^ (ok as u64));
+pub extern "C" fn probe_m31_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[M31;8]=core::array::from_fn(|k| M31::reduce(rd(i,k)|1)); let mut s=[M31::ZERO;8]; let ok=M31::batch_inv_into(&a, &mut s); wr(o, (s[0].get() as u64) ^ (ok as u64));
 }
 #[no_mangle]
 #[inline(never)]
@@ -214,6 +214,11 @@ pub extern "C" fn probe_babybear_batch_inv(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_babybear_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k)|1)); let mut s=[BabyBear::ZERO;8]; let ok=BabyBear::batch_inv_into(&a, &mut s); wr(o, (s[0].get() as u64) ^ (ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_babybearext4_add(i: *const u64, o: *mut u64) {
     let x=BabyBearExt4::new(BabyBear::reduce(rd(i,0)),BabyBear::reduce(rd(i,1)),BabyBear::reduce(rd(i,2)),BabyBear::reduce(rd(i,3))).add(BabyBearExt4::new(BabyBear::reduce(rd(i,4)),BabyBear::reduce(rd(i,5)),BabyBear::reduce(rd(i,6)),BabyBear::reduce(rd(i,7)))); wr(o, x.coords()[0].get() as u64 ^ x.coords()[3].get() as u64);
 }
@@ -264,8 +269,18 @@ pub extern "C" fn probe_babybearext4_batch_inv(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_babybearext4_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[BabyBearExt4;4]=core::array::from_fn(|k| BabyBearExt4::new(BabyBear::reduce(rd(i,k)|1),BabyBear::reduce(rd(i,k+1)),BabyBear::reduce(rd(i,k+2)),BabyBear::reduce(rd(i,k+3)))); let mut s=[BabyBearExt4::ZERO;4]; let ok=BabyBearExt4::batch_inv_into(&a, &mut s); wr(o, (s[0].coords()[0].get() as u64) ^ (ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_babybearext4_eval_poly(i: *const u64, o: *mut u64) {
     let c:[BabyBearExt4;4]=core::array::from_fn(|k| BabyBearExt4::new(BabyBear::reduce(rd(i,k)),BabyBear::reduce(rd(i,k+1)),BabyBear::reduce(rd(i,k+2)),BabyBear::reduce(rd(i,k+3)))); let x=BabyBearExt4::eval_poly(&c, BabyBearExt4::new(BabyBear::reduce(rd(i,4)),BabyBear::reduce(rd(i,5)),BabyBear::reduce(rd(i,6)),BabyBear::reduce(rd(i,7)))); wr(o, x.coords()[0].get() as u64 ^ x.coords()[3].get() as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_babybearext4wide_mul(i: *const u64, o: *mut u64) {
+    let a=BabyBearExt4Wide::from_ext4(BabyBearExt4::new(BabyBear::reduce(rd(i,0)),BabyBear::reduce(rd(i,1)),BabyBear::reduce(rd(i,2)),BabyBear::reduce(rd(i,3)))); let b=BabyBearExt4Wide::from_ext4(BabyBearExt4::new(BabyBear::reduce(rd(i,4)),BabyBear::reduce(rd(i,5)),BabyBear::reduce(rd(i,6)),BabyBear::reduce(rd(i,7)))); let x=a.mul(b).coords(); wr(o, x[0] ^ x[3]);
 }
 #[no_mangle]
 #[inline(never)]
@@ -354,6 +369,11 @@ pub extern "C" fn probe_koalabear_batch_inv(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_koalabear_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k)|1)); let mut s=[KoalaBear::ZERO;8]; let ok=KoalaBear::batch_inv_into(&a, &mut s); wr(o, (s[0].get() as u64) ^ (ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_koalabearext4_add(i: *const u64, o: *mut u64) {
     let x=KoalaBearExt4::new(KoalaBear::reduce(rd(i,0)),KoalaBear::reduce(rd(i,1)),KoalaBear::reduce(rd(i,2)),KoalaBear::reduce(rd(i,3))).add(KoalaBearExt4::new(KoalaBear::reduce(rd(i,4)),KoalaBear::reduce(rd(i,5)),KoalaBear::reduce(rd(i,6)),KoalaBear::reduce(rd(i,7)))); wr(o, x.coords()[0].get() as u64 ^ x.coords()[3].get() as u64);
 }
@@ -404,8 +424,18 @@ pub extern "C" fn probe_koalabearext4_batch_inv(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_koalabearext4_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[KoalaBearExt4;4]=core::array::from_fn(|k| KoalaBearExt4::new(KoalaBear::reduce(rd(i,k)|1),KoalaBear::reduce(rd(i,k+1)),KoalaBear::reduce(rd(i,k+2)),KoalaBear::reduce(rd(i,k+3)))); let mut s=[KoalaBearExt4::ZERO;4]; let ok=KoalaBearExt4::batch_inv_into(&a, &mut s); wr(o, (s[0].coords()[0].get() as u64) ^ (ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_koalabearext4_eval_poly(i: *const u64, o: *mut u64) {
     let c:[KoalaBearExt4;4]=core::array::from_fn(|k| KoalaBearExt4::new(KoalaBear::reduce(rd(i,k)),KoalaBear::reduce(rd(i,k+1)),KoalaBear::reduce(rd(i,k+2)),KoalaBear::reduce(rd(i,k+3)))); let x=KoalaBearExt4::eval_poly(&c, KoalaBearExt4::new(KoalaBear::reduce(rd(i,4)),KoalaBear::reduce(rd(i,5)),KoalaBear::reduce(rd(i,6)),KoalaBear::reduce(rd(i,7)))); wr(o, x.coords()[0].get() as u64 ^ x.coords()[3].get() as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_koalabearext4wide_mul(i: *const u64, o: *mut u64) {
+    let a=KoalaBearExt4Wide::from_ext4(KoalaBearExt4::new(KoalaBear::reduce(rd(i,0)),KoalaBear::reduce(rd(i,1)),KoalaBear::reduce(rd(i,2)),KoalaBear::reduce(rd(i,3)))); let b=KoalaBearExt4Wide::from_ext4(KoalaBearExt4::new(KoalaBear::reduce(rd(i,4)),KoalaBear::reduce(rd(i,5)),KoalaBear::reduce(rd(i,6)),KoalaBear::reduce(rd(i,7)))); let x=a.mul(b).coords(); wr(o, x[0] ^ x[3]);
 }
 #[no_mangle]
 #[inline(never)]
@@ -499,6 +529,266 @@ pub extern "C" fn probe_decic_to_le_bytes(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_bb5_add(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).add(BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_sub(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).sub(BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_mul(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).mul(BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_square(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).square(); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_mul_base(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).mul_base(BabyBear::reduce(rd(i,5))); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_frobenius(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).frobenius(); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_try_inv(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).try_inv().unwrap_or(BabyBearExt5::ZERO); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_pow(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).pow(rd(i,5)); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_dot_base(i: *const u64, o: *mut u64) {
+    let a:[BabyBearExt5;4]=core::array::from_fn(|k| BabyBearExt5([rd(i,k) as u32 & 0x3fffffff,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let b:[BabyBear;4]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k+8))); let x=BabyBearExt5::dot_base(&a,&b); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_dot_product(i: *const u64, o: *mut u64) {
+    let a:[BabyBearExt5;4]=core::array::from_fn(|k| BabyBearExt5([rd(i,k) as u32 & 0x3fffffff,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let b:[BabyBearExt5;4]=core::array::from_fn(|k| BabyBearExt5([rd(i,k+4) as u32 & 0x3fffffff,rd(i,k+5) as u32 & 0x3fffffff,rd(i,k+6) as u32 & 0x3fffffff,rd(i,k+7) as u32 & 0x3fffffff,rd(i,k+8) as u32 & 0x3fffffff])); let x=BabyBearExt5::dot_product(&a,&b); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_batch_inv(i: *const u64, o: *mut u64) {
+    let mut a:[BabyBearExt5;4]=core::array::from_fn(|k| BabyBearExt5([(rd(i,k) as u32 & 0x3fffffff)|1,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let mut s=[BabyBearExt5::ZERO;4]; let ok=BabyBearExt5::batch_inv(&mut a,&mut s); wr(o, (a[0].0[0] as u64)^(ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[BabyBearExt5;4]=core::array::from_fn(|k| BabyBearExt5([(rd(i,k) as u32 & 0x3fffffff)|1,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let mut s=[BabyBearExt5::ZERO;4]; let ok=BabyBearExt5::batch_inv_into(&a,&mut s); wr(o, (s[0].0[0] as u64)^(ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_eval_poly(i: *const u64, o: *mut u64) {
+    let c:[BabyBearExt5;4]=core::array::from_fn(|k| BabyBearExt5([rd(i,k) as u32 & 0x3fffffff,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let x=BabyBearExt5::eval_poly(&c,BabyBearExt5([rd(i,4) as u32 & 0x3fffffff,rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff])); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_from_le_bytes(i: *const u64, o: *mut u64) {
+    let mut b=[0u8;20]; for k in 0..20 { b[k]=rd(i,k) as u8; } let x=BabyBearExt5::from_le_bytes(&b).unwrap_or(BabyBearExt5::ZERO); wr(o, x.0[0] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb5_to_le_bytes(i: *const u64, o: *mut u64) {
+    let b=BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).to_le_bytes(); wr(o, b[0] as u64 ^ b[19] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_add(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt10::new(BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).add(BabyBearExt10::new(BabyBearExt5([rd(i,10) as u32 & 0x3fffffff,rd(i,11) as u32 & 0x3fffffff,rd(i,12) as u32 & 0x3fffffff,rd(i,13) as u32 & 0x3fffffff,rd(i,14) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,15) as u32 & 0x3fffffff,rd(i,16) as u32 & 0x3fffffff,rd(i,17) as u32 & 0x3fffffff,rd(i,18) as u32 & 0x3fffffff,rd(i,19) as u32 & 0x3fffffff]))); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_sub(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt10::new(BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).sub(BabyBearExt10::new(BabyBearExt5([rd(i,10) as u32 & 0x3fffffff,rd(i,11) as u32 & 0x3fffffff,rd(i,12) as u32 & 0x3fffffff,rd(i,13) as u32 & 0x3fffffff,rd(i,14) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,15) as u32 & 0x3fffffff,rd(i,16) as u32 & 0x3fffffff,rd(i,17) as u32 & 0x3fffffff,rd(i,18) as u32 & 0x3fffffff,rd(i,19) as u32 & 0x3fffffff]))); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_mul(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt10::new(BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).mul(BabyBearExt10::new(BabyBearExt5([rd(i,10) as u32 & 0x3fffffff,rd(i,11) as u32 & 0x3fffffff,rd(i,12) as u32 & 0x3fffffff,rd(i,13) as u32 & 0x3fffffff,rd(i,14) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,15) as u32 & 0x3fffffff,rd(i,16) as u32 & 0x3fffffff,rd(i,17) as u32 & 0x3fffffff,rd(i,18) as u32 & 0x3fffffff,rd(i,19) as u32 & 0x3fffffff]))); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_square(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt10::new(BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).square(); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_mul_base(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt10::new(BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).mul_base(BabyBear::reduce(rd(i,10))); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_mul_f(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt10::new(BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).mul_f(BabyBearExt5([rd(i,10) as u32 & 0x3fffffff,rd(i,11) as u32 & 0x3fffffff,rd(i,12) as u32 & 0x3fffffff,rd(i,13) as u32 & 0x3fffffff,rd(i,14) as u32 & 0x3fffffff])); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_try_inv(i: *const u64, o: *mut u64) {
+    let x=BabyBearExt10::new(BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).try_inv().unwrap_or(BabyBearExt10::ZERO); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_from_le_bytes(i: *const u64, o: *mut u64) {
+    let mut b=[0u8;40]; for k in 0..40 { b[k]=rd(i,k) as u8; } let x=BabyBearExt10::from_le_bytes(&b).unwrap_or(BabyBearExt10::ZERO); wr(o, x.to_le_bytes()[0] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_to_le_bytes(i: *const u64, o: *mut u64) {
+    let b=BabyBearExt10::new(BabyBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),BabyBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_batch_inv(i: *const u64, o: *mut u64) {
+    let mut a:[BabyBearExt10;4]=core::array::from_fn(|k| BabyBearExt10::new(BabyBearExt5([(rd(i,k) as u32 & 0x3fffffff)|1,0,0,0,0]), BabyBearExt5::ZERO)); let mut s=[BabyBearExt10::ZERO;4]; let ok=BabyBearExt10::batch_inv(&mut a,&mut s); wr(o, (a[0].lo.0[0] as u64)^(ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_bb10_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[BabyBearExt10;4]=core::array::from_fn(|k| BabyBearExt10::new(BabyBearExt5([(rd(i,k) as u32 & 0x3fffffff)|1,0,0,0,0]), BabyBearExt5::ZERO)); let mut s=[BabyBearExt10::ZERO;4]; let ok=BabyBearExt10::batch_inv_into(&a,&mut s); wr(o, (s[0].lo.0[0] as u64)^(ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_add(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).add(KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_sub(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).sub(KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_mul(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).mul(KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_square(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).square(); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_mul_base(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).mul_base(KoalaBear::reduce(rd(i,5))); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_frobenius(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).frobenius(); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_try_inv(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).try_inv().unwrap_or(KoalaBearExt5::ZERO); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_pow(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).pow(rd(i,5)); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_dot_base(i: *const u64, o: *mut u64) {
+    let a:[KoalaBearExt5;4]=core::array::from_fn(|k| KoalaBearExt5([rd(i,k) as u32 & 0x3fffffff,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let b:[KoalaBear;4]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+8))); let x=KoalaBearExt5::dot_base(&a,&b); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_dot_product(i: *const u64, o: *mut u64) {
+    let a:[KoalaBearExt5;4]=core::array::from_fn(|k| KoalaBearExt5([rd(i,k) as u32 & 0x3fffffff,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let b:[KoalaBearExt5;4]=core::array::from_fn(|k| KoalaBearExt5([rd(i,k+4) as u32 & 0x3fffffff,rd(i,k+5) as u32 & 0x3fffffff,rd(i,k+6) as u32 & 0x3fffffff,rd(i,k+7) as u32 & 0x3fffffff,rd(i,k+8) as u32 & 0x3fffffff])); let x=KoalaBearExt5::dot_product(&a,&b); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_batch_inv(i: *const u64, o: *mut u64) {
+    let mut a:[KoalaBearExt5;4]=core::array::from_fn(|k| KoalaBearExt5([(rd(i,k) as u32 & 0x3fffffff)|1,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let mut s=[KoalaBearExt5::ZERO;4]; let ok=KoalaBearExt5::batch_inv(&mut a,&mut s); wr(o, (a[0].0[0] as u64)^(ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[KoalaBearExt5;4]=core::array::from_fn(|k| KoalaBearExt5([(rd(i,k) as u32 & 0x3fffffff)|1,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let mut s=[KoalaBearExt5::ZERO;4]; let ok=KoalaBearExt5::batch_inv_into(&a,&mut s); wr(o, (s[0].0[0] as u64)^(ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_eval_poly(i: *const u64, o: *mut u64) {
+    let c:[KoalaBearExt5;4]=core::array::from_fn(|k| KoalaBearExt5([rd(i,k) as u32 & 0x3fffffff,rd(i,k+1) as u32 & 0x3fffffff,rd(i,k+2) as u32 & 0x3fffffff,rd(i,k+3) as u32 & 0x3fffffff,rd(i,k+4) as u32 & 0x3fffffff])); let x=KoalaBearExt5::eval_poly(&c,KoalaBearExt5([rd(i,4) as u32 & 0x3fffffff,rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff])); wr(o, x.0[0] as u64 ^ x.0[4] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_from_le_bytes(i: *const u64, o: *mut u64) {
+    let mut b=[0u8;20]; for k in 0..20 { b[k]=rd(i,k) as u8; } let x=KoalaBearExt5::from_le_bytes(&b).unwrap_or(KoalaBearExt5::ZERO); wr(o, x.0[0] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb5_to_le_bytes(i: *const u64, o: *mut u64) {
+    let b=KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]).to_le_bytes(); wr(o, b[0] as u64 ^ b[19] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_add(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt10::new(KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).add(KoalaBearExt10::new(KoalaBearExt5([rd(i,10) as u32 & 0x3fffffff,rd(i,11) as u32 & 0x3fffffff,rd(i,12) as u32 & 0x3fffffff,rd(i,13) as u32 & 0x3fffffff,rd(i,14) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,15) as u32 & 0x3fffffff,rd(i,16) as u32 & 0x3fffffff,rd(i,17) as u32 & 0x3fffffff,rd(i,18) as u32 & 0x3fffffff,rd(i,19) as u32 & 0x3fffffff]))); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_sub(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt10::new(KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).sub(KoalaBearExt10::new(KoalaBearExt5([rd(i,10) as u32 & 0x3fffffff,rd(i,11) as u32 & 0x3fffffff,rd(i,12) as u32 & 0x3fffffff,rd(i,13) as u32 & 0x3fffffff,rd(i,14) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,15) as u32 & 0x3fffffff,rd(i,16) as u32 & 0x3fffffff,rd(i,17) as u32 & 0x3fffffff,rd(i,18) as u32 & 0x3fffffff,rd(i,19) as u32 & 0x3fffffff]))); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_mul(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt10::new(KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).mul(KoalaBearExt10::new(KoalaBearExt5([rd(i,10) as u32 & 0x3fffffff,rd(i,11) as u32 & 0x3fffffff,rd(i,12) as u32 & 0x3fffffff,rd(i,13) as u32 & 0x3fffffff,rd(i,14) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,15) as u32 & 0x3fffffff,rd(i,16) as u32 & 0x3fffffff,rd(i,17) as u32 & 0x3fffffff,rd(i,18) as u32 & 0x3fffffff,rd(i,19) as u32 & 0x3fffffff]))); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_square(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt10::new(KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).square(); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_mul_base(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt10::new(KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).mul_base(KoalaBear::reduce(rd(i,10))); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_mul_f(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt10::new(KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).mul_f(KoalaBearExt5([rd(i,10) as u32 & 0x3fffffff,rd(i,11) as u32 & 0x3fffffff,rd(i,12) as u32 & 0x3fffffff,rd(i,13) as u32 & 0x3fffffff,rd(i,14) as u32 & 0x3fffffff])); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_try_inv(i: *const u64, o: *mut u64) {
+    let x=KoalaBearExt10::new(KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).try_inv().unwrap_or(KoalaBearExt10::ZERO); let b=x.to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_from_le_bytes(i: *const u64, o: *mut u64) {
+    let mut b=[0u8;40]; for k in 0..40 { b[k]=rd(i,k) as u8; } let x=KoalaBearExt10::from_le_bytes(&b).unwrap_or(KoalaBearExt10::ZERO); wr(o, x.to_le_bytes()[0] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_to_le_bytes(i: *const u64, o: *mut u64) {
+    let b=KoalaBearExt10::new(KoalaBearExt5([rd(i,0) as u32 & 0x3fffffff,rd(i,1) as u32 & 0x3fffffff,rd(i,2) as u32 & 0x3fffffff,rd(i,3) as u32 & 0x3fffffff,rd(i,4) as u32 & 0x3fffffff]),KoalaBearExt5([rd(i,5) as u32 & 0x3fffffff,rd(i,6) as u32 & 0x3fffffff,rd(i,7) as u32 & 0x3fffffff,rd(i,8) as u32 & 0x3fffffff,rd(i,9) as u32 & 0x3fffffff])).to_le_bytes(); wr(o, b[0] as u64 ^ b[39] as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_batch_inv(i: *const u64, o: *mut u64) {
+    let mut a:[KoalaBearExt10;4]=core::array::from_fn(|k| KoalaBearExt10::new(KoalaBearExt5([(rd(i,k) as u32 & 0x3fffffff)|1,0,0,0,0]), KoalaBearExt5::ZERO)); let mut s=[KoalaBearExt10::ZERO;4]; let ok=KoalaBearExt10::batch_inv(&mut a,&mut s); wr(o, (a[0].lo.0[0] as u64)^(ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_kb10_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[KoalaBearExt10;4]=core::array::from_fn(|k| KoalaBearExt10::new(KoalaBearExt5([(rd(i,k) as u32 & 0x3fffffff)|1,0,0,0,0]), KoalaBearExt5::ZERO)); let mut s=[KoalaBearExt10::ZERO;4]; let ok=KoalaBearExt10::batch_inv_into(&a,&mut s); wr(o, (s[0].lo.0[0] as u64)^(ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_goldilocks_add(i: *const u64, o: *mut u64) {
     let a=Goldilocks::reduce(rd(i,0)); let b=Goldilocks::reduce(rd(i,1)); wr(o, a.add(b).get());
 }
@@ -574,6 +864,11 @@ pub extern "C" fn probe_goldilocks_batch_inv(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_goldilocks_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[Goldilocks;8]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k)|1)); let mut s=[Goldilocks::ZERO;8]; let ok=Goldilocks::batch_inv_into(&a, &mut s); wr(o, s[0].get() ^ (ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_goldilocksext2_add(i: *const u64, o: *mut u64) {
     let x=GoldilocksExt2::new(Goldilocks::reduce(rd(i,0)),Goldilocks::reduce(rd(i,1))).add(GoldilocksExt2::new(Goldilocks::reduce(rd(i,2)),Goldilocks::reduce(rd(i,3)))); wr(o, x.coords()[0].get() ^ x.coords()[1].get());
 }
@@ -621,6 +916,11 @@ pub extern "C" fn probe_goldilocksext2_dot_product(i: *const u64, o: *mut u64) {
 #[inline(never)]
 pub extern "C" fn probe_goldilocksext2_batch_inv(i: *const u64, o: *mut u64) {
     let mut a:[GoldilocksExt2;4]=core::array::from_fn(|k| GoldilocksExt2::new(Goldilocks::reduce(rd(i,k)|1),Goldilocks::reduce(rd(i,k+1)))); let mut s=[GoldilocksExt2::ZERO;4]; let ok=GoldilocksExt2::batch_inv(&mut a, &mut s); wr(o, a[0].coords()[0].get() ^ (ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_goldilocksext2_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[GoldilocksExt2;4]=core::array::from_fn(|k| GoldilocksExt2::new(Goldilocks::reduce(rd(i,k)|1),Goldilocks::reduce(rd(i,k+1)))); let mut s=[GoldilocksExt2::ZERO;4]; let ok=GoldilocksExt2::batch_inv_into(&a, &mut s); wr(o, s[0].coords()[0].get() ^ (ok as u64));
 }
 #[no_mangle]
 #[inline(never)]
@@ -689,6 +989,11 @@ pub extern "C" fn probe_goldilocksext5_batch_inv(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_goldilocksext5_batch_inv_into(i: *const u64, o: *mut u64) {
+    let a:[GoldilocksExt5;4]=core::array::from_fn(|k| GoldilocksExt5::new(Goldilocks::reduce(rd(i,k)|1),Goldilocks::reduce(rd(i,k+1)),Goldilocks::reduce(rd(i,k+2)),Goldilocks::reduce(rd(i,k+3)),Goldilocks::reduce(rd(i,k+4)))); let mut s=[GoldilocksExt5::ZERO;4]; let ok=GoldilocksExt5::batch_inv_into(&a, &mut s); wr(o, s[0].coords()[0].get() ^ (ok as u64));
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_goldilocksext5_eval_poly(i: *const u64, o: *mut u64) {
     let c:[GoldilocksExt5;4]=core::array::from_fn(|k| GoldilocksExt5::new(Goldilocks::reduce(rd(i,k)),Goldilocks::reduce(rd(i,k+1)),Goldilocks::reduce(rd(i,k+2)),Goldilocks::reduce(rd(i,k+3)),Goldilocks::reduce(rd(i,k+4)))); let x=GoldilocksExt5::eval_poly(&c, GoldilocksExt5::new(Goldilocks::reduce(rd(i,5)),Goldilocks::reduce(rd(i,6)),Goldilocks::reduce(rd(i,7)),Goldilocks::reduce(rd(i,8)),Goldilocks::reduce(rd(i,9)))); wr(o, x.coords()[0].get() ^ x.coords()[4].get());
 }
@@ -719,6 +1024,11 @@ pub extern "C" fn probe_p2_m31_w24_compress(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_p2_m31_w24_merkle_verify(i: *const u64, o: *mut u64) {
+    let l:[M31;10]=core::array::from_fn(|k| M31::reduce(rd(i,k))); let p:[[M31;10];2]=[core::array::from_fn(|k| M31::reduce(rd(i,k+1))), core::array::from_fn(|k| M31::reduce(rd(i,k+2)))]; let r=poseidon2::merkle::root_from_path(&l, 1, &p); wr(o, poseidon2::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_p2_babybear_w16_permute(i: *const u64, o: *mut u64) {
     let mut s:[BabyBear;16]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); baby_bear::poseidon2::w16::permute(&mut s); wr(o, s[0].get() as u64);
 }
@@ -731,6 +1041,11 @@ pub extern "C" fn probe_p2_babybear_w16_hash64(i: *const u64, o: *mut u64) {
 #[inline(never)]
 pub extern "C" fn probe_p2_babybear_w16_compress(i: *const u64, o: *mut u64) {
     let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let r:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k+8))); wr(o, baby_bear::poseidon2::w16::compress(&l, &r)[0].get() as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_p2_babybear_w16_merkle_verify(i: *const u64, o: *mut u64) {
+    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let p:[[BabyBear;8];2]=[core::array::from_fn(|k| BabyBear::reduce(rd(i,k+1))), core::array::from_fn(|k| BabyBear::reduce(rd(i,k+2)))]; let r=baby_bear::poseidon2::w16::merkle::root_from_path(&l, 1, &p); wr(o, baby_bear::poseidon2::w16::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
@@ -749,6 +1064,11 @@ pub extern "C" fn probe_p2_babybear_w24_compress(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_p2_babybear_w24_merkle_verify(i: *const u64, o: *mut u64) {
+    let l:[BabyBear;8]=core::array::from_fn(|k| BabyBear::reduce(rd(i,k))); let p:[[BabyBear;8];2]=[core::array::from_fn(|k| BabyBear::reduce(rd(i,k+1))), core::array::from_fn(|k| BabyBear::reduce(rd(i,k+2)))]; let r=baby_bear::poseidon2::w24::merkle::root_from_path(&l, 1, &p); wr(o, baby_bear::poseidon2::w24::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w16_permute(i: *const u64, o: *mut u64) {
     let mut s:[KoalaBear;16]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); koala_bear::poseidon2::w16::permute(&mut s); wr(o, s[0].get() as u64);
 }
@@ -761,6 +1081,11 @@ pub extern "C" fn probe_p2_koalabear_w16_hash64(i: *const u64, o: *mut u64) {
 #[inline(never)]
 pub extern "C" fn probe_p2_koalabear_w16_compress(i: *const u64, o: *mut u64) {
     let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let r:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+8))); wr(o, koala_bear::poseidon2::w16::compress(&l, &r)[0].get() as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_p2_koalabear_w16_merkle_verify(i: *const u64, o: *mut u64) {
+    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let p:[[KoalaBear;8];2]=[core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+1))), core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+2)))]; let r=koala_bear::poseidon2::w16::merkle::root_from_path(&l, 1, &p); wr(o, koala_bear::poseidon2::w16::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
@@ -779,6 +1104,11 @@ pub extern "C" fn probe_p2_koalabear_w24_compress(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_p2_koalabear_w24_merkle_verify(i: *const u64, o: *mut u64) {
+    let l:[KoalaBear;8]=core::array::from_fn(|k| KoalaBear::reduce(rd(i,k))); let p:[[KoalaBear;8];2]=[core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+1))), core::array::from_fn(|k| KoalaBear::reduce(rd(i,k+2)))]; let r=koala_bear::poseidon2::w24::merkle::root_from_path(&l, 1, &p); wr(o, koala_bear::poseidon2::w24::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w8_permute(i: *const u64, o: *mut u64) {
     let mut s:[Goldilocks;8]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); goldilocks::poseidon2::w8::permute(&mut s); wr(o, s[0].get() as u64);
 }
@@ -791,6 +1121,11 @@ pub extern "C" fn probe_p2_goldilocks_w8_hash64(i: *const u64, o: *mut u64) {
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w8_compress(i: *const u64, o: *mut u64) {
     let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let r:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+4))); wr(o, goldilocks::poseidon2::w8::compress(&l, &r)[0].get() as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_p2_goldilocks_w8_merkle_verify(i: *const u64, o: *mut u64) {
+    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let p:[[Goldilocks;4];2]=[core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+1))), core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+2)))]; let r=goldilocks::poseidon2::w8::merkle::root_from_path(&l, 1, &p); wr(o, goldilocks::poseidon2::w8::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 #[inline(never)]
@@ -809,6 +1144,11 @@ pub extern "C" fn probe_p2_goldilocks_w12_compress(i: *const u64, o: *mut u64) {
 }
 #[no_mangle]
 #[inline(never)]
+pub extern "C" fn probe_p2_goldilocks_w12_merkle_verify(i: *const u64, o: *mut u64) {
+    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let p:[[Goldilocks;4];2]=[core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+1))), core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+2)))]; let r=goldilocks::poseidon2::w12::merkle::root_from_path(&l, 1, &p); wr(o, goldilocks::poseidon2::w12::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
+}
+#[no_mangle]
+#[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w16_permute(i: *const u64, o: *mut u64) {
     let mut s:[Goldilocks;16]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); goldilocks::poseidon2::w16::permute(&mut s); wr(o, s[0].get() as u64);
 }
@@ -821,6 +1161,11 @@ pub extern "C" fn probe_p2_goldilocks_w16_hash64(i: *const u64, o: *mut u64) {
 #[inline(never)]
 pub extern "C" fn probe_p2_goldilocks_w16_compress(i: *const u64, o: *mut u64) {
     let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let r:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+4))); wr(o, goldilocks::poseidon2::w16::compress(Goldilocks::ONE, &l, &r)[0].get() as u64);
+}
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn probe_p2_goldilocks_w16_merkle_verify(i: *const u64, o: *mut u64) {
+    let l:[Goldilocks;4]=core::array::from_fn(|k| Goldilocks::reduce(rd(i,k))); let p:[[Goldilocks;4];2]=[core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+1))), core::array::from_fn(|k| Goldilocks::reduce(rd(i,k+2)))]; let r=goldilocks::poseidon2::w16::merkle::root_from_path(&l, 1, &p); wr(o, goldilocks::poseidon2::w16::merkle::verify_path(&r, &l, 1, &p, 2) as u64);
 }
 #[no_mangle]
 pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
@@ -841,7 +1186,7 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         11 => probe_m31_eval_poly(i, o),
         12 => probe_m31_sum(i, o),
         13 => probe_m31_batch_inv(i, o),
-        14 => probe_m31_batch_inv_in_place(i, o),
+        14 => probe_m31_batch_inv_into(i, o),
         15 => probe_qm31_add(i, o),
         16 => probe_qm31_sub(i, o),
         17 => probe_qm31_neg(i, o),
@@ -866,128 +1211,197 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         36 => probe_babybear_to_monty(i, o),
         37 => probe_babybear_from_monty(i, o),
         38 => probe_babybear_batch_inv(i, o),
-        39 => probe_babybearext4_add(i, o),
-        40 => probe_babybearext4_sub(i, o),
-        41 => probe_babybearext4_neg(i, o),
-        42 => probe_babybearext4_mul(i, o),
-        43 => probe_babybearext4_square(i, o),
-        44 => probe_babybearext4_try_inv(i, o),
-        45 => probe_babybearext4_mul_base(i, o),
-        46 => probe_babybearext4_dot_base(i, o),
-        47 => probe_babybearext4_dot_product(i, o),
-        48 => probe_babybearext4_batch_inv(i, o),
-        49 => probe_babybearext4_eval_poly(i, o),
-        50 => probe_babybearext4_from_le_bytes(i, o),
-        51 => probe_babybearext4_to_le_bytes(i, o),
-        52 => probe_koalabear_add(i, o),
-        53 => probe_koalabear_sub(i, o),
-        54 => probe_koalabear_neg(i, o),
-        55 => probe_koalabear_mul(i, o),
-        56 => probe_koalabear_square(i, o),
-        57 => probe_koalabear_reduce(i, o),
-        58 => probe_koalabear_new(i, o),
-        59 => probe_koalabear_try_inv(i, o),
-        60 => probe_koalabear_from_le_bytes(i, o),
-        61 => probe_koalabear_to_le_bytes(i, o),
-        62 => probe_koalabear_dot_product(i, o),
-        63 => probe_koalabear_eval_poly(i, o),
-        64 => probe_koalabear_to_monty(i, o),
-        65 => probe_koalabear_from_monty(i, o),
-        66 => probe_koalabear_batch_inv(i, o),
-        67 => probe_koalabearext4_add(i, o),
-        68 => probe_koalabearext4_sub(i, o),
-        69 => probe_koalabearext4_neg(i, o),
-        70 => probe_koalabearext4_mul(i, o),
-        71 => probe_koalabearext4_square(i, o),
-        72 => probe_koalabearext4_try_inv(i, o),
-        73 => probe_koalabearext4_mul_base(i, o),
-        74 => probe_koalabearext4_dot_base(i, o),
-        75 => probe_koalabearext4_dot_product(i, o),
-        76 => probe_koalabearext4_batch_inv(i, o),
-        77 => probe_koalabearext4_eval_poly(i, o),
-        78 => probe_koalabearext4_from_le_bytes(i, o),
-        79 => probe_koalabearext4_to_le_bytes(i, o),
-        80 => probe_quintic_add(i, o),
-        81 => probe_quintic_sub(i, o),
-        82 => probe_quintic_mul(i, o),
-        83 => probe_quintic_square(i, o),
-        84 => probe_quintic_mul_m31(i, o),
-        85 => probe_quintic_try_inv(i, o),
-        86 => probe_quintic_pow(i, o),
-        87 => probe_quintic_from_le_bytes(i, o),
-        88 => probe_quintic_to_le_bytes(i, o),
-        89 => probe_decic_add(i, o),
-        90 => probe_decic_sub(i, o),
-        91 => probe_decic_mul(i, o),
-        92 => probe_decic_square(i, o),
-        93 => probe_decic_try_inv(i, o),
-        94 => probe_decic_from_le_bytes(i, o),
-        95 => probe_decic_to_le_bytes(i, o),
-        96 => probe_goldilocks_add(i, o),
-        97 => probe_goldilocks_sub(i, o),
-        98 => probe_goldilocks_neg(i, o),
-        99 => probe_goldilocks_mul(i, o),
-        100 => probe_goldilocks_square(i, o),
-        101 => probe_goldilocks_reduce(i, o),
-        102 => probe_goldilocks_new(i, o),
-        103 => probe_goldilocks_pow(i, o),
-        104 => probe_goldilocks_try_inv(i, o),
-        105 => probe_goldilocks_from_le_bytes(i, o),
-        106 => probe_goldilocks_to_le_bytes(i, o),
-        107 => probe_goldilocks_sum(i, o),
-        108 => probe_goldilocks_dot_product(i, o),
-        109 => probe_goldilocks_eval_poly(i, o),
-        110 => probe_goldilocks_batch_inv(i, o),
-        111 => probe_goldilocksext2_add(i, o),
-        112 => probe_goldilocksext2_sub(i, o),
-        113 => probe_goldilocksext2_neg(i, o),
-        114 => probe_goldilocksext2_mul(i, o),
-        115 => probe_goldilocksext2_square(i, o),
-        116 => probe_goldilocksext2_mul_base(i, o),
-        117 => probe_goldilocksext2_try_inv(i, o),
-        118 => probe_goldilocksext2_dot_base(i, o),
-        119 => probe_goldilocksext2_dot_product(i, o),
-        120 => probe_goldilocksext2_batch_inv(i, o),
-        121 => probe_goldilocksext2_eval_poly(i, o),
-        122 => probe_goldilocksext2_from_le_bytes(i, o),
-        123 => probe_goldilocksext2_to_le_bytes(i, o),
-        124 => probe_goldilocksext5_add(i, o),
-        125 => probe_goldilocksext5_sub(i, o),
-        126 => probe_goldilocksext5_neg(i, o),
-        127 => probe_goldilocksext5_mul(i, o),
-        128 => probe_goldilocksext5_square(i, o),
-        129 => probe_goldilocksext5_mul_base(i, o),
-        130 => probe_goldilocksext5_try_inv(i, o),
-        131 => probe_goldilocksext5_dot_base(i, o),
-        132 => probe_goldilocksext5_dot_product(i, o),
-        133 => probe_goldilocksext5_batch_inv(i, o),
-        134 => probe_goldilocksext5_eval_poly(i, o),
-        135 => probe_goldilocksext5_from_le_bytes(i, o),
-        136 => probe_goldilocksext5_to_le_bytes(i, o),
-        137 => probe_p2_m31_w24_permute(i, o),
-        138 => probe_p2_m31_w24_hash64(i, o),
-        139 => probe_p2_m31_w24_compress(i, o),
-        140 => probe_p2_babybear_w16_permute(i, o),
-        141 => probe_p2_babybear_w16_hash64(i, o),
-        142 => probe_p2_babybear_w16_compress(i, o),
-        143 => probe_p2_babybear_w24_permute(i, o),
-        144 => probe_p2_babybear_w24_hash64(i, o),
-        145 => probe_p2_babybear_w24_compress(i, o),
-        146 => probe_p2_koalabear_w16_permute(i, o),
-        147 => probe_p2_koalabear_w16_hash64(i, o),
-        148 => probe_p2_koalabear_w16_compress(i, o),
-        149 => probe_p2_koalabear_w24_permute(i, o),
-        150 => probe_p2_koalabear_w24_hash64(i, o),
-        151 => probe_p2_koalabear_w24_compress(i, o),
-        152 => probe_p2_goldilocks_w8_permute(i, o),
-        153 => probe_p2_goldilocks_w8_hash64(i, o),
-        154 => probe_p2_goldilocks_w8_compress(i, o),
-        155 => probe_p2_goldilocks_w12_permute(i, o),
-        156 => probe_p2_goldilocks_w12_hash64(i, o),
-        157 => probe_p2_goldilocks_w12_compress(i, o),
-        158 => probe_p2_goldilocks_w16_permute(i, o),
-        159 => probe_p2_goldilocks_w16_hash64(i, o),
-        160 => probe_p2_goldilocks_w16_compress(i, o),
+        39 => probe_babybear_batch_inv_into(i, o),
+        40 => probe_babybearext4_add(i, o),
+        41 => probe_babybearext4_sub(i, o),
+        42 => probe_babybearext4_neg(i, o),
+        43 => probe_babybearext4_mul(i, o),
+        44 => probe_babybearext4_square(i, o),
+        45 => probe_babybearext4_try_inv(i, o),
+        46 => probe_babybearext4_mul_base(i, o),
+        47 => probe_babybearext4_dot_base(i, o),
+        48 => probe_babybearext4_dot_product(i, o),
+        49 => probe_babybearext4_batch_inv(i, o),
+        50 => probe_babybearext4_batch_inv_into(i, o),
+        51 => probe_babybearext4_eval_poly(i, o),
+        52 => probe_babybearext4wide_mul(i, o),
+        53 => probe_babybearext4_from_le_bytes(i, o),
+        54 => probe_babybearext4_to_le_bytes(i, o),
+        55 => probe_koalabear_add(i, o),
+        56 => probe_koalabear_sub(i, o),
+        57 => probe_koalabear_neg(i, o),
+        58 => probe_koalabear_mul(i, o),
+        59 => probe_koalabear_square(i, o),
+        60 => probe_koalabear_reduce(i, o),
+        61 => probe_koalabear_new(i, o),
+        62 => probe_koalabear_try_inv(i, o),
+        63 => probe_koalabear_from_le_bytes(i, o),
+        64 => probe_koalabear_to_le_bytes(i, o),
+        65 => probe_koalabear_dot_product(i, o),
+        66 => probe_koalabear_eval_poly(i, o),
+        67 => probe_koalabear_to_monty(i, o),
+        68 => probe_koalabear_from_monty(i, o),
+        69 => probe_koalabear_batch_inv(i, o),
+        70 => probe_koalabear_batch_inv_into(i, o),
+        71 => probe_koalabearext4_add(i, o),
+        72 => probe_koalabearext4_sub(i, o),
+        73 => probe_koalabearext4_neg(i, o),
+        74 => probe_koalabearext4_mul(i, o),
+        75 => probe_koalabearext4_square(i, o),
+        76 => probe_koalabearext4_try_inv(i, o),
+        77 => probe_koalabearext4_mul_base(i, o),
+        78 => probe_koalabearext4_dot_base(i, o),
+        79 => probe_koalabearext4_dot_product(i, o),
+        80 => probe_koalabearext4_batch_inv(i, o),
+        81 => probe_koalabearext4_batch_inv_into(i, o),
+        82 => probe_koalabearext4_eval_poly(i, o),
+        83 => probe_koalabearext4wide_mul(i, o),
+        84 => probe_koalabearext4_from_le_bytes(i, o),
+        85 => probe_koalabearext4_to_le_bytes(i, o),
+        86 => probe_quintic_add(i, o),
+        87 => probe_quintic_sub(i, o),
+        88 => probe_quintic_mul(i, o),
+        89 => probe_quintic_square(i, o),
+        90 => probe_quintic_mul_m31(i, o),
+        91 => probe_quintic_try_inv(i, o),
+        92 => probe_quintic_pow(i, o),
+        93 => probe_quintic_from_le_bytes(i, o),
+        94 => probe_quintic_to_le_bytes(i, o),
+        95 => probe_decic_add(i, o),
+        96 => probe_decic_sub(i, o),
+        97 => probe_decic_mul(i, o),
+        98 => probe_decic_square(i, o),
+        99 => probe_decic_try_inv(i, o),
+        100 => probe_decic_from_le_bytes(i, o),
+        101 => probe_decic_to_le_bytes(i, o),
+        102 => probe_bb5_add(i, o),
+        103 => probe_bb5_sub(i, o),
+        104 => probe_bb5_mul(i, o),
+        105 => probe_bb5_square(i, o),
+        106 => probe_bb5_mul_base(i, o),
+        107 => probe_bb5_frobenius(i, o),
+        108 => probe_bb5_try_inv(i, o),
+        109 => probe_bb5_pow(i, o),
+        110 => probe_bb5_dot_base(i, o),
+        111 => probe_bb5_dot_product(i, o),
+        112 => probe_bb5_batch_inv(i, o),
+        113 => probe_bb5_batch_inv_into(i, o),
+        114 => probe_bb5_eval_poly(i, o),
+        115 => probe_bb5_from_le_bytes(i, o),
+        116 => probe_bb5_to_le_bytes(i, o),
+        117 => probe_bb10_add(i, o),
+        118 => probe_bb10_sub(i, o),
+        119 => probe_bb10_mul(i, o),
+        120 => probe_bb10_square(i, o),
+        121 => probe_bb10_mul_base(i, o),
+        122 => probe_bb10_mul_f(i, o),
+        123 => probe_bb10_try_inv(i, o),
+        124 => probe_bb10_from_le_bytes(i, o),
+        125 => probe_bb10_to_le_bytes(i, o),
+        126 => probe_bb10_batch_inv(i, o),
+        127 => probe_bb10_batch_inv_into(i, o),
+        128 => probe_kb5_add(i, o),
+        129 => probe_kb5_sub(i, o),
+        130 => probe_kb5_mul(i, o),
+        131 => probe_kb5_square(i, o),
+        132 => probe_kb5_mul_base(i, o),
+        133 => probe_kb5_frobenius(i, o),
+        134 => probe_kb5_try_inv(i, o),
+        135 => probe_kb5_pow(i, o),
+        136 => probe_kb5_dot_base(i, o),
+        137 => probe_kb5_dot_product(i, o),
+        138 => probe_kb5_batch_inv(i, o),
+        139 => probe_kb5_batch_inv_into(i, o),
+        140 => probe_kb5_eval_poly(i, o),
+        141 => probe_kb5_from_le_bytes(i, o),
+        142 => probe_kb5_to_le_bytes(i, o),
+        143 => probe_kb10_add(i, o),
+        144 => probe_kb10_sub(i, o),
+        145 => probe_kb10_mul(i, o),
+        146 => probe_kb10_square(i, o),
+        147 => probe_kb10_mul_base(i, o),
+        148 => probe_kb10_mul_f(i, o),
+        149 => probe_kb10_try_inv(i, o),
+        150 => probe_kb10_from_le_bytes(i, o),
+        151 => probe_kb10_to_le_bytes(i, o),
+        152 => probe_kb10_batch_inv(i, o),
+        153 => probe_kb10_batch_inv_into(i, o),
+        154 => probe_goldilocks_add(i, o),
+        155 => probe_goldilocks_sub(i, o),
+        156 => probe_goldilocks_neg(i, o),
+        157 => probe_goldilocks_mul(i, o),
+        158 => probe_goldilocks_square(i, o),
+        159 => probe_goldilocks_reduce(i, o),
+        160 => probe_goldilocks_new(i, o),
+        161 => probe_goldilocks_pow(i, o),
+        162 => probe_goldilocks_try_inv(i, o),
+        163 => probe_goldilocks_from_le_bytes(i, o),
+        164 => probe_goldilocks_to_le_bytes(i, o),
+        165 => probe_goldilocks_sum(i, o),
+        166 => probe_goldilocks_dot_product(i, o),
+        167 => probe_goldilocks_eval_poly(i, o),
+        168 => probe_goldilocks_batch_inv(i, o),
+        169 => probe_goldilocks_batch_inv_into(i, o),
+        170 => probe_goldilocksext2_add(i, o),
+        171 => probe_goldilocksext2_sub(i, o),
+        172 => probe_goldilocksext2_neg(i, o),
+        173 => probe_goldilocksext2_mul(i, o),
+        174 => probe_goldilocksext2_square(i, o),
+        175 => probe_goldilocksext2_mul_base(i, o),
+        176 => probe_goldilocksext2_try_inv(i, o),
+        177 => probe_goldilocksext2_dot_base(i, o),
+        178 => probe_goldilocksext2_dot_product(i, o),
+        179 => probe_goldilocksext2_batch_inv(i, o),
+        180 => probe_goldilocksext2_batch_inv_into(i, o),
+        181 => probe_goldilocksext2_eval_poly(i, o),
+        182 => probe_goldilocksext2_from_le_bytes(i, o),
+        183 => probe_goldilocksext2_to_le_bytes(i, o),
+        184 => probe_goldilocksext5_add(i, o),
+        185 => probe_goldilocksext5_sub(i, o),
+        186 => probe_goldilocksext5_neg(i, o),
+        187 => probe_goldilocksext5_mul(i, o),
+        188 => probe_goldilocksext5_square(i, o),
+        189 => probe_goldilocksext5_mul_base(i, o),
+        190 => probe_goldilocksext5_try_inv(i, o),
+        191 => probe_goldilocksext5_dot_base(i, o),
+        192 => probe_goldilocksext5_dot_product(i, o),
+        193 => probe_goldilocksext5_batch_inv(i, o),
+        194 => probe_goldilocksext5_batch_inv_into(i, o),
+        195 => probe_goldilocksext5_eval_poly(i, o),
+        196 => probe_goldilocksext5_from_le_bytes(i, o),
+        197 => probe_goldilocksext5_to_le_bytes(i, o),
+        198 => probe_p2_m31_w24_permute(i, o),
+        199 => probe_p2_m31_w24_hash64(i, o),
+        200 => probe_p2_m31_w24_compress(i, o),
+        201 => probe_p2_m31_w24_merkle_verify(i, o),
+        202 => probe_p2_babybear_w16_permute(i, o),
+        203 => probe_p2_babybear_w16_hash64(i, o),
+        204 => probe_p2_babybear_w16_compress(i, o),
+        205 => probe_p2_babybear_w16_merkle_verify(i, o),
+        206 => probe_p2_babybear_w24_permute(i, o),
+        207 => probe_p2_babybear_w24_hash64(i, o),
+        208 => probe_p2_babybear_w24_compress(i, o),
+        209 => probe_p2_babybear_w24_merkle_verify(i, o),
+        210 => probe_p2_koalabear_w16_permute(i, o),
+        211 => probe_p2_koalabear_w16_hash64(i, o),
+        212 => probe_p2_koalabear_w16_compress(i, o),
+        213 => probe_p2_koalabear_w16_merkle_verify(i, o),
+        214 => probe_p2_koalabear_w24_permute(i, o),
+        215 => probe_p2_koalabear_w24_hash64(i, o),
+        216 => probe_p2_koalabear_w24_compress(i, o),
+        217 => probe_p2_koalabear_w24_merkle_verify(i, o),
+        218 => probe_p2_goldilocks_w8_permute(i, o),
+        219 => probe_p2_goldilocks_w8_hash64(i, o),
+        220 => probe_p2_goldilocks_w8_compress(i, o),
+        221 => probe_p2_goldilocks_w8_merkle_verify(i, o),
+        222 => probe_p2_goldilocks_w12_permute(i, o),
+        223 => probe_p2_goldilocks_w12_hash64(i, o),
+        224 => probe_p2_goldilocks_w12_compress(i, o),
+        225 => probe_p2_goldilocks_w12_merkle_verify(i, o),
+        226 => probe_p2_goldilocks_w16_permute(i, o),
+        227 => probe_p2_goldilocks_w16_hash64(i, o),
+        228 => probe_p2_goldilocks_w16_compress(i, o),
+        229 => probe_p2_goldilocks_w16_merkle_verify(i, o),
         _ => return 1,
     }
     0

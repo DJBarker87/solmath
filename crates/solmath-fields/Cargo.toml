@@ -4,11 +4,11 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.79"
 license = "MIT OR Apache-2.0"
-description = "Fast Mersenne-31, BabyBear and KoalaBear field arithmetic and Poseidon2 for Solana sBPF, with Lean 4 proofs for every public function."
+description = "Plonky3-compatible Mersenne-31, BabyBear and KoalaBear field arithmetic and Poseidon2 tuned for verifying zero-knowledge proofs on Solana, with Lean 4 proofs for all 176 public functions."
 repository = "https://github.com/DJBarker87/solmath"
 documentation = "https://docs.rs/solmath-fields"
 readme = "README.md"
-keywords = ["solana", "mersenne31", "babybear", "koalabear", "poseidon2"]
+keywords = ["solana", "zk", "stark", "poseidon2", "finite-fields"]
 categories = ["cryptography", "no-std::no-alloc", "mathematics"]
 include = ["src/**", "tests/**", "README.md", "LICENSE-*"]
 
@@ -23,10 +23,10 @@ poseidon2 = []
 [dependencies]
 
 [dev-dependencies]
-p3-baby-bear = "=0.6.1"
-p3-field = "=0.6.1"
-p3-goldilocks = "=0.6.1"
-p3-koala-bear = "=0.6.1"
-p3-mersenne-31 = "=0.6.1"
-p3-poseidon2 = "=0.6.1"
-p3-symmetric = "=0.6.1"
+p3-baby-bear = "=0.8.0"
+p3-field = "=0.8.0"
+p3-goldilocks = "=0.8.0"
+p3-koala-bear = "=0.8.0"
+p3-mersenne-31 = "=0.8.0"
+p3-poseidon2 = "=0.8.0"
+p3-symmetric = "=0.8.0"

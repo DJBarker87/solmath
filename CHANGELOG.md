@@ -1,28 +1,66 @@
 # Changelog
 
-## solmath-fields 0.1.0 - 2026-12-31
+## Unreleased (0.2.0)
 
-- Added `crates/solmath-fields`, a `no_std`, zero-dependency,
-  `#![forbid(unsafe_code)]`, allocation-free prime-field, extension-field, and
-  Poseidon2 crate for Solana sBPF (`M31` with `Qm31`, `Quintic`, `Decic`, and
-  width-24 Poseidon2; `BabyBear` with `BabyBearExt4` and width-16/24 Poseidon2;
+### Breaking API changes (migration)
+
+| 0.1.0 name | 0.2.0 name | Notes |
+|:--|:--|:--|
+| `M31::batch_inv(xs, out)` | `M31::batch_inv_into(xs, out)` | Out-of-place batch inversion; body unchanged |
+| `M31::batch_inv_in_place(vals, scratch)` | `M31::batch_inv(vals, scratch)` | In-place batch inversion; matches all other field and extension types |
+
+### Additions and changes
+
+- Unified batch inversion across all 12 field and extension types (`M31`, `BabyBear`, `BabyBearExt4`, `BabyBearExt5`, `BabyBearExt10`, `KoalaBear`, `KoalaBearExt4`, `KoalaBearExt5`, `KoalaBearExt10`, `Goldilocks`, `GoldilocksExt2`, `GoldilocksExt5`): every type exposes `batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool` (in-place) and `batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool` (out-of-place, using `out` as scratch). Measured 64-element `batch_inv` / `batch_inv_into` CU (`overflow-checks` off): `M31` 1,073 / 1,079, `BabyBear` 1,394 / 1,644, `BabyBearExt4` 7,352 / 7,409, `BabyBearExt5` 27,103 / 24,722, `BabyBearExt10` 57,246 / 55,058, `KoalaBear` 1,394 / 1,644, `KoalaBearExt4` 7,289 / 7,345, `KoalaBearExt5` 30,217 / 28,028, `KoalaBearExt10` 62,917 / 59,577, `Goldilocks` 12,274.5 / 11,836, `GoldilocksExt2` 23,922 / 23,720, `GoldilocksExt5` 201,705.5 / 202,652.
+- Added fixed-depth `merkle` modules next to all 8 Poseidon2 permutations (`poseidon2::merkle`, `baby_bear::poseidon2::{w16,w24}::merkle`, `koala_bear::poseidon2::{w16,w24}::merkle`, `goldilocks::poseidon2::{w8,w12,w16}::merkle`), each exposing `leaf`, `node`, `root_from_path`, and `verify_path` (returning `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root matches `root`). The five layouts with a domain lane (`m31 w24`, `baby_bear w24`, `koala_bear w24`, `goldilocks w12`, `goldilocks w16`) export `LEAF_DOMAIN = 1` and `NODE_DOMAIN = 2`; `baby_bear w16`, `koala_bear w16`, and `goldilocks w8` keep Plonky3's exact `compress` and enforce separation via the documented fixed-depth rule. Depth-20 `verify_path` CU (off / on): `M31` w24 172,541, `BabyBear` w16 93,192, `BabyBear` w24 165,339, `KoalaBear` w16 97,172, `KoalaBear` w24 154,459, `Goldilocks` w8 392,525, `Goldilocks` w12 556,020, `Goldilocks` w16 727,524.
+- Added wide `u64` base-field operations (`add_wide`, `sub_wide`, `mul_wide`) on `M31`, `BabyBear`, and `KoalaBear` (`mul_wide` 2.62 / 2.62 CU on all three fields), plus `[u64; 4]` quartic extension types `BabyBearExt4Wide` and `KoalaBearExt4Wide` (`add` 14.12, `sub` 13.00, `mul` 67.50 / 68.50 BabyBear and 67.50 / 68.00 KoalaBear, `square` 37.75, `mul_base` 8.62).
+- Simplified `M31::neg` to `M31::reduce((self.0 as u64) ^ P64)`, reducing `m31.neg` from 7.62 to 6.62 CU (net 2.00) and `qm31.neg` from 22.62 / 23.12 to 18.62 / 18.88 CU in both overflow-check settings while keeping canonical `[0, P)` outputs.
+- Added degree-5 and degree-10 extension field modules for BabyBear and KoalaBear (`baby_bear::{quintic,decic}` over `X^5 - 2` and `Y^2 - 11`; `koala_bear::{quintic,decic}` over `X^5 + X^2 - 1` and `Y^2 - 3`), re-exported as `BabyBearExt5`, `BabyBearExt10`, `KoalaBearExt5`, and `KoalaBearExt10`, with parity to `quintic` and `decic` including delayed-reduction helpers, `Prepared`, `DenseDot`, `ScalarDot`, `DenseDotGF`, `dot_base`, `dot_f`, `dot_product`, `batch_inv`, `batch_inv_into`, `eval_poly`, Frobenius maps, fixed-chain Itoh–Tsujii inversion, byte codecs, and samplers.
+- Added Goldilocks (`goldilocks` feature, enabled by default): `Goldilocks` (`p = 2^64 - 2^32 + 1`), `GoldilocksExt2` (`X^2 - 7`), `GoldilocksExt5` (`X^5 - 3`), and `goldilocks::poseidon2::{w8,w12,w16}` (with `permute`, `compress`, `hash`, and `merkle`), matching Plonky3 0.8.0.
+- Documented Poseidon2 Merkle-tree domain separation across all layouts, fixed `BabyBear::neg` and `KoalaBear::neg` doc comments, and updated `src/lib.rs` comments on `quintic` and `decic`.
+- Extended differential and domain-separation tests (`tests/differential.rs`, `tests/domain_separation.rs`, `tests/ext5_ext10.rs`, `tests/m31_opt.rs`): 94 crate tests (41 integration + 53 doctests) pass under both `overflow-checks = false` and `true`, plus 6 comparator differential tests in `bench/runner`.
+- Regenerated the unified sBPF v3 Mollusk 0.17.1 benchmark suite (`bench/RESULTS.md`, `bench/results.json`, `bench/out/facts-0.2.0.md`): 504 measured CU rows per overflow-check setting against Plonky3 0.8.0 and 9 Solana implementations/baselines (138 overlapping operations; including wide forms: 125 ahead / 10 tied / 3 behind checks-off, 128 ahead / 10 tied / 0 behind checks-on), 9 ELF size builds, and 334 stack probes (max 728 bytes in `goldilocksext5_batch_inv`).
+- Re-translated `src/` with Charon and Aeneas and proved all 459/459 public functions in Lean 4 across 21 proof files (483 theorem references in `proofs/coverage.tsv`, 1,905 theorems/lemmas, 2,328 total declarations, 8 irreducibility theorems, 522 `#print axioms` checks in `proofs/AXIOMS.txt` using standard axioms `propext`, `Classical.choice`, and `Quot.sound` only).
+
+## solmath-fields 0.1.0 - 2027-01-01
+
+- Added `crates/solmath-fields`, a Plonky3-compatible small-field arithmetic and
+  Poseidon2 crate tuned for Solana so programs can verify zero-knowledge proofs
+  on-chain. The crate provides `no_std`, zero-dependency,
+  `#![forbid(unsafe_code)]`, allocation-free prime fields, extension fields, and
+  Poseidon2 for Solana sBPF (`M31` with `Qm31`, `Quintic`, `Decic`, and width-24
+  Poseidon2; `BabyBear` with `BabyBearExt4` and width-16/24 Poseidon2;
   `KoalaBear` with `KoalaBearExt4` and width-16/24 Poseidon2), matching Plonky3
-  0.6.1 parameters and differential tests (100,000 random inputs per field,
-  20,000 random states per Poseidon2 width).
-- Tuned arithmetic around sBPF's 1-CU `mod64` instruction: 2.88 CU base-field
-  multiplication across `M31`, `BabyBear`, and `KoalaBear`, 3.12 CU addition and
-  3.88 CU subtraction on `BabyBear` and `KoalaBear`, 6,699 CU per 1,000-term
-  batched `dot_product`, 6,680 to 12,179 CU Poseidon2 permutations across all
-  five instances, and a 392-byte maximum stack frame.
+  0.8.0 parameters and differential tests (100,000 random inputs per field,
+  20,000 random states per Poseidon2 width, also verified against Plonky3
+  0.9.0-rc.2).
+- Included allocation-free slice and batch routines across base and extension
+  fields (`M31::{double, dot_product, sum, eval_poly, batch_inv, batch_inv_in_place}`,
+  `Qm31::{square, try_inv}`, `BabyBear::{dot_product, eval_poly, batch_inv}`,
+  `BabyBearExt4::{dot_base, dot_product, eval_poly, batch_inv}`,
+  `KoalaBear::{dot_product, eval_poly, batch_inv}`,
+  `KoalaBearExt4::{dot_base, dot_product, eval_poly, batch_inv}`, streaming
+  `quintic` / `decic` dot accumulators, and `quintic` delayed-reduction and
+  Frobenius helpers).
+- Tuned arithmetic around sBPF's 1-CU `mod64` instruction to 2.88 CU
+  base-field multiplication, 3.12 CU addition, 3.88 CU subtraction, and 88.6 to
+  89.6 CU 37-multiplication fixed-chain inversion across `M31`, `BabyBear`, and
+  `KoalaBear`; 170 to 190 CU quartic extension inversion; 4,905 CU per
+  1,000-term `dot_product`, 4,787 to 4,788 CU per 1,000-term `eval_poly`, 2,281
+  CU per 1,000-term `M31::sum`, and 1,073 to 1,395 CU per 64-element base-field
+  `batch_inv`; 4,624 to 8,575 CU Poseidon2 permutations across all five
+  instances; and a 288-byte maximum stack frame.
 - Added Charon and Aeneas Lean 4 proofs (`proofs/lean/`, `proofs/translate.sh`,
-  `proofs/check.sh`) covering all 155 public functions, enforced by
-  `proofs/coverage.tsv` and `proofs/coverage.sh` with `#print axioms` output
-  recorded in `proofs/AXIOMS.txt` (`propext`, `Classical.choice`, and
-  `Quot.sound` only; no `sorry`, custom axioms, or `native_decide`).
+  `proofs/check.sh`) for all 176 public functions (986 theorems and lemmas
+  across 14 Lean proof files), enforced by `proofs/coverage.tsv` (189 theorem
+  references) and `proofs/coverage.sh` with 201 `#print axioms` checks recorded
+  in `proofs/AXIOMS.txt` (`propext`, `Classical.choice`, and `Quot.sound` only;
+  no `sorry`, custom axioms, `native_decide`, or `admit`).
 - Added an sBPF v3 Mollusk 0.17.1 benchmark harness (`bench/run.sh`,
-  `bench/RESULTS.md`, `bench/results.json`) measuring compute units, ELF sizes,
-  instruction profiles, and stack frames against Plonky3 0.6.1, Starkraft
-  `stark-field` (`447769e3`), and `risc0-core` 3.0.2 under both
+  `bench/RESULTS.md`, `bench/results.json`) for compute units, ELF sizes,
+  instruction profiles, and stack frames against Plonky3 0.8.0, Starkraft
+  `stark-field` (`447769e3`), `sbpf-stark-preview` (`8a8839bb`), `risc0-core`
+  3.0.2, and the vendored Aspis Pool width-24 baseline under both
   `overflow-checks` settings.
 
 ## 0.2.0 - 2026-07-14

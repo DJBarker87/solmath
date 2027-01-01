@@ -2698,6 +2698,826 @@ theorem ext_eval_poly_correct (coeffs : Slice baby_bear.BabyBearExt4) (x : baby_
 #print axioms ext_batch_inv_correct
 #print axioms ext_eval_poly_correct
 
+/-! ## Wide base operations, out-of-place batch inversion, and `BabyBearExt4Wide` -/
+
+/-- **`BabyBear::add_wide`** computes `(a + b) mod p` on canonical `u64` inputs. -/
+theorem add_wide_correct (a b : U64) (ha : a.val < p) (hb : b.val < p) :
+    ∃ r : U64, baby_bear.BabyBear.add_wide a b = .ok r ∧ r.val < p ∧ (r.val : F) = a.val + b.val := by
+  unfold baby_bear.BabyBear.add_wide
+  simp only [P64_ok, remP, lift, bind_ok]
+  refine ⟨_, rfl, by natify; omg, ?_⟩
+  have e : (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_add a b) (UScalar.cast .U64 baby_bear.P))
+      (UScalar.cast .U64 baby_bear.P)).val = (a.val + b.val + p) % p := by natify; unwrap; all_goals omg
+  rw [e, ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+
+/-- **`BabyBear::sub_wide`** computes `(a - b) mod p` on canonical `u64` inputs. -/
+theorem sub_wide_correct (a b : U64) (ha : a.val < p) (hb : b.val < p) :
+    ∃ r : U64, baby_bear.BabyBear.sub_wide a b = .ok r ∧ r.val < p ∧ (r.val : F) = a.val - b.val := by
+  unfold baby_bear.BabyBear.sub_wide
+  simp only [P64_ok, remP, lift, bind_ok]
+  have h2p : (U64.wrapping_mul 2#u64 (UScalar.cast .U64 baby_bear.P)).val = 2 * p := by
+    rw [U64.wrapping_mul_val_eq, size64, P64_val]; change (2 * p) % 2 ^ 64 = 2 * p; omg
+  refine ⟨_, rfl, by natify; omg, ?_⟩
+  have e : (umod (core.num.U64.wrapping_sub (core.num.U64.wrapping_add a (U64.wrapping_mul 2#u64 (UScalar.cast .U64 baby_bear.P))) b)
+      (UScalar.cast .U64 baby_bear.P)).val = (a.val + (2 * p - b.val)) % p := by
+    natify; rw [h2p]; omg
+  rw [e, ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (by omg), Nat.cast_mul, Nat.cast_ofNat,
+    ZMod.natCast_self]; ring
+
+/-- **`BabyBear::mul_wide`** computes `(a * b) mod p` on canonical `u64` inputs. -/
+theorem mul_wide_correct (a b : U64) (ha : a.val < p) (hb : b.val < p) :
+    ∃ r : U64, baby_bear.BabyBear.mul_wide a b = .ok r ∧ r.val < p ∧ (r.val : F) = a.val * b.val := by
+  unfold baby_bear.BabyBear.mul_wide
+  simp only [P64_ok, remP, lift, bind_ok]
+  have := pb ha hb
+  refine ⟨_, rfl, by natify; omg, ?_⟩
+  have e : (umod (core.num.U64.wrapping_mul a b) (UScalar.cast .U64 baby_bear.P)).val = (a.val * b.val) % p := by
+    natify; unwrap; all_goals omg
+  rw [e]; tofield
+
+/-- **`BabyBear::batch_inv_into`**: writes inverses of `xs` into `out`, returning `true` iff
+`out.len == xs.len` and every entry of `xs` is nonzero. -/
+theorem batch_inv_into_correct (xs out : Slice baby_bear.BabyBear)
+    (hv : ∀ i < xs.val.length, (xs.val.getD i default).val < p) :
+    ∃ (okb : Bool) (out' : Slice baby_bear.BabyBear),
+      baby_bear.BabyBear.batch_inv_into xs out = .ok (okb, out') ∧
+      out'.val.length = out.val.length ∧
+      (okb = true ↔ out.val.length = xs.val.length ∧ ∀ i < xs.val.length, (xs.val.getD i default).val ≠ 0) ∧
+      (okb = true → ∀ i < xs.val.length,
+        (out'.val.getD i default).val < p ∧
+        ((out'.val.getD i default).val : F) * ((xs.val.getD i default).val : F) = 1) := by
+  have hp : p = 2013265921 := rfl
+  let N := xs.val.length
+  let n : Usize := Slice.len xs
+  have hn : n.val = N := by simp [n, Slice.len_val, Slice.length, N]
+  unfold baby_bear.BabyBear.batch_inv_into baby_bear.BabyBear.batch_inv_into_loop0 baby_bear.BabyBear.batch_inv_into_loop1
+  by_cases hlen : (Slice.len out != Slice.len xs) = true
+  · have hneq : out.val.length ≠ N := by
+      intro e; exact (bne_iff_ne.mp hlen) (UScalar.eq_of_val_eq (by simp [Slice.len_val, Slice.length, N, e]))
+    simp only [hlen, ↓reduceIte]
+    exact ⟨false, out, rfl, rfl, ⟨(fun h => by cases h), fun h => absurd h.1 hneq⟩, fun h => by cases h⟩
+  · have hlen_eq : out.val.length = N := by
+      have h : Slice.len out = Slice.len xs := by by_contra hc; exact hlen (bne_iff_ne.mpr hc)
+      have hv' := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length, N] using hv'
+    simp only [hlen, Bool.false_eq_true, ↓reduceIte]
+    by_cases h0 : N = 0
+    · have hn0 : Slice.len xs = 0#usize := UScalar.eq_of_val_eq (by simp [Slice.len_val, Slice.length, N, h0])
+      simp only [hn0, ↓reduceIte]
+      exact ⟨true, out, rfl, rfl, ⟨fun _ => ⟨hlen_eq, fun i hi => by omega⟩, fun _ => rfl⟩, fun _ i hi => by omega⟩
+    · have hn0 : ¬ (Slice.len xs = 0#usize) := fun h => h0 (by have := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length, N] using this)
+      simp only [hn0, ↓reduceIte]
+      let I0 : ℕ → (Slice baby_bear.BabyBear × U64 × Usize) → Prop := fun k s =>
+        let (sc, acc, i) := s
+        i.val ≤ N ∧ k = N - i.val ∧ sc.val.length = N ∧ acc.val < p ∧
+        (acc.val : F) = ∏ m ∈ Finset.range i.val, ((xs.val.getD m default).val : F) ∧
+        ∀ m < i.val, (sc.val.getD m default).val < p ∧
+          ((sc.val.getD m default).val : F) = ∏ t ∈ Finset.range m, ((xs.val.getD t default).val : F)
+      let P0 : (Slice baby_bear.BabyBear × U64) → Prop := fun s =>
+        let (sc, acc) := s
+        sc.val.length = N ∧ acc.val < p ∧
+        (acc.val : F) = ∏ m ∈ Finset.range N, ((xs.val.getD m default).val : F) ∧
+        ∀ m < N, (sc.val.getD m default).val < p ∧
+          ((sc.val.getD m default).val : F) = ∏ t ∈ Finset.range m, ((xs.val.getD t default).val : F)
+      have hloop0 : ∃ y, loop (fun x => baby_bear.BabyBear.batch_inv_into_loop0.body xs n x.1 x.2.1 x.2.2) (out, 1#u64, 0#usize) = .ok y ∧ P0 y := by
+        refine loop_spec _ I0 P0 ?_ ?_ N (out, 1#u64, 0#usize)
+          ⟨Nat.zero_le _, by simp, hlen_eq, by decide, by simp, fun m hm => by change m < 0 at hm; omega⟩
+        · rintro k ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+          have hi : i < n := by change i.val < n.val; rw [hn]; omega
+          have hiN : i.val < N := by omega
+          have hvi := hv i.val hiN
+          have := pb hacc hvi
+          obtain ⟨sc', hupd, hsc'⟩ := slice_update_ok sc i (UScalar.cast .U32 acc) (by omega)
+          have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+            rw [core.num.Usize.wrapping_add_val_eq, UScalar.size_def]
+            have hnb := n.hBounds; rw [hn] at hnb
+            exact Nat.mod_eq_of_lt (by change i.val + 1 < _; omega)
+          unfold baby_bear.BabyBear.batch_inv_into_loop0.body
+          simp only [hi, ↓reduceIte, lift, bind_ok, hupd, slice_idx_k xs i i.val rfl hiN, P64_ok, remP]
+          refine ⟨_, rfl, by omega, by omega, by rw [hsc', List.length_set]; exact hsl,
+            by natify; omg, ?_, ?_⟩
+          · rw [his, Finset.prod_range_succ, ← vacc]
+            have e : (umod (core.num.U64.wrapping_mul acc (UScalar.cast .U64 (xs.val.getD i.val default)))
+                (UScalar.cast .U64 baby_bear.P)).val = acc.val * (xs.val.getD i.val default).val % p := by
+              natify; unwrap; all_goals omg
+            rw [e]; tofield
+          · intro m hm; rw [his] at hm; rw [hsc']
+            by_cases hmi : m = i.val
+            · subst hmi
+              rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+              rw [cast32 (lt_trans hacc (by decide))]
+              exact ⟨hacc, vacc⟩
+            · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmi)]
+              exact hpref m (by omega)
+        · rintro ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
+          have hi : ¬ (i < n) := by change ¬ i.val < n.val; rw [hn]; omega
+          unfold baby_bear.BabyBear.batch_inv_into_loop0.body
+          simp only [hi, ↓reduceIte]
+          have hiN : i.val = N := by omega
+          exact ⟨(sc, acc), rfl, hsl, hacc, by rwa [hiN] at vacc, by simpa [hiN] using hpref⟩
+      obtain ⟨⟨out1, acc⟩, hl0, hout1_len, hacc_lt, vacc, hpref⟩ := hloop0
+      have hacc32 : (UScalar.cast .U32 acc).val = acc.val := cast32 (lt_trans hacc_lt (by decide))
+      have hinv_all := try_inv_correct (UScalar.cast .U32 acc) (by rw [hacc32]; exact hacc_lt)
+      change ∃ okb out', (do
+        let (out1, acc) ← loop (fun x => baby_bear.BabyBear.batch_inv_into_loop0.body xs n x.1 x.2.1 x.2.2) (out, 1#u64, 0#usize)
+        let i1 ← lift (UScalar.cast .U32 acc)
+        let o ← baby_bear.BabyBear.try_inv i1
+        match o with
+        | none => ok (false, out1)
+        | some v =>
+          let inv ← lift (UScalar.cast .U64 v)
+          let out2 ← loop (fun x => baby_bear.BabyBear.batch_inv_into_loop1.body xs x.1 x.2.1 x.2.2) (out1, inv, n)
+          ok (true, out2)) = ok (okb, out') ∧ _
+      rw [hl0, bind_ok]; simp only [lift, bind_ok]
+      change ∃ okb out', (do
+        let o ← baby_bear.BabyBear.try_inv (UScalar.cast .U32 acc)
+        match o with
+        | none => ok (false, out1)
+        | some v =>
+          let out2 ← loop (fun x => baby_bear.BabyBear.batch_inv_into_loop1.body xs x.1 x.2.1 x.2.2) (out1, UScalar.cast .U64 v, n)
+          ok (true, out2)) = ok (okb, out') ∧ _
+      by_cases hacc0 : acc.val = 0
+      · have hnone : baby_bear.BabyBear.try_inv (UScalar.cast .U32 acc) = .ok none := hinv_all.1 (by rw [hacc32]; exact hacc0)
+        rw [hnone, bind_ok]
+        have hex0 : ∃ m < N, (xs.val.getD m default).val = 0 := by
+          have hp0 : (∏ m ∈ Finset.range N, ((xs.val.getD m default).val : F)) = 0 := by rw [← vacc, hacc0]; rfl
+          obtain ⟨m, hm, hm0⟩ := prod_eq_zero_iff.mp hp0
+          exact ⟨m, hm, val_zero (hv m hm) hm0⟩
+        refine ⟨false, out1, rfl, by omega, ?_, fun h => by cases h⟩
+        constructor
+        · intro h; cases h
+        · rintro ⟨_, hnz⟩; obtain ⟨m, hm, hm0⟩ := hex0; exact absurd hm0 (hnz m hm)
+      · obtain ⟨v, hv_ok, bv, vv⟩ := hinv_all.2 (by rw [hacc32]; exact hacc0)
+        rw [hv_ok, bind_ok]
+        have hall_nz : ∀ m < N, (xs.val.getD m default).val ≠ 0 := by
+          intro m hm hm0
+          have hp0 : (∏ t ∈ Finset.range N, ((xs.val.getD t default).val : F)) = 0 :=
+            prod_eq_zero_iff.mpr ⟨m, hm, by rw [hm0]; rfl⟩
+          rw [← vacc] at hp0
+          exact hacc0 (val_zero hacc_lt hp0)
+        let I1 : ℕ → (Slice baby_bear.BabyBear × U64 × Usize) → Prop := fun k s =>
+          let (os, inv, j) := s
+          j.val = k ∧ k ≤ N ∧ os.val.length = N ∧ inv.val < p ∧
+          (inv.val : F) * (∏ m ∈ Finset.range j.val, ((xs.val.getD m default).val : F)) = 1 ∧
+          (∀ m < j.val, (os.val.getD m default).val < p ∧
+            ((os.val.getD m default).val : F) = ∏ t ∈ Finset.range m, ((xs.val.getD t default).val : F)) ∧
+          (∀ m, j.val ≤ m → m < N → (os.val.getD m default).val < p ∧
+            ((os.val.getD m default).val : F) * ((xs.val.getD m default).val : F) = 1)
+        let P1 : Slice baby_bear.BabyBear → Prop := fun os =>
+          os.val.length = N ∧ ∀ m < N, (os.val.getD m default).val < p ∧
+            ((os.val.getD m default).val : F) * ((xs.val.getD m default).val : F) = 1
+        have hloop1 : ∃ os, loop (fun x => baby_bear.BabyBear.batch_inv_into_loop1.body xs x.1 x.2.1 x.2.2)
+            (out1, UScalar.cast .U64 v, n) = .ok os ∧ P1 os := by
+          refine loop_spec _ I1 P1 ?_ ?_ N (out1, UScalar.cast .U64 v, n)
+            ⟨hn, le_of_eq hn, hout1_len, by rw [cast64]; exact bv, by rw [cast64, hn, ← vacc, ← hacc32]; exact vv,
+              fun m hm => hpref m (by omega), fun m hm hlt => by omega⟩
+          · rintro k ⟨os, inv, j⟩ ⟨hj, hle, hosl, hinv, vinv, hlo, hhi⟩
+            have hpos : j > 0#usize := by change 0 < j.val; omega
+            have hj1 : (core.num.Usize.wrapping_sub j 1#usize).val = k := by
+              rw [sub_usize_val (by change 1 ≤ j.val; omega)]; change j.val - 1 = k; omega
+            have hkN : k < N := by omega
+            have hcur_b : (xs.val.getD k default).val < p := hv k hkN
+            obtain ⟨hpk, vpk⟩ := hlo k (by omega)
+            have := pb hpk hinv; have := pb hinv hcur_b
+            set val_k : U32 := UScalar.cast .U32 (umod (core.num.U64.wrapping_mul (UScalar.cast .U64 (os.val.getD k default)) inv) (UScalar.cast .U64 baby_bear.P))
+            obtain ⟨os', hupd, hos'⟩ := slice_update_ok os (core.num.Usize.wrapping_sub j 1#usize) val_k (by rw [hj1]; omega)
+            unfold baby_bear.BabyBear.batch_inv_into_loop1.body
+            simp only [hpos, ↓reduceIte, lift, bind_ok,
+              slice_idx_k xs (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+              slice_idx_k os (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
+              P64_ok, remP]
+            dsimp only [val_k] at hupd
+            rw [hupd]; simp only [bind_ok]
+            have hval_k_val : val_k.val = (os.val.getD k default).val * inv.val % p := by
+              simp only [val_k]; natify; unwrap; all_goals omg
+            have Bval_k : val_k.val < p := by rw [hval_k_val]; exact Nat.mod_lt _ (by decide)
+            have hinv1_val : (umod (core.num.U64.wrapping_mul inv (UScalar.cast .U64 (xs.val.getD k default)))
+                (UScalar.cast .U64 baby_bear.P)).val = inv.val * (xs.val.getD k default).val % p := by
+              natify; unwrap; all_goals omg
+            have hprod_step : (∏ m ∈ Finset.range (k + 1), ((xs.val.getD m default).val : F)) =
+                (∏ m ∈ Finset.range k, ((xs.val.getD m default).val : F)) * ((xs.val.getD k default).val : F) :=
+              Finset.prod_range_succ _ k
+            rw [hj, hprod_step] at vinv
+            refine ⟨_, rfl, hj1, by omega, by rw [hos', List.length_set]; exact hosl,
+              by rw [hinv1_val]; exact Nat.mod_lt _ (by decide), ?_, ?_, ?_⟩
+            · rw [hj1, hinv1_val, ZMod.natCast_mod, Nat.cast_mul]; linear_combination vinv
+            · intro m hm; rw [hj1] at hm; rw [hos', hj1]
+              simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show k ≠ m by omega)]
+              exact hlo m (by omega)
+            · intro m hm hlt; rw [hj1] at hm; rw [hos', hj1]
+              by_cases hmk : m = k
+              · subst hmk
+                rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+                refine ⟨Bval_k, ?_⟩
+                rw [hval_k_val, ZMod.natCast_mod, Nat.cast_mul, vpk]; linear_combination vinv
+              · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmk)]
+                exact hhi m (by omega) hlt
+          · rintro ⟨os, inv, j⟩ ⟨hj, _, hosl, _, _, _, hhi⟩
+            have hnpos : ¬ (j > 0#usize) := by change ¬ 0 < j.val; omega
+            unfold baby_bear.BabyBear.batch_inv_into_loop1.body
+            simp only [hnpos, ↓reduceIte]
+            exact ⟨os, rfl, hosl, fun m hm => hhi m (by omega) hm⟩
+        obtain ⟨out2, hl1, ho2_len, ho2_inv⟩ := hloop1
+        dsimp only; rw [hl1, bind_ok]
+        exact ⟨true, out2, rfl, by omega, ⟨fun _ => ⟨hlen_eq, hall_nz⟩, fun _ => rfl⟩, fun _ => ho2_inv⟩
+
+/-- **`BabyBearExt4::batch_inv_into`**: writes inverses of `xs` into `out`, returning `true` iff
+`out.len == xs.len` and every entry of `xs` is nonzero. -/
+theorem ext_batch_inv_into_correct (xs out : Slice baby_bear.BabyBearExt4)
+    (hv : ∀ i < xs.val.length, Canon (xs.val.getD i default)) :
+    ∃ (okb : Bool) (out' : Slice baby_bear.BabyBearExt4),
+      baby_bear.BabyBearExt4.batch_inv_into xs out = .ok (okb, out') ∧
+      out'.val.length = out.val.length ∧
+      (okb = true ↔ out.val.length = xs.val.length ∧
+        ∀ i < xs.val.length, ¬ ∀ k < 4, lb (xs.val.getD i default) k = 0) ∧
+      (okb = true → ∀ i < xs.val.length, Canon (out'.val.getD i default) ∧
+        let x := fun k => (lb (out'.val.getD i default) k : F)
+        let y := fun k => (lb (xs.val.getD i default) k : F)
+        extMulF x y 0 = 1 ∧ extMulF x y 1 = 0 ∧ extMulF x y 2 = 0 ∧ extMulF x y 3 = 0) := by
+  have hp : p = 2013265921 := rfl
+  have hW : W = 11 := rfl
+  let N := xs.val.length
+  let n : Usize := Slice.len xs
+  have hn : n.val = N := by simp [n, Slice.len_val, Slice.length, N]
+  have hnorm_zero_iff : ∀ (a : baby_bear.BabyBearExt4), Canon a → (extNormF a = 0 ↔ ∀ k < 4, lb a k = 0) := by
+    intro a ha
+    constructor
+    · intro h0 k hk
+      obtain ⟨z0, z1, z2, z3⟩ := norm_zero _ _ _ _ h0
+      interval_cases k
+      · exact val_zero (ha 0 (by omega)) z0
+      · exact val_zero (ha 1 (by omega)) z1
+      · exact val_zero (ha 2 (by omega)) z2
+      · exact val_zero (ha 3 (by omega)) z3
+    · intro hz
+      unfold extNormF; dsimp only
+      rw [hz 0 (by omega), hz 1 (by omega), hz 2 (by omega), hz 3 (by omega)]; simp
+  unfold baby_bear.BabyBearExt4.batch_inv_into baby_bear.BabyBearExt4.batch_inv_into_loop0 baby_bear.BabyBearExt4.batch_inv_into_loop1
+  by_cases hlen : (Slice.len out != Slice.len xs) = true
+  · have hneq : out.val.length ≠ N := by
+      intro e; exact (bne_iff_ne.mp hlen) (UScalar.eq_of_val_eq (by simp [Slice.len_val, Slice.length, N, e]))
+    simp only [hlen, ↓reduceIte]
+    exact ⟨false, out, rfl, rfl, ⟨(fun h => by cases h), fun h => absurd h.1 hneq⟩, fun h => by cases h⟩
+  · have hlen_eq : out.val.length = N := by
+      have h : Slice.len out = Slice.len xs := by by_contra hc; exact hlen (bne_iff_ne.mpr hc)
+      have hv' := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length, N] using hv'
+    simp only [hlen, Bool.false_eq_true, ↓reduceIte]
+    by_cases h0 : N = 0
+    · have hn0 : Slice.len xs = 0#usize := UScalar.eq_of_val_eq (by simp [Slice.len_val, Slice.length, N, h0])
+      simp only [hn0, ↓reduceIte]
+      exact ⟨true, out, rfl, rfl, ⟨fun _ => ⟨hlen_eq, fun i hi => by omega⟩, fun _ => rfl⟩, fun _ i hi => by omega⟩
+    · have hn0 : ¬ (Slice.len xs = 0#usize) := fun h => h0 (by have := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length, N] using this)
+      simp only [hn0, ↓reduceIte]
+      let n0F : baby_bear.BabyBearExt4 → F := fun a =>
+        (lb a 0 : F) ^ 2 + 11 * (lb a 2 : F) ^ 2 - 11 * ((lb a 1 : F) * (lb a 3 : F) + (lb a 1 : F) * (lb a 3 : F))
+      let n1F : baby_bear.BabyBearExt4 → F := fun a =>
+        (lb a 0 : F) * (lb a 2 : F) + (lb a 0 : F) * (lb a 2 : F) - (lb a 1 : F) ^ 2 - 11 * (lb a 3 : F) ^ 2
+      let I0 : ℕ → (Slice baby_bear.BabyBearExt4 × U64 × Usize) → Prop := fun q s =>
+        let (sc, acc, i) := s
+        i.val ≤ N ∧ q = N - i.val ∧ sc.val.length = N ∧ acc.val < p ∧
+        (acc.val : F) = ∏ m ∈ Finset.range i.val, extNormF (xs.val.getD m default) ∧
+        ∀ m < i.val, Canon (sc.val.getD m default) ∧
+          (lb (sc.val.getD m default) 0 : F) = n0F (xs.val.getD m default) ∧
+          (lb (sc.val.getD m default) 1 : F) = n1F (xs.val.getD m default) ∧
+          (lb (sc.val.getD m default) 2 : F) = ∏ t ∈ Finset.range m, extNormF (xs.val.getD t default) ∧
+          (lb (sc.val.getD m default) 3 : F) = extNormF (xs.val.getD m default)
+      let P0 : (Slice baby_bear.BabyBearExt4 × U64) → Prop := fun s =>
+        let (sc, acc) := s
+        sc.val.length = N ∧ acc.val < p ∧
+        (acc.val : F) = ∏ m ∈ Finset.range N, extNormF (xs.val.getD m default) ∧
+        ∀ m < N, Canon (sc.val.getD m default) ∧
+          (lb (sc.val.getD m default) 0 : F) = n0F (xs.val.getD m default) ∧
+          (lb (sc.val.getD m default) 1 : F) = n1F (xs.val.getD m default) ∧
+          (lb (sc.val.getD m default) 2 : F) = ∏ t ∈ Finset.range m, extNormF (xs.val.getD t default) ∧
+          (lb (sc.val.getD m default) 3 : F) = extNormF (xs.val.getD m default)
+      have hloop0 : ∃ y, loop (fun s => baby_bear.BabyBearExt4.batch_inv_into_loop0.body xs n s.1 s.2.1 s.2.2) (out, 1#u64, 0#usize) = .ok y ∧ P0 y := by
+        refine loop_spec _ I0 P0 ?_ ?_ N (out, 1#u64, 0#usize)
+          ⟨Nat.zero_le _, by simp, hlen_eq, by decide, by simp, fun m hm => by change m < 0 at hm; omega⟩
+        · rintro q ⟨sc, acc, i⟩ ⟨hle, hq, hsl, hacc, vacc, hpref⟩
+          have hi : i < n := by change i.val < n.val; rw [hn]; omega
+          have hiN : i.val < N := by omega
+          set a := xs.val.getD i.val default
+          have ha : Canon a := hv i.val hiN
+          have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+          set wa2 : U64 := umod (core.num.U64.wrapping_mul baby_bear.W64 (UScalar.cast .U64 (a.val.getD 2 default))) (UScalar.cast .U64 baby_bear.P)
+          set wa3 : U64 := umod (core.num.U64.wrapping_mul baby_bear.W64 (UScalar.cast .U64 (a.val.getD 3 default))) (UScalar.cast .U64 baby_bear.P)
+          set na1 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 baby_bear.P) (UScalar.cast .U64 (a.val.getD 1 default))
+          set na3 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 baby_bear.P) (UScalar.cast .U64 (a.val.getD 3 default))
+          have hwa2 : wa2.val = 11 * lb a 2 % p := by simp only [wa2]; natify; unwrap; all_goals omg
+          have hwa3 : wa3.val = 11 * lb a 3 % p := by simp only [wa3]; natify; unwrap; all_goals omg
+          have Bwa2 : wa2.val < p := by rw [hwa2]; exact Nat.mod_lt _ (by decide)
+          have Bwa3 : wa3.val < p := by rw [hwa3]; exact Nat.mod_lt _ (by decide)
+          have hna1 : na1.val = p - lb a 1 := by simp only [na1]; natify; omg
+          have hna3 : na3.val = p - lb a 3 := by simp only [na3]; natify; omg
+          have sh_na1 : (U64.wrapping_shl na1 1#u32).val = 2 * (p - lb a 1) := by rw [dbl64 (by rw [hna1]; omg), hna1]
+          have sh_a0 : (U64.wrapping_shl (UScalar.cast .U64 (a.val.getD 0 default)) 1#u32).val = 2 * lb a 0 := by
+            rw [dbl64 (by natify; omg)]; natify
+          have := pb A0 A0; have := pb A2 Bwa2
+          have q_na1_wa3 : 2 * (p - lb a 1) * wa3.val ≤ 2 * p * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+          have q_a0_a2 : 2 * lb a 0 * lb a 2 ≤ 2 * (p - 1) * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+          have q_na1_a1 : (p - lb a 1) * lb a 1 ≤ p * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+          have q_na3_wa3 : (p - lb a 3) * wa3.val ≤ p * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+          set n0 : U64 := umod (core.num.U64.wrapping_add (core.num.U64.wrapping_add
+            (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 0 default)) (UScalar.cast .U64 (a.val.getD 0 default)))
+            (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 2 default)) wa2))
+            (core.num.U64.wrapping_mul (U64.wrapping_shl na1 1#u32) wa3)) (UScalar.cast .U64 baby_bear.P)
+          set n1 : U64 := umod (core.num.U64.wrapping_add (core.num.U64.wrapping_add
+            (core.num.U64.wrapping_mul (U64.wrapping_shl (UScalar.cast .U64 (a.val.getD 0 default)) 1#u32) (UScalar.cast .U64 (a.val.getD 2 default)))
+            (core.num.U64.wrapping_mul na1 (UScalar.cast .U64 (a.val.getD 1 default))))
+            (core.num.U64.wrapping_mul na3 wa3)) (UScalar.cast .U64 baby_bear.P)
+          have hn0_eq : n0.val = (lb a 0 * lb a 0 + lb a 2 * wa2.val + 2 * (p - lb a 1) * wa3.val) % p := by
+            simp only [n0]; natify; rw [sh_na1]; unwrap; all_goals omg
+          have hn1_eq : n1.val = (2 * lb a 0 * lb a 2 + (p - lb a 1) * lb a 1 + (p - lb a 3) * wa3.val) % p := by
+            simp only [n1]; natify; rw [sh_a0, hna1, hna3]; unwrap; all_goals omg
+          have Bn0 : n0.val < p := by rw [hn0_eq]; exact Nat.mod_lt _ (by decide)
+          have Bn1 : n1.val < p := by rw [hn1_eq]; exact Nat.mod_lt _ (by decide)
+          set nn1 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 baby_bear.P) n1
+          have hnn1 : nn1.val = p - n1.val := by simp only [nn1]; natify; omg
+          have := pb Bn0 Bn0
+          have q_nn1_n1 : (p - n1.val) * n1.val ≤ p * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+          have q_W_nn1_n1 : 11 * ((p - n1.val) * n1.val) ≤ 11 * (p * (p - 1)) := Nat.mul_le_mul_left 11 q_nn1_n1
+          have hWnn1_bound : (p - n1.val) * n1.val ≤ p * p / 4 := by
+            have hq : 4 * ((p - n1.val) * n1.val) ≤ p * p := by
+              by_cases h2 : 2 * n1.val ≤ p
+              · have heq : 4 * ((p - n1.val) * n1.val) + (p - 2 * n1.val) * (p - 2 * n1.val) = p * p := by zify [Bn1.le, h2]; ring
+                omega
+              · have h2' : p ≤ 2 * n1.val := by omega
+                have heq : 4 * ((p - n1.val) * n1.val) + (2 * n1.val - p) * (2 * n1.val - p) = p * p := by zify [Bn1.le, h2']; ring
+                omega
+            omega
+          set nm : U64 := umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul n0 n0)
+            (core.num.U64.wrapping_mul baby_bear.W64 (core.num.U64.wrapping_mul nn1 n1))) (UScalar.cast .U64 baby_bear.P)
+          have hnm_eq : nm.val = (n0.val * n0.val + 11 * ((p - n1.val) * n1.val)) % p := by
+            simp only [nm]; natify; rw [hnn1]; unwrap; all_goals omg
+          have Bnm : nm.val < p := by rw [hnm_eq]; exact Nat.mod_lt _ (by decide)
+          have := pb hacc Bnm
+          set entry : baby_bear.BabyBearExt4 := Array.make 4#usize [UScalar.cast .U32 n0, UScalar.cast .U32 n1, UScalar.cast .U32 acc, UScalar.cast .U32 nm]
+          obtain ⟨sc', hupd, hsc'⟩ := slice_update_ok sc i entry (by omega)
+          have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+            rw [core.num.Usize.wrapping_add_val_eq, UScalar.size_def]
+            have hnb := n.hBounds; rw [hn] at hnb
+            exact Nat.mod_eq_of_lt (by change i.val + 1 < _; omega)
+          have Fwa2 : (wa2.val : F) = 11 * (lb a 2 : F) := by rw [hwa2]; tofield
+          have Fwa3 : (wa3.val : F) = 11 * (lb a 3 : F) := by rw [hwa3]; tofield
+          have Fna1 : ((p - lb a 1 : ℕ) : F) = -(lb a 1 : F) := by rw [Nat.cast_sub A1.le, ZMod.natCast_self]; ring
+          have Fna3 : ((p - lb a 3 : ℕ) : F) = -(lb a 3 : F) := by rw [Nat.cast_sub A3.le, ZMod.natCast_self]; ring
+          have Fn0 : (n0.val : F) = n0F a := by
+            rw [hn0_eq, ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul,
+              Nat.cast_mul, Nat.cast_ofNat, Fwa2, Fwa3, Fna1]; simp only [n0F]; ring
+          have Fn1 : (n1.val : F) = n1F a := by
+            rw [hn1_eq, ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul,
+              Nat.cast_mul, Nat.cast_ofNat, Fwa3, Fna1, Fna3]; simp only [n1F]; ring
+          have Fnn1 : ((p - n1.val : ℕ) : F) = -(n1.val : F) := by rw [Nat.cast_sub Bn1.le, ZMod.natCast_self]; ring
+          have Fnm : (nm.val : F) = extNormF a := by
+            rw [hnm_eq, ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_ofNat,
+              Fnn1, Fn0, Fn1]; simp only [n0F, n1F, extNormF]; ring
+          unfold baby_bear.BabyBearExt4.batch_inv_into_loop0.body
+          simp only [hi, ↓reduceIte, lift, bind_ok, slice_idx_k xs i i.val rfl hiN,
+            ix0, ix1, ix2, ix3, P64_ok, remP]
+          dsimp only [entry, n0, n1, nm, nn1, wa2, wa3, na1, na3, a] at hupd
+          rw [hupd]; simp only [bind_ok]
+          refine ⟨_, rfl, by omega, by omega, by rw [hsc', List.length_set]; exact hsl,
+            by natify; omg, ?_, ?_⟩
+          · rw [his, Finset.prod_range_succ, ← vacc]
+            have e : (umod (core.num.U64.wrapping_mul acc nm) (UScalar.cast .U64 baby_bear.P)).val = acc.val * nm.val % p := by
+              natify; unwrap; all_goals omg
+            rw [e, ZMod.natCast_mod, Nat.cast_mul, Fnm]
+          · intro m hm; rw [his] at hm; rw [hsc']
+            by_cases hmi : m = i.val
+            · subst hmi
+              rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+              have c0 := cast32 (lt_trans Bn0 (by decide))
+              have c1 := cast32 (lt_trans Bn1 (by decide))
+              have c2 := cast32 (lt_trans hacc (by decide))
+              have c3 := cast32 (lt_trans Bnm (by decide))
+              refine ⟨canon_make _ _ _ _ (by omega) (by omega) (by omega) (by omega), ?_, ?_, ?_, ?_⟩
+              · simp only [entry, lb0, c0]; exact Fn0
+              · simp only [entry, lb1, c1]; exact Fn1
+              · simp only [entry, lb2, c2]; exact vacc
+              · simp only [entry, lb3, c3]; exact Fnm
+            · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmi)]
+              exact hpref m (by omega)
+        · rintro ⟨sc, acc, i⟩ ⟨hle, hq, hsl, hacc, vacc, hpref⟩
+          have hi : ¬ (i < n) := by change ¬ i.val < n.val; rw [hn]; omega
+          unfold baby_bear.BabyBearExt4.batch_inv_into_loop0.body
+          simp only [hi, ↓reduceIte]
+          have hiN : i.val = N := by omega
+          exact ⟨(sc, acc), rfl, hsl, hacc, by rwa [hiN] at vacc, by simpa [hiN] using hpref⟩
+      obtain ⟨⟨out1, acc⟩, hl0, hout1_len, hacc_lt, vacc, hpref⟩ := hloop0
+      have hacc32 : (UScalar.cast .U32 acc).val = acc.val := cast32 (lt_trans hacc_lt (by decide))
+      have hinv_all := try_inv_correct (UScalar.cast .U32 acc) (by rw [hacc32]; exact hacc_lt)
+      change ∃ okb out', (do
+        let (out1, acc) ← loop (fun s => baby_bear.BabyBearExt4.batch_inv_into_loop0.body xs n s.1 s.2.1 s.2.2) (out, 1#u64, 0#usize)
+        let i1 ← lift (UScalar.cast .U32 acc)
+        let o ← baby_bear.BabyBear.try_inv i1
+        match o with
+        | none => ok (false, out1)
+        | some v =>
+          let inv_acc ← lift (UScalar.cast .U64 v)
+          let out2 ← loop (fun s => baby_bear.BabyBearExt4.batch_inv_into_loop1.body xs s.1 s.2.1 s.2.2) (out1, inv_acc, n)
+          ok (true, out2)) = ok (okb, out') ∧ _
+      rw [hl0, bind_ok]; simp only [lift, bind_ok]
+      change ∃ okb out', (do
+        let o ← baby_bear.BabyBear.try_inv (UScalar.cast .U32 acc)
+        match o with
+        | none => ok (false, out1)
+        | some v =>
+          let out2 ← loop (fun s => baby_bear.BabyBearExt4.batch_inv_into_loop1.body xs s.1 s.2.1 s.2.2) (out1, UScalar.cast .U64 v, n)
+          ok (true, out2)) = ok (okb, out') ∧ _
+      by_cases hacc0 : acc.val = 0
+      · have hnone : baby_bear.BabyBear.try_inv (UScalar.cast .U32 acc) = .ok none := hinv_all.1 (by rw [hacc32]; exact hacc0)
+        rw [hnone, bind_ok]
+        have hex0 : ∃ m < N, ∀ k < 4, lb (xs.val.getD m default) k = 0 := by
+          have hp0 : (∏ m ∈ Finset.range N, extNormF (xs.val.getD m default)) = 0 := by rw [← vacc, hacc0]; rfl
+          obtain ⟨m, hm, hm0⟩ := prod_eq_zero_iff.mp hp0
+          exact ⟨m, hm, (hnorm_zero_iff _ (hv m hm)).mp hm0⟩
+        refine ⟨false, out1, rfl, by omega, ?_, fun h => by cases h⟩
+        constructor
+        · intro h; cases h
+        · rintro ⟨_, hnz⟩; obtain ⟨m, hm, hm0⟩ := hex0; exact absurd hm0 (hnz m hm)
+      · obtain ⟨v, hv_ok, bv, vv⟩ := hinv_all.2 (by rw [hacc32]; exact hacc0)
+        rw [hv_ok, bind_ok]
+        have hall_nz : ∀ m < N, ¬ ∀ k < 4, lb (xs.val.getD m default) k = 0 := by
+          intro m hm hm0
+          have hp0 : (∏ t ∈ Finset.range N, extNormF (xs.val.getD t default)) = 0 :=
+            prod_eq_zero_iff.mpr ⟨m, hm, (hnorm_zero_iff _ (hv m hm)).mpr hm0⟩
+          rw [← vacc] at hp0
+          exact hacc0 (val_zero hacc_lt hp0)
+        let I1 : ℕ → (Slice baby_bear.BabyBearExt4 × U64 × Usize) → Prop := fun q s =>
+          let (os, inv_acc, j) := s
+          j.val = q ∧ q ≤ N ∧ os.val.length = N ∧ inv_acc.val < p ∧
+          (inv_acc.val : F) * (∏ m ∈ Finset.range j.val, extNormF (xs.val.getD m default)) = 1 ∧
+          (∀ m < j.val, Canon (os.val.getD m default) ∧
+            (lb (os.val.getD m default) 0 : F) = n0F (xs.val.getD m default) ∧
+            (lb (os.val.getD m default) 1 : F) = n1F (xs.val.getD m default) ∧
+            (lb (os.val.getD m default) 2 : F) = ∏ t ∈ Finset.range m, extNormF (xs.val.getD t default) ∧
+            (lb (os.val.getD m default) 3 : F) = extNormF (xs.val.getD m default)) ∧
+          (∀ m, j.val ≤ m → m < N → Canon (os.val.getD m default) ∧
+            let x := fun k => (lb (os.val.getD m default) k : F)
+            let y := fun k => (lb (xs.val.getD m default) k : F)
+            extMulF x y 0 = 1 ∧ extMulF x y 1 = 0 ∧ extMulF x y 2 = 0 ∧ extMulF x y 3 = 0)
+        let P1 : Slice baby_bear.BabyBearExt4 → Prop := fun os =>
+          os.val.length = N ∧ ∀ m < N, Canon (os.val.getD m default) ∧
+            let x := fun k => (lb (os.val.getD m default) k : F)
+            let y := fun k => (lb (xs.val.getD m default) k : F)
+            extMulF x y 0 = 1 ∧ extMulF x y 1 = 0 ∧ extMulF x y 2 = 0 ∧ extMulF x y 3 = 0
+        have hloop1 : ∃ os, loop (fun s => baby_bear.BabyBearExt4.batch_inv_into_loop1.body xs s.1 s.2.1 s.2.2)
+            (out1, UScalar.cast .U64 v, n) = .ok os ∧ P1 os := by
+          refine loop_spec _ I1 P1 ?_ ?_ N (out1, UScalar.cast .U64 v, n)
+            ⟨hn, le_of_eq hn, hout1_len, by rw [cast64]; exact bv, by rw [cast64, hn, ← vacc, ← hacc32]; exact vv,
+              fun m hm => hpref m (by omega), fun m hm hlt => by omega⟩
+          · rintro q ⟨os, inv_acc, j⟩ ⟨hj, hle, hosl, hinv, vinv, hlo, hhi⟩
+            have hpos : j > 0#usize := by change 0 < j.val; omega
+            have hj1 : (core.num.Usize.wrapping_sub j 1#usize).val = q := by
+              rw [sub_usize_val (by change 1 ≤ j.val; omega)]; change j.val - 1 = q; omega
+            have hqN : q < N := by omega
+            set scq := os.val.getD q default
+            obtain ⟨hscq, Fn0q, Fn1q, Fprefq, Fnmq⟩ := hlo q (by omega)
+            have hscq' : Canon scq := hscq
+            have Bn0q := hscq' 0 (by omega); have Bn1q := hscq' 1 (by omega)
+            have Bprefq := hscq' 2 (by omega); have Bnmq := hscq' 3 (by omega)
+            set a := xs.val.getD q default
+            have ha : Canon a := hv q hqN
+            have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+            have := pb Bprefq hinv; have := pb hinv Bnmq
+            set inv : U64 := umod (core.num.U64.wrapping_mul (UScalar.cast .U64 (scq.val.getD 2 default)) inv_acc) (UScalar.cast .U64 baby_bear.P)
+            set inv_acc1 : U64 := umod (core.num.U64.wrapping_mul inv_acc (UScalar.cast .U64 (scq.val.getD 3 default))) (UScalar.cast .U64 baby_bear.P)
+            have hinv_eq : inv.val = lb scq 2 * inv_acc.val % p := by simp only [inv]; natify; unwrap; all_goals omg
+            have Binv : inv.val < p := by rw [hinv_eq]; exact Nat.mod_lt _ (by decide)
+            have hinv1_eq : inv_acc1.val = inv_acc.val * lb scq 3 % p := by simp only [inv_acc1]; natify; unwrap; all_goals omg
+            have Binv1 : inv_acc1.val < p := by rw [hinv1_eq]; exact Nat.mod_lt _ (by decide)
+            have := pb Bn0q Binv
+            have h_nn1_inv : (p - lb scq 1) * inv.val ≤ p * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+            set d0 : U64 := umod (core.num.U64.wrapping_mul (UScalar.cast .U64 (scq.val.getD 0 default)) inv) (UScalar.cast .U64 baby_bear.P)
+            set nn1 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 baby_bear.P) (UScalar.cast .U64 (scq.val.getD 1 default))
+            have hnn1 : nn1.val = p - lb scq 1 := by simp only [nn1]; natify; omg
+            set d1 : U64 := umod (core.num.U64.wrapping_mul nn1 inv) (UScalar.cast .U64 baby_bear.P)
+            have hd0 : d0.val = lb scq 0 * inv.val % p := by simp only [d0]; natify; unwrap; all_goals omg
+            have hd1 : d1.val = (p - lb scq 1) * inv.val % p := by simp only [d1]; natify; rw [hnn1]; unwrap; all_goals omg
+            have Bd0 : d0.val < p := by rw [hd0]; exact Nat.mod_lt _ (by decide)
+            have Bd1 : d1.val < p := by rw [hd1]; exact Nat.mod_lt _ (by decide)
+            set wd1 : U64 := umod (core.num.U64.wrapping_mul baby_bear.W64 d1) (UScalar.cast .U64 baby_bear.P)
+            have hwd1 : wd1.val = 11 * d1.val % p := by simp only [wd1]; natify; unwrap; all_goals omg
+            have Bwd1 : wd1.val < p := by rw [hwd1]; exact Nat.mod_lt _ (by decide)
+            set na1 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 baby_bear.P) (UScalar.cast .U64 (a.val.getD 1 default))
+            set na3 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 baby_bear.P) (UScalar.cast .U64 (a.val.getD 3 default))
+            have hna1 : na1.val = p - lb a 1 := by simp only [na1]; natify; omg
+            have hna3 : na3.val = p - lb a 3 := by simp only [na3]; natify; omg
+            have := pb A0 Bd0; have := pb A2 Bwd1; have := pb A0 Bd1; have := pb A2 Bd0
+            have h_na1_d0 : (p - lb a 1) * d0.val ≤ p * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+            have h_na3_wd1 : (p - lb a 3) * wd1.val ≤ p * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+            have h_na1_d1 : (p - lb a 1) * d1.val ≤ p * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+            have h_na3_d0 : (p - lb a 3) * d0.val ≤ p * (p - 1) := Nat.mul_le_mul (by omega) (by omega)
+            set out_q : baby_bear.BabyBearExt4 := Array.make 4#usize [
+              UScalar.cast .U32 (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 0 default)) d0) (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 2 default)) wd1)) (UScalar.cast .U64 baby_bear.P)),
+              UScalar.cast .U32 (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul na1 d0) (core.num.U64.wrapping_mul na3 wd1)) (UScalar.cast .U64 baby_bear.P)),
+              UScalar.cast .U32 (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 0 default)) d1) (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 2 default)) d0)) (UScalar.cast .U64 baby_bear.P)),
+              UScalar.cast .U32 (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul na1 d1) (core.num.U64.wrapping_mul na3 d0)) (UScalar.cast .U64 baby_bear.P))]
+            obtain ⟨os', hupd, hos'⟩ := slice_update_ok os (core.num.Usize.wrapping_sub j 1#usize) out_q (by rw [hj1]; omega)
+            unfold baby_bear.BabyBearExt4.batch_inv_into_loop1.body
+            simp only [hpos, ↓reduceIte, lift, bind_ok,
+              slice_idx_k os _ q hj1 (by omega), slice_idx_k xs _ q hj1 (by omega),
+              ix0, ix1, ix2, ix3, P64_ok, remP]
+            dsimp only [out_q, d0, d1, nn1, wd1, inv, na1, na3, scq, a] at hupd
+            rw [hupd]; simp only [bind_ok]
+            have hprod_step : (∏ m ∈ Finset.range (q + 1), extNormF (xs.val.getD m default)) =
+                (∏ m ∈ Finset.range q, extNormF (xs.val.getD m default)) * extNormF (xs.val.getD q default) :=
+              Finset.prod_range_succ _ q
+            rw [hj, hprod_step] at vinv
+            have Finv_norm : (inv.val : F) * extNormF (xs.val.getD q default) = 1 := by
+              rw [hinv_eq, ZMod.natCast_mod, Nat.cast_mul, Fprefq]; linear_combination vinv
+            have Fna1 : ((p - lb a 1 : ℕ) : F) = -(lb a 1 : F) := by rw [Nat.cast_sub A1.le, ZMod.natCast_self]; ring
+            have Fna3 : ((p - lb a 3 : ℕ) : F) = -(lb a 3 : F) := by rw [Nat.cast_sub A3.le, ZMod.natCast_self]; ring
+            have Fnn1q : ((p - lb scq 1 : ℕ) : F) = -(lb scq 1 : F) := by rw [Nat.cast_sub Bn1q.le, ZMod.natCast_self]; ring
+            have Fd0 : (d0.val : F) = n0F a * inv.val := by rw [hd0, ZMod.natCast_mod, Nat.cast_mul, Fn0q]
+            have Fd1 : (d1.val : F) = -(n1F a) * inv.val := by rw [hd1, ZMod.natCast_mod, Nat.cast_mul, Fnn1q, Fn1q]
+            have Fwd1 : (wd1.val : F) = 11 * (d1.val : F) := by rw [hwd1]; tofield
+            have Fc0 : (lb out_q 0 : F) = (lb a 0 : F) * d0.val + 11 * (lb a 2 : F) * d1.val := by
+              simp only [out_q, lb0]
+              apply nat_to_field (m := (lb a 0 * d0.val + lb a 2 * wd1.val) % p)
+              · natify; unwrap; all_goals omg
+              · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Fwd1]; ring
+            have Fc1 : (lb out_q 1 : F) = -((lb a 1 : F) * d0.val + 11 * (lb a 3 : F) * d1.val) := by
+              simp only [out_q, lb1]
+              apply nat_to_field (m := ((p - lb a 1) * d0.val + (p - lb a 3) * wd1.val) % p)
+              · natify; rw [hna1, hna3]; unwrap; all_goals omg
+              · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Fna1, Fna3, Fwd1]; ring
+            have Fc2 : (lb out_q 2 : F) = (lb a 0 : F) * d1.val + (lb a 2 : F) * d0.val := by
+              simp only [out_q, lb2]
+              apply nat_to_field (m := (lb a 0 * d1.val + lb a 2 * d0.val) % p)
+              · natify; unwrap; all_goals omg
+              · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_mul]
+            have Fc3 : (lb out_q 3 : F) = -((lb a 1 : F) * d1.val + (lb a 3 : F) * d0.val) := by
+              simp only [out_q, lb3]
+              apply nat_to_field (m := ((p - lb a 1) * d1.val + (p - lb a 3) * d0.val) % p)
+              · natify; rw [hna1, hna3]; unwrap; all_goals omg
+              · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Fna1, Fna3]; ring
+            refine ⟨_, rfl, hj1, by omega, by rw [hos', List.length_set]; exact hosl, Binv1, ?_, ?_, ?_⟩
+            · rw [hj1, hinv1_eq, ZMod.natCast_mod, Nat.cast_mul, Fnmq]; linear_combination vinv
+            · intro m hm; rw [hj1] at hm; rw [hos', hj1]
+              simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show q ≠ m by omega)]
+              exact hlo m (by omega)
+            · intro m hm hlt; rw [hj1] at hm; rw [hos', hj1]
+              by_cases hmq : m = q
+              · subst hmq
+                rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+                refine ⟨canon_make _ _ _ _ (by natify; exact canon_lt _) (by natify; exact canon_lt _)
+                  (by natify; exact canon_lt _) (by natify; exact canon_lt _), ?_⟩
+                simp only [extMulF, hW, show (1 : ℕ) ≠ 0 by decide, show (2 : ℕ) ≠ 0 by decide,
+                  show (2 : ℕ) ≠ 1 by decide, show (3 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 1 by decide,
+                  show (3 : ℕ) ≠ 2 by decide, ↓reduceIte, Fc0, Fc1, Fc2, Fc3, Fd0, Fd1]
+                simp only [n0F, n1F, extNormF, a] at Finv_norm ⊢
+                refine ⟨by linear_combination Finv_norm, by ring, by ring, by ring⟩
+              · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmq)]
+                exact hhi m (by omega) hlt
+          · rintro ⟨os, inv_acc, j⟩ ⟨hj, _, hosl, _, _, _, hhi⟩
+            have hnpos : ¬ j > 0#usize := by change ¬ 0 < j.val; omega
+            unfold baby_bear.BabyBearExt4.batch_inv_into_loop1.body
+            simp only [hnpos, ↓reduceIte]
+            exact ⟨os, rfl, hosl, fun m hm => hhi m (by omega) hm⟩
+        obtain ⟨out2, hl1, ho2_len, ho2_inv⟩ := hloop1
+        dsimp only; rw [hl1, bind_ok]
+        exact ⟨true, out2, rfl, by omega, ⟨fun _ => ⟨hlen_eq, hall_nz⟩, fun _ => rfl⟩, fun _ => ho2_inv⟩
+
+/-- Limb `k` of a four-limb `u64` array (`BabyBearExt4Wide`). -/
+def lbW (a : Array U64 4#usize) (k : ℕ) : ℕ := (a.val.getD k default).val
+/-- Canonical wide quartic element: every `u64` limb is below `p`. -/
+def CanonW (a : Array U64 4#usize) : Prop := ∀ k < 4, lbW a k < p
+
+private theorem lbW0 (a b c d : U64) : lbW (Array.make 4#usize [a, b, c, d]) 0 = a.val := rfl
+private theorem lbW1 (a b c d : U64) : lbW (Array.make 4#usize [a, b, c, d]) 1 = b.val := rfl
+private theorem lbW2 (a b c d : U64) : lbW (Array.make 4#usize [a, b, c, d]) 2 = c.val := rfl
+private theorem lbW3 (a b c d : U64) : lbW (Array.make 4#usize [a, b, c, d]) 3 = d.val := rfl
+private theorem getD_lbW (a : Array U64 4#usize) (k : ℕ) : (a.val.getD k default).val = lbW a k := rfl
+
+private theorem canonW_make (a b c d : U64) (ha : a.val < p) (hb : b.val < p) (hc : c.val < p) (hd : d.val < p) :
+    CanonW (Array.make 4#usize [a, b, c, d]) := by
+  intro k hk; interval_cases k
+  · exact ha
+  · exact hb
+  · exact hc
+  · exact hd
+
+theorem wide_new_eq (a b c d : U64) :
+    baby_bear.BabyBearExt4Wide.new a b c d =
+      .ok (if a.val < p ∧ b.val < p ∧ c.val < p ∧ d.val < p then some (Array.make 4#usize [a, b, c, d]) else none) := by
+  unfold baby_bear.BabyBearExt4Wide.new
+  simp only [P64_ok, bind_ok]
+  have hlt : ∀ x : U64, (x < UScalar.cast .U64 baby_bear.P) ↔ x.val < p := fun x => by
+    change x.val < (UScalar.cast .U64 baby_bear.P).val ↔ _; rw [P64_val]
+  by_cases ha : a.val < p <;> by_cases hb : b.val < p <;> by_cases hc : c.val < p <;> by_cases hd : d.val < p <;>
+    simp [hlt, ha, hb, hc, hd]
+
+theorem wide_coords_eq (a : baby_bear.BabyBearExt4Wide) :
+    baby_bear.BabyBearExt4Wide.coords a = .ok a := rfl
+
+theorem wide_from_ext4_correct (a : baby_bear.BabyBearExt4) (ha : Canon a) :
+    ∃ w, baby_bear.BabyBearExt4Wide.from_ext4 a = .ok w ∧ CanonW w ∧ ∀ k < 4, lbW w k = lb a k := by
+  unfold baby_bear.BabyBearExt4Wide.from_ext4
+  simp only [ix0, ix1, ix2, ix3, lift, bind_ok]
+  refine ⟨_, rfl, canonW_make _ _ _ _ (by rw [cast64]; exact ha 0 (by omega))
+    (by rw [cast64]; exact ha 1 (by omega)) (by rw [cast64]; exact ha 2 (by omega))
+    (by rw [cast64]; exact ha 3 (by omega)), fun k hk => ?_⟩
+  interval_cases k
+  · rw [lbW0, cast64]; rfl
+  · rw [lbW1, cast64]; rfl
+  · rw [lbW2, cast64]; rfl
+  · rw [lbW3, cast64]; rfl
+
+theorem wide_to_ext4_correct (a : baby_bear.BabyBearExt4Wide) (ha : CanonW a) :
+    ∃ r, baby_bear.BabyBearExt4Wide.to_ext4 a = .ok r ∧ Canon r ∧ ∀ k < 4, lb r k = lbW a k := by
+  unfold baby_bear.BabyBearExt4Wide.to_ext4
+  simp only [ix0, ix1, ix2, ix3, lift, bind_ok]
+  have c0 := cast32 (lt_trans (ha 0 (by omega)) (by decide))
+  have c1 := cast32 (lt_trans (ha 1 (by omega)) (by decide))
+  have c2 := cast32 (lt_trans (ha 2 (by omega)) (by decide))
+  have c3 := cast32 (lt_trans (ha 3 (by omega)) (by decide))
+  refine ⟨_, rfl, canon_make _ _ _ _ (by rw [c0]; exact ha 0 (by omega))
+    (by rw [c1]; exact ha 1 (by omega)) (by rw [c2]; exact ha 2 (by omega))
+    (by rw [c3]; exact ha 3 (by omega)), fun k hk => ?_⟩
+  interval_cases k
+  · rw [lb0, c0]; rfl
+  · rw [lb1, c1]; rfl
+  · rw [lb2, c2]; rfl
+  · rw [lb3, c3]; rfl
+
+theorem wide_from_base_correct (v : baby_bear.BabyBear) (hv : v.val < p) :
+    ∃ w, baby_bear.BabyBearExt4Wide.from_base v = .ok w ∧ CanonW w ∧
+      lbW w 0 = v.val ∧ lbW w 1 = 0 ∧ lbW w 2 = 0 ∧ lbW w 3 = 0 := by
+  unfold baby_bear.BabyBearExt4Wide.from_base
+  simp only [lift, bind_ok]
+  refine ⟨_, rfl, canonW_make _ _ _ _ (by rw [cast64]; exact hv) (by decide) (by decide) (by decide),
+    by simp [lbW0, cast64], rfl, rfl, rfl⟩
+
+theorem wide_add_correct (a b : baby_bear.BabyBearExt4Wide) (ha : CanonW a) (hb : CanonW b) :
+    ∃ r, baby_bear.BabyBearExt4Wide.add a b = .ok r ∧ CanonW r ∧
+      ∀ k < 4, (lbW r k : F) = lbW a k + lbW b k := by
+  unfold baby_bear.BabyBearExt4Wide.add
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have B0 := hb 0 (by omega); have B1 := hb 1 (by omega); have B2 := hb 2 (by omega); have B3 := hb 3 (by omega)
+  refine ⟨_, rfl, canonW_make _ _ _ _ (by natify; omg) (by natify; omg) (by natify; omg) (by natify; omg), ?_⟩
+  intro k hk; interval_cases k
+  · simp only [lbW0]; apply nat_to_field (m := (lbW a 0 + lbW b 0 + p) % p)
+    · natify; rw [getD_lbW, getD_lbW]; unwrap; all_goals omg
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+  · simp only [lbW1]; apply nat_to_field (m := (lbW a 1 + lbW b 1 + p) % p)
+    · natify; rw [getD_lbW, getD_lbW]; unwrap; all_goals omg
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+  · simp only [lbW2]; apply nat_to_field (m := (lbW a 2 + lbW b 2 + p) % p)
+    · natify; rw [getD_lbW, getD_lbW]; unwrap; all_goals omg
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+  · simp only [lbW3]; apply nat_to_field (m := (lbW a 3 + lbW b 3 + p) % p)
+    · natify; rw [getD_lbW, getD_lbW]; unwrap; all_goals omg
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+
+theorem wide_sub_correct (a b : baby_bear.BabyBearExt4Wide) (ha : CanonW a) (hb : CanonW b) :
+    ∃ r, baby_bear.BabyBearExt4Wide.sub a b = .ok r ∧ CanonW r ∧
+      ∀ k < 4, (lbW r k : F) = lbW a k - lbW b k := by
+  unfold baby_bear.BabyBearExt4Wide.sub
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have B0 := hb 0 (by omega); have B1 := hb 1 (by omega); have B2 := hb 2 (by omega); have B3 := hb 3 (by omega)
+  have h2p : (U64.wrapping_mul 2#u64 (UScalar.cast .U64 baby_bear.P)).val = 2 * p := by
+    rw [U64.wrapping_mul_val_eq, size64, P64_val]; change (2 * p) % 2 ^ 64 = 2 * p; omg
+  refine ⟨_, rfl, canonW_make _ _ _ _ (by natify; omg) (by natify; omg) (by natify; omg) (by natify; omg), ?_⟩
+  intro k hk; interval_cases k
+  · simp only [lbW0]; apply nat_to_field (m := (lbW a 0 + (2 * p - lbW b 0)) % p)
+    · natify; rw [h2p, getD_lbW, getD_lbW]; omg
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (by omg), Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self]; ring
+  · simp only [lbW1]; apply nat_to_field (m := (lbW a 1 + (2 * p - lbW b 1)) % p)
+    · natify; rw [h2p, getD_lbW, getD_lbW]; omg
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (by omg), Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self]; ring
+  · simp only [lbW2]; apply nat_to_field (m := (lbW a 2 + (2 * p - lbW b 2)) % p)
+    · natify; rw [h2p, getD_lbW, getD_lbW]; omg
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (by omg), Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self]; ring
+  · simp only [lbW3]; apply nat_to_field (m := (lbW a 3 + (2 * p - lbW b 3)) % p)
+    · natify; rw [h2p, getD_lbW, getD_lbW]; omg
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (by omg), Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self]; ring
+
+theorem wide_neg_correct (a : baby_bear.BabyBearExt4Wide) (ha : CanonW a) :
+    ∃ r, baby_bear.BabyBearExt4Wide.neg a = .ok r ∧ CanonW r ∧
+      ∀ k < 4, (lbW r k : F) = -(lbW a k : F) := by
+  unfold baby_bear.BabyBearExt4Wide.neg
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  refine ⟨_, rfl, canonW_make _ _ _ _ (by natify; omg) (by natify; omg) (by natify; omg) (by natify; omg), ?_⟩
+  intro k hk; interval_cases k
+  · simp only [lbW0]; apply nat_to_field (m := (p - lbW a 0) % p)
+    · natify; rw [getD_lbW]; omg
+    · rw [ZMod.natCast_mod, Nat.cast_sub A0.le, ZMod.natCast_self]; ring
+  · simp only [lbW1]; apply nat_to_field (m := (p - lbW a 1) % p)
+    · natify; rw [getD_lbW]; omg
+    · rw [ZMod.natCast_mod, Nat.cast_sub A1.le, ZMod.natCast_self]; ring
+  · simp only [lbW2]; apply nat_to_field (m := (p - lbW a 2) % p)
+    · natify; rw [getD_lbW]; omg
+    · rw [ZMod.natCast_mod, Nat.cast_sub A2.le, ZMod.natCast_self]; ring
+  · simp only [lbW3]; apply nat_to_field (m := (p - lbW a 3) % p)
+    · natify; rw [getD_lbW]; omg
+    · rw [ZMod.natCast_mod, Nat.cast_sub A3.le, ZMod.natCast_self]; ring
+
+theorem wide_mul_correct (a b : baby_bear.BabyBearExt4Wide) (ha : CanonW a) (hb : CanonW b) :
+    ∃ r, baby_bear.BabyBearExt4Wide.mul a b = .ok r ∧ CanonW r ∧
+      let x := fun k => (lbW a k : F)
+      let y := fun k => (lbW b k : F)
+      (lbW r 0 : F) = x 0 * y 0 + W * (x 1 * y 3 + x 2 * y 2 + x 3 * y 1) ∧
+      (lbW r 1 : F) = x 0 * y 1 + x 1 * y 0 + W * (x 2 * y 3 + x 3 * y 2) ∧
+      (lbW r 2 : F) = x 0 * y 2 + x 1 * y 1 + x 2 * y 0 + W * (x 3 * y 3) ∧
+      (lbW r 3 : F) = x 0 * y 3 + x 1 * y 2 + x 2 * y 1 + x 3 * y 0 := by
+  unfold baby_bear.BabyBearExt4Wide.mul
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have B0 := hb 0 (by omega); have B1 := hb 1 (by omega); have B2 := hb 2 (by omega); have B3 := hb 3 (by omega)
+  have := pb A0 B0; have := pb A0 B1; have := pb A0 B2; have := pb A0 B3
+  have := pb A1 B0; have := pb A1 B1; have := pb A1 B2; have := pb A1 B3
+  have := pb A2 B0; have := pb A2 B1; have := pb A2 B2; have := pb A2 B3
+  have := pb A3 B0; have := pb A3 B1; have := pb A3 B2; have := pb A3 B3
+  refine ⟨_, rfl, canonW_make _ _ _ _ (by natify; omg) (by natify; omg) (by natify; omg) (by natify; omg), ?_⟩
+  simp only [lbW0, lbW1, lbW2, lbW3]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · apply nat_to_field (m := (lbW a 0 * lbW b 0 + 11 * ((lbW a 1 * lbW b 3 + lbW a 2 * lbW b 2 + lbW a 3 * lbW b 1) % p)) % p)
+    · natify; simp only [getD_lbW]; unwrap; all_goals omg
+    · tofield
+  · apply nat_to_field (m := (lbW a 0 * lbW b 1 + lbW a 1 * lbW b 0 + 11 * ((lbW a 2 * lbW b 3 + lbW a 3 * lbW b 2) % p)) % p)
+    · natify; simp only [getD_lbW]; unwrap; all_goals omg
+    · tofield
+  · apply nat_to_field (m := (lbW a 0 * lbW b 2 + lbW a 1 * lbW b 1 + lbW a 2 * lbW b 0 + 11 * (lbW a 3 * lbW b 3 % p)) % p)
+    · natify; simp only [getD_lbW]; unwrap; all_goals omg
+    · tofield
+  · apply nat_to_field (m := (lbW a 0 * lbW b 3 + lbW a 1 * lbW b 2 + lbW a 2 * lbW b 1 + lbW a 3 * lbW b 0) % p)
+    · natify; simp only [getD_lbW]; unwrap; all_goals omg
+    · tofield
+
+theorem wide_square_correct (a : baby_bear.BabyBearExt4Wide) (ha : CanonW a) :
+    ∃ r, baby_bear.BabyBearExt4Wide.square a = .ok r ∧ CanonW r ∧
+      let x := fun k => (lbW a k : F)
+      (lbW r 0 : F) = x 0 * x 0 + W * (x 1 * x 3 + x 2 * x 2 + x 3 * x 1) ∧
+      (lbW r 1 : F) = x 0 * x 1 + x 1 * x 0 + W * (x 2 * x 3 + x 3 * x 2) ∧
+      (lbW r 2 : F) = x 0 * x 2 + x 1 * x 1 + x 2 * x 0 + W * (x 3 * x 3) ∧
+      (lbW r 3 : F) = x 0 * x 3 + x 1 * x 2 + x 2 * x 1 + x 3 * x 0 := by
+  unfold baby_bear.BabyBearExt4Wide.square
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have := pb A0 A0; have := pb A0 A1; have := pb A0 A3; have := pb A1 A2; have := pb A1 A1
+  have w2 : 11 * lbW a 2 % p < p := Nat.mod_lt _ (by decide)
+  have w3 : 11 * lbW a 3 % p < p := Nat.mod_lt _ (by decide)
+  have q1 := Nat.mul_le_mul (show lbW a 1 + lbW a 1 ≤ 2 * (p - 1) by omega) (show 11 * lbW a 3 % p ≤ p - 1 by omega)
+  have q2 := pb A2 w2; have q3 := pb w2 A3; have q4 := pb w3 A3
+  have q5 := Nat.mul_le_mul (show lbW a 0 + lbW a 0 ≤ 2 * (p - 1) by omega) (show lbW a 2 ≤ p - 1 by omega)
+  refine ⟨_, rfl, canonW_make _ _ _ _ (by natify; omg) (by natify; omg) (by natify; omg) (by natify; omg), ?_⟩
+  simp only [lbW0, lbW1, lbW2, lbW3]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · apply nat_to_field (m := (lbW a 0 * lbW a 0 + (lbW a 1 + lbW a 1) * (11 * lbW a 3 % p) + lbW a 2 * (11 * lbW a 2 % p)) % p)
+    · natify; simp only [getD_lbW]; unwrap; all_goals omg
+    · tofield
+  · apply nat_to_field (m := (lbW a 0 * lbW a 1 + (11 * lbW a 2 % p) * lbW a 3 + (lbW a 0 * lbW a 1 + (11 * lbW a 2 % p) * lbW a 3)) % p)
+    · natify; simp only [getD_lbW]; unwrap; all_goals omg
+    · tofield
+  · apply nat_to_field (m := ((lbW a 0 + lbW a 0) * lbW a 2 + lbW a 1 * lbW a 1 + (11 * lbW a 3 % p) * lbW a 3) % p)
+    · natify; simp only [getD_lbW]; unwrap; all_goals omg
+    · tofield
+  · apply nat_to_field (m := (lbW a 0 * lbW a 3 + lbW a 1 * lbW a 2 + (lbW a 0 * lbW a 3 + lbW a 1 * lbW a 2)) % p)
+    · natify; simp only [getD_lbW]; unwrap; all_goals omg
+    · tofield
+
+theorem wide_mul_base_correct (a : baby_bear.BabyBearExt4Wide) (s : U64) (ha : CanonW a) (hs : s.val < p) :
+    ∃ r, baby_bear.BabyBearExt4Wide.mul_base a s = .ok r ∧ CanonW r ∧
+      ∀ k < 4, (lbW r k : F) = lbW a k * s.val := by
+  unfold baby_bear.BabyBearExt4Wide.mul_base
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have := pb A0 hs; have := pb A1 hs; have := pb A2 hs; have := pb A3 hs
+  refine ⟨_, rfl, canonW_make _ _ _ _ (by natify; omg) (by natify; omg) (by natify; omg) (by natify; omg), ?_⟩
+  intro k hk; interval_cases k
+  · simp only [lbW0]; apply nat_to_field (m := (lbW a 0 * s.val) % p)
+    · natify; rw [getD_lbW]; unwrap; all_goals omg
+    · tofield
+  · simp only [lbW1]; apply nat_to_field (m := (lbW a 1 * s.val) % p)
+    · natify; rw [getD_lbW]; unwrap; all_goals omg
+    · tofield
+  · simp only [lbW2]; apply nat_to_field (m := (lbW a 2 * s.val) % p)
+    · natify; rw [getD_lbW]; unwrap; all_goals omg
+    · tofield
+  · simp only [lbW3]; apply nat_to_field (m := (lbW a 3 * s.val) % p)
+    · natify; rw [getD_lbW]; unwrap; all_goals omg
+    · tofield
+
+#print axioms add_wide_correct
+#print axioms sub_wide_correct
+#print axioms mul_wide_correct
+#print axioms batch_inv_into_correct
+#print axioms ext_batch_inv_into_correct
+#print axioms wide_new_eq
+#print axioms wide_coords_eq
+#print axioms wide_from_ext4_correct
+#print axioms wide_to_ext4_correct
+#print axioms wide_from_base_correct
+#print axioms wide_add_correct
+#print axioms wide_sub_correct
+#print axioms wide_neg_correct
+#print axioms wide_mul_correct
+#print axioms wide_square_correct
+#print axioms wide_mul_base_correct
+
 #print axioms reduce_correct
 #print axioms add_correct
 #print axioms sub_correct
@@ -2723,5 +3543,10 @@ theorem ext_eval_poly_correct (coeffs : Slice baby_bear.BabyBearExt4) (x : baby_
 #print axioms ext_from_le_bytes_eq
 #print axioms ext_to_le_bytes_eq
 #print axioms ext_bytes_roundtrip
+#print axioms new_eq
+#print axioms get_eq
+#print axioms to_le_bytes_eq
+#print axioms ext_new_eq
+#print axioms ext_from_base_eq
 
 end SolmathFields.Correct.BabyBear

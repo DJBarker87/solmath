@@ -2,7 +2,7 @@ import Qm31
 import Mathlib.NumberTheory.LucasLehmer
 import Mathlib.FieldTheory.Finite.Basic
 
-/-! # `M31::try_inv`, `M31::batch_inv`, `M31::batch_inv_in_place`, and `Qm31::try_inv` -/
+/-! # `M31::try_inv`, `M31::batch_inv_into`, `M31::batch_inv`, and `Qm31::try_inv` -/
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -148,7 +148,7 @@ theorem try_inv_correct (x : m31.M31) (hx : x.val < p) :
       rw [Vr, ← pow_succ, show p - 2 + 1 = p - 1 from rfl]
       exact ZMod.pow_card_sub_one_eq_one nz
 
-/-! ## `M31::batch_inv` and `M31::batch_inv_in_place` (Montgomery's trick) -/
+/-! ## `M31::batch_inv_into` and `M31::batch_inv` (Montgomery's trick) -/
 
 private theorem inv_slice_idx (s : Slice m31.M31) (i : Usize) (h : i.val < s.val.length) :
     Slice.index_usize s i = .ok (s.val.getD i.val 0#u32) := by
@@ -425,12 +425,12 @@ private theorem prefProd_eq_zero_iff (xs : Slice m31.M31)
   · rintro ⟨k, hk, h0⟩
     exact ⟨k, Finset.mem_range.mpr hk, by rw [h0]; rfl⟩
 
-/-- **`M31::batch_inv`**: returns `false` iff length mismatch or some element is zero; otherwise `true` with
+/-- **`M31::batch_inv_into`**: returns `false` iff length mismatch or some element is zero; otherwise `true` with
 every output canonical and `out[k] * xs[k] = 1` in `ZMod p`. -/
-theorem m31_batch_inv_correct (xs out : Slice m31.M31)
+theorem m31_batch_inv_into_correct (xs out : Slice m31.M31)
     (hxs : ∀ j < xs.val.length, (xs.val.getD j 0#u32).val < p) :
     ∃ (ok_b : Bool) (out' : Slice m31.M31),
-      m31.M31.batch_inv xs out = .ok (ok_b, out') ∧
+      m31.M31.batch_inv_into xs out = .ok (ok_b, out') ∧
       out'.val.length = out.val.length ∧
       (ok_b = true ↔ out.val.length = xs.val.length ∧ ∀ k < xs.val.length, (xs.val.getD k 0#u32).val ≠ 0) ∧
       (ok_b = true → ∀ k < xs.val.length, (out'.val.getD k 0#u32).val < p ∧
@@ -444,7 +444,7 @@ theorem m31_batch_inv_correct (xs out : Slice m31.M31)
       have hne : Slice.len out ≠ nU := bne_iff_ne.mp hlen
       exact hne (UScalar.eq_of_val_eq (by rw [Slice.len_val, Slice.length, hnU, e]))
     refine ⟨false, out, ?_, rfl, by constructor <;> intro h; exact absurd h (by decide); exact absurd h.1 hneq, by simp⟩
-    unfold m31.M31.batch_inv; dsimp only [nU] at hlen; simp only [hlen, ↓reduceIte]
+    unfold m31.M31.batch_inv_into; dsimp only [nU] at hlen; simp only [hlen, ↓reduceIte]
   · have hlen_eq : out.val.length = N := by
       have h : Slice.len out = nU := by
         by_contra hne; exact hlen (bne_iff_ne.mpr hne)
@@ -453,7 +453,7 @@ theorem m31_batch_inv_correct (xs out : Slice m31.M31)
     by_cases hN0 : nU = 0#usize
     · have hN0' : N = 0 := by rw [← hnU, hN0]; rfl
       refine ⟨true, out, ?_, rfl, ⟨fun _ => ⟨hlen_eq, fun k hk => by omega⟩, fun _ => rfl⟩, fun _ k hk => by omega⟩
-      unfold m31.M31.batch_inv; dsimp only [nU] at hlen hN0; rw [ite_eq_right hlen]; simp only [hN0, ↓reduceIte]
+      unfold m31.M31.batch_inv_into; dsimp only [nU] at hlen hN0; rw [ite_eq_right hlen]; simp only [hN0, ↓reduceIte]
     · have hNpos : 0 < N := by
         by_contra h; apply hN0; exact UScalar.eq_of_val_eq (by rw [hnU]; change N = 0; omega)
       obtain ⟨acc, out1, hpref, hout1_len, hacc_lt, hacc_F, hout1⟩ :=
@@ -463,7 +463,7 @@ theorem m31_batch_inv_correct (xs out : Slice m31.M31)
         have hex0 : ∃ k < N, (xs.val.getD k 0#u32).val = 0 := by
           rw [← prefProd_eq_zero_iff xs hxs, ← hacc_F, hacc0]; rfl
         refine ⟨false, out1, ?_, hout1_len, ?_, by simp⟩
-        · unfold m31.M31.batch_inv
+        · unfold m31.M31.batch_inv_into
           dsimp only [nU] at hlen hN0
           rw [ite_eq_right hlen]
           simp only [hN0, ↓reduceIte, hpref, hinv0, bind_ok, uncurry_pair]
@@ -533,14 +533,14 @@ theorem m31_batch_inv_correct (xs out : Slice m31.M31)
           rw [cast64]; unfold suffProd; simp
         obtain ⟨⟨out2, ia1, j1⟩, hloop0, hj1_ge, hj1_le, hout2_len, hia1_lt, hia1_F, hout2_lo, hout2_hi⟩ :
             ∃ y : Slice m31.M31 × U64 × Usize,
-              m31.M31.batch_inv_loop0 xs out1 nU ia0 nU = .ok y ∧
+              m31.M31.batch_inv_into_loop0 xs out1 nU ia0 nU = .ok y ∧
               1 ≤ y.2.2.val ∧ y.2.2.val ≤ N ∧ y.1.val.length = N ∧
               y.2.1.val < p ∧ (y.2.1.val : F) = (v.val : F) * suffProd xs y.2.2.val N ∧
               (∀ k < y.2.2.val, (y.1.val.getD k 0#u32).val < p ∧ ((y.1.val.getD k 0#u32).val : F) = prefProd xs k) ∧
               (∀ k, y.2.2.val ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
                 ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
-          unfold m31.M31.batch_inv_loop0
-          refine loop_spec (fun (x : Slice m31.M31 × U64 × Usize) => m31.M31.batch_inv_loop0.body xs nU x.1 x.2.1 x.2.2)
+          unfold m31.M31.batch_inv_into_loop0
+          refine loop_spec (fun (x : Slice m31.M31 × U64 × Usize) => m31.M31.batch_inv_into_loop0.body xs nU x.1 x.2.1 x.2.2)
             (fun rem x => 1 ≤ x.2.2.val ∧ x.2.2.val ≤ N ∧ rem = (x.2.2.val - 1) / 4 ∧ x.1.val.length = N ∧
               x.2.1.val < p ∧ (x.2.1.val : F) = (v.val : F) * suffProd xs x.2.2.val N ∧
               (∀ k < x.2.2.val, (x.1.val.getD k 0#u32).val < p ∧ ((x.1.val.getD k 0#u32).val : F) = prefProd xs k) ∧
@@ -588,7 +588,7 @@ theorem m31_batch_inv_correct (xs out : Slice m31.M31)
             rw [es3, show j.val - 3 - 1 = j.val - 4 by omega] at hx3 ho3 hr3 hia4 Fi4 hlo4 hhi4
             rw [ej2] at hx1 ho1 hu1; rw [ej3] at hx2 ho2 hu2; rw [ej4] at hx3 ho3 hu3
             dsimp only [jm1, jm2, jm3] at hx1 ho1 hu1 hx2 ho2 hu2 hx3 ho3 hu3
-            unfold m31.M31.batch_inv_loop0.body
+            unfold m31.M31.batch_inv_into_loop0.body
             simp only [hj5, hjn, ↓reduceIte, p64_ok, lift, bind_ok,
               hx0, ho0, hr0, hu0, hia1, hx1, ho1, hr1, hu1, hia2, hx2, ho2, hr2, hu2, hia3, hx3, ho3, hr3, hu3, hia4]
             refine ⟨(o4, ia4, Usize.wrapping_sub j 4#usize), rfl, by dsimp only; rw [es4]; omega, by dsimp only; rw [es4]; omega,
@@ -597,19 +597,19 @@ theorem m31_batch_inv_correct (xs out : Slice m31.M31)
           · rintro ⟨o, ia, j⟩ ⟨hj_ge, hj_le, hrem, hol, hia_lt, hia_F, hlo, hhi⟩
             dsimp only at hj_ge hj_le hrem hol hia_lt hia_F hlo hhi ⊢
             have hlt5 : ¬ j ≥ 5#usize := by change ¬ 5 ≤ j.val; omega
-            unfold m31.M31.batch_inv_loop0.body
+            unfold m31.M31.batch_inv_into_loop0.body
             simp only [hlt5, ↓reduceIte]
             exact ⟨(o, ia, j), rfl, hj_ge, hj_le, hol, hia_lt, hia_F, hlo, hhi⟩
         dsimp only at hj1_ge hj1_le hout2_len hia1_lt hia1_F hout2_lo hout2_hi
         -- Loop 1: scalar backward tail
         obtain ⟨⟨out3, ia2⟩, hloop1, hout3_len, hia2_lt, hia2_F, hout3_hi⟩ :
             ∃ y : Slice m31.M31 × U64,
-              m31.M31.batch_inv_loop1 xs out2 nU ia1 j1 = .ok y ∧
+              m31.M31.batch_inv_into_loop1 xs out2 nU ia1 j1 = .ok y ∧
               y.1.val.length = N ∧ y.2.val < p ∧ (y.2.val : F) = (v.val : F) * suffProd xs 1 N ∧
               (∀ k, 1 ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
                 ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
-          unfold m31.M31.batch_inv_loop1
-          refine loop_spec (fun (x : Slice m31.M31 × U64 × Usize) => m31.M31.batch_inv_loop1.body xs nU x.1 x.2.1 x.2.2)
+          unfold m31.M31.batch_inv_into_loop1
+          refine loop_spec (fun (x : Slice m31.M31 × U64 × Usize) => m31.M31.batch_inv_into_loop1.body xs nU x.1 x.2.1 x.2.2)
             (fun rem x => 1 ≤ x.2.2.val ∧ x.2.2.val ≤ N ∧ rem = x.2.2.val - 1 ∧ x.1.val.length = N ∧
               x.2.1.val < p ∧ (x.2.1.val : F) = (v.val : F) * suffProd xs x.2.2.val N ∧
               (∀ k < x.2.2.val, (x.1.val.getD k 0#u32).val < p ∧ ((x.1.val.getD k 0#u32).val : F) = prefProd xs k) ∧
@@ -627,7 +627,7 @@ theorem m31_batch_inv_correct (xs out : Slice m31.M31)
             have es1 : (Usize.wrapping_sub j 1#usize).val = j.val - 1 := usize_sub_eq j 1#usize (by change 1 ≤ j.val; omega)
             obtain ⟨o', ia', r, hx, ho, hr, hu, hia', hl', Bi', Fi', hlo', hhi'⟩ :=
               bstep o ia j hol (by omega) hj_le hia_lt hia_F hlo hhi
-            unfold m31.M31.batch_inv_loop1.body
+            unfold m31.M31.batch_inv_into_loop1.body
             simp only [hj1, hjn, ↓reduceIte, p64_ok, lift, bind_ok, hx, ho, hr, hu, hia']
             exact ⟨(o', ia', Usize.wrapping_sub j 1#usize), rfl, by dsimp only; rw [es1]; omega, by dsimp only; rw [es1]; omega,
               by dsimp only; rw [es1]; omega, hl', Bi', by dsimp only; rw [es1]; exact Fi', by dsimp only; rw [es1]; exact hlo', by dsimp only; rw [es1]; exact hhi'⟩
@@ -635,13 +635,13 @@ theorem m31_batch_inv_correct (xs out : Slice m31.M31)
             dsimp only at hj_ge hj_le hrem hol hia_lt hia_F hlo hhi ⊢
             have hng : ¬ j > 1#usize := by change ¬ 1 < j.val; omega
             have hj_eq : j.val = 1 := by omega
-            unfold m31.M31.batch_inv_loop1.body
+            unfold m31.M31.batch_inv_into_loop1.body
             simp only [hng, ↓reduceIte]
             exact ⟨(o, ia), rfl, hol, hia_lt, by rwa [hj_eq] at hia_F, by rwa [hj_eq] at hhi⟩
         dsimp only at hout3_len hia2_lt hia2_F hout3_hi
         obtain ⟨out4, hu0, hout4_len, hout4_get⟩ := inv_slice_upd out3 0#usize (UScalar.cast .U32 ia2) (by change 0 < _; omega)
         refine ⟨true, out4, ?_, by omega, ⟨fun _ => ⟨hlen_eq, hnz⟩, fun _ => rfl⟩, ?_⟩
-        · unfold m31.M31.batch_inv
+        · unfold m31.M31.batch_inv_into
           dsimp only [nU, ia0] at hlen hN0 hloop0 hloop1
           rw [ite_eq_right hlen]
           simp only [hN0, ↓reduceIte, hpref, hinv, lift, bind_ok, uncurry_pair, hloop0, hloop1, hu0]
@@ -662,12 +662,12 @@ theorem m31_batch_inv_correct (xs out : Slice m31.M31)
               _ = 1 := hinv_prod
           · rw [ite_eq_right (by change k ≠ 0; exact hk0)]; exact hout3_hi k (by omega) hk
 
-/-- **`M31::batch_inv_in_place`**: returns `false` (leaving `xs` unchanged) iff `scratch.len < xs.len` or some
+/-- **`M31::batch_inv`**: returns `false` (leaving `xs` unchanged) iff `scratch.len < xs.len` or some
 element is zero; otherwise `true` with every `xs'[k]` canonical and `xs'[k] * xs[k] = 1` in `ZMod p`. -/
-theorem m31_batch_inv_in_place_correct (xs scratch : Slice m31.M31)
+theorem m31_batch_inv_correct (xs scratch : Slice m31.M31)
     (hxs : ∀ j < xs.val.length, (xs.val.getD j 0#u32).val < p) :
     ∃ (ok_b : Bool) (xs' scratch' : Slice m31.M31),
-      m31.M31.batch_inv_in_place xs scratch = .ok (ok_b, xs', scratch') ∧
+      m31.M31.batch_inv xs scratch = .ok (ok_b, xs', scratch') ∧
       xs'.val.length = xs.val.length ∧
       (ok_b = true ↔ xs.val.length ≤ scratch.val.length ∧ ∀ k < xs.val.length, (xs.val.getD k 0#u32).val ≠ 0) ∧
       (ok_b = false → xs' = xs) ∧
@@ -680,14 +680,14 @@ theorem m31_batch_inv_in_place_correct (xs scratch : Slice m31.M31)
   · have hlt : scratch.val.length < N := by
       change (Slice.len scratch).val < nU.val at hlen; rwa [Slice.len_val, Slice.length, hnU] at hlen
     refine ⟨false, xs, scratch, ?_, rfl, by constructor <;> intro h <;> [exact absurd h (by decide); omega], fun _ => rfl, by simp⟩
-    unfold m31.M31.batch_inv_in_place; dsimp only [nU] at hlen; simp only [hlen, ↓reduceIte]
+    unfold m31.M31.batch_inv; dsimp only [nU] at hlen; simp only [hlen, ↓reduceIte]
   · have hlen_ge : N ≤ scratch.val.length := by
       have h : ¬ (Slice.len scratch).val < nU.val := hlen
       rw [Slice.len_val, Slice.length, hnU] at h; omega
     by_cases hN0 : nU = 0#usize
     · have hN0' : N = 0 := by rw [← hnU, hN0]; rfl
       refine ⟨true, xs, scratch, ?_, rfl, ⟨fun _ => ⟨hlen_ge, fun k hk => by omega⟩, fun _ => rfl⟩, by simp, fun _ k hk => by omega⟩
-      unfold m31.M31.batch_inv_in_place; dsimp only [nU] at hlen hN0; rw [ite_eq_right hlen]; simp only [hN0, ↓reduceIte]
+      unfold m31.M31.batch_inv; dsimp only [nU] at hlen hN0; rw [ite_eq_right hlen]; simp only [hN0, ↓reduceIte]
     · have hNpos : 0 < N := by
         by_contra h; apply hN0; exact UScalar.eq_of_val_eq (by rw [hnU]; change N = 0; omega)
       obtain ⟨acc, scr1, hpref, hscr1_len, hacc_lt, hacc_F, hscr1⟩ :=
@@ -697,7 +697,7 @@ theorem m31_batch_inv_in_place_correct (xs scratch : Slice m31.M31)
         have hex0 : ∃ k < N, (xs.val.getD k 0#u32).val = 0 := by
           rw [← prefProd_eq_zero_iff xs hxs, ← hacc_F, hacc0]; rfl
         refine ⟨false, xs, scr1, ?_, rfl, ?_, fun _ => rfl, by simp⟩
-        · unfold m31.M31.batch_inv_in_place
+        · unfold m31.M31.batch_inv
           dsimp only [nU] at hlen hN0
           simp only [hlen, ↓reduceIte, hN0, hpref, hinv0, bind_ok, uncurry_pair]
         · constructor
@@ -878,7 +878,7 @@ theorem m31_batch_inv_in_place_correct (xs scratch : Slice m31.M31)
           dsimp only [nU, ia0] at hloop0 hloop1
           simp only [lift, bind_ok, uncurry_pair, hloop0, hloop1, hu0]
         refine ⟨true, xs3, scr1, ?_, by omega, ⟨fun _ => ⟨hlen_ge, hnz⟩, fun _ => rfl⟩, by simp, ?_⟩
-        · unfold m31.M31.batch_inv_in_place
+        · unfold m31.M31.batch_inv
           dsimp only [nU] at hlen hN0
           rw [ite_eq_right hlen]
           simp only [hN0, ↓reduceIte, hpref, hinv, hfin, bind_ok, uncurry_pair]
@@ -1215,8 +1215,8 @@ theorem qm31_try_inv_correct (a : qm31.Qm31) (ha : Canon a) :
 
 #print axioms prime_p
 #print axioms try_inv_correct
+#print axioms m31_batch_inv_into_correct
 #print axioms m31_batch_inv_correct
-#print axioms m31_batch_inv_in_place_correct
 #print axioms qm31_try_inv_correct
 
 end SolmathFields.Correct

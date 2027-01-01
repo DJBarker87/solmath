@@ -1,6 +1,6 @@
 //! Poseidon2 over Goldilocks at widths 8, 12, and 16 (`x^7`).
 //!
-//! Constants and matrices match Plonky3 0.6.1 (`default_goldilocks_poseidon2_8`,
+//! Constants and matrices match Plonky3 0.8.0 (`default_goldilocks_poseidon2_8`,
 //! `default_goldilocks_poseidon2_12`, and `default_goldilocks_poseidon2_16`).
 
 use super::{mul_lazy, mul_raw, square_lazy, sub_raw, EPS, P};
@@ -353,6 +353,13 @@ pub mod w8 {
     }
 
     /// Two-to-one compression: `permute(left || right)[..4]`.
+    ///
+    /// # Merkle trees
+    ///
+    /// For a leaf of length `n <= 4`, pad the leaf with zeros to form
+    /// `left`. Then `hash(d, leaf)` equals `compress(left, [d, n, 0, 0])`.
+    /// Always fix the depth in the program when calling [`merkle::verify_path`],
+    /// or use [`super::w12::merkle`] for a separate node domain.
     pub fn compress(left: &Digest, right: &Digest) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         let mut i = 0usize;
@@ -384,6 +391,74 @@ pub mod w8 {
             permute(&mut st);
         }
         digest(&st)
+    }
+
+    /// Merkle tree operations over width-8 `Goldilocks` Poseidon2, keeping
+    /// Plonky3's exact width-8 compression (`permute(left || right)[..4]`).
+    ///
+    /// Width 8 has no capacity lane for an internal-node domain tag, so the
+    /// depth check (`path.len() == depth` and `index < 2^depth`) in
+    /// [`merkle::verify_path`] is the separation between leaves and internal nodes:
+    /// always verify with a depth fixed by the program.
+    pub mod merkle {
+        use super::{compress, hash, Digest, Goldilocks, DIGEST};
+
+        /// Hash a leaf slice with `domain`.
+        pub fn leaf(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
+            hash(domain, input)
+        }
+
+        /// Compress two child digests into a parent digest (`permute(left || right)[..4]`).
+        pub fn node(left: &Digest, right: &Digest) -> Digest {
+            compress(left, right)
+        }
+
+        /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
+        /// (`0` = left child, `1` = right child).
+        pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
+            let mut cur = *leaf_digest;
+            let mut idx = index;
+            let mut i = 0usize;
+            while i < path.len() {
+                if (idx & 1u64) == 1u64 {
+                    cur = node(&path[i], &cur);
+                } else {
+                    cur = node(&cur, &path[i]);
+                }
+                idx >>= 1u32;
+                i = i.wrapping_add(1);
+            }
+            cur
+        }
+
+        /// Verify that `leaf_digest` at `index` hashes to `root` along a path of exact length `depth`.
+        ///
+        /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
+        /// equals `root`. Because width 8 has no lane for a node domain tag, always verify with a
+        /// depth fixed by the program.
+        pub fn verify_path(
+            root: &Digest,
+            leaf_digest: &Digest,
+            index: u64,
+            path: &[Digest],
+            depth: usize,
+        ) -> bool {
+            if path.len() != depth {
+                return false;
+            }
+            if depth < 64 && (index >> (depth as u32)) != 0 {
+                return false;
+            }
+            let computed = root_from_path(leaf_digest, index, path);
+            let mut i = 0usize;
+            while i < DIGEST {
+                if computed[i].0 != root[i].0 {
+                    return false;
+                }
+                i = i.wrapping_add(1);
+            }
+            true
+        }
     }
 }
 
@@ -693,6 +768,14 @@ pub mod w12 {
     }
 
     /// Two-to-one compression: `permute(left || right || 0 || .. || domain)[..4]`.
+    ///
+    /// # Merkle trees
+    ///
+    /// For inputs of at most 8 elements, [`hash`] leaves lane 11 zero.
+    /// A zero compression domain permits overlap with the leaf layout.
+    /// For example, hashing an empty slice with domain zero gives the same
+    /// digest as compressing two zero digests with domain zero.
+    /// Use [`merkle::node`] to set lane 11 to [`merkle::NODE_DOMAIN`].
     pub fn compress(domain: Goldilocks, left: &Digest, right: &Digest) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         let mut i = 0usize;
@@ -725,6 +808,77 @@ pub mod w12 {
             permute(&mut st);
         }
         digest(&st)
+    }
+
+    /// Domain-separated Merkle tree operations over width-12 `Goldilocks` Poseidon2.
+    ///
+    /// [`merkle::node`] places [`merkle::NODE_DOMAIN`] (`2 != 0`) in lane 11, whereas every
+    /// single-block [`merkle::leaf`] hash (including empty inputs) leaves lane 11 equal
+    /// to zero. [`merkle::verify_path`] additionally enforces `path.len() == depth` and
+    /// `index < 2^depth`.
+    pub mod merkle {
+        use super::{compress, hash, Digest, Goldilocks, DIGEST};
+
+        /// Standard non-zero leaf domain constant, distinct from [`NODE_DOMAIN`].
+        pub const LEAF_DOMAIN: Goldilocks = Goldilocks(1);
+        /// Fixed non-zero internal-node domain placed in lane 11 by [`node`].
+        pub const NODE_DOMAIN: Goldilocks = Goldilocks(2);
+
+        /// Hash a leaf slice with `domain` (for example [`LEAF_DOMAIN`]).
+        pub fn leaf(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
+            hash(domain, input)
+        }
+
+        /// Compress two child digests into a parent digest with [`NODE_DOMAIN`] in lane 11.
+        pub fn node(left: &Digest, right: &Digest) -> Digest {
+            compress(NODE_DOMAIN, left, right)
+        }
+
+        /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
+        /// (`0` = left child, `1` = right child).
+        pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
+            let mut cur = *leaf_digest;
+            let mut idx = index;
+            let mut i = 0usize;
+            while i < path.len() {
+                if (idx & 1u64) == 1u64 {
+                    cur = node(&path[i], &cur);
+                } else {
+                    cur = node(&cur, &path[i]);
+                }
+                idx >>= 1u32;
+                i = i.wrapping_add(1);
+            }
+            cur
+        }
+
+        /// Verify that `leaf_digest` at `index` hashes to `root` along a path of exact length `depth`.
+        ///
+        /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
+        /// equals `root`. Always pass a `depth` fixed by the program.
+        pub fn verify_path(
+            root: &Digest,
+            leaf_digest: &Digest,
+            index: u64,
+            path: &[Digest],
+            depth: usize,
+        ) -> bool {
+            if path.len() != depth {
+                return false;
+            }
+            if depth < 64 && (index >> (depth as u32)) != 0 {
+                return false;
+            }
+            let computed = root_from_path(leaf_digest, index, path);
+            let mut i = 0usize;
+            while i < DIGEST {
+                if computed[i].0 != root[i].0 {
+                    return false;
+                }
+                i = i.wrapping_add(1);
+            }
+            true
+        }
     }
 }
 
@@ -1087,6 +1241,14 @@ pub mod w16 {
     }
 
     /// Two-to-one compression: `permute(left || right || 0 || .. || domain)[..4]`.
+    ///
+    /// # Merkle trees
+    ///
+    /// For inputs of at most 12 elements, [`hash`] leaves lane 15 zero.
+    /// A zero compression domain permits overlap with the leaf layout.
+    /// For example, hashing an empty slice with domain zero gives the same
+    /// digest as compressing two zero digests with domain zero.
+    /// Use [`merkle::node`] to set lane 15 to [`merkle::NODE_DOMAIN`].
     pub fn compress(domain: Goldilocks, left: &Digest, right: &Digest) -> Digest {
         let mut st = [Goldilocks::ZERO; WIDTH];
         let mut i = 0usize;
@@ -1119,5 +1281,76 @@ pub mod w16 {
             permute(&mut st);
         }
         digest(&st)
+    }
+
+    /// Domain-separated Merkle tree operations over width-16 `Goldilocks` Poseidon2.
+    ///
+    /// [`merkle::node`] places [`merkle::NODE_DOMAIN`] (`2 != 0`) in lane 15, whereas every
+    /// single-block [`merkle::leaf`] hash (including empty inputs) leaves lane 15 equal
+    /// to zero. [`merkle::verify_path`] additionally enforces `path.len() == depth` and
+    /// `index < 2^depth`.
+    pub mod merkle {
+        use super::{compress, hash, Digest, Goldilocks, DIGEST};
+
+        /// Standard non-zero leaf domain constant, distinct from [`NODE_DOMAIN`].
+        pub const LEAF_DOMAIN: Goldilocks = Goldilocks(1);
+        /// Fixed non-zero internal-node domain placed in lane 15 by [`node`].
+        pub const NODE_DOMAIN: Goldilocks = Goldilocks(2);
+
+        /// Hash a leaf slice with `domain` (for example [`LEAF_DOMAIN`]).
+        pub fn leaf(domain: Goldilocks, input: &[Goldilocks]) -> Digest {
+            hash(domain, input)
+        }
+
+        /// Compress two child digests into a parent digest with [`NODE_DOMAIN`] in lane 15.
+        pub fn node(left: &Digest, right: &Digest) -> Digest {
+            compress(NODE_DOMAIN, left, right)
+        }
+
+        /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
+        /// (`0` = left child, `1` = right child).
+        pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
+            let mut cur = *leaf_digest;
+            let mut idx = index;
+            let mut i = 0usize;
+            while i < path.len() {
+                if (idx & 1u64) == 1u64 {
+                    cur = node(&path[i], &cur);
+                } else {
+                    cur = node(&cur, &path[i]);
+                }
+                idx >>= 1u32;
+                i = i.wrapping_add(1);
+            }
+            cur
+        }
+
+        /// Verify that `leaf_digest` at `index` hashes to `root` along a path of exact length `depth`.
+        ///
+        /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
+        /// equals `root`. Always pass a `depth` fixed by the program.
+        pub fn verify_path(
+            root: &Digest,
+            leaf_digest: &Digest,
+            index: u64,
+            path: &[Digest],
+            depth: usize,
+        ) -> bool {
+            if path.len() != depth {
+                return false;
+            }
+            if depth < 64 && (index >> (depth as u32)) != 0 {
+                return false;
+            }
+            let computed = root_from_path(leaf_digest, index, path);
+            let mut i = 0usize;
+            while i < DIGEST {
+                if computed[i].0 != root[i].0 {
+                    return false;
+                }
+                i = i.wrapping_add(1);
+            }
+            true
+        }
     }
 }

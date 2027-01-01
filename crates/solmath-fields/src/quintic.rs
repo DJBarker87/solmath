@@ -1,29 +1,75 @@
-//! Tuned delayed-reduction arithmetic for F = M31[X] / (X^5 - X - 6).
+//! Tuned delayed-reduction arithmetic for `F = M31[X] / (X^5 - X - 6)`.
 //!
 //! Includes 15-multiplication squaring, single-fold delayed reduction, `DenseDot` /
 //! `ScalarDot` accumulators, Itoh-Tsujii inversion via precomputed Frobenius matrices,
-//! rational circle parameterisation over F \ M31, and full-field / nonzero samplers.
+//! rational circle parameterisation over `F \ M31`, and full-field / nonzero samplers.
+//!
+//! # Delayed reduction
+//!
+//! Hot loops over `Quintic` accumulate products in `u64` before reducing modulo
+//! `P = 2^31 - 1`. The module exposes the prime constants [`P_U64`] and [`P_U32`],
+//! the scalar reducers [`fold_m31`], [`red1`], and [`red_u64`], the unreduced and
+//! doubled product kernels [`Quintic::mul_raw`], [`Quintic::mul_lazy`], and
+//! [`Quintic::mul_double`], and the streaming accumulators [`DenseDot`] and
+//! [`ScalarDot`].
+//!
+//! # Frobenius and inversion
+//!
+//! [`FROB1`] and [`FROB2`] hold the precomputed Frobenius matrices for `x -> x^P`
+//! and `x -> x^(P^2)`, applied by [`frob_apply`]. [`inv_f`] implements Itoh-Tsujii
+//! inversion directly and backs [`Quintic::try_inv`].
 #![allow(clippy::should_implement_trait)]
 
 use super::M31;
 
-pub(crate) const P_U64: u64 = 2_147_483_647;
-const P_U32: u32 = 2_147_483_647;
+// --- Delayed-reduction constants and scalar reducers ---
 
+/// The Mersenne prime `P = 2^31 - 1` as `u64`, used for modular reduction and
+/// bias offsets in delayed-reduction loops.
+pub const P_U64: u64 = 2_147_483_647;
+
+/// The Mersenne prime `P = 2^31 - 1` as `u32`, used for canonical limb bounds.
+pub const P_U32: u32 = 2_147_483_647;
+
+/// Remainder reduction modulo `P = 2^31 - 1` returning `u64` (`mod64` on sBPF v3).
+///
+/// Accepts any `x: u64` and returns `x mod P` strictly below `P = 2^31 - 1`.
+///
+/// ```
+/// use solmath_fields::quintic::{fold_m31, P_U64};
+/// assert_eq!(fold_m31(P_U64 + 5), 5);
+/// assert!(fold_m31(u64::MAX) < P_U64);
+/// ```
 #[inline(always)]
-const fn fold_m31(x: u64) -> u64 {
+pub const fn fold_m31(x: u64) -> u64 {
     x % P_U64
 }
 
-/// Constant-instruction remainder reduction (`mod64` on sBPF v3) for any `x: u64`.
+/// Remainder reduction modulo `P = 2^31 - 1` returning a canonical `u32` (`mod64` on sBPF v3).
+///
+/// Accepts any `x: u64` and returns `x mod P` strictly below `P = 2^31 - 1`.
+///
+/// ```
+/// use solmath_fields::quintic::{red1, P_U32, P_U64};
+/// assert_eq!(red1(2 * P_U64 + 7), 7);
+/// assert!(red1(u64::MAX) < P_U32);
+/// ```
 #[inline(always)]
-pub(crate) const fn red1(x: u64) -> u32 {
+pub const fn red1(x: u64) -> u32 {
     (x % P_U64) as u32
 }
 
-/// Constant-instruction remainder reduction (`mod64` on sBPF v3) for any `x: u64`.
+/// Remainder reduction modulo `P = 2^31 - 1` returning a canonical `u32` (`mod64` on sBPF v3).
+///
+/// Accepts any `x: u64` and returns `x mod P` strictly below `P = 2^31 - 1`.
+///
+/// ```
+/// use solmath_fields::quintic::{red_u64, P_U32, P_U64};
+/// assert_eq!(red_u64(3 * P_U64 + 11), 11);
+/// assert!(red_u64(u64::MAX) < P_U32);
+/// ```
 #[inline(always)]
-const fn red_u64(x: u64) -> u32 {
+pub const fn red_u64(x: u64) -> u32 {
     (x % P_U64) as u32
 }
 
@@ -159,10 +205,29 @@ impl Quintic {
         ])
     }
 
-    /// Raw product modulo X^5 - X - 6; each limb is strictly below 8 * P < 2^34.
-    /// Computes high convolution limbs c5..c8 first so c0..c4 never coexist in registers.
+    // --- Delayed-reduction multiplication helpers ---
+
+    /// Unreduced product modulo `X^5 - X - 6`, folding each inner convolution
+    /// sum modulo `P` before combining limbs.
+    ///
+    /// Precondition: every limb of `self` and `rhs` must be canonical (`< P = 2^31 - 1`).
+    ///
+    /// Result bound: returns five unreduced `u64` limbs congruent modulo `P` to
+    /// `self * rhs`, each at most `8 * (P - 1) < 2^34` (specifically `r[0] <= 7*(P - 1)`,
+    /// `r[1..=3] <= 8*(P - 1)`, `r[4] <= 2*(P - 1)`, all strictly below `64 * P` as
+    /// used by [`DenseDot`]). Up to 4,096 results can be summed in `u64` before reducing.
+    ///
+    /// ```
+    /// use solmath_fields::quintic::{red_u64, Quintic, P_U64};
+    /// let a = Quintic([1, 2, 3, 4, 5]);
+    /// let b = Quintic([6, 7, 8, 9, 10]);
+    /// let raw = a.mul_raw(b);
+    /// assert!(raw.iter().all(|&l| l < 8 * P_U64));
+    /// let reduced = Quintic([red_u64(raw[0]), red_u64(raw[1]), red_u64(raw[2]), red_u64(raw[3]), red_u64(raw[4])]);
+    /// assert_eq!(reduced, a.mul(b));
+    /// ```
     #[inline(always)]
-    fn mul_raw(self, rhs: Self) -> [u64; 5] {
+    pub fn mul_raw(self, rhs: Self) -> [u64; 5] {
         let a0 = self.0[0] as u64;
         let a1 = self.0[1] as u64;
         let a2 = self.0[2] as u64;
@@ -220,11 +285,28 @@ impl Quintic {
         [r0, r1, r2, r3, r4]
     }
 
-    /// Lazy product for canonical limbs (`< p`): high limbs `c5..c8` are reduced to `< p`,
-    /// giving `r0 <= p^2 + 6p`, `r1 <= 2p^2 + 7p`, `r2 <= 3p^2 + 7p`, `r3 <= 4p^2 + 7p < 2^64`
-    /// and `r4 <= p^2 + 2p` (inner four-product sum reduced first).
+    /// Lazy product modulo `X^5 - X - 6` reducing only the four high convolution
+    /// limbs `c5..c8` and the four-product prefix of limb 4.
+    ///
+    /// Precondition: every limb of `self` and `rhs` must be canonical (`< P = 2^31 - 1`).
+    ///
+    /// Result bound: returns five unreduced `u64` limbs congruent modulo `P` to
+    /// `self * rhs`, with `r[0] <= (P - 1)^2 + 6(P - 1)`, `r[1] <= 2(P - 1)^2 + 7(P - 1)`,
+    /// `r[2] <= 3(P - 1)^2 + 7(P - 1)`, `r[3] <= 4(P - 1)^2 + 7(P - 1) = 18_446_744_054_382_198_786 < 2^64 - 9 * P`,
+    /// and `r[4] <= (P - 1)^2 + 2(P - 1)`. Each limb leaves room to add up to `8 * P`
+    /// before a single [`red1`] reduction.
+    ///
+    /// ```
+    /// use solmath_fields::quintic::{red1, Quintic};
+    /// let a = Quintic([10, 20, 30, 40, 50]);
+    /// let b = Quintic([5, 4, 3, 2, 1]);
+    /// let lazy = a.mul_lazy(b);
+    /// assert!(lazy.iter().all(|&l| l <= 18_446_744_054_382_198_786));
+    /// let reduced = Quintic([red1(lazy[0]), red1(lazy[1]), red1(lazy[2]), red1(lazy[3]), red1(lazy[4])]);
+    /// assert_eq!(reduced, a.mul(b));
+    /// ```
     #[inline(always)]
-    pub(crate) fn mul_lazy(self, rhs: Self) -> [u64; 5] {
+    pub fn mul_lazy(self, rhs: Self) -> [u64; 5] {
         let a0 = self.0[0] as u64;
         let a1 = self.0[1] as u64;
         let a2 = self.0[2] as u64;
@@ -275,9 +357,21 @@ impl Quintic {
         ]
     }
 
-    /// Computes `2 * (self * rhs)` with 12 `mod64` reductions.
+    /// Computes `2 * (self * rhs)` modulo `X^5 - X - 6` in 12 `mod64` reductions.
+    ///
+    /// Precondition: every limb of `self` and `rhs` must be canonical (`< P = 2^31 - 1`).
+    ///
+    /// Result bound: returns a canonical `Quintic` (all five limbs strictly below `P`)
+    /// equal to `self.mul(rhs).double()`.
+    ///
+    /// ```
+    /// use solmath_fields::Quintic;
+    /// let a = Quintic([3, 1, 4, 1, 5]);
+    /// let b = Quintic([9, 2, 6, 5, 3]);
+    /// assert_eq!(a.mul_double(b), a.mul(b).double());
+    /// ```
     #[inline(always)]
-    pub(crate) fn mul_double(self, rhs: Self) -> Self {
+    pub fn mul_double(self, rhs: Self) -> Self {
         let a0 = self.0[0] as u64;
         let a1 = self.0[1] as u64;
         let a2 = self.0[2] as u64;
@@ -816,25 +910,45 @@ pub fn sum_products4(x: [Quintic; 4], y: [Quintic; 4]) -> Quintic {
     dot.finish()
 }
 
-/// Precomputed Frobenius matrices for F = M31[X]/(X^5 - X - 6), p = 2^31 - 1.
-/// FROB1[k] = X^((k+1) * p) mod (X^5 - X - 6) for k = 0..4.
-const FROB1: [[u64; 5]; 4] = [
+// --- Frobenius matrices and Itoh-Tsujii inversion ---
+
+/// Precomputed Frobenius matrix for `x -> x^P` in `F = M31[X] / (X^5 - X - 6)`.
+/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P)` for `k = 0..4`.
+pub const FROB1: [[u64; 5]; 4] = [
     [89_056_166, 821_439_466, 1_434_984_012, 274_035_591, 962_421_616],
     [1_575_193_960, 802_879_846, 352_792_069, 921_634_472, 178_491_197],
     [1_384_575_885, 125_794_270, 759_165_359, 842_415_153, 2_027_376_526],
     [1_613_317_352, 106_202_965, 661_889_874, 1_681_444_307, 130_836_958],
 ];
 
-/// FROB2[k] = X^((k+1) * p^2) mod (X^5 - X - 6) for k = 0..4.
-const FROB2: [[u64; 5]; 4] = [
+/// Precomputed Frobenius matrix for `x -> x^(P^2)` in `F = M31[X] / (X^5 - X - 6)`.
+/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P^2)` for `k = 0..4`.
+pub const FROB2: [[u64; 5]; 4] = [
     [860_940_477, 237_334_376, 920_720_767, 310_683_805, 534_437_139],
     [1_066_539_686, 1_064_181_584, 1_092_209_854, 460_519_946, 1_888_050_863],
     [850_474_374, 1_721_539_716, 569_344_784, 579_314_972, 10_648_856],
     [238_597_175, 1_745_097_225, 396_497_684, 1_266_063_310, 238_624_444],
 ];
 
+/// Apply a `4 x 5` linear map `mat` to limbs `1..5` of `a`, adding `a.0[0]` to limb 0.
+///
+/// Precondition: every limb of `a` must be canonical (`< P = 2^31 - 1`), and all
+/// 20 entries of `mat` must be strictly below `P` (so each 4-product-plus-limb
+/// accumulator stays at most `4(P - 1)^2 + (P - 1) < 2^64`).
+///
+/// Result bound: returns a canonical `Quintic` (all five limbs strictly below `P`).
+/// Passing `&FROB1` computes `a^P` and passing `&FROB2` computes `a^(P^2)`.
+///
+/// ```
+/// use solmath_fields::quintic::{frob_apply, Quintic, FROB1, FROB2};
+/// let a = Quintic([1, 2, 3, 4, 5]);
+/// let p1 = frob_apply(a, &FROB1);
+/// let p2 = frob_apply(a, &FROB2);
+/// assert_eq!(frob_apply(p1, &FROB1), p2);
+/// assert_eq!(frob_apply(frob_apply(p2, &FROB2), &FROB1), a);
+/// ```
 #[inline(always)]
-fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
+pub fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
     let a0 = a.0[0] as u64;
     let a1 = a.0[1] as u64;
     let a2 = a.0[2] as u64;
@@ -901,11 +1015,27 @@ fn m31_inv_chain(x: M31) -> M31 {
     m31_mul_fast(m31_sqn(u29, 2), x)
 }
 
-/// Itoh-Tsujii inversion in F = M31[X]/(X^5 - X - 6).
-/// Computes `adj = x^(p + p^2 + p^3 + p^4)` sequentially (`x -> x^p -> x^(1+p) -> x^(p+p^2) -> x^(p^3+p^4)`)
-/// so the two Frobenius evaluations do not coexist in registers.
+/// Itoh-Tsujii multiplicative inversion in `F = M31[X] / (X^5 - X - 6)`.
+///
+/// Computes `adj = x^(P + P^2 + P^3 + P^4)` sequentially
+/// (`x -> x^P -> x^(1+P) -> x^(P+P^2) -> x^(P^3+P^4)`) so the two Frobenius
+/// evaluations do not coexist in registers.
+///
+/// Precondition: every limb of `x` must be canonical (`< P = 2^31 - 1`).
+///
+/// Result bound: returns `None` when `x == Quintic::ZERO`, and `Some(inv)` with
+/// all five limbs strictly below `P` satisfying `x.mul(inv) == Quintic::ONE`
+/// otherwise.
+///
+/// ```
+/// use solmath_fields::quintic::{inv_f, Quintic};
+/// assert_eq!(inv_f(Quintic::ZERO), None);
+/// let a = Quintic([7, 11, 13, 17, 19]);
+/// let inv = inv_f(a).unwrap();
+/// assert_eq!(a.mul(inv), Quintic::ONE);
+/// ```
 #[inline(never)]
-pub(crate) fn inv_f(x: Quintic) -> Option<Quintic> {
+pub fn inv_f(x: Quintic) -> Option<Quintic> {
     if x == Quintic::ZERO {
         return None;
     }

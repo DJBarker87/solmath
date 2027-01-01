@@ -1,196 +1,290 @@
-| key | operation | solmath-fields | Plonky3 0.6.1 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
-|:--|:--|--:|--:|--:|--:|--:|--:|
-| `m31.add` | M31 add | 3.12 | 7.86 |  |  |  |  |
-| `m31.sub` | M31 sub | 3.88 | 7.76 / 10.8 |  |  |  |  |
-| `m31.neg` | M31 neg incl. black_box | 7.62 | 5.62 / 8.62 |  |  |  |  |
-| `m31.mul` | M31 mul | 2.88 | 12.8 |  |  |  |  |
-| `m31.square` | M31 square | 2.88 | 13.1 |  |  |  |  |
-| `m31.reduce` | M31 reduce(u64) incl. one xor | 2.88 |  |  | 11.2 / 12.2 |  |  |
-| `m31.inv` | M31 inverse | 89.6 | 1,027 / 1,452 |  |  |  |  |
-| `m31.bytes` | M31 to/from_le_bytes round trip | 5.62 |  |  |  |  |  |
-| `m31.u32` | M31 get/new round trip | 5.62 | 18.6 |  |  |  |  |
-| `qm31.add` | QM31 add | 16.1 | 33.8 / 37.2 |  | 55.0 / 54.5 |  |  |
-| `qm31.sub` | QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 |  |  |  |  |
-| `qm31.neg` | QM31 neg incl. black_box | 22.6 / 23.1 |  |  |  |  |  |
-| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 374 |  | 605 |  |  |
-| `qm31.square` | QM31 square | 44.0 | 255 / 302 |  |  |  |  |
-| `qm31.mul_base` | QM31 mul by M31 | 9.62 |  |  |  |  |  |
-| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,854 |  |  |  |  |
-| `qm31.bytes` | QM31 to/from_le_bytes round trip | 139 / 140 |  |  |  |  |  |
-| `qm31.mul_karatsuba9` | QM31 mul (mul_karatsuba9) |  |  |  | 461 |  |  |
-| `quintic.add` | Quintic add | 18.8 |  |  |  |  |  |
-| `quintic.sub` | Quintic sub | 23.8 |  |  |  |  |  |
-| `quintic.mul` | Quintic mul | 124 / 126 |  |  |  |  |  |
-| `quintic.square` | Quintic square | 66.6 / 68.1 |  |  |  |  |  |
-| `quintic.mul_base` | Quintic mul by M31 | 11.9 |  |  |  |  |  |
-| `quintic.inv` | Quintic inverse | 589 |  |  |  |  |  |
-| `quintic.bytes` | Quintic to/from_le_bytes round trip | 30.9 / 30.6 |  |  |  |  |  |
-| `decic.add` | Decic add | 40.0 / 40.2 |  |  |  |  |  |
-| `decic.sub` | Decic sub | 49.8 |  |  |  |  |  |
-| `decic.mul` | Decic mul | 508 |  |  |  |  |  |
-| `decic.square` | Decic square | 329 / 325 |  |  |  |  |  |
-| `decic.inv` | Decic inverse | 1,046 |  |  |  |  |  |
-| `decic.bytes` | Decic to/from_le_bytes round trip | 65.2 |  |  |  |  |  |
-| `bb.add` | BabyBear add | 3.12 | 6.36 / 9.36 | 5.88 / 6.88 |  | 6.36 |  |
-| `bb.sub` | BabyBear sub | 3.88 | 8.02 | 6 / 7 |  |  |  |
-| `bb.neg` | BabyBear neg incl. black_box | 7.62 | 8.75 | 8.75 |  |  |  |
-| `bb.mul` | BabyBear mul | 2.88 | 13.9 | 2.88 / 3 |  | 11.3 / 16.4 |  |
-| `bb.square` | BabyBear square | 2.88 | 13.8 | 2.88 |  |  |  |
-| `bb.reduce` | BabyBear reduce(u64) incl. one xor | 2.88 |  |  |  |  |  |
-| `bb.inv` | BabyBear inverse | 88.6 | 970 / 1,322 | 463 |  | 933 / 1,238 |  |
-| `bb.bytes` | BabyBear to/from_le_bytes round trip | 5.62 |  |  |  |  |  |
-| `bb.u32` | BabyBear get/new round trip | 5.62 | 16.6 | 5.62 |  |  |  |
-| `bb.monty` | BabyBear to/from_monty round trip | 11.8 |  | 12.0 |  |  |  |
-| `bb4.add` | BabyBear Ext4 add | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 24.1 | 23.7 / 27.8 |  |
-| `bb4.sub` | BabyBear Ext4 sub | 15.0 | 44.7 | 26.9 / 28.3 |  |  |  |
-| `bb4.mul` | BabyBear Ext4 mul | 68.5 | 182 / 244 | 71.8 | 983 | 332 / 403 |  |
-| `bb4.square` | BabyBear Ext4 square | 38.8 | 144 / 173 | 46.9 / 47.4 |  |  |  |
-| `bb4.mul_base` | BabyBear Ext4 mul by base | 9.62 |  |  |  |  |  |
-| `bb4.inv` | BabyBear Ext4 inverse | 171 | 1,358 / 1,848 | 649 / 788 |  | 1,326 / 1,712 |  |
-| `bb4.bytes` | BabyBear Ext4 to/from_le_bytes round trip | 23.0 |  | 122 |  |  |  |
-| `bb4.mul_schoolbook` | BabyBear Ext4 mul (mul_schoolbook) |  |  |  | 1,563 |  |  |
-| `kb.add` | KoalaBear add | 3.12 | 6.2 / 9.2 |  |  |  |  |
-| `kb.sub` | KoalaBear sub | 3.88 | 8.18 |  |  |  |  |
-| `kb.neg` | KoalaBear neg incl. black_box | 7.62 | 8.75 |  |  |  |  |
-| `kb.mul` | KoalaBear mul | 2.88 | 13.9 |  |  |  |  |
-| `kb.square` | KoalaBear square | 2.88 | 13.8 |  |  |  |  |
-| `kb.reduce` | KoalaBear reduce(u64) incl. one xor | 2.88 |  |  |  |  |  |
-| `kb.inv` | KoalaBear inverse | 88.6 | 1,038 / 1,468 |  |  |  |  |
-| `kb.bytes` | KoalaBear to/from_le_bytes round trip | 5.62 |  |  |  |  |  |
-| `kb.u32` | KoalaBear get/new round trip | 5.62 | 16.6 |  |  |  |  |
-| `kb.monty` | KoalaBear to/from_monty round trip | 11.8 |  |  |  |  |  |
-| `kb4.add` | KoalaBear Ext4 add | 16.0 | 28.0 / 46.6 |  |  |  |  |
-| `kb4.sub` | KoalaBear Ext4 sub | 15.0 | 44.7 |  |  |  |  |
-| `kb4.mul` | KoalaBear Ext4 mul | 68.5 | 182 / 244 |  |  |  |  |
-| `kb4.square` | KoalaBear Ext4 square | 38.8 | 144 / 173 |  |  |  |  |
-| `kb4.mul_base` | KoalaBear Ext4 mul by base | 9.62 |  |  |  |  |  |
-| `kb4.inv` | KoalaBear Ext4 inverse | 170 | 1,359 / 1,853 |  |  |  |  |
-| `kb4.bytes` | KoalaBear Ext4 to/from_le_bytes round trip | 23.0 |  |  |  |  |  |
-| `p2.m31w24.perm` | M31 width 24 Poseidon2 permutation | 8,575 | 35,281 / 37,811 |  |  |  | 29,826 / 33,184 |
-| `p2.m31w24.hash8` | M31 width 24 hash of 8 elements | 8,749 | 35,333 / 37,863 |  |  |  |  |
-| `p2.m31w24.hash16` | M31 width 24 hash of 16 elements | 17,454 | 70,674 / 75,734 |  |  |  |  |
-| `p2.m31w24.hash64` | M31 width 24 hash of 64 elements | 43,977 | 176,690 / 189,340 |  |  |  |  |
-| `p2.m31w24.compress` | M31 width 24 2-to-1 compress | 8,614 | 35,379 / 37,909 |  |  |  | 29,876 / 33,234 |
-| `p2.m31w24.merkle20` | M31 width 24 depth-20 Merkle path | 172,592 | 707,592 / 758,232 |  |  |  | 597,611 / 664,771 |
-| `p2.m31w24.pair32` | M31 width 24 hash of two 32-byte values | 17,692 | 71,153 / 76,213 |  |  |  |  |
-| `p2.bbw16.perm` | BabyBear width 16 Poseidon2 permutation | 4,624 | 19,292 / 20,960 |  |  |  |  |
-| `p2.bbw16.hash8` | BabyBear width 16 hash of 8 elements | 4,785 | 19,354 / 21,021 |  |  |  |  |
-| `p2.bbw16.hash16` | BabyBear width 16 hash of 16 elements | 9,539 | 38,689 / 42,023 |  |  |  |  |
-| `p2.bbw16.hash64` | BabyBear width 16 hash of 64 elements | 38,063 | 154,638 / 167,968 |  |  |  |  |
-| `p2.bbw16.compress` | BabyBear width 16 2-to-1 compress | 4,654 | 19,346 / 21,011 |  |  |  |  |
-| `p2.bbw16.merkle20` | BabyBear width 16 depth-20 Merkle path | 93,246 | 386,698 / 420,001 |  |  |  |  |
-| `p2.bbw16.pair32` | BabyBear width 16 hash of two 32-byte values | 14,395 | 58,277 / 63,273 |  |  |  |  |
-| `p2.bbw24.perm` | BabyBear width 24 Poseidon2 permutation | 8,224 | 37,605 / 41,874 |  |  |  |  |
-| `p2.bbw24.hash8` | BabyBear width 24 hash of 8 elements | 8,398 | 37,698 / 41,969 |  |  |  |  |
-| `p2.bbw24.hash16` | BabyBear width 24 hash of 16 elements | 8,533 | 37,747 / 42,016 |  |  |  |  |
-| `p2.bbw24.hash64` | BabyBear width 24 hash of 64 elements | 34,003 | 150,872 / 167,955 |  |  |  |  |
-| `p2.bbw24.compress` | BabyBear width 24 2-to-1 compress | 8,259 | 37,694 / 41,960 |  |  |  |  |
-| `p2.bbw24.merkle20` | BabyBear width 24 depth-20 Merkle path | 165,363 | 754,343 / 839,736 |  |  |  |  |
-| `p2.bbw24.pair32` | BabyBear width 24 hash of two 32-byte values | 16,990 | 75,619 / 84,165 |  |  |  |  |
-| `p2.kbw16.perm` | KoalaBear width 16 Poseidon2 permutation | 4,823 | 18,950 / 21,673 |  |  |  |  |
-| `p2.kbw16.hash8` | KoalaBear width 16 hash of 8 elements | 4,984 | 19,047 / 21,764 |  |  |  |  |
-| `p2.kbw16.hash16` | KoalaBear width 16 hash of 16 elements | 9,937 | 38,046 / 43,488 |  |  |  |  |
-| `p2.kbw16.hash64` | KoalaBear width 16 hash of 64 elements | 39,655 | 152,082 / 173,836 |  |  |  |  |
-| `p2.kbw16.compress` | KoalaBear width 16 2-to-1 compress | 4,853 | 19,008 / 21,732 |  |  |  |  |
-| `p2.kbw16.merkle20` | KoalaBear width 16 depth-20 Merkle path | 97,253 | 380,060 / 434,475 |  |  |  |  |
-| `p2.kbw16.pair32` | KoalaBear width 16 hash of two 32-byte values | 14,992 | 57,388 / 65,543 |  |  |  |  |
-| `p2.kbw24.perm` | KoalaBear width 24 Poseidon2 permutation | 7,680 | 31,747 / 35,772 |  |  |  |  |
-| `p2.kbw24.hash8` | KoalaBear width 24 hash of 8 elements | 7,854 | 31,832 / 35,866 |  |  |  |  |
-| `p2.kbw24.hash16` | KoalaBear width 24 hash of 16 elements | 7,989 | 31,902 / 35,931 |  |  |  |  |
-| `p2.kbw24.hash64` | KoalaBear width 24 hash of 64 elements | 31,827 | 127,458 / 143,584 |  |  |  |  |
-| `p2.kbw24.compress` | KoalaBear width 24 2-to-1 compress | 7,715 | 31,844 / 35,876 |  |  |  |  |
-| `p2.kbw24.merkle20` | KoalaBear width 24 depth-20 Merkle path | 154,486 | 637,492 / 718,157 |  |  |  |  |
-| `p2.kbw24.pair32` | KoalaBear width 24 hash of two 32-byte values | 15,902 | 63,997 / 72,062 |  |  |  |  |
-| `ip.m31` | M31 1,000-term inner product | 11,030 | 26,250 |  |  |  |  |
-| `ip.bb` | BabyBear 1,000-term inner product | 11,030 | 24,139 / 27,144 | 14,019 |  |  |  |
-| `ip.kb` | KoalaBear 1,000-term inner product | 11,030 | 24,173 / 27,178 |  |  |  |  |
-| `dot.m31` | M31 dot_product, 1,000 terms | 4,905 |  |  |  |  |  |
-| `dot.bb` | BabyBear dot_product, 1,000 terms | 4,905 |  |  |  |  |  |
-| `dot.kb` | KoalaBear dot_product, 1,000 terms | 4,905 |  |  |  |  |  |
-| `m31.sum` | M31 sum, 1,000 terms | 2,281 |  |  |  |  |  |
-| `m31.eval_poly` | M31 eval_poly, 1,000 terms | 4,788 |  |  |  |  |  |
-| `m31.batch_inv` | M31 batch_inv, 64 elements | 1,079 |  |  |  |  |  |
-| `m31.batch_inv_in_place` | M31 batch_inv_in_place, 64 elements | 1,073 |  |  |  |  |  |
-| `bb.batch_inv` | BabyBear batch_inv, 64 elements | 1,394 |  |  |  |  |  |
-| `bb.eval_poly` | BabyBear eval_poly, 1,000 terms | 4,787 |  |  |  |  |  |
-| `bb4.dot_base` | BabyBear Ext4 dot_base, 256 terms | 4,860 |  |  |  |  |  |
-| `bb4.dot_product` | BabyBear Ext4 dot_product, 256 terms | 21,981 |  |  |  |  |  |
-| `bb4.batch_inv` | BabyBear Ext4 batch_inv, 64 elements | 7,352 |  |  |  |  |  |
-| `bb4.eval_poly` | BabyBear Ext4 eval_poly, 64 terms | 4,536 |  |  |  |  |  |
-| `kb.batch_inv` | KoalaBear batch_inv, 64 elements | 1,394 |  |  |  |  |  |
-| `kb.eval_poly` | KoalaBear eval_poly, 1,000 terms | 4,787 |  |  |  |  |  |
-| `kb4.dot_base` | KoalaBear Ext4 dot_base, 256 terms | 4,860 |  |  |  |  |  |
-| `kb4.dot_product` | KoalaBear Ext4 dot_product, 256 terms | 21,981 |  |  |  |  |  |
-| `kb4.batch_inv` | KoalaBear Ext4 batch_inv, 64 elements | 7,289 |  |  |  |  |  |
-| `kb4.eval_poly` | KoalaBear Ext4 eval_poly, 64 terms | 4,536 |  |  |  |  |  |
-| `gl.add` | Goldilocks add | 6.68 | 15.5 / 13.6 |  |  |  |  |
-| `gl.sub` | Goldilocks sub | 4.24 | 7.12 |  |  |  |  |
-| `gl.neg` | Goldilocks neg incl. black_box | 7.62 | 7.62 |  |  |  |  |
-| `gl.mul` | Goldilocks mul | 35.9 | 64.9 / 69.5 |  |  |  |  |
-| `gl.square` | Goldilocks square | 24.1 | 63.6 / 68.5 |  |  |  |  |
-| `gl.reduce` | Goldilocks reduce(u64) incl. one xor | 3 |  |  |  |  |  |
-| `gl.inv` | Goldilocks inverse | 1,879 | 1,632 / 3,018 |  |  |  |  |
-| `gl.pow` | Goldilocks pow(64-bit exp) | 2,963 | 6,379 / 6,910 |  |  |  |  |
-| `gl.bytes` | Goldilocks to/from_le_bytes round trip | 5.62 |  |  |  |  |  |
-| `gl.u64` | Goldilocks get/new round trip | 5.62 | 5.62 |  |  |  |  |
-| `gl2.add` | Goldilocks Ext2 add | 12.8 | 29.0 / 27.6 |  |  |  |  |
-| `gl2.sub` | Goldilocks Ext2 sub | 8.11 | 13.8 / 14.5 |  |  |  |  |
-| `gl2.neg` | Goldilocks Ext2 neg incl. black_box | 12.6 | 12.6 |  |  |  |  |
-| `gl2.mul` | Goldilocks Ext2 mul | 157 | 332 / 355 |  |  |  |  |
-| `gl2.square` | Goldilocks Ext2 square | 110 | 269 / 288 |  |  |  |  |
-| `gl2.mul_base` | Goldilocks Ext2 mul by base | 68.9 |  |  |  |  |  |
-| `gl2.inv` | Goldilocks Ext2 inverse | 2,041 | 1,957 / 3,374 |  |  |  |  |
-| `gl2.bytes` | Goldilocks Ext2 to/from_le_bytes round trip | 13.8 |  |  |  |  |  |
-| `gl5.add` | Goldilocks Ext5 add | 43.3 | 79.3 / 73.3 |  |  |  |  |
-| `gl5.sub` | Goldilocks Ext5 sub | 25.9 | 40.9 / 42.5 |  |  |  |  |
-| `gl5.neg` | Goldilocks Ext5 neg incl. black_box | 27.9 | 33.2 |  |  |  |  |
-| `gl5.mul` | Goldilocks Ext5 mul | 902 | 1,910 / 1,961 |  |  |  |  |
-| `gl5.square` | Goldilocks Ext5 square | 631 | 1,186 / 1,225 |  |  |  |  |
-| `gl5.mul_base` | Goldilocks Ext5 mul by base | 185 |  |  |  |  |  |
-| `gl5.inv` | Goldilocks Ext5 inverse | 4,555 | 7,024 / 8,525 |  |  |  |  |
-| `gl5.bytes` | Goldilocks Ext5 to/from_le_bytes round trip | 27.6 |  |  |  |  |  |
-| `ip.gl` | Goldilocks 1,000-term inner product | 53,664 | 82,726 / 86,725 |  |  |  |  |
-| `dot.gl` | Goldilocks dot_product, 1,000 terms | 29,101 |  |  |  |  |  |
-| `gl.sum` | Goldilocks sum, 1,000 terms | 4,024 |  |  |  |  |  |
-| `gl.eval_poly` | Goldilocks eval_poly, 1,000 terms | 36,205 |  |  |  |  |  |
-| `gl.batch_inv` | Goldilocks batch_inv, 64 elements | 10,373 |  |  |  |  |  |
-| `gl2.dot_base` | Goldilocks Ext2 dot_base, 256 terms | 17,471 |  |  |  |  |  |
-| `gl2.dot_product` | Goldilocks Ext2 dot_product, 256 terms | 36,364 |  |  |  |  |  |
-| `gl2.batch_inv` | Goldilocks Ext2 batch_inv, 64 elements | 19,556 |  |  |  |  |  |
-| `gl2.eval_poly` | Goldilocks Ext2 eval_poly, 64 terms | 9,794 |  |  |  |  |  |
-| `gl5.dot_base` | Goldilocks Ext5 dot_base, 256 terms | 43,615 |  |  |  |  |  |
-| `gl5.dot_product` | Goldilocks Ext5 dot_product, 256 terms | 227,574 |  |  |  |  |  |
-| `gl5.batch_inv` | Goldilocks Ext5 batch_inv, 64 elements | 186,812 |  |  |  |  |  |
-| `gl5.eval_poly` | Goldilocks Ext5 eval_poly, 64 terms | 55,052 |  |  |  |  |  |
-| `gl.inv_vartime` | Goldilocks variable-time inverse (same chain as gl.inv) | 245 |  |  |  |  |  |
-| `gl.inv_vartime_fresh` | Goldilocks variable-time inverse, fresh input each time, incl. one reduce(x ^ k) | 261 |  |  |  |  |  |
-| `gl.inv_fresh` | Goldilocks inverse, fresh input each time, incl. one reduce(x ^ k) | 1,882 |  |  |  |  |  |
-| `gl2.inv_vartime` | Goldilocks Ext2 variable-time inverse | 489 |  |  |  |  |  |
-| `gl5.inv_vartime` | Goldilocks Ext5 variable-time inverse | 2,911 |  |  |  |  |  |
-| `gl.batch_inv_vartime` | Goldilocks batch_inv_vartime, 64 elements | 8,688 |  |  |  |  |  |
-| `gl2.batch_inv_vartime` | Goldilocks Ext2 batch_inv_vartime, 64 elements | 18,317 |  |  |  |  |  |
-| `gl5.batch_inv_vartime` | Goldilocks Ext5 batch_inv_vartime, 64 elements | 185,187 |  |  |  |  |  |
-| `p2.glw8.perm` | Goldilocks width 8 Poseidon2 permutation | 16,981 | 33,768 / 36,257 |  |  |  |  |
-| `p2.glw8.hash8` | Goldilocks width 8 hash of 8 elements | 34,111 | 67,615 / 72,596 |  |  |  |  |
-| `p2.glw8.hash16` | Goldilocks width 8 hash of 16 elements | 68,226 | 135,185 / 145,160 |  |  |  |  |
-| `p2.glw8.hash64` | Goldilocks width 8 hash of 64 elements | 272,782 | 540,547 / 580,434 |  |  |  |  |
-| `p2.glw8.compress` | Goldilocks width 8 2-to-1 compress | 17,014 | 33,813 / 36,309 |  |  |  |  |
-| `p2.glw8.merkle20` | Goldilocks width 8 depth-20 Merkle path | 340,064 | 676,200 / 726,124 |  |  |  |  |
-| `p2.glw8.pair32` | Goldilocks width 8 hash of two 32-byte values | 51,222 | 101,609 / 109,074 |  |  |  |  |
-| `p2.glw12.perm` | Goldilocks width 12 Poseidon2 permutation | 24,356 | 48,341 / 51,753 |  |  |  |  |
-| `p2.glw12.hash8` | Goldilocks width 12 hash of 8 elements | 24,534 | 48,440 / 51,853 |  |  |  |  |
-| `p2.glw12.hash16` | Goldilocks width 12 hash of 16 elements | 49,028 | 96,824 / 103,647 |  |  |  |  |
-| `p2.glw12.hash64` | Goldilocks width 12 hash of 64 elements | 195,994 | 387,059 / 414,356 |  |  |  |  |
-| `p2.glw12.compress` | Goldilocks width 12 2-to-1 compress | 24,384 | 48,421 / 51,828 |  |  |  |  |
-| `p2.glw12.merkle20` | Goldilocks width 12 depth-20 Merkle path | 487,487 | 968,472 / 1,036,760 |  |  |  |  |
-| `p2.glw12.pair32` | Goldilocks width 12 hash of two 32-byte values | 48,956 | 96,964 / 103,798 |  |  |  |  |
-| `p2.glw16.perm` | Goldilocks width 16 Poseidon2 permutation | 31,755 | 66,138 / 71,002 |  |  |  |  |
-| `p2.glw16.hash8` | Goldilocks width 16 hash of 8 elements | 31,939 | 66,241 / 71,104 |  |  |  |  |
-| `p2.glw16.hash16` | Goldilocks width 16 hash of 16 elements | 63,848 | 132,392 / 142,111 |  |  |  |  |
-| `p2.glw16.hash64` | Goldilocks width 16 hash of 64 elements | 191,803 | 397,086 / 426,268 |  |  |  |  |
-| `p2.glw16.compress` | Goldilocks width 16 2-to-1 compress | 31,788 | 66,185 / 71,052 |  |  |  |  |
-| `p2.glw16.merkle20` | Goldilocks width 16 depth-20 Merkle path | 635,869 | 1,324,531 / 1,421,861 |  |  |  |  |
-| `p2.glw16.pair32` | Goldilocks width 16 hash of two 32-byte values | 32,078 | 66,419 / 71,296 |  |  |  |  |
+| key | operation | solmath-fields | solmath-fields (wide) | Plonky3 0.8.0 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) | ed25519-pokos (7dfab6fd) | aten-constraints (a9401253) | zqash-core (ad3ab6f2) | audren-stark-core (9192e4a0) | zk9-withdraw-arith (848c8bee) |
+|:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `m31.add` | M31 add | 3.12 |  | 7.86 |  |  |  |  |  |  |  |  |  |
+| `m31.sub` | M31 sub | 3.88 |  | 7.76 / 10.8 |  |  |  |  |  |  |  |  |  |
+| `m31.neg` | M31 neg incl. black_box | 6.62 |  | 5.62 / 8.62 |  |  |  |  |  |  |  |  |  |
+| `m31.mul` | M31 mul | 2.88 | 2.62 | 12.8 |  |  |  |  |  |  |  |  |  |
+| `m31.square` | M31 square | 2.88 |  | 13.1 |  |  |  |  |  |  |  |  |  |
+| `m31.reduce` | M31 reduce(u64) incl. one xor | 2.88 |  |  |  | 11.2 / 12.2 |  |  |  |  |  |  |  |
+| `m31.inv` | M31 inverse | 89.6 |  | 1,027 / 1,452 |  |  |  |  |  |  |  |  |  |
+| `m31.bytes` | M31 to/from_le_bytes round trip | 5.62 |  |  |  |  |  |  |  |  |  |  |  |
+| `m31.u32` | M31 get/new round trip | 5.62 |  | 18.6 |  |  |  |  |  |  |  |  |  |
+| `qm31.add` | QM31 add | 16.1 |  | 33.8 / 37.2 |  | 55.0 / 54.5 |  |  |  | 29.1 / 41.9 |  |  |  |
+| `qm31.sub` | QM31 sub | 14.9 / 15.0 |  | 44.7 / 52.9 |  |  |  |  |  | 26.2 / 51.0 |  |  |  |
+| `qm31.neg` | QM31 neg incl. black_box | 18.6 / 18.9 |  |  |  |  |  |  |  | 27.0 / 38.5 |  |  |  |
+| `qm31.mul` | QM31 mul | 79.4 / 78.9 |  | 314 / 378 |  | 605 |  |  |  | 281 / 379 |  |  |  |
+| `qm31.square` | QM31 square | 44.0 |  | 241 / 273 |  |  |  |  |  | 244 / 347 |  |  |  |
+| `qm31.mul_base` | QM31 mul by M31 | 9.62 |  |  |  |  |  |  |  |  |  |  |  |
+| `qm31.inv` | QM31 inverse | 190 |  | 1,386 / 1,856 |  |  |  |  |  | 1,294 / 1,376 |  |  |  |
+| `qm31.bytes` | QM31 to/from_le_bytes round trip | 139 / 140 |  |  |  |  |  |  |  |  |  |  |  |
+| `qm31.mul_karatsuba9` | QM31 mul (mul_karatsuba9) |  |  |  |  | 461 |  |  |  |  |  |  |  |
+| `quintic.add` | Quintic add | 18.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.sub` | Quintic sub | 23.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.mul` | Quintic mul | 124 / 126 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.square` | Quintic square | 66.6 / 68.1 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.mul_base` | Quintic mul by M31 | 11.9 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.inv` | Quintic inverse | 589 |  |  |  |  |  |  |  |  |  |  |  |
+| `quintic.bytes` | Quintic to/from_le_bytes round trip | 30.9 / 30.6 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.add` | Decic add | 40.0 / 40.2 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.sub` | Decic sub | 49.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.mul` | Decic mul | 508 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.square` | Decic square | 329 / 325 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.inv` | Decic inverse | 1,046 |  |  |  |  |  |  |  |  |  |  |  |
+| `decic.bytes` | Decic to/from_le_bytes round trip | 65.2 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb.add` | BabyBear add | 3.12 |  | 6.36 / 9.36 | 5.88 / 6.88 |  | 6.36 |  |  |  |  |  | 5.88 |
+| `bb.sub` | BabyBear sub | 3.88 |  | 8.02 | 6 / 7 |  |  |  |  |  |  |  | 5.88 |
+| `bb.neg` | BabyBear neg incl. black_box | 7.62 |  | 8.75 | 8.75 |  |  |  |  |  |  |  | 8.75 / 9.5 |
+| `bb.mul` | BabyBear mul | 2.88 | 2.62 | 13.9 | 2.88 / 3 |  | 11.3 / 16.4 |  |  |  |  |  | 2.88 |
+| `bb.square` | BabyBear square | 2.88 |  | 13.8 | 2.88 |  |  |  |  |  |  |  |  |
+| `bb.reduce` | BabyBear reduce(u64) incl. one xor | 2.88 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb.inv` | BabyBear inverse | 88.6 |  | 970 / 1,322 | 463 |  | 933 / 1,238 |  |  |  |  |  | 529 |
+| `bb.bytes` | BabyBear to/from_le_bytes round trip | 5.62 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb.u32` | BabyBear get/new round trip | 5.62 |  | 16.6 | 5.62 |  |  |  |  |  |  |  | 5.62 |
+| `bb.monty` | BabyBear to/from_monty round trip | 11.8 |  |  | 12.0 |  |  |  |  |  |  |  | 20.8 |
+| `bb4.add` | BabyBear Ext4 add | 16.0 | 14.1 | 28.0 / 46.6 | 28.2 / 42.6 | 24.1 | 23.7 / 27.8 |  |  |  |  |  |  |
+| `bb4.sub` | BabyBear Ext4 sub | 15.0 | 13.0 | 44.7 | 26.9 / 28.3 |  |  |  |  |  |  |  |  |
+| `bb4.mul` | BabyBear Ext4 mul | 68.5 | 67.5 / 68.5 | 182 / 244 | 71.8 | 983 | 332 / 403 |  |  |  |  |  |  |
+| `bb4.square` | BabyBear Ext4 square | 38.8 | 37.8 | 144 / 173 | 46.9 / 47.4 |  |  |  |  |  |  |  |  |
+| `bb4.mul_base` | BabyBear Ext4 mul by base | 9.62 | 8.62 |  |  |  |  |  |  |  |  |  |  |
+| `bb4.inv` | BabyBear Ext4 inverse | 171 |  | 1,358 / 1,848 | 649 / 788 |  | 1,326 / 1,712 |  |  |  |  |  |  |
+| `bb4.bytes` | BabyBear Ext4 to/from_le_bytes round trip | 23.0 |  |  | 122 |  |  |  |  |  |  |  |  |
+| `bb4.mul_schoolbook` | BabyBear Ext4 mul (mul_schoolbook) |  |  |  |  | 1,563 |  |  |  |  |  |  |  |
+| `kb.add` | KoalaBear add | 3.12 |  | 6.2 / 9.2 |  |  |  |  |  |  |  | 4.89 |  |
+| `kb.sub` | KoalaBear sub | 3.88 |  | 8.18 |  |  |  |  |  |  |  | 5.87 |  |
+| `kb.neg` | KoalaBear neg incl. black_box | 7.62 |  | 8.75 |  |  |  |  |  |  |  | 8.75 |  |
+| `kb.mul` | KoalaBear mul | 2.88 | 2.62 | 13.9 |  |  |  |  |  |  | 2.62 | 10.9 |  |
+| `kb.square` | KoalaBear square | 2.88 |  | 13.8 |  |  |  |  |  |  |  | 11.1 |  |
+| `kb.reduce` | KoalaBear reduce(u64) incl. one xor | 2.88 |  |  |  |  |  |  |  |  |  | 2.88 |  |
+| `kb.inv` | KoalaBear inverse | 88.6 |  | 1,038 / 1,468 |  |  |  |  |  |  | 371 / 311 | 385 |  |
+| `kb.bytes` | KoalaBear to/from_le_bytes round trip | 5.62 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb.u32` | KoalaBear get/new round trip | 5.62 |  | 16.6 |  |  |  |  |  |  |  | 5.62 |  |
+| `kb.monty` | KoalaBear to/from_monty round trip | 11.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb4.add` | KoalaBear Ext4 add | 16.0 | 14.1 | 28.0 / 46.6 |  |  |  |  | 18.0 / 37.0 |  |  | 27.0 |  |
+| `kb4.sub` | KoalaBear Ext4 sub | 15.0 | 13.0 | 44.7 |  |  |  |  | 17.1 / 14.9 |  |  | 26.5 |  |
+| `kb4.mul` | KoalaBear Ext4 mul | 68.5 | 67.5 / 68.0 | 182 / 244 |  |  |  |  | 67.5 / 79.8 |  |  | 145 |  |
+| `kb4.square` | KoalaBear Ext4 square | 38.8 | 37.8 | 144 / 173 |  |  |  |  |  |  |  | 103 |  |
+| `kb4.mul_base` | KoalaBear Ext4 mul by base | 9.62 | 8.62 |  |  |  |  |  | 8.88 / 8.62 |  |  | 42.6 |  |
+| `kb4.inv` | KoalaBear Ext4 inverse | 170 |  | 1,359 / 1,853 |  |  |  |  |  |  |  | 754 |  |
+| `kb4.bytes` | KoalaBear Ext4 to/from_le_bytes round trip | 23.0 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.m31w24.perm` | M31 width 24 Poseidon2 permutation | 8,575 |  | 35,281 / 37,811 |  |  |  | 29,826 / 33,184 |  |  |  |  |  |
+| `p2.m31w24.hash8` | M31 width 24 hash of 8 elements | 8,749 |  | 35,333 / 37,863 |  |  |  |  |  |  |  |  |  |
+| `p2.m31w24.hash16` | M31 width 24 hash of 16 elements | 17,454 |  | 70,674 / 75,734 |  |  |  |  |  |  |  |  |  |
+| `p2.m31w24.hash64` | M31 width 24 hash of 64 elements | 43,977 |  | 176,690 / 189,340 |  |  |  |  |  |  |  |  |  |
+| `p2.m31w24.compress` | M31 width 24 2-to-1 compress | 8,614 |  | 35,379 / 37,909 |  |  |  | 29,876 / 33,234 |  |  |  |  |  |
+| `p2.m31w24.merkle20` | M31 width 24 depth-20 Merkle path | 172,592 |  | 707,592 / 758,232 |  |  |  | 597,611 / 664,771 |  |  |  |  |  |
+| `p2.m31w24.pair32` | M31 width 24 hash of two 32-byte values | 17,692 |  | 71,153 / 76,213 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw16.perm` | BabyBear width 16 Poseidon2 permutation | 4,624 |  | 19,292 / 20,960 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw16.hash8` | BabyBear width 16 hash of 8 elements | 4,785 |  | 19,354 / 21,021 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw16.hash16` | BabyBear width 16 hash of 16 elements | 9,539 |  | 38,689 / 42,023 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw16.hash64` | BabyBear width 16 hash of 64 elements | 38,063 |  | 154,638 / 167,968 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw16.compress` | BabyBear width 16 2-to-1 compress | 4,654 |  | 19,346 / 21,011 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw16.merkle20` | BabyBear width 16 depth-20 Merkle path | 93,246 |  | 386,698 / 420,001 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw16.pair32` | BabyBear width 16 hash of two 32-byte values | 14,395 |  | 58,277 / 63,273 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw24.perm` | BabyBear width 24 Poseidon2 permutation | 8,224 |  | 36,607 / 40,316 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw24.hash8` | BabyBear width 24 hash of 8 elements | 8,398 |  | 36,700 / 40,411 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw24.hash16` | BabyBear width 24 hash of 16 elements | 8,533 |  | 36,747 / 40,456 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw24.hash64` | BabyBear width 24 hash of 64 elements | 34,003 |  | 146,869 / 161,713 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw24.compress` | BabyBear width 24 2-to-1 compress | 8,259 |  | 36,692 / 40,398 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw24.merkle20` | BabyBear width 24 depth-20 Merkle path | 165,363 |  | 734,321 / 808,514 |  |  |  |  |  |  |  |  |  |
+| `p2.bbw24.pair32` | BabyBear width 24 hash of two 32-byte values | 16,990 |  | 73,622 / 81,048 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw16.perm` | KoalaBear width 16 Poseidon2 permutation | 4,823 |  | 18,115 / 20,750 |  |  |  |  |  |  | 6,854 / 10,756 |  |  |
+| `p2.kbw16.hash8` | KoalaBear width 16 hash of 8 elements | 4,984 |  | 18,213 / 20,842 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw16.hash16` | KoalaBear width 16 hash of 16 elements | 9,937 |  | 36,377 / 41,644 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw16.hash64` | KoalaBear width 16 hash of 64 elements | 39,655 |  | 145,408 / 166,456 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw16.compress` | KoalaBear width 16 2-to-1 compress | 4,853 |  | 18,172 / 20,809 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw16.merkle20` | KoalaBear width 16 depth-20 Merkle path | 97,253 |  | 363,410 / 416,065 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw16.pair32` | KoalaBear width 16 hash of two 32-byte values | 14,992 |  | 54,885 / 62,779 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw24.perm` | KoalaBear width 24 Poseidon2 permutation | 7,680 |  | 31,747 / 35,772 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw24.hash8` | KoalaBear width 24 hash of 8 elements | 7,854 |  | 31,832 / 35,866 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw24.hash16` | KoalaBear width 24 hash of 16 elements | 7,989 |  | 31,902 / 35,931 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw24.hash64` | KoalaBear width 24 hash of 64 elements | 31,827 |  | 127,458 / 143,584 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw24.compress` | KoalaBear width 24 2-to-1 compress | 7,715 |  | 31,844 / 35,876 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw24.merkle20` | KoalaBear width 24 depth-20 Merkle path | 154,486 |  | 637,492 / 718,157 |  |  |  |  |  |  |  |  |  |
+| `p2.kbw24.pair32` | KoalaBear width 24 hash of two 32-byte values | 15,902 |  | 63,997 / 72,062 |  |  |  |  |  |  |  |  |  |
+| `ip.m31` | M31 1,000-term inner product | 11,030 |  | 26,250 |  |  |  |  |  |  |  |  |  |
+| `ip.bb` | BabyBear 1,000-term inner product | 11,030 |  | 24,139 / 27,144 | 14,019 |  |  |  |  |  |  |  |  |
+| `ip.kb` | KoalaBear 1,000-term inner product | 11,030 |  | 24,173 / 27,178 |  |  |  |  |  |  |  |  |  |
+| `dot.m31` | M31 dot_product, 1,000 terms | 4,905 |  |  |  |  |  |  |  |  |  |  |  |
+| `dot.bb` | BabyBear dot_product, 1,000 terms | 4,905 |  |  |  |  |  |  |  |  |  |  |  |
+| `dot.kb` | KoalaBear dot_product, 1,000 terms | 4,905 |  |  |  |  |  |  |  |  |  | 5,772 |  |
+| `m31.sum` | M31 sum, 1,000 terms | 2,281 |  |  |  |  |  |  |  |  |  |  |  |
+| `m31.eval_poly` | M31 eval_poly, 1,000 terms | 4,788 |  |  |  |  |  |  |  |  |  |  |  |
+| `m31.batch_inv_into` | M31 batch_inv_into, 64 elements | 1,079 |  |  |  |  |  |  |  |  |  |  |  |
+| `m31.batch_inv` | M31 batch_inv, 64 elements | 1,073 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb.batch_inv` | BabyBear batch_inv, 64 elements | 1,394 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb.eval_poly` | BabyBear eval_poly, 1,000 terms | 4,787 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb4.dot_base` | BabyBear Ext4 dot_base, 256 terms | 4,860 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb4.dot_product` | BabyBear Ext4 dot_product, 256 terms | 21,981 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb4.batch_inv` | BabyBear Ext4 batch_inv, 64 elements | 7,352 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb4.eval_poly` | BabyBear Ext4 eval_poly, 64 terms | 4,536 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb.batch_inv` | KoalaBear batch_inv, 64 elements | 1,394 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb.eval_poly` | KoalaBear eval_poly, 1,000 terms | 4,787 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb4.dot_base` | KoalaBear Ext4 dot_base, 256 terms | 4,860 |  |  |  |  |  |  |  |  |  | 7,952 / 8,084 |  |
+| `kb4.dot_product` | KoalaBear Ext4 dot_product, 256 terms | 21,981 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb4.batch_inv` | KoalaBear Ext4 batch_inv, 64 elements | 7,289 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb4.eval_poly` | KoalaBear Ext4 eval_poly, 64 terms | 4,536 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb4.rawext_add` | KoalaBear Ext4 add (RawExt [u32; 4]) |  |  |  |  |  |  |  | 28.5 / 47.8 |  |  |  |  |
+| `kb4.rawext_sub` | KoalaBear Ext4 sub (RawExt [u32; 4]) |  |  |  |  |  |  |  | 28.3 / 45.2 |  |  |  |  |
+| `kb4.rawext_neg` | KoalaBear Ext4 neg incl. black_box (RawExt) |  |  |  |  |  |  |  | 27.1 / 33.6 |  |  |  |  |
+| `kb4.rawext_mul` | KoalaBear Ext4 mul (RawExt [u32; 4]) |  |  |  |  |  |  |  | 70.2 / 77.2 |  |  |  |  |
+| `kb5.add` | KoalaBear Ext5 add | 20.4 |  | 37.2 / 61.6 |  |  |  |  |  |  | 34.5 |  |  |
+| `kb5.sub` | KoalaBear Ext5 sub | 24.1 |  | 58.9 / 59.4 |  |  |  |  |  |  | 39.5 / 47.5 |  |  |
+| `kb5.mul` | KoalaBear Ext5 mul | 128 |  | 324 / 443 |  |  |  |  |  |  | 144 / 248 |  |  |
+| `kb5.mul_base` | KoalaBear Ext5 mul by base | 11.9 |  |  |  |  |  |  |  |  | 11.9 |  |  |
+| `kb5.inv` | KoalaBear Ext5 inverse | 605 |  | 2,444 / 3,128 |  |  |  |  |  |  | 4,955 / 27,109 |  |  |
+| `kb5.dot_base` | KoalaBear Ext5 dot_base, 256 terms | 6,141 |  |  |  |  |  |  |  |  | 7,853 / 13,423 |  |  |
+| `kb5.horner_base` | KoalaBear Ext5 horner_base, 64 terms |  |  |  |  |  |  |  |  |  | 1,612 / 20,942 |  |  |
+| `kb8.add` | KoalaBear Ext8 add |  |  |  |  |  |  |  |  |  | 53.0 |  |  |
+| `kb8.sub` | KoalaBear Ext8 sub |  |  |  |  |  |  |  |  |  | 62.0 / 83.2 |  |  |
+| `kb8.mul` | KoalaBear Ext8 mul |  |  |  |  |  |  |  |  |  | 968 / 4,985 |  |  |
+| `kb8.mul_base` | KoalaBear Ext8 mul by base |  |  |  |  |  |  |  |  |  | 19.0 |  |  |
+| `kb8.inv` | KoalaBear Ext8 inverse |  |  |  |  |  |  |  |  |  | 18,470 / 96,667 |  |  |
+| `kb8.dot_base` | KoalaBear Ext8 dot, 256 terms |  |  |  |  |  |  |  |  |  | 13,847 / 21,133 |  |  |
+| `kb8.eval_poly` | KoalaBear Ext8 horner_base, 64 terms |  |  |  |  |  |  |  |  |  | 3,178 / 33,320 |  |  |
+| `p2.kbw16.compress_dm` | KoalaBear width 16 Davies-Meyer compress |  |  |  |  |  |  |  |  |  | 6,935 / 10,884 |  |  |
+| `kb4.neg` | KoalaBear Ext4 neg incl. black_box |  |  |  |  |  |  |  |  |  |  | 30.8 |  |
+| `kb4.dot_product_128` | KoalaBear Ext4 dot_kb4_kb4, 128 terms |  |  |  |  |  |  |  |  |  |  | 15,113 |  |
+| `p2.kbw32.perm` | KoalaBear width 32 Poseidon2 permutation (untweaked) |  |  | 51,818 / 56,999 |  |  |  |  |  |  |  | 29,341 / 52,592 |  |
+| `p2.kbw32.perm_tweaked` | KoalaBear width 32 Poseidon2 permutation (tweaked) |  |  |  |  |  |  |  |  |  |  | 29,318 / 52,568 |  |
+| `bb8.add` | BabyBear Ext8 add |  |  |  |  |  |  |  |  |  |  |  | 76.9 / 118 |
+| `bb8.sub` | BabyBear Ext8 sub |  |  |  |  |  |  |  |  |  |  |  | 79.0 / 105 |
+| `bb8.neg` | BabyBear Ext8 neg incl. black_box |  |  |  |  |  |  |  |  |  |  |  | 58.9 / 92.6 |
+| `bb8.mul` | BabyBear Ext8 mul |  |  |  |  |  |  |  |  |  |  |  | 1,302 / 1,366 |
+| `bb8.mul_base` | BabyBear Ext8 mul by base |  |  |  |  |  |  |  |  |  |  |  | 19.1 / 18.9 |
+| `bb8.inv` | BabyBear Ext8 inverse |  |  |  |  |  |  |  |  |  |  |  | 3,390 / 3,484 |
+| `bb8.bytes` | BabyBear Ext8 encode/decode round trip |  |  |  |  |  |  |  |  |  |  |  | 42.6 |
+| `p2.bbw32.perm` | BabyBear width 32 Poseidon2 permutation |  |  | 60,038 / 65,051 |  |  |  |  |  |  |  |  |  |
+| `bb.batch_inv_into` | BabyBear batch_inv_into, 64 elements | 1,644 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb4.batch_inv_into` | BabyBear Ext4 batch_inv_into, 64 elements | 7,409 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb.batch_inv_into` | KoalaBear batch_inv_into, 64 elements | 1,644 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb4.batch_inv_into` | KoalaBear Ext4 batch_inv_into, 64 elements | 7,345 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.m31w24.merkle20_verify` | M31 width 24 merkle::verify_path depth 20 | 172,541 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.bbw16.merkle20_verify` | BabyBear width 16 merkle::verify_path depth 20 | 93,192 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.bbw24.merkle20_verify` | BabyBear width 24 merkle::verify_path depth 20 | 165,339 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.kbw16.merkle20_verify` | KoalaBear width 16 merkle::verify_path depth 20 | 97,172 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.kbw24.merkle20_verify` | KoalaBear width 24 merkle::verify_path depth 20 | 154,459 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.add` | BabyBear Ext5 add | 20.4 |  | 36.5 / 61.3 |  |  |  |  |  |  |  |  |  |
+| `bb5.sub` | BabyBear Ext5 sub | 22.1 |  | 59.4 |  |  |  |  |  |  |  |  |  |
+| `bb5.neg` | BabyBear Ext5 neg incl. black_box | 32.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.mul` | BabyBear Ext5 mul | 118 |  | 295 / 376 |  |  |  |  |  |  |  |  |  |
+| `bb5.square` | BabyBear Ext5 square | 61.2 |  | 216 / 242 |  |  |  |  |  |  |  |  |  |
+| `bb5.mul_base` | BabyBear Ext5 mul by base | 11.9 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.frobenius` | BabyBear Ext5 frobenius | 9.62 |  | 85.8 |  |  |  |  |  |  |  |  |  |
+| `bb5.inv` | BabyBear Ext5 inverse | 374 |  | 1,976 / 2,573 |  |  |  |  |  |  |  |  |  |
+| `bb5.bytes` | BabyBear Ext5 to/from_le_bytes round trip | 27.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.dot_base` | BabyBear Ext5 dot_base, 256 terms | 6,141 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.dot_product` | BabyBear Ext5 dot_product, 256 terms | 35,305 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.batch_inv` | BabyBear Ext5 batch_inv, 64 elements | 27,103 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.eval_poly` | BabyBear Ext5 eval_poly, 64 terms | 8,646 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.mul_add` | BabyBear Ext5 mul_add | 130 / 129 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb5.mul_double` | BabyBear Ext5 mul_double | 125 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.add` | BabyBear Ext10 add | 43.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.sub` | BabyBear Ext10 sub | 71.4 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.neg` | BabyBear Ext10 neg incl. black_box | 53.9 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.mul` | BabyBear Ext10 mul | 507 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.square` | BabyBear Ext10 square | 351 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.mul_base` | BabyBear Ext10 mul by base | 27.1 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.mul_f` | BabyBear Ext10 mul by Ext5 | 270 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.inv` | BabyBear Ext10 inverse | 858 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.bytes` | BabyBear Ext10 to/from_le_bytes round trip | 51.6 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.dot_f` | BabyBear Ext10 dot_f, 64 terms | 18,742 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.dot_product` | BabyBear Ext10 dot_product, 64 terms | 31,044 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.batch_inv` | BabyBear Ext10 batch_inv, 64 elements | 57,246 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.dot_base` | BabyBear Ext10 dot_base, 64 terms | 4,995 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.mul_add` | BabyBear Ext10 mul_add | 532 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.neg` | KoalaBear Ext5 neg incl. black_box | 32.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.square` | KoalaBear Ext5 square | 71.2 |  | 272 / 338 |  |  |  |  |  |  |  |  |  |
+| `kb5.frobenius` | KoalaBear Ext5 frobenius | 65.1 |  | 143 / 156 |  |  |  |  |  |  |  |  |  |
+| `kb5.bytes` | KoalaBear Ext5 to/from_le_bytes round trip | 27.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.dot_product` | KoalaBear Ext5 dot_product, 256 terms | 35,318 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.batch_inv` | KoalaBear Ext5 batch_inv, 64 elements | 30,217 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.eval_poly` | KoalaBear Ext5 eval_poly, 64 terms | 8,461 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.mul_add` | KoalaBear Ext5 mul_add | 134 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.mul_double` | KoalaBear Ext5 mul_double | 136 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.add` | KoalaBear Ext10 add | 43.4 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.sub` | KoalaBear Ext10 sub | 71.6 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.neg` | KoalaBear Ext10 neg incl. black_box | 53.9 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.mul` | KoalaBear Ext10 mul | 543 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.square` | KoalaBear Ext10 square | 380 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.mul_base` | KoalaBear Ext10 mul by base | 27.2 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.mul_f` | KoalaBear Ext10 mul by Ext5 | 294 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.inv` | KoalaBear Ext10 inverse | 1,136 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.bytes` | KoalaBear Ext10 to/from_le_bytes round trip | 51.5 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.dot_f` | KoalaBear Ext10 dot_f, 64 terms | 20,529 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.dot_product` | KoalaBear Ext10 dot_product, 64 terms | 32,591 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.batch_inv` | KoalaBear Ext10 batch_inv, 64 elements | 62,917 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.dot_base` | KoalaBear Ext10 dot_base, 64 terms | 4,989 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.mul_add` | KoalaBear Ext10 mul_add | 579 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.add` | Goldilocks add | 6.68 |  | 15.5 / 13.6 |  |  |  |  |  |  |  |  |  |
+| `gl.sub` | Goldilocks sub | 4.24 |  | 7.12 |  |  |  |  |  |  |  |  |  |
+| `gl.neg` | Goldilocks neg incl. black_box | 7.62 |  | 7.62 |  |  |  |  |  |  |  |  |  |
+| `gl.mul` | Goldilocks mul | 41.3 |  | 64.9 / 69.5 |  |  |  |  |  |  |  |  |  |
+| `gl.square` | Goldilocks square | 33.4 |  | 63.6 / 68.5 |  |  |  |  |  |  |  |  |  |
+| `gl.reduce` | Goldilocks reduce(u64) incl. one xor | 3 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.inv` | Goldilocks inverse | 2,567 |  | 1,632 / 3,018 |  |  |  |  |  |  |  |  |  |
+| `gl.pow` | Goldilocks pow(64-bit exp) | 3,936 |  | 6,379 / 6,910 |  |  |  |  |  |  |  |  |  |
+| `gl.bytes` | Goldilocks to/from_le_bytes round trip | 5.62 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.u64` | Goldilocks get/new round trip | 5.62 |  | 5.62 |  |  |  |  |  |  |  |  |  |
+| `gl2.add` | Goldilocks Ext2 add | 12.8 |  | 29.0 / 27.6 |  |  |  |  |  |  |  |  |  |
+| `gl2.sub` | Goldilocks Ext2 sub | 7.99 |  | 13.8 / 14.5 |  |  |  |  |  |  |  |  |  |
+| `gl2.neg` | Goldilocks Ext2 neg incl. black_box | 12.6 |  | 12.6 |  |  |  |  |  |  |  |  |  |
+| `gl2.mul` | Goldilocks Ext2 mul | 171 |  | 332 / 355 |  |  |  |  |  |  |  |  |  |
+| `gl2.square` | Goldilocks Ext2 square | 133 |  | 276 / 289 |  |  |  |  |  |  |  |  |  |
+| `gl2.mul_base` | Goldilocks Ext2 mul by base | 79.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.inv` | Goldilocks Ext2 inverse | 2,758 |  | 1,957 / 3,374 |  |  |  |  |  |  |  |  |  |
+| `gl2.bytes` | Goldilocks Ext2 to/from_le_bytes round trip | 13.6 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.add` | Goldilocks Ext5 add | 42.4 |  | 79.6 / 73.6 |  |  |  |  |  |  |  |  |  |
+| `gl5.sub` | Goldilocks Ext5 sub | 26.2 |  | 41.5 / 42.7 |  |  |  |  |  |  |  |  |  |
+| `gl5.neg` | Goldilocks Ext5 neg incl. black_box | 27.9 |  | 33.2 |  |  |  |  |  |  |  |  |  |
+| `gl5.mul` | Goldilocks Ext5 mul | 969 |  | 1,910 / 1,961 |  |  |  |  |  |  |  |  |  |
+| `gl5.square` | Goldilocks Ext5 square | 645 |  | 1,186 / 1,225 |  |  |  |  |  |  |  |  |  |
+| `gl5.mul_base` | Goldilocks Ext5 mul by base | 227 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.inv` | Goldilocks Ext5 inverse | 5,564 |  | 7,024 / 8,525 |  |  |  |  |  |  |  |  |  |
+| `gl5.bytes` | Goldilocks Ext5 to/from_le_bytes round trip | 26.6 |  |  |  |  |  |  |  |  |  |  |  |
+| `ip.gl` | Goldilocks 1,000-term inner product | 64,198 / 67,130 |  | 82,726 / 86,725 |  |  |  |  |  |  |  |  |  |
+| `dot.gl` | Goldilocks dot_product, 1,000 terms | 35,655 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.sum` | Goldilocks sum, 1,000 terms | 5,070 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.eval_poly` | Goldilocks eval_poly, 1,000 terms | 40,031 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.batch_inv` | Goldilocks batch_inv, 64 elements | 12,274 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.dot_base` | Goldilocks Ext2 dot_base, 256 terms | 20,531 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.dot_product` | Goldilocks Ext2 dot_product, 256 terms | 41,743 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.batch_inv` | Goldilocks Ext2 batch_inv, 64 elements | 23,922 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.eval_poly` | Goldilocks Ext2 eval_poly, 64 terms | 10,760 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.dot_base` | Goldilocks Ext5 dot_base, 256 terms | 51,273 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.dot_product` | Goldilocks Ext5 dot_product, 256 terms | 260,641 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.batch_inv` | Goldilocks Ext5 batch_inv, 64 elements | 201,706 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.eval_poly` | Goldilocks Ext5 eval_poly, 64 terms | 62,350 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.perm` | Goldilocks width 8 Poseidon2 permutation | 19,606 |  | 33,768 / 36,257 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.hash8` | Goldilocks width 8 hash of 8 elements | 39,356 |  | 67,615 / 72,596 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.hash16` | Goldilocks width 8 hash of 16 elements | 78,707 |  | 135,185 / 145,160 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.hash64` | Goldilocks width 8 hash of 64 elements | 314,684 |  | 540,547 / 580,434 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.compress` | Goldilocks width 8 2-to-1 compress | 19,632 |  | 33,783 / 36,279 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.merkle20` | Goldilocks width 8 depth-20 Merkle path | 392,442 |  | 676,198 / 726,081 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.pair32` | Goldilocks width 8 hash of two 32-byte values | 59,081 |  | 101,609 / 109,074 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.perm` | Goldilocks width 12 Poseidon2 permutation | 27,768 |  | 48,148 / 51,481 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.hash8` | Goldilocks width 12 hash of 8 elements | 27,940 |  | 48,246 / 51,581 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.hash16` | Goldilocks width 12 hash of 16 elements | 55,863 |  | 96,438 / 103,104 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.hash64` | Goldilocks width 12 hash of 64 elements | 223,323 |  | 385,508 / 412,179 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.compress` | Goldilocks width 12 2-to-1 compress | 27,795 |  | 48,197 / 51,527 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.merkle20` | Goldilocks width 12 depth-20 Merkle path | 555,765 |  | 964,586 / 1,031,273 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.pair32` | Goldilocks width 12 hash of two 32-byte values | 55,773 |  | 96,578 / 103,252 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.perm` | Goldilocks width 16 Poseidon2 permutation | 36,336 |  | 63,225 / 67,753 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.hash8` | Goldilocks width 16 hash of 8 elements | 36,517 |  | 63,331 / 67,859 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.hash16` | Goldilocks width 16 hash of 16 elements | 73,016 |  | 126,564 / 135,610 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.hash64` | Goldilocks width 16 hash of 64 elements | 219,330 |  | 379,614 / 406,776 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.compress` | Goldilocks width 16 2-to-1 compress | 36,366 |  | 63,242 / 67,774 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.merkle20` | Goldilocks width 16 depth-20 Merkle path | 727,549 |  | 1,266,266 / 1,356,828 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.pair32` | Goldilocks width 16 hash of two 32-byte values | 36,639 |  | 63,510 / 68,050 |  |  |  |  |  |  |  |  |  |
+| `bb5.batch_inv_into` | BabyBear Ext5 batch_inv_into, 64 elements | 24,722 / 24,850 |  |  |  |  |  |  |  |  |  |  |  |
+| `bb10.batch_inv_into` | BabyBear Ext10 batch_inv_into, 64 elements | 55,058 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb5.batch_inv_into` | KoalaBear Ext5 batch_inv_into, 64 elements | 28,028 / 27,644 |  |  |  |  |  |  |  |  |  |  |  |
+| `kb10.batch_inv_into` | KoalaBear Ext10 batch_inv_into, 64 elements | 59,577 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.batch_inv_into` | Goldilocks batch_inv_into, 64 elements | 11,836 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.batch_inv_into` | Goldilocks Ext2 batch_inv_into, 64 elements | 23,720 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.batch_inv_into` | Goldilocks Ext5 batch_inv_into, 64 elements | 202,652 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.merkle20_verify` | Goldilocks width 8 merkle::verify_path depth 20 | 392,525 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.merkle20_verify` | Goldilocks width 12 merkle::verify_path depth 20 | 556,020 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.merkle20_verify` | Goldilocks width 16 merkle::verify_path depth 20 | 727,524 |  |  |  |  |  |  |  |  |  |  |  |
 
 Reference kernels (not library code):
 
@@ -207,20 +301,27 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 
 | key | library | net CU (checks off / on) |
 |:--|:--|--:|
-| `m31.neg` | solmath-fields | 3.00 / 3.00 |
-| `m31.neg` | Plonky3 0.6.1 | 1.00 / 4.00 |
-| `qm31.neg` | solmath-fields | 15.50 / 16.00 |
+| `m31.neg` | solmath-fields | 2.00 / 2.00 |
+| `m31.neg` | Plonky3 0.8.0 | 1.00 / 4.00 |
+| `qm31.neg` | solmath-fields | 11.50 / 11.76 |
+| `qm31.neg` | aten-constraints (a9401253) | 19.88 / 31.38 |
 | `bb.neg` | solmath-fields | 3.00 / 3.00 |
-| `bb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `bb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
 | `bb.neg` | Starkraft stark-field | 4.13 / 4.13 |
+| `bb.neg` | zk9-withdraw-arith (848c8bee) | 4.13 / 4.88 |
 | `kb.neg` | solmath-fields | 3.00 / 3.00 |
-| `kb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `kb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
+| `kb.neg` | audren-stark-core (9192e4a0) | 4.13 / 4.13 |
+| `kb4.rawext_neg` | ed25519-pokos (7dfab6fd) | 20.00 / 26.50 |
+| `kb4.neg` | audren-stark-core (9192e4a0) | 23.63 / 23.63 |
+| `bb10.neg` | solmath-fields | 41.26 / 41.26 |
+| `kb10.neg` | solmath-fields | 41.26 / 41.26 |
 | `gl.neg` | solmath-fields | 3.00 / 3.00 |
-| `gl.neg` | Plonky3 0.6.1 | 3.00 / 3.00 |
+| `gl.neg` | Plonky3 0.8.0 | 3.00 / 3.00 |
 | `gl2.neg` | solmath-fields | 5.50 / 5.50 |
-| `gl2.neg` | Plonky3 0.6.1 | 5.50 / 5.50 |
+| `gl2.neg` | Plonky3 0.8.0 | 5.50 / 5.50 |
 | `gl5.neg` | solmath-fields | 15.26 / 15.26 |
-| `gl5.neg` | Plonky3 0.6.1 | 20.63 / 20.63 |
+| `gl5.neg` | Plonky3 0.8.0 | 20.63 / 20.63 |
 
 | features | ELF bytes | .text bytes | .rodata bytes |
 |:--|--:|--:|--:|
@@ -231,114 +332,153 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | baby-bear poseidon2 | 59,408 | 55,000 | 8 |
 | koala-bear | 3,072 | 2,192 | 8 |
 | koala-bear poseidon2 | 48,632 | 44,056 | 8 |
-| goldilocks | 42,088 | 41,120 | 8 |
-| goldilocks poseidon2 | 77,592 | 72,176 | 2,312 |
+| goldilocks | 39,312 | 38,344 | 8 |
+| goldilocks poseidon2 | 70,904 | 65,400 | 2,312 |
 
 | function | frame bytes |
 |:--|--:|
-| goldilocksext5_batch_inv | 672 |
-| goldilocksext5_batch_inv_vartime | 672 |
+| goldilocksext5_batch_inv | 728 |
+| goldilocksext5_batch_inv_into | 688 |
 | p2_goldilocks_w16_hash64 | 648 |
 | p2_goldilocks_w12_hash64 | 616 |
-| (own frame) goldilocks::dot_chunk | 488 |
+| kb10_batch_inv | 608 |
+| bb10_batch_inv | 584 |
+| kb10_batch_inv_into | 584 |
+| bb10_batch_inv_into | 576 |
 | goldilocksext5_dot_product | 368 |
-| (own frame) goldilocks::14Gol::eval_poly | 304 |
+| bb5_batch_inv_into | 360 |
+| (own frame) goldilocks::14Gol::try_inv | 344 |
+| kb5_batch_inv_into | 344 |
+| (own frame) goldilocks::14Gol::eval_poly | 320 |
+| kb5_batch_inv | 320 |
+| bb5_batch_inv | 304 |
 | (own frame) poseidon2::permute | 288 |
+| (own frame) goldilocks::dot_chunk | 280 |
 | goldilocksext5_eval_poly | 248 |
-| (own frame) goldilocks::ext2_dot_pair | 216 |
-| (own frame) goldilocks::ext5_dot_pair | 216 |
-| goldilocksext5_mul | 216 |
+| goldilocks_batch_inv_into | 240 |
+| goldilocks_batch_inv | 232 |
+| p2_babybear_w24_merkle_verify | 224 |
+| p2_koalabear_w24_merkle_verify | 224 |
+| (own frame) koala_bear::decic::5D::try_inv | 216 |
 | p2_babybear_w24_permute | 216 |
 | p2_koalabear_w24_permute | 216 |
+| p2_m31_w24_merkle_verify | 216 |
 | p2_m31_w24_permute | 216 |
-| (own frame) goldilocks::ext2_dot_coord_base | 200 |
-| (own frame) goldilocks::ext5_dot_coord_base | 200 |
 | goldilocksext5_dot_base | 200 |
 | p2_goldilocks_w16_permute | 200 |
 | (own frame) decic::5D::try_inv | 184 |
-| (own frame) goldilocks::14Gol::try_inv | 184 |
-| (own frame) goldilocks::14Gol::try_inv_vartime | 184 |
+| goldilocksext2_batch_inv | 184 |
+| goldilocksext2_batch_inv_into | 184 |
+| p2_babybear_w16_merkle_verify | 184 |
+| p2_goldilocks_w16_merkle_verify | 184 |
+| p2_koalabear_w16_merkle_verify | 184 |
 | p2_m31_w24_compress | 184 |
-| goldilocksext2_batch_inv | 168 |
-| goldilocksext2_batch_inv_vartime | 168 |
+| (own frame) baby_bear::decic::5D::try_inv | 176 |
+| goldilocksext5_mul | 176 |
+| kb10_mul | 168 |
 | (own frame) poseidon2::add_col_reduce_init_partial | 160 |
-| goldilocks_batch_inv | 152 |
-| goldilocks_batch_inv_vartime | 152 |
 | p2_babybear_w24_compress | 152 |
+| p2_goldilocks_w12_merkle_verify | 152 |
 | p2_koalabear_w24_compress | 152 |
 | (own frame) goldilocks::poseidon2::w16::ext_linear | 144 |
+| (own frame) koala_bear::quintic::7Q::eval_poly | 144 |
+| kb5_pow | 144 |
+| (own frame) baby_bear::quintic::7Q::eval_poly | 136 |
+| (own frame) koala_bear::quintic::inv_f | 136 |
 | decic_mul | 136 |
 | goldilocks_dot_product | 136 |
 | p2_goldilocks_w12_permute | 136 |
 | p2_goldilocks_w16_compress | 136 |
 | (own frame) goldilocks::ext5_dot_chunk | 128 |
 | (own frame) goldilocks::poseidon2::w16::partial_step | 128 |
+| bb10_mul | 128 |
+| bb5_pow | 128 |
 | goldilocksext2_dot_product | 128 |
+| p2_goldilocks_w8_merkle_verify | 128 |
 | quintic_pow | 128 |
 | (own frame) quintic::inv_f | 120 |
-| goldilocksext5_square | 120 |
+| bb5_eval_poly | 120 |
+| kb5_dot_product | 120 |
+| kb5_eval_poly | 120 |
 | p2_babybear_w16_compress | 120 |
 | p2_babybear_w16_permute | 120 |
 | p2_koalabear_w16_compress | 120 |
 | p2_koalabear_w16_permute | 120 |
+| (own frame) goldilocks::ext2_dot_coord_base | 112 |
+| (own frame) goldilocks::ext2_dot_pair | 112 |
+| (own frame) goldilocks::ext5_dot_coord_base | 112 |
+| (own frame) goldilocks::ext5_dot_pair | 112 |
 | babybearext4_batch_inv | 112 |
+| babybearext4_batch_inv_into | 112 |
 | koalabearext4_batch_inv | 112 |
+| koalabearext4_batch_inv_into | 112 |
+| (own frame) goldilocks::10::eval_poly | 104 |
 | p2_goldilocks_w12_compress | 104 |
 | (own frame) baby_bear::12Ba::eval_poly | 96 |
+| (own frame) baby_bear::quintic::inv_f | 96 |
 | (own frame) goldilocks::14Go::eval_poly | 96 |
 | (own frame) goldilocks::poseidon2::w12::ext_linear | 96 |
-| (own frame) goldilocks::poseidon2::w12::partial_step | 96 |
 | (own frame) koala_bear::13Ko::eval_poly | 96 |
+| (own frame) poseidon2::merkle::root_from_path | 96 |
 | babybearext4_eval_poly | 96 |
+| bb10_try_inv | 96 |
 | decic_try_inv | 96 |
 | goldilocksext2_dot_base | 96 |
+| kb10_try_inv | 96 |
 | koalabearext4_eval_poly | 96 |
 | babybearext4_dot_product | 88 |
 | goldilocksext5_try_inv | 88 |
-| goldilocksext5_try_inv_vartime | 88 |
 | koalabearext4_dot_product | 88 |
+| (own frame) goldilocks::poseidon2::w12::partial_step | 80 |
+| bb5_dot_product | 80 |
 | goldilocksext2_eval_poly | 80 |
-| (own frame) goldilocks::10::eval_poly | 72 |
+| goldilocksext5_square | 80 |
 | goldilocks_eval_poly | 72 |
 | p2_babybear_w24_hash64 | 72 |
 | p2_goldilocks_w8_compress | 72 |
 | p2_goldilocks_w8_permute | 72 |
 | p2_koalabear_w24_hash64 | 72 |
 | (own frame) goldilocks::poseidon2::w8::ext_linear | 64 |
+| (own frame) goldilocks::poseidon2::w8::partial_step | 64 |
 | p2_babybear_w16_hash64 | 64 |
 | p2_goldilocks_w8_hash64 | 64 |
 | p2_koalabear_w16_hash64 | 64 |
 | p2_m31_w24_hash64 | 64 |
-| (own frame) goldilocks::poseidon2::w8::partial_step | 56 |
 | (own frame) poseidon2::full_round_carry | 48 |
 | (own frame) poseidon2::partial_k2_last | 48 |
+| goldilocks_sum | 48 |
+| bb5_try_inv | 44 |
+| kb5_try_inv | 44 |
 | quintic_try_inv | 44 |
 | babybear_batch_inv | 40 |
 | decic_square | 40 |
+| goldilocksext2_mul | 40 |
+| kb10_mul_f | 40 |
+| kb10_square | 40 |
+| kb5_mul | 40 |
 | koalabear_batch_inv | 40 |
-| m31_batch_inv_in_place | 40 |
+| m31_batch_inv | 40 |
 | (own frame) goldilocks::10::try_inv | 32 |
 | (own frame) goldilocks::poseidon2::block4 | 32 |
-| m31_batch_inv | 32 |
+| babybear_batch_inv_into | 32 |
+| goldilocksext2_square | 32 |
+| goldilocksext2_try_inv | 32 |
+| koalabear_batch_inv_into | 32 |
+| m31_batch_inv_into | 32 |
 | (own frame) baby_bear::poseidon2::w24::permute_lanes | 24 |
-| (own frame) goldilocks::poseidon2::w12::full_round | 24 |
-| (own frame) goldilocks::poseidon2::w16::full_round | 24 |
-| (own frame) goldilocks::poseidon2::w8::full_round | 24 |
 | babybearext4_try_inv | 24 |
+| goldilocks_pow | 24 |
 | koalabearext4_try_inv | 24 |
 | qm31_mul | 24 |
 | qm31_try_inv | 24 |
 | (own frame) goldilocks::ext2_dot_chunk | 16 |
 | (own frame) koala_bear::poseidon2::w24::permute_lanes | 16 |
-| goldilocks_pow | 16 |
-| goldilocksext2_mul | 16 |
-| goldilocksext2_square | 16 |
-| goldilocksext2_try_inv | 16 |
+| bb10_square | 16 |
+| bb5_mul | 16 |
+| goldilocksext2_mul_base | 16 |
+| goldilocksext5_mul_base | 16 |
 | (own frame) koala_bear::poseidon2::w16::mix_all_cols | 8 |
-| babybearext4_mul | 8 |
-| goldilocksext2_mul_base | 8 |
-| goldilocksext2_try_inv_vartime | 8 |
+| babybearext4wide_mul | 8 |
 | goldilocksext5_from_le_bytes | 8 |
-| goldilocksext5_mul_base | 8 |
-| koalabearext4_mul | 8 |
+| koalabearext4wide_mul | 8 |
 | quintic_mul | 8 |

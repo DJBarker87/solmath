@@ -9,6 +9,17 @@ pub use w24::permute as permute_24;
 /// Poseidon2 over BabyBear at width 16: 8 full rounds, 13 partial rounds, `x^7`.
 ///
 /// Matches Plonky3's `default_babybear_poseidon2_16`.
+///
+/// # Merkle trees
+///
+/// [`w16::compress`] evaluates `permute(left || right)[..8]` with no domain
+/// tag, while [`w16::hash`] places `domain` in lane 8 and `input.len() mod P`
+/// in lane 9, so any 8-element input `x` satisfies
+/// `hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])` (and any shorter
+/// input matches with `x` zero-padded to 8 elements). Use [`w16::merkle`] and
+/// always call [`w16::merkle::verify_path`] with a depth fixed by the program,
+/// since the depth check is the separation for width 16. Callers that need
+/// domain-separated internal nodes can use [`w24::merkle`].
 pub mod w16 {
     use super::super::{BabyBear, P64};
 
@@ -409,6 +420,15 @@ pub mod w16 {
     }
 
     /// Two-to-one compression: `permute(left || right)[..8]`.
+    ///
+    /// # Merkle trees
+    ///
+    /// `compress` takes no domain tag, while [`hash`] places `domain` in lane 8
+    /// and `input.len() mod P` in lane 9, so any 8-element input `x` satisfies
+    /// `hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])` (and any
+    /// shorter input matches with `x` zero-padded to 8 elements). Use
+    /// [`merkle`] and always verify with a depth fixed by the program, or use
+    /// [`super::w24::merkle`] for domain-separated internal nodes.
     pub fn compress(left: &Digest, right: &Digest) -> Digest {
         let mut st = [BabyBear::ZERO; WIDTH];
         let mut i = 0usize;
@@ -422,6 +442,16 @@ pub mod w16 {
     }
 
     /// Sponge hash. The domain and the input length are placed in the capacity.
+    ///
+    /// # Merkle trees
+    ///
+    /// `hash` places `domain` in lane 8 and `input.len() mod P` in lane 9,
+    /// while [`compress`] evaluates `permute(left || right)[..8]` with no
+    /// domain tag, so any 8-element input `x` satisfies
+    /// `hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])` (and any
+    /// shorter input matches with `x` zero-padded to 8 elements). Use
+    /// [`merkle`] and always verify with a depth fixed by the program, or use
+    /// [`super::w24::merkle`] for domain-separated internal nodes.
     pub fn hash(domain: BabyBear, input: &[BabyBear]) -> Digest {
         let mut st = [BabyBear::ZERO; WIDTH];
         st[RATE] = domain;
@@ -440,6 +470,74 @@ pub mod w16 {
             permute(&mut st);
         }
         digest(&st)
+    }
+
+    /// Merkle tree operations over width-16 `BabyBear` Poseidon2, keeping
+    /// Plonky3's exact width-16 compression (`permute(left || right)[..8]`).
+    ///
+    /// Width 16 has no capacity lane for an internal-node domain tag, so the
+    /// depth check (`path.len() == depth` and `index < 2^depth`) in
+    /// [`merkle::verify_path`] is the separation between leaves and internal nodes:
+    /// always verify with a depth fixed by the program.
+    pub mod merkle {
+        use super::{compress, hash, BabyBear, Digest, DIGEST};
+
+        /// Hash a leaf slice with `domain`.
+        pub fn leaf(domain: BabyBear, input: &[BabyBear]) -> Digest {
+            hash(domain, input)
+        }
+
+        /// Compress two child digests into a parent digest (`permute(left || right)[..8]`).
+        pub fn node(left: &Digest, right: &Digest) -> Digest {
+            compress(left, right)
+        }
+
+        /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
+        /// (`0` = left child, `1` = right child).
+        pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
+            let mut cur = *leaf_digest;
+            let mut idx = index;
+            let mut i = 0usize;
+            while i < path.len() {
+                if (idx & 1u64) == 1u64 {
+                    cur = node(&path[i], &cur);
+                } else {
+                    cur = node(&cur, &path[i]);
+                }
+                idx >>= 1u32;
+                i = i.wrapping_add(1);
+            }
+            cur
+        }
+
+        /// Verify that `leaf_digest` at `index` hashes to `root` along a path of exact length `depth`.
+        ///
+        /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
+        /// equals `root`. Because width 16 has no lane for a node domain tag, always verify with a
+        /// depth fixed by the program.
+        pub fn verify_path(
+            root: &Digest,
+            leaf_digest: &Digest,
+            index: u64,
+            path: &[Digest],
+            depth: usize,
+        ) -> bool {
+            if path.len() != depth {
+                return false;
+            }
+            if depth < 64 && (index >> (depth as u32)) != 0 {
+                return false;
+            }
+            let computed = root_from_path(leaf_digest, index, path);
+            let mut i = 0usize;
+            while i < DIGEST {
+                if computed[i].0 != root[i].0 {
+                    return false;
+                }
+                i = i.wrapping_add(1);
+            }
+            true
+        }
     }
 }
 
@@ -1023,6 +1121,20 @@ pub mod w24 {
     }
 
     /// Two-to-one compression: `permute(left || right || 0 || .. || domain)[..8]`.
+    ///
+    /// # Domain separation
+    ///
+    /// `compress` places `left` in lanes `0..8`, `right` in lanes `8..16`,
+    /// zeros in lanes `16..23`, and `domain` in lane 23, whereas [`hash`]
+    /// places the first block in lanes `0..16`, its domain in lane 16,
+    /// `input.len() mod P` in lane 17, and zeros in lanes `18..24`. For any
+    /// non-empty single-block input (`1 <= input.len() <= 16`), lane 17 is
+    /// non-zero in [`hash`] and zero in `compress`, so their layouts never
+    /// overlap. The only single-block overlap is the all-zero state where
+    /// `hash(BabyBear::ZERO, &[])` equals
+    /// `compress(BabyBear::ZERO, &[BabyBear::ZERO; 8], &[BabyBear::ZERO; 8])`;
+    /// passing a non-zero `domain` to either function eliminates that overlap,
+    /// or use [`merkle`] which fixes a non-zero node domain in lane 23.
     pub fn compress(domain: BabyBear, left: &Digest, right: &Digest) -> Digest {
         let mut st = [BabyBear::ZERO; WIDTH];
         let mut i = 0usize;
@@ -1037,6 +1149,17 @@ pub mod w24 {
     }
 
     /// Sponge hash. The domain and the input length are placed in the capacity.
+    ///
+    /// # Domain separation
+    ///
+    /// Places `domain` in lane 16 (`RATE`), `input.len() mod P` in lane 17,
+    /// and zeros in lanes `18..24` before absorbing 16-element blocks into
+    /// lanes `0..16`. Non-empty single-block inputs (`1 <= input.len() <= 16`)
+    /// never overlap [`compress`] because lane 17 is non-zero; the only
+    /// single-block overlap is `hash(BabyBear::ZERO, &[])` matching
+    /// `compress(BabyBear::ZERO, &[BabyBear::ZERO; 8], &[BabyBear::ZERO; 8])`,
+    /// and passing a non-zero domain to either function (or using [`merkle`])
+    /// eliminates that overlap.
     pub fn hash(domain: BabyBear, input: &[BabyBear]) -> Digest {
         let mut st = [BabyBear::ZERO; WIDTH];
         st[RATE] = domain;
@@ -1055,5 +1178,76 @@ pub mod w24 {
             permute(&mut st);
         }
         digest(&st)
+    }
+
+    /// Domain-separated Merkle tree operations over width-24 `BabyBear` Poseidon2.
+    ///
+    /// [`merkle::node`] places [`merkle::NODE_DOMAIN`] (`2 != 0`) in lane 23, whereas every
+    /// single-block [`merkle::leaf`] hash (including empty inputs) leaves lane 23 equal
+    /// to zero. [`merkle::verify_path`] additionally enforces `path.len() == depth` and
+    /// `index < 2^depth`.
+    pub mod merkle {
+        use super::{compress, hash, BabyBear, Digest, DIGEST};
+
+        /// Standard non-zero leaf domain constant, distinct from [`NODE_DOMAIN`].
+        pub const LEAF_DOMAIN: BabyBear = BabyBear(1);
+        /// Fixed non-zero internal-node domain placed in lane 23 by [`node`].
+        pub const NODE_DOMAIN: BabyBear = BabyBear(2);
+
+        /// Hash a leaf slice with `domain` (for example [`LEAF_DOMAIN`]).
+        pub fn leaf(domain: BabyBear, input: &[BabyBear]) -> Digest {
+            hash(domain, input)
+        }
+
+        /// Compress two child digests into a parent digest with [`NODE_DOMAIN`] in lane 23.
+        pub fn node(left: &Digest, right: &Digest) -> Digest {
+            compress(NODE_DOMAIN, left, right)
+        }
+
+        /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
+        /// (`0` = left child, `1` = right child).
+        pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
+            let mut cur = *leaf_digest;
+            let mut idx = index;
+            let mut i = 0usize;
+            while i < path.len() {
+                if (idx & 1u64) == 1u64 {
+                    cur = node(&path[i], &cur);
+                } else {
+                    cur = node(&cur, &path[i]);
+                }
+                idx >>= 1u32;
+                i = i.wrapping_add(1);
+            }
+            cur
+        }
+
+        /// Verify that `leaf_digest` at `index` hashes to `root` along a path of exact length `depth`.
+        ///
+        /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
+        /// equals `root`. Always pass a `depth` fixed by the program.
+        pub fn verify_path(
+            root: &Digest,
+            leaf_digest: &Digest,
+            index: u64,
+            path: &[Digest],
+            depth: usize,
+        ) -> bool {
+            if path.len() != depth {
+                return false;
+            }
+            if depth < 64 && (index >> (depth as u32)) != 0 {
+                return false;
+            }
+            let computed = root_from_path(leaf_digest, index, path);
+            let mut i = 0usize;
+            while i < DIGEST {
+                if computed[i].0 != root[i].0 {
+                    return false;
+                }
+                i = i.wrapping_add(1);
+            }
+            true
+        }
     }
 }

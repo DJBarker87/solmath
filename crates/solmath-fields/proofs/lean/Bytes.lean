@@ -85,6 +85,12 @@ theorem m31_square_correct (a : m31.M31) (ha : a.val < p) :
   obtain ⟨r, h, B, V⟩ := mul_correct a a ha ha
   exact ⟨r, h, B, by rw [V, sq]⟩
 
+/-- **`M31::double`** is doubling in `ZMod p`. -/
+theorem m31_double_correct (a : m31.M31) (ha : a.val < p) :
+    ∃ r : m31.M31, m31.M31.double a = .ok r ∧ r.val < p ∧ (r.val : F) = (a.val : F) + (a.val : F) := by
+  unfold m31.M31.double
+  exact add_correct a a ha ha
+
 /-- **`M31::from_le_bytes`** reads the little-endian `u32` and rejects it (returns `None`) unless it is
 below `p`; no reduction takes place. -/
 theorem m31_from_le_bytes_correct (b : Array U8 4#usize) :
@@ -203,11 +209,13 @@ theorem qm31_bytes_roundtrip (a : qm31.Qm31) (ha : Canon a) :
 
 #print axioms m31_new_correct
 #print axioms m31_square_correct
+#print axioms m31_double_correct
 #print axioms m31_from_le_bytes_correct
 #print axioms m31_to_le_bytes_correct
 #print axioms m31_bytes_roundtrip
 #print axioms qm31_from_le_bytes_correct
 #print axioms qm31_to_le_bytes_correct
 #print axioms qm31_bytes_roundtrip
+#print axioms m31_get_correct
 
 end SolmathFields.Correct
