@@ -970,7 +970,7 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
             &[BabyBearExt5::ONE, BabyBearExt5::ONE],
             &mut one
         ));
-        for len in [1usize, 2, 7, 16, 64] {
+        for len in [1usize, 2, 7, 16, 63, 64, 65, 128, 129, 200] {
             let xs: Vec<BabyBearExt5> = (0..len)
                 .map(|_| {
                     let mut l = r.limbs_mod::<5>(BB_P);
@@ -986,9 +986,20 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
             assert!(BabyBearExt5::batch_inv_into(&xs, &mut out));
             assert!(BabyBearExt5::batch_inv(&mut inp, &mut scratch));
             assert_eq!(out, inp);
-            let mut with_zero = xs.clone();
-            with_zero[len / 2] = BabyBearExt5::ZERO;
-            assert!(!BabyBearExt5::batch_inv_into(&with_zero, &mut out));
+            for i in 0..len {
+                assert_eq!(xs[i].mul(out[i]), BabyBearExt5::ONE);
+                assert_eq!(xs[i].try_inv(), Some(out[i]));
+            }
+            // A zero at the first, middle or last position is rejected and
+            // the in-place form leaves its input untouched.
+            for pos in [0, len / 2, len - 1] {
+                let mut with_zero = xs.clone();
+                with_zero[pos] = BabyBearExt5::ZERO;
+                let snap = with_zero.clone();
+                assert!(!BabyBearExt5::batch_inv_into(&with_zero, &mut out));
+                assert!(!BabyBearExt5::batch_inv(&mut with_zero, &mut scratch));
+                assert_eq!(with_zero, snap);
+            }
         }
     }
     // BabyBearExt10
@@ -1001,7 +1012,7 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
             &[BabyBearExt10::ONE, BabyBearExt10::ONE],
             &mut one
         ));
-        for len in [1usize, 2, 7, 16, 64] {
+        for len in [1usize, 2, 7, 16, 63, 64, 65, 128, 129, 200] {
             let xs: Vec<BabyBearExt10> = (0..len)
                 .map(|_| {
                     let mut a = r.limbs_mod::<5>(BB_P);
@@ -1018,9 +1029,20 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
             assert!(BabyBearExt10::batch_inv_into(&xs, &mut out));
             assert!(BabyBearExt10::batch_inv(&mut inp, &mut scratch));
             assert_eq!(out, inp);
-            let mut with_zero = xs.clone();
-            with_zero[len / 2] = BabyBearExt10::ZERO;
-            assert!(!BabyBearExt10::batch_inv_into(&with_zero, &mut out));
+            for i in 0..len {
+                assert_eq!(xs[i].mul(out[i]), BabyBearExt10::ONE);
+                assert_eq!(xs[i].try_inv(), Some(out[i]));
+            }
+            // A zero at the first, middle or last position is rejected and
+            // the in-place form leaves its input untouched.
+            for pos in [0, len / 2, len - 1] {
+                let mut with_zero = xs.clone();
+                with_zero[pos] = BabyBearExt10::ZERO;
+                let snap = with_zero.clone();
+                assert!(!BabyBearExt10::batch_inv_into(&with_zero, &mut out));
+                assert!(!BabyBearExt10::batch_inv(&mut with_zero, &mut scratch));
+                assert_eq!(with_zero, snap);
+            }
         }
     }
     // KoalaBearExt5
@@ -1033,7 +1055,7 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
             &[KoalaBearExt5::ONE, KoalaBearExt5::ONE],
             &mut one
         ));
-        for len in [1usize, 2, 7, 16, 64] {
+        for len in [1usize, 2, 7, 16, 63, 64, 65, 128, 129, 200] {
             let xs: Vec<KoalaBearExt5> = (0..len)
                 .map(|_| {
                     let mut l = r.limbs_mod::<5>(KB_P);
@@ -1049,9 +1071,20 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
             assert!(KoalaBearExt5::batch_inv_into(&xs, &mut out));
             assert!(KoalaBearExt5::batch_inv(&mut inp, &mut scratch));
             assert_eq!(out, inp);
-            let mut with_zero = xs.clone();
-            with_zero[len / 2] = KoalaBearExt5::ZERO;
-            assert!(!KoalaBearExt5::batch_inv_into(&with_zero, &mut out));
+            for i in 0..len {
+                assert_eq!(xs[i].mul(out[i]), KoalaBearExt5::ONE);
+                assert_eq!(xs[i].try_inv(), Some(out[i]));
+            }
+            // A zero at the first, middle or last position is rejected and
+            // the in-place form leaves its input untouched.
+            for pos in [0, len / 2, len - 1] {
+                let mut with_zero = xs.clone();
+                with_zero[pos] = KoalaBearExt5::ZERO;
+                let snap = with_zero.clone();
+                assert!(!KoalaBearExt5::batch_inv_into(&with_zero, &mut out));
+                assert!(!KoalaBearExt5::batch_inv(&mut with_zero, &mut scratch));
+                assert_eq!(with_zero, snap);
+            }
         }
     }
     // KoalaBearExt10
@@ -1064,7 +1097,7 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
             &[KoalaBearExt10::ONE, KoalaBearExt10::ONE],
             &mut one
         ));
-        for len in [1usize, 2, 7, 16, 64] {
+        for len in [1usize, 2, 7, 16, 63, 64, 65, 128, 129, 200] {
             let xs: Vec<KoalaBearExt10> = (0..len)
                 .map(|_| {
                     let mut a = r.limbs_mod::<5>(KB_P);
@@ -1081,9 +1114,20 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
             assert!(KoalaBearExt10::batch_inv_into(&xs, &mut out));
             assert!(KoalaBearExt10::batch_inv(&mut inp, &mut scratch));
             assert_eq!(out, inp);
-            let mut with_zero = xs.clone();
-            with_zero[len / 2] = KoalaBearExt10::ZERO;
-            assert!(!KoalaBearExt10::batch_inv_into(&with_zero, &mut out));
+            for i in 0..len {
+                assert_eq!(xs[i].mul(out[i]), KoalaBearExt10::ONE);
+                assert_eq!(xs[i].try_inv(), Some(out[i]));
+            }
+            // A zero at the first, middle or last position is rejected and
+            // the in-place form leaves its input untouched.
+            for pos in [0, len / 2, len - 1] {
+                let mut with_zero = xs.clone();
+                with_zero[pos] = KoalaBearExt10::ZERO;
+                let snap = with_zero.clone();
+                assert!(!KoalaBearExt10::batch_inv_into(&with_zero, &mut out));
+                assert!(!KoalaBearExt10::batch_inv(&mut with_zero, &mut scratch));
+                assert_eq!(with_zero, snap);
+            }
         }
     }
 }

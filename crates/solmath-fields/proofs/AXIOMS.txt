@@ -225,6 +225,7 @@
 'SolmathFields.Correct.BabyBearQuintic.frob_apply_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SolmathFields.Correct.BabyBearQuintic.frob1_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SolmathFields.Correct.BabyBearQuintic.frob2_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SolmathFields.Correct.BabyBearQuintic.adj_norm_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SolmathFields.Correct.BabyBearQuintic.inv_f_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SolmathFields.Correct.BabyBearQuintic.ordinary_sample_f_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SolmathFields.Correct.BabyBearQuintic.gamma_sample_f_correct' depends on axioms: [propext, Classical.choice, Quot.sound]

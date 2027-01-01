@@ -196,31 +196,18 @@ impl KoalaBear {
     /// ```
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
-        if n == 0 {
-            return true;
-        }
         if scratch.len() < n {
             return false;
         }
-        let scratch = &mut scratch[..n];
-        let mut acc = 1u64;
-        let mut i = 0usize;
-        while i < n {
-            scratch[i] = Self(acc as u32);
-            acc = acc.wrapping_mul(vals[i].0 as u64) % P64;
-            i = i.wrapping_add(1);
+        if n == 0 {
+            return true;
         }
-        let mut inv = match Self(acc as u32).try_inv() {
-            Some(v) => v.0 as u64,
+        let acc = batch_inv_prefixes(vals, scratch);
+        let inv_all = match Self(acc).try_inv() {
+            Some(v) => v,
             None => return false,
         };
-        let mut j = n;
-        while j > 0 {
-            j = j.wrapping_sub(1);
-            let cur = vals[j].0 as u64;
-            vals[j] = Self(((scratch[j].0 as u64).wrapping_mul(inv) % P64) as u32);
-            inv = inv.wrapping_mul(cur) % P64;
-        }
+        batch_inv_finish_in_place(vals, scratch, inv_all);
         true
     }
 
@@ -249,24 +236,39 @@ impl KoalaBear {
         if n == 0 {
             return true;
         }
-        let mut acc = 1u64;
-        let mut i = 0usize;
-        while i < n {
-            out[i] = Self(acc as u32);
-            acc = acc.wrapping_mul(xs[i].0 as u64) % P64;
-            i = i.wrapping_add(1);
-        }
-        let mut inv = match Self(acc as u32).try_inv() {
-            Some(v) => v.0 as u64,
+        let acc = batch_inv_prefixes(xs, out);
+        let inv_all = match Self(acc).try_inv() {
+            Some(v) => v,
             None => return false,
         };
+        let mut inv_acc = inv_all.0 as u64;
         let mut j = n;
-        while j > 0 {
-            j = j.wrapping_sub(1);
-            let cur = xs[j].0 as u64;
-            out[j] = Self(((out[j].0 as u64).wrapping_mul(inv) % P64) as u32);
-            inv = inv.wrapping_mul(cur) % P64;
+        while j >= 5 && j <= n {
+            let x0 = xs[j - 1].0 as u64;
+            out[j - 1] = Self(((out[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(x0) % P64;
+
+            let x1 = xs[j - 2].0 as u64;
+            out[j - 2] = Self(((out[j - 2].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(x1) % P64;
+
+            let x2 = xs[j - 3].0 as u64;
+            out[j - 3] = Self(((out[j - 3].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(x2) % P64;
+
+            let x3 = xs[j - 4].0 as u64;
+            out[j - 4] = Self(((out[j - 4].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(x3) % P64;
+
+            j -= 4;
         }
+        while j > 1 && j <= n {
+            let xj = xs[j - 1].0 as u64;
+            out[j - 1] = Self(((out[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(xj) % P64;
+            j -= 1;
+        }
+        out[0] = Self(inv_acc as u32);
         true
     }
 
@@ -340,6 +342,71 @@ impl KoalaBear {
 
 /// `2^-32 mod P`, so that `to_monty` and `from_monty` are inverse.
 pub const R_INV: u32 = 0x3f01_0000;
+
+#[inline(always)]
+fn batch_inv_prefixes(xs: &[KoalaBear], prefixes: &mut [KoalaBear]) -> u32 {
+    let n = xs.len();
+    prefixes[0] = KoalaBear::ONE;
+    let mut acc = xs[0].0 as u64;
+    let mut i = 1usize;
+    if n >= 4 {
+        let limit = n - 3;
+        while i < limit {
+            let x3 = xs[i + 3].0 as u64;
+            let x2 = xs[i + 2].0 as u64;
+            let x1 = xs[i + 1].0 as u64;
+            let x0 = xs[i].0 as u64;
+            prefixes[i] = KoalaBear(acc as u32);
+            acc = acc.wrapping_mul(x0) % P64;
+            prefixes[i + 1] = KoalaBear(acc as u32);
+            acc = acc.wrapping_mul(x1) % P64;
+            prefixes[i + 2] = KoalaBear(acc as u32);
+            acc = acc.wrapping_mul(x2) % P64;
+            prefixes[i + 3] = KoalaBear(acc as u32);
+            acc = acc.wrapping_mul(x3) % P64;
+            i += 4;
+        }
+    }
+    while i < n {
+        prefixes[i] = KoalaBear(acc as u32);
+        acc = acc.wrapping_mul(xs[i].0 as u64) % P64;
+        i += 1;
+    }
+    acc as u32
+}
+
+#[inline(always)]
+fn batch_inv_finish_in_place(xs: &mut [KoalaBear], prefixes: &[KoalaBear], inv_all: KoalaBear) {
+    let n = xs.len();
+    let mut inv_acc = inv_all.0 as u64;
+    let mut j = n;
+    while j >= 5 && j <= n {
+        let x0 = xs[j - 1].0 as u64;
+        xs[j - 1] = KoalaBear(((prefixes[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x0) % P64;
+
+        let x1 = xs[j - 2].0 as u64;
+        xs[j - 2] = KoalaBear(((prefixes[j - 2].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x1) % P64;
+
+        let x2 = xs[j - 3].0 as u64;
+        xs[j - 3] = KoalaBear(((prefixes[j - 3].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x2) % P64;
+
+        let x3 = xs[j - 4].0 as u64;
+        xs[j - 4] = KoalaBear(((prefixes[j - 4].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x3) % P64;
+
+        j -= 4;
+    }
+    while j > 1 && j <= n {
+        let xj = xs[j - 1].0 as u64;
+        xs[j - 1] = KoalaBear(((prefixes[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(xj) % P64;
+        j -= 1;
+    }
+    xs[0] = KoalaBear(inv_acc as u32);
+}
 
 #[inline(always)]
 fn pow2(mut x: KoalaBear, mut k: u32) -> KoalaBear {

@@ -34,45 +34,45 @@ structure baby_bear.decic.Decic where
   hi : baby_bear.quintic.Quintic
 
 /-- [solmath_fields::baby_bear::BabyBear]
-    Source: 'src/baby_bear/mod.rs', lines 30:0-30:36
+    Source: 'src/baby_bear/mod.rs', lines 32:0-32:36
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBear := Std.U32
 
 /-- [solmath_fields::baby_bear::quintic::ScalarDot]
-    Source: 'src/baby_bear/quintic.rs', lines 1043:0-1046:1
+    Source: 'src/baby_bear/quintic.rs', lines 1112:0-1115:1
     Visibility: public -/
 structure baby_bear.quintic.ScalarDot where
   sums : Array Std.U64 5#usize
   count : Std.Usize
 
 /-- [solmath_fields::baby_bear::quintic::DenseDot]
-    Source: 'src/baby_bear/quintic.rs', lines 1006:0-1008:1
+    Source: 'src/baby_bear/quintic.rs', lines 1075:0-1077:1
     Visibility: public -/
 structure baby_bear.quintic.DenseDot where
   sums : Array Std.U64 5#usize
 
 /-- [solmath_fields::baby_bear::decic::DenseDotGF]
-    Source: 'src/baby_bear/decic.rs', lines 488:0-491:1
+    Source: 'src/baby_bear/decic.rs', lines 556:0-559:1
     Visibility: public -/
 structure baby_bear.decic.DenseDotGF where
   lo : baby_bear.quintic.DenseDot
   hi : baby_bear.quintic.DenseDot
 
 /-- [solmath_fields::baby_bear::BabyBearExt4]
-    Source: 'src/baby_bear/mod.rs', lines 356:0-356:45
+    Source: 'src/baby_bear/mod.rs', lines 425:0-425:45
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBearExt4 := Array Std.U32 4#usize
 
 /-- [solmath_fields::baby_bear::BabyBearExt4Wide]
-    Source: 'src/baby_bear/mod.rs', lines 992:0-992:49
+    Source: 'src/baby_bear/mod.rs', lines 1061:0-1061:49
     Visibility: public -/
 @[reducible]
 def baby_bear.BabyBearExt4Wide := Array Std.U64 4#usize
 
 /-- [solmath_fields::baby_bear::quintic::Prepared]
-    Source: 'src/baby_bear/quintic.rs', lines 836:0-843:1
+    Source: 'src/baby_bear/quintic.rs', lines 895:0-902:1
     Visibility: public -/
 structure baby_bear.quintic.Prepared where
   value : baby_bear.quintic.Quintic
@@ -145,45 +145,45 @@ structure koala_bear.decic.Decic where
   hi : koala_bear.quintic.Quintic
 
 /-- [solmath_fields::koala_bear::KoalaBear]
-    Source: 'src/koala_bear/mod.rs', lines 30:0-30:37
+    Source: 'src/koala_bear/mod.rs', lines 32:0-32:37
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBear := Std.U32
 
 /-- [solmath_fields::koala_bear::quintic::ScalarDot]
-    Source: 'src/koala_bear/quintic.rs', lines 1050:0-1053:1
+    Source: 'src/koala_bear/quintic.rs', lines 1100:0-1103:1
     Visibility: public -/
 structure koala_bear.quintic.ScalarDot where
   sums : Array Std.U64 5#usize
   count : Std.Usize
 
 /-- [solmath_fields::koala_bear::quintic::DenseDot]
-    Source: 'src/koala_bear/quintic.rs', lines 1013:0-1015:1
+    Source: 'src/koala_bear/quintic.rs', lines 1063:0-1065:1
     Visibility: public -/
 structure koala_bear.quintic.DenseDot where
   sums : Array Std.U64 5#usize
 
 /-- [solmath_fields::koala_bear::decic::DenseDotGF]
-    Source: 'src/koala_bear/decic.rs', lines 486:0-489:1
+    Source: 'src/koala_bear/decic.rs', lines 545:0-548:1
     Visibility: public -/
 structure koala_bear.decic.DenseDotGF where
   lo : koala_bear.quintic.DenseDot
   hi : koala_bear.quintic.DenseDot
 
 /-- [solmath_fields::koala_bear::KoalaBearExt4]
-    Source: 'src/koala_bear/mod.rs', lines 355:0-355:46
+    Source: 'src/koala_bear/mod.rs', lines 424:0-424:46
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBearExt4 := Array Std.U32 4#usize
 
 /-- [solmath_fields::koala_bear::KoalaBearExt4Wide]
-    Source: 'src/koala_bear/mod.rs', lines 991:0-991:50
+    Source: 'src/koala_bear/mod.rs', lines 1060:0-1060:50
     Visibility: public -/
 @[reducible]
 def koala_bear.KoalaBearExt4Wide := Array Std.U64 4#usize
 
 /-- [solmath_fields::koala_bear::quintic::Prepared]
-    Source: 'src/koala_bear/quintic.rs', lines 835:0-842:1
+    Source: 'src/koala_bear/quintic.rs', lines 879:0-886:1
     Visibility: public -/
 structure koala_bear.quintic.Prepared where
   value : koala_bear.quintic.Quintic

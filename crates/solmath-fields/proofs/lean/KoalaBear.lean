@@ -773,6 +773,765 @@ theorem from_to_monty_roundtrip (m : U32) (hm : m.val < pKB) :
 
 /-! ## Batch inversion and polynomial evaluation -/
 
+
+private abbrev p : ℕ := pKB
+private abbrev F := FKB
+private abbrev pU : U64 := pKBU
+private theorem modp (x : U64) : ∃ r : U64, (x % pU) = Result.ok r ∧ r.val = x.val % p := modpKB x
+private theorem cast_mod (n : ℕ) : ((n % p : ℕ) : F) = n := cast_modKB n
+
+
+private theorem inv_slice_idx (s : Slice koala_bear.KoalaBear) (i : Usize) (h : i.val < s.val.length) :
+    Slice.index_usize s i = .ok (s.val.getD i.val 0#u32) := by
+  unfold Slice.index_usize
+  have h1 : s[i]? = some (s.val.getD i.val 0#u32) := by
+    simp [Slice.getElem?_Usize_eq, List.getElem?_eq_getElem h]
+  rw [h1]
+
+private theorem inv_slice_upd (s : Slice koala_bear.KoalaBear) (i : Usize) (v : koala_bear.KoalaBear) (h : i.val < s.val.length) :
+    ∃ s' : Slice koala_bear.KoalaBear, Slice.update s i v = .ok s' ∧ s'.val.length = s.val.length ∧
+      ∀ k, s'.val.getD k 0#u32 = if k = i.val then v else s.val.getD k 0#u32 := by
+  unfold Slice.update
+  rw [List.getElem?_eq_getElem h]
+  refine ⟨_, rfl, by simp [Slice.from_val], fun k => ?_⟩
+  rw [Slice.from_val]
+  by_cases hk : k = i.val
+  · subst hk; rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by simp; omega), List.getElem_set_self]
+  · rw [ite_eq_right hk]
+    by_cases hlt : k < s.val.length
+    · rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ hlt, List.getElem_set_ne (Ne.symm hk)]
+    · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+
+private theorem inv_slice_imu (s : Slice koala_bear.KoalaBear) (i : Usize) (h : i.val < s.val.length) :
+    ∃ x back, Slice.index_mut_usize s i = .ok (x, back) ∧
+      x = s.val.getD i.val 0#u32 ∧
+      ∀ v, (back v).val.length = s.val.length ∧
+        ∀ k, (back v).val.getD k 0#u32 = if k = i.val then v else s.val.getD k 0#u32 := by
+  unfold Slice.index_mut_usize
+  rw [inv_slice_idx s i h]
+  refine ⟨s.val.getD i.val 0#u32, s.set i, by simp, rfl, fun v => ?_⟩
+  have hval : (s.set i v).val = s.val.set i.val v := by simp [Slice.set, Slice.setAtNat]
+  refine ⟨by rw [hval, List.length_set], fun k => ?_⟩
+  rw [hval]
+  by_cases hk : k = i.val
+  · subst hk; rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by simp; omega), List.getElem_set_self]
+  · rw [ite_eq_right hk]
+    by_cases hlt : k < s.val.length
+    · rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ hlt, List.getElem_set_ne (Ne.symm hk)]
+    · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+
+private theorem usize_add_eq (a b : Usize) (h : a.val + b.val < UScalar.size .Usize) :
+    (Usize.wrapping_add a b).val = a.val + b.val := by
+  rw [Usize.wrapping_add_val_eq]; exact Nat.mod_eq_of_lt h
+
+private theorem usize_sub_eq (a b : Usize) (h : b.val ≤ a.val) :
+    (Usize.wrapping_sub a b).val = a.val - b.val := by
+  rw [Usize.wrapping_sub_val_eq]
+  have ha := a.hBounds; rw [← UScalar.size_def] at ha
+  rw [show a.val + (UScalar.size .Usize - b.val) = (a.val - b.val) + UScalar.size .Usize by omega,
+    Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+
+private def prefProd (xs : Slice koala_bear.KoalaBear) (k : ℕ) : F :=
+  ∏ j ∈ Finset.range k, ((xs.val.getD j 0#u32).val : F)
+
+private def suffProd (xs : Slice koala_bear.KoalaBear) (j n : ℕ) : F :=
+  ∏ k ∈ Finset.Ico j n, ((xs.val.getD k 0#u32).val : F)
+
+private theorem pref_mul_suff (xs : Slice koala_bear.KoalaBear) {j n : ℕ} (h : j ≤ n) :
+    prefProd xs j * suffProd xs j n = prefProd xs n := by
+  unfold prefProd suffProd
+  have hdisj : Disjoint (Finset.range j) (Finset.Ico j n) := by
+    rw [Finset.disjoint_left]; intro k hk1 hk2
+    simp only [Finset.mem_range, Finset.mem_Ico] at hk1 hk2; omega
+  have hunion : Finset.range j ∪ Finset.Ico j n = Finset.range n := by
+    ext k; simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Ico]; omega
+  rw [← Finset.prod_union hdisj, hunion]
+
+private theorem suff_cons (xs : Slice koala_bear.KoalaBear) {j n : ℕ} (h : j < n) :
+    ((xs.val.getD j 0#u32).val : F) * suffProd xs (j + 1) n = suffProd xs j n := by
+  unfold suffProd
+  have hmem : j ∉ Finset.Ico (j + 1) n := by simp
+  have hEq : insert j (Finset.Ico (j + 1) n) = Finset.Ico j n := by
+    ext k; simp only [Finset.mem_insert, Finset.mem_Ico]; omega
+  rw [← hEq, Finset.prod_insert hmem]
+
+private theorem mul_mod_step (a b : U64) (ha : a.val < p) (hb : b.val < p) :
+    ∃ r : U64, (core.num.U64.wrapping_mul a b % pU : Result U64) = .ok r ∧
+      r.val < p ∧ (r.val : F) = (a.val : F) * b.val := by
+  have hm : (core.num.U64.wrapping_mul a b).val = a.val * b.val :=
+    mul64 (lt_trans (Nat.mul_lt_mul'' ha hb) (by decide))
+  obtain ⟨r, hr, vr⟩ := modp (core.num.U64.wrapping_mul a b)
+  refine ⟨r, hr, by rw [vr]; exact Nat.mod_lt _ (by decide), ?_⟩
+  rw [vr, cast_mod, hm, Nat.cast_mul]
+
+/-- Forward pass shared by `batch_inv` and `batch_inv_in_place`. -/
+private theorem batch_inv_prefixes_correct (xs prefixes : Slice koala_bear.KoalaBear)
+    (hpos : 0 < xs.val.length) (hlen : xs.val.length ≤ prefixes.val.length)
+    (hxs : ∀ j < xs.val.length, (xs.val.getD j 0#u32).val < p) :
+    ∃ (acc : koala_bear.KoalaBear) (pref' : Slice koala_bear.KoalaBear),
+      koala_bear.batch_inv_prefixes xs prefixes = .ok (acc, pref') ∧
+      pref'.val.length = prefixes.val.length ∧
+      acc.val < p ∧ (acc.val : F) = prefProd xs xs.val.length ∧
+      (∀ k < xs.val.length, (pref'.val.getD k 0#u32).val < p ∧
+        ((pref'.val.getD k 0#u32).val : F) = prefProd xs k) := by
+  let N := xs.val.length
+  set nU := Slice.len xs
+  have hnU : nU.val = N := by rw [Slice.len_val, Slice.length]
+  have hNb : N < UScalar.size .Usize := by have hb := nU.hBounds; rwa [← UScalar.size_def, hnU] at hb
+  -- Scalar tail loop lemma (works for both loop1 and loop2)
+  have tail_step : ∀ (p0 : Slice koala_bear.KoalaBear) (acc0 : U64) (i0 : Usize),
+      p0.val.length = prefixes.val.length → 1 ≤ i0.val → i0.val ≤ N →
+      acc0.val < p → (acc0.val : F) = prefProd xs i0.val →
+      (∀ k < i0.val, (p0.val.getD k 0#u32).val < p ∧ ((p0.val.getD k 0#u32).val : F) = prefProd xs k) →
+      (∃ y : Slice koala_bear.KoalaBear × U64,
+        koala_bear.batch_inv_prefixes_loop1 xs p0 nU acc0 i0 = .ok y ∧
+        y.1.val.length = prefixes.val.length ∧ y.2.val < p ∧ (y.2.val : F) = prefProd xs N ∧
+        ∀ k < N, (y.1.val.getD k 0#u32).val < p ∧ ((y.1.val.getD k 0#u32).val : F) = prefProd xs k) ∧
+      (∃ y : Slice koala_bear.KoalaBear × U64,
+        koala_bear.batch_inv_prefixes_loop2 xs p0 nU acc0 i0 = .ok y ∧
+        y.1.val.length = prefixes.val.length ∧ y.2.val < p ∧ (y.2.val : F) = prefProd xs N ∧
+        ∀ k < N, (y.1.val.getD k 0#u32).val < p ∧ ((y.1.val.getD k 0#u32).val : F) = prefProd xs k) := by
+    intro p0 acc0 i0 hpl hi0_ge hi0_le hacc0_lt hacc0_F hpref0
+    have run_tail : ∀ (body : Slice koala_bear.KoalaBear → U64 → Usize → Result (ControlFlow (Slice koala_bear.KoalaBear × U64 × Usize) (Slice koala_bear.KoalaBear × U64))),
+        (∀ p' a' i', body p' a' i' = koala_bear.batch_inv_prefixes_loop1.body xs nU p' a' i') →
+        ∃ y : Slice koala_bear.KoalaBear × U64,
+          loop (fun (p', a', i') => body p' a' i') (p0, acc0, i0) = .ok y ∧
+          y.1.val.length = prefixes.val.length ∧ y.2.val < p ∧ (y.2.val : F) = prefProd xs N ∧
+          ∀ k < N, (y.1.val.getD k 0#u32).val < p ∧ ((y.1.val.getD k 0#u32).val : F) = prefProd xs k := by
+      intro body hbody
+      refine loop_spec (fun (x : Slice koala_bear.KoalaBear × U64 × Usize) => body x.1 x.2.1 x.2.2)
+        (fun rem x => x.2.2.val ≤ N ∧ rem = N - x.2.2.val ∧ x.1.val.length = prefixes.val.length ∧
+          x.2.1.val < p ∧ (x.2.1.val : F) = prefProd xs x.2.2.val ∧
+          ∀ k < x.2.2.val, (x.1.val.getD k 0#u32).val < p ∧ ((x.1.val.getD k 0#u32).val : F) = prefProd xs k)
+        (fun y => y.1.val.length = prefixes.val.length ∧ y.2.val < p ∧ (y.2.val : F) = prefProd xs N ∧
+          ∀ k < N, (y.1.val.getD k 0#u32).val < p ∧ ((y.1.val.getD k 0#u32).val : F) = prefProd xs k)
+        ?_ ?_ (N - i0.val) (p0, acc0, i0)
+        ⟨hi0_le, rfl, hpl, hacc0_lt, hacc0_F, hpref0⟩
+      · rintro rem ⟨pr, acc, i⟩ ⟨hi_le, hrem, hprl, hacc_lt, hacc_F, hpr⟩
+        dsimp only at hi_le hrem hprl hacc_lt hacc_F hpr ⊢
+        have hilt : i < nU := by change i.val < nU.val; omega
+        obtain ⟨pr', hupd, hpr'l, hpr'g⟩ := inv_slice_upd pr i (UScalar.cast .U32 acc) (by omega)
+        have hxi := inv_slice_idx xs i (by omega)
+        have hxb : (UScalar.cast .U64 (xs.val.getD i.val 0#u32)).val < p := by rw [cast64]; exact hxs i.val (by omega)
+        obtain ⟨acc', hmul, hacc'_lt, hacc'_F⟩ := mul_mod_step acc (UScalar.cast .U64 (xs.val.getD i.val 0#u32)) hacc_lt hxb
+        have hi1 : (Usize.wrapping_add i 1#usize).val = i.val + 1 := usize_add_eq i 1#usize (by change i.val + 1 < _; omega)
+        rw [hbody]; unfold koala_bear.batch_inv_prefixes_loop1.body
+        simp only [hilt, ↓reduceIte, p64_ok, lift, bind_ok, hupd, hxi, hmul]
+        refine ⟨(pr', acc', Usize.wrapping_add i 1#usize), rfl, by dsimp only; rw [hi1]; omega, by dsimp only; rw [hi1]; omega, by dsimp only; omega, hacc'_lt, ?_, ?_⟩
+        · dsimp only; rw [hi1, hacc'_F, hacc_F, cast64]; unfold prefProd; rw [Finset.prod_range_succ]
+        · intro k hk; dsimp only at hk ⊢; rw [hi1] at hk
+          rw [hpr'g k]
+          by_cases hki : k = i.val
+          · subst hki; rw [ite_eq_left rfl, cast32 (lt_trans hacc_lt (by decide))]; exact ⟨hacc_lt, hacc_F⟩
+          · rw [ite_eq_right hki]; exact hpr k (by omega)
+      · rintro ⟨pr, acc, i⟩ ⟨hi_le, hrem, hprl, hacc_lt, hacc_F, hpr⟩
+        dsimp only at hi_le hrem hprl hacc_lt hacc_F hpr ⊢
+        have hnlt : ¬ i < nU := by change ¬ i.val < nU.val; omega
+        have hiN : i.val = N := by omega
+        rw [hbody]; unfold koala_bear.batch_inv_prefixes_loop1.body
+        simp only [hnlt, ↓reduceIte]
+        exact ⟨(pr, acc), rfl, hprl, hacc_lt, by rwa [hiN] at hacc_F, by rwa [hiN] at hpr⟩
+    exact ⟨run_tail _ (fun _ _ _ => rfl), run_tail _ (fun _ _ _ => rfl)⟩
+  -- Initial element 0
+  obtain ⟨_, back0, himu0, _, hback0⟩ := inv_slice_imu prefixes 0#usize (by change 0 < _; omega)
+  have hx0 := inv_slice_idx xs 0#usize (by change 0 < _; omega)
+  set s0 := back0 koala_bear.KoalaBear.ONE
+  have hs0_len : s0.val.length = prefixes.val.length := (hback0 koala_bear.KoalaBear.ONE).1
+  have hs0_get : ∀ k < 1, (s0.val.getD k 0#u32).val < p ∧ ((s0.val.getD k 0#u32).val : F) = prefProd xs k := by
+    intro k hk
+    have hk0 : k = 0 := by omega
+    subst hk0
+    dsimp only [s0]; rw [(hback0 koala_bear.KoalaBear.ONE).2 0]; simp only [show (0#usize).val = 0 from rfl, ↓reduceIte]
+    exact ⟨by unfold koala_bear.KoalaBear.ONE; decide, by unfold prefProd koala_bear.KoalaBear.ONE; simp⟩
+  set acc0 : U64 := UScalar.cast .U64 (xs.val.getD (0#usize).val 0#u32)
+  have hacc0_lt : acc0.val < p := by rw [cast64]; exact hxs 0 hpos
+  have hacc0_F : (acc0.val : F) = prefProd xs 1 := by
+    rw [cast64]; unfold prefProd; simp only [Finset.prod_range_one]; rfl
+  by_cases hN4 : nU ≥ 4#usize
+  · have hN4' : 4 ≤ N := by change 4 ≤ nU.val at hN4; omega
+    set lim := Usize.wrapping_sub nU 3#usize
+    have hlim : lim.val = N - 3 := by rw [usize_sub_eq nU 3#usize (by change 3 ≤ nU.val; omega), hnU]; rfl
+    -- Loop 0: 4-wide prefix products
+    obtain ⟨⟨p1, acc1, i1⟩, hloop0, hi1_ge, hi1_le, hp1_len, hacc1_lt, hacc1_F, hp1⟩ :
+        ∃ y : Slice koala_bear.KoalaBear × U64 × Usize,
+          koala_bear.batch_inv_prefixes_loop0 xs s0 acc0 1#usize lim = .ok y ∧
+          1 ≤ y.2.2.val ∧ y.2.2.val ≤ N ∧ y.1.val.length = prefixes.val.length ∧
+          y.2.1.val < p ∧ (y.2.1.val : F) = prefProd xs y.2.2.val ∧
+          ∀ k < y.2.2.val, (y.1.val.getD k 0#u32).val < p ∧ ((y.1.val.getD k 0#u32).val : F) = prefProd xs k := by
+      unfold koala_bear.batch_inv_prefixes_loop0
+      refine loop_spec (fun (x : Slice koala_bear.KoalaBear × U64 × Usize) => koala_bear.batch_inv_prefixes_loop0.body xs lim x.1 x.2.1 x.2.2)
+        (fun rem x => 1 ≤ x.2.2.val ∧ x.2.2.val ≤ N ∧
+          rem = (lim.val - x.2.2.val + 3) / 4 ∧ x.1.val.length = prefixes.val.length ∧
+          x.2.1.val < p ∧ (x.2.1.val : F) = prefProd xs x.2.2.val ∧
+          ∀ k < x.2.2.val, (x.1.val.getD k 0#u32).val < p ∧ ((x.1.val.getD k 0#u32).val : F) = prefProd xs k)
+        (fun y => 1 ≤ y.2.2.val ∧ y.2.2.val ≤ N ∧ y.1.val.length = prefixes.val.length ∧
+          y.2.1.val < p ∧ (y.2.1.val : F) = prefProd xs y.2.2.val ∧
+          ∀ k < y.2.2.val, (y.1.val.getD k 0#u32).val < p ∧ ((y.1.val.getD k 0#u32).val : F) = prefProd xs k)
+        ?_ ?_ ((lim.val - 1 + 3) / 4) (s0, acc0, 1#usize)
+        ⟨by change 1 ≤ (1#usize).val; decide, by change 1 ≤ N; omega, rfl, hs0_len, hacc0_lt, hacc0_F, hs0_get⟩
+      · rintro rem ⟨pr, acc, i⟩ ⟨hi_ge, hi_le, hrem, hprl, hacc_lt, hacc_F, hpr⟩
+        dsimp only at hi_ge hi_le hrem hprl hacc_lt hacc_F hpr ⊢
+        have hilt : i < lim := by change i.val < lim.val; omega
+        have hi3_lt : i.val + 3 < N := by omega
+        have ei1 : (Usize.wrapping_add i 1#usize).val = i.val + 1 := usize_add_eq i 1#usize (by change i.val + 1 < _; omega)
+        have ei2 : (Usize.wrapping_add i 2#usize).val = i.val + 2 := usize_add_eq i 2#usize (by change i.val + 2 < _; omega)
+        have ei3 : (Usize.wrapping_add i 3#usize).val = i.val + 3 := usize_add_eq i 3#usize (by change i.val + 3 < _; omega)
+        have ei4 : (Usize.wrapping_add i 4#usize).val = i.val + 4 := usize_add_eq i 4#usize (by change i.val + 4 < _; omega)
+        have hx_3 := inv_slice_idx xs (Usize.wrapping_add i 3#usize) (by rw [ei3]; omega)
+        have hx_2 := inv_slice_idx xs (Usize.wrapping_add i 2#usize) (by rw [ei2]; omega)
+        have hx_1 := inv_slice_idx xs (Usize.wrapping_add i 1#usize) (by rw [ei1]; omega)
+        have hx_0 := inv_slice_idx xs i (by omega)
+        rw [ei3] at hx_3; rw [ei2] at hx_2; rw [ei1] at hx_1
+        obtain ⟨pr1, hu0, hl1, hg1⟩ := inv_slice_upd pr i (UScalar.cast .U32 acc) (by omega)
+        obtain ⟨a1, hm0, Ba1, Fa1⟩ := mul_mod_step acc (UScalar.cast .U64 (xs.val.getD i.val 0#u32)) hacc_lt (by rw [cast64]; exact hxs _ (by omega))
+        obtain ⟨pr2, hu1, hl2, hg2⟩ := inv_slice_upd pr1 (Usize.wrapping_add i 1#usize) (UScalar.cast .U32 a1) (by rw [hl1, ei1]; omega)
+        obtain ⟨a2, hm1, Ba2, Fa2⟩ := mul_mod_step a1 (UScalar.cast .U64 (xs.val.getD (i.val + 1) 0#u32)) Ba1 (by rw [cast64]; exact hxs _ (by omega))
+        obtain ⟨pr3, hu2, hl3, hg3⟩ := inv_slice_upd pr2 (Usize.wrapping_add i 2#usize) (UScalar.cast .U32 a2) (by rw [hl2, hl1, ei2]; omega)
+        obtain ⟨a3, hm2, Ba3, Fa3⟩ := mul_mod_step a2 (UScalar.cast .U64 (xs.val.getD (i.val + 2) 0#u32)) Ba2 (by rw [cast64]; exact hxs _ (by omega))
+        obtain ⟨pr4, hu3, hl4, hg4⟩ := inv_slice_upd pr3 (Usize.wrapping_add i 3#usize) (UScalar.cast .U32 a3) (by rw [hl3, hl2, hl1, ei3]; omega)
+        obtain ⟨a4, hm3, Ba4, Fa4⟩ := mul_mod_step a3 (UScalar.cast .U64 (xs.val.getD (i.val + 3) 0#u32)) Ba3 (by rw [cast64]; exact hxs _ (by omega))
+        unfold koala_bear.batch_inv_prefixes_loop0.body
+        simp only [hilt, ↓reduceIte, p64_ok, lift, bind_ok, hx_3, hx_2, hx_1, hx_0,
+          hu0, hm0, hu1, hm1, hu2, hm2, hu3, hm3]
+        have Fa1' : (a1.val : F) = prefProd xs (i.val + 1) := by
+          rw [Fa1, hacc_F, cast64]; unfold prefProd; conv_rhs => rw [Finset.prod_range_succ]
+        have Fa2' : (a2.val : F) = prefProd xs (i.val + 2) := by
+          rw [Fa2, Fa1', cast64, show i.val + 2 = (i.val + 1) + 1 by omega]; unfold prefProd; conv_rhs => rw [Finset.prod_range_succ]
+        have Fa3' : (a3.val : F) = prefProd xs (i.val + 3) := by
+          rw [Fa3, Fa2', cast64, show i.val + 3 = (i.val + 2) + 1 by omega]; unfold prefProd; conv_rhs => rw [Finset.prod_range_succ]
+        have Fa4' : (a4.val : F) = prefProd xs (i.val + 4) := by
+          rw [Fa4, Fa3', cast64, show i.val + 4 = (i.val + 3) + 1 by omega]; unfold prefProd; conv_rhs => rw [Finset.prod_range_succ]
+        refine ⟨(pr4, a4, Usize.wrapping_add i 4#usize), rfl, by dsimp only; rw [ei4]; omega, by dsimp only; rw [ei4]; omega,
+          by dsimp only; rw [ei4]; omega, by dsimp only; omega, Ba4, by dsimp only; rw [ei4]; exact Fa4', ?_⟩
+        intro k hk; dsimp only at hk ⊢; rw [ei4] at hk
+        rw [hg4 k, hg3 k, hg2 k, hg1 k, ei3, ei2, ei1]
+        by_cases h3 : k = i.val + 3
+        · subst h3; rw [ite_eq_left rfl, cast32 (lt_trans Ba3 (by decide))]; exact ⟨Ba3, Fa3'⟩
+        · rw [ite_eq_right h3]
+          by_cases h2 : k = i.val + 2
+          · subst h2; rw [ite_eq_left rfl, cast32 (lt_trans Ba2 (by decide))]; exact ⟨Ba2, Fa2'⟩
+          · rw [ite_eq_right h2]
+            by_cases h1 : k = i.val + 1
+            · subst h1; rw [ite_eq_left rfl, cast32 (lt_trans Ba1 (by decide))]; exact ⟨Ba1, Fa1'⟩
+            · rw [ite_eq_right h1]
+              by_cases h0 : k = i.val
+              · subst h0; rw [ite_eq_left rfl, cast32 (lt_trans hacc_lt (by decide))]; exact ⟨hacc_lt, hacc_F⟩
+              · rw [ite_eq_right h0]; exact hpr k (by omega)
+      · rintro ⟨pr, acc, i⟩ ⟨hi_ge, hi_le, hrem, hprl, hacc_lt, hacc_F, hpr⟩
+        dsimp only at hi_ge hi_le hrem hprl hacc_lt hacc_F hpr ⊢
+        have hnlt : ¬ i < lim := by change ¬ i.val < lim.val; omega
+        unfold koala_bear.batch_inv_prefixes_loop0.body
+        simp only [hnlt, ↓reduceIte]
+        exact ⟨(pr, acc, i), rfl, hi_ge, hi_le, hprl, hacc_lt, hacc_F, hpr⟩
+    dsimp only at hi1_ge hi1_le hp1_len hacc1_lt hacc1_F hp1
+    obtain ⟨⟨p2, acc2⟩, hloop1, hp2_len, hacc2_lt, hacc2_F, hp2⟩ :=
+      (tail_step p1 acc1 i1 hp1_len hi1_ge hi1_le hacc1_lt hacc1_F hp1).1
+    dsimp only at hp2_len hacc2_lt hacc2_F hp2
+    refine ⟨UScalar.cast .U32 acc2, p2, ?_, hp2_len,
+      by rw [cast32 (lt_trans hacc2_lt (by decide))]; exact hacc2_lt,
+      by rw [cast32 (lt_trans hacc2_lt (by decide))]; exact hacc2_F, hp2⟩
+    unfold koala_bear.batch_inv_prefixes
+    dsimp only [s0, acc0, lim, nU] at hN4 hloop0 hloop1
+    simp only [himu0, hx0, hN4, ↓reduceIte, lift, bind_ok, uncurry_pair, hloop0, hloop1]
+  · obtain ⟨⟨p1, acc1⟩, hloop2, hp1_len, hacc1_lt, hacc1_F, hp1⟩ :=
+      (tail_step s0 acc0 1#usize hs0_len (by change 1 ≤ (1#usize).val; decide) (by change 1 ≤ N; omega) hacc0_lt hacc0_F hs0_get).2
+    dsimp only at hp1_len hacc1_lt hacc1_F hp1
+    refine ⟨UScalar.cast .U32 acc1, p1, ?_, hp1_len,
+      by rw [cast32 (lt_trans hacc1_lt (by decide))]; exact hacc1_lt,
+      by rw [cast32 (lt_trans hacc1_lt (by decide))]; exact hacc1_F, hp1⟩
+    unfold koala_bear.batch_inv_prefixes
+    dsimp only [s0, acc0, nU] at hN4 hloop2
+    simp only [himu0, hx0, hN4, ↓reduceIte, lift, bind_ok, uncurry_pair, hloop2]
+
+private theorem prefProd_eq_zero_iff (xs : Slice koala_bear.KoalaBear)
+    (hxs : ∀ j < xs.val.length, (xs.val.getD j 0#u32).val < p) :
+    prefProd xs xs.val.length = 0 ↔ ∃ k < xs.val.length, (xs.val.getD k 0#u32).val = 0 := by
+  unfold prefProd
+  rw [Finset.prod_eq_zero_iff]
+  constructor
+  · rintro ⟨k, hk, h0⟩
+    have hk' := Finset.mem_range.mp hk
+    rw [ZMod.natCast_eq_zero_iff] at h0
+    exact ⟨k, hk', Nat.eq_zero_of_dvd_of_lt h0 (hxs k hk')⟩
+  · rintro ⟨k, hk, h0⟩
+    exact ⟨k, Finset.mem_range.mpr hk, by rw [h0]; rfl⟩
+
+/-- `batch_inv_into`: returns `false` iff length mismatch or some element is zero; otherwise `true` with
+every output canonical and `out[k] * xs[k] = 1` in `ZMod p`. -/
+private theorem batch_inv_into_core (xs out : Slice koala_bear.KoalaBear)
+    (hxs : ∀ j < xs.val.length, (xs.val.getD j 0#u32).val < p) :
+    ∃ (ok_b : Bool) (out' : Slice koala_bear.KoalaBear),
+      koala_bear.KoalaBear.batch_inv_into xs out = .ok (ok_b, out') ∧
+      out'.val.length = out.val.length ∧
+      (ok_b = true ↔ out.val.length = xs.val.length ∧ ∀ k < xs.val.length, (xs.val.getD k 0#u32).val ≠ 0) ∧
+      (ok_b = true → ∀ k < xs.val.length, (out'.val.getD k 0#u32).val < p ∧
+        ((out'.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
+  let N := xs.val.length
+  set nU := Slice.len xs
+  have hnU : nU.val = N := by rw [Slice.len_val, Slice.length]
+  by_cases hlen : (Slice.len out != nU) = true
+  · have hneq : out.val.length ≠ N := by
+      intro e
+      have hne : Slice.len out ≠ nU := bne_iff_ne.mp hlen
+      exact hne (UScalar.eq_of_val_eq (by rw [Slice.len_val, Slice.length, hnU, e]))
+    refine ⟨false, out, ?_, rfl, by constructor <;> intro h; exact absurd h (by decide); exact absurd h.1 hneq, by simp⟩
+    unfold koala_bear.KoalaBear.batch_inv_into; dsimp only [nU] at hlen; simp only [hlen, ↓reduceIte]
+  · have hlen_eq : out.val.length = N := by
+      have h : Slice.len out = nU := by
+        by_contra hne; exact hlen (bne_iff_ne.mpr hne)
+      have hv := congrArg UScalar.val h
+      rwa [Slice.len_val, Slice.length, hnU] at hv
+    by_cases hN0 : nU = 0#usize
+    · have hN0' : N = 0 := by rw [← hnU, hN0]; rfl
+      refine ⟨true, out, ?_, rfl, ⟨fun _ => ⟨hlen_eq, fun k hk => by omega⟩, fun _ => rfl⟩, fun _ k hk => by omega⟩
+      unfold koala_bear.KoalaBear.batch_inv_into; dsimp only [nU] at hlen hN0; rw [ite_eq_right hlen]; simp only [hN0, ↓reduceIte]
+    · have hNpos : 0 < N := by
+        by_contra h; apply hN0; exact UScalar.eq_of_val_eq (by rw [hnU]; change N = 0; omega)
+      obtain ⟨acc, out1, hpref, hout1_len, hacc_lt, hacc_F, hout1⟩ :=
+        batch_inv_prefixes_correct xs out hNpos (le_of_eq hlen_eq.symm) hxs
+      by_cases hacc0 : acc.val = 0
+      · have hinv0 := (try_inv_correct acc hacc_lt).1 hacc0
+        have hex0 : ∃ k < N, (xs.val.getD k 0#u32).val = 0 := by
+          rw [← prefProd_eq_zero_iff xs hxs, ← hacc_F, hacc0]; rfl
+        refine ⟨false, out1, ?_, hout1_len, ?_, by simp⟩
+        · unfold koala_bear.KoalaBear.batch_inv_into
+          dsimp only [nU] at hlen hN0
+          rw [ite_eq_right hlen]
+          simp only [hN0, ↓reduceIte, hpref, hinv0, bind_ok, uncurry_pair]
+        · constructor
+          · intro h; exact absurd h (by decide)
+          · rintro ⟨_, hnz⟩; obtain ⟨k, hk, h0⟩ := hex0; exact absurd h0 (hnz k hk)
+      · obtain ⟨v, hinv, Bv, Fv0, _⟩ := (try_inv_correct acc hacc_lt).2 hacc0
+        have Fv : (v.val : F) * (acc.val : F) = 1 := by rw [mul_comm]; exact Fv0
+        have hnz : ∀ k < N, (xs.val.getD k 0#u32).val ≠ 0 := by
+          intro k hk h0
+          have h0' : prefProd xs N = 0 := (prefProd_eq_zero_iff xs hxs).mpr ⟨k, hk, h0⟩
+          rw [← hacc_F] at h0'
+          have : (v.val : F) * 0 = 1 := by rw [← h0']; exact Fv
+          simp at this
+        have hinv_prod : (v.val : F) * prefProd xs N = 1 := by rwa [hacc_F] at Fv
+        -- Helper for one backward update at index j' = j - 1
+        have bstep : ∀ (o : Slice koala_bear.KoalaBear) (ia : U64) (j : Usize),
+            o.val.length = N → 1 < j.val → j.val ≤ N → ia.val < p →
+            (ia.val : F) = (v.val : F) * suffProd xs j.val N →
+            (∀ k < j.val, (o.val.getD k 0#u32).val < p ∧ ((o.val.getD k 0#u32).val : F) = prefProd xs k) →
+            (∀ k, j.val ≤ k → k < N → (o.val.getD k 0#u32).val < p ∧
+              ((o.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) →
+            ∃ (o' : Slice koala_bear.KoalaBear) (ia' : U64) (r : U64),
+              Slice.index_usize xs (Usize.wrapping_sub j 1#usize) = .ok (xs.val.getD (j.val - 1) 0#u32) ∧
+              Slice.index_usize o (Usize.wrapping_sub j 1#usize) = .ok (o.val.getD (j.val - 1) 0#u32) ∧
+              (core.num.U64.wrapping_mul (UScalar.cast .U64 (o.val.getD (j.val - 1) 0#u32)) ia % pU : Result U64) = .ok r ∧
+              Slice.update o (Usize.wrapping_sub j 1#usize) (UScalar.cast .U32 r) = .ok o' ∧
+              (core.num.U64.wrapping_mul ia (UScalar.cast .U64 (xs.val.getD (j.val - 1) 0#u32)) % pU : Result U64) = .ok ia' ∧
+              o'.val.length = N ∧ ia'.val < p ∧
+              (ia'.val : F) = (v.val : F) * suffProd xs (j.val - 1) N ∧
+              (∀ k < j.val - 1, (o'.val.getD k 0#u32).val < p ∧ ((o'.val.getD k 0#u32).val : F) = prefProd xs k) ∧
+              (∀ k, j.val - 1 ≤ k → k < N → (o'.val.getD k 0#u32).val < p ∧
+                ((o'.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
+          intro o ia j hol hj1 hjN hia_lt hia_F hlo hhi
+          have ej : (Usize.wrapping_sub j 1#usize).val = j.val - 1 := usize_sub_eq j 1#usize (by change 1 ≤ j.val; omega)
+          have hxi := inv_slice_idx xs (Usize.wrapping_sub j 1#usize) (by rw [ej]; omega)
+          have hoi := inv_slice_idx o (Usize.wrapping_sub j 1#usize) (by rw [ej, hol]; omega)
+          rw [ej] at hxi hoi
+          obtain ⟨r, hr, Br, Fr⟩ := mul_mod_step (UScalar.cast .U64 (o.val.getD (j.val - 1) 0#u32)) ia
+            (by rw [cast64]; exact (hlo _ (by omega)).1) hia_lt
+          obtain ⟨o', hu, ho'l, ho'g⟩ := inv_slice_upd o (Usize.wrapping_sub j 1#usize) (UScalar.cast .U32 r) (by rw [ej, hol]; omega)
+          obtain ⟨ia', hia', Bia', Fia'⟩ := mul_mod_step ia (UScalar.cast .U64 (xs.val.getD (j.val - 1) 0#u32))
+            hia_lt (by rw [cast64]; exact hxs _ (by omega))
+          refine ⟨o', ia', r, hxi, hoi, hr, hu, hia', by omega, Bia', ?_, ?_, ?_⟩
+          · rw [Fia', hia_F, cast64]
+            have hc := suff_cons xs (j := j.val - 1) (n := N) (by omega)
+            rw [show j.val - 1 + 1 = j.val by omega] at hc
+            rw [mul_assoc, mul_comm (suffProd xs j.val N), hc]
+          · intro k hk; rw [ho'g k, ej, ite_eq_right (by omega)]; exact hlo k (by omega)
+          · intro k hk1 hk2; rw [ho'g k, ej]
+            by_cases hkeq : k = j.val - 1
+            · subst hkeq; rw [if_pos rfl, cast32 (lt_trans Br (by decide))]
+              refine ⟨Br, ?_⟩
+              rw [Fr, cast64, (hlo _ (by omega)).2, hia_F]
+              have hc := suff_cons xs (j := j.val - 1) (n := N) (by omega)
+              rw [show j.val - 1 + 1 = j.val by omega] at hc
+              have hpms := pref_mul_suff xs (j := j.val - 1) (n := N) (by omega)
+              calc prefProd xs (j.val - 1) * ((v.val : F) * suffProd xs j.val N) * ((xs.val.getD (j.val - 1) 0#u32).val : F)
+                  = (v.val : F) * (prefProd xs (j.val - 1) * (((xs.val.getD (j.val - 1) 0#u32).val : F) * suffProd xs j.val N)) := by ring
+                _ = (v.val : F) * (prefProd xs (j.val - 1) * suffProd xs (j.val - 1) N) := by rw [hc]
+                _ = (v.val : F) * prefProd xs N := by rw [hpms]
+                _ = 1 := hinv_prod
+            · rw [ite_eq_right hkeq]; exact hhi k (by omega) hk2
+        -- Loop 0: 4-wide backward pass
+        set ia0 : U64 := UScalar.cast .U64 v
+        have hia0_lt : ia0.val < p := by rw [cast64]; exact Bv
+        have hia0_F : (ia0.val : F) = (v.val : F) * suffProd xs N N := by
+          rw [cast64]; unfold suffProd; simp
+        obtain ⟨⟨out2, ia1, j1⟩, hloop0, hj1_ge, hj1_le, hout2_len, hia1_lt, hia1_F, hout2_lo, hout2_hi⟩ :
+            ∃ y : Slice koala_bear.KoalaBear × U64 × Usize,
+              koala_bear.KoalaBear.batch_inv_into_loop0 xs out1 nU ia0 nU = .ok y ∧
+              1 ≤ y.2.2.val ∧ y.2.2.val ≤ N ∧ y.1.val.length = N ∧
+              y.2.1.val < p ∧ (y.2.1.val : F) = (v.val : F) * suffProd xs y.2.2.val N ∧
+              (∀ k < y.2.2.val, (y.1.val.getD k 0#u32).val < p ∧ ((y.1.val.getD k 0#u32).val : F) = prefProd xs k) ∧
+              (∀ k, y.2.2.val ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
+                ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
+          unfold koala_bear.KoalaBear.batch_inv_into_loop0
+          refine loop_spec (fun (x : Slice koala_bear.KoalaBear × U64 × Usize) => koala_bear.KoalaBear.batch_inv_into_loop0.body xs nU x.1 x.2.1 x.2.2)
+            (fun rem x => 1 ≤ x.2.2.val ∧ x.2.2.val ≤ N ∧ rem = (x.2.2.val - 1) / 4 ∧ x.1.val.length = N ∧
+              x.2.1.val < p ∧ (x.2.1.val : F) = (v.val : F) * suffProd xs x.2.2.val N ∧
+              (∀ k < x.2.2.val, (x.1.val.getD k 0#u32).val < p ∧ ((x.1.val.getD k 0#u32).val : F) = prefProd xs k) ∧
+              (∀ k, x.2.2.val ≤ k → k < N → (x.1.val.getD k 0#u32).val < p ∧
+                ((x.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1))
+            (fun y => 1 ≤ y.2.2.val ∧ y.2.2.val ≤ N ∧ y.1.val.length = N ∧
+              y.2.1.val < p ∧ (y.2.1.val : F) = (v.val : F) * suffProd xs y.2.2.val N ∧
+              (∀ k < y.2.2.val, (y.1.val.getD k 0#u32).val < p ∧ ((y.1.val.getD k 0#u32).val : F) = prefProd xs k) ∧
+              (∀ k, y.2.2.val ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
+                ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1))
+            ?_ ?_ ((N - 1) / 4) (out1, ia0, nU)
+            ⟨by dsimp only; rw [hnU]; omega, by dsimp only; rw [hnU], by dsimp only; rw [hnU],
+              by dsimp only; omega, hia0_lt, by dsimp only; rw [hnU]; exact hia0_F,
+              by dsimp only; rw [hnU]; exact hout1, fun k hk1 hk2 => by dsimp only at hk1; rw [hnU] at hk1; omega⟩
+          · rintro rem ⟨o, ia, j⟩ ⟨hj_ge, hj_le, hrem, hol, hia_lt, hia_F, hlo, hhi⟩
+            dsimp only at hj_ge hj_le hrem hol hia_lt hia_F hlo hhi ⊢
+            have hj5 : j ≥ 5#usize := by change 5 ≤ j.val; omega
+            have hjn : j ≤ nU := by change j.val ≤ nU.val; omega
+            have es1 : (Usize.wrapping_sub j 1#usize).val = j.val - 1 := usize_sub_eq j 1#usize (by change 1 ≤ j.val; omega)
+            have es2 : (Usize.wrapping_sub j 2#usize).val = j.val - 2 := usize_sub_eq j 2#usize (by change 2 ≤ j.val; omega)
+            have es3 : (Usize.wrapping_sub j 3#usize).val = j.val - 3 := usize_sub_eq j 3#usize (by change 3 ≤ j.val; omega)
+            have es4 : (Usize.wrapping_sub j 4#usize).val = j.val - 4 := usize_sub_eq j 4#usize (by change 4 ≤ j.val; omega)
+            set jm1 := Usize.wrapping_sub j 1#usize
+            set jm2 := Usize.wrapping_sub j 2#usize
+            set jm3 := Usize.wrapping_sub j 3#usize
+            have ej2 : Usize.wrapping_sub jm1 1#usize = jm2 := UScalar.eq_of_val_eq (by
+              rw [usize_sub_eq jm1 1#usize (by change 1 ≤ jm1.val; rw [es1]; omega), es1, es2]; change j.val - 1 - 1 = j.val - 2; omega)
+            have ej3 : Usize.wrapping_sub jm2 1#usize = jm3 := UScalar.eq_of_val_eq (by
+              rw [usize_sub_eq jm2 1#usize (by change 1 ≤ jm2.val; rw [es2]; omega), es2, es3]; change j.val - 2 - 1 = j.val - 3; omega)
+            have ej4 : Usize.wrapping_sub jm3 1#usize = Usize.wrapping_sub j 4#usize := UScalar.eq_of_val_eq (by
+              rw [usize_sub_eq jm3 1#usize (by change 1 ≤ jm3.val; rw [es3]; omega), es3, es4]; change j.val - 3 - 1 = j.val - 4; omega)
+            obtain ⟨o1, ia1, r0, hx0, ho0, hr0, hu0, hia1, hl1, Bi1, Fi1, hlo1, hhi1⟩ :=
+              bstep o ia j hol (by omega) hj_le hia_lt hia_F hlo hhi
+            obtain ⟨o2, ia2, r1, hx1, ho1, hr1, hu1, hia2, hl2, Bi2, Fi2, hlo2, hhi2⟩ :=
+              bstep o1 ia1 jm1 hl1 (by rw [es1]; omega) (by rw [es1]; omega) Bi1 (by rw [es1]; exact Fi1)
+                (by rw [es1]; exact hlo1) (by rw [es1]; exact hhi1)
+            rw [es1, show j.val - 1 - 1 = j.val - 2 by omega] at hx1 ho1 hr1 hia2 Fi2 hlo2 hhi2
+            obtain ⟨o3, ia3, r2, hx2, ho2, hr2, hu2, hia3, hl3, Bi3, Fi3, hlo3, hhi3⟩ :=
+              bstep o2 ia2 jm2 hl2 (by rw [es2]; omega) (by rw [es2]; omega) Bi2 (by rw [es2]; exact Fi2)
+                (by rw [es2]; exact hlo2) (by rw [es2]; exact hhi2)
+            rw [es2, show j.val - 2 - 1 = j.val - 3 by omega] at hx2 ho2 hr2 hia3 Fi3 hlo3 hhi3
+            obtain ⟨o4, ia4, r3, hx3, ho3, hr3, hu3, hia4, hl4, Bi4, Fi4, hlo4, hhi4⟩ :=
+              bstep o3 ia3 jm3 hl3 (by rw [es3]; omega) (by rw [es3]; omega) Bi3 (by rw [es3]; exact Fi3)
+                (by rw [es3]; exact hlo3) (by rw [es3]; exact hhi3)
+            rw [es3, show j.val - 3 - 1 = j.val - 4 by omega] at hx3 ho3 hr3 hia4 Fi4 hlo4 hhi4
+            rw [ej2] at hx1 ho1 hu1; rw [ej3] at hx2 ho2 hu2; rw [ej4] at hx3 ho3 hu3
+            dsimp only [jm1, jm2, jm3] at hx1 ho1 hu1 hx2 ho2 hu2 hx3 ho3 hu3
+            unfold koala_bear.KoalaBear.batch_inv_into_loop0.body
+            simp only [hj5, hjn, ↓reduceIte, p64_ok, lift, bind_ok,
+              hx0, ho0, hr0, hu0, hia1, hx1, ho1, hr1, hu1, hia2, hx2, ho2, hr2, hu2, hia3, hx3, ho3, hr3, hu3, hia4]
+            refine ⟨(o4, ia4, Usize.wrapping_sub j 4#usize), rfl, by dsimp only; rw [es4]; omega, by dsimp only; rw [es4]; omega,
+              by dsimp only; rw [es4]; omega, hl4, Bi4, by dsimp only; rw [es4]; exact Fi4,
+              by dsimp only; rw [es4]; exact hlo4, by dsimp only; rw [es4]; exact hhi4⟩
+          · rintro ⟨o, ia, j⟩ ⟨hj_ge, hj_le, hrem, hol, hia_lt, hia_F, hlo, hhi⟩
+            dsimp only at hj_ge hj_le hrem hol hia_lt hia_F hlo hhi ⊢
+            have hlt5 : ¬ j ≥ 5#usize := by change ¬ 5 ≤ j.val; omega
+            unfold koala_bear.KoalaBear.batch_inv_into_loop0.body
+            simp only [hlt5, ↓reduceIte]
+            exact ⟨(o, ia, j), rfl, hj_ge, hj_le, hol, hia_lt, hia_F, hlo, hhi⟩
+        dsimp only at hj1_ge hj1_le hout2_len hia1_lt hia1_F hout2_lo hout2_hi
+        -- Loop 1: scalar backward tail
+        obtain ⟨⟨out3, ia2⟩, hloop1, hout3_len, hia2_lt, hia2_F, hout3_hi⟩ :
+            ∃ y : Slice koala_bear.KoalaBear × U64,
+              koala_bear.KoalaBear.batch_inv_into_loop1 xs out2 nU ia1 j1 = .ok y ∧
+              y.1.val.length = N ∧ y.2.val < p ∧ (y.2.val : F) = (v.val : F) * suffProd xs 1 N ∧
+              (∀ k, 1 ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
+                ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
+          unfold koala_bear.KoalaBear.batch_inv_into_loop1
+          refine loop_spec (fun (x : Slice koala_bear.KoalaBear × U64 × Usize) => koala_bear.KoalaBear.batch_inv_into_loop1.body xs nU x.1 x.2.1 x.2.2)
+            (fun rem x => 1 ≤ x.2.2.val ∧ x.2.2.val ≤ N ∧ rem = x.2.2.val - 1 ∧ x.1.val.length = N ∧
+              x.2.1.val < p ∧ (x.2.1.val : F) = (v.val : F) * suffProd xs x.2.2.val N ∧
+              (∀ k < x.2.2.val, (x.1.val.getD k 0#u32).val < p ∧ ((x.1.val.getD k 0#u32).val : F) = prefProd xs k) ∧
+              (∀ k, x.2.2.val ≤ k → k < N → (x.1.val.getD k 0#u32).val < p ∧
+                ((x.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1))
+            (fun y => y.1.val.length = N ∧ y.2.val < p ∧ (y.2.val : F) = (v.val : F) * suffProd xs 1 N ∧
+              (∀ k, 1 ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
+                ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1))
+            ?_ ?_ (j1.val - 1) (out2, ia1, j1)
+            ⟨hj1_ge, hj1_le, rfl, hout2_len, hia1_lt, hia1_F, hout2_lo, hout2_hi⟩
+          · rintro rem ⟨o, ia, j⟩ ⟨hj_ge, hj_le, hrem, hol, hia_lt, hia_F, hlo, hhi⟩
+            dsimp only at hj_ge hj_le hrem hol hia_lt hia_F hlo hhi ⊢
+            have hj1 : j > 1#usize := by change 1 < j.val; omega
+            have hjn : j ≤ nU := by change j.val ≤ nU.val; omega
+            have es1 : (Usize.wrapping_sub j 1#usize).val = j.val - 1 := usize_sub_eq j 1#usize (by change 1 ≤ j.val; omega)
+            obtain ⟨o', ia', r, hx, ho, hr, hu, hia', hl', Bi', Fi', hlo', hhi'⟩ :=
+              bstep o ia j hol (by omega) hj_le hia_lt hia_F hlo hhi
+            unfold koala_bear.KoalaBear.batch_inv_into_loop1.body
+            simp only [hj1, hjn, ↓reduceIte, p64_ok, lift, bind_ok, hx, ho, hr, hu, hia']
+            exact ⟨(o', ia', Usize.wrapping_sub j 1#usize), rfl, by dsimp only; rw [es1]; omega, by dsimp only; rw [es1]; omega,
+              by dsimp only; rw [es1]; omega, hl', Bi', by dsimp only; rw [es1]; exact Fi', by dsimp only; rw [es1]; exact hlo', by dsimp only; rw [es1]; exact hhi'⟩
+          · rintro ⟨o, ia, j⟩ ⟨hj_ge, hj_le, hrem, hol, hia_lt, hia_F, hlo, hhi⟩
+            dsimp only at hj_ge hj_le hrem hol hia_lt hia_F hlo hhi ⊢
+            have hng : ¬ j > 1#usize := by change ¬ 1 < j.val; omega
+            have hj_eq : j.val = 1 := by omega
+            unfold koala_bear.KoalaBear.batch_inv_into_loop1.body
+            simp only [hng, ↓reduceIte]
+            exact ⟨(o, ia), rfl, hol, hia_lt, by rwa [hj_eq] at hia_F, by rwa [hj_eq] at hhi⟩
+        dsimp only at hout3_len hia2_lt hia2_F hout3_hi
+        obtain ⟨out4, hu0, hout4_len, hout4_get⟩ := inv_slice_upd out3 0#usize (UScalar.cast .U32 ia2) (by change 0 < _; omega)
+        refine ⟨true, out4, ?_, by omega, ⟨fun _ => ⟨hlen_eq, hnz⟩, fun _ => rfl⟩, ?_⟩
+        · unfold koala_bear.KoalaBear.batch_inv_into
+          dsimp only [nU, ia0] at hlen hN0 hloop0 hloop1
+          rw [ite_eq_right hlen]
+          simp only [hN0, ↓reduceIte, hpref, hinv, lift, bind_ok, uncurry_pair, hloop0, hloop1, hu0]
+        · intro _ k hk; rw [hout4_get k]
+          by_cases hk0 : k = 0
+          · subst hk0; simp only [show (0#usize).val = 0 from rfl, ↓reduceIte]
+            rw [cast32 (lt_trans hia2_lt (by decide))]
+            refine ⟨hia2_lt, ?_⟩
+            rw [hia2_F]
+            have hc := suff_cons xs (j := 0) (n := N) hNpos
+            have hs0 : suffProd xs 0 N = prefProd xs N := by
+              have h := pref_mul_suff xs (j := 0) (n := N) (Nat.zero_le N)
+              unfold prefProd at h; simp only [Finset.range_zero, Finset.prod_empty, one_mul] at h; exact h
+            calc (v.val : F) * suffProd xs 1 N * ((xs.val.getD 0 0#u32).val : F)
+                = (v.val : F) * (((xs.val.getD 0 0#u32).val : F) * suffProd xs 1 N) := by ring
+              _ = (v.val : F) * suffProd xs 0 N := by rw [hc]
+              _ = (v.val : F) * prefProd xs N := by rw [hs0]
+              _ = 1 := hinv_prod
+          · rw [ite_eq_right (by change k ≠ 0; exact hk0)]; exact hout3_hi k (by omega) hk
+
+/-- `batch_inv`: returns `false` (leaving `xs` unchanged) iff `scratch.len < xs.len` or some
+element is zero; otherwise `true` with every `xs'[k]` canonical and `xs'[k] * xs[k] = 1` in `ZMod p`. -/
+private theorem batch_inv_core (xs scratch : Slice koala_bear.KoalaBear)
+    (hxs : ∀ j < xs.val.length, (xs.val.getD j 0#u32).val < p) :
+    ∃ (ok_b : Bool) (xs' scratch' : Slice koala_bear.KoalaBear),
+      koala_bear.KoalaBear.batch_inv xs scratch = .ok (ok_b, xs', scratch') ∧
+      xs'.val.length = xs.val.length ∧
+      (ok_b = true ↔ xs.val.length ≤ scratch.val.length ∧ ∀ k < xs.val.length, (xs.val.getD k 0#u32).val ≠ 0) ∧
+      (ok_b = false → xs' = xs) ∧
+      (ok_b = true → ∀ k < xs.val.length, (xs'.val.getD k 0#u32).val < p ∧
+        ((xs'.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
+  let N := xs.val.length
+  set nU := Slice.len xs
+  have hnU : nU.val = N := by rw [Slice.len_val, Slice.length]
+  by_cases hlen : Slice.len scratch < nU
+  · have hlt : scratch.val.length < N := by
+      change (Slice.len scratch).val < nU.val at hlen; rwa [Slice.len_val, Slice.length, hnU] at hlen
+    refine ⟨false, xs, scratch, ?_, rfl, by constructor <;> intro h <;> [exact absurd h (by decide); omega], fun _ => rfl, by simp⟩
+    unfold koala_bear.KoalaBear.batch_inv; dsimp only [nU] at hlen; simp only [hlen, ↓reduceIte]
+  · have hlen_ge : N ≤ scratch.val.length := by
+      have h : ¬ (Slice.len scratch).val < nU.val := hlen
+      rw [Slice.len_val, Slice.length, hnU] at h; omega
+    by_cases hN0 : nU = 0#usize
+    · have hN0' : N = 0 := by rw [← hnU, hN0]; rfl
+      refine ⟨true, xs, scratch, ?_, rfl, ⟨fun _ => ⟨hlen_ge, fun k hk => by omega⟩, fun _ => rfl⟩, by simp, fun _ k hk => by omega⟩
+      unfold koala_bear.KoalaBear.batch_inv; dsimp only [nU] at hlen hN0; rw [ite_eq_right hlen]; simp only [hN0, ↓reduceIte]
+    · have hNpos : 0 < N := by
+        by_contra h; apply hN0; exact UScalar.eq_of_val_eq (by rw [hnU]; change N = 0; omega)
+      obtain ⟨acc, scr1, hpref, hscr1_len, hacc_lt, hacc_F, hscr1⟩ :=
+        batch_inv_prefixes_correct xs scratch hNpos hlen_ge hxs
+      by_cases hacc0 : acc.val = 0
+      · have hinv0 := (try_inv_correct acc hacc_lt).1 hacc0
+        have hex0 : ∃ k < N, (xs.val.getD k 0#u32).val = 0 := by
+          rw [← prefProd_eq_zero_iff xs hxs, ← hacc_F, hacc0]; rfl
+        refine ⟨false, xs, scr1, ?_, rfl, ?_, fun _ => rfl, by simp⟩
+        · unfold koala_bear.KoalaBear.batch_inv
+          dsimp only [nU] at hlen hN0
+          simp only [hlen, ↓reduceIte, hN0, hpref, hinv0, bind_ok, uncurry_pair]
+        · constructor
+          · intro h; exact absurd h (by decide)
+          · rintro ⟨_, hnz⟩; obtain ⟨k, hk, h0⟩ := hex0; exact absurd h0 (hnz k hk)
+      · obtain ⟨v, hinv, Bv, Fv0, _⟩ := (try_inv_correct acc hacc_lt).2 hacc0
+        have Fv : (v.val : F) * (acc.val : F) = 1 := by rw [mul_comm]; exact Fv0
+        have hnz : ∀ k < N, (xs.val.getD k 0#u32).val ≠ 0 := by
+          intro k hk h0
+          have h0' : prefProd xs N = 0 := (prefProd_eq_zero_iff xs hxs).mpr ⟨k, hk, h0⟩
+          rw [← hacc_F] at h0'
+          have : (v.val : F) * 0 = 1 := by rw [← h0']; exact Fv
+          simp at this
+        have hinv_prod : (v.val : F) * prefProd xs N = 1 := by rwa [hacc_F] at Fv
+        -- Helper for one in-place backward step at j - 1
+        have bstep : ∀ (x : Slice koala_bear.KoalaBear) (ia : U64) (j : Usize),
+            x.val.length = N → 1 < j.val → j.val ≤ N → ia.val < p →
+            (ia.val : F) = (v.val : F) * suffProd xs j.val N →
+            (∀ k < j.val, x.val.getD k 0#u32 = xs.val.getD k 0#u32) →
+            (∀ k, j.val ≤ k → k < N → (x.val.getD k 0#u32).val < p ∧
+              ((x.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) →
+            ∃ (x' : Slice koala_bear.KoalaBear) (ia' : U64) (r : U64),
+              Slice.index_usize x (Usize.wrapping_sub j 1#usize) = .ok (xs.val.getD (j.val - 1) 0#u32) ∧
+              Slice.index_usize scr1 (Usize.wrapping_sub j 1#usize) = .ok (scr1.val.getD (j.val - 1) 0#u32) ∧
+              (core.num.U64.wrapping_mul (UScalar.cast .U64 (scr1.val.getD (j.val - 1) 0#u32)) ia % pU : Result U64) = .ok r ∧
+              Slice.update x (Usize.wrapping_sub j 1#usize) (UScalar.cast .U32 r) = .ok x' ∧
+              (core.num.U64.wrapping_mul ia (UScalar.cast .U64 (xs.val.getD (j.val - 1) 0#u32)) % pU : Result U64) = .ok ia' ∧
+              x'.val.length = N ∧ ia'.val < p ∧
+              (ia'.val : F) = (v.val : F) * suffProd xs (j.val - 1) N ∧
+              (∀ k < j.val - 1, x'.val.getD k 0#u32 = xs.val.getD k 0#u32) ∧
+              (∀ k, j.val - 1 ≤ k → k < N → (x'.val.getD k 0#u32).val < p ∧
+                ((x'.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
+          intro x ia j hxl hj1 hjN hia_lt hia_F hlo hhi
+          have ej : (Usize.wrapping_sub j 1#usize).val = j.val - 1 := usize_sub_eq j 1#usize (by change 1 ≤ j.val; omega)
+          have hxi := inv_slice_idx x (Usize.wrapping_sub j 1#usize) (by rw [ej, hxl]; omega)
+          have hpi := inv_slice_idx scr1 (Usize.wrapping_sub j 1#usize) (by rw [ej, hscr1_len]; omega)
+          rw [ej, hlo _ (by omega)] at hxi; rw [ej] at hpi
+          obtain ⟨r, hr, Br, Fr⟩ := mul_mod_step (UScalar.cast .U64 (scr1.val.getD (j.val - 1) 0#u32)) ia
+            (by rw [cast64]; exact (hscr1 _ (by omega)).1) hia_lt
+          obtain ⟨x', hu, hx'l, hx'g⟩ := inv_slice_upd x (Usize.wrapping_sub j 1#usize) (UScalar.cast .U32 r) (by rw [ej, hxl]; omega)
+          obtain ⟨ia', hia', Bia', Fia'⟩ := mul_mod_step ia (UScalar.cast .U64 (xs.val.getD (j.val - 1) 0#u32))
+            hia_lt (by rw [cast64]; exact hxs _ (by omega))
+          refine ⟨x', ia', r, hxi, hpi, hr, hu, hia', by omega, Bia', ?_, ?_, ?_⟩
+          · rw [Fia', hia_F, cast64]
+            have hc := suff_cons xs (j := j.val - 1) (n := N) (by omega)
+            rw [show j.val - 1 + 1 = j.val by omega] at hc
+            rw [mul_assoc, mul_comm (suffProd xs j.val N), hc]
+          · intro k hk; rw [hx'g k, ej, ite_eq_right (by omega)]; exact hlo k (by omega)
+          · intro k hk1 hk2; rw [hx'g k, ej]
+            by_cases hkeq : k = j.val - 1
+            · subst hkeq; rw [if_pos rfl, cast32 (lt_trans Br (by decide))]
+              refine ⟨Br, ?_⟩
+              rw [Fr, cast64, (hscr1 _ (by omega)).2, hia_F]
+              have hc := suff_cons xs (j := j.val - 1) (n := N) (by omega)
+              rw [show j.val - 1 + 1 = j.val by omega] at hc
+              have hpms := pref_mul_suff xs (j := j.val - 1) (n := N) (by omega)
+              calc prefProd xs (j.val - 1) * ((v.val : F) * suffProd xs j.val N) * ((xs.val.getD (j.val - 1) 0#u32).val : F)
+                  = (v.val : F) * (prefProd xs (j.val - 1) * (((xs.val.getD (j.val - 1) 0#u32).val : F) * suffProd xs j.val N)) := by ring
+                _ = (v.val : F) * (prefProd xs (j.val - 1) * suffProd xs (j.val - 1) N) := by rw [hc]
+                _ = (v.val : F) * prefProd xs N := by rw [hpms]
+                _ = 1 := hinv_prod
+            · rw [ite_eq_right hkeq]; exact hhi k (by omega) hk2
+        -- Loop 0: 4-wide in-place backward pass
+        set ia0 : U64 := UScalar.cast .U64 v
+        have hia0_lt : ia0.val < p := by rw [cast64]; exact Bv
+        have hia0_F : (ia0.val : F) = (v.val : F) * suffProd xs N N := by
+          rw [cast64]; unfold suffProd; simp
+        obtain ⟨⟨xs1, ia1, j1⟩, hloop0, hj1_ge, hj1_le, hxs1_len, hia1_lt, hia1_F, hxs1_lo, hxs1_hi⟩ :
+            ∃ y : Slice koala_bear.KoalaBear × U64 × Usize,
+              koala_bear.batch_inv_finish_in_place_loop0 xs scr1 nU ia0 nU = .ok y ∧
+              1 ≤ y.2.2.val ∧ y.2.2.val ≤ N ∧ y.1.val.length = N ∧
+              y.2.1.val < p ∧ (y.2.1.val : F) = (v.val : F) * suffProd xs y.2.2.val N ∧
+              (∀ k < y.2.2.val, y.1.val.getD k 0#u32 = xs.val.getD k 0#u32) ∧
+              (∀ k, y.2.2.val ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
+                ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
+          unfold koala_bear.batch_inv_finish_in_place_loop0
+          refine loop_spec (fun (x : Slice koala_bear.KoalaBear × U64 × Usize) => koala_bear.batch_inv_finish_in_place_loop0.body scr1 nU x.1 x.2.1 x.2.2)
+            (fun rem x => 1 ≤ x.2.2.val ∧ x.2.2.val ≤ N ∧ rem = (x.2.2.val - 1) / 4 ∧ x.1.val.length = N ∧
+              x.2.1.val < p ∧ (x.2.1.val : F) = (v.val : F) * suffProd xs x.2.2.val N ∧
+              (∀ k < x.2.2.val, x.1.val.getD k 0#u32 = xs.val.getD k 0#u32) ∧
+              (∀ k, x.2.2.val ≤ k → k < N → (x.1.val.getD k 0#u32).val < p ∧
+                ((x.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1))
+            (fun y => 1 ≤ y.2.2.val ∧ y.2.2.val ≤ N ∧ y.1.val.length = N ∧
+              y.2.1.val < p ∧ (y.2.1.val : F) = (v.val : F) * suffProd xs y.2.2.val N ∧
+              (∀ k < y.2.2.val, y.1.val.getD k 0#u32 = xs.val.getD k 0#u32) ∧
+              (∀ k, y.2.2.val ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
+                ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1))
+            ?_ ?_ ((N - 1) / 4) (xs, ia0, nU)
+            ⟨by dsimp only; rw [hnU]; omega, by dsimp only; rw [hnU], by dsimp only; rw [hnU],
+              rfl, hia0_lt, by dsimp only; rw [hnU]; exact hia0_F,
+              fun _ _ => rfl, fun k hk1 hk2 => by dsimp only at hk1; rw [hnU] at hk1; omega⟩
+          · rintro rem ⟨x, ia, j⟩ ⟨hj_ge, hj_le, hrem, hxl, hia_lt, hia_F, hlo, hhi⟩
+            dsimp only at hj_ge hj_le hrem hxl hia_lt hia_F hlo hhi ⊢
+            have hj5 : j ≥ 5#usize := by change 5 ≤ j.val; omega
+            have hjn : j ≤ nU := by change j.val ≤ nU.val; omega
+            have es1 : (Usize.wrapping_sub j 1#usize).val = j.val - 1 := usize_sub_eq j 1#usize (by change 1 ≤ j.val; omega)
+            have es2 : (Usize.wrapping_sub j 2#usize).val = j.val - 2 := usize_sub_eq j 2#usize (by change 2 ≤ j.val; omega)
+            have es3 : (Usize.wrapping_sub j 3#usize).val = j.val - 3 := usize_sub_eq j 3#usize (by change 3 ≤ j.val; omega)
+            have es4 : (Usize.wrapping_sub j 4#usize).val = j.val - 4 := usize_sub_eq j 4#usize (by change 4 ≤ j.val; omega)
+            set jm1 := Usize.wrapping_sub j 1#usize
+            set jm2 := Usize.wrapping_sub j 2#usize
+            set jm3 := Usize.wrapping_sub j 3#usize
+            have ej2 : Usize.wrapping_sub jm1 1#usize = jm2 := UScalar.eq_of_val_eq (by
+              rw [usize_sub_eq jm1 1#usize (by change 1 ≤ jm1.val; rw [es1]; omega), es1, es2]; change j.val - 1 - 1 = j.val - 2; omega)
+            have ej3 : Usize.wrapping_sub jm2 1#usize = jm3 := UScalar.eq_of_val_eq (by
+              rw [usize_sub_eq jm2 1#usize (by change 1 ≤ jm2.val; rw [es2]; omega), es2, es3]; change j.val - 2 - 1 = j.val - 3; omega)
+            have ej4 : Usize.wrapping_sub jm3 1#usize = Usize.wrapping_sub j 4#usize := UScalar.eq_of_val_eq (by
+              rw [usize_sub_eq jm3 1#usize (by change 1 ≤ jm3.val; rw [es3]; omega), es3, es4]; change j.val - 3 - 1 = j.val - 4; omega)
+            obtain ⟨x1, ia1, r0, hx0, hp0, hr0, hu0, hia1, hl1, Bi1, Fi1, hlo1, hhi1⟩ :=
+              bstep x ia j hxl (by omega) hj_le hia_lt hia_F hlo hhi
+            obtain ⟨x2, ia2, r1, hx1, hp1, hr1, hu1, hia2, hl2, Bi2, Fi2, hlo2, hhi2⟩ :=
+              bstep x1 ia1 jm1 hl1 (by rw [es1]; omega) (by rw [es1]; omega) Bi1 (by rw [es1]; exact Fi1)
+                (by rw [es1]; exact hlo1) (by rw [es1]; exact hhi1)
+            rw [es1, show j.val - 1 - 1 = j.val - 2 by omega] at hx1 hp1 hr1 hia2 Fi2 hlo2 hhi2
+            obtain ⟨x3, ia3, r2, hx2, hp2, hr2, hu2, hia3, hl3, Bi3, Fi3, hlo3, hhi3⟩ :=
+              bstep x2 ia2 jm2 hl2 (by rw [es2]; omega) (by rw [es2]; omega) Bi2 (by rw [es2]; exact Fi2)
+                (by rw [es2]; exact hlo2) (by rw [es2]; exact hhi2)
+            rw [es2, show j.val - 2 - 1 = j.val - 3 by omega] at hx2 hp2 hr2 hia3 Fi3 hlo3 hhi3
+            obtain ⟨x4, ia4, r3, hx3, hp3, hr3, hu3, hia4, hl4, Bi4, Fi4, hlo4, hhi4⟩ :=
+              bstep x3 ia3 jm3 hl3 (by rw [es3]; omega) (by rw [es3]; omega) Bi3 (by rw [es3]; exact Fi3)
+                (by rw [es3]; exact hlo3) (by rw [es3]; exact hhi3)
+            rw [es3, show j.val - 3 - 1 = j.val - 4 by omega] at hx3 hp3 hr3 hia4 Fi4 hlo4 hhi4
+            rw [ej2] at hx1 hp1 hu1; rw [ej3] at hx2 hp2 hu2; rw [ej4] at hx3 hp3 hu3
+            dsimp only [jm1, jm2, jm3] at hx1 hp1 hu1 hx2 hp2 hu2 hx3 hp3 hu3
+            unfold koala_bear.batch_inv_finish_in_place_loop0.body
+            simp only [hj5, hjn, ↓reduceIte, p64_ok, lift, bind_ok,
+              hx0, hp0, hr0, hu0, hia1, hx1, hp1, hr1, hu1, hia2, hx2, hp2, hr2, hu2, hia3, hx3, hp3, hr3, hu3, hia4]
+            refine ⟨(x4, ia4, Usize.wrapping_sub j 4#usize), rfl, by dsimp only; rw [es4]; omega, by dsimp only; rw [es4]; omega,
+              by dsimp only; rw [es4]; omega, hl4, Bi4, by dsimp only; rw [es4]; exact Fi4,
+              by dsimp only; rw [es4]; exact hlo4, by dsimp only; rw [es4]; exact hhi4⟩
+          · rintro ⟨x, ia, j⟩ ⟨hj_ge, hj_le, hrem, hxl, hia_lt, hia_F, hlo, hhi⟩
+            dsimp only at hj_ge hj_le hrem hxl hia_lt hia_F hlo hhi ⊢
+            have hlt5 : ¬ j ≥ 5#usize := by change ¬ 5 ≤ j.val; omega
+            unfold koala_bear.batch_inv_finish_in_place_loop0.body
+            simp only [hlt5, ↓reduceIte]
+            exact ⟨(x, ia, j), rfl, hj_ge, hj_le, hxl, hia_lt, hia_F, hlo, hhi⟩
+        dsimp only at hj1_ge hj1_le hxs1_len hia1_lt hia1_F hxs1_lo hxs1_hi
+        -- Loop 1: scalar in-place backward tail
+        obtain ⟨⟨xs2, ia2⟩, hloop1, hxs2_len, hia2_lt, hia2_F, hxs2_hi⟩ :
+            ∃ y : Slice koala_bear.KoalaBear × U64,
+              koala_bear.batch_inv_finish_in_place_loop1 xs1 scr1 nU ia1 j1 = .ok y ∧
+              y.1.val.length = N ∧ y.2.val < p ∧ (y.2.val : F) = (v.val : F) * suffProd xs 1 N ∧
+              (∀ k, 1 ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
+                ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1) := by
+          unfold koala_bear.batch_inv_finish_in_place_loop1
+          refine loop_spec (fun (x : Slice koala_bear.KoalaBear × U64 × Usize) => koala_bear.batch_inv_finish_in_place_loop1.body scr1 nU x.1 x.2.1 x.2.2)
+            (fun rem x => 1 ≤ x.2.2.val ∧ x.2.2.val ≤ N ∧ rem = x.2.2.val - 1 ∧ x.1.val.length = N ∧
+              x.2.1.val < p ∧ (x.2.1.val : F) = (v.val : F) * suffProd xs x.2.2.val N ∧
+              (∀ k < x.2.2.val, x.1.val.getD k 0#u32 = xs.val.getD k 0#u32) ∧
+              (∀ k, x.2.2.val ≤ k → k < N → (x.1.val.getD k 0#u32).val < p ∧
+                ((x.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1))
+            (fun y => y.1.val.length = N ∧ y.2.val < p ∧ (y.2.val : F) = (v.val : F) * suffProd xs 1 N ∧
+              (∀ k, 1 ≤ k → k < N → (y.1.val.getD k 0#u32).val < p ∧
+                ((y.1.val.getD k 0#u32).val : F) * ((xs.val.getD k 0#u32).val : F) = 1))
+            ?_ ?_ (j1.val - 1) (xs1, ia1, j1)
+            ⟨hj1_ge, hj1_le, rfl, hxs1_len, hia1_lt, hia1_F, hxs1_lo, hxs1_hi⟩
+          · rintro rem ⟨x, ia, j⟩ ⟨hj_ge, hj_le, hrem, hxl, hia_lt, hia_F, hlo, hhi⟩
+            dsimp only at hj_ge hj_le hrem hxl hia_lt hia_F hlo hhi ⊢
+            have hj1 : j > 1#usize := by change 1 < j.val; omega
+            have hjn : j ≤ nU := by change j.val ≤ nU.val; omega
+            have es1 : (Usize.wrapping_sub j 1#usize).val = j.val - 1 := usize_sub_eq j 1#usize (by change 1 ≤ j.val; omega)
+            obtain ⟨x', ia', r, hx, hp', hr, hu, hia', hl', Bi', Fi', hlo', hhi'⟩ :=
+              bstep x ia j hxl (by omega) hj_le hia_lt hia_F hlo hhi
+            unfold koala_bear.batch_inv_finish_in_place_loop1.body
+            simp only [hj1, hjn, ↓reduceIte, p64_ok, lift, bind_ok, hx, hp', hr, hu, hia']
+            exact ⟨(x', ia', Usize.wrapping_sub j 1#usize), rfl, by dsimp only; rw [es1]; omega, by dsimp only; rw [es1]; omega,
+              by dsimp only; rw [es1]; omega, hl', Bi', by dsimp only; rw [es1]; exact Fi', by dsimp only; rw [es1]; exact hlo', by dsimp only; rw [es1]; exact hhi'⟩
+          · rintro ⟨x, ia, j⟩ ⟨hj_ge, hj_le, hrem, hxl, hia_lt, hia_F, hlo, hhi⟩
+            dsimp only at hj_ge hj_le hrem hxl hia_lt hia_F hlo hhi ⊢
+            have hng : ¬ j > 1#usize := by change ¬ 1 < j.val; omega
+            have hj_eq : j.val = 1 := by omega
+            unfold koala_bear.batch_inv_finish_in_place_loop1.body
+            simp only [hng, ↓reduceIte]
+            exact ⟨(x, ia), rfl, hxl, hia_lt, by rwa [hj_eq] at hia_F, by rwa [hj_eq] at hhi⟩
+        dsimp only at hxs2_len hia2_lt hia2_F hxs2_hi
+        obtain ⟨xs3, hu0, hxs3_len, hxs3_get⟩ := inv_slice_upd xs2 0#usize (UScalar.cast .U32 ia2) (by change 0 < _; omega)
+        have hfin : koala_bear.batch_inv_finish_in_place xs scr1 v = .ok xs3 := by
+          unfold koala_bear.batch_inv_finish_in_place
+          dsimp only [nU, ia0] at hloop0 hloop1
+          simp only [lift, bind_ok, uncurry_pair, hloop0, hloop1, hu0]
+        refine ⟨true, xs3, scr1, ?_, by omega, ⟨fun _ => ⟨hlen_ge, hnz⟩, fun _ => rfl⟩, by simp, ?_⟩
+        · unfold koala_bear.KoalaBear.batch_inv
+          dsimp only [nU] at hlen hN0
+          rw [ite_eq_right hlen]
+          simp only [hN0, ↓reduceIte, hpref, hinv, hfin, bind_ok, uncurry_pair]
+        · intro _ k hk; rw [hxs3_get k]
+          by_cases hk0 : k = 0
+          · subst hk0; simp only [show (0#usize).val = 0 from rfl, ↓reduceIte]
+            rw [cast32 (lt_trans hia2_lt (by decide))]
+            refine ⟨hia2_lt, ?_⟩
+            rw [hia2_F]
+            have hc := suff_cons xs (j := 0) (n := N) hNpos
+            have hs0 : suffProd xs 0 N = prefProd xs N := by
+              have h := pref_mul_suff xs (j := 0) (n := N) (Nat.zero_le N)
+              unfold prefProd at h; simp only [Finset.range_zero, Finset.prod_empty, one_mul] at h; exact h
+            calc (v.val : F) * suffProd xs 1 N * ((xs.val.getD 0 0#u32).val : F)
+                = (v.val : F) * (((xs.val.getD 0 0#u32).val : F) * suffProd xs 1 N) := by ring
+              _ = (v.val : F) * suffProd xs 0 N := by rw [hc]
+              _ = (v.val : F) * prefProd xs N := by rw [hs0]
+              _ = 1 := hinv_prod
+          · rw [ite_eq_right (by change k ≠ 0; exact hk0)]; exact hxs2_hi k (by omega) hk
+
 /-- **`KoalaBear::batch_inv`**: returns `true` iff `scratch.len ≥ vals.len` and every entry of `vals`
 is nonzero; on `false` `vals` is unchanged; on `true` every output entry is canonical and is the
 multiplicative inverse of the corresponding input entry in `FKB`. -/
@@ -787,198 +1546,27 @@ theorem batch_inv_correct (vals scratch : Slice koala_bear.KoalaBear)
         ∀ i < vals.val.length,
           (vals'.val.getD i default).val < pKB ∧
           ((vals'.val.getD i default).val : FKB) * ((vals.val.getD i default).val : FKB) = 1) := by
-  have hp : pKB = 2130706433 := rfl
-  let N := vals.val.length
-  let n : Usize := Slice.len vals
-  have hn : n.val = N := by simp [n, Slice.length, N]
-  unfold koala_bear.KoalaBear.batch_inv koala_bear.KoalaBear.batch_inv_loop0 koala_bear.KoalaBear.batch_inv_loop1
-  by_cases h0 : N = 0
-  · have hn0 : n = 0#usize := UScalar.eq_of_val_eq (by rw [hn, h0]; rfl)
-    simp only [show Slice.len vals = 0#usize from hn0, ↓reduceIte]
-    exact ⟨true, vals, scratch, rfl, ⟨fun _ => Or.inl h0, fun _ => rfl⟩, (fun h => by cases h), fun _ => ⟨rfl, fun i hi => by omega⟩⟩
-  · have hn0 : ¬ (Slice.len vals = 0#usize) := fun h => h0 (by have := congrArg UScalar.val h; simp only [Slice.len_val, Slice.length] at this; exact this)
-    simp only [hn0, ↓reduceIte]
-    by_cases hsc : scratch.val.length < N
-    · have hsc' : Slice.len scratch < Slice.len vals := by
-        change (Slice.len scratch).val < (Slice.len vals).val
-        simp only [Slice.len_val, Slice.length]; exact hsc
-      simp only [hsc', ↓reduceIte]
-      refine ⟨false, vals, scratch, rfl, ?_, fun _ => rfl, fun h => by cases h⟩
-      constructor
-      · intro h; cases h
-      · rintro (he | ⟨hle, _⟩) <;> omega
-    · have hsc' : ¬ (Slice.len scratch < Slice.len vals) := by
-        intro h; change (Slice.len scratch).val < (Slice.len vals).val at h
-        simp only [Slice.len_val, Slice.length] at h; omega
-      simp only [hsc', ↓reduceIte]
-      obtain ⟨sc1, bk, hmut, hsc1_val⟩ := slice_index_mut_take_ok scratch (Slice.len vals) (by simp only [Slice.len_val, Slice.length]; omega)
-      have hsc1_len : sc1.val.length = N := by rw [hsc1_val, List.length_take]; simp only [Slice.len_val, Slice.length]; omega
-      simp only [hmut, bind_ok]
-      let I0 : ℕ → (Slice koala_bear.KoalaBear × U64 × Usize) → Prop := fun k s =>
-        let (sc, acc, i) := s
-        i.val ≤ N ∧ k = N - i.val ∧ sc.val.length = N ∧ acc.val < pKB ∧
-        (acc.val : FKB) = ∏ m ∈ Finset.range i.val, ((vals.val.getD m default).val : FKB) ∧
-        ∀ m < i.val, (sc.val.getD m default).val < pKB ∧
-          ((sc.val.getD m default).val : FKB) = ∏ t ∈ Finset.range m, ((vals.val.getD t default).val : FKB)
-      let P0 : (Slice koala_bear.KoalaBear × U64) → Prop := fun s =>
-        let (sc, acc) := s
-        sc.val.length = N ∧ acc.val < pKB ∧
-        (acc.val : FKB) = ∏ m ∈ Finset.range N, ((vals.val.getD m default).val : FKB) ∧
-        ∀ m < N, (sc.val.getD m default).val < pKB ∧
-          ((sc.val.getD m default).val : FKB) = ∏ t ∈ Finset.range m, ((vals.val.getD t default).val : FKB)
-      have hloop0 : ∃ y, loop (fun x => koala_bear.KoalaBear.batch_inv_loop0.body vals n x.1 x.2.1 x.2.2) (sc1, 1#u64, 0#usize) = .ok y ∧ P0 y := by
-        refine loop_spec _ I0 P0 ?_ ?_ N (sc1, 1#u64, 0#usize)
-          ⟨Nat.zero_le _, by simp, hsc1_len, by decide, by simp, fun m hm => by change m < 0 at hm; omega⟩
-        · rintro k ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
-          have hi : i < n := by change i.val < n.val; rw [hn]; omega
-          have hiN : i.val < N := by omega
-          have hvi := hv i.val hiN
-          have := pbKB hacc hvi
-          obtain ⟨sc', hupd, hsc'⟩ := slice_update_ok sc i (UScalar.cast .U32 acc) (by omega)
-          have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
-            rw [core.num.Usize.wrapping_add_val_eq, UScalar.size_def]
-            have hnb := n.hBounds; rw [hn] at hnb
-            exact Nat.mod_eq_of_lt (by change i.val + 1 < _; omega)
-          unfold koala_bear.KoalaBear.batch_inv_loop0.body
-          simp only [hi, ↓reduceIte, lift, bind_ok, hupd, slice_idx_ok vals i hiN, P64_ok, remP]
-          refine ⟨_, rfl, by rw [his]; omega, by rw [his]; omega, by rw [hsc', List.length_set]; exact hsl,
-            by natifyKB; omgKB, ?_, ?_⟩
-          · have e : (umod (core.num.U64.wrapping_mul acc (UScalar.cast .U64 (vals.val.getD i.val default)))
-                (UScalar.cast .U64 koala_bear.P)).val = acc.val * (vals.val.getD i.val default).val % pKB := by
-              natifyKB; unwrapKB
-            rw [e, ZMod.natCast_mod, Nat.cast_mul, vacc, his, Finset.prod_range_succ]
-          · intro m hm; rw [his] at hm; rw [hsc']
-            by_cases hmi : m = i.val
-            · subst hmi
-              rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self,
-                cast32 (lt_trans hacc (by decide))]
-              exact ⟨hacc, vacc⟩
-            · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmi)]
-              exact hpref m (by omega)
-        · rintro ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
-          have hni : ¬ i < n := by change ¬ i.val < n.val; rw [hn]; omega
-          have heq : i.val = N := by omega
-          unfold koala_bear.KoalaBear.batch_inv_loop0.body
-          simp only [hni, ↓reduceIte]
-          exact ⟨(sc, acc), rfl, hsl, hacc, by rw [← heq]; exact vacc, fun m hm => hpref m (by omega)⟩
-      obtain ⟨⟨sc2, acc⟩, hl0, hsc2_len, hacc, vacc, hpref⟩ := hloop0
-      change ∃ okb vals' scratch', (do
-        let (scratch2, acc) ← loop (fun x => koala_bear.KoalaBear.batch_inv_loop0.body vals n x.1 x.2.1 x.2.2) (sc1, 1#u64, 0#usize)
-        let i1 ← lift (UScalar.cast .U32 acc)
-        let o ← koala_bear.KoalaBear.try_inv i1
-        match o with
-        | none => ok (false, vals, bk scratch2)
-        | some v =>
-          let inv ← lift (UScalar.cast .U64 v)
-          let vals1 ← loop (fun x => koala_bear.KoalaBear.batch_inv_loop1.body scratch2 x.1 x.2.1 x.2.2) (vals, inv, n)
-          ok (true, vals1, bk scratch2)) = ok (okb, vals', scratch') ∧ _
-      rw [hl0]; simp only [bind_ok, lift]
-      set acc32 : koala_bear.KoalaBear := UScalar.cast .U32 acc
-      change ∃ okb vals' scratch', (do
-        let o ← koala_bear.KoalaBear.try_inv acc32
-        match o with
-        | none => ok (false, vals, bk sc2)
-        | some v =>
-          let vals1 ← loop (fun x => koala_bear.KoalaBear.batch_inv_loop1.body sc2 x.1 x.2.1 x.2.2) (vals, UScalar.cast .U64 v, n)
-          ok (true, vals1, bk sc2)) = ok (okb, vals', scratch') ∧ _
-      have hacc32 : acc32.val = acc.val := cast32 (lt_trans hacc (by decide))
-      have Bacc32 : acc32.val < pKB := by rw [hacc32]; exact hacc
-      have hzero_iff : acc32.val = 0 ↔ ∃ i < N, (vals.val.getD i default).val = 0 := by
-        constructor
-        · intro hz
-          have hF : (∏ m ∈ Finset.range N, ((vals.val.getD m default).val : FKB)) = 0 := by
-            rw [← vacc, ← hacc32, hz, Nat.cast_zero]
-          obtain ⟨k, hk, hkf⟩ := prod_eq_zero_iffKB.mp hF
-          exact ⟨k, hk, val_zeroKB (hv k hk) hkf⟩
-        · rintro ⟨k, hk, hkz⟩
-          have hF : (acc32.val : FKB) = 0 := by
-            rw [hacc32, vacc]
-            exact prod_eq_zero_iffKB.mpr ⟨k, hk, by rw [hkz, Nat.cast_zero]⟩
-          exact val_zeroKB Bacc32 hF
-      by_cases haz : acc32.val = 0
-      · rw [(try_inv_correct acc32 Bacc32).1 haz, bind_ok]
-        obtain ⟨k, hk, hkz⟩ := hzero_iff.mp haz
-        refine ⟨false, vals, bk sc2, rfl, ?_, fun _ => rfl, fun h => by cases h⟩
-        constructor
-        · intro h; cases h
-        · rintro (he | ⟨_, hall⟩)
-          · exact absurd he h0
-          · exact absurd hkz (hall k hk)
-      · obtain ⟨v, ev, bv, vv, -⟩ := (try_inv_correct acc32 Bacc32).2 haz
-        rw [ev, bind_ok]
-        have hall_nz : ∀ i < N, (vals.val.getD i default).val ≠ 0 := by
-          intro i hi hiz; exact haz (hzero_iff.mpr ⟨i, hi, hiz⟩)
-        let I1 : ℕ → (Slice koala_bear.KoalaBear × U64 × Usize) → Prop := fun k s =>
-          let (vs, inv, j) := s
-          j.val = k ∧ j.val ≤ N ∧ vs.val.length = N ∧ inv.val < pKB ∧
-          (inv.val : FKB) * (∏ m ∈ Finset.range j.val, ((vals.val.getD m default).val : FKB)) = 1 ∧
-          (∀ m < j.val, vs.val.getD m default = vals.val.getD m default) ∧
-          (∀ m, j.val ≤ m → m < N → (vs.val.getD m default).val < pKB ∧
-            ((vs.val.getD m default).val : FKB) * ((vals.val.getD m default).val : FKB) = 1)
-        let P1 : Slice koala_bear.KoalaBear → Prop := fun vs =>
-          vs.val.length = N ∧ ∀ m < N, (vs.val.getD m default).val < pKB ∧
-            ((vs.val.getD m default).val : FKB) * ((vals.val.getD m default).val : FKB) = 1
-        have hloop1 : ∃ vs, loop (fun x => koala_bear.KoalaBear.batch_inv_loop1.body sc2 x.1 x.2.1 x.2.2)
-            (vals, UScalar.cast .U64 v, n) = .ok vs ∧ P1 vs := by
-          refine loop_spec _ I1 P1 ?_ ?_ N (vals, UScalar.cast .U64 v, n)
-            ⟨hn, le_of_eq hn, rfl, by rw [cast64]; exact bv, by rw [cast64, hn, ← vacc, ← hacc32, mul_comm]; exact vv,
-              fun _ _ => rfl, fun m hm hlt => by omega⟩
-          · rintro k ⟨vs, inv, j⟩ ⟨hj, hle, hvsl, hinv, vinv, hlo, hhi⟩
-            have hpos : j > 0#usize := by change 0 < j.val; omega
-            have hj1 : (core.num.Usize.wrapping_sub j 1#usize).val = k := by
-              rw [sub_usize_val (by change 1 ≤ j.val; omega)]; change j.val - 1 = k; omega
-            have hkN : k < N := by omega
-            have hcur_eq : vs.val.getD k default = vals.val.getD k default := hlo k (by omega)
-            have hcur_b : (vs.val.getD k default).val < pKB := by rw [hcur_eq]; exact hv k hkN
-            obtain ⟨hpk, vpk⟩ := hpref k hkN
-            have := pbKB hpk hinv; have := pbKB hinv hcur_b
-            set val_k : U32 := UScalar.cast .U32 (umod (core.num.U64.wrapping_mul (UScalar.cast .U64 (sc2.val.getD k default)) inv) (UScalar.cast .U64 koala_bear.P))
-            obtain ⟨vs', hupd, hvs'⟩ := slice_update_ok vs (core.num.Usize.wrapping_sub j 1#usize) val_k (by rw [hj1]; omega)
-            unfold koala_bear.KoalaBear.batch_inv_loop1.body
-            simp only [hpos, ↓reduceIte, lift, bind_ok,
-              slice_idx_k vs (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
-              slice_idx_k sc2 (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
-              P64_ok, remP]
-            dsimp only [val_k] at hupd
-            rw [hupd]; simp only [bind_ok]
-            have hval_k_val : val_k.val = (sc2.val.getD k default).val * inv.val % pKB := by
-              simp only [val_k]
-              rw [cast32 (by rw [umodP_val]; exact lt_trans (Nat.mod_lt _ pKB_pos) (by decide))]
-              natifyKB; unwrapKB
-            have Bval_k : val_k.val < pKB := by rw [hval_k_val]; exact Nat.mod_lt _ (by decide)
-            have hinv1_val : (umod (core.num.U64.wrapping_mul inv (UScalar.cast .U64 (vs.val.getD k default)))
-                (UScalar.cast .U64 koala_bear.P)).val = inv.val * (vals.val.getD k default).val % pKB := by
-              have h1 : (umod (core.num.U64.wrapping_mul inv (UScalar.cast .U64 (vs.val.getD k default)))
-                  (UScalar.cast .U64 koala_bear.P)).val = inv.val * (vs.val.getD k default).val % pKB := by
-                natifyKB; unwrapKB
-              rw [h1, hcur_eq]
-            have hprod_step : (∏ m ∈ Finset.range (k + 1), ((vals.val.getD m default).val : FKB)) =
-                (∏ m ∈ Finset.range k, ((vals.val.getD m default).val : FKB)) * ((vals.val.getD k default).val : FKB) :=
-              Finset.prod_range_succ _ k
-            rw [hj, hprod_step] at vinv
-            refine ⟨_, rfl, hj1, by omega, by rw [hvs', List.length_set]; exact hvsl,
-              by rw [hinv1_val]; exact Nat.mod_lt _ (by decide), ?_, ?_, ?_⟩
-            · rw [hj1, hinv1_val, ZMod.natCast_mod, Nat.cast_mul]; linear_combination vinv
-            · intro m hm; rw [hj1] at hm; rw [hvs', hj1]
-              simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show k ≠ m by omega)]
-              exact hlo m (by omega)
-            · intro m hm hlt; rw [hj1] at hm; rw [hvs', hj1]
-              by_cases hmk : m = k
-              · subst hmk
-                rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
-                refine ⟨Bval_k, ?_⟩
-                rw [hval_k_val, ZMod.natCast_mod, Nat.cast_mul, vpk]; linear_combination vinv
-              · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmk)]
-                exact hhi m (by omega) hlt
-          · rintro ⟨vs, inv, j⟩ ⟨hj, _, hvsl, _, _, _, hhi⟩
-            have hnpos : ¬ (j > 0#usize) := by change ¬ 0 < j.val; omega
-            unfold koala_bear.KoalaBear.batch_inv_loop1.body
-            simp only [hnpos, ↓reduceIte]
-            exact ⟨vs, rfl, hvsl, fun m hm => hhi m (by omega) hm⟩
-        obtain ⟨vals1, hl1, hv1_len, hv1_inv⟩ := hloop1
-        dsimp only; rw [hl1, bind_ok]
-        exact ⟨true, vals1, bk sc2, rfl, ⟨fun _ => Or.inr ⟨by omega, hall_nz⟩, fun _ => rfl⟩,
-          (fun h => by cases h), fun _ => ⟨hv1_len, hv1_inv⟩⟩
+  obtain ⟨okb, vals', scratch', hrun, hlen, hiff, hfalse, htrue⟩ := batch_inv_core vals scratch hv
+  refine ⟨okb, vals', scratch', hrun, ?_, hfalse, fun h => ⟨hlen, htrue h⟩⟩
+  rw [hiff]
+  constructor
+  · intro h; exact Or.inr h
+  · rintro (h0 | h)
+    · exact ⟨by omega, fun i hi => by omega⟩
+    · exact h
+
+/-- **`KoalaBear::batch_inv_into`**: writes inverses of `xs` into `out`, returning `true` iff
+`out.len == xs.len` and every entry of `xs` is nonzero. -/
+theorem batch_inv_into_correct (xs out : Slice koala_bear.KoalaBear)
+    (hv : ∀ i < xs.val.length, (xs.val.getD i default).val < pKB) :
+    ∃ (okb : Bool) (out' : Slice koala_bear.KoalaBear),
+      koala_bear.KoalaBear.batch_inv_into xs out = .ok (okb, out') ∧
+      out'.val.length = out.val.length ∧
+      (okb = true ↔ out.val.length = xs.val.length ∧ ∀ i < xs.val.length, (xs.val.getD i default).val ≠ 0) ∧
+      (okb = true → ∀ i < xs.val.length,
+        (out'.val.getD i default).val < pKB ∧
+        ((out'.val.getD i default).val : FKB) * ((xs.val.getD i default).val : FKB) = 1) :=
+  batch_inv_into_core xs out hv
 
 /-- Mathematical polynomial evaluation `∑_{j < n} coeffs[j] * x^j` in `FKB`. -/
 def polyEvalKB (coeffs : Slice koala_bear.KoalaBear) (x : FKB) : FKB :=
@@ -1219,193 +1807,6 @@ theorem mul_wide_correct (a b : U64) (ha : a.val < pKB) (hb : b.val < pKB) :
   have e : (umod (core.num.U64.wrapping_mul a b) (UScalar.cast .U64 koala_bear.P)).val = (a.val * b.val) % pKB := by
     natifyKB; unwrapKB
   rw [e]; tofieldKB
-
-/-- **`KoalaBear::batch_inv_into`**: writes inverses of `xs` into `out`, returning `true` iff
-`out.len == xs.len` and every entry of `xs` is nonzero. -/
-theorem batch_inv_into_correct (xs out : Slice koala_bear.KoalaBear)
-    (hv : ∀ i < xs.val.length, (xs.val.getD i default).val < pKB) :
-    ∃ (okb : Bool) (out' : Slice koala_bear.KoalaBear),
-      koala_bear.KoalaBear.batch_inv_into xs out = .ok (okb, out') ∧
-      out'.val.length = out.val.length ∧
-      (okb = true ↔ out.val.length = xs.val.length ∧ ∀ i < xs.val.length, (xs.val.getD i default).val ≠ 0) ∧
-      (okb = true → ∀ i < xs.val.length,
-        (out'.val.getD i default).val < pKB ∧
-        ((out'.val.getD i default).val : FKB) * ((xs.val.getD i default).val : FKB) = 1) := by
-  have hp : pKB = 2130706433 := rfl
-  let N := xs.val.length
-  let n : Usize := Slice.len xs
-  have hn : n.val = N := by simp [n, Slice.length, N]
-  unfold koala_bear.KoalaBear.batch_inv_into koala_bear.KoalaBear.batch_inv_into_loop0 koala_bear.KoalaBear.batch_inv_into_loop1
-  by_cases hlen : (Slice.len out != Slice.len xs) = true
-  · have hneq : out.val.length ≠ N := by
-      intro e; exact (bne_iff_ne.mp hlen) (UScalar.eq_of_val_eq (by simp [Slice.length, N, e]))
-    simp only [hlen, ↓reduceIte]
-    exact ⟨false, out, rfl, rfl, ⟨(fun h => by cases h), fun h => absurd h.1 hneq⟩, fun h => by cases h⟩
-  · have hlen_eq : out.val.length = N := by
-      have h : Slice.len out = Slice.len xs := by by_contra hc; exact hlen (bne_iff_ne.mpr hc)
-      have hv' := congrArg UScalar.val h; simpa [Slice.length, N] using hv'
-    simp only [hlen, Bool.false_eq_true, ↓reduceIte]
-    by_cases h0 : N = 0
-    · have hn0 : Slice.len xs = 0#usize := UScalar.eq_of_val_eq (by simp [Slice.length, N, h0])
-      simp only [hn0, ↓reduceIte]
-      exact ⟨true, out, rfl, rfl, ⟨fun _ => ⟨hlen_eq, fun i hi => by omega⟩, fun _ => rfl⟩, fun _ i hi => by omega⟩
-    · have hn0 : ¬ (Slice.len xs = 0#usize) := fun h => h0 (by have := congrArg UScalar.val h; simpa [Slice.length, N] using this)
-      simp only [hn0, ↓reduceIte]
-      let I0 : ℕ → (Slice koala_bear.KoalaBear × U64 × Usize) → Prop := fun k s =>
-        let (sc, acc, i) := s
-        i.val ≤ N ∧ k = N - i.val ∧ sc.val.length = N ∧ acc.val < pKB ∧
-        (acc.val : FKB) = ∏ m ∈ Finset.range i.val, ((xs.val.getD m default).val : FKB) ∧
-        ∀ m < i.val, (sc.val.getD m default).val < pKB ∧
-          ((sc.val.getD m default).val : FKB) = ∏ t ∈ Finset.range m, ((xs.val.getD t default).val : FKB)
-      let P0 : (Slice koala_bear.KoalaBear × U64) → Prop := fun s =>
-        let (sc, acc) := s
-        sc.val.length = N ∧ acc.val < pKB ∧
-        (acc.val : FKB) = ∏ m ∈ Finset.range N, ((xs.val.getD m default).val : FKB) ∧
-        ∀ m < N, (sc.val.getD m default).val < pKB ∧
-          ((sc.val.getD m default).val : FKB) = ∏ t ∈ Finset.range m, ((xs.val.getD t default).val : FKB)
-      have hloop0 : ∃ y, loop (fun x => koala_bear.KoalaBear.batch_inv_into_loop0.body xs n x.1 x.2.1 x.2.2) (out, 1#u64, 0#usize) = .ok y ∧ P0 y := by
-        refine loop_spec _ I0 P0 ?_ ?_ N (out, 1#u64, 0#usize)
-          ⟨Nat.zero_le _, by simp, hlen_eq, by decide, by simp, fun m hm => by change m < 0 at hm; omega⟩
-        · rintro k ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
-          have hi : i < n := by change i.val < n.val; rw [hn]; omega
-          have hiN : i.val < N := by omega
-          have hvi := hv i.val hiN
-          have := pbKB hacc hvi
-          obtain ⟨sc', hupd, hsc'⟩ := slice_update_ok sc i (UScalar.cast .U32 acc) (by omega)
-          have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
-            rw [core.num.Usize.wrapping_add_val_eq, UScalar.size_def]
-            have hnb := n.hBounds; rw [hn] at hnb
-            exact Nat.mod_eq_of_lt (by change i.val + 1 < _; omega)
-          unfold koala_bear.KoalaBear.batch_inv_into_loop0.body
-          simp only [hi, ↓reduceIte, lift, bind_ok, hupd, slice_idx_k xs i i.val rfl hiN, P64_ok, remP]
-          refine ⟨_, rfl, by omega, by omega, by rw [hsc', List.length_set]; exact hsl,
-            by natifyKB; omgKB, ?_, ?_⟩
-          · rw [his, Finset.prod_range_succ, ← vacc]
-            have e : (umod (core.num.U64.wrapping_mul acc (UScalar.cast .U64 (xs.val.getD i.val default)))
-                (UScalar.cast .U64 koala_bear.P)).val = acc.val * (xs.val.getD i.val default).val % pKB := by
-              natifyKB; unwrapKB
-            rw [e]; tofieldKB
-          · intro m hm; rw [his] at hm; rw [hsc']
-            by_cases hmi : m = i.val
-            · subst hmi
-              rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self,
-                cast32 (lt_trans hacc (by decide))]
-              exact ⟨hacc, vacc⟩
-            · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmi)]
-              exact hpref m (by omega)
-        · rintro ⟨sc, acc, i⟩ ⟨hle, hk, hsl, hacc, vacc, hpref⟩
-          have hi : ¬ (i < n) := by change ¬ i.val < n.val; rw [hn]; omega
-          unfold koala_bear.KoalaBear.batch_inv_into_loop0.body
-          simp only [hi, ↓reduceIte]
-          have hiN : i.val = N := by omega
-          exact ⟨(sc, acc), rfl, hsl, hacc, by rwa [hiN] at vacc, by simpa [hiN] using hpref⟩
-      obtain ⟨⟨out1, acc⟩, hl0, hout1_len, hacc_lt, vacc, hpref⟩ := hloop0
-      have hacc32 : (UScalar.cast .U32 acc).val = acc.val := cast32 (lt_trans hacc_lt (by decide))
-      have hinv_all := try_inv_correct (UScalar.cast .U32 acc) (by rw [hacc32]; exact hacc_lt)
-      change ∃ okb out', (do
-        let (out1, acc) ← loop (fun x => koala_bear.KoalaBear.batch_inv_into_loop0.body xs n x.1 x.2.1 x.2.2) (out, 1#u64, 0#usize)
-        let i1 ← lift (UScalar.cast .U32 acc)
-        let o ← koala_bear.KoalaBear.try_inv i1
-        match o with
-        | none => ok (false, out1)
-        | some v =>
-          let inv ← lift (UScalar.cast .U64 v)
-          let out2 ← loop (fun x => koala_bear.KoalaBear.batch_inv_into_loop1.body xs x.1 x.2.1 x.2.2) (out1, inv, n)
-          ok (true, out2)) = ok (okb, out') ∧ _
-      rw [hl0, bind_ok]; simp only [lift, bind_ok]
-      change ∃ okb out', (do
-        let o ← koala_bear.KoalaBear.try_inv (UScalar.cast .U32 acc)
-        match o with
-        | none => ok (false, out1)
-        | some v =>
-          let out2 ← loop (fun x => koala_bear.KoalaBear.batch_inv_into_loop1.body xs x.1 x.2.1 x.2.2) (out1, UScalar.cast .U64 v, n)
-          ok (true, out2)) = ok (okb, out') ∧ _
-      by_cases hacc0 : acc.val = 0
-      · have hnone : koala_bear.KoalaBear.try_inv (UScalar.cast .U32 acc) = .ok none := hinv_all.1 (by rw [hacc32]; exact hacc0)
-        rw [hnone, bind_ok]
-        have hex0 : ∃ m < N, (xs.val.getD m default).val = 0 := by
-          have hp0 : (∏ m ∈ Finset.range N, ((xs.val.getD m default).val : FKB)) = 0 := by rw [← vacc, hacc0]; rfl
-          obtain ⟨m, hm, hm0⟩ := prod_eq_zero_iffKB.mp hp0
-          exact ⟨m, hm, val_zeroKB (hv m hm) hm0⟩
-        refine ⟨false, out1, rfl, by omega, ?_, fun h => by cases h⟩
-        constructor
-        · intro h; cases h
-        · rintro ⟨_, hnz⟩; obtain ⟨m, hm, hm0⟩ := hex0; exact absurd hm0 (hnz m hm)
-      · obtain ⟨v, hv_ok, bv, vv, -⟩ := hinv_all.2 (by rw [hacc32]; exact hacc0)
-        rw [hv_ok, bind_ok]
-        have hall_nz : ∀ m < N, (xs.val.getD m default).val ≠ 0 := by
-          intro m hm hm0
-          have hp0 : (∏ t ∈ Finset.range N, ((xs.val.getD t default).val : FKB)) = 0 :=
-            prod_eq_zero_iffKB.mpr ⟨m, hm, by rw [hm0]; rfl⟩
-          rw [← vacc] at hp0
-          exact hacc0 (val_zeroKB hacc_lt hp0)
-        let I1 : ℕ → (Slice koala_bear.KoalaBear × U64 × Usize) → Prop := fun k s =>
-          let (os, inv, j) := s
-          j.val = k ∧ k ≤ N ∧ os.val.length = N ∧ inv.val < pKB ∧
-          (inv.val : FKB) * (∏ m ∈ Finset.range j.val, ((xs.val.getD m default).val : FKB)) = 1 ∧
-          (∀ m < j.val, (os.val.getD m default).val < pKB ∧
-            ((os.val.getD m default).val : FKB) = ∏ t ∈ Finset.range m, ((xs.val.getD t default).val : FKB)) ∧
-          (∀ m, j.val ≤ m → m < N → (os.val.getD m default).val < pKB ∧
-            ((os.val.getD m default).val : FKB) * ((xs.val.getD m default).val : FKB) = 1)
-        let P1 : Slice koala_bear.KoalaBear → Prop := fun os =>
-          os.val.length = N ∧ ∀ m < N, (os.val.getD m default).val < pKB ∧
-            ((os.val.getD m default).val : FKB) * ((xs.val.getD m default).val : FKB) = 1
-        have hloop1 : ∃ os, loop (fun x => koala_bear.KoalaBear.batch_inv_into_loop1.body xs x.1 x.2.1 x.2.2)
-            (out1, UScalar.cast .U64 v, n) = .ok os ∧ P1 os := by
-          refine loop_spec _ I1 P1 ?_ ?_ N (out1, UScalar.cast .U64 v, n)
-            ⟨hn, le_of_eq hn, hout1_len, by rw [cast64]; exact bv, by rw [cast64, hn, ← vacc, ← hacc32, mul_comm]; exact vv,
-              fun m hm => hpref m (by omega), fun m hm hlt => by omega⟩
-          · rintro k ⟨os, inv, j⟩ ⟨hj, hle, hosl, hinv, vinv, hlo, hhi⟩
-            have hpos : j > 0#usize := by change 0 < j.val; omega
-            have hj1 : (core.num.Usize.wrapping_sub j 1#usize).val = k := by
-              rw [sub_usize_val (by change 1 ≤ j.val; omega)]; change j.val - 1 = k; omega
-            have hkN : k < N := by omega
-            have hcur_b : (xs.val.getD k default).val < pKB := hv k hkN
-            obtain ⟨hpk, vpk⟩ := hlo k (by omega)
-            have := pbKB hpk hinv; have := pbKB hinv hcur_b
-            set val_k : U32 := UScalar.cast .U32 (umod (core.num.U64.wrapping_mul (UScalar.cast .U64 (os.val.getD k default)) inv) (UScalar.cast .U64 koala_bear.P))
-            obtain ⟨os', hupd, hos'⟩ := slice_update_ok os (core.num.Usize.wrapping_sub j 1#usize) val_k (by rw [hj1]; omega)
-            unfold koala_bear.KoalaBear.batch_inv_into_loop1.body
-            simp only [hpos, ↓reduceIte, lift, bind_ok,
-              slice_idx_k xs (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
-              slice_idx_k os (core.num.Usize.wrapping_sub j 1#usize) k hj1 (by omega),
-              P64_ok, remP]
-            dsimp only [val_k] at hupd
-            rw [hupd]; simp only [bind_ok]
-            have hval_k_val : val_k.val = (os.val.getD k default).val * inv.val % pKB := by
-              simp only [val_k]
-              rw [cast32 (by rw [umodP_val]; exact lt_trans (Nat.mod_lt _ pKB_pos) (by decide))]
-              natifyKB; unwrapKB
-            have Bval_k : val_k.val < pKB := by rw [hval_k_val]; exact Nat.mod_lt _ (by decide)
-            have hinv1_val : (umod (core.num.U64.wrapping_mul inv (UScalar.cast .U64 (xs.val.getD k default)))
-                (UScalar.cast .U64 koala_bear.P)).val = inv.val * (xs.val.getD k default).val % pKB := by
-              natifyKB; unwrapKB
-            have hprod_step : (∏ m ∈ Finset.range (k + 1), ((xs.val.getD m default).val : FKB)) =
-                (∏ m ∈ Finset.range k, ((xs.val.getD m default).val : FKB)) * ((xs.val.getD k default).val : FKB) :=
-              Finset.prod_range_succ _ k
-            rw [hj, hprod_step] at vinv
-            refine ⟨_, rfl, hj1, by omega, by rw [hos', List.length_set]; exact hosl,
-              by rw [hinv1_val]; exact Nat.mod_lt _ (by decide), ?_, ?_, ?_⟩
-            · rw [hj1, hinv1_val, ZMod.natCast_mod, Nat.cast_mul]; linear_combination vinv
-            · intro m hm; rw [hj1] at hm; rw [hos', hj1]
-              simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show k ≠ m by omega)]
-              exact hlo m (by omega)
-            · intro m hm hlt; rw [hj1] at hm; rw [hos', hj1]
-              by_cases hmk : m = k
-              · subst hmk
-                rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
-                refine ⟨Bval_k, ?_⟩
-                rw [hval_k_val, ZMod.natCast_mod, Nat.cast_mul, vpk]; linear_combination vinv
-              · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmk)]
-                exact hhi m (by omega) hlt
-          · rintro ⟨os, inv, j⟩ ⟨hj, _, hosl, _, _, _, hhi⟩
-            have hnpos : ¬ (j > 0#usize) := by change ¬ 0 < j.val; omega
-            unfold koala_bear.KoalaBear.batch_inv_into_loop1.body
-            simp only [hnpos, ↓reduceIte]
-            exact ⟨os, rfl, hosl, fun m hm => hhi m (by omega) hm⟩
-        obtain ⟨out2, hl1, ho2_len, ho2_inv⟩ := hloop1
-        dsimp only; rw [hl1, bind_ok]
-        exact ⟨true, out2, rfl, by omega, ⟨fun _ => ⟨hlen_eq, hall_nz⟩, fun _ => rfl⟩, fun _ => ho2_inv⟩
 
 #print axioms add_wide_correct
 #print axioms sub_wide_correct

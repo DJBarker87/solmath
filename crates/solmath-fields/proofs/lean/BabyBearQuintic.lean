@@ -1191,10 +1191,12 @@ private theorem fixed_by_frob_mem_base {z : F5} (hz : z ^ p = z) :
   rw [hv, z1, z2, z3, z4]
   simp [eval5]
 
-theorem inv_f_correct (x : baby_bear.quintic.Quintic) (hx : Canon5 x) :
-    (absF5 x = 0 → baby_bear.quintic.inv_f x = .ok none) ∧
-    (absF5 x ≠ 0 → ∃ y, baby_bear.quintic.inv_f x = .ok (some y) ∧ Canon5 y ∧
-      absF5 x * absF5 y = 1) := by
+/-- **`adj_norm`**: the Itoh-Tsujii adjoint `adj = x^(p + p^2 + p^3 + p^4)` and the base-field norm
+`x * adj`, both canonical; the norm is zero exactly when `x` is zero. -/
+theorem adj_norm_correct (x : baby_bear.quintic.Quintic) (hx : Canon5 x) :
+    ∃ adj norm, baby_bear.quintic.adj_norm x = .ok (adj, norm) ∧ Canon5 adj ∧ norm.val < p ∧
+      absF5 x * absF5 adj = algebraMap F F5 (norm.val : F) ∧
+      (norm.val = 0 ↔ absF5 x = 0) := by
   obtain ⟨t1, ht1, ct1, vt1⟩ := frobenius_correct x hx
   obtain ⟨a, ha, ca, va⟩ := mul_correct x t1 hx ct1
   obtain ⟨b, hb, cb, vb⟩ := frobenius_correct a ca
@@ -1242,35 +1244,41 @@ theorem inv_f_correct (x : baby_bear.quintic.Quintic) (hx : Canon5 x) :
       rw [eval5_mul]; simpa [absF5, eval5] using hn0
     obtain ⟨e0, _, _, _, _⟩ := eval5_inj heq
     rw [hn0, ← e0, vnorm]
-  have heval : baby_bear.quintic.inv_f x =
-      (do let o ← baby_bear.BabyBear.try_inv norm
-          match o with
-          | none => ok none
-          | some v => let q ← baby_bear.quintic.Quintic.mul_base adj v; ok (some q)) := by
-    unfold baby_bear.quintic.inv_f
+  have heval : baby_bear.quintic.adj_norm x = .ok (adj, norm) := by
+    unfold baby_bear.quintic.adj_norm
     simp only [ht1, ha, hb, hc, hadj, q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4,
       lift, remPQ, bind_ok]
     rw [enorm, bind_ok]
-    rfl
-  obtain ⟨hinv0, hinv1⟩ := BabyBear.try_inv_correct norm cnorm
+  refine ⟨adj, norm, heval, cadj, cnorm, hnorm_prod, ?_⟩
   constructor
+  · intro hnv
+    have h0 : absF5 x * absF5 adj = 0 := by rw [hnorm_prod, hnv, Nat.cast_zero, map_zero]
+    rw [hadj_pow, ← pow_succ'] at h0
+    by_contra hne
+    exact pow_ne_zero _ hne h0
   · intro hx0
     have hn0 : (norm.val : F) = 0 := by
       apply (algebraMap F F5).injective
       rw [map_zero, ← hnorm_prod, hx0, zero_mul]
-    have hnv : norm.val = 0 :=
-      Nat.eq_zero_of_dvd_of_lt ((ZMod.natCast_eq_zero_iff norm.val p).mp hn0) cnorm
-    rw [heval, hinv0 hnv]; simp only [bind_ok]
+    exact Nat.eq_zero_of_dvd_of_lt ((ZMod.natCast_eq_zero_iff norm.val p).mp hn0) cnorm
+
+theorem inv_f_correct (x : baby_bear.quintic.Quintic) (hx : Canon5 x) :
+    (absF5 x = 0 → baby_bear.quintic.inv_f x = .ok none) ∧
+    (absF5 x ≠ 0 → ∃ y, baby_bear.quintic.inv_f x = .ok (some y) ∧ Canon5 y ∧
+      absF5 x * absF5 y = 1) := by
+  obtain ⟨adj, norm, heval, cadj, cnorm, hnorm_prod, hzero⟩ := adj_norm_correct x hx
+  obtain ⟨hinv0, hinv1⟩ := BabyBear.try_inv_correct norm cnorm
+  constructor
+  · intro hx0
+    unfold baby_bear.quintic.inv_f
+    simp only [heval, bind_ok, uncurry_pair, hinv0 (hzero.mpr hx0)]
   · intro hxne
-    have hne_prod : absF5 x * absF5 adj ≠ 0 := by
-      rw [hadj_pow, ← pow_succ']
-      exact pow_ne_zero _ hxne
-    have hnv : norm.val ≠ 0 := by
-      intro h0; apply hne_prod; rw [hnorm_prod, h0, Nat.cast_zero, map_zero]
+    have hnv : norm.val ≠ 0 := fun h => hxne (hzero.mp h)
     obtain ⟨ni, hni, cni, vni⟩ := hinv1 hnv
     obtain ⟨y, hy, cy, vy⟩ := mul_base_correct adj ni cadj cni
     refine ⟨y, ?_, cy, ?_⟩
-    · rw [heval, hni]; simp only [bind_ok, hy]
+    · unfold baby_bear.quintic.inv_f
+      simp only [heval, bind_ok, uncurry_pair, hni, hy]
     · rw [vy, ← mul_assoc, hnorm_prod, ← map_mul, mul_comm, vni, map_one]
 
 theorem try_inv_correct (x : baby_bear.quintic.Quintic) (hx : Canon5 x) :
@@ -2639,174 +2647,355 @@ theorem dot_product_correct (a b : Slice baby_bear.quintic.Quintic)
     rw [hgeta k hk, hgetb k hk, absF5, absF5, ← eval5_mul]
     congr 1 <;> simp only [cLimb] <;> ring
 
-/-! ## `batch_inv` -/
+/-! ## `batch_inv` and `batch_inv_into` -/
+
+private theorem BATCH_CHUNK_eq : baby_bear.quintic.BATCH_CHUNK = 64#usize := by
+  unfold baby_bear.quintic.BATCH_CHUNK; rfl
+
+theorem cast32_of_le {s : U64} (h : s.val ≤ p - 1) : (UScalar.cast .U32 s).val = s.val := by
+  rw [cast32v]; exact Nat.mod_eq_of_lt (lt_of_le_of_lt h (by decide))
+
+private theorem array_idx_k {α : Type} [Inhabited α] {N : Usize} (a : Array α N) (i : Usize) (k : ℕ)
+    (hk : i.val = k) (hlt : k < N.val) :
+    Array.index_usize a i = .ok (a.val.getD k default) := by
+  have hl : k < a.val.length := by rw [a.property]; exact hlt
+  unfold Array.index_usize
+  change (match a.val[i.val]? with | none => fail Error.arrayOutOfBounds | some x => ok x) =
+    ok (a.val.getD k default)
+  rw [hk, List.getElem?_eq_getElem hl, List.getD_eq_getElem _ _ hl]
+
+private theorem or5_eq_zero_iff (q : baby_bear.quintic.Quintic) (hq : Canon5 q) :
+    ((((q5Limb q 0 ||| q5Limb q 1) ||| q5Limb q 2) ||| q5Limb q 3) ||| q5Limb q 4) = 0#u32 ↔
+      absF5 q = 0 := by
+  have eq (u : U32) : u = 0#u32 ↔ u.val = 0 :=
+    ⟨fun h => congrArg UScalar.val h, fun h => UScalar.val_eq_imp _ _ h⟩
+  have both (a b : ℕ) : a ||| b = 0 ↔ a = 0 ∧ b = 0 := by
+    constructor
+    · intro e
+      constructor <;> apply Nat.eq_of_testBit_eq <;> intro i <;>
+        have h := congrArg (fun n => Nat.testBit n i) e <;> simp at h ⊢
+      · exact h.1
+      · exact h.2
+    · rintro ⟨rfl, rfl⟩; rfl
+  rw [absF5_eq_zero_iff q hq]
+  simp only [eq, UScalar.val_or, both, and_assoc]
+  constructor
+  · rintro ⟨h0, h1, h2, h3, h4⟩
+    have to0 : ∀ u : U32, u.val = 0 → u = 0#u32 := fun u h => UScalar.val_eq_imp _ _ h
+    rw [← expand_five q, to0 _ h0, to0 _ h1, to0 _ h2, to0 _ h3, to0 _ h4]
+    unfold baby_bear.quintic.Quintic.ZERO; rfl
+  · intro h; rw [h]; unfold baby_bear.quintic.Quintic.ZERO
+    exact ⟨by decide, by decide, by decide, by decide, by decide⟩
+
+/-- State of one entry after the forward pass: `v` is the adjoint of an element with value `X`,
+`nrm` the norm `X * v`, and `pre` the product `pref` of the norms of the entries before it. -/
+def FwdOk (X : F5) (v : baby_bear.quintic.Quintic) (pre nrm : U32) (pref : F) : Prop :=
+  Canon5 v ∧ pre.val < p ∧ nrm.val < p ∧ (pre.val : F) = pref ∧
+    X * absF5 v = algebraMap F F5 (nrm.val : F) ∧ ((nrm.val : F) = 0 ↔ X = 0)
+
+/-- One forward step: adjoint and norm of `x`, and the running product of norms. -/
+theorem fwd_step (x : baby_bear.quintic.Quintic) (hx : Canon5 x) (acc : U64) (hacc : acc.val < p) :
+    ∃ adj norm, baby_bear.quintic.adj_norm x = .ok (adj, norm) ∧
+      FwdOk (absF5 x) adj (UScalar.cast .U32 acc) norm (acc.val : F) ∧
+      (umod (core.num.U64.wrapping_mul acc (UScalar.cast .U64 norm)) baby_bear.quintic.P_U64).val < p ∧
+      ((umod (core.num.U64.wrapping_mul acc (UScalar.cast .U64 norm)) baby_bear.quintic.P_U64).val : F) =
+        (acc.val : F) * (norm.val : F) := by
+  obtain ⟨adj, norm, heval, cadj, cnorm, hprod, hzero⟩ := adj_norm_correct x hx
+  have hc : (UScalar.cast .U32 acc).val = acc.val := cast32_of_le (by omega)
+  have fa := fits_rem (fits_mul (fits_u64_lt hacc) (fits_cast cnorm) (by decide))
+  refine ⟨adj, norm, heval, ⟨cadj, by rw [hc]; exact hacc, cnorm, by rw [hc], hprod, ?_⟩,
+    lt_of_le_of_lt fa.1 (by decide), fa.2⟩
+  constructor
+  · intro h
+    exact hzero.mp (Nat.eq_zero_of_dvd_of_lt ((ZMod.natCast_eq_zero_iff norm.val p).mp h) cnorm)
+  · intro h; rw [hzero.mpr h, Nat.cast_zero]
+
+/-- One backward step: the entry becomes the inverse of `x`, and the running inverse drops the
+norm of `x`. -/
+theorem back_step {X : F5} {v : baby_bear.quintic.Quintic} {pre nrm : U32} {P : F} {inv : U64}
+    (h : FwdOk X v pre nrm P) (hinv : inv.val < p) (vinv : P * (nrm.val : F) * (inv.val : F) = 1) :
+    ∃ z, baby_bear.quintic.Quintic.mul_base v
+        (UScalar.cast .U32 (umod (core.num.U64.wrapping_mul (UScalar.cast .U64 pre) inv)
+          baby_bear.quintic.P_U64)) = .ok z ∧
+      Canon5 z ∧ X * absF5 z = 1 ∧
+      (umod (core.num.U64.wrapping_mul inv (UScalar.cast .U64 nrm)) baby_bear.quintic.P_U64).val < p ∧
+      P * ((umod (core.num.U64.wrapping_mul inv (UScalar.cast .U64 nrm))
+        baby_bear.quintic.P_U64).val : F) = 1 := by
+  obtain ⟨cv, hpre, hnrm, vpre, hprod, _⟩ := h
+  have fs := fits_rem (fits_mul (fits_cast hpre) (fits_u64_lt hinv) (by decide))
+  have fi := fits_rem (fits_mul (fits_u64_lt hinv) (fits_cast hnrm) (by decide))
+  have hs : (UScalar.cast .U32 (umod (core.num.U64.wrapping_mul (UScalar.cast .U64 pre) inv)
+      baby_bear.quintic.P_U64)).val =
+      (umod (core.num.U64.wrapping_mul (UScalar.cast .U64 pre) inv) baby_bear.quintic.P_U64).val :=
+    cast32_of_le fs.1
+  obtain ⟨z, ez, cz, vz⟩ := mul_base_correct v
+    (UScalar.cast .U32 (umod (core.num.U64.wrapping_mul (UScalar.cast .U64 pre) inv)
+      baby_bear.quintic.P_U64)) cv (by rw [hs]; exact lt_of_le_of_lt fs.1 (by decide))
+  refine ⟨z, ez, cz, ?_, lt_of_le_of_lt fi.1 (by decide), ?_⟩
+  · rw [vz, ← mul_assoc, hprod, ← map_mul, hs, fs.2, vpre]
+    have h1 : (nrm.val : F) * (P * (inv.val : F)) = 1 := by linear_combination vinv
+    rw [h1, map_one]
+  · rw [fi.2]; linear_combination vinv
+
+/-- Product of the first `k` norms. -/
+def nprod (g : ℕ → U32) (k : ℕ) : F := ∏ j ∈ Finset.range k, ((g j).val : F)
+
+theorem nprod_succ (g : ℕ → U32) (k : ℕ) : nprod g (k + 1) = nprod g k * ((g k).val : F) :=
+  Finset.prod_range_succ _ k
+
+theorem nprod_congr {g g' : ℕ → U32} {k : ℕ} (h : ∀ j < k, g j = g' j) :
+    nprod g k = nprod g' k :=
+  Finset.prod_congr rfl (fun j hj => by rw [h j (Finset.mem_range.mp hj)])
+
+theorem nprod_ne_zero {g : ℕ → U32} {k : ℕ} (h : ∀ j < k, ((g j).val : F) ≠ 0) :
+    nprod g k ≠ 0 :=
+  Finset.prod_ne_zero_iff.mpr (fun j hj => h j (Finset.mem_range.mp hj))
+
+theorem nprod_eq_zero {g : ℕ → U32} {k j : ℕ} (hj : j < k) (h : ((g j).val : F) = 0) :
+    nprod g k = 0 :=
+  Finset.prod_eq_zero (Finset.mem_range.mpr hj) h
+
+/-- Prefix product and norm held in limbs 0 and 1 of a scratch entry. -/
+private abbrev scP (sc : Slice baby_bear.quintic.Quintic) (j : ℕ) : U32 := q5Limb (sc.val.getD j default) 0
+private abbrev scN (sc : Slice baby_bear.quintic.Quintic) (j : ℕ) : U32 := q5Limb (sc.val.getD j default) 1
 
 private theorem batch_inv_loop0_step
-    (vals : Slice baby_bear.quintic.Quintic) (n : Usize)
-    (scratch : Slice baby_bear.quintic.Quintic) (acc : baby_bear.quintic.Quintic) (i : Usize) :
-    baby_bear.quintic.Quintic.batch_inv_loop0 vals n scratch acc i =
-      (do let r ← baby_bear.quintic.Quintic.batch_inv_loop0.body vals n scratch acc i
+    (vals : Slice baby_bear.quintic.Quintic) (n : Usize) (nz : Bool) (i : Usize) :
+    baby_bear.quintic.Quintic.batch_inv_loop0 vals n nz i =
+      (do let r ← baby_bear.quintic.Quintic.batch_inv_loop0.body vals n nz i
           match r with
-          | .cont (sc1, acc1, i1) =>
-            baby_bear.quintic.Quintic.batch_inv_loop0 vals n sc1 acc1 i1
+          | .cont (nz1, i1) => baby_bear.quintic.Quintic.batch_inv_loop0 vals n nz1 i1
           | .done res => ok res) := by
   unfold baby_bear.quintic.Quintic.batch_inv_loop0; rw [loop.eq_1]
   congr 1; funext r; cases r <;> rfl
 
 private theorem batch_inv_loop1_step
-    (vals scratch : Slice baby_bear.quintic.Quintic) (inv : baby_bear.quintic.Quintic) (j : Usize) :
-    baby_bear.quintic.Quintic.batch_inv_loop1 vals scratch inv j =
-      (do let r ← baby_bear.quintic.Quintic.batch_inv_loop1.body scratch vals inv j
+    (n : Usize) (vals scratch : Slice baby_bear.quintic.Quintic) (acc : U64) (i : Usize) :
+    baby_bear.quintic.Quintic.batch_inv_loop1 vals n scratch acc i =
+      (do let r ← baby_bear.quintic.Quintic.batch_inv_loop1.body n vals scratch acc i
           match r with
-          | .cont (vals1, inv1, j1) =>
-            baby_bear.quintic.Quintic.batch_inv_loop1 vals1 scratch inv1 j1
+          | .cont (vals1, sc1, acc1, i1) =>
+            baby_bear.quintic.Quintic.batch_inv_loop1 vals1 n sc1 acc1 i1
           | .done res => ok res) := by
   unfold baby_bear.quintic.Quintic.batch_inv_loop1; rw [loop.eq_1]
   congr 1; funext r; cases r <;> rfl
 
+private theorem batch_inv_loop2_step
+    (vals scratch : Slice baby_bear.quintic.Quintic) (inv : U64) (j : Usize) :
+    baby_bear.quintic.Quintic.batch_inv_loop2 vals scratch inv j =
+      (do let r ← baby_bear.quintic.Quintic.batch_inv_loop2.body scratch vals inv j
+          match r with
+          | .cont (vals1, inv1, j1) =>
+            baby_bear.quintic.Quintic.batch_inv_loop2 vals1 scratch inv1 j1
+          | .done res => ok res) := by
+  unfold baby_bear.quintic.Quintic.batch_inv_loop2; rw [loop.eq_1]
+  congr 1; funext r; cases r <;> rfl
+
+/-- The zero scan returns `true` exactly when no remaining entry is zero. -/
 private theorem batch_inv_loop0_correct
     (vals : Slice baby_bear.quintic.Quintic) (n : Usize) (hn : n.val = vals.val.length)
     (hvals : ∀ k < n.val, Canon5 (vals.val.getD k default)) :
-    ∀ (m : ℕ) (i : Usize) (scratch : Slice baby_bear.quintic.Quintic) (acc : baby_bear.quintic.Quintic),
-      i.val + m = n.val → scratch.val.length = n.val →
-      Canon5 acc →
-      absF5 acc = ∏ k ∈ Finset.range i.val, absF5 (vals.val.getD k default) →
-      (∀ k < i.val, Canon5 (scratch.val.getD k default) ∧
-        absF5 (scratch.val.getD k default) = ∏ j ∈ Finset.range k, absF5 (vals.val.getD j default)) →
-      ∃ sc' acc',
-        baby_bear.quintic.Quintic.batch_inv_loop0 vals n scratch acc i = .ok (sc', acc') ∧
-        sc'.val.length = n.val ∧ Canon5 acc' ∧
-        absF5 acc' = ∏ k ∈ Finset.range n.val, absF5 (vals.val.getD k default) ∧
-        (∀ k < n.val, Canon5 (sc'.val.getD k default) ∧
-          absF5 (sc'.val.getD k default) = ∏ j ∈ Finset.range k, absF5 (vals.val.getD j default)) := by
+    ∀ (m : ℕ) (i : Usize) (nz : Bool), i.val + m = n.val →
+      ∃ r, baby_bear.quintic.Quintic.batch_inv_loop0 vals n nz i = .ok r ∧
+        (r = true ↔ nz = true ∧
+          ∀ k, i.val ≤ k → k < n.val → absF5 (vals.val.getD k default) ≠ 0) := by
   intro m
   induction m with
   | zero =>
-    intro i scratch acc him hsc hacc vacc hpref
+    intro i nz him
     rw [batch_inv_loop0_step]
     unfold baby_bear.quintic.Quintic.batch_inv_loop0.body
     have hni : ¬(i < n) := by change ¬(i.val < n.val); omega
-    refine ⟨scratch, acc, ?_, hsc, hacc, by rwa [show i.val = n.val by omega] at vacc,
-      by rwa [show i.val = n.val by omega] at hpref⟩
+    refine ⟨nz, ?_, ⟨fun h => ⟨h, fun k h1 h2 => by omega⟩, fun h => h.1⟩⟩
     simp only [hni, ↓reduceIte, bind_ok]
   | succ m ih =>
-    intro i scratch acc him hsc hacc vacc hpref
+    intro i nz him
     rw [batch_inv_loop0_step]
     unfold baby_bear.quintic.Quintic.batch_inv_loop0.body
     have hi : i < n := by change i.val < n.val; omega
-    obtain ⟨acc1, eacc1, cacc1, vacc1⟩ := mul_correct acc (vals.val.getD i.val default) hacc (hvals i.val (by omega))
-    let sc1 := scratch.set i acc
-    have hsc1_len : sc1.val.length = n.val := by simp [sc1, Slice.set, hsc]
     have hi1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
       have h := add_usize_val (a := i) (b := 1#usize) (by have := n.hBounds; simp only [UScalar.ofNatCore_val_eq] at *; omega)
       simpa using h
-    have hpref1 : ∀ k < i.val + 1, Canon5 (sc1.val.getD k default) ∧
-        absF5 (sc1.val.getD k default) = ∏ j ∈ Finset.range k, absF5 (vals.val.getD j default) := by
-      intro k hk
-      by_cases hki : k = i.val
-      · subst hki
-        rw [slice_set_getD_self scratch i acc (by omega)]; exact ⟨hacc, vacc⟩
-      · rw [slice_set_getD_ne scratch i acc k (Ne.symm hki)]; exact hpref k (by omega)
-    obtain ⟨sc', acc', heq, hlen', cacc', vacc', hpref'⟩ :=
-      ih (core.num.Usize.wrapping_add i 1#usize) sc1 acc1
-        (by omega) hsc1_len cacc1
-        (by rw [hi1, Finset.prod_range_succ, ← vacc, vacc1])
-        (by rw [hi1]; exact hpref1)
-    refine ⟨sc', acc', ?_, hlen', cacc', vacc', hpref'⟩
-    simp only [hi, ↓reduceIte,
-      slice_upd_k scratch i acc (by omega), slice_idx_k vals i i.val rfl (by omega),
-      eacc1, lift, bind_ok]
+    have hcq := hvals i.val (by omega)
+    by_cases hz : ((((q5Limb (vals.val.getD i.val default) 0 ||| q5Limb (vals.val.getD i.val default) 1) |||
+        q5Limb (vals.val.getD i.val default) 2) ||| q5Limb (vals.val.getD i.val default) 3) |||
+        q5Limb (vals.val.getD i.val default) 4) = 0#u32
+    · obtain ⟨r, heq, hr⟩ := ih (core.num.Usize.wrapping_add i 1#usize) false (by omega)
+      have hq0 : absF5 (vals.val.getD i.val default) = 0 := (or5_eq_zero_iff _ hcq).mp hz
+      refine ⟨r, ?_, ?_⟩
+      · simp only [hi, ↓reduceIte, slice_idx_k vals i i.val rfl (by omega),
+          q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4, lift, bind_ok]
+        rw [if_pos hz]
+        simp only [bind_ok]
+        exact heq
+      · constructor
+        · intro h; exact absurd (hr.mp h).1 (by decide)
+        · rintro ⟨_, hall⟩; exact absurd hq0 (hall i.val le_rfl (by omega))
+    · obtain ⟨r, heq, hr⟩ := ih (core.num.Usize.wrapping_add i 1#usize) nz (by omega)
+      have hq0 : absF5 (vals.val.getD i.val default) ≠ 0 := fun h => hz ((or5_eq_zero_iff _ hcq).mpr h)
+      refine ⟨r, ?_, ?_⟩
+      · simp only [hi, ↓reduceIte, slice_idx_k vals i i.val rfl (by omega),
+          q5_idx0, q5_idx1, q5_idx2, q5_idx3, q5_idx4, lift, bind_ok]
+        rw [if_neg hz]
+        simp only [bind_ok]
+        exact heq
+      · rw [hr, hi1]
+        constructor
+        · rintro ⟨h1, hall⟩
+          refine ⟨h1, fun k hk1 hk2 => ?_⟩
+          by_cases hki : k = i.val
+          · rw [hki]; exact hq0
+          · exact hall k (by omega) hk2
+        · rintro ⟨h1, hall⟩; exact ⟨h1, fun k hk1 hk2 => hall k (by omega) hk2⟩
+
+/-- Forward pass: every entry of `vals` becomes its adjoint, and `scratch` receives the prefix
+products and the norms. -/
+private theorem batch_inv_loop1_correct
+    (vals0 : Slice baby_bear.quintic.Quintic) (n : Usize)
+    (hvals0 : ∀ k < n.val, Canon5 (vals0.val.getD k default)) :
+    ∀ (m : ℕ) (i : Usize) (vals scratch : Slice baby_bear.quintic.Quintic) (acc : U64),
+      i.val + m = n.val → vals.val.length = n.val → scratch.val.length = n.val →
+      (∀ k, i.val ≤ k → k < n.val → vals.val.getD k default = vals0.val.getD k default) →
+      (∀ k < i.val, FwdOk (absF5 (vals0.val.getD k default)) (vals.val.getD k default)
+        (scP scratch k) (scN scratch k) (nprod (scN scratch) k)) →
+      acc.val < p → (acc.val : F) = nprod (scN scratch) i.val →
+      ∃ vals' sc' acc',
+        baby_bear.quintic.Quintic.batch_inv_loop1 vals n scratch acc i = .ok (vals', sc', acc') ∧
+        vals'.val.length = n.val ∧ sc'.val.length = n.val ∧
+        (∀ k < n.val, FwdOk (absF5 (vals0.val.getD k default)) (vals'.val.getD k default)
+          (scP sc' k) (scN sc' k) (nprod (scN sc') k)) ∧
+        acc'.val < p ∧ (acc'.val : F) = nprod (scN sc') n.val := by
+  intro m
+  induction m with
+  | zero =>
+    intro i vals scratch acc him hvl hsl hrest hdone hacc vacc
+    rw [batch_inv_loop1_step]
+    unfold baby_bear.quintic.Quintic.batch_inv_loop1.body
+    have hni : ¬(i < n) := by change ¬(i.val < n.val); omega
+    have hin : i.val = n.val := by omega
+    refine ⟨vals, scratch, acc, ?_, hvl, hsl, by rwa [hin] at hdone, hacc, by rwa [hin] at vacc⟩
+    simp only [hni, ↓reduceIte, bind_ok]
+  | succ m ih =>
+    intro i vals scratch acc him hvl hsl hrest hdone hacc vacc
+    rw [batch_inv_loop1_step]
+    unfold baby_bear.quintic.Quintic.batch_inv_loop1.body
+    have hi : i < n := by change i.val < n.val; omega
+    have hi1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+      have h := add_usize_val (a := i) (b := 1#usize) (by have := n.hBounds; simp only [UScalar.ofNatCore_val_eq] at *; omega)
+      simpa using h
+    have hcur : vals.val.getD i.val default = vals0.val.getD i.val default := hrest i.val le_rfl (by omega)
+    obtain ⟨adj, norm, eadj, hfwd, hacc1, vacc1⟩ :=
+      fwd_step (vals.val.getD i.val default) (by rw [hcur]; exact hvals0 i.val (by omega)) acc hacc
+    let e : baby_bear.quintic.Quintic :=
+      Array.make 5#usize [UScalar.cast .U32 acc, norm, 0#u32, 0#u32, 0#u32]
+    let sc1 := scratch.set i e
+    let vals1 := vals.set i adj
+    have hsc1_len : sc1.val.length = n.val := by simp [sc1, Slice.set, hsl]
+    have hv1_len : vals1.val.length = n.val := by simp [vals1, Slice.set, hvl]
+    have hv1_ne : ∀ k, k ≠ i.val → vals1.val.getD k default = vals.val.getD k default :=
+      fun k hk => slice_set_getD_ne vals i adj k (Ne.symm hk)
+    have hv1_i : vals1.val.getD i.val default = adj := slice_set_getD_self vals i adj (by omega)
+    have hN_ne : ∀ j, j ≠ i.val → scN sc1 j = scN scratch j := fun j hj =>
+      congrArg (fun q => q5Limb q 1) (slice_set_getD_ne scratch i e j (Ne.symm hj))
+    have hP_ne : ∀ j, j ≠ i.val → scP sc1 j = scP scratch j := fun j hj =>
+      congrArg (fun q => q5Limb q 0) (slice_set_getD_ne scratch i e j (Ne.symm hj))
+    have hN_i : scN sc1 i.val = norm :=
+      congrArg (fun q => q5Limb q 1) (slice_set_getD_self scratch i e (by omega))
+    have hP_i : scP sc1 i.val = UScalar.cast .U32 acc :=
+      congrArg (fun q => q5Limb q 0) (slice_set_getD_self scratch i e (by omega))
+    have hprod_le : ∀ k ≤ i.val, nprod (scN sc1) k = nprod (scN scratch) k := fun k hk =>
+      nprod_congr (fun j hj => hN_ne j (by omega))
+    obtain ⟨vals', sc', acc', heq, h1, h2, h3, h4, h5⟩ :=
+      ih (core.num.Usize.wrapping_add i 1#usize) vals1 sc1
+        (umod (core.num.U64.wrapping_mul acc (UScalar.cast .U64 norm)) baby_bear.quintic.P_U64)
+        (by omega) hv1_len hsc1_len
+        (fun k hk1 hk2 => by
+          rw [hi1] at hk1
+          rw [hv1_ne k (by omega)]; exact hrest k (by omega) hk2)
+        (fun k hk => by
+          rw [hi1] at hk
+          by_cases hki : k = i.val
+          · rw [hki, hv1_i, hN_i, hP_i, hprod_le i.val le_rfl, ← vacc, ← hcur]
+            exact hfwd
+          · rw [hv1_ne k hki, hN_ne k hki, hP_ne k hki, hprod_le k (by omega)]
+            exact hdone k (by omega))
+        hacc1
+        (by rw [hi1, nprod_succ, hprod_le i.val le_rfl, hN_i, vacc1, vacc])
+    refine ⟨vals', sc', acc', ?_, h1, h2, h3, h4, h5⟩
+    simp only [hi, ↓reduceIte, lift, bind_ok]
+    rw [slice_idx_k vals i i.val rfl (by omega), bind_ok, eadj, bind_ok]
+    simp only [uncurry_pair, fun v => slice_upd_k scratch i v (by omega), slice_upd_k vals i adj (by omega),
+      remPQ, bind_ok]
     exact heq
 
-private theorem batch_inv_loop1_correct
-    (vals0 scratch : Slice baby_bear.quintic.Quintic) (n : Usize)
-    (hn0 : n.val = vals0.val.length) (hsc : scratch.val.length = n.val)
-    (hvals0 : ∀ k < n.val, Canon5 (vals0.val.getD k default))
-    (hpref : ∀ k < n.val, Canon5 (scratch.val.getD k default) ∧
-      absF5 (scratch.val.getD k default) = ∏ j ∈ Finset.range k, absF5 (vals0.val.getD j default)) :
-    ∀ (j : Usize) (vals : Slice baby_bear.quintic.Quintic) (inv : baby_bear.quintic.Quintic),
-      j.val ≤ n.val → vals.val.length = n.val →
-      (∀ k < j.val, vals.val.getD k default = vals0.val.getD k default) →
-      (∀ k, j.val ≤ k → k < n.val →
-        Canon5 (vals.val.getD k default) ∧
-        absF5 (vals0.val.getD k default) * absF5 (vals.val.getD k default) = 1) →
-      Canon5 inv →
-      (∏ k ∈ Finset.range j.val, absF5 (vals0.val.getD k default)) * absF5 inv = 1 →
-      ∃ vals',
-        baby_bear.quintic.Quintic.batch_inv_loop1 vals scratch inv j = .ok vals' ∧
-        vals'.val.length = n.val ∧
-        (∀ k < n.val, Canon5 (vals'.val.getD k default) ∧
-          absF5 (vals0.val.getD k default) * absF5 (vals'.val.getD k default) = 1) := by
-  have haux : ∀ (m : ℕ) (j : Usize) (vals : Slice baby_bear.quintic.Quintic)
-      (inv : baby_bear.quintic.Quintic),
+/-- Backward pass: every adjoint is scaled into the inverse of the original entry. -/
+private theorem batch_inv_loop2_correct
+    (vals0 vals1 scratch : Slice baby_bear.quintic.Quintic) (n : Usize)
+    (hsc : scratch.val.length = n.val)
+    (hfwd : ∀ k < n.val, FwdOk (absF5 (vals0.val.getD k default)) (vals1.val.getD k default)
+      (scP scratch k) (scN scratch k) (nprod (scN scratch) k)) :
+    ∀ (m : ℕ) (j : Usize) (vals : Slice baby_bear.quintic.Quintic) (inv : U64),
       j.val = m → j.val ≤ n.val → vals.val.length = n.val →
-      (∀ k < j.val, vals.val.getD k default = vals0.val.getD k default) →
+      (∀ k < j.val, vals.val.getD k default = vals1.val.getD k default) →
       (∀ k, j.val ≤ k → k < n.val →
         Canon5 (vals.val.getD k default) ∧
         absF5 (vals0.val.getD k default) * absF5 (vals.val.getD k default) = 1) →
-      Canon5 inv →
-      (∏ k ∈ Finset.range j.val, absF5 (vals0.val.getD k default)) * absF5 inv = 1 →
+      inv.val < p → nprod (scN scratch) j.val * (inv.val : F) = 1 →
       ∃ vals',
-        baby_bear.quintic.Quintic.batch_inv_loop1 vals scratch inv j = .ok vals' ∧
+        baby_bear.quintic.Quintic.batch_inv_loop2 vals scratch inv j = .ok vals' ∧
         vals'.val.length = n.val ∧
         (∀ k < n.val, Canon5 (vals'.val.getD k default) ∧
           absF5 (vals0.val.getD k default) * absF5 (vals'.val.getD k default) = 1) := by
-    intro m
-    induction m with
-    | zero =>
-      intro j vals inv hj _ hlen _ hdone _ _
-      rw [batch_inv_loop1_step]
-      unfold baby_bear.quintic.Quintic.batch_inv_loop1.body
-      have hnj : ¬(j > 0#usize) := by change ¬(j.val > 0); omega
-      refine ⟨vals, ?_, hlen, fun k hk => hdone k (by omega) hk⟩
-      simp only [hnj, ↓reduceIte, bind_ok]
-    | succ m ih =>
-      intro j vals inv hj hjn hlen hlo hhi hinv vinv
-      rw [batch_inv_loop1_step]
-      unfold baby_bear.quintic.Quintic.batch_inv_loop1.body
-      have hj0 : j > 0#usize := by change j.val > 0; omega
-      let j1 := core.num.Usize.wrapping_sub j 1#usize
-      have hj1 : j1.val = m := by
-        have h := sub_usize_val (a := j) (b := 1#usize) (by simp only [UScalar.ofNatCore_val_eq]; omega)
-        simpa [j1, hj] using h
-      have hcur_eq : vals.val.getD m default = vals0.val.getD m default := hlo m (by omega)
-      have hcur_c : Canon5 (vals.val.getD m default) := by rw [hcur_eq]; exact hvals0 m (by omega)
-      obtain ⟨csc, vsc⟩ := hpref m (by omega)
-      obtain ⟨q1, eq1, cq1, vq1⟩ := mul_correct (scratch.val.getD m default) inv csc hinv
-      obtain ⟨inv1, einv1, cinv1, vinv1⟩ := mul_correct inv (vals.val.getD m default) hinv hcur_c
-      let vals1 := vals.set j1 q1
-      have hv1_len : vals1.val.length = n.val := by simp [vals1, Slice.set, hlen]
-      have hprod_split :
-          (∏ k ∈ Finset.range (m + 1), absF5 (vals0.val.getD k default)) =
-          (∏ k ∈ Finset.range m, absF5 (vals0.val.getD k default)) * absF5 (vals0.val.getD m default) :=
-        Finset.prod_range_succ _ m
-      rw [hj, hprod_split] at vinv
-      have hq1_inv : absF5 (vals0.val.getD m default) * absF5 q1 = 1 := by
-        rw [vq1, vsc]; linear_combination vinv
-      have hinv1_prod : (∏ k ∈ Finset.range m, absF5 (vals0.val.getD k default)) * absF5 inv1 = 1 := by
-        rw [vinv1, hcur_eq]; linear_combination vinv
-      obtain ⟨vals', heq, hlen', hdone'⟩ :=
-        ih j1 vals1 inv1 hj1 (by omega) hv1_len
-          (fun k hk => by
-            rw [slice_set_getD_ne vals j1 q1 k (by omega)]; exact hlo k (by omega))
-          (fun k hk1 hk2 => by
-            by_cases hkm : k = m
-            · subst hkm
-              have hget : vals1.val.getD k default = q1 := by
-                have h := slice_set_getD_self vals j1 q1 (by omega)
-                rwa [hj1] at h
-              rw [hget]; exact ⟨cq1, hq1_inv⟩
-            · rw [slice_set_getD_ne vals j1 q1 k (by omega)]; exact hhi k (by omega) hk2)
-          cinv1 (by rw [hj1]; exact hinv1_prod)
-      refine ⟨vals', ?_, hlen', hdone'⟩
-      simp only [hj0, ↓reduceIte, lift, bind_ok]
-      rw [slice_idx_k vals j1 m hj1 (by omega), bind_ok,
-        slice_idx_k scratch j1 m hj1 (by omega), bind_ok, eq1, bind_ok,
-        slice_upd_k vals j1 q1 (by omega), bind_ok, einv1, bind_ok, bind_ok]
-      exact heq
-  intro j vals inv hjn hlen hlo hhi hinv vinv
-  exact haux j.val j vals inv rfl hjn hlen hlo hhi hinv vinv
+  intro m
+  induction m with
+  | zero =>
+    intro j vals inv hj _ hlen _ hdone _ _
+    rw [batch_inv_loop2_step]
+    unfold baby_bear.quintic.Quintic.batch_inv_loop2.body
+    have hnj : ¬(j > 0#usize) := by change ¬(j.val > 0); omega
+    refine ⟨vals, ?_, hlen, fun k hk => hdone k (by omega) hk⟩
+    simp only [hnj, ↓reduceIte, bind_ok]
+  | succ m ih =>
+    intro j vals inv hj hjn hlen hlo hhi hinv vinv
+    rw [batch_inv_loop2_step]
+    unfold baby_bear.quintic.Quintic.batch_inv_loop2.body
+    have hj0 : j > 0#usize := by change j.val > 0; omega
+    let j1 := core.num.Usize.wrapping_sub j 1#usize
+    have hj1 : j1.val = m := by
+      have h := sub_usize_val (a := j) (b := 1#usize) (by simp only [UScalar.ofNatCore_val_eq]; omega)
+      simpa [j1, hj] using h
+    have hcur_eq : vals.val.getD m default = vals1.val.getD m default := hlo m (by omega)
+    have hf := hfwd m (by omega)
+    rw [← hcur_eq] at hf
+    rw [hj, nprod_succ] at vinv
+    obtain ⟨z, ez, cz, vz, hinv1, vinv1⟩ := back_step hf hinv vinv
+    let valsN := vals.set j1 z
+    have hvN_len : valsN.val.length = n.val := by simp [valsN, Slice.set, hlen]
+    have hvN_ne : ∀ k, k ≠ m → valsN.val.getD k default = vals.val.getD k default := fun k hk =>
+      slice_set_getD_ne vals j1 z k (by omega)
+    have hvN_m : valsN.val.getD m default = z := by
+      have h := slice_set_getD_self vals j1 z (by omega)
+      rwa [hj1] at h
+    obtain ⟨vals', heq, hlen', hdone'⟩ :=
+      ih j1 valsN
+        (umod (core.num.U64.wrapping_mul inv (UScalar.cast .U64 (scN scratch m))) baby_bear.quintic.P_U64)
+        hj1 (by omega) hvN_len
+        (fun k hk => by rw [hvN_ne k (by omega)]; exact hlo k (by omega))
+        (fun k hk1 hk2 => by
+          by_cases hkm : k = m
+          · rw [hkm, hvN_m]; exact ⟨cz, vz⟩
+          · rw [hvN_ne k hkm]; exact hhi k (by omega) hk2)
+        hinv1 (by rw [hj1]; exact vinv1)
+    refine ⟨vals', ?_, hlen', hdone'⟩
+    simp only [hj0, ↓reduceIte, lift, bind_ok]
+    rw [slice_idx_k scratch j1 m hj1 (by omega), bind_ok]
+    simp only [q5_idx0, q5_idx1, remPQ, bind_ok]
+    rw [slice_idx_k vals j1 m hj1 (by omega), bind_ok, ez, bind_ok,
+      slice_upd_k vals j1 z (by omega), bind_ok, bind_ok]
+    exact heq
 
+/-- **`Quintic::batch_inv`**: inverts every entry of `vals` in place with one base-field inversion
+(adjoints and norms, then Montgomery's trick on the norms). -/
 theorem batch_inv_correct (vals scratch : Slice baby_bear.quintic.Quintic)
     (hvals : ∀ k < vals.val.length, Canon5 (vals.val.getD k default)) :
     (vals.val.length = 0 → baby_bear.quintic.Quintic.batch_inv vals scratch = .ok (true, vals, scratch)) ∧
@@ -2852,46 +3041,406 @@ theorem batch_inv_correct (vals scratch : Slice baby_bear.quintic.Quintic)
       simp only [core.slice.index.Slice.index_mut, core.slice.index.SliceIndexRangeToUsizeSlice.index_mut,
         UScalar.le_equiv, Slice.length] at hle' ⊢
       simp [hle', sc0]
-    obtain ⟨sc2, acc, el0, hsc2_len, cacc, vacc, hpref⟩ :=
-      batch_inv_loop0_correct vals n hn_val (by simpa [hn_val] using hvals)
-        n.val 0#usize sc0 baby_bear.quintic.Quintic.ONE (by simp) hsc0_len one_correct.1
-        (by simp [one_correct.2]) (fun k hk => by simp at hk)
-    obtain ⟨hinv0, hinv1⟩ := inv_f_correct acc cacc
+    have hcan : ∀ k < n.val, Canon5 (vals.val.getD k default) := by simpa [hn_val] using hvals
+    obtain ⟨r, el0, hr⟩ := batch_inv_loop0_correct vals n hn_val hcan n.val 0#usize true (by simp)
     constructor
     · rintro ⟨k, hk, hzk⟩
-      have hacc0 : absF5 acc = 0 := by
-        rw [vacc, hn_val]
-        exact Finset.prod_eq_zero (Finset.mem_range.mpr hk) hzk
-      refine ⟨Slice.from (List.setSlice! scratch.val 0 sc2.val) (by scalar_tac), ?_⟩
+      have hrf : r = false := by
+        cases r with
+        | false => rfl
+        | true => exact absurd hzk ((hr.mp rfl).2 k (by simp) (by omega))
+      rw [hrf] at el0
+      refine ⟨Slice.from (List.setSlice! scratch.val 0 sc0.val) (by scalar_tac), ?_⟩
       unfold baby_bear.quintic.Quintic.batch_inv
       simp only [hne, hsc_ge, ↓reduceIte]
-      refine ok_bind him (ok_bind el0 (ok_bind (hinv0 hacc0) rfl))
+      refine ok_bind him (ok_bind el0 ?_)
+      rfl
     · intro hnz
-      have hacc_ne : absF5 acc ≠ 0 := by
-        rw [vacc, hn_val]
-        exact Finset.prod_ne_zero_iff.mpr (fun k hk => hnz k (Finset.mem_range.mp hk))
-      obtain ⟨iv, eiv, civ, viv⟩ := hinv1 hacc_ne
-      obtain ⟨vals', el1, hv'_len, hdone⟩ :=
-        batch_inv_loop1_correct vals sc2 n hn_val hsc2_len (by simpa [hn_val] using hvals) hpref
-          n vals iv le_rfl hn_val.symm (fun _ _ => rfl) (fun _ h1 h2 => by omega)
-          civ (by rw [← vacc]; exact viv)
-      refine ⟨vals', Slice.from (List.setSlice! scratch.val 0 sc2.val) (by scalar_tac), ?_,
+      have hrt : r = true := hr.mpr ⟨rfl, fun k _ hk => hnz k (by omega)⟩
+      rw [hrt] at el0
+      obtain ⟨vals1, sc1, acc, el1, hv1_len, hsc1_len, hfwd, hacc, vacc⟩ :=
+        batch_inv_loop1_correct vals n hcan n.val 0#usize vals sc0 1#u64 (by simp) hn_val.symm hsc0_len
+          (fun _ _ _ => rfl) (fun k hk => by simp at hk)
+          (by simp only [UScalar.ofNatCore_val_eq]; decide) (by simp [nprod])
+      have hacc_ne : (acc.val : F) ≠ 0 := by
+        rw [vacc]
+        exact nprod_ne_zero (fun j hj h0 => hnz j (by omega) ((hfwd j hj).2.2.2.2.2.mp h0))
+      have hc32 : (UScalar.cast .U32 acc).val = acc.val := cast32_of_le (by omega)
+      obtain ⟨_, hinv1⟩ := BabyBear.try_inv_correct (UScalar.cast .U32 acc) (by rw [hc32]; exact hacc)
+      obtain ⟨iv, eiv, civ, viv⟩ :=
+        hinv1 (by rw [hc32]; intro h0; exact hacc_ne (by rw [h0, Nat.cast_zero]))
+      obtain ⟨vals', el2, hv'_len, hdone⟩ :=
+        batch_inv_loop2_correct vals vals1 sc1 n hsc1_len hfwd n.val n vals1 (UScalar.cast .U64 iv)
+          rfl le_rfl hv1_len (fun _ _ => rfl) (fun _ h1 h2 => by omega)
+          (by rw [cast64]; exact civ)
+          (by rw [cast64, ← vacc, ← hc32, mul_comm]; exact viv)
+      refine ⟨vals', Slice.from (List.setSlice! scratch.val 0 sc1.val) (by scalar_tac), ?_,
         by rw [hv'_len, hn_val], by simpa [hn_val] using hdone⟩
       unfold baby_bear.quintic.Quintic.batch_inv
       simp only [hne, hsc_ge, ↓reduceIte]
-      refine ok_bind him (ok_bind el0 (ok_bind eiv (ok_bind el1 rfl)))
+      refine ok_bind him (ok_bind el0 ?_)
+      simp only [↓reduceIte]
+      refine ok_bind el1 ?_
+      simp only [uncurry_pair, lift, bind_ok, eiv]
+      exact ok_bind el2 rfl
 
-private theorem batch_inv_into_loop1_step
-    (xs out : Slice baby_bear.quintic.Quintic) (inv : baby_bear.quintic.Quintic) (j : Usize) :
-    baby_bear.quintic.Quintic.batch_inv_into_loop1 xs out inv j =
-      (do let r ← baby_bear.quintic.Quintic.batch_inv_into_loop1.body xs out inv j
+private theorem chunk_loop0_step (xs out : Slice baby_bear.quintic.Quintic) (base c : Usize)
+    (pre nrm : Array U32 64#usize) (acc : U64) (i : Usize) :
+    baby_bear.quintic.batch_inv_chunk_loop0 xs out base c pre nrm acc i =
+      (do let r ← baby_bear.quintic.batch_inv_chunk_loop0.body xs base c out pre nrm acc i
           match r with
-          | .cont (out1, inv1, j1) =>
-            baby_bear.quintic.Quintic.batch_inv_into_loop1 xs out1 inv1 j1
+          | .cont (out1, pre1, nrm1, acc1, i1) =>
+            baby_bear.quintic.batch_inv_chunk_loop0 xs out1 base c pre1 nrm1 acc1 i1
           | .done res => ok res) := by
-  unfold baby_bear.quintic.Quintic.batch_inv_into_loop1; rw [loop.eq_1]
+  unfold baby_bear.quintic.batch_inv_chunk_loop0; rw [loop.eq_1]
   congr 1; funext r; cases r <;> rfl
 
+private theorem chunk_loop1_step (out : Slice baby_bear.quintic.Quintic) (base : Usize)
+    (pre nrm : Array U32 64#usize) (inv : U64) (j : Usize) :
+    baby_bear.quintic.batch_inv_chunk_loop1 out base pre nrm inv j =
+      (do let r ← baby_bear.quintic.batch_inv_chunk_loop1.body base pre nrm out inv j
+          match r with
+          | .cont (out1, inv1, j1) =>
+            baby_bear.quintic.batch_inv_chunk_loop1 out1 base pre nrm inv1 j1
+          | .done res => ok res) := by
+  unfold baby_bear.quintic.batch_inv_chunk_loop1; rw [loop.eq_1]
+  congr 1; funext r; cases r <;> rfl
+
+private theorem batch_inv_into_loop_step (xs out : Slice baby_bear.quintic.Quintic) (n : Usize)
+    (pre nrm : Array U32 64#usize) (base : Usize) :
+    baby_bear.quintic.Quintic.batch_inv_into_loop xs out n pre nrm base =
+      (do let r ← baby_bear.quintic.Quintic.batch_inv_into_loop.body xs n out pre nrm base
+          match r with
+          | .cont (out1, pre1, nrm1, base1) =>
+            baby_bear.quintic.Quintic.batch_inv_into_loop xs out1 n pre1 nrm1 base1
+          | .done res => ok res) := by
+  unfold baby_bear.quintic.Quintic.batch_inv_into_loop; rw [loop.eq_1]
+  congr 1; funext r; cases r <;> rfl
+
+/-- Norm held in slot `j` of the chunk's norm array. -/
+private abbrev arN (nrm : Array U32 64#usize) (j : ℕ) : U32 := nrm.val.getD j default
+
+/-- Forward pass over one chunk. -/
+private theorem chunk_loop0_correct
+    (xs out0 : Slice baby_bear.quintic.Quintic) (base c n : Usize) (hn : n.val = xs.val.length)
+    (hxl : base.val + c.val ≤ xs.val.length) (hc64 : c.val ≤ 64)
+    (hcan : ∀ t < c.val, Canon5 (xs.val.getD (base.val + t) default)) :
+    ∀ (m : ℕ) (i : Usize) (out : Slice baby_bear.quintic.Quintic) (pre nrm : Array U32 64#usize)
+      (acc : U64),
+      i.val + m = c.val → out.val.length = xs.val.length →
+      (∀ k < base.val, out.val.getD k default = out0.val.getD k default) →
+      (∀ t < i.val, FwdOk (absF5 (xs.val.getD (base.val + t) default)) (out.val.getD (base.val + t) default)
+        (pre.val.getD t default) (nrm.val.getD t default) (nprod (arN nrm) t)) →
+      acc.val < p → (acc.val : F) = nprod (arN nrm) i.val →
+      ∃ out' pre' nrm' acc',
+        baby_bear.quintic.batch_inv_chunk_loop0 xs out base c pre nrm acc i =
+          .ok (out', pre', nrm', acc') ∧
+        out'.val.length = xs.val.length ∧
+        (∀ k < base.val, out'.val.getD k default = out0.val.getD k default) ∧
+        (∀ t < c.val, FwdOk (absF5 (xs.val.getD (base.val + t) default)) (out'.val.getD (base.val + t) default)
+          (pre'.val.getD t default) (nrm'.val.getD t default) (nprod (arN nrm') t)) ∧
+        acc'.val < p ∧ (acc'.val : F) = nprod (arN nrm') c.val := by
+  have hnb : n.val < 2 ^ UScalarTy.Usize.numBits := by simpa [UScalar.size_def] using n.hBounds
+  intro m
+  induction m with
+  | zero =>
+    intro i out pre nrm acc him hol hlo hdone hacc vacc
+    rw [chunk_loop0_step]
+    unfold baby_bear.quintic.batch_inv_chunk_loop0.body
+    have hni : ¬(i < c) := by change ¬(i.val < c.val); omega
+    have hic : i.val = c.val := by omega
+    refine ⟨out, pre, nrm, acc, ?_, hol, hlo, by rwa [hic] at hdone, hacc, by rwa [hic] at vacc⟩
+    simp only [hni, ↓reduceIte, bind_ok]
+  | succ m ih =>
+    intro i out pre nrm acc him hol hlo hdone hacc vacc
+    rw [chunk_loop0_step]
+    unfold baby_bear.quintic.batch_inv_chunk_loop0.body
+    have hi : i < c := by change i.val < c.val; omega
+    have hi1 : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+      have h := add_usize_val (a := i) (b := 1#usize) (by simp only [UScalar.ofNatCore_val_eq]; omega)
+      simpa using h
+    let kk := core.num.Usize.wrapping_add base i
+    have hkk : kk.val = base.val + i.val := add_usize_val (by omega)
+    have h64 : i.val < (64#usize).val := by simp only [UScalar.ofNatCore_val_eq]; omega
+    obtain ⟨adj, norm, eadj, hfwd, hacc1, vacc1⟩ :=
+      fwd_step (xs.val.getD (base.val + i.val) default) (hcan i.val (by omega)) acc hacc
+    let out1 := out.set kk adj
+    let pre1 := pre.set i (UScalar.cast .U32 acc)
+    let nrm1 := nrm.set i norm
+    have ho1_len : out1.val.length = xs.val.length := by simp [out1, Slice.set, hol]
+    have ho1_ne : ∀ k, k ≠ base.val + i.val → out1.val.getD k default = out.val.getD k default :=
+      fun k hk => slice_set_getD_ne out kk adj k (by omega)
+    have ho1_i : out1.val.getD (base.val + i.val) default = adj := by
+      have h := slice_set_getD_self out kk adj (by omega)
+      rwa [hkk] at h
+    have hp1_ne : ∀ t, t ≠ i.val → pre1.val.getD t default = pre.val.getD t default :=
+      fun t ht => array_set_getD_ne pre i _ t (Ne.symm ht)
+    have hp1_i : pre1.val.getD i.val default = UScalar.cast .U32 acc := array_set_getD_self pre i _ h64
+    have hn1_ne : ∀ t, t ≠ i.val → nrm1.val.getD t default = nrm.val.getD t default :=
+      fun t ht => array_set_getD_ne nrm i norm t (Ne.symm ht)
+    have hn1_i : nrm1.val.getD i.val default = norm := array_set_getD_self nrm i norm h64
+    have hprod_le : ∀ k ≤ i.val, nprod (arN nrm1) k = nprod (arN nrm) k := fun k hk =>
+      nprod_congr (fun j hj => hn1_ne j (by omega))
+    obtain ⟨out', pre', nrm', acc', heq, h1, h2, h3, h4, h5⟩ :=
+      ih (core.num.Usize.wrapping_add i 1#usize) out1 pre1 nrm1
+        (umod (core.num.U64.wrapping_mul acc (UScalar.cast .U64 norm)) baby_bear.quintic.P_U64)
+        (by omega) ho1_len
+        (fun k hk => by rw [ho1_ne k (by omega)]; exact hlo k hk)
+        (fun t ht => by
+          rw [hi1] at ht
+          by_cases hti : t = i.val
+          · rw [hti, ho1_i, hp1_i, hn1_i, hprod_le i.val le_rfl, ← vacc]
+            exact hfwd
+          · rw [ho1_ne (base.val + t) (by omega), hp1_ne t hti, hn1_ne t hti, hprod_le t (by omega)]
+            exact hdone t (by omega))
+        hacc1
+        (by
+          rw [hi1, nprod_succ, hprod_le i.val le_rfl]
+          change _ = nprod (arN nrm) i.val * ((nrm1.val.getD i.val default).val : F)
+          rw [hn1_i, vacc1, vacc])
+    refine ⟨out', pre', nrm', acc', ?_, h1, h2, h3, h4, h5⟩
+    simp only [hi, ↓reduceIte, lift, bind_ok]
+    rw [slice_idx_k xs kk (base.val + i.val) hkk (by omega), bind_ok, eadj, bind_ok]
+    simp only [uncurry_pair]
+    rw [slice_upd_k out kk adj (by omega), bind_ok, array_upd_k pre i _ h64, bind_ok,
+      array_upd_k nrm i norm h64, bind_ok]
+    simp only [remPQ, bind_ok]
+    exact heq
+
+/-- Backward pass over one chunk. -/
+private theorem chunk_loop1_correct
+    (xs out1 : Slice baby_bear.quintic.Quintic) (base c : Usize) (pre nrm : Array U32 64#usize)
+    (n : Usize) (hn : n.val = xs.val.length)
+    (hxl : base.val + c.val ≤ xs.val.length) (hc64 : c.val ≤ 64)
+    (hfwd : ∀ t < c.val, FwdOk (absF5 (xs.val.getD (base.val + t) default)) (out1.val.getD (base.val + t) default)
+      (pre.val.getD t default) (nrm.val.getD t default) (nprod (arN nrm) t)) :
+    ∀ (m : ℕ) (j : Usize) (out : Slice baby_bear.quintic.Quintic) (inv : U64),
+      j.val = m → j.val ≤ c.val → out.val.length = xs.val.length →
+      (∀ k, k < base.val + j.val → out.val.getD k default = out1.val.getD k default) →
+      (∀ t, j.val ≤ t → t < c.val →
+        Canon5 (out.val.getD (base.val + t) default) ∧
+        absF5 (xs.val.getD (base.val + t) default) * absF5 (out.val.getD (base.val + t) default) = 1) →
+      inv.val < p → nprod (arN nrm) j.val * (inv.val : F) = 1 →
+      ∃ out',
+        baby_bear.quintic.batch_inv_chunk_loop1 out base pre nrm inv j = .ok out' ∧
+        out'.val.length = xs.val.length ∧
+        (∀ k < base.val, out'.val.getD k default = out1.val.getD k default) ∧
+        (∀ t < c.val, Canon5 (out'.val.getD (base.val + t) default) ∧
+          absF5 (xs.val.getD (base.val + t) default) * absF5 (out'.val.getD (base.val + t) default) = 1) := by
+  have hnb : n.val < 2 ^ UScalarTy.Usize.numBits := by simpa [UScalar.size_def] using n.hBounds
+  intro m
+  induction m with
+  | zero =>
+    intro j out inv hj _ hol hlo hdone _ _
+    rw [chunk_loop1_step]
+    unfold baby_bear.quintic.batch_inv_chunk_loop1.body
+    have hnj : ¬(j > 0#usize) := by change ¬(j.val > 0); omega
+    refine ⟨out, ?_, hol, fun k hk => hlo k (by omega), fun t ht => hdone t (by omega) ht⟩
+    simp only [hnj, ↓reduceIte, bind_ok]
+  | succ m ih =>
+    intro j out inv hj hjc hol hlo hhi hinv vinv
+    rw [chunk_loop1_step]
+    unfold baby_bear.quintic.batch_inv_chunk_loop1.body
+    have hj0 : j > 0#usize := by change j.val > 0; omega
+    let j1 := core.num.Usize.wrapping_sub j 1#usize
+    have hj1 : j1.val = m := by
+      have h := sub_usize_val (a := j) (b := 1#usize) (by simp only [UScalar.ofNatCore_val_eq]; omega)
+      simpa [j1, hj] using h
+    let kk := core.num.Usize.wrapping_add base j1
+    have hkk : kk.val = base.val + m := by
+      have h := add_usize_val (a := base) (b := j1) (by omega)
+      rwa [hj1] at h
+    have h64 : m < (64#usize).val := by simp only [UScalar.ofNatCore_val_eq]; omega
+    have hcur_eq : out.val.getD (base.val + m) default = out1.val.getD (base.val + m) default :=
+      hlo (base.val + m) (by omega)
+    have hf := hfwd m (by omega)
+    rw [← hcur_eq] at hf
+    rw [hj, nprod_succ] at vinv
+    obtain ⟨z, ez, cz, vz, hinv1, vinv1⟩ := back_step hf hinv vinv
+    let outN := out.set kk z
+    have hoN_len : outN.val.length = xs.val.length := by simp [outN, Slice.set, hol]
+    have hoN_ne : ∀ k, k ≠ base.val + m → outN.val.getD k default = out.val.getD k default :=
+      fun k hk => slice_set_getD_ne out kk z k (by omega)
+    have hoN_m : outN.val.getD (base.val + m) default = z := by
+      have h := slice_set_getD_self out kk z (by omega)
+      rwa [hkk] at h
+    obtain ⟨out', heq, hlen', hlo', hdone'⟩ :=
+      ih j1 outN
+        (umod (core.num.U64.wrapping_mul inv (UScalar.cast .U64 (nrm.val.getD m default)))
+          baby_bear.quintic.P_U64)
+        hj1 (by omega) hoN_len
+        (fun k hk => by rw [hoN_ne k (by omega)]; exact hlo k (by omega))
+        (fun t ht1 ht2 => by
+          by_cases htm : t = m
+          · rw [htm, hoN_m]; exact ⟨cz, vz⟩
+          · rw [hoN_ne (base.val + t) (by omega)]; exact hhi t (by omega) ht2)
+        hinv1 (by rw [hj1]; exact vinv1)
+    refine ⟨out', ?_, hlen', hlo', hdone'⟩
+    simp only [hj0, ↓reduceIte, lift, bind_ok]
+    rw [array_idx_k pre j1 m hj1 h64, bind_ok]
+    simp only [remPQ, bind_ok]
+    rw [array_idx_k nrm j1 m hj1 h64, bind_ok]
+    rw [slice_idx_k out kk (base.val + m) hkk (by omega), bind_ok, ez, bind_ok,
+      slice_upd_k out kk z (by omega), bind_ok, bind_ok]
+    exact heq
+
+/-- One chunk: `false` if an entry of the chunk is zero, otherwise the chunk's entries of `out`
+become the inverses and the entries before the chunk are kept. -/
+private theorem batch_inv_chunk_correct
+    (xs out : Slice baby_bear.quintic.Quintic) (base c : Usize) (pre nrm : Array U32 64#usize)
+    (n : Usize) (hn : n.val = xs.val.length) (hol : out.val.length = xs.val.length)
+    (hxl : base.val + c.val ≤ xs.val.length) (hc64 : c.val ≤ 64)
+    (hcan : ∀ t < c.val, Canon5 (xs.val.getD (base.val + t) default)) :
+    ((∃ t < c.val, absF5 (xs.val.getD (base.val + t) default) = 0) →
+      ∃ out' pre' nrm',
+        baby_bear.quintic.batch_inv_chunk xs out base c pre nrm = .ok (false, out', pre', nrm')) ∧
+    ((∀ t < c.val, absF5 (xs.val.getD (base.val + t) default) ≠ 0) →
+      ∃ out' pre' nrm',
+        baby_bear.quintic.batch_inv_chunk xs out base c pre nrm = .ok (true, out', pre', nrm') ∧
+        out'.val.length = xs.val.length ∧
+        (∀ k < base.val, out'.val.getD k default = out.val.getD k default) ∧
+        (∀ t < c.val, Canon5 (out'.val.getD (base.val + t) default) ∧
+          absF5 (xs.val.getD (base.val + t) default) * absF5 (out'.val.getD (base.val + t) default) = 1)) := by
+  obtain ⟨out1, pre1, nrm1, acc, el0, hl1, hlo1, hfwd, hacc, vacc⟩ :=
+    chunk_loop0_correct xs out base c n hn hxl hc64 hcan c.val 0#usize out pre nrm 1#u64
+      (by simp) hol (fun _ _ => rfl) (fun t ht => by simp at ht)
+      (by simp only [UScalar.ofNatCore_val_eq]; decide) (by simp [nprod])
+  have hc32 : (UScalar.cast .U32 acc).val = acc.val := cast32_of_le (by omega)
+  obtain ⟨hinv0, hinv1⟩ := BabyBear.try_inv_correct (UScalar.cast .U32 acc) (by rw [hc32]; exact hacc)
+  constructor
+  · rintro ⟨t, ht, hzt⟩
+    have hF0 : (acc.val : F) = 0 := by
+      rw [vacc]; exact nprod_eq_zero ht ((hfwd t ht).2.2.2.2.2.mpr hzt)
+    have hv0 : (UScalar.cast .U32 acc).val = 0 := by
+      rw [hc32]; exact Nat.eq_zero_of_dvd_of_lt ((ZMod.natCast_eq_zero_iff acc.val p).mp hF0) hacc
+    refine ⟨out1, pre1, nrm1, ?_⟩
+    unfold baby_bear.quintic.batch_inv_chunk
+    refine ok_bind el0 ?_
+    simp only [uncurry_pair, lift, bind_ok, hinv0 hv0]
+  · intro hnz
+    have hacc_ne : (acc.val : F) ≠ 0 := by
+      rw [vacc]
+      exact nprod_ne_zero (fun j hj h0 => hnz j hj ((hfwd j hj).2.2.2.2.2.mp h0))
+    obtain ⟨iv, eiv, civ, viv⟩ :=
+      hinv1 (by rw [hc32]; intro h0; exact hacc_ne (by rw [h0, Nat.cast_zero]))
+    obtain ⟨out2, el1, hl2, hlo2, hdone⟩ :=
+      chunk_loop1_correct xs out1 base c pre1 nrm1 n hn hxl hc64 hfwd c.val c out1 (UScalar.cast .U64 iv)
+        rfl le_rfl hl1 (fun _ _ => rfl) (fun _ h1 h2 => by omega)
+        (by rw [cast64]; exact civ)
+        (by rw [cast64, ← vacc, ← hc32, mul_comm]; exact viv)
+    refine ⟨out2, pre1, nrm1, ?_, hl2, fun k hk => by rw [hlo2 k hk, hlo1 k hk], hdone⟩
+    unfold baby_bear.quintic.batch_inv_chunk
+    refine ok_bind el0 ?_
+    simp only [uncurry_pair, lift, bind_ok, eiv, el1]
+
+/-- The chunk loop of `batch_inv_into`, started at `base` with everything before `base` done. -/
+private theorem batch_inv_into_loop_correct
+    (xs : Slice baby_bear.quintic.Quintic) (n : Usize) (hn : n.val = xs.val.length)
+    (hxs : ∀ k < n.val, Canon5 (xs.val.getD k default)) :
+    ∀ (m : ℕ) (base : Usize) (out : Slice baby_bear.quintic.Quintic) (pre nrm : Array U32 64#usize),
+      n.val - base.val ≤ m → base.val ≤ n.val → out.val.length = n.val →
+      (∀ k < base.val, Canon5 (out.val.getD k default) ∧
+        absF5 (xs.val.getD k default) * absF5 (out.val.getD k default) = 1) →
+      ((∃ k, base.val ≤ k ∧ k < n.val ∧ absF5 (xs.val.getD k default) = 0) →
+        ∃ out', baby_bear.quintic.Quintic.batch_inv_into_loop xs out n pre nrm base = .ok (false, out')) ∧
+      ((∀ k, base.val ≤ k → k < n.val → absF5 (xs.val.getD k default) ≠ 0) →
+        ∃ out', baby_bear.quintic.Quintic.batch_inv_into_loop xs out n pre nrm base = .ok (true, out') ∧
+          out'.val.length = n.val ∧
+          (∀ k < n.val, Canon5 (out'.val.getD k default) ∧
+            absF5 (xs.val.getD k default) * absF5 (out'.val.getD k default) = 1)) := by
+  have hnb : n.val < 2 ^ UScalarTy.Usize.numBits := by simpa [UScalar.size_def] using n.hBounds
+  have hstop : ∀ (base : Usize) (out : Slice baby_bear.quintic.Quintic) (pre nrm : Array U32 64#usize),
+      ¬(base.val < n.val) →
+      baby_bear.quintic.Quintic.batch_inv_into_loop xs out n pre nrm base = .ok (true, out) := by
+    intro base out pre nrm hb
+    have hnb' : ¬(base < n) := hb
+    rw [batch_inv_into_loop_step]
+    unfold baby_bear.quintic.Quintic.batch_inv_into_loop.body
+    simp only [hnb', ↓reduceIte, bind_ok]
+  intro m
+  induction m with
+  | zero =>
+    intro base out pre nrm hm hbn hol hdone
+    have hrun := hstop base out pre nrm (by omega)
+    constructor
+    · rintro ⟨k, hk1, hk2, _⟩; omega
+    · intro _; exact ⟨out, hrun, hol, fun k hk => hdone k (by omega)⟩
+  | succ m ih =>
+    intro base out pre nrm hm hbn hol hdone
+    by_cases hb : base.val < n.val
+    · have hbl : base < n := hb
+      have hrem : (core.num.Usize.wrapping_sub n base).val = n.val - base.val := sub_usize_val (by omega)
+      obtain ⟨c, hcdef, hcpos, hc64, hcle⟩ : ∃ c : Usize,
+          (if core.num.Usize.wrapping_sub n base < baby_bear.quintic.BATCH_CHUNK
+            then (ok (core.num.Usize.wrapping_sub n base) : Result Usize)
+            else ok baby_bear.quintic.BATCH_CHUNK) = ok c ∧
+          0 < c.val ∧ c.val ≤ 64 ∧ base.val + c.val ≤ n.val := by
+        rw [BATCH_CHUNK_eq]
+        have h64v : (64#usize).val = 64 := by simp only [UScalar.ofNatCore_val_eq]
+        by_cases hlt : core.num.Usize.wrapping_sub n base < 64#usize
+        · have hlt' : (core.num.Usize.wrapping_sub n base).val < (64#usize).val := hlt
+          exact ⟨_, if_pos hlt, by omega, by omega, by omega⟩
+        · have hlt' : ¬((core.num.Usize.wrapping_sub n base).val < (64#usize).val) := hlt
+          exact ⟨64#usize, if_neg hlt, by omega, by omega, by omega⟩
+      have hcan : ∀ t < c.val, Canon5 (xs.val.getD (base.val + t) default) :=
+        fun t ht => hxs _ (by omega)
+      obtain ⟨hz, hnzc⟩ :=
+        batch_inv_chunk_correct xs out base c pre nrm n hn (by omega) (by omega) hc64 hcan
+      have hbc : (core.num.Usize.wrapping_add base c).val = base.val + c.val :=
+        add_usize_val (by omega)
+      by_cases hzc : ∃ t < c.val, absF5 (xs.val.getD (base.val + t) default) = 0
+      · obtain ⟨out', pre', nrm', ech⟩ := hz hzc
+        have hrun : baby_bear.quintic.Quintic.batch_inv_into_loop xs out n pre nrm base =
+            .ok (false, out') := by
+          rw [batch_inv_into_loop_step]
+          unfold baby_bear.quintic.Quintic.batch_inv_into_loop.body
+          simp only [hbl, ↓reduceIte, lift, bind_ok]
+          rw [hcdef, bind_ok, ech]
+          simp only [bind_ok, uncurry_pair, ↓reduceIte, Bool.false_eq_true]
+        constructor
+        · intro _; exact ⟨out', hrun⟩
+        · intro hall
+          obtain ⟨t, ht, h0⟩ := hzc
+          exact absurd h0 (hall _ (by omega) (by omega))
+      · have hnz : ∀ t < c.val, absF5 (xs.val.getD (base.val + t) default) ≠ 0 :=
+          fun t ht h0 => hzc ⟨t, ht, h0⟩
+        obtain ⟨out', pre', nrm', ech, hl', hlo', hdone'⟩ := hnzc hnz
+        have hrun : baby_bear.quintic.Quintic.batch_inv_into_loop xs out n pre nrm base =
+            baby_bear.quintic.Quintic.batch_inv_into_loop xs out' n pre' nrm'
+              (core.num.Usize.wrapping_add base c) := by
+          rw [batch_inv_into_loop_step]
+          unfold baby_bear.quintic.Quintic.batch_inv_into_loop.body
+          simp only [hbl, ↓reduceIte, lift, bind_ok]
+          rw [hcdef, bind_ok, ech]
+          simp only [bind_ok, uncurry_pair, ↓reduceIte]
+        have hdoneN : ∀ k < (core.num.Usize.wrapping_add base c).val,
+            Canon5 (out'.val.getD k default) ∧
+            absF5 (xs.val.getD k default) * absF5 (out'.val.getD k default) = 1 := by
+          intro k hk
+          rw [hbc] at hk
+          by_cases hkb : k < base.val
+          · rw [hlo' k hkb]; exact hdone k hkb
+          · have h := hdone' (k - base.val) (by omega)
+            rwa [show base.val + (k - base.val) = k by omega] at h
+        obtain ⟨ihz, ihnz⟩ := ih (core.num.Usize.wrapping_add base c) out' pre' nrm'
+          (by omega) (by omega) (by omega) hdoneN
+        rw [hrun]
+        constructor
+        · rintro ⟨k, hk1, hk2, h0⟩
+          have hkc : base.val + c.val ≤ k := by
+            by_contra hlt
+            have h := hnz (k - base.val) (by omega)
+            rw [show base.val + (k - base.val) = k by omega] at h
+            exact h h0
+          exact ihz ⟨k, by omega, hk2, h0⟩
+        · intro hall; exact ihnz (fun k hk1 hk2 => hall k (by omega) hk2)
+    · have hrun := hstop base out pre nrm hb
+      constructor
+      · rintro ⟨k, hk1, hk2, _⟩; omega
+      · intro _; exact ⟨out, hrun, hol, fun k hk => hdone k (by omega)⟩
+
+/-- **`Quintic::batch_inv_into`**: writes the inverses of `xs` into `out`, in chunks of 64 entries
+with one base-field inversion per chunk. -/
 theorem batch_inv_into_correct (xs out : Slice baby_bear.quintic.Quintic)
     (hxs : ∀ k < xs.val.length, Canon5 (xs.val.getD k default)) :
     (out.val.length ≠ xs.val.length →
@@ -2906,10 +3455,12 @@ theorem batch_inv_into_correct (xs out : Slice baby_bear.quintic.Quintic)
           out'.val.length = xs.val.length ∧
           (∀ k < xs.val.length, Canon5 (out'.val.getD k default) ∧
             absF5 (xs.val.getD k default) * absF5 (out'.val.getD k default) = 1))) := by
-  have hlen_zero : Slice.len xs = 0#usize ↔ xs.val.length = 0 := by
-    constructor
-    · intro h; have := congrArg UScalar.val h; simpa [Slice.len_val, Slice.length] using this
-    · intro h; apply UScalar.val_eq_imp; simpa [Slice.len_val, Slice.length] using h
+  let n := Slice.len xs
+  have hn_val : n.val = xs.val.length := by simp [n, Slice.len_val, Slice.length]
+  have hmain := fun (hol : out.val.length = n.val) =>
+    batch_inv_into_loop_correct xs n hn_val (by simpa [hn_val] using hxs) n.val 0#usize out
+      (Array.repeat 64#usize 0#u32) (Array.repeat 64#usize 0#u32) (by simp) (by simp) hol
+      (fun k hk => by simp at hk)
   refine ⟨?_, ?_, ?_⟩
   · intro hne_len
     have hne : (Slice.len out != Slice.len xs) = true := by
@@ -2921,108 +3472,34 @@ theorem batch_inv_into_correct (xs out : Slice baby_bear.quintic.Quintic)
     have heq : ¬((Slice.len out != Slice.len xs) = true) := by
       intro h
       exact bne_iff_ne.mp h (by apply UScalar.val_eq_imp; simpa [Slice.len_val, Slice.length] using heq_len)
+    have hstop : baby_bear.quintic.Quintic.batch_inv_into_loop xs out n
+        (Array.repeat 64#usize 0#u32) (Array.repeat 64#usize 0#u32) 0#usize = .ok (true, out) := by
+      have hnb : ¬((0#usize) < n) := by
+        change ¬((0#usize).val < n.val); simp only [UScalar.ofNatCore_val_eq]; omega
+      rw [batch_inv_into_loop_step]
+      unfold baby_bear.quintic.Quintic.batch_inv_into_loop.body
+      simp only [hnb, ↓reduceIte, bind_ok]
     unfold baby_bear.quintic.Quintic.batch_inv_into
     simp only [heq, Bool.false_eq_true, ↓reduceIte]
-    simp only [hlen_zero.mpr h0, ↓reduceIte]
+    exact hstop
   · intro heq_len hpos
     have heq : ¬((Slice.len out != Slice.len xs) = true) := by
       intro h
       exact bne_iff_ne.mp h (by apply UScalar.val_eq_imp; simpa [Slice.len_val, Slice.length] using heq_len)
-    have hne0 : Slice.len xs ≠ 0#usize := fun h => by have := hlen_zero.mp h; omega
-    let n := Slice.len xs
-    have hn_val : n.val = xs.val.length := by simp [n, Slice.len_val, Slice.length]
-    have hloop0_eq :
-        baby_bear.quintic.Quintic.batch_inv_into_loop0 xs out n baby_bear.quintic.Quintic.ONE 0#usize =
-        baby_bear.quintic.Quintic.batch_inv_loop0 xs n out baby_bear.quintic.Quintic.ONE 0#usize := rfl
-    obtain ⟨out1, acc, el0, hout1_len, cacc, vacc, hpref⟩ :=
-      batch_inv_loop0_correct xs n hn_val (by simpa [hn_val] using hxs)
-        n.val 0#usize out baby_bear.quintic.Quintic.ONE (by simp) (by omega) one_correct.1
-        (by simp [one_correct.2]) (fun k hk => by simp at hk)
-    rw [← hloop0_eq] at el0
-    obtain ⟨hinv0, hinv1⟩ := inv_f_correct acc cacc
+    obtain ⟨hz, hnz⟩ := hmain (by omega)
     constructor
     · rintro ⟨k, hk, hzk⟩
-      have hacc0 : absF5 acc = 0 := by
-        rw [vacc, hn_val]
-        exact Finset.prod_eq_zero (Finset.mem_range.mpr hk) hzk
-      refine ⟨out1, ?_⟩
+      obtain ⟨out', e⟩ := hz ⟨k, by simp, by omega, hzk⟩
+      refine ⟨out', ?_⟩
       unfold baby_bear.quintic.Quintic.batch_inv_into
-      simp only [heq, hne0, ↓reduceIte]
-      refine ok_bind el0 (ok_bind (hinv0 hacc0) rfl)
-    · intro hnz
-      have hacc_ne : absF5 acc ≠ 0 := by
-        rw [vacc, hn_val]
-        exact Finset.prod_ne_zero_iff.mpr (fun k hk => hnz k (Finset.mem_range.mp hk))
-      obtain ⟨iv, eiv, civ, viv⟩ := hinv1 hacc_ne
-      have hloop1 : ∀ (m : ℕ) (j : Usize) (os : Slice baby_bear.quintic.Quintic) (inv : baby_bear.quintic.Quintic),
-          j.val = m → j.val ≤ n.val → os.val.length = n.val →
-          (∀ k < j.val, Canon5 (os.val.getD k default) ∧
-            absF5 (os.val.getD k default) = ∏ r ∈ Finset.range k, absF5 (xs.val.getD r default)) →
-          (∀ k, j.val ≤ k → k < n.val → Canon5 (os.val.getD k default) ∧
-            absF5 (xs.val.getD k default) * absF5 (os.val.getD k default) = 1) →
-          Canon5 inv →
-          (∏ k ∈ Finset.range j.val, absF5 (xs.val.getD k default)) * absF5 inv = 1 →
-          ∃ os', baby_bear.quintic.Quintic.batch_inv_into_loop1 xs os inv j = .ok os' ∧
-            os'.val.length = n.val ∧
-            (∀ k < n.val, Canon5 (os'.val.getD k default) ∧
-              absF5 (xs.val.getD k default) * absF5 (os'.val.getD k default) = 1) := by
-        intro m
-        induction m with
-        | zero =>
-          intro j os inv hj _ hlen _ hdone _ _
-          rw [batch_inv_into_loop1_step]
-          unfold baby_bear.quintic.Quintic.batch_inv_into_loop1.body
-          have hnj : ¬(j > 0#usize) := by change ¬(j.val > 0); omega
-          refine ⟨os, ?_, hlen, fun k hk => hdone k (by omega) hk⟩
-          simp only [hnj, ↓reduceIte, bind_ok]
-        | succ m ih =>
-          intro j os inv hj hjn hlen hlo hhi hinv vinv
-          rw [batch_inv_into_loop1_step]
-          unfold baby_bear.quintic.Quintic.batch_inv_into_loop1.body
-          have hj0 : j > 0#usize := by change j.val > 0; omega
-          let j1 := core.num.Usize.wrapping_sub j 1#usize
-          have hj1 : j1.val = m := by
-            have h := sub_usize_val (a := j) (b := 1#usize) (by simp only [UScalar.ofNatCore_val_eq]; omega)
-            simpa [j1, hj] using h
-          obtain ⟨csc, vsc⟩ := hlo m (by omega)
-          obtain ⟨q1, eq1, cq1, vq1⟩ := mul_correct (os.val.getD m default) inv csc hinv
-          obtain ⟨inv1, einv1, cinv1, vinv1⟩ := mul_correct inv (xs.val.getD m default) hinv (hxs m (by omega))
-          let os1 := os.set j1 q1
-          have hos1_len : os1.val.length = n.val := by simp [os1, Slice.set, hlen]
-          have hprod_split :
-              (∏ k ∈ Finset.range (m + 1), absF5 (xs.val.getD k default)) =
-              (∏ k ∈ Finset.range m, absF5 (xs.val.getD k default)) * absF5 (xs.val.getD m default) :=
-            Finset.prod_range_succ _ m
-          rw [hj, hprod_split] at vinv
-          have hq1_inv : absF5 (xs.val.getD m default) * absF5 q1 = 1 := by
-            rw [vq1, vsc]; linear_combination vinv
-          have hinv1_prod : (∏ k ∈ Finset.range m, absF5 (xs.val.getD k default)) * absF5 inv1 = 1 := by
-            rw [vinv1]; linear_combination vinv
-          obtain ⟨os', heq', hlen', hdone'⟩ :=
-            ih j1 os1 inv1 hj1 (by omega) hos1_len
-              (fun k hk => by rw [slice_set_getD_ne os j1 q1 k (by omega)]; exact hlo k (by omega))
-              (fun k hk1 hk2 => by
-                by_cases hkm : k = m
-                · subst hkm
-                  have hget : os1.val.getD k default = q1 := by
-                    have h := slice_set_getD_self os j1 q1 (by omega)
-                    rwa [hj1] at h
-                  rw [hget]; exact ⟨cq1, hq1_inv⟩
-                · rw [slice_set_getD_ne os j1 q1 k (by omega)]; exact hhi k (by omega) hk2)
-              cinv1 (by rw [hj1]; exact hinv1_prod)
-          refine ⟨os', ?_, hlen', hdone'⟩
-          simp only [hj0, ↓reduceIte, lift, bind_ok]
-          rw [slice_idx_k os j1 m hj1 (by omega), bind_ok, eq1, bind_ok,
-            slice_upd_k os j1 q1 (by omega), bind_ok,
-            slice_idx_k xs j1 m hj1 (by omega), bind_ok, einv1, bind_ok, bind_ok]
-          exact heq'
-      obtain ⟨out2, el1, hout2_len, hdone⟩ :=
-        hloop1 n.val n out1 iv rfl le_rfl hout1_len hpref (fun _ h1 h2 => by omega)
-          civ (by rw [← vacc]; exact viv)
-      refine ⟨out2, ?_, by rw [hout2_len, hn_val], by simpa [hn_val] using hdone⟩
+      simp only [heq, Bool.false_eq_true, ↓reduceIte]
+      exact e
+    · intro hall
+      obtain ⟨out', e, hl, hd⟩ := hnz (fun k _ hk => hall k (by omega))
+      refine ⟨out', ?_, by omega, by simpa [hn_val] using hd⟩
       unfold baby_bear.quintic.Quintic.batch_inv_into
-      simp only [heq, hne0, ↓reduceIte]
-      refine ok_bind el0 (ok_bind eiv (ok_bind el1 rfl))
+      simp only [heq, Bool.false_eq_true, ↓reduceIte]
+      exact e
 
 /-! ## `eval_poly` -/
 
@@ -4085,6 +4562,7 @@ theorem gamma_sample_f_correct (block : Array U8 32#usize) :
 #print axioms frob_apply_correct
 #print axioms frob1_correct
 #print axioms frob2_correct
+#print axioms adj_norm_correct
 #print axioms inv_f_correct
 #print axioms ordinary_sample_f_correct
 #print axioms gamma_sample_f_correct
