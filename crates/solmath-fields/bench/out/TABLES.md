@@ -1,4 +1,4 @@
-| key | operation | solmath-fields | Plonky3 0.6.1 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
+| key | operation | solmath-fields | Plonky3 0.8.0 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
 |:--|:--|--:|--:|--:|--:|--:|--:|
 | `m31.add` | M31 add | 3.12 | 7.86 |  |  |  |  |
 | `m31.sub` | M31 sub | 3.88 | 7.76 / 10.8 |  |  |  |  |
@@ -12,10 +12,10 @@
 | `qm31.add` | QM31 add | 16.1 | 33.8 / 37.2 |  | 55.0 / 54.5 |  |  |
 | `qm31.sub` | QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 |  |  |  |  |
 | `qm31.neg` | QM31 neg incl. black_box | 22.6 / 23.1 |  |  |  |  |  |
-| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 374 |  | 605 |  |  |
-| `qm31.square` | QM31 square | 44.0 | 255 / 302 |  |  |  |  |
+| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 378 |  | 605 |  |  |
+| `qm31.square` | QM31 square | 44.0 | 241 / 273 |  |  |  |  |
 | `qm31.mul_base` | QM31 mul by M31 | 9.62 |  |  |  |  |  |
-| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,854 |  |  |  |  |
+| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,856 |  |  |  |  |
 | `qm31.bytes` | QM31 to/from_le_bytes round trip | 139 / 140 |  |  |  |  |  |
 | `qm31.mul_karatsuba9` | QM31 mul (mul_karatsuba9) |  |  |  | 461 |  |  |
 | `quintic.add` | Quintic add | 18.8 |  |  |  |  |  |
@@ -138,13 +138,13 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | key | library | net CU (checks off / on) |
 |:--|:--|--:|
 | `m31.neg` | solmath-fields | 3.00 / 3.00 |
-| `m31.neg` | Plonky3 0.6.1 | 1.00 / 4.00 |
+| `m31.neg` | Plonky3 0.8.0 | 1.00 / 4.00 |
 | `qm31.neg` | solmath-fields | 15.50 / 16.00 |
 | `bb.neg` | solmath-fields | 3.00 / 3.00 |
-| `bb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `bb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
 | `bb.neg` | Starkraft stark-field | 4.13 / 4.13 |
 | `kb.neg` | solmath-fields | 3.00 / 3.00 |
-| `kb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `kb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
 
 | features | ELF bytes | .text bytes | .rodata bytes |
 |:--|--:|--:|--:|
@@ -152,7 +152,7 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | m31 | 2,944 | 2,072 | 8 |
 | m31 poseidon2 | 17,560 | 14,800 | 864 |
 | baby-bear | 3,560 | 2,776 | 8 |
-| baby-bear poseidon2 | 59,376 | 55,000 | 8 |
+| baby-bear poseidon2 | 59,408 | 55,000 | 8 |
 | koala-bear | 3,072 | 2,192 | 8 |
 | koala-bear poseidon2 | 48,632 | 44,056 | 8 |
 

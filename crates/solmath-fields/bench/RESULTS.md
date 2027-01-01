@@ -18,8 +18,8 @@ Every compute-unit (CU) figure in this file is **measured** in Mollusk from one 
 
 | item | revision |
 |:--|:--|
-| solmath-fields `src/` | branch `solmath-fields-final` (translation `Funs.lean` sha256 `04156584...`, `Types.lean` `d0195857...`) |
-| Plonky3 | `p3-baby-bear`, `p3-koala-bear`, `p3-mersenne-31`, `p3-field`, `p3-poseidon2`, `p3-symmetric` 0.6.1 (crates.io; `bench/program/Cargo.lock`) |
+| solmath-fields `src/` | branch `solmath-fields-p3` at `f4c2508` (identical `src/` to `solmath-fields-final`; translation `Funs.lean` sha256 `04156584...`, `Types.lean` `d0195857...`) |
+| Plonky3 | `p3-baby-bear`, `p3-koala-bear`, `p3-mersenne-31`, `p3-field`, `p3-poseidon2`, `p3-symmetric` 0.8.0 (crates.io; `bench/program/Cargo.lock`) |
 | Starkraft | `stark-field` from github.com/blueshift-gg/starkraft rev `447769e3bcf8faa72374bd6f17f6032a1df48454`, MIT licence; dependency of the bench program only, nothing copied into the crate |
 | sbpf-stark-preview | `sbpf-stark-preview` from github.com/Impius-Lab/sbpf-zk-bilinear rev `8a8839bb91c61b7afa2a813e6a27468b867ce688`, MIT OR Apache-2.0 licence; dependency of the bench program and runner only, nothing copied into the crate |
 | risc0-core | 3.0.2 (crates.io) |
@@ -34,13 +34,13 @@ bench/cu.sh PLATFORM_TOOLS_DIR false|true
 (cd bench/runner && cargo +nightly-2026-06-01 test --release --locked -j2 --ignore-rust-version)
 ```
 
-The full `bench/run.sh` invocation for this file ran on `BUILD_HOST` in a memory-capped scope (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j2`), finishing in 152.09 s wall time with 506,560 KiB peak RSS and 0 swap. Every one of the 223 prior CU rows matches commit `e911618` and commit `fd16e4f` with zero differences in both overflow-check settings, and the seven new `sbpf-stark-preview` rows bring the total to 230 measured rows per overflow-check setting. The differential test in `bench/runner` (`runner diff`, exit 0, 0.54 s wall time, 204,720 KiB peak RSS) verified exact canonical coordinate agreement between `sbpf-stark-preview` and `solmath-fields` for `m31_reduce64` (16 boundary inputs plus 100,000 random `u64` inputs), `Qm31` `add`/`mul_rank7`/`mul_karatsuba9` (144 edge pairs plus 100,000 random pairs), and `BabyBear4` `add`/`mul_rank7`/`mul_schoolbook` (144 edge pairs plus 100,000 random pairs).
+The full `bench/run.sh` invocation for this file ran on `BUILD_HOST` in a memory-capped scope (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j2`), finishing in 162.56 s wall time with 519,756 KiB peak RSS and 0 swap. Every one of the 156 non-Plonky3 CU rows (all `solmath-fields`, Starkraft `447769e3`, `sbpf-stark-preview` `8a8839bb`, `risc0-core` 3.0.2, vendored Aspis Pool, and reference-kernel rows) matches commit `203f1cf` with zero CU differences in both overflow-check settings, leaving 230 measured rows per overflow-check setting. Across the 74 Plonky3 rows between 0.6.1 and 0.8.0, 71 rows are unchanged in both settings, `qm31.mul` moves from 374.12 to 378.12 CU (+1.07%) and `qm31.inv` moves from 1,854.25 to 1,856.25 CU (+0.11%) with overflow checks on only, and `qm31.square` is the only row that moves by more than 2%, dropping from 255.07 to 241.11 CU (-5.47%) with overflow checks off and from 301.70 to 272.73 CU (-9.60%) with overflow checks on after Plonky3 0.8.0 added `ext_square` via `binomial_square` on `Complex<F>`.
 
 ## Headline comparison
 
 CU per operation; `a / b` is overflow-checks off / on, and a single figure means both settings agree within 0.5%.
 
-| operation | solmath-fields (`ff2d420`) | solmath-fields (final) | Plonky3 0.6.1 | Starkraft | sbpf-stark-preview (`8a8839bb`) | risc0-core |
+| operation | solmath-fields (`ff2d420`) | solmath-fields (final) | Plonky3 0.8.0 | Starkraft | sbpf-stark-preview (`8a8839bb`) | risc0-core |
 |:--|--:|--:|--:|--:|--:|--:|
 | M31 add | 5.34 | 3.12 | 7.86 |  |  |  |
 | M31 sub | 6.11 | 3.88 | 7.76 / 10.8 |  |  |  |
@@ -55,10 +55,10 @@ CU per operation; `a / b` is overflow-checks off / on, and a single figure means
 | KoalaBear inverse | 96.6 | 88.6 | 1,038 / 1,468 |  |  |  |
 | QM31 add | 20.9 / 20.6 | 16.1 | 33.8 / 37.2 |  | 55.0 / 54.5 |  |
 | QM31 sub | 22.7 / 24.2 | 14.9 / 15.0 | 44.7 / 52.9 |  |  |  |
-| QM31 mul | 80.0 | 79.4 / 78.9 | 314 / 374 |  | 605 |  |
+| QM31 mul | 80.0 | 79.4 / 78.9 | 314 / 378 |  | 605 |  |
 | QM31 mul (`mul_karatsuba9`) |  |  |  |  | 461 |  |
-| QM31 square | — | 44.0 | 255 / 302 |  |  |  |
-| QM31 inverse | — | 190 | 1,386 / 1,854 |  |  |  |
+| QM31 square | — | 44.0 | 241 / 273 |  |  |  |
+| QM31 inverse | — | 190 | 1,386 / 1,856 |  |  |  |
 | BabyBear Ext4 add | 16.1 | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 24.1 | 23.7 / 27.8 |
 | BabyBear Ext4 sub | 14.9 | 15.0 | 44.7 | 26.9 / 28.3 |  |  |
 | BabyBear Ext4 mul | 68.0 | 68.5 | 182 / 244 | 71.8 | 983 | 332 / 403 |
@@ -93,11 +93,11 @@ None of the base-field, Ext4, QM31, Poseidon2, or batch/polynomial kernels in so
 
 ## Where we are not ahead
 
-Every kernel that is slower than commit `ff2d420`, slower than Plonky3 0.6.1, Starkraft, or `sbpf-stark-preview` (`8a8839bb`), or tied with any of those comparators in either overflow-check setting is listed below. `solmath-fields` is ahead of `sbpf-stark-preview` on all seven of its exported operations in both overflow-check settings.
+Every kernel that is slower than commit `ff2d420`, slower than Plonky3 0.8.0, Starkraft, or `sbpf-stark-preview` (`8a8839bb`), or tied with any of those comparators in either overflow-check setting is listed below. `solmath-fields` is ahead of `sbpf-stark-preview` on all seven of its exported operations in both overflow-check settings, and ahead of Plonky3 0.8.0 on 73 of 74 overlapping operations with overflow checks off and all 74 with overflow checks on.
 
 | key | comparison | solmath-fields (off / on) | reference (off / on) | note |
 |:--|:--|--:|--:|:--|
-| `m31.neg` | Plonky3 0.6.1 | 7.62 / 7.62 (net 3.00 / 3.00) | 5.62 / 8.62 (net 1.00 / 4.00) | Plonky3 uses one xor when checks are off (non-canonical zero); ahead when checks are on |
+| `m31.neg` | Plonky3 0.8.0 | 7.62 / 7.62 (net 3.00 / 3.00) | 5.62 / 8.62 (net 1.00 / 4.00) | Plonky3 uses one xor when checks are off (non-canonical zero); ahead when checks are on |
 | `bb.mul` | Starkraft stark-field | 2.88 / 2.88 | 2.88 / 3.00 | tie with checks off; ahead with checks on |
 | `bb.square` | Starkraft stark-field | 2.88 / 2.88 | 2.88 / 2.88 | tie in both settings (both use one mul64 + mod64) |
 | `bb.u32` | Starkraft stark-field | 5.62 / 5.62 | 5.62 / 5.62 | tie in both settings |
@@ -168,17 +168,17 @@ The crate is `no_std` with no `alloc` dependency: no function allocates, and eve
 | m31 (M31 + QM31) | 2,944 | 2,144 | 2,072 | 8 |
 | m31 + poseidon2 (width 24) | 17,560 | 16,760 | 14,800 | 864 |
 | baby-bear (BabyBear + Ext4) | 3,560 | 2,760 | 2,776 | 8 |
-| baby-bear + poseidon2 (widths 16 and 24) | 59,376 | 58,576 | 55,000 | 8 |
+| baby-bear + poseidon2 (widths 16 and 24) | 59,408 | 58,608 | 55,000 | 8 |
 | koala-bear (KoalaBear + Ext4) | 3,072 | 2,272 | 2,192 | 8 |
 | koala-bear + poseidon2 (widths 16 and 24) | 48,632 | 47,832 | 44,056 | 8 |
 
-The `baby-bear + poseidon2` and `koala-bear + poseidon2` ELFs grow relative to `ff2d420` (59,376 and 48,632 bytes against 26,264 and 25,848 bytes) because the fused round functions inline round constants as immediates in `.text` (`.rodata` drops from ~1.4 KiB to 8 bytes). The `m31` feature also compiles `Quintic` and `Decic`; they add nothing unless called.
+The `baby-bear + poseidon2` and `koala-bear + poseidon2` ELFs grow relative to `ff2d420` (59,408 and 48,632 bytes against 26,264 and 25,848 bytes) because the fused round functions inline round constants as immediates in `.text` (`.rodata` drops from ~1.4 KiB to 8 bytes). The `m31` feature also compiles `Quintic` and `Decic`; they add nothing unless called.
 
 ## Full tables
 
 Generated by `make_results.py` from `out/` (`out/TABLES.md`). `a / b` is overflow-checks off / on.
 
-| key | operation | solmath-fields | Plonky3 0.6.1 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
+| key | operation | solmath-fields | Plonky3 0.8.0 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) |
 |:--|:--|--:|--:|--:|--:|--:|--:|
 | `m31.add` | M31 add | 3.12 | 7.86 |  |  |  |  |
 | `m31.sub` | M31 sub | 3.88 | 7.76 / 10.8 |  |  |  |  |
@@ -192,10 +192,10 @@ Generated by `make_results.py` from `out/` (`out/TABLES.md`). `a / b` is overflo
 | `qm31.add` | QM31 add | 16.1 | 33.8 / 37.2 |  | 55.0 / 54.5 |  |  |
 | `qm31.sub` | QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 |  |  |  |  |
 | `qm31.neg` | QM31 neg incl. black_box | 22.6 / 23.1 |  |  |  |  |  |
-| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 374 |  | 605 |  |  |
-| `qm31.square` | QM31 square | 44.0 | 255 / 302 |  |  |  |  |
+| `qm31.mul` | QM31 mul | 79.4 / 78.9 | 314 / 378 |  | 605 |  |  |
+| `qm31.square` | QM31 square | 44.0 | 241 / 273 |  |  |  |  |
 | `qm31.mul_base` | QM31 mul by M31 | 9.62 |  |  |  |  |  |
-| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,854 |  |  |  |  |
+| `qm31.inv` | QM31 inverse | 190 | 1,386 / 1,856 |  |  |  |  |
 | `qm31.bytes` | QM31 to/from_le_bytes round trip | 139 / 140 |  |  |  |  |  |
 | `qm31.mul_karatsuba9` | QM31 mul (mul_karatsuba9) |  |  |  | 461 |  |  |
 | `quintic.add` | Quintic add | 18.8 |  |  |  |  |  |
@@ -318,13 +318,13 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | key | library | net CU (checks off / on) |
 |:--|:--|--:|
 | `m31.neg` | solmath-fields | 3.00 / 3.00 |
-| `m31.neg` | Plonky3 0.6.1 | 1.00 / 4.00 |
+| `m31.neg` | Plonky3 0.8.0 | 1.00 / 4.00 |
 | `qm31.neg` | solmath-fields | 15.50 / 16.00 |
 | `bb.neg` | solmath-fields | 3.00 / 3.00 |
-| `bb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `bb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
 | `bb.neg` | Starkraft stark-field | 4.13 / 4.13 |
 | `kb.neg` | solmath-fields | 3.00 / 3.00 |
-| `kb.neg` | Plonky3 0.6.1 | 4.13 / 4.13 |
+| `kb.neg` | Plonky3 0.8.0 | 4.13 / 4.13 |
 
 | features | ELF bytes | .text bytes | .rodata bytes |
 |:--|--:|--:|--:|
@@ -332,7 +332,7 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | m31 | 2,944 | 2,072 | 8 |
 | m31 poseidon2 | 17,560 | 14,800 | 864 |
 | baby-bear | 3,560 | 2,776 | 8 |
-| baby-bear poseidon2 | 59,376 | 55,000 | 8 |
+| baby-bear poseidon2 | 59,408 | 55,000 | 8 |
 | koala-bear | 3,072 | 2,192 | 8 |
 | koala-bear poseidon2 | 48,632 | 44,056 | 8 |
 

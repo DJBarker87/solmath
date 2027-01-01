@@ -16,16 +16,17 @@ All numbers below are measured or checked on branch `solmath-fields-final` from 
 - **Empty-object proof replay (`proofs/check.sh`)**: exit `0`, wall `357.52 s`, peak RSS `7,058,512 KiB` (~6.73 GiB), swap `0`, `all proofs checked`.
 - **Stack and ELF size (sBPF v3, platform-tools v1.57)**:
   - Deepest stack frame: `288` bytes (`poseidon2::permute`), down from `392` bytes at `ff2d420`; all 109 public-function probes are well below the 4,096-byte sBPF frame limit.
-  - Minimal program ELF sizes: bare `800` B; `m31` `2,944` B; `m31 + poseidon2` `17,560` B; `baby-bear` `3,560` B; `baby-bear + poseidon2` `59,376` B (`.text` `55,000` B); `koala-bear` `3,072` B; `koala-bear + poseidon2` `48,632` B.
-- **Tests**: `15` differential tests (`tests/differential.rs`) + `3` optimisation/stress tests (`tests/m31_opt.rs`) + `20` doctests, all passing in both `overflow-checks=off` and `overflow-checks=on` release builds. In `bench/runner`, `runner diff` verified exact canonical coordinate agreement against `sbpf-stark-preview` (`8a8839bb`) across 16 edge + 100,000 random inputs for `m31_reduce64`, 144 edge pairs + 100,000 random pairs for `Qm31` (`add`, `mul_rank7`, `mul_karatsuba9`), and 144 edge pairs + 100,000 random pairs for `BabyBear4` (`add`, `mul_rank7`, `mul_schoolbook`).
+  - Minimal program ELF sizes: bare `800` B; `m31` `2,944` B; `m31 + poseidon2` `17,560` B; `baby-bear` `3,560` B; `baby-bear + poseidon2` `59,408` B (`.text` `55,000` B, `.rodata` `8` B); `koala-bear` `3,072` B; `koala-bear + poseidon2` `48,632` B.
+- **Tests and Plonky3 compatibility**: `16` differential tests (`tests/differential.rs`, including direct `qm31_matches_plonky3`) + `3` optimisation/stress tests (`tests/m31_opt.rs`) + `20` doctests, all passing against Plonky3 `0.8.0` in both `overflow-checks=off` and `overflow-checks=on` release builds. Every modulus, quartic extension (`QM31`, `BabyBearExt4`, `KoalaBearExt4`), `R = 2^32` Montgomery conversion, and all five Poseidon2 permutations (`M31` width 24; `BabyBear` widths 16 and 24; `KoalaBear` widths 16 and 24) match Plonky3 `0.8.0` identically. A compatibility check of the same test suite against pre-release Plonky3 `0.9.0-rc.2` passed with zero discrepancies. In `bench/runner`, `runner diff` verified exact canonical coordinate agreement against `sbpf-stark-preview` (`8a8839bb`) across 16 edge + 100,000 random inputs for `m31_reduce64`, 144 edge pairs + 100,000 random pairs for `Qm31` (`add`, `mul_rank7`, `mul_karatsuba9`), and 144 edge pairs + 100,000 random pairs for `BabyBear4` (`add`, `mul_rank7`, `mul_schoolbook`).
 - **Package**: `19` files, `309.5 KiB` uncompressed (`60.1 KiB` compressed `.crate`; exact byte count and SHA-256 recorded in `bench/out/release-record.md`); `bench/` is excluded from the published crate.
-- **CU stability vs `e911618` / `fd16e4f`**: zero differences across all 223 prior measured CU rows in both overflow-check settings, plus 7 new rows for `sbpf-stark-preview` (`8a8839bb`, 230 rows per setting).
+- **CU stability and Plonky3 0.6.1 -> 0.8.0 diff**: zero CU movement across all 156 non-Plonky3 rows (`solmath-fields`, Starkraft `447769e3`, `sbpf-stark-preview` `8a8839bb`, `risc0-core` `3.0.2`, vendored Aspis Pool, and reference kernels) in both overflow-check settings (230 rows per setting). Across all 74 Plonky3 rows, 71 rows are unchanged in both settings, `qm31.mul` moves `374.12 -> 378.12` (+1.07%) and `qm31.inv` moves `1,854.25 -> 1,856.25` (+0.11%) with overflow checks on only, and `qm31.square` is the only Plonky3 figure moving by more than 2% (`255.07 -> 241.11`, -5.47% off; `301.70 -> 272.73`, -9.60% on, due to `ExtensionAlgebra::ext_square` via `binomial_square` on `Complex<F>` in `p3-field 0.8.0`).
+- **Headline speedup vs Plonky3 0.8.0 (README opening)**: across the 5 Poseidon2 permutations, geometric mean `4.18x` (`overflow-checks=off`, range `3.93x`–`4.57x`) and `4.63x` (`overflow-checks=on`, range `4.41x`–`5.09x`); across the 13 operations in the README opening table (using `BabyBear::dot_product` for the 1,000-term inner product), geometric mean `4.19x` / `4.89x` and median `4.15x` / `4.53x`; across all 74 overlapping operations, geometric mean `3.62x` / `4.14x` and median `4.02x` / `4.41x` (at `ff2d420` against Plonky3 0.6.1 these were `2.90x` on the 5 Poseidon2 permutations, `3.35x` geomean / `2.89x` median on the opening table, and `2.91x` geomean / `2.88x` median across all 71 overlapping operations, yielding "about three times cheaper"; against Plonky3 0.8.0 the crate is **about four times cheaper**).
 
 ## Copy-ready function comparison table (sBPF v3, Mollusk, platform-tools v1.57)
 
 CU per operation; `a / b` is `overflow-checks = false / true`, a single figure means both settings agree within 0.5%, and `-` means the library does not provide that operation. `sbpf-stark-preview` (`github.com/Impius-Lab/sbpf-zk-bilinear`, rev `8a8839bb91c61b7afa2a813e6a27468b867ce688`) shares identical moduli, extension polynomials, basis orders, and canonical `u32` limbs with `solmath-fields`; its documented primary multiplication functions are `mul_rank7`, and its reference variants (`mul_karatsuba9`, `mul_schoolbook`) are listed below them.
 
-| operation | solmath-fields | Plonky3 0.6.1 | Starkraft | sbpf-stark-preview (`8a8839bb`) |
+| operation | solmath-fields | Plonky3 0.8.0 | Starkraft | sbpf-stark-preview (`8a8839bb`) |
 |:--|--:|--:|--:|--:|
 | M31 add | 3.12 | 7.86 | - | - |
 | M31 sub | 3.88 | 7.76 / 10.8 | - | - |
@@ -42,10 +43,10 @@ CU per operation; `a / b` is `overflow-checks = false / true`, a single figure m
 | KoalaBear inverse | 88.6 | 1,038 / 1,468 | - | - |
 | QM31 add | 16.1 | 33.8 / 37.2 | - | 55.0 / 54.5 |
 | QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 | - | - |
-| QM31 mul (`mul_rank7`) | 79.4 / 78.9 | 314 / 374 | - | 605 |
+| QM31 mul (`mul_rank7`) | 79.4 / 78.9 | 314 / 378 | - | 605 |
 | QM31 mul (`mul_karatsuba9`) | - | - | - | 461 |
-| QM31 square | 44.0 | 255 / 302 | - | - |
-| QM31 inverse | 190 | 1,386 / 1,854 | - | - |
+| QM31 square | 44.0 | 241 / 273 | - | - |
+| QM31 inverse | 190 | 1,386 / 1,856 | - | - |
 | BabyBear Ext4 add | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 24.1 |
 | BabyBear Ext4 sub | 15.0 | 44.7 | 26.9 / 28.3 | - |
 | BabyBear Ext4 mul (`mul_rank7`) | 68.5 | 182 / 244 | 71.8 | 983 |
@@ -71,7 +72,7 @@ CU per operation; `a / b` is `overflow-checks = false / true`, a single figure m
 
 `a / b` is `overflow-checks = false / true`; a single number means both settings agree within 0.5%.
 
-| operation | `ff2d420` | final | Plonky3 0.6.1 | Starkraft | sbpf-stark-preview (`8a8839bb`) | Aspis Pool (vendored) |
+| operation | `ff2d420` | final | Plonky3 0.8.0 | Starkraft | sbpf-stark-preview (`8a8839bb`) | Aspis Pool (vendored) |
 |:--|--:|--:|--:|--:|--:|--:|
 | M31 add | 5.34 | 3.12 | 7.86 | — | — | — |
 | M31 sub | 6.11 | 3.88 | 7.76 / 10.8 | — | — | — |
@@ -88,10 +89,10 @@ CU per operation; `a / b` is `overflow-checks = false / true`, a single figure m
 | KoalaBear inverse | 96.6 | 88.6 | 1,038 / 1,468 | — | — | — |
 | QM31 add | 20.9 / 20.6 | 16.1 | 33.8 / 37.2 | — | 55.0 / 54.5 | — |
 | QM31 sub | 22.7 / 24.2 | 14.9 / 15.0 | 44.7 / 52.9 | — | — | — |
-| QM31 mul | 80.0 | 79.4 / 78.9 | 314 / 374 | — | 605 | — |
+| QM31 mul | 80.0 | 79.4 / 78.9 | 314 / 378 | — | 605 | — |
 | QM31 mul (`mul_karatsuba9`) | — | — | — | — | 461 | — |
-| QM31 square | — | 44.0 | 255 / 302 | — | — | — |
-| QM31 inverse | — | 190 | 1,386 / 1,854 | — | — | — |
+| QM31 square | — | 44.0 | 241 / 273 | — | — | — |
+| QM31 inverse | — | 190 | 1,386 / 1,856 | — | — | — |
 | BabyBear Ext4 add | 16.1 | 16.0 | 28.0 / 46.5 | 28.2 / 42.6 | 24.1 | — |
 | BabyBear Ext4 sub | 14.9 | 15.0 | 44.7 | 26.9 / 28.3 | — | — |
 | BabyBear Ext4 mul | 68.0 | 68.5 | 182 / 244 | 71.8 | 983 | — |
@@ -144,7 +145,7 @@ CU per operation; `a / b` is `overflow-checks = false / true`, a single figure m
 
 ### Where solmath-fields is not ahead
 
-- `m31.neg` vs Plonky3 0.6.1: `7.62 / 7.62` (net `3.00 / 3.00`) vs Plonky3 `5.62 / 8.62` (net `1.00 / 4.00`; Plonky3 wins with checks off using a single `xor` with non-canonical zero; solmath-fields wins with checks on).
+- `m31.neg` vs Plonky3 0.8.0: `7.62 / 7.62` (net `3.00 / 3.00`) vs Plonky3 `5.62 / 8.62` (net `1.00 / 4.00`; Plonky3 wins with checks off using a single `xor` with non-canonical zero; solmath-fields wins with checks on).
 - Ties with Starkraft `stark-field`: `bb.mul` (`2.88 / 2.88` vs `2.88 / 3`), `bb.square` (`2.88` vs `2.88`), `bb.u32` (`5.62` vs `5.62`).
 - `sbpf-stark-preview` (`8a8839bb`): `solmath-fields` is ahead on all seven exported operations in both overflow-check settings (`m31.reduce` 2.88 vs 11.2 / 12.2, `qm31.add` 16.1 vs 55.0 / 54.5, `qm31.mul` 79.4 / 78.9 vs 605 `mul_rank7` and 461 `mul_karatsuba9`, `bb4.add` 16.0 vs 24.1, `bb4.mul` 68.5 vs 983 `mul_rank7` and 1,563 `mul_schoolbook`).
 - Slight code-layout increases vs `ff2d420` (+0.12 to +3.50 CU): `qm31.neg` (`22.62 / 22.62` -> `22.62 / 23.12`), `qm31.bytes` (`136.38 / 137.00` -> `138.75 / 140.50`), `quintic.bytes` (`30.00 / 29.88` -> `30.88 / 30.62`), `decic.bytes` (`64.38 / 64.50` -> `65.25 / 65.12`), `bb4.sub` and `kb4.sub` (`14.88` -> `15.00`), `bb4.mul` and `kb4.mul` (`68.00` -> `68.50`), `ip.bb` and `ip.kb` (`11,028` -> `11,030`, +0.02%).
