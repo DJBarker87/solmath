@@ -2,10 +2,12 @@
 
 ## solmath-fields 0.1.0 - 2027-01-01
 
-- Added `crates/solmath-fields`, a `no_std`, zero-dependency,
-  `#![forbid(unsafe_code)]`, allocation-free prime-field, extension-field, and
-  Poseidon2 crate for Solana sBPF (`M31` with `Qm31`, `Quintic`, `Decic`, and
-  width-24 Poseidon2; `BabyBear` with `BabyBearExt4` and width-16/24 Poseidon2;
+- Added `crates/solmath-fields` for zero-knowledge proof systems on Solana,
+  including STARK and other proof verifiers, Merkle trees, and Poseidon2 hashing
+  on-chain. The crate provides `no_std`, zero-dependency,
+  `#![forbid(unsafe_code)]`, allocation-free prime fields, extension fields, and
+  Poseidon2 for Solana sBPF (`M31` with `Qm31`, `Quintic`, `Decic`, and width-24
+  Poseidon2; `BabyBear` with `BabyBearExt4` and width-16/24 Poseidon2;
   `KoalaBear` with `KoalaBearExt4` and width-16/24 Poseidon2), matching Plonky3
   0.6.1 parameters and differential tests (100,000 random inputs per field,
   20,000 random states per Poseidon2 width).

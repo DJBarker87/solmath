@@ -32,8 +32,9 @@ pricing engines:
 ## Companion crate
 
 [`solmath-fields`](crates/solmath-fields) is a separate companion crate in this
-repository for on-chain cryptography, zero-knowledge proof verifiers, and Merkle
-trees, distinct from the fixed-point finance mathematics in `solmath`. The crate
+repository built for zero-knowledge proof systems on Solana, including STARK and
+other proof verifiers, Merkle trees, and Poseidon2 hashing on-chain, distinct
+from the fixed-point finance mathematics in `solmath`. The crate
 implements `no_std`, zero-dependency Mersenne-31, BabyBear, and KoalaBear prime
 and extension fields together with Poseidon2 permutations and sponges tuned for
 Solana sBPF, with Lean 4 correctness proofs for all 167 public functions via

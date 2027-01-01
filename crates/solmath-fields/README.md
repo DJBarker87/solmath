@@ -1,6 +1,6 @@
 # solmath-fields
 
-`solmath-fields` is the fastest small-field arithmetic and Poseidon2 library measured on Solana, about four times cheaper than [Plonky3](https://github.com/Plonky3/Plonky3) 0.6.1, with all 167 public functions machine-proved in Lean 4 against the actual Rust. The crate implements Mersenne-31 with quartic, quintic and decic extensions and width-24 Poseidon2, alongside BabyBear and KoalaBear with quartic extensions and Poseidon2 at widths 16 and 24. All code is `no_std` with `#![forbid(unsafe_code)]`, zero dependencies, no heap and a 288-byte maximum stack frame.
+`solmath-fields` is the fastest small-field arithmetic and Poseidon2 library measured on Solana, about four times cheaper than [Plonky3](https://github.com/Plonky3/Plonky3) 0.6.1, with all 167 public functions machine-proved in Lean 4 against the actual Rust. The crate is built for zero-knowledge proof systems on Solana, including STARK and other proof verifiers, Merkle trees and Poseidon2 hashing on-chain. The Mersenne-31, BabyBear and KoalaBear fields, extensions and Poseidon2 permutations are `no_std` with `#![forbid(unsafe_code)]`, zero dependencies, no heap and a 288-byte maximum stack frame.
 
 | Operation | solmath-fields | Plonky3 0.6.1 | Starkraft | sbpf-stark-preview |
 |:--|--:|--:|--:|--:|
@@ -30,11 +30,11 @@ let right = poseidon2::hash(domain, &[M31::reduce(30)]);
 let parent = poseidon2::compress(M31::reduce(2), &left, &right);
 ```
 
-Features `m31`, `baby-bear`, `koala-bear` and `poseidon2` are enabled by default; disable defaults to select individual fields, and pass a distinct `domain` per hash role.
+Cargo enables the `m31`, `baby-bear` and `koala-bear` field features alongside Poseidon2 by default. Single-field builds set `default-features = false` and add `poseidon2` when hashing. Callers pass a distinct `domain` element for each hash role in a protocol.
 
 ## Batch and slice routines
 
-`M31`, `BabyBear` and `KoalaBear` provide `dot_product`, 4-step Horner `eval_poly` and allocation-free Montgomery `batch_inv` on caller slices, with `M31::sum` and `M31::batch_inv_in_place` on `M31`. `BabyBearExt4` and `KoalaBearExt4` add `dot_base`, `dot_product`, `eval_poly` and `batch_inv`, while `quintic` and `decic` provide `DenseDot`, `ScalarDot` and `DenseDotGF`. Each `batch_inv` uses one base-field `try_inv` and returns `false` on zero or a short buffer.
+All three prime fields implement inner products, polynomial evaluation and allocation-free Montgomery batch inversion on caller slices. The BabyBear and KoalaBear quartic extensions add the same slice operations together with mixed base-by-extension inner products. On Mersenne-31, `quintic` and `decic` supply streaming accumulators for extension inner products. Each `batch_inv` calls a single base-field `try_inv` and returns `false` on zero or a short buffer.
 
 | Routine | Length | Total CU | CU / element |
 |:--|--:|--:|--:|
@@ -53,9 +53,15 @@ Features `m31`, `baby-bear`, `koala-bear` and `poseidon2` are enabled by default
 
 ## Why it is fast
 
-Unsigned 64-bit remainder (`mod64`) is a 1-CU sBPF instruction, so `solmath-fields` keeps residues in `[0, p)` and reduces every product directly with `x % p` in 2.88 CU. Because LLVM turns `x % p` below `2p` into a slower compare and branch, `M31`, `BabyBear` and `KoalaBear` offset sums by `p` and differences by `2p` to keep `mod64` (3.12 and 3.88 CU). Base-field inversion runs a fixed 37-multiplication addition chain (88.6 to 89.6 CU) with no data-dependent branches, against 61 multiplications and 62 branches (463 CU) in Starkraft.
+On Solana every instruction costs one compute unit, including a 64-bit remainder, so the crate is written to execute as few instructions as possible.
 
-`dot_product` sums four `u64` products per `mod64` because `4(p - 1)^2 + p < 2^64`, so a 1,000-term inner product drops from 11,030 CU in a plain loop to 4,905 CU. Each Poseidon2 permutation holds state lanes in `u64` across linear mixing, folds round constants and column sums into the S-box `mod64` inputs, and fuses consecutive round steps to cut loads, stores and moves.
+- Multiplication reduces every product directly with a single remainder instruction.
+- Addition and subtraction offset the intermediate result so the compiler keeps that single remainder instruction.
+- Base-field inversion runs a fixed chain of 37 multiplications with no branches.
+- Inner products and polynomial evaluation accumulate four products before each remainder instruction.
+- Poseidon2 fuses consecutive round steps so the hash state moves in and out of memory less often.
+
+Instruction profiles, stack frames and per-kernel breakdowns are in [`bench/RESULTS.md`](bench/RESULTS.md).
 
 ## Where solmath-fields pays off
 
@@ -87,7 +93,7 @@ proofs/coverage.sh
 
 ## Aspis privacy pool
 
-`solmath-fields` was extracted from [Aspis](https://github.com/DJBarker87/aspisZK), a Circle STARK privacy pool on Solana, and the `quintic` and `decic` modules came from the Aspis verifier. The Aspis pool hashes with `solmath_fields::poseidon2` (8,575 CU per width-24 Mersenne-31 permutation against 29,826 CU previously), and pool deposits fell from 750,392 to 322,281 CU.
+`solmath-fields` was extracted from [Aspis](https://github.com/DJBarker87/aspisZK), a Circle STARK privacy pool on Solana, and the `quintic` and `decic` modules came from the Aspis verifier. The Aspis pool built on `solmath_fields::poseidon2` computes each width-24 Mersenne-31 permutation in 8,575 CU against 29,826 CU in the current pool, and measures 242,694 CU for a worst-case native SOL deposit, down from 749,429 CU. Measured worst-case SPL token deposits fall from 761,302 CU to 257,102 CU, and checkpoints fall from 272,237 CU to 122,863 CU.
 
 ## Compatibility
 
