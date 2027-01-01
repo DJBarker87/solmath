@@ -339,7 +339,8 @@ macro_rules! check_merkle_tree_roundtrip_and_rejections {
             ];
             m::leaf($dom, &data)
         });
-        let l1: [[$F; $DG]; 4] = core::array::from_fn(|i| m::node(&leaves[2 * i], &leaves[2 * i + 1]));
+        let l1: [[$F; $DG]; 4] =
+            core::array::from_fn(|i| m::node(&leaves[2 * i], &leaves[2 * i + 1]));
         let l2: [[$F; $DG]; 2] = core::array::from_fn(|i| m::node(&l1[2 * i], &l1[2 * i + 1]));
         let root = m::node(&l2[0], &l2[1]);
 
@@ -374,21 +375,51 @@ macro_rules! check_merkle_tree_roundtrip_and_rejections {
 
             let mut bad_path = path;
             bad_path[1][0] = bad_path[1][0].add(<$F>::ONE);
-            assert!(!m::verify_path(&root, &leaves[idx], idx as u64, &bad_path, 3));
+            assert!(!m::verify_path(
+                &root,
+                &leaves[idx],
+                idx as u64,
+                &bad_path,
+                3
+            ));
 
-            assert!(!m::verify_path(&root, &leaves[idx], (idx ^ 1) as u64, &path, 3));
+            assert!(!m::verify_path(
+                &root,
+                &leaves[idx],
+                (idx ^ 1) as u64,
+                &path,
+                3
+            ));
 
             let mut bad_root = root;
             bad_root[0] = bad_root[0].add(<$F>::ONE);
-            assert!(!m::verify_path(&bad_root, &leaves[idx], idx as u64, &path, 3));
+            assert!(!m::verify_path(
+                &bad_root,
+                &leaves[idx],
+                idx as u64,
+                &path,
+                3
+            ));
         }
 
         // Depth 64 boundary: index = u64::MAX is < 2^64 and must not shift-overflow.
         let path64: Vec<[$F; $DG]> = (0..64).map(|i| make_digest(100 + i)).collect();
         let root64 = m::root_from_path(&leaf0, u64::MAX, &path64);
         assert!(m::verify_path(&root64, &leaf0, u64::MAX, &path64, 64));
-        assert!(!m::verify_path(&root64, &leaf0, u64::MAX, &path64[..63], 63));
-        assert!(!m::verify_path(&root64, &leaf0, 1u64 << 63, &path64[..63], 63));
+        assert!(!m::verify_path(
+            &root64,
+            &leaf0,
+            u64::MAX,
+            &path64[..63],
+            63
+        ));
+        assert!(!m::verify_path(
+            &root64,
+            &leaf0,
+            1u64 << 63,
+            &path64[..63],
+            63
+        ));
     }};
 }
 
@@ -396,7 +427,10 @@ macro_rules! check_merkle_tree_roundtrip_and_rejections {
 fn merkle_all_five_layouts_valid_and_rejections() {
     assert_ne!(poseidon2::merkle::LEAF_DOMAIN, M31::ZERO);
     assert_ne!(poseidon2::merkle::NODE_DOMAIN, M31::ZERO);
-    assert_ne!(poseidon2::merkle::LEAF_DOMAIN, poseidon2::merkle::NODE_DOMAIN);
+    assert_ne!(
+        poseidon2::merkle::LEAF_DOMAIN,
+        poseidon2::merkle::NODE_DOMAIN
+    );
     check_merkle_tree_roundtrip_and_rejections!(
         poseidon2::merkle,
         M31,
@@ -411,8 +445,14 @@ fn merkle_all_five_layouts_valid_and_rejections() {
         BabyBear::ONE
     );
 
-    assert_ne!(baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN, BabyBear::ZERO);
-    assert_ne!(baby_bear::poseidon2::w24::merkle::NODE_DOMAIN, BabyBear::ZERO);
+    assert_ne!(
+        baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
+        BabyBear::ZERO
+    );
+    assert_ne!(
+        baby_bear::poseidon2::w24::merkle::NODE_DOMAIN,
+        BabyBear::ZERO
+    );
     assert_ne!(
         baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
         baby_bear::poseidon2::w24::merkle::NODE_DOMAIN
@@ -431,8 +471,14 @@ fn merkle_all_five_layouts_valid_and_rejections() {
         KoalaBear::ONE
     );
 
-    assert_ne!(koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN, KoalaBear::ZERO);
-    assert_ne!(koala_bear::poseidon2::w24::merkle::NODE_DOMAIN, KoalaBear::ZERO);
+    assert_ne!(
+        koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
+        KoalaBear::ZERO
+    );
+    assert_ne!(
+        koala_bear::poseidon2::w24::merkle::NODE_DOMAIN,
+        KoalaBear::ZERO
+    );
     assert_ne!(
         koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
         koala_bear::poseidon2::w24::merkle::NODE_DOMAIN
@@ -534,8 +580,16 @@ fn merkle_w24_node_domain_blocks_single_block_leaf_forgery() {
         for d in [M31::ZERO, merkle::LEAF_DOMAIN, merkle::NODE_DOMAIN] {
             let left: poseidon2::Digest = core::array::from_fn(|i| x[i]);
             let right: poseidon2::Digest = [
-                x[10], x[11], x[12], x[13], d, M31::reduce(14),
-                M31::ZERO, M31::ZERO, M31::ZERO, M31::ZERO,
+                x[10],
+                x[11],
+                x[12],
+                x[13],
+                d,
+                M31::reduce(14),
+                M31::ZERO,
+                M31::ZERO,
+                M31::ZERO,
+                M31::ZERO,
             ];
             assert_ne!(merkle::leaf(d, &x), merkle::node(&left, &right));
         }
@@ -543,14 +597,26 @@ fn merkle_w24_node_domain_blocks_single_block_leaf_forgery() {
     {
         use baby_bear::poseidon2::w24::merkle;
         let zeros = [BabyBear::ZERO; 8];
-        assert_ne!(merkle::leaf(BabyBear::ZERO, &[]), merkle::node(&zeros, &zeros));
-        assert_ne!(merkle::leaf(merkle::LEAF_DOMAIN, &[]), merkle::node(&zeros, &zeros));
+        assert_ne!(
+            merkle::leaf(BabyBear::ZERO, &[]),
+            merkle::node(&zeros, &zeros)
+        );
+        assert_ne!(
+            merkle::leaf(merkle::LEAF_DOMAIN, &[]),
+            merkle::node(&zeros, &zeros)
+        );
     }
     {
         use koala_bear::poseidon2::w24::merkle;
         let zeros = [KoalaBear::ZERO; 8];
-        assert_ne!(merkle::leaf(KoalaBear::ZERO, &[]), merkle::node(&zeros, &zeros));
-        assert_ne!(merkle::leaf(merkle::LEAF_DOMAIN, &[]), merkle::node(&zeros, &zeros));
+        assert_ne!(
+            merkle::leaf(KoalaBear::ZERO, &[]),
+            merkle::node(&zeros, &zeros)
+        );
+        assert_ne!(
+            merkle::leaf(merkle::LEAF_DOMAIN, &[]),
+            merkle::node(&zeros, &zeros)
+        );
     }
 }
 
@@ -584,7 +650,13 @@ fn merkle_goldilocks_all_three_widths_and_forgeries() {
         // Tampered root rejected.
         let mut bad_root = root;
         bad_root[0] = bad_root[0].add(Goldilocks::ONE);
-        assert!(!merkle::verify_path(&bad_root, &leaf0, 0, &[leaf1, n23], depth));
+        assert!(!merkle::verify_path(
+            &bad_root,
+            &leaf0,
+            0,
+            &[leaf1, n23],
+            depth
+        ));
 
         // Width-8 4-element forgery: hash(d, &x) == compress(&x, &[d, 4, 0, 0]).
         let forged_sib = [d, g(4), Goldilocks::ZERO, Goldilocks::ZERO];
@@ -615,8 +687,14 @@ fn merkle_goldilocks_all_three_widths_and_forgeries() {
         assert!(!merkle::verify_path(&root, &l0, 4, &[l1, n23], 2));
         assert!(!merkle::verify_path(&root, &n01, 0, &[n23], 2));
         let zeros = [Goldilocks::ZERO; 4];
-        assert_ne!(merkle::leaf(Goldilocks::ZERO, &[]), merkle::node(&zeros, &zeros));
-        assert_ne!(merkle::leaf(merkle::LEAF_DOMAIN, &[]), merkle::node(&zeros, &zeros));
+        assert_ne!(
+            merkle::leaf(Goldilocks::ZERO, &[]),
+            merkle::node(&zeros, &zeros)
+        );
+        assert_ne!(
+            merkle::leaf(merkle::LEAF_DOMAIN, &[]),
+            merkle::node(&zeros, &zeros)
+        );
     }
 
     // Width 16: NODE_DOMAIN in lane 15 separates nodes from single-block leaves, plus verify_path checks.
@@ -638,7 +716,13 @@ fn merkle_goldilocks_all_three_widths_and_forgeries() {
         assert!(!merkle::verify_path(&root, &l0, 4, &[l1, n23], 2));
         assert!(!merkle::verify_path(&root, &n01, 0, &[n23], 2));
         let zeros = [Goldilocks::ZERO; 4];
-        assert_ne!(merkle::leaf(Goldilocks::ZERO, &[]), merkle::node(&zeros, &zeros));
-        assert_ne!(merkle::leaf(merkle::LEAF_DOMAIN, &[]), merkle::node(&zeros, &zeros));
+        assert_ne!(
+            merkle::leaf(Goldilocks::ZERO, &[]),
+            merkle::node(&zeros, &zeros)
+        );
+        assert_ne!(
+            merkle::leaf(merkle::LEAF_DOMAIN, &[]),
+            merkle::node(&zeros, &zeros)
+        );
     }
 }

@@ -477,7 +477,7 @@ pub mod w16 {
     ///
     /// Width 16 has no capacity lane for an internal-node domain tag, so the
     /// depth check (`path.len() == depth` and `index < 2^depth`) in
-    /// [`verify_path`] is the separation between leaves and internal nodes:
+    /// [`merkle::verify_path`] is the separation between leaves and internal nodes:
     /// always verify with a depth fixed by the program.
     pub mod merkle {
         use super::{compress, hash, BabyBear, Digest, DIGEST};
@@ -1182,9 +1182,9 @@ pub mod w24 {
 
     /// Domain-separated Merkle tree operations over width-24 `BabyBear` Poseidon2.
     ///
-    /// [`node`] places [`NODE_DOMAIN`] (`2 != 0`) in lane 23, whereas every
-    /// single-block [`leaf`] hash (including empty inputs) leaves lane 23 equal
-    /// to zero. [`verify_path`] additionally enforces `path.len() == depth` and
+    /// [`merkle::node`] places [`merkle::NODE_DOMAIN`] (`2 != 0`) in lane 23, whereas every
+    /// single-block [`merkle::leaf`] hash (including empty inputs) leaves lane 23 equal
+    /// to zero. [`merkle::verify_path`] additionally enforces `path.len() == depth` and
     /// `index < 2^depth`.
     pub mod merkle {
         use super::{compress, hash, BabyBear, Digest, DIGEST};

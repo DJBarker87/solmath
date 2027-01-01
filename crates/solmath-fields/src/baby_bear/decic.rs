@@ -25,11 +25,20 @@ pub struct Decic {
 
 impl Decic {
     /// Additive identity (`0`).
-    pub const ZERO: Self = Self { lo: F::ZERO, hi: F::ZERO };
+    pub const ZERO: Self = Self {
+        lo: F::ZERO,
+        hi: F::ZERO,
+    };
     /// Multiplicative identity (`1`).
-    pub const ONE: Self = Self { lo: F::ONE, hi: F::ZERO };
+    pub const ONE: Self = Self {
+        lo: F::ONE,
+        hi: F::ZERO,
+    };
     /// Quadratic generator `Y` satisfying `Y^2 = 11`.
-    pub const Y: Self = Self { lo: F::ZERO, hi: F::ONE };
+    pub const Y: Self = Self {
+        lo: F::ZERO,
+        hi: F::ONE,
+    };
 
     /// Construct `lo + hi * Y`.
     #[inline(always)]
@@ -46,7 +55,10 @@ impl Decic {
     /// Embed a `BabyBear` element into `Decic`.
     #[inline(always)]
     pub const fn from_base(v: BabyBear) -> Self {
-        Self { lo: F::from_base(v), hi: F::ZERO }
+        Self {
+            lo: F::from_base(v),
+            hi: F::ZERO,
+        }
     }
 
     /// Decode 40 little-endian bytes (`lo` then `hi`), rejecting non-canonical limbs.
@@ -78,49 +90,73 @@ impl Decic {
     /// Extension-field addition.
     #[inline(always)]
     pub const fn add(self, rhs: Self) -> Self {
-        Self { lo: self.lo.add(rhs.lo), hi: self.hi.add(rhs.hi) }
+        Self {
+            lo: self.lo.add(rhs.lo),
+            hi: self.hi.add(rhs.hi),
+        }
     }
 
     /// Add a `Quintic` element to the `lo` coordinate.
     #[inline(always)]
     pub const fn add_f(self, rhs: F) -> Self {
-        Self { lo: self.lo.add(rhs), hi: self.hi }
+        Self {
+            lo: self.lo.add(rhs),
+            hi: self.hi,
+        }
     }
 
     /// Extension-field subtraction.
     #[inline(always)]
     pub const fn sub(self, rhs: Self) -> Self {
-        Self { lo: self.lo.sub(rhs.lo), hi: self.hi.sub(rhs.hi) }
+        Self {
+            lo: self.lo.sub(rhs.lo),
+            hi: self.hi.sub(rhs.hi),
+        }
     }
 
     /// Subtract a `Quintic` element from the `lo` coordinate.
     #[inline(always)]
     pub const fn sub_f(self, rhs: F) -> Self {
-        Self { lo: self.lo.sub(rhs), hi: self.hi }
+        Self {
+            lo: self.lo.sub(rhs),
+            hi: self.hi,
+        }
     }
 
     /// Extension-field additive inverse.
     #[inline(always)]
     pub const fn neg(self) -> Self {
-        Self { lo: self.lo.neg(), hi: self.hi.neg() }
+        Self {
+            lo: self.lo.neg(),
+            hi: self.hi.neg(),
+        }
     }
 
     /// Compute `self + self`.
     #[inline(always)]
     pub const fn double(self) -> Self {
-        Self { lo: self.lo.double(), hi: self.hi.double() }
+        Self {
+            lo: self.lo.double(),
+            hi: self.hi.double(),
+        }
     }
 
     /// Multiply by a base-field `BabyBear` scalar.
     #[inline(always)]
     pub const fn mul_base(self, rhs: BabyBear) -> Self {
-        Self { lo: self.lo.mul_base(rhs), hi: self.hi.mul_base(rhs) }
+        Self {
+            lo: self.lo.mul_base(rhs),
+            hi: self.hi.mul_base(rhs),
+        }
     }
 
     /// Mixed `G x F` multiplication: `(lo + hi * Y) * f = (lo * f) + (hi * f) * Y`.
     #[inline(always)]
     pub const fn mul_f(self, rhs: F) -> Self {
-        Self { lo: self.lo.mul(rhs), hi: self.hi.mul(rhs) }
+        Self {
+            lo: self.lo.mul(rhs),
+            hi: self.hi.mul(rhs),
+        }
     }
 
     /// Mixed fused multiply-add: `self * rhs + add`.
@@ -318,7 +354,10 @@ impl Decic {
             hi.push(a[i].hi, b[i]);
             i = i.wrapping_add(1);
         }
-        Self { lo: lo.finish(), hi: hi.finish() }
+        Self {
+            lo: lo.finish(),
+            hi: hi.finish(),
+        }
     }
 
     /// Inner product of a `Decic` slice with a `Quintic` slice over their common length.
@@ -476,11 +515,31 @@ const fn norm_sq_diff(a: F, b: F) -> F {
     let a2 = a.square();
     let b2 = b.square();
     F([
-        red1((a2.0[0] as u64).wrapping_add(WP).wrapping_sub(W_U64.wrapping_mul(b2.0[0] as u64))),
-        red1((a2.0[1] as u64).wrapping_add(WP).wrapping_sub(W_U64.wrapping_mul(b2.0[1] as u64))),
-        red1((a2.0[2] as u64).wrapping_add(WP).wrapping_sub(W_U64.wrapping_mul(b2.0[2] as u64))),
-        red1((a2.0[3] as u64).wrapping_add(WP).wrapping_sub(W_U64.wrapping_mul(b2.0[3] as u64))),
-        red1((a2.0[4] as u64).wrapping_add(WP).wrapping_sub(W_U64.wrapping_mul(b2.0[4] as u64))),
+        red1(
+            (a2.0[0] as u64)
+                .wrapping_add(WP)
+                .wrapping_sub(W_U64.wrapping_mul(b2.0[0] as u64)),
+        ),
+        red1(
+            (a2.0[1] as u64)
+                .wrapping_add(WP)
+                .wrapping_sub(W_U64.wrapping_mul(b2.0[1] as u64)),
+        ),
+        red1(
+            (a2.0[2] as u64)
+                .wrapping_add(WP)
+                .wrapping_sub(W_U64.wrapping_mul(b2.0[2] as u64)),
+        ),
+        red1(
+            (a2.0[3] as u64)
+                .wrapping_add(WP)
+                .wrapping_sub(W_U64.wrapping_mul(b2.0[3] as u64)),
+        ),
+        red1(
+            (a2.0[4] as u64)
+                .wrapping_add(WP)
+                .wrapping_sub(W_U64.wrapping_mul(b2.0[4] as u64)),
+        ),
     ])
 }
 
@@ -494,7 +553,10 @@ impl DenseDotGF {
     /// Create a zero-initialised `Decic`-by-`Quintic` inner-product accumulator.
     #[inline(always)]
     pub const fn new() -> Self {
-        Self { lo: DenseDot::new(), hi: DenseDot::new() }
+        Self {
+            lo: DenseDot::new(),
+            hi: DenseDot::new(),
+        }
     }
 
     /// Accumulate `g * f` into the running sum.
@@ -507,7 +569,10 @@ impl DenseDotGF {
     /// Finalise and reduce the accumulated `Decic` value.
     #[inline(always)]
     pub const fn finish(self) -> Decic {
-        Decic { lo: self.lo.finish(), hi: self.hi.finish() }
+        Decic {
+            lo: self.lo.finish(),
+            hi: self.hi.finish(),
+        }
     }
 }
 

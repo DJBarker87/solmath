@@ -1,16 +1,18 @@
 //! BabyBear prime field (`p = 15 * 2^27 + 1`), its Plonky3 degree-4 binomial
 //! extension `F[X] / (X^4 - 11)`, and Poseidon2 at widths 16 and 24.
 
+#[allow(clippy::question_mark, clippy::new_without_default)]
 pub mod decic;
 #[cfg(feature = "poseidon2")]
 pub mod poseidon2;
+#[allow(clippy::question_mark, clippy::new_without_default)]
 pub mod quintic;
 
+/// Degree-10 quadratic extension `BabyBearExt5[Y] / (Y^2 - 11)`.
+pub use decic::Decic as BabyBearExt10;
 /// Degree-5 binomial extension `BabyBear[X] / (X^5 - 2)`, matching Plonky3's
 /// `BinomialExtensionField<BabyBear, 5>`.
 pub use quintic::Quintic as BabyBearExt5;
-/// Degree-10 quadratic extension `BabyBearExt5[Y] / (Y^2 - 11)`.
-pub use decic::Decic as BabyBearExt10;
 /// Alias for [`BabyBearExt5`].
 pub type Ext5 = BabyBearExt5;
 /// Alias for [`BabyBearExt10`].
@@ -1021,12 +1023,7 @@ impl BabyBearExt4Wide {
     /// Widen a packed [`BabyBearExt4`] into four canonical `u64` limbs.
     #[inline(always)]
     pub const fn from_ext4(x: BabyBearExt4) -> Self {
-        Self([
-            x.0[0] as u64,
-            x.0[1] as u64,
-            x.0[2] as u64,
-            x.0[3] as u64,
-        ])
+        Self([x.0[0] as u64, x.0[1] as u64, x.0[2] as u64, x.0[3] as u64])
     }
 
     /// Narrow back to a packed [`BabyBearExt4`].

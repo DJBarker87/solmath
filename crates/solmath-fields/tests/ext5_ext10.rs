@@ -125,9 +125,9 @@ fn ref_base_p_gamma(block: &[u8; 32], p: u64) -> [u32; 5] {
         carry = s / p;
     }
     while carry > 0 {
-        for i in 0..5 {
-            let s = sum[i] + carry;
-            sum[i] = s % p;
+        for slot in &mut sum {
+            let s = *slot + carry;
+            *slot = s % p;
             carry = s / p;
             if carry == 0 {
                 break;
@@ -204,7 +204,10 @@ fn baby_bear_quintic_differential_and_axioms() {
     assert_eq!(BabyBearExt5::ZERO.try_inv(), None);
     assert_eq!(bb_quintic::inv_f(BabyBearExt5::ZERO), None);
     assert_eq!(BabyBearExt5::ONE.try_inv(), Some(BabyBearExt5::ONE));
-    assert_eq!(BabyBearExt5::X.pow5(), BabyBearExt5::from_base(BabyBear::reduce(2)));
+    assert_eq!(
+        BabyBearExt5::X.pow5(),
+        BabyBearExt5::from_base(BabyBear::reduce(2))
+    );
     assert_eq!(BabyBearExt5::from_limbs([BB_P, 0, 0, 0, 0]), None);
     assert_eq!(BabyBearExt5::from_limbs([0, 0, 0, 0, BB_P]), None);
     assert_eq!(BabyBearExt5::from_le_bytes(&[0u8; 19]), None);
@@ -290,7 +293,10 @@ fn baby_bear_quintic_differential_and_axioms() {
     for _ in 0..2_000 {
         let a = BabyBearExt5::from_limbs(rng.limbs_mod(BB_P)).unwrap();
         let exp = rng.next() & 0xffff;
-        assert_eq!(a.pow(exp).to_limbs(), p3_bb5_limbs(p3_bb5(a.0).exp_u64(exp)));
+        assert_eq!(
+            a.pow(exp).to_limbs(),
+            p3_bb5_limbs(p3_bb5(a.0).exp_u64(exp))
+        );
 
         let xs: [BabyBearExt5; 4] =
             core::array::from_fn(|_| BabyBearExt5::from_limbs(rng.limbs_mod(BB_P)).unwrap());
@@ -305,7 +311,10 @@ fn baby_bear_quintic_differential_and_axioms() {
             .add(xs[3].mul(x3));
         assert_eq!(packed, expected_pack);
 
-        assert_eq!(bb_quintic::sum_products2([xs[0], xs[1]], [ys[0], ys[1]]), xs[0].mul(ys[0]).add(xs[1].mul(ys[1])));
+        assert_eq!(
+            bb_quintic::sum_products2([xs[0], xs[1]], [ys[0], ys[1]]),
+            xs[0].mul(ys[0]).add(xs[1].mul(ys[1]))
+        );
         assert_eq!(
             bb_quintic::sum_products3([xs[0], xs[1], xs[2]], [ys[0], ys[1], ys[2]]),
             xs[0].mul(ys[0]).add(xs[1].mul(ys[1])).add(xs[2].mul(ys[2]))
@@ -321,7 +330,11 @@ fn baby_bear_quintic_differential_and_axioms() {
         );
         assert_eq!(
             bb_quintic::sum_products4(xs, ys),
-            xs[0].mul(ys[0]).add(xs[1].mul(ys[1])).add(xs[2].mul(ys[2])).add(xs[3].mul(ys[3]))
+            xs[0]
+                .mul(ys[0])
+                .add(xs[1].mul(ys[1]))
+                .add(xs[2].mul(ys[2]))
+                .add(xs[3].mul(ys[3]))
         );
 
         let block = rng.block32();
@@ -340,7 +353,9 @@ fn baby_bear_quintic_differential_and_axioms() {
         let b: Vec<BabyBearExt5> = (0..len)
             .map(|_| BabyBearExt5::from_limbs(rng.limbs_mod(BB_P)).unwrap())
             .collect();
-        let s: Vec<BabyBear> = (0..len).map(|_| BabyBear::new(rng.limb_mod(BB_P)).unwrap()).collect();
+        let s: Vec<BabyBear> = (0..len)
+            .map(|_| BabyBear::new(rng.limb_mod(BB_P)).unwrap())
+            .collect();
 
         // dot_base / base_dot / ScalarDot
         let mut expected_base = BabyBearExt5::ZERO;
@@ -495,7 +510,10 @@ fn koala_bear_quintic_differential_and_axioms() {
     for _ in 0..2_000 {
         let a = KoalaBearExt5::from_limbs(rng.limbs_mod(KB_P)).unwrap();
         let exp = rng.next() & 0xffff;
-        assert_eq!(a.pow(exp).to_limbs(), p3_kb5_limbs(p3_kb5(a.0).exp_u64(exp)));
+        assert_eq!(
+            a.pow(exp).to_limbs(),
+            p3_kb5_limbs(p3_kb5(a.0).exp_u64(exp))
+        );
 
         let xs: [KoalaBearExt5; 4] =
             core::array::from_fn(|_| KoalaBearExt5::from_limbs(rng.limbs_mod(KB_P)).unwrap());
@@ -510,7 +528,10 @@ fn koala_bear_quintic_differential_and_axioms() {
             .add(xs[3].mul(x3));
         assert_eq!(packed, expected_pack);
 
-        assert_eq!(kb_quintic::sum_products2([xs[0], xs[1]], [ys[0], ys[1]]), xs[0].mul(ys[0]).add(xs[1].mul(ys[1])));
+        assert_eq!(
+            kb_quintic::sum_products2([xs[0], xs[1]], [ys[0], ys[1]]),
+            xs[0].mul(ys[0]).add(xs[1].mul(ys[1]))
+        );
         assert_eq!(
             kb_quintic::sum_products3([xs[0], xs[1], xs[2]], [ys[0], ys[1], ys[2]]),
             xs[0].mul(ys[0]).add(xs[1].mul(ys[1])).add(xs[2].mul(ys[2]))
@@ -526,7 +547,11 @@ fn koala_bear_quintic_differential_and_axioms() {
         );
         assert_eq!(
             kb_quintic::sum_products4(xs, ys),
-            xs[0].mul(ys[0]).add(xs[1].mul(ys[1])).add(xs[2].mul(ys[2])).add(xs[3].mul(ys[3]))
+            xs[0]
+                .mul(ys[0])
+                .add(xs[1].mul(ys[1]))
+                .add(xs[2].mul(ys[2]))
+                .add(xs[3].mul(ys[3]))
         );
 
         let block = rng.block32();
@@ -544,7 +569,9 @@ fn koala_bear_quintic_differential_and_axioms() {
         let b: Vec<KoalaBearExt5> = (0..len)
             .map(|_| KoalaBearExt5::from_limbs(rng.limbs_mod(KB_P)).unwrap())
             .collect();
-        let s: Vec<KoalaBear> = (0..len).map(|_| KoalaBear::new(rng.limb_mod(KB_P)).unwrap()).collect();
+        let s: Vec<KoalaBear> = (0..len)
+            .map(|_| KoalaBear::new(rng.limb_mod(KB_P)).unwrap())
+            .collect();
 
         let mut expected_base = KoalaBearExt5::ZERO;
         let mut sdot = kb_quintic::ScalarDot::new();
@@ -656,11 +683,17 @@ fn baby_bear_decic_differential_and_axioms() {
 
         assert_eq!(
             (a.add(b).lo.0, a.add(b).hi.0),
-            (naive_ext5_add(a_lo, b_lo, BB_P), naive_ext5_add(a_hi, b_hi, BB_P))
+            (
+                naive_ext5_add(a_lo, b_lo, BB_P),
+                naive_ext5_add(a_hi, b_hi, BB_P)
+            )
         );
         assert_eq!(
             (a.sub(b).lo.0, a.sub(b).hi.0),
-            (naive_ext5_sub(a_lo, b_lo, BB_P), naive_ext5_sub(a_hi, b_hi, BB_P))
+            (
+                naive_ext5_sub(a_lo, b_lo, BB_P),
+                naive_ext5_sub(a_hi, b_hi, BB_P)
+            )
         );
         assert_eq!(a.add(a.neg()), BabyBearExt10::ZERO);
         assert_eq!(a.double(), a.add(a));
@@ -704,7 +737,9 @@ fn baby_bear_decic_differential_and_axioms() {
         let fs: Vec<BabyBearExt5> = (0..len)
             .map(|_| BabyBearExt5::from_limbs(rng.limbs_mod(BB_P)).unwrap())
             .collect();
-        let bs: Vec<BabyBear> = (0..len).map(|_| BabyBear::new(rng.limb_mod(BB_P)).unwrap()).collect();
+        let bs: Vec<BabyBear> = (0..len)
+            .map(|_| BabyBear::new(rng.limb_mod(BB_P)).unwrap())
+            .collect();
 
         let mut exp_base = BabyBearExt10::ZERO;
         let mut exp_f = BabyBearExt10::ZERO;
@@ -722,7 +757,13 @@ fn baby_bear_decic_differential_and_axioms() {
         assert_eq!(BabyBearExt10::dot_product(&a, &b), exp_g);
 
         let orig: Vec<BabyBearExt10> = (0..len)
-            .map(|i| if a[i] == BabyBearExt10::ZERO { BabyBearExt10::ONE } else { a[i] })
+            .map(|i| {
+                if a[i] == BabyBearExt10::ZERO {
+                    BabyBearExt10::ONE
+                } else {
+                    a[i]
+                }
+            })
             .collect();
         let mut vals = orig.clone();
         let mut scratch = vec![BabyBearExt10::ZERO; len];
@@ -807,11 +848,17 @@ fn koala_bear_decic_differential_and_axioms() {
 
         assert_eq!(
             (a.add(b).lo.0, a.add(b).hi.0),
-            (naive_ext5_add(a_lo, b_lo, KB_P), naive_ext5_add(a_hi, b_hi, KB_P))
+            (
+                naive_ext5_add(a_lo, b_lo, KB_P),
+                naive_ext5_add(a_hi, b_hi, KB_P)
+            )
         );
         assert_eq!(
             (a.sub(b).lo.0, a.sub(b).hi.0),
-            (naive_ext5_sub(a_lo, b_lo, KB_P), naive_ext5_sub(a_hi, b_hi, KB_P))
+            (
+                naive_ext5_sub(a_lo, b_lo, KB_P),
+                naive_ext5_sub(a_hi, b_hi, KB_P)
+            )
         );
         assert_eq!(a.add(a.neg()), KoalaBearExt10::ZERO);
         assert_eq!(a.double(), a.add(a));
@@ -854,7 +901,9 @@ fn koala_bear_decic_differential_and_axioms() {
         let fs: Vec<KoalaBearExt5> = (0..len)
             .map(|_| KoalaBearExt5::from_limbs(rng.limbs_mod(KB_P)).unwrap())
             .collect();
-        let bs: Vec<KoalaBear> = (0..len).map(|_| KoalaBear::new(rng.limb_mod(KB_P)).unwrap()).collect();
+        let bs: Vec<KoalaBear> = (0..len)
+            .map(|_| KoalaBear::new(rng.limb_mod(KB_P)).unwrap())
+            .collect();
 
         let mut exp_base = KoalaBearExt10::ZERO;
         let mut exp_f = KoalaBearExt10::ZERO;
@@ -872,7 +921,13 @@ fn koala_bear_decic_differential_and_axioms() {
         assert_eq!(KoalaBearExt10::dot_product(&a, &b), exp_g);
 
         let orig: Vec<KoalaBearExt10> = (0..len)
-            .map(|i| if a[i] == KoalaBearExt10::ZERO { KoalaBearExt10::ONE } else { a[i] })
+            .map(|i| {
+                if a[i] == KoalaBearExt10::ZERO {
+                    KoalaBearExt10::ONE
+                } else {
+                    a[i]
+                }
+            })
             .collect();
         let mut vals = orig.clone();
         let mut scratch = vec![KoalaBearExt10::ZERO; len];
@@ -911,7 +966,10 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
         let mut one = [BabyBearExt5::ZERO; 1];
         assert!(BabyBearExt5::batch_inv_into(&[], &mut empty));
         assert!(!BabyBearExt5::batch_inv_into(&[], &mut one));
-        assert!(!BabyBearExt5::batch_inv_into(&[BabyBearExt5::ONE, BabyBearExt5::ONE], &mut one));
+        assert!(!BabyBearExt5::batch_inv_into(
+            &[BabyBearExt5::ONE, BabyBearExt5::ONE],
+            &mut one
+        ));
         for len in [1usize, 2, 7, 16, 64] {
             let xs: Vec<BabyBearExt5> = (0..len)
                 .map(|_| {
@@ -939,7 +997,10 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
         let mut one = [BabyBearExt10::ZERO; 1];
         assert!(BabyBearExt10::batch_inv_into(&[], &mut empty));
         assert!(!BabyBearExt10::batch_inv_into(&[], &mut one));
-        assert!(!BabyBearExt10::batch_inv_into(&[BabyBearExt10::ONE, BabyBearExt10::ONE], &mut one));
+        assert!(!BabyBearExt10::batch_inv_into(
+            &[BabyBearExt10::ONE, BabyBearExt10::ONE],
+            &mut one
+        ));
         for len in [1usize, 2, 7, 16, 64] {
             let xs: Vec<BabyBearExt10> = (0..len)
                 .map(|_| {
@@ -968,7 +1029,10 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
         let mut one = [KoalaBearExt5::ZERO; 1];
         assert!(KoalaBearExt5::batch_inv_into(&[], &mut empty));
         assert!(!KoalaBearExt5::batch_inv_into(&[], &mut one));
-        assert!(!KoalaBearExt5::batch_inv_into(&[KoalaBearExt5::ONE, KoalaBearExt5::ONE], &mut one));
+        assert!(!KoalaBearExt5::batch_inv_into(
+            &[KoalaBearExt5::ONE, KoalaBearExt5::ONE],
+            &mut one
+        ));
         for len in [1usize, 2, 7, 16, 64] {
             let xs: Vec<KoalaBearExt5> = (0..len)
                 .map(|_| {
@@ -996,7 +1060,10 @@ fn ext5_ext10_batch_inv_into_matches_batch_inv() {
         let mut one = [KoalaBearExt10::ZERO; 1];
         assert!(KoalaBearExt10::batch_inv_into(&[], &mut empty));
         assert!(!KoalaBearExt10::batch_inv_into(&[], &mut one));
-        assert!(!KoalaBearExt10::batch_inv_into(&[KoalaBearExt10::ONE, KoalaBearExt10::ONE], &mut one));
+        assert!(!KoalaBearExt10::batch_inv_into(
+            &[KoalaBearExt10::ONE, KoalaBearExt10::ONE],
+            &mut one
+        ));
         for len in [1usize, 2, 7, 16, 64] {
             let xs: Vec<KoalaBearExt10> = (0..len)
                 .map(|_| {

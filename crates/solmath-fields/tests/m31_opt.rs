@@ -208,9 +208,18 @@ fn m31_wide_and_neg_100k_matches_plonky3() {
             assert_eq!(M31::add_wide(x as u64, y as u64), mx.add(my).get() as u64);
             assert_eq!(M31::sub_wide(x as u64, y as u64), mx.sub(my).get() as u64);
             assert_eq!(M31::mul_wide(x as u64, y as u64), mx.mul(my).get() as u64);
-            assert_eq!(M31::add_wide(x as u64, y as u64), (px + py).as_canonical_u32() as u64);
-            assert_eq!(M31::sub_wide(x as u64, y as u64), (px - py).as_canonical_u32() as u64);
-            assert_eq!(M31::mul_wide(x as u64, y as u64), (px * py).as_canonical_u32() as u64);
+            assert_eq!(
+                M31::add_wide(x as u64, y as u64),
+                (px + py).as_canonical_u32() as u64
+            );
+            assert_eq!(
+                M31::sub_wide(x as u64, y as u64),
+                (px - py).as_canonical_u32() as u64
+            );
+            assert_eq!(
+                M31::mul_wide(x as u64, y as u64),
+                (px * py).as_canonical_u32() as u64
+            );
         }
     }
     for _ in 0..N {
@@ -224,8 +233,17 @@ fn m31_wide_and_neg_100k_matches_plonky3() {
         assert_eq!(M31::add_wide(x as u64, y as u64), mx.add(my).get() as u64);
         assert_eq!(M31::sub_wide(x as u64, y as u64), mx.sub(my).get() as u64);
         assert_eq!(M31::mul_wide(x as u64, y as u64), mx.mul(my).get() as u64);
-        assert_eq!(M31::add_wide(x as u64, y as u64), (px + py).as_canonical_u32() as u64);
-        assert_eq!(M31::sub_wide(x as u64, y as u64), (px - py).as_canonical_u32() as u64);
-        assert_eq!(M31::mul_wide(x as u64, y as u64), (px * py).as_canonical_u32() as u64);
+        assert_eq!(
+            M31::add_wide(x as u64, y as u64),
+            (px + py).as_canonical_u32() as u64
+        );
+        assert_eq!(
+            M31::sub_wide(x as u64, y as u64),
+            (px - py).as_canonical_u32() as u64
+        );
+        assert_eq!(
+            M31::mul_wide(x as u64, y as u64),
+            (px * py).as_canonical_u32() as u64
+        );
     }
 }

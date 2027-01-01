@@ -133,11 +133,31 @@ impl Quintic {
     #[inline(always)]
     pub const fn add(self, rhs: Self) -> Self {
         Self([
-            red1((self.0[0] as u64).wrapping_add(rhs.0[0] as u64).wrapping_add(P_U64)),
-            red1((self.0[1] as u64).wrapping_add(rhs.0[1] as u64).wrapping_add(P_U64)),
-            red1((self.0[2] as u64).wrapping_add(rhs.0[2] as u64).wrapping_add(P_U64)),
-            red1((self.0[3] as u64).wrapping_add(rhs.0[3] as u64).wrapping_add(P_U64)),
-            red1((self.0[4] as u64).wrapping_add(rhs.0[4] as u64).wrapping_add(P_U64)),
+            red1(
+                (self.0[0] as u64)
+                    .wrapping_add(rhs.0[0] as u64)
+                    .wrapping_add(P_U64),
+            ),
+            red1(
+                (self.0[1] as u64)
+                    .wrapping_add(rhs.0[1] as u64)
+                    .wrapping_add(P_U64),
+            ),
+            red1(
+                (self.0[2] as u64)
+                    .wrapping_add(rhs.0[2] as u64)
+                    .wrapping_add(P_U64),
+            ),
+            red1(
+                (self.0[3] as u64)
+                    .wrapping_add(rhs.0[3] as u64)
+                    .wrapping_add(P_U64),
+            ),
+            red1(
+                (self.0[4] as u64)
+                    .wrapping_add(rhs.0[4] as u64)
+                    .wrapping_add(P_U64),
+            ),
         ])
     }
 
@@ -146,11 +166,31 @@ impl Quintic {
     pub const fn sub(self, rhs: Self) -> Self {
         const P2: u64 = 2 * P_U64;
         Self([
-            red1((self.0[0] as u64).wrapping_add(P2).wrapping_sub(rhs.0[0] as u64)),
-            red1((self.0[1] as u64).wrapping_add(P2).wrapping_sub(rhs.0[1] as u64)),
-            red1((self.0[2] as u64).wrapping_add(P2).wrapping_sub(rhs.0[2] as u64)),
-            red1((self.0[3] as u64).wrapping_add(P2).wrapping_sub(rhs.0[3] as u64)),
-            red1((self.0[4] as u64).wrapping_add(P2).wrapping_sub(rhs.0[4] as u64)),
+            red1(
+                (self.0[0] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[0] as u64),
+            ),
+            red1(
+                (self.0[1] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[1] as u64),
+            ),
+            red1(
+                (self.0[2] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[2] as u64),
+            ),
+            red1(
+                (self.0[3] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[3] as u64),
+            ),
+            red1(
+                (self.0[4] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[4] as u64),
+            ),
         ])
     }
 
@@ -188,7 +228,11 @@ impl Quintic {
     /// Add a canonical `BabyBear` residue `c < P` to the degree-0 limb.
     #[inline(always)]
     pub const fn add_base(self, c: u32) -> Self {
-        let l0 = red1((self.0[0] as u64).wrapping_add(c as u64).wrapping_add(P_U64));
+        let l0 = red1(
+            (self.0[0] as u64)
+                .wrapping_add(c as u64)
+                .wrapping_add(P_U64),
+        );
         Self([l0, self.0[1], self.0[2], self.0[3], self.0[4]])
     }
 
@@ -851,7 +895,13 @@ impl Prepared {
         let m2 = red1((b2 as u64) << 1u32);
         let m3 = red1((b3 as u64) << 1u32);
         let m4 = red1((b4 as u64) << 1u32);
-        Self { value, m1, m2, m3, m4 }
+        Self {
+            value,
+            m1,
+            m2,
+            m3,
+            m4,
+        }
     }
 
     /// Compute `self.value * x + add` using precomputed multiples.
@@ -978,7 +1028,11 @@ pub fn pack_base4(x: &[Quintic]) -> Quintic {
     let t2 = x3[4] as u64;
     Quintic([
         red1((x0[0] as u64).wrapping_add(t0 << 1u32)),
-        red1((x0[1] as u64).wrapping_add(x1[0] as u64).wrapping_add(t1 << 1u32)),
+        red1(
+            (x0[1] as u64)
+                .wrapping_add(x1[0] as u64)
+                .wrapping_add(t1 << 1u32),
+        ),
         red1(
             (x0[2] as u64)
                 .wrapping_add(x1[1] as u64)

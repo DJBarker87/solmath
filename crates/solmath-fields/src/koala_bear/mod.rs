@@ -1,16 +1,18 @@
 //! KoalaBear prime field (`p = 2^31 - 2^24 + 1`), its Plonky3 degree-4 binomial
 //! extension `F[X] / (X^4 - 3)`, and Poseidon2 at widths 16 and 24.
 
+#[allow(clippy::question_mark, clippy::new_without_default)]
 pub mod decic;
 #[cfg(feature = "poseidon2")]
 pub mod poseidon2;
+#[allow(clippy::question_mark, clippy::new_without_default)]
 pub mod quintic;
 
+/// Degree-10 quadratic extension `KoalaBearExt5[Y] / (Y^2 - 3)`.
+pub use decic::Decic as KoalaBearExt10;
 /// Degree-5 trinomial extension `KoalaBear[X] / (X^5 + X^2 - 1)`, matching
 /// Plonky3's `QuinticTrinomialExtensionField<KoalaBear>`.
 pub use quintic::Quintic as KoalaBearExt5;
-/// Degree-10 quadratic extension `KoalaBearExt5[Y] / (Y^2 - 3)`.
-pub use decic::Decic as KoalaBearExt10;
 /// Alias for [`KoalaBearExt5`].
 pub type Ext5 = KoalaBearExt5;
 /// Alias for [`KoalaBearExt10`].
@@ -1020,12 +1022,7 @@ impl KoalaBearExt4Wide {
     /// Widen a packed [`KoalaBearExt4`] into four canonical `u64` limbs.
     #[inline(always)]
     pub const fn from_ext4(x: KoalaBearExt4) -> Self {
-        Self([
-            x.0[0] as u64,
-            x.0[1] as u64,
-            x.0[2] as u64,
-            x.0[3] as u64,
-        ])
+        Self([x.0[0] as u64, x.0[1] as u64, x.0[2] as u64, x.0[3] as u64])
     }
 
     /// Narrow back to a packed [`KoalaBearExt4`].

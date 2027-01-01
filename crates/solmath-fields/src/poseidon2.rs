@@ -512,8 +512,8 @@ pub fn hash(domain: M31, input: &[M31]) -> Digest {
 
 /// Domain-separated Merkle tree operations over width-24 `M31` Poseidon2.
 ///
-/// [`node`] places [`NODE_DOMAIN`] (`2 != 0`) in lane 23, whereas every
-/// single-block [`leaf`] hash leaves lane 23 equal to zero. [`verify_path`]
+/// [`merkle::node`] places [`merkle::NODE_DOMAIN`] (`2 != 0`) in lane 23, whereas every
+/// single-block [`merkle::leaf`] hash leaves lane 23 equal to zero. [`merkle::verify_path`]
 /// additionally enforces `path.len() == depth` and `index < 2^depth`.
 pub mod merkle {
     use super::{compress, hash, Digest, DIGEST, M31};

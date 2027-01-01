@@ -119,11 +119,31 @@ impl Quintic {
     #[inline(always)]
     pub const fn add(self, rhs: Self) -> Self {
         Self([
-            red1((self.0[0] as u64).wrapping_add(rhs.0[0] as u64).wrapping_add(P_U64)),
-            red1((self.0[1] as u64).wrapping_add(rhs.0[1] as u64).wrapping_add(P_U64)),
-            red1((self.0[2] as u64).wrapping_add(rhs.0[2] as u64).wrapping_add(P_U64)),
-            red1((self.0[3] as u64).wrapping_add(rhs.0[3] as u64).wrapping_add(P_U64)),
-            red1((self.0[4] as u64).wrapping_add(rhs.0[4] as u64).wrapping_add(P_U64)),
+            red1(
+                (self.0[0] as u64)
+                    .wrapping_add(rhs.0[0] as u64)
+                    .wrapping_add(P_U64),
+            ),
+            red1(
+                (self.0[1] as u64)
+                    .wrapping_add(rhs.0[1] as u64)
+                    .wrapping_add(P_U64),
+            ),
+            red1(
+                (self.0[2] as u64)
+                    .wrapping_add(rhs.0[2] as u64)
+                    .wrapping_add(P_U64),
+            ),
+            red1(
+                (self.0[3] as u64)
+                    .wrapping_add(rhs.0[3] as u64)
+                    .wrapping_add(P_U64),
+            ),
+            red1(
+                (self.0[4] as u64)
+                    .wrapping_add(rhs.0[4] as u64)
+                    .wrapping_add(P_U64),
+            ),
         ])
     }
 
@@ -132,11 +152,31 @@ impl Quintic {
     pub const fn sub(self, rhs: Self) -> Self {
         const P2: u64 = 2 * P_U64;
         Self([
-            red1((self.0[0] as u64).wrapping_add(P2).wrapping_sub(rhs.0[0] as u64)),
-            red1((self.0[1] as u64).wrapping_add(P2).wrapping_sub(rhs.0[1] as u64)),
-            red1((self.0[2] as u64).wrapping_add(P2).wrapping_sub(rhs.0[2] as u64)),
-            red1((self.0[3] as u64).wrapping_add(P2).wrapping_sub(rhs.0[3] as u64)),
-            red1((self.0[4] as u64).wrapping_add(P2).wrapping_sub(rhs.0[4] as u64)),
+            red1(
+                (self.0[0] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[0] as u64),
+            ),
+            red1(
+                (self.0[1] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[1] as u64),
+            ),
+            red1(
+                (self.0[2] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[2] as u64),
+            ),
+            red1(
+                (self.0[3] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[3] as u64),
+            ),
+            red1(
+                (self.0[4] as u64)
+                    .wrapping_add(P2)
+                    .wrapping_sub(rhs.0[4] as u64),
+            ),
         ])
     }
 
@@ -174,7 +214,11 @@ impl Quintic {
     /// Add a canonical `KoalaBear` residue `c < P` to the degree-0 limb.
     #[inline(always)]
     pub const fn add_base(self, c: u32) -> Self {
-        let l0 = red1((self.0[0] as u64).wrapping_add(c as u64).wrapping_add(P_U64));
+        let l0 = red1(
+            (self.0[0] as u64)
+                .wrapping_add(c as u64)
+                .wrapping_add(P_U64),
+        );
         Self([l0, self.0[1], self.0[2], self.0[3], self.0[4]])
     }
 
@@ -850,7 +894,13 @@ impl Prepared {
         let d1 = red1((b1 as u64).wrapping_add(P_U64).wrapping_sub(b4 as u64));
         let d2 = red1((b4 as u64).wrapping_add(P_U64).wrapping_sub(b2 as u64));
         let d3 = red1((b3 as u64).wrapping_add(P_U64).wrapping_sub(d1 as u64));
-        Self { value, d0, d1, d2, d3 }
+        Self {
+            value,
+            d0,
+            d1,
+            d2,
+            d3,
+        }
     }
 
     /// Compute `self.value * x + add` using precomputed coefficients.
@@ -1146,19 +1196,61 @@ pub fn sum_products4(x: [Quintic; 4], y: [Quintic; 4]) -> Quintic {
 /// matching Plonky3 0.8.0's `TrinomialQuinticData::FROBENIUS_COEFFS`.
 /// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P)` for `k = 0..4`.
 pub const FROB1: [[u64; 5]; 4] = [
-    [1_576_402_667, 1_173_144_480, 1_567_662_457, 1_206_866_823, 2_428_146],
-    [1_680_345_488, 1_381_986, 615_237_464, 1_380_104_858, 295_431_824],
-    [441_230_756, 323_126_830, 704_986_542, 1_445_620_072, 503_505_220],
-    [1_364_444_097, 1_144_738_982, 2_008_416_047, 143_367_062, 1_027_410_849],
+    [
+        1_576_402_667,
+        1_173_144_480,
+        1_567_662_457,
+        1_206_866_823,
+        2_428_146,
+    ],
+    [
+        1_680_345_488,
+        1_381_986,
+        615_237_464,
+        1_380_104_858,
+        295_431_824,
+    ],
+    [
+        441_230_756,
+        323_126_830,
+        704_986_542,
+        1_445_620_072,
+        503_505_220,
+    ],
+    [
+        1_364_444_097,
+        1_144_738_982,
+        2_008_416_047,
+        143_367_062,
+        1_027_410_849,
+    ],
 ];
 
 /// Precomputed Frobenius matrix for `x -> x^(P^2)` in `F = KoalaBear[X] / (X^5 + X^2 - 1)`.
 /// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P^2)` for `k = 0..4`.
 pub const FROB2: [[u64; 5]; 4] = [
-    [361_322_221, 1_970_254_932, 446_925_412, 2_022_674_657, 1_632_465_862],
+    [
+        361_322_221,
+        1_970_254_932,
+        446_925_412,
+        2_022_674_657,
+        1_632_465_862,
+    ],
     [38_642_385, 43_998_532, 505_661_721, 64_403_975, 183_375_883],
-    [606_751_683, 704_817_071, 1_858_809_488, 1_011_252_806, 1_228_083_580],
-    [29_971_245, 1_609_062_143, 1_047_268_670, 49_952_075, 774_243_406],
+    [
+        606_751_683,
+        704_817_071,
+        1_858_809_488,
+        1_011_252_806,
+        1_228_083_580,
+    ],
+    [
+        29_971_245,
+        1_609_062_143,
+        1_047_268_670,
+        49_952_075,
+        774_243_406,
+    ],
 ];
 
 /// Apply a `4 x 5` linear map `mat` to limbs `1..5` of `a`, adding `a.0[0]` to limb 0.
