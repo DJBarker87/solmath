@@ -391,11 +391,11 @@ kb10.mul_add	solmath-fields	KoalaBear Ext10 mul_add	477	8	20	120	92852	555852	57
 gl.add	solmath-fields	Goldilocks add	500	8	20	120	1240	6585	6.68
 gl.sub	solmath-fields	Goldilocks sub	501	8	20	120	848	4236	4.24
 gl.neg	solmath-fields	Goldilocks neg incl. black_box	502	8	20	120	1397	7497	7.62
-gl.mul	solmath-fields	Goldilocks mul	503	8	20	120	6762	39797	41.29
-gl.square	solmath-fields	Goldilocks square	504	8	20	120	5525	32250	33.41
+gl.mul	solmath-fields	Goldilocks mul	503	8	20	120	5926	34624	35.87
+gl.square	solmath-fields	Goldilocks square	504	8	20	120	4035	23310	24.09
 gl.reduce	solmath-fields	Goldilocks reduce(u64) incl. one xor	505	8	20	120	657	3057	3.00
-gl.inv	solmath-fields	Goldilocks inverse	506	8	1	3	20708	61774	2566.62
-gl.pow	solmath-fields	Goldilocks pow(64-bit exp)	507	8	1	3	31656	94626	3935.62
+gl.inv	solmath-fields	Goldilocks inverse	506	8	1	3	15206	45266	1878.75
+gl.pow	solmath-fields	Goldilocks pow(64-bit exp)	507	8	1	3	23864	71275	2963.19
 gl.bytes	solmath-fields	Goldilocks to/from_le_bytes round trip	508	8	20	120	1078	5578	5.62
 gl.u64	solmath-fields	Goldilocks get/new round trip	509	8	20	120	1078	5578	5.62
 gl.add	Plonky3 0.8.0	Goldilocks add	560	8	20	120	2505	13407	13.63
@@ -409,96 +409,104 @@ gl.pow	Plonky3 0.8.0	Goldilocks pow(64-bit exp)	567	8	1	3	55587	166153	6910.38
 gl2.add	solmath-fields	Goldilocks Ext2 add	510	8	20	120	2278	12526	12.81
 gl2.sub	solmath-fields	Goldilocks Ext2 sub	511	8	20	120	1497	7887	7.99
 gl2.neg	solmath-fields	Goldilocks Ext2 neg incl. black_box	512	8	20	120	2241	12341	12.62
-gl2.mul	solmath-fields	Goldilocks Ext2 mul	513	8	20	120	27620	164545	171.16
-gl2.square	solmath-fields	Goldilocks Ext2 square	514	8	20	120	21495	127796	132.88
-gl2.mul_base	solmath-fields	Goldilocks Ext2 mul by base	515	8	20	120	13005	76842	79.80
-gl2.inv	solmath-fields	Goldilocks Ext2 inverse	516	8	1	3	22286	66418	2758.25
-gl2.bytes	solmath-fields	Goldilocks Ext2 to/from_le_bytes round trip	517	8	20	120	2400	13300	13.62
+gl2.mul	solmath-fields	Goldilocks Ext2 mul	513	8	20	120	25348	150837	156.86
+gl2.square	solmath-fields	Goldilocks Ext2 square	514	8	20	120	17807	105791	109.98
+gl2.mul_base	solmath-fields	Goldilocks Ext2 mul by base	515	8	20	120	11256	66340	68.86
+gl2.inv	solmath-fields	Goldilocks Ext2 inverse	516	8	1	3	16550	49210	2041.25
+gl2.bytes	solmath-fields	Goldilocks Ext2 to/from_le_bytes round trip	517	8	20	120	2420	13420	13.75
 gl2.add	Plonky3 0.8.0	Goldilocks Ext2 add	568	8	20	120	4739	26841	27.63
 gl2.sub	Plonky3 0.8.0	Goldilocks Ext2 sub	569	8	20	120	2642	14222	14.47
 gl2.neg	Plonky3 0.8.0	Goldilocks Ext2 neg incl. black_box	570	8	20	120	2339	12439	12.62
 gl2.mul	Plonky3 0.8.0	Goldilocks Ext2 mul	571	8	20	120	57043	340897	354.82
 gl2.square	Plonky3 0.8.0	Goldilocks Ext2 square	572	8	20	120	46589	278123	289.42
 gl2.inv	Plonky3 0.8.0	Goldilocks Ext2 inverse	573	8	1	3	27308	81288	3373.75
-gl5.add	solmath-fields	Goldilocks Ext5 add	518	8	20	120	7259	41208	42.44
-gl5.sub	solmath-fields	Goldilocks Ext5 sub	519	8	20	120	4556	25541	26.23
-gl5.neg	solmath-fields	Goldilocks Ext5 neg incl. black_box	520	8	20	120	4822	27122	27.88
-gl5.mul	solmath-fields	Goldilocks Ext5 mul	521	8	20	120	155428	930855	969.28
-gl5.square	solmath-fields	Goldilocks Ext5 square	522	8	20	120	103602	619869	645.33
-gl5.mul_base	solmath-fields	Goldilocks Ext5 mul by base	523	8	20	120	36655	218082	226.78
-gl5.inv	solmath-fields	Goldilocks Ext5 inverse	524	8	1	3	44870	133890	5563.75
-gl5.bytes	solmath-fields	Goldilocks Ext5 to/from_le_bytes round trip	525	8	20	120	4624	25924	26.62
+gl5.add	solmath-fields	Goldilocks Ext5 add	518	8	20	120	7471	42525	43.82
+gl5.sub	solmath-fields	Goldilocks Ext5 sub	519	8	20	120	4575	25625	26.31
+gl5.neg	solmath-fields	Goldilocks Ext5 neg incl. black_box	520	8	20	120	4812	27112	27.88
+gl5.mul	solmath-fields	Goldilocks Ext5 mul	521	8	20	120	144071	863256	898.98
+gl5.square	solmath-fields	Goldilocks Ext5 square	522	8	20	120	101507	606828	631.65
+gl5.mul_base	solmath-fields	Goldilocks Ext5 mul by base	523	8	20	120	29936	177848	184.89
+gl5.inv	solmath-fields	Goldilocks Ext5 inverse	524	8	1	3	36780	109638	4553.62
+gl5.bytes	solmath-fields	Goldilocks Ext5 to/from_le_bytes round trip	525	8	20	120	4756	26756	27.50
 gl5.add	Plonky3 0.8.0	Goldilocks Ext5 add	574	8	20	120	12049	70901	73.56
 gl5.sub	Plonky3 0.8.0	Goldilocks Ext5 sub	575	8	20	120	7180	41376	42.74
 gl5.neg	Plonky3 0.8.0	Goldilocks Ext5 neg incl. black_box	576	8	20	120	5647	32247	33.25
 gl5.mul	Plonky3 0.8.0	Goldilocks Ext5 mul	577	8	20	120	314127	1882693	1960.71
 gl5.square	Plonky3 0.8.0	Goldilocks Ext5 square	578	8	20	120	196319	1176576	1225.32
 gl5.inv	Plonky3 0.8.0	Goldilocks Ext5 inverse	579	8	1	3	68528	204928	8525.00
-ip.gl	solmath-fields	Goldilocks 1,000-term inner product	526	1	1	9	146412	683452	67130.00
+ip.gl	solmath-fields	Goldilocks 1,000-term inner product	526	1	1	9	132947	562267	53665.00
 ip.gl	Plonky3 0.8.0	Goldilocks 1,000-term inner product	601	1	1	9	144963	838763	86725.00
-dot.gl	solmath-fields	Goldilocks dot_product, 1,000 terms	527	1	1	9	114936	400184	35656.00
-gl.sum	solmath-fields	Goldilocks sum, 1,000 terms	528	1	1	9	54330	94898	5071.00
-gl.eval_poly	solmath-fields	Goldilocks eval_poly, 1,000 terms	529	1	1	9	89261	409511	40031.25
-gl.batch_inv	solmath-fields	Goldilocks batch_inv, 64 elements	530	1	1	9	14462	112658	12274.50
-gl2.dot_base	solmath-fields	Goldilocks Ext2 dot_base, 256 terms	531	1	1	9	54113	218364	20531.38
-gl2.dot_product	solmath-fields	Goldilocks Ext2 dot_product, 256 terms	532	1	1	9	83518	417464	41743.25
-gl2.batch_inv	solmath-fields	Goldilocks Ext2 batch_inv, 64 elements	533	1	1	9	28273	219649	23922.00
-gl2.eval_poly	solmath-fields	Goldilocks Ext2 eval_poly, 64 terms	534	1	1	9	17452	103531	10759.88
-gl5.dot_base	solmath-fields	Goldilocks Ext5 dot_base, 256 terms	535	1	1	9	118321	528577	51282.00
-gl5.dot_product	solmath-fields	Goldilocks Ext5 dot_product, 256 terms	536	1	1	9	379137	2464277	260642.50
-gl5.batch_inv	solmath-fields	Goldilocks Ext5 batch_inv, 64 elements	537	1	1	9	212260	1825904	201705.50
-gl5.eval_poly	solmath-fields	Goldilocks Ext5 eval_poly, 64 terms	538	1	1	9	77415	576213	62349.75
+dot.gl	solmath-fields	Goldilocks dot_product, 1,000 terms	527	1	1	9	108382	341198	29102.00
+gl.sum	solmath-fields	Goldilocks sum, 1,000 terms	528	1	1	9	53284	85484	4025.00
+gl.eval_poly	solmath-fields	Goldilocks eval_poly, 1,000 terms	529	1	1	9	86451	376093	36205.25
+gl.batch_inv	solmath-fields	Goldilocks batch_inv, 64 elements	530	1	1	9	12536	95520	10373.00
+gl2.dot_base	solmath-fields	Goldilocks Ext2 dot_base, 256 terms	531	1	1	9	51053	190824	17471.38
+gl2.dot_product	solmath-fields	Goldilocks Ext2 dot_product, 256 terms	532	1	1	9	78139	369053	36364.25
+gl2.batch_inv	solmath-fields	Goldilocks Ext2 batch_inv, 64 elements	533	1	1	9	23917	180365	19556.00
+gl2.eval_poly	solmath-fields	Goldilocks Ext2 eval_poly, 64 terms	534	1	1	9	16505	94858	9794.12
+gl5.dot_base	solmath-fields	Goldilocks Ext5 dot_base, 256 terms	535	1	1	9	110663	459655	43624.00
+gl5.dot_product	solmath-fields	Goldilocks Ext5 dot_product, 256 terms	536	1	1	9	346070	2166674	227575.50
+gl5.batch_inv	solmath-fields	Goldilocks Ext5 batch_inv, 64 elements	537	1	1	9	197652	1694948	187162.00
+gl5.eval_poly	solmath-fields	Goldilocks Ext5 eval_poly, 64 terms	538	1	1	9	70255	510675	55052.50
 baseline.black_box8	reference kernel	black_box of an 8-byte value (Goldilocks neg baseline)	602	8	20	120	928	4628	4.62
 baseline.black_box40	reference kernel	black_box of a 40-byte value (Goldilocks Ext5 neg baseline)	603	8	20	120	2263	12363	12.62
-p2.glw8.perm	solmath-fields	Goldilocks width 8 Poseidon2 permutation	539	1	1	9	19957	176806	19606.12
+gl.inv_vartime	solmath-fields	Goldilocks variable-time inverse (same inputs as gl.inv)	620	8	1	3	2166	6086	245.00
+gl.inv_vartime_fresh	solmath-fields	Goldilocks variable-time inverse, fresh input each time, incl. one reduce(x ^ k)	621	8	1	3	2482	6655	260.81
+gl.inv_fresh	solmath-fields	Goldilocks inverse, fresh input each time, incl. one reduce(x ^ k)	627	8	1	3	15260	45364	1881.50
+gl2.inv_vartime	solmath-fields	Goldilocks Ext2 variable-time inverse	622	8	1	3	4135	11963	489.25
+gl5.inv_vartime	solmath-fields	Goldilocks Ext5 variable-time inverse	623	8	1	3	23549	70127	2911.12
+gl.batch_inv_vartime	solmath-fields	Goldilocks batch_inv_vartime, 64 elements	624	1	1	9	10882	80386	8688.00
+gl2.batch_inv_vartime	solmath-fields	Goldilocks Ext2 batch_inv_vartime, 64 elements	625	1	1	9	22650	169186	18317.00
+gl5.batch_inv_vartime	solmath-fields	Goldilocks Ext5 batch_inv_vartime, 64 elements	626	1	1	9	195835	1677331	185187.00
+p2.glw8.perm	solmath-fields	Goldilocks width 8 Poseidon2 permutation	539	1	1	9	16151	142855	15838.00
 p2.glw8.perm	Plonky3 0.8.0	Goldilocks width 8 Poseidon2 permutation	580	1	1	9	36690	326744	36256.75
-p2.glw8.hash8	solmath-fields	Goldilocks width 8 hash of 8 elements	540	1	1	9	39812	354663	39356.38
+p2.glw8.hash8	solmath-fields	Goldilocks width 8 hash of 8 elements	540	1	1	9	32326	286976	31831.25
 p2.glw8.hash8	Plonky3 0.8.0	Goldilocks width 8 hash of 8 elements	581	1	1	9	73243	654013	72596.25
-p2.glw8.hash16	solmath-fields	Goldilocks width 8 hash of 16 elements	541	1	1	9	79420	709074	78706.75
+p2.glw8.hash16	solmath-fields	Goldilocks width 8 hash of 16 elements	541	1	1	9	64384	573423	63629.88
 p2.glw8.hash16	Plonky3 0.8.0	Goldilocks width 8 hash of 16 elements	582	1	1	9	146045	1307326	145160.12
-p2.glw8.hash64	solmath-fields	Goldilocks width 8 hash of 64 elements	542	1	1	5	316900	1575635	314683.75
+p2.glw8.hash64	solmath-fields	Goldilocks width 8 hash of 64 elements	542	1	1	5	256680	1274615	254483.75
 p2.glw8.hash64	Plonky3 0.8.0	Goldilocks width 8 hash of 64 elements	583	1	1	5	582709	2904445	580434.00
-p2.glw8.compress	solmath-fields	Goldilocks width 8 2-to-1 compress	543	1	1	9	19946	177006	19632.50
+p2.glw8.compress	solmath-fields	Goldilocks width 8 2-to-1 compress	543	1	1	9	16165	143095	15866.25
 p2.glw8.compress	Plonky3 0.8.0	Goldilocks width 8 2-to-1 compress	584	1	1	9	36696	326927	36278.88
-p2.glw8.merkle20	solmath-fields	Goldilocks width 8 depth-20 Merkle path	544	1	1	3	787577	1572461	392442.00
+p2.glw8.merkle20	solmath-fields	Goldilocks width 8 depth-20 Merkle path	544	1	1	3	636817	1270941	317062.00
 p2.glw8.merkle20	Plonky3 0.8.0	Goldilocks width 8 depth-20 Merkle path	585	1	1	3	1454558	2906720	726081.00
-p2.glw8.pair32	solmath-fields	Goldilocks width 8 hash of two 32-byte values	545	1	1	9	59855	532503	59081.00
+p2.glw8.pair32	solmath-fields	Goldilocks width 8 hash of two 32-byte values	545	1	1	9	48557	430821	47783.00
 p2.glw8.pair32	Plonky3 0.8.0	Goldilocks width 8 hash of two 32-byte values	586	1	1	9	109981	982573	109074.00
-p2.glw12.perm	solmath-fields	Goldilocks width 12 Poseidon2 permutation	546	1	1	9	28166	250307	27767.62
+p2.glw12.perm	solmath-fields	Goldilocks width 12 Poseidon2 permutation	546	1	1	9	23108	204522	22676.75
 p2.glw12.perm	Plonky3 0.8.0	Goldilocks width 12 Poseidon2 permutation	587	1	1	9	52011	463856	51480.62
-p2.glw12.hash8	solmath-fields	Goldilocks width 12 hash of 8 elements	547	1	1	9	28450	251974	27940.50
+p2.glw12.hash8	solmath-fields	Goldilocks width 12 hash of 8 elements	547	1	1	9	23328	206246	22864.75
 p2.glw12.hash8	Plonky3 0.8.0	Goldilocks width 12 hash of 8 elements	588	1	1	9	52143	464794	51581.38
-p2.glw12.hash16	solmath-fields	Goldilocks width 12 hash of 16 elements	548	1	1	9	56560	503461	55862.62
+p2.glw12.hash16	solmath-fields	Goldilocks width 12 hash of 16 elements	548	1	1	9	46547	412119	45696.50
 p2.glw12.hash16	Plonky3 0.8.0	Goldilocks width 12 hash of 16 elements	589	1	1	9	103896	928724	103103.50
-p2.glw12.hash64	solmath-fields	Goldilocks width 12 hash of 64 elements	549	1	1	5	225635	1118926	223322.75
+p2.glw12.hash64	solmath-fields	Goldilocks width 12 hash of 64 elements	549	1	1	5	184925	915400	182618.75
 p2.glw12.hash64	Plonky3 0.8.0	Goldilocks width 12 hash of 64 elements	590	1	1	5	414289	2063006	412179.25
-p2.glw12.compress	solmath-fields	Goldilocks width 12 2-to-1 compress	550	1	1	9	28090	250448	27794.75
+p2.glw12.compress	solmath-fields	Goldilocks width 12 2-to-1 compress	550	1	1	9	22998	204716	22714.75
 p2.glw12.compress	Plonky3 0.8.0	Goldilocks width 12 2-to-1 compress	591	1	1	9	51912	464128	51527.00
-p2.glw12.merkle20	solmath-fields	Goldilocks width 12 depth-20 Merkle path	551	1	1	3	1114223	2225753	555765.00
+p2.glw12.merkle20	solmath-fields	Goldilocks width 12 depth-20 Merkle path	551	1	1	3	910979	1819265	454143.00
 p2.glw12.merkle20	Plonky3 0.8.0	Goldilocks width 12 depth-20 Merkle path	592	1	1	3	2064549	4127095	1031273.00
-p2.glw12.pair32	solmath-fields	Goldilocks width 12 hash of two 32-byte values	552	1	1	9	56548	502732	55773.00
+p2.glw12.pair32	solmath-fields	Goldilocks width 12 hash of two 32-byte values	552	1	1	9	46452	411868	45677.00
 p2.glw12.pair32	Plonky3 0.8.0	Goldilocks width 12 hash of two 32-byte values	593	1	1	9	104160	930176	103252.00
-p2.glw16.perm	solmath-fields	Goldilocks width 16 Poseidon2 permutation	553	1	1	9	37054	327742	36336.00
+p2.glw16.perm	solmath-fields	Goldilocks width 16 Poseidon2 permutation	553	1	1	9	29690	262063	29046.62
 p2.glw16.perm	Plonky3 0.8.0	Goldilocks width 16 Poseidon2 permutation	594	1	1	9	68572	610593	67752.62
-p2.glw16.hash8	solmath-fields	Goldilocks width 16 hash of 8 elements	554	1	1	9	36992	329127	36516.88
+p2.glw16.hash8	solmath-fields	Goldilocks width 16 hash of 8 elements	554	1	1	9	29760	263637	29234.62
 p2.glw16.hash8	Plonky3 0.8.0	Goldilocks width 16 hash of 8 elements	595	1	1	9	68406	611279	67859.12
-p2.glw16.hash16	solmath-fields	Goldilocks width 16 hash of 16 elements	555	1	1	9	73813	657943	73016.25
+p2.glw16.hash16	solmath-fields	Goldilocks width 16 hash of 16 elements	555	1	1	9	59163	526481	58414.75
 p2.glw16.hash16	Plonky3 0.8.0	Goldilocks width 16 hash of 16 elements	596	1	1	9	136449	1221327	135609.75
-p2.glw16.hash64	solmath-fields	Goldilocks width 16 hash of 64 elements	556	1	1	5	221665	1098984	219329.75
+p2.glw16.hash64	solmath-fields	Goldilocks width 16 hash of 64 elements	556	1	1	5	177708	879929	175555.25
 p2.glw16.hash64	Plonky3 0.8.0	Goldilocks width 16 hash of 64 elements	597	1	1	5	408868	2035974	406776.50
-p2.glw16.compress	solmath-fields	Goldilocks width 16 2-to-1 compress	557	1	1	9	36681	327609	36366.00
+p2.glw16.compress	solmath-fields	Goldilocks width 16 2-to-1 compress	557	1	1	9	29391	262256	29108.12
 p2.glw16.compress	Plonky3 0.8.0	Goldilocks width 16 2-to-1 compress	598	1	1	9	68197	610388	67773.88
-p2.glw16.merkle20	solmath-fields	Goldilocks width 16 depth-20 Merkle path	558	1	1	3	1457791	2912889	727549.00
+p2.glw16.merkle20	solmath-fields	Goldilocks width 16 depth-20 Merkle path	558	1	1	3	1166449	2330205	581878.00
 p2.glw16.merkle20	Plonky3 0.8.0	Goldilocks width 16 depth-20 Merkle path	599	1	1	3	2715635	5429291	1356828.00
-p2.glw16.pair32	solmath-fields	Goldilocks width 16 hash of two 32-byte values	559	1	1	9	37413	330525	36639.00
+p2.glw16.pair32	solmath-fields	Goldilocks width 16 hash of two 32-byte values	559	1	1	9	30167	265311	29393.00
 p2.glw16.pair32	Plonky3 0.8.0	Goldilocks width 16 hash of two 32-byte values	600	1	1	9	68958	613358	68050.00
-bb5.batch_inv_into	solmath-fields	BabyBear Ext5 batch_inv_into, 64 elements	610	1	1	9	32226	231026	24850.00
-bb10.batch_inv_into	solmath-fields	BabyBear Ext10 batch_inv_into, 64 elements	611	1	1	9	70578	511042	55058.00
-kb5.batch_inv_into	solmath-fields	KoalaBear Ext5 batch_inv_into, 64 elements	612	1	1	9	34896	256048	27644.00
-kb10.batch_inv_into	solmath-fields	KoalaBear Ext10 batch_inv_into, 64 elements	613	1	1	9	75096	551712	59577.00
-gl.batch_inv_into	solmath-fields	Goldilocks batch_inv_into, 64 elements	614	1	1	9	14028	108716	11836.00
-gl2.batch_inv_into	solmath-fields	Goldilocks Ext2 batch_inv_into, 64 elements	615	1	1	9	28023	217783	23720.00
-gl5.batch_inv_into	solmath-fields	Goldilocks Ext5 batch_inv_into, 64 elements	616	1	1	9	213101	1834317	202652.00
-p2.glw8.merkle20_verify	solmath-fields	Goldilocks width 8 merkle::verify_path depth 20	617	1	1	3	787892	1572942	392525.00
-p2.glw12.merkle20_verify	solmath-fields	Goldilocks width 12 merkle::verify_path depth 20	618	1	1	3	1114886	2226926	556020.00
-p2.glw16.merkle20_verify	solmath-fields	Goldilocks width 16 merkle::verify_path depth 20	619	1	1	3	1457894	2912942	727524.00
+bb5.batch_inv_into	solmath-fields	BabyBear Ext5 batch_inv_into, 64 elements	610	1	1	9	32227	231027	24850.00
+bb10.batch_inv_into	solmath-fields	BabyBear Ext10 batch_inv_into, 64 elements	611	1	1	9	70579	511043	55058.00
+kb5.batch_inv_into	solmath-fields	KoalaBear Ext5 batch_inv_into, 64 elements	612	1	1	9	34897	256049	27644.00
+kb10.batch_inv_into	solmath-fields	KoalaBear Ext10 batch_inv_into, 64 elements	613	1	1	9	75097	551713	59577.00
+gl.batch_inv_into	solmath-fields	Goldilocks batch_inv_into, 64 elements	614	1	1	9	12009	90537	9816.00
+gl2.batch_inv_into	solmath-fields	Goldilocks Ext2 batch_inv_into, 64 elements	615	1	1	9	23795	179707	19489.00
+gl5.batch_inv_into	solmath-fields	Goldilocks Ext5 batch_inv_into, 64 elements	616	1	1	9	195193	1673153	184745.00
+p2.glw8.merkle20_verify	solmath-fields	Goldilocks width 8 merkle::verify_path depth 20	617	1	1	3	636977	1271111	317067.00
+p2.glw12.merkle20_verify	solmath-fields	Goldilocks width 12 merkle::verify_path depth 20	618	1	1	3	911661	1820475	454407.00
+p2.glw16.merkle20_verify	solmath-fields	Goldilocks width 16 merkle::verify_path depth 20	619	1	1	3	1166417	2329987	581785.00

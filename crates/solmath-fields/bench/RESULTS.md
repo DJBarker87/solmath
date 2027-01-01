@@ -1,24 +1,70 @@
-# solmath-fields: sBPF performance results
+# solmath-fields sBPF performance
 
-Every compute-unit (CU) figure in this file is **measured** in Mollusk from one unified run of `bench/run.sh`; none is estimated. Figures labelled *derived* are differences of two measured rows. The same figures appear in `results.json` (with the raw low and high step counts and CU totals behind each row), and `out/` holds the tab-separated outputs, instruction profiles, and the `0.2.0` facts sheet (`out/facts-0.2.0.md`).
+I measured compute units (CU) in Mollusk 0.17.1 on sBPF v3 with Anza platform-tools v1.57. [results.json](results.json) includes both raw CU totals, step counts and operations per step. Tables below give CU per operation. The net negation figures subtract the measured `black_box` overhead.
 
-## How the figures were obtained
+## Standings against the fastest comparator
 
-- Target `sbpfv3-solana-solana (sBPF v3)`, ae660768afd467d131776918a1627e18920b230c (Anza platform-tools v1.57; anza-xyz/rust commit) (`rustc 1.95.0-dev (ae660768a 2026-08-17)`), `opt-level 3, lto fat, codegen-units 1, panic abort`. Each table is built twice, once with `overflow-checks = false` and once with `overflow-checks = true`.
-- Runner: `mollusk-svm` 0.17.1, loader v3. Each kernel runs an operation `n` times, and the reported figure is `(CU(n_hi) - CU(n_lo)) / ((n_hi - n_lo) * ops per step)` so program entry and setup cancel. The compute-unit limit is raised to 40,000,000 so that multiple Merkle paths fit in one run; per-operation differences are unaffected.
-- Base-field and extension figures average a dependent chain of eight operations per loop step and include loads, stores and the amortised loop branch. Binary extension operations use `(x, y) <- (y, f(x, y))` so LLVM cannot hoist work on either operand. Every `neg` kernel passes its operand through `core::hint::black_box` to prevent folding; the derived negation table subtracts a measured `black_box` baseline.
-- Round trips through bytes, `u32`, `u64` or Montgomery form pass the encoded value through `black_box`, measuring encode, memory round trip and decode together.
-- Inner products (`ip.*`) iterate with `zip` and add each product using the library's own field addition. Dedicated `dot_product`, `sum`, `eval_poly`, `batch_inv` and `batch_inv_into` kernels call the crate's slice APIs directly (1,000 elements for base-field `dot_product`, `sum` and `eval_poly`; 256 elements for Ext4, Ext5 and Goldilocks Ext2/Ext5 `dot_base` and `dot_product`; 64 elements for all `batch_inv` / `batch_inv_into`, degree-10 dots, and extension `eval_poly`).
-- "Hash of two 32-byte values" splits 64 bytes into 21 three-byte limbs and one one-byte limb (31-bit fields) or 9 seven-byte limbs and one one-byte limb (Goldilocks), each injective, then hashes them with the library's sponge (`hash(domain, &limbs)` for `solmath-fields`, `PaddingFreeSponge` for Plonky3). Byte splitting is included.
-- Depth-20 Merkle path recomputes the root from a leaf, 20 siblings and an index, then compares with the stored root. Raw `merkle20` rows call `compress` (or Plonky3 `TruncatedPermutation`); `merkle20_verify` rows call each layout's `merkle::verify_path` including the depth and index-bounds checks.
-- Instruction profiles come from Mollusk register traces (`runner` feature `trace`, `profile.py`): executed instructions of a high-`n` trace minus a low-`n` trace, classified by mnemonic from `llvm-objdump` and attributed to ELF symbols. Output: `out/profile.txt`.
-- CU counts are deterministic for a given ELF. Adding or removing unrelated kernels changes code layout and moves individual rows by up to a few percent; every table below comes from one build.
+For each of the 138 operation keys shared with an external library, I compared the measured CU per operation at the precision of the runner (two decimal places). The packed column refers to the ordinary public types. Where a wide implementation exists, the second comparison takes the lower of the two SolMath costs. Reference kernels measure overhead and do not enter the comparison. The fixed-chain and public-input variable-time inverses have separate keys. Run `python3 bench/standings.py` to reproduce the counts.
+
+| SolMath representation | Overflow checks | Ahead | Tied | Behind |
+|:--|:--|--:|--:|--:|
+| Packed | off | 123 | 9 | 6 |
+| Packed | on | 126 | 9 | 3 |
+| Best of packed and wide | off | 125 | 10 | 3 |
+| Best of packed and wide | on | 128 | 10 | 0 |
+
+### Operations with a faster comparator
+
+| Operation | Checks | Packed CU | Best including wide CU | Comparator CU | Fastest comparator |
+|:--|:--|--:|--:|--:|:--|
+| `gl.inv` | off | 1,878.75 | 1,878.75 | 1,632.12 | Plonky3 0.8.0 |
+| `gl2.inv` | off | 2,041.25 | 2,041.25 | 1,957.25 | Plonky3 0.8.0 |
+| `kb.mul` | off | 2.88 | 2.62 | 2.62 | zqash-core (ad3ab6f2) |
+| `kb4.mul` | off | 68.50 | 67.50 | 67.50 | ed25519-pokos (7dfab6fd) |
+| `kb4.mul_base` | off | 9.62 | 8.62 | 8.88 | ed25519-pokos (7dfab6fd) |
+| `m31.neg` | off | 6.62 | 6.62 | 5.62 | Plonky3 0.8.0 |
+| `kb.mul` | on | 2.88 | 2.62 | 2.62 | zqash-core (ad3ab6f2) |
+| `kb4.mul_base` | on | 9.62 | 8.62 | 8.62 | ed25519-pokos (7dfab6fd) |
+| `kb4.sub` | on | 15.00 | 13.00 | 14.88 | ed25519-pokos (7dfab6fd) |
+
+## Goldilocks
+
+The fixed-chain inverse computes 63 squares and nine products for each nonzero input. The Euclidean inverse takes a variable number of divisions and is for public inputs only. In the dependent chain, inversion alternates between a value and its inverse. Both fresh-input rows include an XOR and reduction between inversions. The slice rows give the total for 1,000 elements. Each pair gives CU with overflow checks off and on, in order. A single number means the two measurements agree.
+
+| Key | SolMath CU | Plonky3 0.8.0 CU |
+| :-- | --: | --: |
+| `gl.mul` | 35.87 | 64.88 / 69.45 |
+| `gl.square` | 24.09 | 63.56 / 68.5 |
+| `gl.inv` | 1,878.75 | 1,632.12 / 3,017.62 |
+| `gl.inv_vartime` | 245 |  |
+| `gl.inv_fresh` | 1,881.5 |  |
+| `gl.inv_vartime_fresh` | 260.81 |  |
+| `gl2.inv` | 2,041.25 | 1,957.25 / 3,373.75 |
+| `gl2.inv_vartime` | 489.25 |  |
+| `gl5.inv` | 4,553.62 | 7,024.5 / 8,525 |
+| `gl5.inv_vartime` | 2,911.12 |  |
+| `gl5.mul` | 898.98 | 1,909.73 / 1,960.71 |
+| `gl5.square` | 631.65 | 1,186.44 / 1,225.32 |
+| `dot.gl` | 29,101 / 29,102 |  |
+| `gl.sum` | 4,024 / 4,025 |  |
+| `gl.eval_poly` | 36,205.25 |  |
+| `p2.glw8.perm` | 15,838 | 33,767.88 / 36,256.75 |
+| `p2.glw12.perm` | 22,676.75 | 48,147.88 / 51,480.62 |
+| `p2.glw16.perm` | 29,046.62 | 63,225.12 / 67,752.62 |
+
+In a separate comparison I changed only the Poseidon2 implementation, keeping the optimised field kernels and the 0.2.0 Merkle helpers in both builds. I measured lower CU on all 24 rows with each overflow setting. The [experiment log](experiments/goldilocks-opt.tsv) records both measurements for every row.
+
+## Measurement method
+
+Each program runs the kernel at two step counts. The CU difference divided by the step difference and operations per step gives the reported average. Setup cancels. Arithmetic chains run eight dependent operations per step including loads, stores and loop overhead. Negation passes its operand through `black_box` to prevent constant folding. The VM compute limit was 40,000,000 CU.
+
+An inner product (`ip.*`) iterates over pairs of inputs and adds their products. The dedicated slice rows call the corresponding public functions. A hash of two 32-byte values includes the cost of splitting 64 bytes into field elements. The raw Merkle rows recompute a depth-20 root with compression. The `merkle20_verify` rows include the depth and index checks. The two builds differ in the release overflow setting. Changes to program layout can alter CU counts.
 
 ### Revisions
 
 | item | revision |
 |:--|:--|
-| solmath-fields `src/` | unreleased `0.2.0` at `2ee820b` (translation `Funs.lean` sha256 `af497cdf...`, `Types.lean` `106cae78...`) |
+| solmath-fields `src/` | unreleased `0.2.0` at `9c8cebf` (translation `Funs.lean` sha256 `8fd6c4ad7dcc`, `Types.lean` `9bc037fd77ec`) |
 | Plonky3 | `p3-baby-bear`, `p3-goldilocks`, `p3-koala-bear`, `p3-mersenne-31`, `p3-field`, `p3-poseidon2`, `p3-symmetric` 0.8.0 (crates.io; `bench/program/Cargo.lock`) |
 | Starkraft | `stark-field` from github.com/blueshift-gg/starkraft rev `447769e3bcf8faa72374bd6f17f6032a1df48454`, MIT licence; dependency of the bench program only, nothing copied into the crate |
 | sbpf-stark-preview | `sbpf-stark-preview` from github.com/Impius-Lab/sbpf-zk-bilinear rev `8a8839bb91c61b7afa2a813e6a27468b867ce688`, MIT OR Apache-2.0 licence; dependency of the bench program and runner only, nothing copied into the crate |
@@ -30,175 +76,74 @@ Every compute-unit (CU) figure in this file is **measured** in Mollusk from one 
 | audren-stark-core | `audren-stark-core` (`default-features = false`) from github.com/audren-xyz/audren rev `9192e4a0a5a5117593654e7ddfefcceb3f618810`, Apache-2.0 licence; dependency of the bench program and runner only, nothing copied |
 | zk9-withdraw-arith | `work/solana-beta-withdraw-v1/crates/arithmetic/src/field.rs` from github.com/cryptoghost1ng/zk9-solana-pq-reference rev `848c8bee50fada04f5ac68be93565cf81c4356a3`, Apache-2.0 licence; copied unmodified under `bench/third_party/zk9/` with `LICENSE` and `NOTICE` |
 | murkl | github.com/exidz/murkl rev `e13c5f97a57b0ddf28829ea50ff7cd5264c469f8`: skipped (`programs/stark-verifier` is an Anchor 0.30 program with no `license` field in its `Cargo.toml` and no `LICENSE` file in the repository) |
-| host runner toolchain | `nightly-2026-06-01` with `--ignore-rust-version`; the host runner toolchain does not affect sBPF CU counts |
+| host runner toolchain | `rustc 1.102.0-nightly (137d1d494 2026-11-22)` with `--ignore-rust-version` |
 
-### Commands
+### Reproduction
 
+```sh
+SOURCE_REVISION=9c8cebff9fa6a0483de21381196315335c5881f4 RUNNER_TOOLCHAIN=nightly RUNNER_FLAGS=--ignore-rust-version bench/run.sh PLATFORM_TOOLS_DIR
+python3 bench/standings.py
 ```
-SOURCE_REVISION=2ee820b21bc07221d22c0acf3bb45b661c4a3fd1 RUNNER_TOOLCHAIN=nightly-2026-06-01 RUNNER_FLAGS=--ignore-rust-version bench/run.sh PLATFORM_TOOLS_DIR
-bench/cu.sh PLATFORM_TOOLS_DIR false|true
-(cd bench/runner && cargo +nightly-2026-06-01 test --release --locked -j2 --ignore-rust-version)
-```
 
-The full `bench/run.sh` run for this file executed on `BUILD_HOST` in a memory-capped scope (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j2`), finishing in 340.89 s wall time with 517,224 KiB peak RSS (504 measured CU rows per overflow-check setting, 9 ELF size builds, 334 stack probes, 80 instruction profiles). All 6 comparator differential tests in `bench/runner` passed (1.48 s wall time, 270,396 KiB peak RSS).
+## Instruction profiles
 
-## Headline comparison
+I counted instructions by class in [Mollusk traces](out/profile.txt) with overflow checks off. The trace covers a shorter interval than the CU benchmark. The table lists selected instruction classes.
 
-CU per operation; `a / b` is overflow-checks off / on, and a single figure means both settings agree within 0.5%.
+| Key | Instructions | Multiply | Remainder | Load | Store | Branch |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `p2.m31w24.perm` | 8,575 | 653 | 1,155 | 1,354 | 737 | 59 |
+| `p2.bbw16.perm` | 4,624 | 720 | 916 | 474 | 474 | 1 |
+| `p2.bbw24.perm` | 8,224 | 1,272 | 1,572 | 934 | 917 | 1 |
+| `p2.kbw16.perm` | 4,823 | 536 | 760 | 579 | 579 | 1 |
+| `p2.kbw24.perm` | 7,680 | 890 | 1,198 | 1,003 | 960 | 1 |
+| `gl.mul` | 35.85 | 6 | 0 | 0.25 | 0.12 | 4.12 |
+| `gl.square` | 24.09 | 5 | 0 | 0 | 0 | 3.12 |
+| `gl.inv` | 1,878.75 | 369 | 0 | 5.12 | 4 | 190.12 |
+| `gl2.inv` | 2,041.25 | 393 | 0 | 11 | 9 | 210.12 |
+| `gl5.mul` | 898.12 | 118 | 0 | 184.75 | 22.12 | 138.12 |
+| `gl5.square` | 631.94 | 71 | 0 | 81.12 | 22.75 | 98.12 |
+| `gl5.inv` | 4,553.62 | 735 | 0 | 416.25 | 95.12 | 560.12 |
+| `dot.gl` | 29.1 | 4 | 0 | 8.29 | 0.02 | 6.02 |
+| `gl.sum` | 4.02 | 0 | 0 | 1.01 | 0 | 1.14 |
+| `gl.eval_poly` | 35.97 | 4.52 | 0 | 4.76 | 0.01 | 5.76 |
+| `p2.glw8.perm` | 15,824 | 1,892 | 0 | 853 | 574 | 2,026 |
+| `p2.glw12.perm` | 22,625 | 2,662 | 0 | 1,309 | 886 | 2,859 |
+| `p2.glw16.perm` | 29,029 | 3,454 | 0 | 1,545 | 1,088 | 3,626 |
 
-| operation | solmath-fields | wide | Plonky3 0.8.0 | Starkraft | sbpf-stark-preview | risc0-core | ed25519-pokos | aten-constraints | zqash-core | audren-stark-core | zk9-withdraw-arith |
-|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| M31 add | 3.12 |  | 7.86 |  |  |  |  |  |  |  |  |
-| M31 sub | 3.88 |  | 7.76 / 10.8 |  |  |  |  |  |  |  |  |
-| M31 neg incl. black_box | 6.62 |  | 5.62 / 8.62 |  |  |  |  |  |  |  |  |
-| M31 mul | 2.88 | 2.62 | 12.8 |  |  |  |  |  |  |  |  |
-| M31 reduce(u64) incl. one xor | 2.88 |  |  |  | 11.2 / 12.2 |  |  |  |  |  |  |
-| M31 inverse | 89.6 |  | 1,027 / 1,452 |  |  |  |  |  |  |  |  |
-| QM31 add | 16.1 |  | 33.8 / 37.2 |  | 55.0 / 54.5 |  |  | 29.1 / 41.9 |  |  |  |
-| QM31 sub | 14.9 / 15.0 |  | 44.7 / 52.9 |  |  |  |  | 26.2 / 51.0 |  |  |  |
-| QM31 neg incl. black_box | 18.6 / 18.9 |  |  |  |  |  |  | 27.0 / 38.5 |  |  |  |
-| QM31 mul | 79.4 / 78.9 |  | 314 / 378 |  | 605 |  |  | 281 / 379 |  |  |  |
-| QM31 mul (`mul_karatsuba9`) |  |  |  |  | 461 |  |  |  |  |  |  |
-| QM31 square | 44.0 |  | 241 / 273 |  |  |  |  | 244 / 347 |  |  |  |
-| QM31 inverse | 190 |  | 1,386 / 1,856 |  |  |  |  | 1,294 / 1,376 |  |  |  |
-| BabyBear add | 3.12 |  | 6.36 / 9.36 | 5.88 / 6.88 |  | 6.36 |  |  |  |  | 5.88 |
-| BabyBear sub | 3.88 |  | 8.02 | 6 / 7 |  |  |  |  |  |  | 5.88 |
-| BabyBear mul | 2.88 | 2.62 | 13.9 | 2.88 / 3 |  | 11.3 / 16.4 |  |  |  |  | 2.88 |
-| BabyBear inverse | 88.6 |  | 970 / 1,322 | 463 |  | 933 / 1,238 |  |  |  |  | 529 |
-| BabyBear Ext4 add | 16.0 | 14.1 | 28.0 / 46.6 | 28.2 / 42.6 | 24.1 | 23.7 / 27.8 |  |  |  |  |  |
-| BabyBear Ext4 sub | 15.0 | 13.0 | 44.7 | 26.9 / 28.3 |  |  |  |  |  |  |  |
-| BabyBear Ext4 mul | 68.5 | 67.5 / 68.5 | 182 / 244 | 71.8 | 983 | 332 / 403 |  |  |  |  |  |
-| BabyBear Ext4 square | 38.8 | 37.8 | 144 / 173 | 46.9 / 47.4 |  |  |  |  |  |  |  |
-| BabyBear Ext4 inverse | 171 |  | 1,358 / 1,848 | 649 / 788 |  | 1,326 / 1,712 |  |  |  |  |  |
-| BabyBear Ext5 mul | 118 |  | 295 / 376 |  |  |  |  |  |  |  |  |
-| BabyBear Ext5 square | 61.2 |  | 216 / 242 |  |  |  |  |  |  |  |  |
-| BabyBear Ext5 inverse | 374 |  | 1,976 / 2,573 |  |  |  |  |  |  |  |  |
-| BabyBear Ext10 mul | 507 |  |  |  |  |  |  |  |  |  |  |
-| BabyBear Ext10 inverse | 858 |  |  |  |  |  |  |  |  |  |  |
-| BabyBear Ext8 mul |  |  |  |  |  |  |  |  |  |  | 1,302 / 1,366 |
-| KoalaBear add | 3.12 |  | 6.2 / 9.2 |  |  |  |  |  |  | 4.89 |  |
-| KoalaBear sub | 3.88 |  | 8.18 |  |  |  |  |  |  | 5.87 |  |
-| KoalaBear mul | 2.88 | 2.62 | 13.9 |  |  |  |  |  | 2.62 | 10.9 |  |
-| KoalaBear inverse | 88.6 |  | 1,038 / 1,468 |  |  |  |  |  | 371 / 311 | 385 |  |
-| KoalaBear Ext4 add | 16.0 | 14.1 | 28.0 / 46.6 |  |  |  | 18.0 / 37.0 |  |  | 27.0 |  |
-| KoalaBear Ext4 sub | 15.0 | 13.0 | 44.7 |  |  |  | 17.1 / 14.9 |  |  | 26.5 |  |
-| KoalaBear Ext4 mul | 68.5 | 67.5 / 68.0 | 182 / 244 |  |  |  | 67.5 / 79.8 |  |  | 145 |  |
-| KoalaBear Ext4 mul by base | 9.62 | 8.62 |  |  |  |  | 8.88 / 8.62 |  |  | 42.6 |  |
-| KoalaBear Ext4 square | 38.8 | 37.8 | 144 / 173 |  |  |  |  |  |  | 103 |  |
-| KoalaBear Ext4 inverse | 170 |  | 1,359 / 1,853 |  |  |  |  |  |  | 754 |  |
-| KoalaBear Ext5 add | 20.4 |  | 37.2 / 61.6 |  |  |  |  |  | 34.5 |  |  |
-| KoalaBear Ext5 sub | 24.1 |  | 58.9 / 59.4 |  |  |  |  |  | 39.5 / 47.5 |  |  |
-| KoalaBear Ext5 mul | 128 |  | 324 / 443 |  |  |  |  |  | 144 / 248 |  |  |
-| KoalaBear Ext5 mul by base | 11.9 |  |  |  |  |  |  |  | 11.9 |  |  |
-| KoalaBear Ext5 square | 71.2 |  | 272 / 338 |  |  |  |  |  |  |  |  |
-| KoalaBear Ext5 inverse | 605 |  | 2,444 / 3,128 |  |  |  |  |  | 4,955 / 27,109 |  |  |
-| KoalaBear Ext5 dot_base (256 terms) | 6,141 |  |  |  |  |  |  |  | 7,853 / 13,423 |  |  |
-| KoalaBear Ext10 mul | 543 |  |  |  |  |  |  |  |  |  |  |
-| KoalaBear Ext10 inverse | 1,136 |  |  |  |  |  |  |  |  |  |  |
-| KoalaBear Ext8 mul |  |  |  |  |  |  |  |  | 968 / 4,985 |  |  |
-| KoalaBear 1,000-term `dot_product` | 4,905 |  |  |  |  |  |  |  |  | 5,772 |  |
-| KoalaBear Ext4 `dot_base` (256 terms) | 4,860 |  |  |  |  |  |  |  |  | 7,952 / 8,084 |  |
-| Goldilocks add | 6.68 |  | 15.5 / 13.6 |  |  |  |  |  |  |  |  |
-| Goldilocks sub | 4.24 |  | 7.12 |  |  |  |  |  |  |  |  |
-| Goldilocks mul | 41.3 |  | 64.9 / 69.5 |  |  |  |  |  |  |  |  |
-| Goldilocks square | 33.4 |  | 63.6 / 68.5 |  |  |  |  |  |  |  |  |
-| Goldilocks inverse | 2,567 |  | 1,632 / 3,018 |  |  |  |  |  |  |  |  |
-| Goldilocks Ext2 mul | 171 |  | 332 / 355 |  |  |  |  |  |  |  |  |
-| Goldilocks Ext2 square | 133 |  | 276 / 289 |  |  |  |  |  |  |  |  |
-| Goldilocks Ext2 inverse | 2,758 |  | 1,957 / 3,374 |  |  |  |  |  |  |  |  |
-| Goldilocks Ext5 mul | 969 |  | 1,910 / 1,961 |  |  |  |  |  |  |  |  |
-| Goldilocks Ext5 square | 645 |  | 1,186 / 1,225 |  |  |  |  |  |  |  |  |
-| Goldilocks Ext5 inverse | 5,564 |  | 7,024 / 8,525 |  |  |  |  |  |  |  |  |
-| M31 Poseidon2 width 24 | 8,575 |  | 35,281 / 37,811 |  |  |  |  |  |  |  |  |
-| BabyBear Poseidon2 width 16 | 4,624 |  | 19,292 / 20,960 |  |  |  |  |  |  |  |  |
-| BabyBear Poseidon2 width 24 | 8,224 |  | 36,607 / 40,316 |  |  |  |  |  |  |  |  |
-| BabyBear Poseidon2 width 32 |  |  | 60,038 / 65,051 |  |  |  |  |  |  |  |  |
-| KoalaBear Poseidon2 width 16 | 4,823 |  | 18,115 / 20,750 |  |  |  |  |  | 6,854 / 10,756 |  |  |
-| KoalaBear Poseidon2 width 24 | 7,680 |  | 31,747 / 35,772 |  |  |  |  |  |  |  |  |
-| KoalaBear Poseidon2 width 32 |  |  | 51,818 / 56,999 |  |  |  |  |  |  | 29,341 / 52,592 |  |
-| Goldilocks Poseidon2 width 8 | 19,606 |  | 33,768 / 36,257 |  |  |  |  |  |  |  |  |
-| Goldilocks Poseidon2 width 12 | 27,768 |  | 48,148 / 51,481 |  |  |  |  |  |  |  |  |
-| Goldilocks Poseidon2 width 16 | 36,336 |  | 63,225 / 67,753 |  |  |  |  |  |  |  |  |
+## Code size and stack frames
 
-The vendored Aspis Pool width-24 permutation measures 29,826 / 33,184 CU and its depth-20 Merkle path measures 597,611 / 664,771 CU, against 8,575 and 172,592 CU for `solmath-fields` (172,541 CU via `poseidon2::merkle::verify_path`).
+| Features | ELF bytes | Text bytes | Read-only data bytes |
+| :-- | --: | --: | --: |
+| none | 800 | 16 | 8 |
+| m31 | 2944 | 2072 | 8 |
+| m31 poseidon2 | 17560 | 14800 | 864 |
+| baby-bear | 3560 | 2776 | 8 |
+| baby-bear poseidon2 | 59408 | 55000 | 8 |
+| koala-bear | 3072 | 2192 | 8 |
+| koala-bear poseidon2 | 48632 | 44056 | 8 |
+| goldilocks | 42088 | 41120 | 8 |
+| goldilocks poseidon2 | 77200 | 71768 | 2312 |
 
-## Where a comparator is ahead or tied
+The largest measured frame among 341 symbols occupied 672 bytes in `goldilocksext5_batch_inv`. The crate has no heap allocator.
 
-Across 138 overlapping operations against the fastest comparator on each key (see `out/facts-0.2.0.md` for full standings and measured instruction profiles):
-
-- Including `solmath-fields (wide)`: `overflow-checks = false` has **125 ahead, 10 tied, 3 behind**; `overflow-checks = true` has **128 ahead, 10 tied, 0 behind**.
-- Packed `solmath-fields` only: `overflow-checks = false` has **123 ahead, 9 tied, 6 behind**; `overflow-checks = true` has **126 ahead, 9 tied, 3 behind**.
-
-Every operation where any comparator is ahead in either setting:
-
-| key | comparator | packed (off / on) | wide (off / on) | comparator (off / on) | instruction-level reason |
-|:--|:--|--:|--:|--:|:--|
-| `m31.neg` | Plonky3 0.8.0 | 6.62 / 6.62 (net 2.00 / 2.00) | — | 5.62 / 8.62 (net 1.00 / 4.00) | Plonky3 computes `P ^ x` with checks off, omitting `mod64` (-1.00 CU) by returning non-canonical `P` on zero; `solmath-fields` keeps canonical zero and leads by 2.00 CU with checks on |
-| `gl.inv` | Plonky3 0.8.0 | 2,566.62 / 2,566.62 | — | 1,632.12 / 3,017.62 | Fixed Fermat chain `a^(p-2)` (369 `mul`) vs Plonky3 binary GCD (21 `mul`, 317 branches); with checks on, Plonky3 adds 1,385.50 CU of overflow branches and trails by 451.00 CU |
-| `gl2.inv` | Plonky3 0.8.0 | 2,758.25 / 2,758.25 | — | 1,957.25 / 3,373.75 | Extension wrapper is faster than Plonky3 (189.00 vs 474.50 CU), so checks-off gap comes solely from base `gl.inv`; with checks on, `solmath-fields` leads by 615.50 CU |
-| `kb.mul` | `zqash-core` | 2.88 / 2.88 | 2.62 / 2.62 | 2.62 / 2.62 | `u32` packing adds 2 `lsh64; rsh64` header shifts per 8-op step (+0.25 CU); `KoalaBear::mul_wide` ties at 2.62 / 2.62 |
-| `kb4.mul` | `ed25519-pokos` | 68.50 / 68.50 | 67.50 / 68.00 | 67.50 / 79.75 | `[u64; 4]` avoids 16 `lsh64; rsh64` header shifts (-1.00 CU off; +12.25 CU slower on); `KoalaBearExt4Wide::mul` ties off and leads by 11.75 CU on |
-| `kb4.mul_base` | `ed25519-pokos` | 9.62 / 9.62 | 8.62 / 8.62 | 8.88 / 8.62 | `[u64; 4]` avoids 8 `lsh64; rsh64` header shifts; `KoalaBearExt4Wide::mul_base` leads off and ties on |
-| `kb4.sub` | `ed25519-pokos` | 15.00 / 15.00 | 13.00 / 13.00 | 17.07 / 14.88 | Conditional subtract on `[u64; 4]` averages 3.5 insns/limb in `oc-true` (-0.12 CU vs packed on, +2.07 CU slower off); `KoalaBearExt4Wide::sub` leads in both settings |
-
-## Instruction profile of the hot paths
-
-From `out/profile.txt` (executed instructions per operation, `overflow-checks = false`):
-
-| kernel | CU | mod64 | mul64 | load | store | other ALU, mov, branch, call |
-|:--|--:|--:|--:|--:|--:|--:|
-| M31 Poseidon2 w24 (ours) | 8,575 | 1,155 | 653 | 1,354 | 737 | 4,676 |
-| BabyBear Poseidon2 w16 (ours) | 4,624 | 916 | 720 | 474 | 474 | 2,040 |
-| BabyBear Poseidon2 w24 (ours) | 8,224 | 1,572 | 1,272 | 934 | 917 | 3,529 |
-| KoalaBear Poseidon2 w16 (ours) | 4,823 | 760 | 536 | 579 | 579 | 2,369 |
-| KoalaBear Poseidon2 w24 (ours) | 7,680 | 1,198 | 890 | 1,003 | 960 | 3,629 |
-| Goldilocks Poseidon2 w8 (ours) | 19,586 | 0 | 1,915 | 788 | 662 | 16,221 |
-| Goldilocks Poseidon2 w8 (Plonky3 0.8.0) | 33,788 | 0 | 2,430 | 1,660 | 1,291 | 28,407 |
-| Goldilocks Poseidon2 w12 (ours) | 27,749 | 0 | 2,685 | 1,235 | 1,036 | 22,793 |
-| Goldilocks Poseidon2 w12 (Plonky3 0.8.0) | 48,154 | 0 | 3,364 | 2,664 | 1,907 | 40,219 |
-| Goldilocks Poseidon2 w16 (ours) | 36,320 | 0 | 3,477 | 2,090 | 1,645 | 29,108 |
-| Goldilocks Poseidon2 w16 (Plonky3 0.8.0) | 63,236 | 0 | 4,258 | 3,801 | 2,830 | 52,347 |
-| BabyBear Ext4 mul (ours) | 68.5 | 7 | 19.0 | 7.88 | 3.75 | 30.9 |
-| BabyBear Ext4 square (ours) | 38.8 | 6 | 12.0 | 0.38 | 0.25 | 20.1 |
-| BabyBear Ext4 inverse (ours) | 171 | 49.0 | 59.0 | 7.12 | 6.62 | 49.6 |
-| BabyBear Ext5 mul (ours) | 118 | 10.0 | 25.0 | 22.8 | 9.5 | 51.2 |
-| BabyBear Ext10 mul (ours) | 507 | 35.6 | 85.0 | 132 | 69.5 | 184 |
-| KoalaBear Ext5 mul (ours) | 128 | 10.0 | 25.0 | 24.6 | 10.4 | 58.4 |
-| KoalaBear Ext10 mul (ours) | 543 | 35.6 | 80.0 | 142 | 78.5 | 207 |
-| Goldilocks mul (ours) | 41.4 | 0 | 6 | 0.12 | 0 | 35.2 |
-| Goldilocks mul (Plonky3 0.8.0) | 64.8 | 0 | 7 | 2.25 | 2.12 | 53.4 |
-| Goldilocks inverse (ours) | 2,567 | 0 | 369 | 9 | 4 | 2,185 |
-| Goldilocks Ext2 mul (ours) | 171 | 0 | 20.0 | 17.4 | 8.25 | 125 |
-| Goldilocks Ext2 mul (Plonky3 0.8.0) | 332 | 0 | 33.0 | 15.2 | 12.9 | 271 |
-| Goldilocks Ext5 mul (ours) | 969 | 0 | 113 | 180 | 41.0 | 635 |
-| Goldilocks Ext5 mul (Plonky3 0.8.0) | 1,910 | 0 | 183 | 150 | 115 | 1,462 |
-| Goldilocks Ext5 inverse (ours) | 5,564 | 0 | 724 | 451 | 192 | 4,196 |
-
-## Stack frames and heap
-
-sBPF v3 gives each call a fixed 4,096-byte stack frame. `stack/` builds one non-inlined probe per public function (230 generated probes plus non-inlined crate symbols: 334 symbols measured in `out/stack.tsv`); `stack.py` reads the lowest `[r10 - offset]` touched in each function's disassembly. The deepest frame across the merged crate is **728 bytes** (`goldilocksext5_batch_inv`, followed by `goldilocksext5_batch_inv_into` at 688 bytes and `p2_goldilocks_w16_hash64` at 648 bytes); no function approaches the 2 KiB warning threshold or the 4,096-byte sBPF limit.
-
-The crate is `no_std` with no `alloc` dependency: no function allocates, and every size probe links without a global allocator.
-
-## Code size
-
-`size/` is a minimal program whose entrypoint exercises every arithmetic operation of one field and its extensions (and, with `poseidon2`, the permutations, `hash` and `compress`) on instruction data, under the same release profile.
-
-| features | ELF bytes | delta over empty program | .text bytes | .rodata bytes |
-|:--|--:|--:|--:|--:|
-| `none` | 800 | 0 | 16 | 8 |
-| `m31` | 2,944 | 2,144 | 2,072 | 8 |
-| `m31 poseidon2` | 17,560 | 16,760 | 14,800 | 864 |
-| `baby-bear` | 3,560 | 2,760 | 2,776 | 8 |
-| `baby-bear poseidon2` | 59,408 | 58,608 | 55,000 | 8 |
-| `koala-bear` | 3,072 | 2,272 | 2,192 | 8 |
-| `koala-bear poseidon2` | 48,632 | 47,832 | 44,056 | 8 |
-| `goldilocks` | 39,312 | 38,512 | 38,344 | 8 |
-| `goldilocks poseidon2` | 70,904 | 70,104 | 65,400 | 2,312 |
+| Function | Frame bytes |
+| :-- | --: |
+| `goldilocksext5_batch_inv` | 672 |
+| `goldilocksext5_batch_inv_vartime` | 672 |
+| `p2_goldilocks_w16_hash64` | 648 |
+| `goldilocksext5_batch_inv_into` | 616 |
+| `p2_goldilocks_w12_hash64` | 616 |
+| `kb10_batch_inv` | 608 |
+| `bb10_batch_inv` | 584 |
+| `kb10_batch_inv_into` | 584 |
+| `bb10_batch_inv_into` | 576 |
+| `(own frame) goldilocks::dot_chunk` | 488 |
+| `goldilocksext5_dot_product` | 368 |
+| `bb5_batch_inv_into` | 360 |
 
 ## Full tables
 
-Generated by `make_results.py` from `out/` (`out/TABLES.md`). `a / b` is overflow-checks off / on.
+The [generated tables](out/TABLES.md) below use rounded figures. Each pair lists overflow checks off and on. For differences within 0.5% or 0.05 CU the table gives the first measurement.
 
 | key | operation | solmath-fields | solmath-fields (wide) | Plonky3 0.8.0 | Starkraft stark-field | sbpf-stark-preview (8a8839bb) | risc0-core 3.0.2 | Aspis Pool (vendored) | ed25519-pokos (7dfab6fd) | aten-constraints (a9401253) | zqash-core (ad3ab6f2) | audren-stark-core (9192e4a0) | zk9-withdraw-arith (848c8bee) |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -420,73 +365,81 @@ Generated by `make_results.py` from `out/` (`out/TABLES.md`). `a / b` is overflo
 | `gl.add` | Goldilocks add | 6.68 |  | 15.5 / 13.6 |  |  |  |  |  |  |  |  |  |
 | `gl.sub` | Goldilocks sub | 4.24 |  | 7.12 |  |  |  |  |  |  |  |  |  |
 | `gl.neg` | Goldilocks neg incl. black_box | 7.62 |  | 7.62 |  |  |  |  |  |  |  |  |  |
-| `gl.mul` | Goldilocks mul | 41.3 |  | 64.9 / 69.5 |  |  |  |  |  |  |  |  |  |
-| `gl.square` | Goldilocks square | 33.4 |  | 63.6 / 68.5 |  |  |  |  |  |  |  |  |  |
+| `gl.mul` | Goldilocks mul | 35.9 |  | 64.9 / 69.5 |  |  |  |  |  |  |  |  |  |
+| `gl.square` | Goldilocks square | 24.1 |  | 63.6 / 68.5 |  |  |  |  |  |  |  |  |  |
 | `gl.reduce` | Goldilocks reduce(u64) incl. one xor | 3 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl.inv` | Goldilocks inverse | 2,567 |  | 1,632 / 3,018 |  |  |  |  |  |  |  |  |  |
-| `gl.pow` | Goldilocks pow(64-bit exp) | 3,936 |  | 6,379 / 6,910 |  |  |  |  |  |  |  |  |  |
+| `gl.inv` | Goldilocks inverse | 1,879 |  | 1,632 / 3,018 |  |  |  |  |  |  |  |  |  |
+| `gl.pow` | Goldilocks pow(64-bit exp) | 2,963 |  | 6,379 / 6,910 |  |  |  |  |  |  |  |  |  |
 | `gl.bytes` | Goldilocks to/from_le_bytes round trip | 5.62 |  |  |  |  |  |  |  |  |  |  |  |
 | `gl.u64` | Goldilocks get/new round trip | 5.62 |  | 5.62 |  |  |  |  |  |  |  |  |  |
 | `gl2.add` | Goldilocks Ext2 add | 12.8 |  | 29.0 / 27.6 |  |  |  |  |  |  |  |  |  |
 | `gl2.sub` | Goldilocks Ext2 sub | 7.99 |  | 13.8 / 14.5 |  |  |  |  |  |  |  |  |  |
 | `gl2.neg` | Goldilocks Ext2 neg incl. black_box | 12.6 |  | 12.6 |  |  |  |  |  |  |  |  |  |
-| `gl2.mul` | Goldilocks Ext2 mul | 171 |  | 332 / 355 |  |  |  |  |  |  |  |  |  |
-| `gl2.square` | Goldilocks Ext2 square | 133 |  | 276 / 289 |  |  |  |  |  |  |  |  |  |
-| `gl2.mul_base` | Goldilocks Ext2 mul by base | 79.8 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl2.inv` | Goldilocks Ext2 inverse | 2,758 |  | 1,957 / 3,374 |  |  |  |  |  |  |  |  |  |
-| `gl2.bytes` | Goldilocks Ext2 to/from_le_bytes round trip | 13.6 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl5.add` | Goldilocks Ext5 add | 42.4 |  | 79.6 / 73.6 |  |  |  |  |  |  |  |  |  |
-| `gl5.sub` | Goldilocks Ext5 sub | 26.2 |  | 41.5 / 42.7 |  |  |  |  |  |  |  |  |  |
+| `gl2.mul` | Goldilocks Ext2 mul | 157 |  | 332 / 355 |  |  |  |  |  |  |  |  |  |
+| `gl2.square` | Goldilocks Ext2 square | 110 |  | 276 / 289 |  |  |  |  |  |  |  |  |  |
+| `gl2.mul_base` | Goldilocks Ext2 mul by base | 68.9 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.inv` | Goldilocks Ext2 inverse | 2,041 |  | 1,957 / 3,374 |  |  |  |  |  |  |  |  |  |
+| `gl2.bytes` | Goldilocks Ext2 to/from_le_bytes round trip | 13.8 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.add` | Goldilocks Ext5 add | 43.8 |  | 79.6 / 73.6 |  |  |  |  |  |  |  |  |  |
+| `gl5.sub` | Goldilocks Ext5 sub | 26.3 |  | 41.5 / 42.7 |  |  |  |  |  |  |  |  |  |
 | `gl5.neg` | Goldilocks Ext5 neg incl. black_box | 27.9 |  | 33.2 |  |  |  |  |  |  |  |  |  |
-| `gl5.mul` | Goldilocks Ext5 mul | 969 |  | 1,910 / 1,961 |  |  |  |  |  |  |  |  |  |
-| `gl5.square` | Goldilocks Ext5 square | 645 |  | 1,186 / 1,225 |  |  |  |  |  |  |  |  |  |
-| `gl5.mul_base` | Goldilocks Ext5 mul by base | 227 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl5.inv` | Goldilocks Ext5 inverse | 5,564 |  | 7,024 / 8,525 |  |  |  |  |  |  |  |  |  |
-| `gl5.bytes` | Goldilocks Ext5 to/from_le_bytes round trip | 26.6 |  |  |  |  |  |  |  |  |  |  |  |
-| `ip.gl` | Goldilocks 1,000-term inner product | 64,198 / 67,130 |  | 82,726 / 86,725 |  |  |  |  |  |  |  |  |  |
-| `dot.gl` | Goldilocks dot_product, 1,000 terms | 35,655 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl.sum` | Goldilocks sum, 1,000 terms | 5,070 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl.eval_poly` | Goldilocks eval_poly, 1,000 terms | 40,031 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl.batch_inv` | Goldilocks batch_inv, 64 elements | 12,274 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl2.dot_base` | Goldilocks Ext2 dot_base, 256 terms | 20,531 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl2.dot_product` | Goldilocks Ext2 dot_product, 256 terms | 41,743 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl2.batch_inv` | Goldilocks Ext2 batch_inv, 64 elements | 23,922 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl2.eval_poly` | Goldilocks Ext2 eval_poly, 64 terms | 10,760 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl5.dot_base` | Goldilocks Ext5 dot_base, 256 terms | 51,273 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl5.dot_product` | Goldilocks Ext5 dot_product, 256 terms | 260,641 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl5.batch_inv` | Goldilocks Ext5 batch_inv, 64 elements | 201,706 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl5.eval_poly` | Goldilocks Ext5 eval_poly, 64 terms | 62,350 |  |  |  |  |  |  |  |  |  |  |  |
-| `p2.glw8.perm` | Goldilocks width 8 Poseidon2 permutation | 19,606 |  | 33,768 / 36,257 |  |  |  |  |  |  |  |  |  |
-| `p2.glw8.hash8` | Goldilocks width 8 hash of 8 elements | 39,356 |  | 67,615 / 72,596 |  |  |  |  |  |  |  |  |  |
-| `p2.glw8.hash16` | Goldilocks width 8 hash of 16 elements | 78,707 |  | 135,185 / 145,160 |  |  |  |  |  |  |  |  |  |
-| `p2.glw8.hash64` | Goldilocks width 8 hash of 64 elements | 314,684 |  | 540,547 / 580,434 |  |  |  |  |  |  |  |  |  |
-| `p2.glw8.compress` | Goldilocks width 8 2-to-1 compress | 19,632 |  | 33,783 / 36,279 |  |  |  |  |  |  |  |  |  |
-| `p2.glw8.merkle20` | Goldilocks width 8 depth-20 Merkle path | 392,442 |  | 676,198 / 726,081 |  |  |  |  |  |  |  |  |  |
-| `p2.glw8.pair32` | Goldilocks width 8 hash of two 32-byte values | 59,081 |  | 101,609 / 109,074 |  |  |  |  |  |  |  |  |  |
-| `p2.glw12.perm` | Goldilocks width 12 Poseidon2 permutation | 27,768 |  | 48,148 / 51,481 |  |  |  |  |  |  |  |  |  |
-| `p2.glw12.hash8` | Goldilocks width 12 hash of 8 elements | 27,940 |  | 48,246 / 51,581 |  |  |  |  |  |  |  |  |  |
-| `p2.glw12.hash16` | Goldilocks width 12 hash of 16 elements | 55,863 |  | 96,438 / 103,104 |  |  |  |  |  |  |  |  |  |
-| `p2.glw12.hash64` | Goldilocks width 12 hash of 64 elements | 223,323 |  | 385,508 / 412,179 |  |  |  |  |  |  |  |  |  |
-| `p2.glw12.compress` | Goldilocks width 12 2-to-1 compress | 27,795 |  | 48,197 / 51,527 |  |  |  |  |  |  |  |  |  |
-| `p2.glw12.merkle20` | Goldilocks width 12 depth-20 Merkle path | 555,765 |  | 964,586 / 1,031,273 |  |  |  |  |  |  |  |  |  |
-| `p2.glw12.pair32` | Goldilocks width 12 hash of two 32-byte values | 55,773 |  | 96,578 / 103,252 |  |  |  |  |  |  |  |  |  |
-| `p2.glw16.perm` | Goldilocks width 16 Poseidon2 permutation | 36,336 |  | 63,225 / 67,753 |  |  |  |  |  |  |  |  |  |
-| `p2.glw16.hash8` | Goldilocks width 16 hash of 8 elements | 36,517 |  | 63,331 / 67,859 |  |  |  |  |  |  |  |  |  |
-| `p2.glw16.hash16` | Goldilocks width 16 hash of 16 elements | 73,016 |  | 126,564 / 135,610 |  |  |  |  |  |  |  |  |  |
-| `p2.glw16.hash64` | Goldilocks width 16 hash of 64 elements | 219,330 |  | 379,614 / 406,776 |  |  |  |  |  |  |  |  |  |
-| `p2.glw16.compress` | Goldilocks width 16 2-to-1 compress | 36,366 |  | 63,242 / 67,774 |  |  |  |  |  |  |  |  |  |
-| `p2.glw16.merkle20` | Goldilocks width 16 depth-20 Merkle path | 727,549 |  | 1,266,266 / 1,356,828 |  |  |  |  |  |  |  |  |  |
-| `p2.glw16.pair32` | Goldilocks width 16 hash of two 32-byte values | 36,639 |  | 63,510 / 68,050 |  |  |  |  |  |  |  |  |  |
+| `gl5.mul` | Goldilocks Ext5 mul | 899 |  | 1,910 / 1,961 |  |  |  |  |  |  |  |  |  |
+| `gl5.square` | Goldilocks Ext5 square | 632 |  | 1,186 / 1,225 |  |  |  |  |  |  |  |  |  |
+| `gl5.mul_base` | Goldilocks Ext5 mul by base | 185 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.inv` | Goldilocks Ext5 inverse | 4,554 |  | 7,024 / 8,525 |  |  |  |  |  |  |  |  |  |
+| `gl5.bytes` | Goldilocks Ext5 to/from_le_bytes round trip | 27.5 |  |  |  |  |  |  |  |  |  |  |  |
+| `ip.gl` | Goldilocks 1,000-term inner product | 53,664 |  | 82,726 / 86,725 |  |  |  |  |  |  |  |  |  |
+| `dot.gl` | Goldilocks dot_product, 1,000 terms | 29,101 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.sum` | Goldilocks sum, 1,000 terms | 4,024 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.eval_poly` | Goldilocks eval_poly, 1,000 terms | 36,205 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.batch_inv` | Goldilocks batch_inv, 64 elements | 10,373 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.dot_base` | Goldilocks Ext2 dot_base, 256 terms | 17,471 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.dot_product` | Goldilocks Ext2 dot_product, 256 terms | 36,364 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.batch_inv` | Goldilocks Ext2 batch_inv, 64 elements | 19,556 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.eval_poly` | Goldilocks Ext2 eval_poly, 64 terms | 9,794 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.dot_base` | Goldilocks Ext5 dot_base, 256 terms | 43,615 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.dot_product` | Goldilocks Ext5 dot_product, 256 terms | 227,574 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.batch_inv` | Goldilocks Ext5 batch_inv, 64 elements | 187,162 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.eval_poly` | Goldilocks Ext5 eval_poly, 64 terms | 55,052 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.inv_vartime` | Goldilocks variable-time inverse (same inputs as gl.inv) | 245 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.inv_vartime_fresh` | Goldilocks variable-time inverse, fresh input each time, incl. one reduce(x ^ k) | 261 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.inv_fresh` | Goldilocks inverse, fresh input each time, incl. one reduce(x ^ k) | 1,882 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.inv_vartime` | Goldilocks Ext2 variable-time inverse | 489 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.inv_vartime` | Goldilocks Ext5 variable-time inverse | 2,911 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.batch_inv_vartime` | Goldilocks batch_inv_vartime, 64 elements | 8,688 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.batch_inv_vartime` | Goldilocks Ext2 batch_inv_vartime, 64 elements | 18,317 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.batch_inv_vartime` | Goldilocks Ext5 batch_inv_vartime, 64 elements | 185,187 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.perm` | Goldilocks width 8 Poseidon2 permutation | 15,838 |  | 33,768 / 36,257 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.hash8` | Goldilocks width 8 hash of 8 elements | 31,831 |  | 67,615 / 72,596 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.hash16` | Goldilocks width 8 hash of 16 elements | 63,630 |  | 135,185 / 145,160 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.hash64` | Goldilocks width 8 hash of 64 elements | 254,484 |  | 540,547 / 580,434 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.compress` | Goldilocks width 8 2-to-1 compress | 15,866 |  | 33,783 / 36,279 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.merkle20` | Goldilocks width 8 depth-20 Merkle path | 317,062 |  | 676,198 / 726,081 |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.pair32` | Goldilocks width 8 hash of two 32-byte values | 47,783 |  | 101,609 / 109,074 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.perm` | Goldilocks width 12 Poseidon2 permutation | 22,677 |  | 48,148 / 51,481 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.hash8` | Goldilocks width 12 hash of 8 elements | 22,865 |  | 48,246 / 51,581 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.hash16` | Goldilocks width 12 hash of 16 elements | 45,696 |  | 96,438 / 103,104 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.hash64` | Goldilocks width 12 hash of 64 elements | 182,619 |  | 385,508 / 412,179 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.compress` | Goldilocks width 12 2-to-1 compress | 22,715 |  | 48,197 / 51,527 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.merkle20` | Goldilocks width 12 depth-20 Merkle path | 454,143 |  | 964,586 / 1,031,273 |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.pair32` | Goldilocks width 12 hash of two 32-byte values | 45,677 |  | 96,578 / 103,252 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.perm` | Goldilocks width 16 Poseidon2 permutation | 29,047 |  | 63,225 / 67,753 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.hash8` | Goldilocks width 16 hash of 8 elements | 29,235 |  | 63,331 / 67,859 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.hash16` | Goldilocks width 16 hash of 16 elements | 58,415 |  | 126,564 / 135,610 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.hash64` | Goldilocks width 16 hash of 64 elements | 175,555 |  | 379,614 / 406,776 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.compress` | Goldilocks width 16 2-to-1 compress | 29,108 |  | 63,242 / 67,774 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.merkle20` | Goldilocks width 16 depth-20 Merkle path | 581,878 |  | 1,266,266 / 1,356,828 |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.pair32` | Goldilocks width 16 hash of two 32-byte values | 29,393 |  | 63,510 / 68,050 |  |  |  |  |  |  |  |  |  |
 | `bb5.batch_inv_into` | BabyBear Ext5 batch_inv_into, 64 elements | 24,722 / 24,850 |  |  |  |  |  |  |  |  |  |  |  |
 | `bb10.batch_inv_into` | BabyBear Ext10 batch_inv_into, 64 elements | 55,058 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb5.batch_inv_into` | KoalaBear Ext5 batch_inv_into, 64 elements | 28,028 / 27,644 |  |  |  |  |  |  |  |  |  |  |  |
 | `kb10.batch_inv_into` | KoalaBear Ext10 batch_inv_into, 64 elements | 59,577 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl.batch_inv_into` | Goldilocks batch_inv_into, 64 elements | 11,836 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl2.batch_inv_into` | Goldilocks Ext2 batch_inv_into, 64 elements | 23,720 |  |  |  |  |  |  |  |  |  |  |  |
-| `gl5.batch_inv_into` | Goldilocks Ext5 batch_inv_into, 64 elements | 202,652 |  |  |  |  |  |  |  |  |  |  |  |
-| `p2.glw8.merkle20_verify` | Goldilocks width 8 merkle::verify_path depth 20 | 392,525 |  |  |  |  |  |  |  |  |  |  |  |
-| `p2.glw12.merkle20_verify` | Goldilocks width 12 merkle::verify_path depth 20 | 556,020 |  |  |  |  |  |  |  |  |  |  |  |
-| `p2.glw16.merkle20_verify` | Goldilocks width 16 merkle::verify_path depth 20 | 727,524 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl.batch_inv_into` | Goldilocks batch_inv_into, 64 elements | 9,816 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl2.batch_inv_into` | Goldilocks Ext2 batch_inv_into, 64 elements | 19,489 |  |  |  |  |  |  |  |  |  |  |  |
+| `gl5.batch_inv_into` | Goldilocks Ext5 batch_inv_into, 64 elements | 184,745 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.glw8.merkle20_verify` | Goldilocks width 8 merkle::verify_path depth 20 | 317,067 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.glw12.merkle20_verify` | Goldilocks width 12 merkle::verify_path depth 20 | 454,407 |  |  |  |  |  |  |  |  |  |  |  |
+| `p2.glw16.merkle20_verify` | Goldilocks width 16 merkle::verify_path depth 20 | 581,785 |  |  |  |  |  |  |  |  |  |  |  |
 
 Reference kernels (not library code):
 
@@ -534,55 +487,62 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | baby-bear poseidon2 | 59,408 | 55,000 | 8 |
 | koala-bear | 3,072 | 2,192 | 8 |
 | koala-bear poseidon2 | 48,632 | 44,056 | 8 |
-| goldilocks | 39,312 | 38,344 | 8 |
-| goldilocks poseidon2 | 70,904 | 65,400 | 2,312 |
+| goldilocks | 42,088 | 41,120 | 8 |
+| goldilocks poseidon2 | 77,200 | 71,768 | 2,312 |
 
 | function | frame bytes |
 |:--|--:|
-| goldilocksext5_batch_inv | 728 |
-| goldilocksext5_batch_inv_into | 688 |
+| goldilocksext5_batch_inv | 672 |
+| goldilocksext5_batch_inv_vartime | 672 |
 | p2_goldilocks_w16_hash64 | 648 |
+| goldilocksext5_batch_inv_into | 616 |
 | p2_goldilocks_w12_hash64 | 616 |
 | kb10_batch_inv | 608 |
 | bb10_batch_inv | 584 |
 | kb10_batch_inv_into | 584 |
 | bb10_batch_inv_into | 576 |
+| (own frame) goldilocks::dot_chunk | 488 |
 | goldilocksext5_dot_product | 368 |
 | bb5_batch_inv_into | 360 |
-| (own frame) goldilocks::14Gol::try_inv | 344 |
 | kb5_batch_inv_into | 344 |
-| (own frame) goldilocks::14Gol::eval_poly | 320 |
 | kb5_batch_inv | 320 |
+| (own frame) goldilocks::14Gol::eval_poly | 304 |
 | bb5_batch_inv | 304 |
 | (own frame) poseidon2::permute | 288 |
-| (own frame) goldilocks::dot_chunk | 280 |
 | goldilocksext5_eval_poly | 248 |
-| goldilocks_batch_inv_into | 240 |
-| goldilocks_batch_inv | 232 |
 | p2_babybear_w24_merkle_verify | 224 |
 | p2_koalabear_w24_merkle_verify | 224 |
+| (own frame) goldilocks::ext2_dot_pair | 216 |
+| (own frame) goldilocks::ext5_dot_pair | 216 |
 | (own frame) koala_bear::decic::5D::try_inv | 216 |
+| goldilocksext5_mul | 216 |
 | p2_babybear_w24_permute | 216 |
 | p2_koalabear_w24_permute | 216 |
 | p2_m31_w24_merkle_verify | 216 |
 | p2_m31_w24_permute | 216 |
+| (own frame) goldilocks::ext2_dot_coord_base | 200 |
+| (own frame) goldilocks::ext5_dot_coord_base | 200 |
 | goldilocksext5_dot_base | 200 |
 | p2_goldilocks_w16_permute | 200 |
 | (own frame) decic::5D::try_inv | 184 |
-| goldilocksext2_batch_inv | 184 |
-| goldilocksext2_batch_inv_into | 184 |
+| (own frame) goldilocks::14Gol::try_inv | 184 |
+| (own frame) goldilocks::14Gol::try_inv_vartime | 184 |
 | p2_babybear_w16_merkle_verify | 184 |
 | p2_goldilocks_w16_merkle_verify | 184 |
 | p2_koalabear_w16_merkle_verify | 184 |
 | p2_m31_w24_compress | 184 |
 | (own frame) baby_bear::decic::5D::try_inv | 176 |
-| goldilocksext5_mul | 176 |
+| goldilocksext2_batch_inv | 168 |
+| goldilocksext2_batch_inv_into | 168 |
+| goldilocksext2_batch_inv_vartime | 168 |
 | kb10_mul | 168 |
 | (own frame) poseidon2::add_col_reduce_init_partial | 160 |
+| goldilocks_batch_inv | 152 |
+| goldilocks_batch_inv_into | 152 |
+| goldilocks_batch_inv_vartime | 152 |
 | p2_babybear_w24_compress | 152 |
 | p2_goldilocks_w12_merkle_verify | 152 |
 | p2_koalabear_w24_compress | 152 |
-| (own frame) goldilocks::poseidon2::w16::ext_linear | 144 |
 | (own frame) koala_bear::quintic::7Q::eval_poly | 144 |
 | kb5_pow | 144 |
 | (own frame) baby_bear::quintic::7Q::eval_poly | 136 |
@@ -592,7 +552,7 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | p2_goldilocks_w12_permute | 136 |
 | p2_goldilocks_w16_compress | 136 |
 | (own frame) goldilocks::ext5_dot_chunk | 128 |
-| (own frame) goldilocks::poseidon2::w16::partial_step | 128 |
+| (own frame) goldilocks::poseidon2::w16::ext_linear | 128 |
 | bb10_mul | 128 |
 | bb5_pow | 128 |
 | goldilocksext2_dot_product | 128 |
@@ -600,21 +560,17 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | quintic_pow | 128 |
 | (own frame) quintic::inv_f | 120 |
 | bb5_eval_poly | 120 |
+| goldilocksext5_square | 120 |
 | kb5_dot_product | 120 |
 | kb5_eval_poly | 120 |
 | p2_babybear_w16_compress | 120 |
 | p2_babybear_w16_permute | 120 |
 | p2_koalabear_w16_compress | 120 |
 | p2_koalabear_w16_permute | 120 |
-| (own frame) goldilocks::ext2_dot_coord_base | 112 |
-| (own frame) goldilocks::ext2_dot_pair | 112 |
-| (own frame) goldilocks::ext5_dot_coord_base | 112 |
-| (own frame) goldilocks::ext5_dot_pair | 112 |
 | babybearext4_batch_inv | 112 |
 | babybearext4_batch_inv_into | 112 |
 | koalabearext4_batch_inv | 112 |
 | koalabearext4_batch_inv_into | 112 |
-| (own frame) goldilocks::10::eval_poly | 104 |
 | p2_goldilocks_w12_compress | 104 |
 | (own frame) baby_bear::12Ba::eval_poly | 96 |
 | (own frame) baby_bear::quintic::inv_f | 96 |
@@ -630,46 +586,45 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | koalabearext4_eval_poly | 96 |
 | babybearext4_dot_product | 88 |
 | goldilocksext5_try_inv | 88 |
+| goldilocksext5_try_inv_vartime | 88 |
 | koalabearext4_dot_product | 88 |
-| (own frame) goldilocks::poseidon2::w12::partial_step | 80 |
 | bb5_dot_product | 80 |
 | goldilocksext2_eval_poly | 80 |
-| goldilocksext5_square | 80 |
+| (own frame) goldilocks::10::eval_poly | 72 |
 | goldilocks_eval_poly | 72 |
 | p2_babybear_w24_hash64 | 72 |
 | p2_goldilocks_w8_compress | 72 |
 | p2_goldilocks_w8_permute | 72 |
 | p2_koalabear_w24_hash64 | 72 |
+| (own frame) goldilocks::poseidon2::w12::partial_step | 64 |
 | (own frame) goldilocks::poseidon2::w8::ext_linear | 64 |
-| (own frame) goldilocks::poseidon2::w8::partial_step | 64 |
 | p2_babybear_w16_hash64 | 64 |
 | p2_goldilocks_w8_hash64 | 64 |
 | p2_koalabear_w16_hash64 | 64 |
 | p2_m31_w24_hash64 | 64 |
+| (own frame) goldilocks::poseidon2::w16::partial_step | 56 |
 | (own frame) poseidon2::full_round_carry | 48 |
 | (own frame) poseidon2::partial_k2_last | 48 |
-| goldilocks_sum | 48 |
 | bb5_try_inv | 44 |
 | kb5_try_inv | 44 |
 | quintic_try_inv | 44 |
+| (own frame) goldilocks::poseidon2::w8::partial_step | 40 |
 | babybear_batch_inv | 40 |
 | decic_square | 40 |
-| goldilocksext2_mul | 40 |
 | kb10_mul_f | 40 |
 | kb10_square | 40 |
 | kb5_mul | 40 |
 | koalabear_batch_inv | 40 |
 | m31_batch_inv | 40 |
 | (own frame) goldilocks::10::try_inv | 32 |
-| (own frame) goldilocks::poseidon2::block4 | 32 |
 | babybear_batch_inv_into | 32 |
-| goldilocksext2_square | 32 |
-| goldilocksext2_try_inv | 32 |
 | koalabear_batch_inv_into | 32 |
 | m31_batch_inv_into | 32 |
 | (own frame) baby_bear::poseidon2::w24::permute_lanes | 24 |
+| (own frame) goldilocks::poseidon2::w12::full_round | 24 |
+| (own frame) goldilocks::poseidon2::w16::full_round | 24 |
+| (own frame) goldilocks::poseidon2::w8::full_round | 24 |
 | babybearext4_try_inv | 24 |
-| goldilocks_pow | 24 |
 | koalabearext4_try_inv | 24 |
 | qm31_mul | 24 |
 | qm31_try_inv | 24 |
@@ -677,10 +632,15 @@ Negation net of the `black_box` that keeps the chain from folding (derived: meas
 | (own frame) koala_bear::poseidon2::w24::permute_lanes | 16 |
 | bb10_square | 16 |
 | bb5_mul | 16 |
-| goldilocksext2_mul_base | 16 |
-| goldilocksext5_mul_base | 16 |
+| goldilocks_pow | 16 |
+| goldilocksext2_mul | 16 |
+| goldilocksext2_square | 16 |
+| goldilocksext2_try_inv | 16 |
 | (own frame) koala_bear::poseidon2::w16::mix_all_cols | 8 |
 | babybearext4wide_mul | 8 |
+| goldilocksext2_mul_base | 8 |
+| goldilocksext2_try_inv_vartime | 8 |
 | goldilocksext5_from_le_bytes | 8 |
+| goldilocksext5_mul_base | 8 |
 | koalabearext4wide_mul | 8 |
 | quintic_mul | 8 |

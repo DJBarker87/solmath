@@ -109,7 +109,7 @@ All 201 `#print axioms` checks in [`proofs/AXIOMS.txt`](proofs/AXIOMS.txt) use o
 
 ## Unreleased (0.2.0)
 
-Authoritative measured and verified facts for `0.2.0` are in [`bench/out/facts-0.2.0.md`](bench/out/facts-0.2.0.md).
+The measured costs and proof coverage appear in [`bench/out/facts-0.2.0.md`](bench/out/facts-0.2.0.md).
 
 ### Breaking migration table
 
@@ -118,16 +118,37 @@ Authoritative measured and verified facts for `0.2.0` are in [`bench/out/facts-0
 | `M31::batch_inv(xs, out)` | `M31::batch_inv_into(xs, out)` | Out-of-place batch inversion; body unchanged |
 | `M31::batch_inv_in_place(vals, scratch)` | `M31::batch_inv(vals, scratch)` | In-place batch inversion; matches all other field and extension types |
 
-### Summary of 0.2.0 additions and measured sBPF v3 CU (`overflow-checks` off / on)
+### Field arithmetic, hashing and measurements
 
-- **Batch inversion across all 12 field and extension types (64 elements)**: every base and extension type with batch inversion exposes both in-place `batch_inv(vals, scratch)` and out-of-place `batch_inv_into(xs, out)`. Measured CU (`batch_inv` / `batch_inv_into`, off / on): `M31` 1,073 / 1,079, `BabyBear` 1,394 / 1,644, `BabyBearExt4` 7,352 / 7,409, `BabyBearExt5` 27,103 / 24,722 (on: 24,850), `BabyBearExt10` 57,246 / 55,058, `KoalaBear` 1,394 / 1,644, `KoalaBearExt4` 7,289 / 7,345, `KoalaBearExt5` 30,217 / 28,028 (on: 27,644), `KoalaBearExt10` 62,917 / 59,577, `Goldilocks` 12,274.5 / 11,836, `GoldilocksExt2` 23,922 / 23,720, `GoldilocksExt5` 201,705.5 / 202,652.
-- **Fixed-depth Merkle helpers across all 8 Poseidon2 layouts**: `merkle::{leaf, node, root_from_path, verify_path}` under `poseidon2`, `baby_bear::poseidon2::{w16,w24}`, `koala_bear::poseidon2::{w16,w24}`, and `goldilocks::poseidon2::{w8,w12,w16}` (`LEAF_DOMAIN = 1`, `NODE_DOMAIN = 2` on the five layouts with a domain lane; fixed-depth rule documented on `bb/kb w16` and `goldilocks w8`). Depth-20 `verify_path` CU: `M31` w24 172,541, `BabyBear` w16 93,192, `BabyBear` w24 165,339, `KoalaBear` w16 97,172, `KoalaBear` w24 154,459, `Goldilocks` w8 392,525, `Goldilocks` w12 556,020, `Goldilocks` w16 727,524 (unchanged with `overflow-checks = true`).
-- **Wide hot-loop operations**: `add_wide`, `sub_wide`, `mul_wide` on `M31`, `BabyBear`, `KoalaBear` (`mul_wide` 2.62 / 2.62 CU on all three fields); `BabyBearExt4Wide` and `KoalaBearExt4Wide` (`[u64; 4]`): `add` 14.12, `sub` 13.00, `mul` 67.50 / 68.50 (BabyBear) and 67.50 / 68.00 (KoalaBear), `square` 37.75, `mul_base` 8.62.
-- **Packed negation**: `M31::neg` 6.62 / 6.62 CU (net 2.00); `Qm31::neg` 18.62 / 18.88 CU.
-- **BabyBear and KoalaBear degree-5 and degree-10 extensions**: `baby_bear::{quintic,decic}` (`X^5 - 2`, `Y^2 - 11`) and `koala_bear::{quintic,decic}` (`X^5 + X^2 - 1`, `Y^2 - 3`), re-exported as `BabyBearExt5`, `BabyBearExt10`, `KoalaBearExt5`, and `KoalaBearExt10`. Measured CU: `BabyBearExt5` mul 118.5 (Plonky3 295.02 / 375.52), square 61.22 (216.18 / 241.84), frobenius 9.62 (85.75 / 85.97), inverse 373.75 (1,976 / 2,573); `BabyBearExt10` mul 506.88, square 350.71, inverse 858.38; `KoalaBearExt5` mul 128.38 (Plonky3 323.95 / 443.37, `zqash-core` 144.5 / 248.5), square 71.25 (272.24 / 338.17), frobenius 65.12 (142.57 / 155.88), inverse 604.75 (Plonky3 2,444.5 / 3,127.5); `KoalaBearExt10` mul 543.25, square 380.12, inverse 1,136.25.
-- **Goldilocks field, extensions, and Poseidon2** (feature `goldilocks`, enabled by default): `Goldilocks` (`p = 2^64 - 2^32 + 1`), `GoldilocksExt2` (`X^2 - 7`), `GoldilocksExt5` (`X^5 - 3`), and `goldilocks::poseidon2::{w8,w12,w16}`, matching Plonky3 0.8.0. Measured CU: `Goldilocks` add 6.68 (Plonky3 15.50 / 13.63), sub 4.24 (7.12), mul 41.29 (64.88 / 69.45), square 33.41 (63.56 / 68.50), inverse 2,566.62 (1,632.12 / 3,017.62); `GoldilocksExt2` mul 171.16 (331.81 / 354.82), square 132.88 (275.83 / 289.42), inverse 2,758.25 (1,957.25 / 3,373.75); `GoldilocksExt5` mul 969.28 (1,909.73 / 1,960.71), square 645.33 (1,186.44 / 1,225.32), inverse 5,563.75 (7,024.5 / 8,525); Poseidon2 permutations w8 19,606.12 (33,767.88 / 36,256.75), w12 27,767.62 (48,147.88 / 51,480.62), w16 36,336 (63,225.12 / 67,752.62).
-- **Standings and stack**: across 138 overlapping operations against 10 comparators (Plonky3 0.8.0 and 9 Solana implementations/baselines), `solmath-fields` including wide forms is 125 ahead / 10 tied / 3 behind with `overflow-checks = false` (`m31.neg`, `gl.inv`, `gl2.inv` vs Plonky3) and 128 ahead / 10 tied / 0 behind with `overflow-checks = true`. Maximum stack frame across 334 probes is 728 bytes (`goldilocksext5_batch_inv`).
-- **Lean 4 proofs and tests**: 459/459 public functions covered in `proofs/coverage.tsv` (483 theorem references, 21 Lean proof files, 1,905 theorems/lemmas, 2,328 total declarations, 8 irreducibility theorems, 522 `#print axioms` checks in `proofs/AXIOMS.txt` using standard axioms only); 94 crate tests (41 integration + 53 doctests) pass in both overflow-check settings, plus 6 comparator differential tests in `bench/runner`.
+- The `goldilocks` feature includes the prime field with `p = 2^64 - 2^32 + 1` and the extensions defined by `X^2 - 7` and `X^5 - 3`. The `poseidon2` feature adds widths 8, 12 and 16. Both features are enabled by default.
+- All three Goldilocks types expose `try_inv_vartime` and `batch_inv_vartime` for public data only. The fixed-chain methods have no constant-time guarantee.
+- All 12 types with batch inversion expose in-place `batch_inv` and out-of-place `batch_inv_into`.
+- The eight Poseidon2 layouts expose `merkle::leaf`, `node`, `root_from_path` and `verify_path`. Fix the depth in the program for BabyBear and KoalaBear width 16 and Goldilocks width 8. The other five layouts reserve a lane for the node domain.
+- BabyBear and KoalaBear have degree-5 and degree-10 extensions. M31, BabyBear and KoalaBear have wide operations with `u64` lanes, including quartic extension operations for BabyBear and KoalaBear.
+- Lean checked 489 theorem references covering 465 public functions. The 535 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. Both release builds passed 52 integration tests and 54 doctests. The benchmark runner passed six comparator tests.
+
+Measured CU on sBPF v3, with overflow checks off / on. A single figure applies to both builds.
+
+| Operation | SolMath | Plonky3 0.8.0 |
+| :-- | --: | --: |
+| `gl.mul` | 35.87 | 64.88 / 69.45 |
+| `gl.square` | 24.09 | 63.56 / 68.5 |
+| `gl.inv` | 1,878.75 | 1,632.12 / 3,017.62 |
+| `gl.inv_vartime` | 245 |  |
+| `gl2.mul` | 156.86 | 331.81 / 354.82 |
+| `gl5.mul` | 898.98 | 1,909.73 / 1,960.71 |
+| `p2.glw8.perm` | 15,838 | 33,767.88 / 36,256.75 |
+| `p2.glw12.perm` | 22,676.75 | 48,147.88 / 51,480.62 |
+| `p2.glw16.perm` | 29,046.62 | 63,225.12 / 67,752.62 |
+
+I compared 138 operations with the fastest external implementation of each operation.
+
+| SolMath representation | Overflow checks | Ahead | Tied | Behind |
+|:--|:--|--:|--:|--:|
+| Packed | off | 123 | 9 | 6 |
+| Packed | on | 126 | 9 | 3 |
+| Best of packed and wide | off | 125 | 10 | 3 |
+| Best of packed and wide | on | 128 | 10 | 0 |
 
 ## Licence
 
