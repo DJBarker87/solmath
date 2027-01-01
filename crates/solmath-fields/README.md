@@ -1,6 +1,6 @@
 # solmath-fields
 
-`solmath-fields` implements [Plonky3](https://github.com/Plonky3/Plonky3)-compatible small-field arithmetic and Poseidon2, tuned for Solana, so programs can verify zero-knowledge proofs on-chain. Across Mersenne-31, BabyBear, KoalaBear and Goldilocks, the crate matches Plonky3 0.8.0 exactly, is ahead or level on every operation measured with overflow checks on (131 ahead and 10 level across 141 shared operations, counting the wide forms), and has a machine-checked Lean 4 theorem for all 465 public functions against the actual Rust. `solmath-fields` is `no_std` with zero dependencies, no unsafe code and no heap allocation, and is the only published Solana crate we know of that combines these fields and Poseidon2 with Lean proofs of the Rust.
+`solmath-fields` implements [Plonky3](https://github.com/Plonky3/Plonky3)-compatible small-field arithmetic and Poseidon2, tuned for Solana, for checking zero-knowledge proofs on-chain. The crate uses about a quarter of Plonky3 0.8.0's compute on multiplication and Poseidon2 for Mersenne-31, BabyBear and KoalaBear, and about half on Goldilocks Poseidon2, is ahead or level on every operation measured with overflow checks on (131 ahead and 10 level across 141 shared operations, counting the wide forms), and has a machine-checked Lean 4 theorem for all 465 public functions against the actual Rust. `solmath-fields` is `no_std` with zero dependencies, no unsafe code and no heap allocation, and is the only published Solana crate we know of that combines these fields and Poseidon2 with Lean proofs of the Rust.
 
 | Operation | solmath-fields | Plonky3 0.8.0 | Starkraft | sbpf-stark-preview |
 |:--|--:|--:|--:|--:|
@@ -11,7 +11,8 @@
 | BabyBear Ext4 mul | 68.5 | 182 | 71.8 | 983 |
 | BabyBear Ext4 inverse | 171 | 1,358 | 649 | |
 | QM31 mul | 79.4 | 314 | | 461 |
-| BabyBear 1,000-term inner product (`dot_product`) | 4,905 | 24,139 | 14,019 | |
+| BabyBear 1,000-term `dot_product` | 4,905 | | | |
+| BabyBear 1,000-term inner product (`zip` loop) | 11,030 | 24,139 | 14,019 | |
 | M31 Poseidon2, width 24 | 8,575 | 35,281 | | |
 | BabyBear Poseidon2, width 16 | 4,624 | 19,292 | | |
 | BabyBear Poseidon2, width 24 | 8,224 | 37,605 | | |
@@ -23,18 +24,20 @@ Cells report sBPF v3 compute units with `overflow-checks` off; the `solmath-fiel
 ## Quick start
 
 ```rust
-use solmath_fields::{poseidon2, M31};
-let domain = M31::reduce(1);
-let left = poseidon2::hash(domain, &[M31::reduce(10), M31::reduce(20)]);
-let right = poseidon2::hash(domain, &[M31::reduce(30)]);
-let parent = poseidon2::compress(M31::reduce(2), &left, &right);
+use solmath_fields::poseidon2::merkle;
+use solmath_fields::M31;
+
+let left = merkle::leaf(merkle::LEAF_DOMAIN, &[M31::reduce(10), M31::reduce(20)]);
+let right = merkle::leaf(merkle::LEAF_DOMAIN, &[M31::reduce(30)]);
+let root = merkle::node(&left, &right);
+assert!(merkle::verify_path(&root, &left, 0, &[right], 1));
 ```
 
-Cargo enables the 31-bit field features `m31`, `baby-bear` and `koala-bear` by default. The default build also enables `goldilocks` and `poseidon2`, while a single-field build sets `default-features = false` and selects only the required field. Callers pass a distinct non-zero `domain` element for each hash role in a protocol.
+Cargo enables Mersenne-31 (`m31`), BabyBear (`baby-bear`) and KoalaBear (`koala-bear`), together with Goldilocks and Poseidon2, by default. A single-field build sets `default-features = false` and selects one field feature (for example `goldilocks`), adding `poseidon2` when hashing. Protocols that call `hash` or `compress` directly pass a distinct non-zero domain value for each hash role, separate from the Merkle leaf and node domains 1 and 2.
 
 ## Goldilocks
 
-The crate includes the 64-bit Goldilocks prime field (`p = 2^64 - 2^32 + 1`), its quadratic (`X^2 - 7`) and quintic (`X^5 - 3`) extensions, and width-8, width-12 and width-16 Poseidon2 permutations matching Plonky3 0.8.0. All three Goldilocks types provide Euclidean variable-time inverses (`try_inv_vartime` and `batch_inv_vartime`, 245 CU in the base field against 1,632.12 CU for Plonky3 0.8.0's variable-time inverse) for public data, while the fixed-chain inverses (`try_inv`) remain for secret data.
+The crate includes the 64-bit Goldilocks prime field (`p = 2^64 - 2^32 + 1`), the quadratic (`X^2 - 7`) and quintic (`X^5 - 3`) extensions, and width-8, width-12 and width-16 Poseidon2 permutations matching Plonky3 0.8.0. All three Goldilocks types provide Euclidean variable-time inverses (`try_inv_vartime` and `batch_inv_vartime`, 245 CU in the base field against 1,632.12 CU for Plonky3 0.8.0's variable-time inverse) for public data, while the fixed-chain inverses (`try_inv`) remain for secret data.
 
 Cells below report sBPF v3 compute units with overflow checks off / on, or a single figure where both builds agree.
 
@@ -55,7 +58,7 @@ Cells below report sBPF v3 compute units with overflow checks off / on, or a sin
 
 ## Why Solana needs its own field code
 
-Plonky3 is built to make proving fast on desktop and server processors, where a division remainder costs far more than an addition and arithmetic runs across vector registers. Proving libraries store 31-bit field elements in Montgomery form to avoid remainders and pack lanes for vector instructions. Solana charges one compute unit per instruction and has no vector instructions, so a 64-bit remainder costs the same as an addition and Montgomery conversion and vector packing add extra instructions. `solmath-fields` keeps Plonky3's exact field values and computes directly in 64-bit sBPF registers, using hardware remainders on the 31-bit fields and 64-bit modular folding on Goldilocks.
+Plonky3 is built to make proving fast on desktop and server processors, where a division remainder costs far more than an addition and arithmetic runs across vector registers. Proving libraries store 31-bit field elements in Montgomery form to avoid remainders and pack lanes for vector instructions. Solana charges one compute unit per instruction and has no vector instructions, so a 64-bit remainder costs the same as an addition, while Montgomery conversion and vector packing only add instructions. `solmath-fields` keeps Plonky3's exact field values and computes directly in 64-bit sBPF registers, using hardware remainders on the 31-bit fields and 64-bit modular folding on Goldilocks.
 
 ## Why solmath-fields is fast
 
@@ -64,16 +67,16 @@ On Solana sBPF every ordinary instruction costs one compute unit, including a 64
 - On Mersenne-31, BabyBear and KoalaBear, multiplication reduces each product with a single 64-bit remainder instruction in 2.88 CU, or 2.62 CU in the wide 64-bit helpers (`add_wide`, `sub_wide` and `mul_wide`).
 - Addition and subtraction on the 31-bit fields offset the intermediate sum or difference before taking a single 64-bit remainder in 3.12 and 3.88 CU.
 - On Goldilocks, `2^64` leaves remainder `2^32 - 1` modulo the prime, so multiplication and squaring fold 128-bit products in 64-bit arithmetic in 35.87 and 24.09 CU.
-- Fixed-chain base-field inversion uses 37 multiplications on the 31-bit fields (88.62 to 89.62 CU) and 63 squarings with nine multiplications on Goldilocks (1,878.75 CU).
-- Slice inner products and polynomial evaluation accumulate multiple products before each reduction, computing a 1,000-term 31-bit inner product in 4,905 CU and a 1,000-term Goldilocks inner product in 29,101 CU.
-- Batch inversion unrolls four-wide loops on `BabyBear` and `KoalaBear` (1,072 CU for 64 elements) and reduces degree-5 and degree-10 BabyBear batches to a single base-field inversion via element adjoints and norms.
+- Fixed-chain base-field inversion runs 37 multiplications on the 31-bit fields (88.62 to 89.62 CU) and 63 squarings with nine multiplications on Goldilocks (1,878.75 CU), with no data-dependent branches apart from the zero test.
+- Slice inner products and polynomial evaluation accumulate multiple products before each reduction, computing a 1,000-term 31-bit inner product in 4,905 CU and a 1,000-term Goldilocks inner product in 29,101 CU with overflow checks off.
+- Batch inversion unrolls four-wide loops on `BabyBear` and `KoalaBear` (1,072 CU for 64 elements) and reduces degree-5 and degree-10 BabyBear batches to base-field inversions via element adjoints and norms.
 - Poseidon2 fuses consecutive round steps so the permutation state moves to and from stack memory less often.
 
-Instruction counts, ELF sizes and stack frames (800 bytes maximum across 341 measured symbols, in `bb5_batch_inv_into`) are in [`bench/RESULTS.md`](bench/RESULTS.md).
+Instruction counts, ELF sizes and stack frames (800 bytes maximum across 341 measured symbols, in `bb5_batch_inv_into`) are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md).
 
 ## Batch and slice routines
 
-All four prime fields and their extensions implement allocation-free inner products, polynomial evaluation and Montgomery batch inversion on caller slices. Mersenne-31, BabyBear and KoalaBear include degree-5 and degree-10 extension modules (`quintic` and `decic`) with streaming dot accumulators, prepared multipliers and delayed-reduction helpers. For chained quartic arithmetic, `BabyBearExt4Wide` and `KoalaBearExt4Wide` keep limbs in 64-bit lanes between reductions. Across all 12 field and extension types with batch inversion, in-place `batch_inv` and out-of-place `batch_inv_into` each perform a single base-field inversion and return `false` on a zero entry or a short buffer, leaving the input slice unchanged on failure.
+All four prime fields and their extensions implement allocation-free inner products, polynomial evaluation and Montgomery batch inversion on caller slices. Mersenne-31, BabyBear and KoalaBear include degree-5 and degree-10 extension modules (`quintic` and `decic`) with streaming dot accumulators, prepared multipliers and delayed-reduction helpers. For chained quartic arithmetic, `BabyBearExt4Wide` and `KoalaBearExt4Wide` keep limbs in 64-bit lanes between reductions. Across all 12 field and extension types with batch inversion, in-place `batch_inv(vals, scratch)` overwrites `vals` on success and leaves the slice unchanged on a zero entry or a short scratch buffer, while out-of-place `batch_inv_into(xs, out)` writes the inverses into an equal-length output slice.
 
 | Routine | Length | Total CU | CU / element |
 |:--|--:|--:|--:|
@@ -92,7 +95,7 @@ All four prime fields and their extensions implement allocation-free inner produ
 
 ## Poseidon2 and Merkle trees
 
-All eight Poseidon2 layouts (Mersenne-31 width 24, BabyBear and KoalaBear widths 16 and 24, and Goldilocks widths 8, 12 and 16) expose `permute`, two-to-one compression, sponge hashing and a `merkle` submodule with leaf, node, path-folding and fixed-depth verification functions. The five layouts with spare capacity beyond two digests (width 24 on Mersenne-31, BabyBear and KoalaBear, and widths 12 and 16 on Goldilocks) place a non-zero `NODE_DOMAIN` tag in the final lane distinct from `LEAF_DOMAIN`, whereas passing a zero domain to Mersenne-31 `compress` overlaps single-block hashing. On BabyBear width 16, KoalaBear width 16 and Goldilocks width 8, two digests fill the entire state so `compress` carries no domain tag and shares a domain with single-block `hash` (as warned on the width-16 functions); programs separate leaves from internal nodes by fixing the tree depth in `verify_path`, or select a wider layout for domain-separated nodes.
+All eight Poseidon2 modules (Mersenne-31 width 24, BabyBear and KoalaBear widths 16 and 24, and Goldilocks widths 8, 12 and 16) pair `permute` with this crate's own two-to-one compression, sponge hashing and `merkle` submodule for leaves, internal nodes, path folding and fixed-depth verification. The five wider layouts (width 24 on Mersenne-31, BabyBear and KoalaBear, and widths 12 and 16 on Goldilocks) place a non-zero `NODE_DOMAIN` tag in the final lane distinct from `LEAF_DOMAIN`, whereas passing a zero domain to `compress` can overlap single-block sponge hashing. On BabyBear width 16, KoalaBear width 16 and Goldilocks width 8, two digests fill the entire state so `compress` takes no domain tag and shares a domain with single-block `hash`, as warned on the width-16 and Goldilocks width-8 functions; programs separate leaves from internal nodes by fixing the tree depth in `verify_path`, or select a wider layout for domain-separated nodes.
 
 ## Aspis privacy pool
 
@@ -100,7 +103,7 @@ All eight Poseidon2 layouts (Mersenne-31 width 24, BabyBear and KoalaBear widths
 
 ## What is proved
 
-[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate `src/` into Lean 4 definitions under `proofs/lean/SolmathFields/`. Across all 465 public functions (2,002 theorems and lemmas in 21 Lean proof files), we proved that each translated function never panics or overflows on canonical inputs and agrees with the mathematical field, irreducible extension or Poseidon2 specification. [`proofs/coverage.tsv`](proofs/coverage.tsv) maps all 465 public functions to 489 theorem references, which `proofs/coverage.sh` checks alongside all 536 axiom reports in [`proofs/AXIOMS.txt`](proofs/AXIOMS.txt). Every theorem uses only Lean's three standard axioms (`propext`, `Classical.choice` and `Quot.sound`), with no custom axioms or unfinished obligations. Verification relies on the Charon and Aeneas translation and core model, the Lean 4.36.0-rc2 kernel, the Rust compiler, and two hand-written definitions for `?` on `Option` in `FunsExternal.lean`.
+[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate `src/` into Lean 4 definitions under `proofs/lean/SolmathFields/`. Across all 465 public functions (2,002 theorems and lemmas in 21 Lean proof files), each theorem relates the translated Rust function to the prime field, proved-irreducible extension field, byte codec, sponge or Merkle specification, and each permutation is proved equal to a Lean definition of Poseidon2 with this crate's round constants; agreement with Plonky3 0.8.0 is tested on 20,000 random states per width. The proofs describe the build with overflow checks off. Both settings pass the full test suite. [`proofs/coverage.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/coverage.tsv) maps all 465 public functions to 489 theorem references, and `proofs/coverage.sh` checks every reference alongside all 536 axiom reports in [`proofs/AXIOMS.txt`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/AXIOMS.txt). Every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice` and `Quot.sound`). The proof chain trusts the Charon and Aeneas translation and core model, the Lean 4.36.0-rc2 kernel, the Rust compiler, and two hand-written definitions for `?` on `Option` in `FunsExternal.lean`.
 
 | Module | Proved operations | Lean files |
 |:--|:--|:--|
@@ -117,7 +120,7 @@ All eight Poseidon2 layouts (Mersenne-31 width 24, BabyBear and KoalaBear widths
 | `goldilocks` | `Goldilocks` (`p = 2^64 - 2^32 + 1`), `GoldilocksExt2` (`X^2 - 7`) and `GoldilocksExt5` (`X^5 - 3`) irreducibility, arithmetic, fixed-chain and public-input variable-time inversions, slice inner products, `sum`, `eval_poly`, batch inversions and byte codecs | `Goldilocks.lean`, `GoldilocksExt.lean` |
 | `goldilocks::poseidon2` | Width-8, width-12 and width-16 `Goldilocks` Poseidon2 `permute`, `compress`, `hash` and `merkle` helpers | `GoldilocksPoseidon2.lean` |
 
-Reproduce benchmarks (platform-tools v1.57), Lean proofs (Aeneas `nightly-2026.11.10-0d21a9e`, Lean `4.36.0-rc2`) and coverage with the scripts below.
+Reproduce benchmarks (platform-tools v1.57), Lean proofs (Aeneas `nightly-2026.11.10-0d21a9e`, Lean `4.36.0-rc2`) and coverage from a repository checkout with the scripts below.
 
 ```sh
 bench/run.sh PLATFORM_TOOLS_DIR
@@ -129,18 +132,9 @@ proofs/coverage.sh
 
 The crate matches Plonky3 0.8.0 exactly across all four prime fields, their quadratic, quartic and quintic Plonky3 extensions, `R = 2^32` Montgomery conversions on BabyBear and KoalaBear, and all eight Poseidon2 permutations. `cargo test --release` passes 52 integration tests and 54 doctests under both overflow-check settings, checking 100,000 random inputs per field and 20,000 random states per Poseidon2 width against Plonky3 0.8.0 alongside schoolbook polynomial checks for `Quintic`, `Decic` and the degree-10 BabyBear and KoalaBear extensions.
 
-## Upgrading from 0.1.0
-
-`M31` batch inversion now uses the same function names and argument order as the other 11 field and extension types supporting batch inversion.
-
-| 0.1.0 name | 0.2.0 name | Notes |
-|:--|:--|:--|
-| `M31::batch_inv(xs, out)` | `M31::batch_inv_into(xs, out)` | Out-of-place batch inversion; body unchanged |
-| `M31::batch_inv_in_place(vals, scratch)` | `M31::batch_inv(vals, scratch)` | In-place batch inversion; matches all other field and extension types |
-
 ## Full benchmark table
 
-I measured compute units on sBPF v3 in Mollusk 0.17.1 with platform-tools v1.57 across 141 operations shared with external libraries; full standings, comparator versions and traces are in [`bench/RESULTS.md`](bench/RESULTS.md), [`bench/out/facts-0.2.0.md`](bench/out/facts-0.2.0.md) and [`bench/results.json`](bench/results.json). Counting the wide forms, `solmath-fields` is ahead on 131 operations, level on 10 and behind on 0 with overflow checks on, and 128 ahead, 10 level and 3 behind with overflow checks off. The three operations behind with overflow checks off are `m31.neg` (6.62 CU against 5.62 CU in Plonky3 0.8.0), fixed-chain `gl.inv` (1,878.75 CU against Plonky3 0.8.0's variable-time 1,632.12 CU) and fixed-chain `gl2.inv` (2,041.25 CU against Plonky3 0.8.0's variable-time 1,957.25 CU).
+I measured compute units on sBPF v3 in Mollusk 0.17.1 with platform-tools v1.57 across 141 operations shared with external libraries; full standings, comparator versions and traces are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md), [`bench/out/facts-0.2.0.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/facts-0.2.0.md) and [`bench/results.json`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/results.json). Counting the wide forms, `solmath-fields` is ahead on 131 operations, level on 10 and behind on 0 with overflow checks on, and 128 ahead, 10 level and 3 behind with overflow checks off. The three operations behind with overflow checks off are `m31.neg` (6.62 CU against 5.62 CU in Plonky3 0.8.0), fixed-chain `gl.inv` (1,878.75 CU against Plonky3 0.8.0's variable-time 1,632.12 CU) and fixed-chain `gl2.inv` (2,041.25 CU against Plonky3 0.8.0's variable-time 1,957.25 CU).
 
 | SolMath representation | Overflow checks | Ahead | Tied | Behind |
 |:--|:--|--:|--:|--:|
