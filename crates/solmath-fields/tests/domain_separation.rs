@@ -312,3 +312,242 @@ fn w24_baby_bear_and_koala_bear_overlap_only_all_zero_empty() {
         }
     }
 }
+
+macro_rules! check_merkle_tree_roundtrip_and_rejections {
+    ($mod_path:path, $F:ty, $DG:expr, $dom:expr) => {{
+        use $mod_path as m;
+
+        let make_digest = |seed: u64| -> [$F; $DG] {
+            core::array::from_fn(|i| <$F>::reduce(seed * 31 + (i as u64) + 1))
+        };
+
+        // Depth 0: single leaf
+        let leaf0 = m::leaf($dom, &[make_digest(1)[0]]);
+        assert_eq!(m::root_from_path(&leaf0, 0, &[]), leaf0);
+        assert!(m::verify_path(&leaf0, &leaf0, 0, &[], 0));
+        assert!(!m::verify_path(&leaf0, &leaf0, 1, &[], 0));
+        assert!(!m::verify_path(&leaf0, &leaf0, 0, &[leaf0], 0));
+        assert!(!m::verify_path(&leaf0, &leaf0, 0, &[], 1));
+
+        // Depth 3: full 8-leaf tree
+        let leaves: [[$F; $DG]; 8] = core::array::from_fn(|i| {
+            let data = [
+                <$F>::reduce((i as u64) * 17 + 3),
+                <$F>::reduce((i as u64) * 29 + 5),
+            ];
+            m::leaf($dom, &data)
+        });
+        let l1: [[$F; $DG]; 4] = core::array::from_fn(|i| m::node(&leaves[2 * i], &leaves[2 * i + 1]));
+        let l2: [[$F; $DG]; 2] = core::array::from_fn(|i| m::node(&l1[2 * i], &l1[2 * i + 1]));
+        let root = m::node(&l2[0], &l2[1]);
+
+        for idx in 0..8usize {
+            let path = [leaves[idx ^ 1], l1[(idx >> 1) ^ 1], l2[(idx >> 2) ^ 1]];
+            assert_eq!(m::root_from_path(&leaves[idx], idx as u64, &path), root);
+            assert!(m::verify_path(&root, &leaves[idx], idx as u64, &path, 3));
+
+            // Aliased index idx + 2^3 produces the same root_from_path but verify_path rejects it.
+            let aliased = (idx as u64) + (1u64 << 3);
+            assert_eq!(m::root_from_path(&leaves[idx], aliased, &path), root);
+            assert!(!m::verify_path(&root, &leaves[idx], aliased, &path, 3));
+
+            // Wrong depth rejected even with valid shorter internal-node proof (depth 2).
+            let internal_path = [l1[(idx >> 1) ^ 1], l2[(idx >> 2) ^ 1]];
+            assert_eq!(
+                m::root_from_path(&l1[idx >> 1], (idx >> 1) as u64, &internal_path),
+                root
+            );
+            assert!(!m::verify_path(
+                &root,
+                &l1[idx >> 1],
+                (idx >> 1) as u64,
+                &internal_path,
+                3
+            ));
+
+            // Wrong leaf, wrong sibling, wrong index, wrong root all rejected.
+            let mut bad_leaf = leaves[idx];
+            bad_leaf[0] = bad_leaf[0].add(<$F>::ONE);
+            assert!(!m::verify_path(&root, &bad_leaf, idx as u64, &path, 3));
+
+            let mut bad_path = path;
+            bad_path[1][0] = bad_path[1][0].add(<$F>::ONE);
+            assert!(!m::verify_path(&root, &leaves[idx], idx as u64, &bad_path, 3));
+
+            assert!(!m::verify_path(&root, &leaves[idx], (idx ^ 1) as u64, &path, 3));
+
+            let mut bad_root = root;
+            bad_root[0] = bad_root[0].add(<$F>::ONE);
+            assert!(!m::verify_path(&bad_root, &leaves[idx], idx as u64, &path, 3));
+        }
+
+        // Depth 64 boundary: index = u64::MAX is < 2^64 and must not shift-overflow.
+        let path64: Vec<[$F; $DG]> = (0..64).map(|i| make_digest(100 + i)).collect();
+        let root64 = m::root_from_path(&leaf0, u64::MAX, &path64);
+        assert!(m::verify_path(&root64, &leaf0, u64::MAX, &path64, 64));
+        assert!(!m::verify_path(&root64, &leaf0, u64::MAX, &path64[..63], 63));
+        assert!(!m::verify_path(&root64, &leaf0, 1u64 << 63, &path64[..63], 63));
+    }};
+}
+
+#[test]
+fn merkle_all_five_layouts_valid_and_rejections() {
+    assert_ne!(poseidon2::merkle::LEAF_DOMAIN, M31::ZERO);
+    assert_ne!(poseidon2::merkle::NODE_DOMAIN, M31::ZERO);
+    assert_ne!(poseidon2::merkle::LEAF_DOMAIN, poseidon2::merkle::NODE_DOMAIN);
+    check_merkle_tree_roundtrip_and_rejections!(
+        poseidon2::merkle,
+        M31,
+        10,
+        poseidon2::merkle::LEAF_DOMAIN
+    );
+
+    check_merkle_tree_roundtrip_and_rejections!(
+        baby_bear::poseidon2::w16::merkle,
+        BabyBear,
+        8,
+        BabyBear::ONE
+    );
+
+    assert_ne!(baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN, BabyBear::ZERO);
+    assert_ne!(baby_bear::poseidon2::w24::merkle::NODE_DOMAIN, BabyBear::ZERO);
+    assert_ne!(
+        baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
+        baby_bear::poseidon2::w24::merkle::NODE_DOMAIN
+    );
+    check_merkle_tree_roundtrip_and_rejections!(
+        baby_bear::poseidon2::w24::merkle,
+        BabyBear,
+        8,
+        baby_bear::poseidon2::w24::merkle::LEAF_DOMAIN
+    );
+
+    check_merkle_tree_roundtrip_and_rejections!(
+        koala_bear::poseidon2::w16::merkle,
+        KoalaBear,
+        8,
+        KoalaBear::ONE
+    );
+
+    assert_ne!(koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN, KoalaBear::ZERO);
+    assert_ne!(koala_bear::poseidon2::w24::merkle::NODE_DOMAIN, KoalaBear::ZERO);
+    assert_ne!(
+        koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN,
+        koala_bear::poseidon2::w24::merkle::NODE_DOMAIN
+    );
+    check_merkle_tree_roundtrip_and_rejections!(
+        koala_bear::poseidon2::w24::merkle,
+        KoalaBear,
+        8,
+        koala_bear::poseidon2::w24::merkle::LEAF_DOMAIN
+    );
+}
+
+#[test]
+fn merkle_w16_forgeries_from_doc_patch_rejected_by_verify_path() {
+    // Reproduces the exact 8-element width-16 leaf/node collision documented in
+    // the 0.1.0 patch (`hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])`)
+    // and confirms that `merkle::verify_path` rejects both the extended-depth
+    // forgery and the truncated internal-node forgery when given the program's
+    // fixed depth.
+    {
+        use baby_bear::poseidon2::w16::merkle;
+        let d = BabyBear::reduce(42);
+        let x: [BabyBear; 8] = core::array::from_fn(|i| BabyBear::reduce((i as u64) + 1));
+        let leaf0 = merkle::leaf(d, &x);
+        let leaf1 = merkle::leaf(d, &[BabyBear::reduce(99)]);
+        let leaf2 = merkle::leaf(d, &[BabyBear::reduce(100)]);
+        let leaf3 = merkle::leaf(d, &[BabyBear::reduce(101)]);
+        let n01 = merkle::node(&leaf0, &leaf1);
+        let n23 = merkle::node(&leaf2, &leaf3);
+        let root = merkle::node(&n01, &n23);
+        let depth = 2usize;
+
+        // Honest depth-2 proof succeeds.
+        assert!(merkle::verify_path(&root, &leaf0, 0, &[leaf1, n23], depth));
+
+        // Forgery 1: expand leaf0 = hash(d, &x) into compress(&x, &[d, 8, 0..0]),
+        // yielding a depth-3 path with leaf `x` that reaches the exact same root!
+        let forged_sib = [
+            d,
+            BabyBear::reduce(8),
+            BabyBear::ZERO,
+            BabyBear::ZERO,
+            BabyBear::ZERO,
+            BabyBear::ZERO,
+            BabyBear::ZERO,
+            BabyBear::ZERO,
+        ];
+        let forged_path = [forged_sib, leaf1, n23];
+        assert_eq!(merkle::root_from_path(&x, 0, &forged_path), root);
+        assert!(!merkle::verify_path(&root, &x, 0, &forged_path, depth));
+
+        // Forgery 2: submit internal node `n01` as a leaf at depth 1.
+        assert_eq!(merkle::root_from_path(&n01, 0, &[n23]), root);
+        assert!(!merkle::verify_path(&root, &n01, 0, &[n23], depth));
+    }
+
+    {
+        use koala_bear::poseidon2::w16::merkle;
+        let d = KoalaBear::reduce(42);
+        let x: [KoalaBear; 8] = core::array::from_fn(|i| KoalaBear::reduce((i as u64) + 1));
+        let leaf0 = merkle::leaf(d, &x);
+        let leaf1 = merkle::leaf(d, &[KoalaBear::reduce(99)]);
+        let leaf2 = merkle::leaf(d, &[KoalaBear::reduce(100)]);
+        let leaf3 = merkle::leaf(d, &[KoalaBear::reduce(101)]);
+        let n01 = merkle::node(&leaf0, &leaf1);
+        let n23 = merkle::node(&leaf2, &leaf3);
+        let root = merkle::node(&n01, &n23);
+        let depth = 2usize;
+
+        assert!(merkle::verify_path(&root, &leaf0, 0, &[leaf1, n23], depth));
+
+        let forged_sib = [
+            d,
+            KoalaBear::reduce(8),
+            KoalaBear::ZERO,
+            KoalaBear::ZERO,
+            KoalaBear::ZERO,
+            KoalaBear::ZERO,
+            KoalaBear::ZERO,
+            KoalaBear::ZERO,
+        ];
+        let forged_path = [forged_sib, leaf1, n23];
+        assert_eq!(merkle::root_from_path(&x, 0, &forged_path), root);
+        assert!(!merkle::verify_path(&root, &x, 0, &forged_path, depth));
+
+        assert_eq!(merkle::root_from_path(&n01, 0, &[n23]), root);
+        assert!(!merkle::verify_path(&root, &n01, 0, &[n23], depth));
+    }
+}
+
+#[test]
+fn merkle_w24_node_domain_blocks_single_block_leaf_forgery() {
+    // On all three width-24 layouts, `merkle::node` puts non-zero `NODE_DOMAIN`
+    // in lane 23, so the single-block `hash(d, &x) == compress(0, ..)` identity
+    // does not match `merkle::node` even without a depth check.
+    {
+        use poseidon2::merkle;
+        let x: [M31; 14] = core::array::from_fn(|i| M31::reduce((i as u64) + 1));
+        for d in [M31::ZERO, merkle::LEAF_DOMAIN, merkle::NODE_DOMAIN] {
+            let left: poseidon2::Digest = core::array::from_fn(|i| x[i]);
+            let right: poseidon2::Digest = [
+                x[10], x[11], x[12], x[13], d, M31::reduce(14),
+                M31::ZERO, M31::ZERO, M31::ZERO, M31::ZERO,
+            ];
+            assert_ne!(merkle::leaf(d, &x), merkle::node(&left, &right));
+        }
+    }
+    {
+        use baby_bear::poseidon2::w24::merkle;
+        let zeros = [BabyBear::ZERO; 8];
+        assert_ne!(merkle::leaf(BabyBear::ZERO, &[]), merkle::node(&zeros, &zeros));
+        assert_ne!(merkle::leaf(merkle::LEAF_DOMAIN, &[]), merkle::node(&zeros, &zeros));
+    }
+    {
+        use koala_bear::poseidon2::w24::merkle;
+        let zeros = [KoalaBear::ZERO; 8];
+        assert_ne!(merkle::leaf(KoalaBear::ZERO, &[]), merkle::node(&zeros, &zeros));
+        assert_ne!(merkle::leaf(merkle::LEAF_DOMAIN, &[]), merkle::node(&zeros, &zeros));
+    }
+}

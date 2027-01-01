@@ -466,8 +466,8 @@ fn digest(st: &[M31; WIDTH]) -> Digest {
 /// `hash(d, &x) == compress(M31::ZERO, &x[..10], &[x[10], x[11], x[12], x[13], d, 14, 0, 0, 0, 0])`
 /// (and shorter inputs match with `x` zero-padded to 14 elements). Pass a
 /// non-zero `domain` for internal tree nodes so that lane 23 is non-zero and
-/// cannot match any single-block [`hash`] layout (Aspis uses distinct non-zero
-/// node and leaf domains).
+/// cannot match any single-block [`hash`] layout, or use [`merkle`] which
+/// fixes a non-zero node domain and checks path depth and index range.
 pub fn compress(domain: M31, left: &Digest, right: &Digest) -> Digest {
     let mut st = [M31::ZERO; WIDTH];
     let mut i = 0usize;
@@ -489,7 +489,7 @@ pub fn compress(domain: M31, left: &Digest, right: &Digest) -> Digest {
 /// zeros in lanes `16..24` before absorbing 14-element blocks into lanes
 /// `0..14`. Single-block inputs (`input.len() <= 14`) leave lane 23 zero and
 /// therefore overlap [`compress`] when `compress` is called with `M31::ZERO`;
-/// use a non-zero domain in [`compress`] to separate tree nodes from leaves.
+/// use a non-zero domain in [`compress`] or use [`merkle`] for Merkle trees.
 pub fn hash(domain: M31, input: &[M31]) -> Digest {
     let mut st = [M31::ZERO; WIDTH];
     st[RATE] = domain;
@@ -508,4 +508,74 @@ pub fn hash(domain: M31, input: &[M31]) -> Digest {
         permute(&mut st);
     }
     digest(&st)
+}
+
+/// Domain-separated Merkle tree operations over width-24 `M31` Poseidon2.
+///
+/// [`node`] places [`NODE_DOMAIN`] (`2 != 0`) in lane 23, whereas every
+/// single-block [`leaf`] hash leaves lane 23 equal to zero. [`verify_path`]
+/// additionally enforces `path.len() == depth` and `index < 2^depth`.
+pub mod merkle {
+    use super::{compress, hash, Digest, DIGEST, M31};
+
+    /// Standard non-zero leaf domain constant, distinct from [`NODE_DOMAIN`].
+    pub const LEAF_DOMAIN: M31 = M31(1);
+    /// Fixed non-zero internal-node domain placed in lane 23 by [`node`].
+    pub const NODE_DOMAIN: M31 = M31(2);
+
+    /// Hash a leaf slice with `domain` (for example [`LEAF_DOMAIN`]).
+    pub fn leaf(domain: M31, input: &[M31]) -> Digest {
+        hash(domain, input)
+    }
+
+    /// Compress two child digests into a parent digest with [`NODE_DOMAIN`] in lane 23.
+    pub fn node(left: &Digest, right: &Digest) -> Digest {
+        compress(NODE_DOMAIN, left, right)
+    }
+
+    /// Fold `leaf_digest` upward along `path` using the low `path.len()` bits of `index`
+    /// (`0` = left child, `1` = right child).
+    pub fn root_from_path(leaf_digest: &Digest, index: u64, path: &[Digest]) -> Digest {
+        let mut cur = *leaf_digest;
+        let mut idx = index;
+        let mut i = 0usize;
+        while i < path.len() {
+            if (idx & 1u64) == 1u64 {
+                cur = node(&path[i], &cur);
+            } else {
+                cur = node(&cur, &path[i]);
+            }
+            idx >>= 1u32;
+            i = i.wrapping_add(1);
+        }
+        cur
+    }
+
+    /// Verify that `leaf_digest` at `index` hashes to `root` along a path of exact length `depth`.
+    ///
+    /// Returns `false` unless `path.len() == depth`, `index < 2^depth`, and the computed root
+    /// equals `root`. Always pass a `depth` fixed by the program.
+    pub fn verify_path(
+        root: &Digest,
+        leaf_digest: &Digest,
+        index: u64,
+        path: &[Digest],
+        depth: usize,
+    ) -> bool {
+        if path.len() != depth {
+            return false;
+        }
+        if depth < 64 && (index >> (depth as u32)) != 0 {
+            return false;
+        }
+        let computed = root_from_path(leaf_digest, index, path);
+        let mut i = 0usize;
+        while i < DIGEST {
+            if computed[i].0 != root[i].0 {
+                return false;
+            }
+            i = i.wrapping_add(1);
+        }
+        true
+    }
 }

@@ -1143,3 +1143,289 @@ fn koala_bear_fri_and_sumcheck_kernels_match_plonky3() {
         from_p3(want_dp_max)
     );
 }
+
+#[test]
+fn baby_bear_wide_and_batch_inv_into_100k() {
+    use solmath_fields::BabyBearExt4Wide;
+    type P3Ext = BinomialExtensionField<P3BabyBear, 4>;
+    let to_p3 = |a: [u32; 4]| P3Ext::from_basis_coefficients_slice(&a.map(P3BabyBear::from_u32)).unwrap();
+    let from_p3 = |e: P3Ext| -> [u32; 4] {
+        let s = BasedVectorSpace::<P3BabyBear>::as_basis_coefficients_slice(&e);
+        core::array::from_fn(|i| s[i].as_canonical_u32())
+    };
+    let p = baby_bear::P;
+    let p64 = p as u64;
+    let mut r = Rng(0xbb02_0200);
+
+    // Wide constructor bounds
+    assert_eq!(BabyBearExt4Wide::new(p64, 0, 0, 0), None);
+    assert_eq!(BabyBearExt4Wide::new(0, p64, 0, 0), None);
+    assert_eq!(BabyBearExt4Wide::new(0, 0, p64, 0), None);
+    assert_eq!(BabyBearExt4Wide::new(0, 0, 0, p64), None);
+    assert_eq!(BabyBearExt4Wide::new(0, 0, 0, 0), Some(BabyBearExt4Wide::ZERO));
+    assert_eq!(BabyBearExt4Wide::new(1, 0, 0, 0), Some(BabyBearExt4Wide::ONE));
+    assert_eq!(BabyBearExt4Wide::from_base(bb(7)).coords(), [7, 0, 0, 0]);
+
+    let edges = [0u32, 1, 2, p - 2, p - 1];
+    for &x in &edges {
+        for &y in &edges {
+            let bx = bb(x);
+            let by = bb(y);
+            let px = P3BabyBear::from_u32(x);
+            let py = P3BabyBear::from_u32(y);
+            assert_eq!(BabyBear::add_wide(x as u64, y as u64), bx.add(by).get() as u64);
+            assert_eq!(BabyBear::sub_wide(x as u64, y as u64), bx.sub(by).get() as u64);
+            assert_eq!(BabyBear::mul_wide(x as u64, y as u64), bx.mul(by).get() as u64);
+            assert_eq!(BabyBear::add_wide(x as u64, y as u64), (px + py).as_canonical_u32() as u64);
+            assert_eq!(BabyBear::sub_wide(x as u64, y as u64), (px - py).as_canonical_u32() as u64);
+            assert_eq!(BabyBear::mul_wide(x as u64, y as u64), (px * py).as_canonical_u32() as u64);
+        }
+    }
+
+    for _ in 0..N {
+        let a_arr = r.limbs_mod(p);
+        let b_arr = r.limbs_mod(p);
+        let s = r.limb_mod(p);
+        let a = bb4(a_arr);
+        let b = bb4(b_arr);
+        let bs = bb(s);
+        let wa = BabyBearExt4Wide::from_ext4(a);
+        let wb = BabyBearExt4Wide::from_ext4(b);
+        assert_eq!(wa.to_ext4(), a);
+        assert_eq!(BabyBearExt4Wide::new(a_arr[0] as u64, a_arr[1] as u64, a_arr[2] as u64, a_arr[3] as u64), Some(wa));
+        assert_eq!(BabyBear::add_wide(a_arr[0] as u64, b_arr[0] as u64), a.coords()[0].add(b.coords()[0]).get() as u64);
+        assert_eq!(BabyBear::sub_wide(a_arr[0] as u64, b_arr[0] as u64), a.coords()[0].sub(b.coords()[0]).get() as u64);
+        assert_eq!(BabyBear::mul_wide(a_arr[0] as u64, b_arr[0] as u64), a.coords()[0].mul(b.coords()[0]).get() as u64);
+
+        let pa = to_p3(a_arr);
+        let pb = to_p3(b_arr);
+        let ps = P3BabyBear::from_u32(s);
+        assert_eq!(wa.add(wb).to_ext4(), a.add(b));
+        assert_eq!(wa.sub(wb).to_ext4(), a.sub(b));
+        assert_eq!(wa.neg().to_ext4(), a.neg());
+        assert_eq!(wa.mul(wb).to_ext4(), a.mul(b));
+        assert_eq!(wa.square().to_ext4(), a.square());
+        assert_eq!(wa.mul_base(s as u64).to_ext4(), a.mul_base(bs));
+
+        assert_eq!(wa.add(wb).to_ext4().coords().map(|c| c.get()), from_p3(pa + pb));
+        assert_eq!(wa.sub(wb).to_ext4().coords().map(|c| c.get()), from_p3(pa - pb));
+        assert_eq!(wa.neg().to_ext4().coords().map(|c| c.get()), from_p3(-pa));
+        assert_eq!(wa.mul(wb).to_ext4().coords().map(|c| c.get()), from_p3(pa * pb));
+        assert_eq!(wa.square().to_ext4().coords().map(|c| c.get()), from_p3(pa * pa));
+        assert_eq!(wa.mul_base(s as u64).to_ext4().coords().map(|c| c.get()), from_p3(pa * ps));
+    }
+
+    // batch_inv_into for BabyBear and BabyBearExt4
+    let mut empty_out: [BabyBear; 0] = [];
+    let mut non_empty_out = [BabyBear::ZERO; 1];
+    assert!(BabyBear::batch_inv_into(&[], &mut empty_out));
+    assert!(!BabyBear::batch_inv_into(&[], &mut non_empty_out));
+    assert!(!BabyBear::batch_inv_into(&[bb(3), bb(5)], &mut non_empty_out));
+
+    let mut e_empty_out: [BabyBearExt4; 0] = [];
+    let mut e_non_empty_out = [BabyBearExt4::ZERO; 1];
+    assert!(BabyBearExt4::batch_inv_into(&[], &mut e_empty_out));
+    assert!(!BabyBearExt4::batch_inv_into(&[], &mut e_non_empty_out));
+    assert!(!BabyBearExt4::batch_inv_into(&[BabyBearExt4::ONE, BabyBearExt4::ONE], &mut e_non_empty_out));
+
+    for len in [1usize, 2, 3, 4, 5, 7, 8, 16, 63, 64, 65, 200] {
+        let xs: Vec<BabyBear> = (0..len).map(|_| {
+            let v = r.limb_mod(p);
+            bb(if v == 0 { 1 } else { v })
+        }).collect();
+        let mut out = vec![BabyBear::ZERO; len];
+        let mut inp = xs.clone();
+        let mut scratch = vec![BabyBear::ZERO; len];
+        assert!(BabyBear::batch_inv_into(&xs, &mut out));
+        assert!(BabyBear::batch_inv(&mut inp, &mut scratch));
+        assert_eq!(out, inp);
+        for i in 0..len {
+            assert_eq!(xs[i].mul(out[i]), BabyBear::ONE);
+        }
+        let mut with_zero = xs.clone();
+        with_zero[len / 2] = BabyBear::ZERO;
+        assert!(!BabyBear::batch_inv_into(&with_zero, &mut out));
+
+        let exs: Vec<BabyBearExt4> = (0..len).map(|_| {
+            let mut l = r.limbs_mod(p);
+            if l == [0; 4] { l[0] = 1; }
+            bb4(l)
+        }).collect();
+        let mut eout = vec![BabyBearExt4::ZERO; len];
+        let mut einp = exs.clone();
+        let mut escratch = vec![BabyBearExt4::ZERO; len];
+        assert!(BabyBearExt4::batch_inv_into(&exs, &mut eout));
+        assert!(BabyBearExt4::batch_inv(&mut einp, &mut escratch));
+        assert_eq!(eout, einp);
+        for i in 0..len {
+            assert_eq!(exs[i].mul(eout[i]), BabyBearExt4::ONE);
+        }
+        let mut ezero = exs.clone();
+        ezero[len / 2] = BabyBearExt4::ZERO;
+        assert!(!BabyBearExt4::batch_inv_into(&ezero, &mut eout));
+    }
+
+    // 100,000 elements through batch_inv_into for both BabyBear and BabyBearExt4
+    let big: Vec<BabyBear> = (0..N).map(|_| {
+        let v = r.limb_mod(p);
+        bb(if v == 0 { 1 } else { v })
+    }).collect();
+    let mut big_out = vec![BabyBear::ZERO; N];
+    assert!(BabyBear::batch_inv_into(&big, &mut big_out));
+    for i in 0..N {
+        assert_eq!(big[i].mul(big_out[i]), BabyBear::ONE);
+    }
+    let ebig: Vec<BabyBearExt4> = (0..N).map(|_| {
+        let mut l = r.limbs_mod(p);
+        if l == [0; 4] { l[0] = 1; }
+        bb4(l)
+    }).collect();
+    let mut ebig_out = vec![BabyBearExt4::ZERO; N];
+    assert!(BabyBearExt4::batch_inv_into(&ebig, &mut ebig_out));
+    for i in 0..N {
+        assert_eq!(ebig[i].mul(ebig_out[i]), BabyBearExt4::ONE);
+    }
+}
+
+#[test]
+fn koala_bear_wide_and_batch_inv_into_100k() {
+    use solmath_fields::KoalaBearExt4Wide;
+    type P3Ext = BinomialExtensionField<P3KoalaBear, 4>;
+    let to_p3 = |a: [u32; 4]| P3Ext::from_basis_coefficients_slice(&a.map(P3KoalaBear::from_u32)).unwrap();
+    let from_p3 = |e: P3Ext| -> [u32; 4] {
+        let s = BasedVectorSpace::<P3KoalaBear>::as_basis_coefficients_slice(&e);
+        core::array::from_fn(|i| s[i].as_canonical_u32())
+    };
+    let p = koala_bear::P;
+    let p64 = p as u64;
+    let mut r = Rng(0x7b02_0200);
+
+    // Wide constructor bounds
+    assert_eq!(KoalaBearExt4Wide::new(p64, 0, 0, 0), None);
+    assert_eq!(KoalaBearExt4Wide::new(0, p64, 0, 0), None);
+    assert_eq!(KoalaBearExt4Wide::new(0, 0, p64, 0), None);
+    assert_eq!(KoalaBearExt4Wide::new(0, 0, 0, p64), None);
+    assert_eq!(KoalaBearExt4Wide::new(0, 0, 0, 0), Some(KoalaBearExt4Wide::ZERO));
+    assert_eq!(KoalaBearExt4Wide::new(1, 0, 0, 0), Some(KoalaBearExt4Wide::ONE));
+    assert_eq!(KoalaBearExt4Wide::from_base(kb(7)).coords(), [7, 0, 0, 0]);
+
+    let edges = [0u32, 1, 2, p - 2, p - 1];
+    for &x in &edges {
+        for &y in &edges {
+            let bx = kb(x);
+            let by = kb(y);
+            let px = P3KoalaBear::from_u32(x);
+            let py = P3KoalaBear::from_u32(y);
+            assert_eq!(KoalaBear::add_wide(x as u64, y as u64), bx.add(by).get() as u64);
+            assert_eq!(KoalaBear::sub_wide(x as u64, y as u64), bx.sub(by).get() as u64);
+            assert_eq!(KoalaBear::mul_wide(x as u64, y as u64), bx.mul(by).get() as u64);
+            assert_eq!(KoalaBear::add_wide(x as u64, y as u64), (px + py).as_canonical_u32() as u64);
+            assert_eq!(KoalaBear::sub_wide(x as u64, y as u64), (px - py).as_canonical_u32() as u64);
+            assert_eq!(KoalaBear::mul_wide(x as u64, y as u64), (px * py).as_canonical_u32() as u64);
+        }
+    }
+
+    for _ in 0..N {
+        let a_arr = r.limbs_mod(p);
+        let b_arr = r.limbs_mod(p);
+        let s = r.limb_mod(p);
+        let a = kb4(a_arr);
+        let b = kb4(b_arr);
+        let bs = kb(s);
+        let wa = KoalaBearExt4Wide::from_ext4(a);
+        let wb = KoalaBearExt4Wide::from_ext4(b);
+        assert_eq!(wa.to_ext4(), a);
+        assert_eq!(KoalaBearExt4Wide::new(a_arr[0] as u64, a_arr[1] as u64, a_arr[2] as u64, a_arr[3] as u64), Some(wa));
+        assert_eq!(KoalaBear::add_wide(a_arr[0] as u64, b_arr[0] as u64), a.coords()[0].add(b.coords()[0]).get() as u64);
+        assert_eq!(KoalaBear::sub_wide(a_arr[0] as u64, b_arr[0] as u64), a.coords()[0].sub(b.coords()[0]).get() as u64);
+        assert_eq!(KoalaBear::mul_wide(a_arr[0] as u64, b_arr[0] as u64), a.coords()[0].mul(b.coords()[0]).get() as u64);
+
+        let pa = to_p3(a_arr);
+        let pb = to_p3(b_arr);
+        let ps = P3KoalaBear::from_u32(s);
+        assert_eq!(wa.add(wb).to_ext4(), a.add(b));
+        assert_eq!(wa.sub(wb).to_ext4(), a.sub(b));
+        assert_eq!(wa.neg().to_ext4(), a.neg());
+        assert_eq!(wa.mul(wb).to_ext4(), a.mul(b));
+        assert_eq!(wa.square().to_ext4(), a.square());
+        assert_eq!(wa.mul_base(s as u64).to_ext4(), a.mul_base(bs));
+
+        assert_eq!(wa.add(wb).to_ext4().coords().map(|c| c.get()), from_p3(pa + pb));
+        assert_eq!(wa.sub(wb).to_ext4().coords().map(|c| c.get()), from_p3(pa - pb));
+        assert_eq!(wa.neg().to_ext4().coords().map(|c| c.get()), from_p3(-pa));
+        assert_eq!(wa.mul(wb).to_ext4().coords().map(|c| c.get()), from_p3(pa * pb));
+        assert_eq!(wa.square().to_ext4().coords().map(|c| c.get()), from_p3(pa * pa));
+        assert_eq!(wa.mul_base(s as u64).to_ext4().coords().map(|c| c.get()), from_p3(pa * ps));
+    }
+
+    // batch_inv_into for KoalaBear and KoalaBearExt4
+    let mut empty_out: [KoalaBear; 0] = [];
+    let mut non_empty_out = [KoalaBear::ZERO; 1];
+    assert!(KoalaBear::batch_inv_into(&[], &mut empty_out));
+    assert!(!KoalaBear::batch_inv_into(&[], &mut non_empty_out));
+    assert!(!KoalaBear::batch_inv_into(&[kb(3), kb(5)], &mut non_empty_out));
+
+    let mut e_empty_out: [KoalaBearExt4; 0] = [];
+    let mut e_non_empty_out = [KoalaBearExt4::ZERO; 1];
+    assert!(KoalaBearExt4::batch_inv_into(&[], &mut e_empty_out));
+    assert!(!KoalaBearExt4::batch_inv_into(&[], &mut e_non_empty_out));
+    assert!(!KoalaBearExt4::batch_inv_into(&[KoalaBearExt4::ONE, KoalaBearExt4::ONE], &mut e_non_empty_out));
+
+    for len in [1usize, 2, 3, 4, 5, 7, 8, 16, 63, 64, 65, 200] {
+        let xs: Vec<KoalaBear> = (0..len).map(|_| {
+            let v = r.limb_mod(p);
+            kb(if v == 0 { 1 } else { v })
+        }).collect();
+        let mut out = vec![KoalaBear::ZERO; len];
+        let mut inp = xs.clone();
+        let mut scratch = vec![KoalaBear::ZERO; len];
+        assert!(KoalaBear::batch_inv_into(&xs, &mut out));
+        assert!(KoalaBear::batch_inv(&mut inp, &mut scratch));
+        assert_eq!(out, inp);
+        for i in 0..len {
+            assert_eq!(xs[i].mul(out[i]), KoalaBear::ONE);
+        }
+        let mut with_zero = xs.clone();
+        with_zero[len / 2] = KoalaBear::ZERO;
+        assert!(!KoalaBear::batch_inv_into(&with_zero, &mut out));
+
+        let exs: Vec<KoalaBearExt4> = (0..len).map(|_| {
+            let mut l = r.limbs_mod(p);
+            if l == [0; 4] { l[0] = 1; }
+            kb4(l)
+        }).collect();
+        let mut eout = vec![KoalaBearExt4::ZERO; len];
+        let mut einp = exs.clone();
+        let mut escratch = vec![KoalaBearExt4::ZERO; len];
+        assert!(KoalaBearExt4::batch_inv_into(&exs, &mut eout));
+        assert!(KoalaBearExt4::batch_inv(&mut einp, &mut escratch));
+        assert_eq!(eout, einp);
+        for i in 0..len {
+            assert_eq!(exs[i].mul(eout[i]), KoalaBearExt4::ONE);
+        }
+        let mut ezero = exs.clone();
+        ezero[len / 2] = KoalaBearExt4::ZERO;
+        assert!(!KoalaBearExt4::batch_inv_into(&ezero, &mut eout));
+    }
+
+    // 100,000 elements through batch_inv_into for both KoalaBear and KoalaBearExt4
+    let big: Vec<KoalaBear> = (0..N).map(|_| {
+        let v = r.limb_mod(p);
+        kb(if v == 0 { 1 } else { v })
+    }).collect();
+    let mut big_out = vec![KoalaBear::ZERO; N];
+    assert!(KoalaBear::batch_inv_into(&big, &mut big_out));
+    for i in 0..N {
+        assert_eq!(big[i].mul(big_out[i]), KoalaBear::ONE);
+    }
+    let ebig: Vec<KoalaBearExt4> = (0..N).map(|_| {
+        let mut l = r.limbs_mod(p);
+        if l == [0; 4] { l[0] = 1; }
+        kb4(l)
+    }).collect();
+    let mut ebig_out = vec![KoalaBearExt4::ZERO; N];
+    assert!(KoalaBearExt4::batch_inv_into(&ebig, &mut ebig_out));
+    for i in 0..N {
+        assert_eq!(ebig[i].mul(ebig_out[i]), KoalaBearExt4::ONE);
+    }
+}
