@@ -379,6 +379,8 @@ impl Decic {
     /// product of the `F`-norms `a^2 - 11 * b^2`, storing `(prefix, norm)` in
     /// `scratch[i]`. Returns `false` (leaving `vals` unchanged) if
     /// `scratch.len() < vals.len()` or if any entry of `vals` is zero.
+    /// Overwrites `vals` in place; for the out-of-place form that writes
+    /// inverses into `out`, use [`Decic::batch_inv_into`].
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -408,6 +410,56 @@ impl Decic {
             vals[j] = Self {
                 lo: vals[j].lo.mul(inv_norm),
                 hi: vals[j].hi.mul(inv_norm).neg(),
+            };
+        }
+        true
+    }
+
+    /// Invert every element of `xs` into `out` using norm-based Montgomery
+    /// batch inversion into `F = Quintic`, using `out` as scratch so no
+    /// separate scratch buffer is needed.
+    ///
+    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
+    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
+    /// For the in-place form that overwrites its first argument, use
+    /// [`Decic::batch_inv`].
+    ///
+    /// ```
+    /// use solmath_fields::{BabyBearExt10, BabyBearExt5};
+    /// let e = BabyBearExt10::new(BabyBearExt5([1, 2, 3, 4, 5]), BabyBearExt5([6, 7, 8, 9, 10]));
+    /// let xs = [e];
+    /// let mut out = [BabyBearExt10::ZERO; 1];
+    /// assert!(BabyBearExt10::batch_inv_into(&xs, &mut out));
+    /// assert_eq!(xs[0].mul(out[0]), BabyBearExt10::ONE);
+    /// ```
+    pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
+        let n = xs.len();
+        if out.len() != n {
+            return false;
+        }
+        if n == 0 {
+            return true;
+        }
+        let mut acc = F::ONE;
+        let mut i = 0usize;
+        while i < n {
+            let norm = norm_sq_diff(xs[i].lo, xs[i].hi);
+            out[i] = Self { lo: acc, hi: norm };
+            acc = acc.mul(norm);
+            i = i.wrapping_add(1);
+        }
+        let mut inv_acc = match inv_f(acc) {
+            Some(v) => v,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let inv_norm = out[j].lo.mul(inv_acc);
+            inv_acc = inv_acc.mul(out[j].hi);
+            out[j] = Self {
+                lo: xs[j].lo.mul(inv_norm),
+                hi: xs[j].hi.mul(inv_norm).neg(),
             };
         }
         true

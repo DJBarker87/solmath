@@ -901,3 +901,122 @@ fn koala_bear_decic_differential_and_axioms() {
         assert_eq!(gam.hi, kb_quintic::ordinary_sample_f(&b1));
     }
 }
+
+#[test]
+fn ext5_ext10_batch_inv_into_matches_batch_inv() {
+    let mut r = Rng(0x5011_0200);
+    // BabyBearExt5
+    {
+        let mut empty: [BabyBearExt5; 0] = [];
+        let mut one = [BabyBearExt5::ZERO; 1];
+        assert!(BabyBearExt5::batch_inv_into(&[], &mut empty));
+        assert!(!BabyBearExt5::batch_inv_into(&[], &mut one));
+        assert!(!BabyBearExt5::batch_inv_into(&[BabyBearExt5::ONE, BabyBearExt5::ONE], &mut one));
+        for len in [1usize, 2, 7, 16, 64] {
+            let xs: Vec<BabyBearExt5> = (0..len)
+                .map(|_| {
+                    let mut l = r.limbs_mod::<5>(BB_P);
+                    if l == [0; 5] {
+                        l[0] = 1;
+                    }
+                    BabyBearExt5(l)
+                })
+                .collect();
+            let mut out = vec![BabyBearExt5::ZERO; len];
+            let mut inp = xs.clone();
+            let mut scratch = vec![BabyBearExt5::ZERO; len];
+            assert!(BabyBearExt5::batch_inv_into(&xs, &mut out));
+            assert!(BabyBearExt5::batch_inv(&mut inp, &mut scratch));
+            assert_eq!(out, inp);
+            let mut with_zero = xs.clone();
+            with_zero[len / 2] = BabyBearExt5::ZERO;
+            assert!(!BabyBearExt5::batch_inv_into(&with_zero, &mut out));
+        }
+    }
+    // BabyBearExt10
+    {
+        let mut empty: [BabyBearExt10; 0] = [];
+        let mut one = [BabyBearExt10::ZERO; 1];
+        assert!(BabyBearExt10::batch_inv_into(&[], &mut empty));
+        assert!(!BabyBearExt10::batch_inv_into(&[], &mut one));
+        assert!(!BabyBearExt10::batch_inv_into(&[BabyBearExt10::ONE, BabyBearExt10::ONE], &mut one));
+        for len in [1usize, 2, 7, 16, 64] {
+            let xs: Vec<BabyBearExt10> = (0..len)
+                .map(|_| {
+                    let mut a = r.limbs_mod::<5>(BB_P);
+                    let b = r.limbs_mod::<5>(BB_P);
+                    if a == [0; 5] && b == [0; 5] {
+                        a[0] = 1;
+                    }
+                    BabyBearExt10::new(BabyBearExt5(a), BabyBearExt5(b))
+                })
+                .collect();
+            let mut out = vec![BabyBearExt10::ZERO; len];
+            let mut inp = xs.clone();
+            let mut scratch = vec![BabyBearExt10::ZERO; len];
+            assert!(BabyBearExt10::batch_inv_into(&xs, &mut out));
+            assert!(BabyBearExt10::batch_inv(&mut inp, &mut scratch));
+            assert_eq!(out, inp);
+            let mut with_zero = xs.clone();
+            with_zero[len / 2] = BabyBearExt10::ZERO;
+            assert!(!BabyBearExt10::batch_inv_into(&with_zero, &mut out));
+        }
+    }
+    // KoalaBearExt5
+    {
+        let mut empty: [KoalaBearExt5; 0] = [];
+        let mut one = [KoalaBearExt5::ZERO; 1];
+        assert!(KoalaBearExt5::batch_inv_into(&[], &mut empty));
+        assert!(!KoalaBearExt5::batch_inv_into(&[], &mut one));
+        assert!(!KoalaBearExt5::batch_inv_into(&[KoalaBearExt5::ONE, KoalaBearExt5::ONE], &mut one));
+        for len in [1usize, 2, 7, 16, 64] {
+            let xs: Vec<KoalaBearExt5> = (0..len)
+                .map(|_| {
+                    let mut l = r.limbs_mod::<5>(KB_P);
+                    if l == [0; 5] {
+                        l[0] = 1;
+                    }
+                    KoalaBearExt5(l)
+                })
+                .collect();
+            let mut out = vec![KoalaBearExt5::ZERO; len];
+            let mut inp = xs.clone();
+            let mut scratch = vec![KoalaBearExt5::ZERO; len];
+            assert!(KoalaBearExt5::batch_inv_into(&xs, &mut out));
+            assert!(KoalaBearExt5::batch_inv(&mut inp, &mut scratch));
+            assert_eq!(out, inp);
+            let mut with_zero = xs.clone();
+            with_zero[len / 2] = KoalaBearExt5::ZERO;
+            assert!(!KoalaBearExt5::batch_inv_into(&with_zero, &mut out));
+        }
+    }
+    // KoalaBearExt10
+    {
+        let mut empty: [KoalaBearExt10; 0] = [];
+        let mut one = [KoalaBearExt10::ZERO; 1];
+        assert!(KoalaBearExt10::batch_inv_into(&[], &mut empty));
+        assert!(!KoalaBearExt10::batch_inv_into(&[], &mut one));
+        assert!(!KoalaBearExt10::batch_inv_into(&[KoalaBearExt10::ONE, KoalaBearExt10::ONE], &mut one));
+        for len in [1usize, 2, 7, 16, 64] {
+            let xs: Vec<KoalaBearExt10> = (0..len)
+                .map(|_| {
+                    let mut a = r.limbs_mod::<5>(KB_P);
+                    let b = r.limbs_mod::<5>(KB_P);
+                    if a == [0; 5] && b == [0; 5] {
+                        a[0] = 1;
+                    }
+                    KoalaBearExt10::new(KoalaBearExt5(a), KoalaBearExt5(b))
+                })
+                .collect();
+            let mut out = vec![KoalaBearExt10::ZERO; len];
+            let mut inp = xs.clone();
+            let mut scratch = vec![KoalaBearExt10::ZERO; len];
+            assert!(KoalaBearExt10::batch_inv_into(&xs, &mut out));
+            assert!(KoalaBearExt10::batch_inv(&mut inp, &mut scratch));
+            assert_eq!(out, inp);
+            let mut with_zero = xs.clone();
+            with_zero[len / 2] = KoalaBearExt10::ZERO;
+            assert!(!KoalaBearExt10::batch_inv_into(&with_zero, &mut out));
+        }
+    }
+}

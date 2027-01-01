@@ -234,6 +234,7 @@ pub unsafe extern "C" fn entrypoint(input: *const u8) -> u64 {
         560..=579 => p3_gl((op - 560) as u8, n, &i),
         580..=601 => p3_gl_hash((op - 580) as u8, n, &i),
         602..=603 => gl_ref((op - 602) as u8, n, &i),
+        610..=619 => ours_v020_merged((op - 610) as u8, n, &i),
         _ => false,
     };
     if ok {
@@ -2097,6 +2098,196 @@ fn gl_ref(k: u8, n: u32, i: &In) -> bool {
         1 => {
             let mut q = [i.w64(0), i.w64(1), i.w64(2), i.w64(3), i.w64(4)];
             chain!(n, q, black_box(q));
+        }
+        _ => return false,
+    }
+    true
+}
+
+#[inline(never)]
+fn ours_v020_merged(k: u8, n: u32, i: &In) -> bool {
+    use solmath_fields::goldilocks::poseidon2 as gp;
+    use solmath_fields::{
+        BabyBearExt10, BabyBearExt5, Goldilocks, GoldilocksExt2, GoldilocksExt5, KoalaBearExt10,
+        KoalaBearExt5,
+    };
+    match k {
+        0 => {
+            let xs: Vec<BabyBearExt5> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.s(5 * j);
+                    BabyBearExt5([if c0 == 0 { 1 } else { c0 }, i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)])
+                })
+                .collect();
+            let mut out = alloc::vec![BabyBearExt5::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !BabyBearExt5::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&out);
+        }
+        1 => {
+            let xs: Vec<BabyBearExt10> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.s(10 * j);
+                    BabyBearExt10::new(
+                        BabyBearExt5([if c0 == 0 { 1 } else { c0 }, i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                        BabyBearExt5([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                    )
+                })
+                .collect();
+            let mut out = alloc::vec![BabyBearExt10::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !BabyBearExt10::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&out);
+        }
+        2 => {
+            let xs: Vec<KoalaBearExt5> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.s(5 * j);
+                    KoalaBearExt5([if c0 == 0 { 1 } else { c0 }, i.s(5 * j + 1), i.s(5 * j + 2), i.s(5 * j + 3), i.s(5 * j + 4)])
+                })
+                .collect();
+            let mut out = alloc::vec![KoalaBearExt5::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !KoalaBearExt5::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&out);
+        }
+        3 => {
+            let xs: Vec<KoalaBearExt10> = (0..BATCH_LEN)
+                .map(|j| {
+                    let c0 = i.s(10 * j);
+                    KoalaBearExt10::new(
+                        KoalaBearExt5([if c0 == 0 { 1 } else { c0 }, i.s(10 * j + 1), i.s(10 * j + 2), i.s(10 * j + 3), i.s(10 * j + 4)]),
+                        KoalaBearExt5([i.s(10 * j + 5), i.s(10 * j + 6), i.s(10 * j + 7), i.s(10 * j + 8), i.s(10 * j + 9)]),
+                    )
+                })
+                .collect();
+            let mut out = alloc::vec![KoalaBearExt10::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !KoalaBearExt10::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&out);
+        }
+        4 => {
+            let xs: Vec<Goldilocks> = (0..BATCH_LEN)
+                .map(|j| {
+                    let v = i.w64(j);
+                    Goldilocks::reduce(if v == 0 { 1 } else { v })
+                })
+                .collect();
+            let mut out = alloc::vec![Goldilocks::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !Goldilocks::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&out);
+        }
+        5 => {
+            let xs: Vec<GoldilocksExt2> = (0..BATCH_LEN)
+                .map(|j| {
+                    let v0 = i.w64(2 * j);
+                    GoldilocksExt2::new(
+                        Goldilocks::reduce(if v0 == 0 { 1 } else { v0 }),
+                        Goldilocks::reduce(i.w64(2 * j + 1)),
+                    )
+                })
+                .collect();
+            let mut out = alloc::vec![GoldilocksExt2::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !GoldilocksExt2::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&out);
+        }
+        6 => {
+            let xs: Vec<GoldilocksExt5> = (0..BATCH_LEN)
+                .map(|j| {
+                    let v0 = i.w64(5 * j);
+                    GoldilocksExt5::new(
+                        Goldilocks::reduce(if v0 == 0 { 1 } else { v0 }),
+                        Goldilocks::reduce(i.w64(5 * j + 1)),
+                        Goldilocks::reduce(i.w64(5 * j + 2)),
+                        Goldilocks::reduce(i.w64(5 * j + 3)),
+                        Goldilocks::reduce(i.w64(5 * j + 4)),
+                    )
+                })
+                .collect();
+            let mut out = alloc::vec![GoldilocksExt5::ZERO; BATCH_LEN];
+            for _ in 0..n {
+                if !GoldilocksExt5::batch_inv_into(black_box(&xs[..]), &mut out[..]) {
+                    return false;
+                }
+            }
+            let _ = black_box(&out);
+        }
+        7 => {
+            let leaf: [Goldilocks; 4] = core::array::from_fn(|j| Goldilocks::reduce(i.w64(j)));
+            let sib: [[Goldilocks; 4]; 20] =
+                core::array::from_fn(|j| core::array::from_fn(|k| Goldilocks::reduce(i.w64(j + k + 4))));
+            let root = gp::w8::merkle::root_from_path(&leaf, MERKLE_IDX as u64, &sib);
+            let mut ok = true;
+            for _ in 0..n {
+                ok &= gp::w8::merkle::verify_path(
+                    black_box(&root),
+                    black_box(&leaf),
+                    MERKLE_IDX as u64,
+                    black_box(&sib[..]),
+                    20,
+                );
+            }
+            if !ok {
+                return false;
+            }
+        }
+        8 => {
+            let leaf: [Goldilocks; 4] = core::array::from_fn(|j| Goldilocks::reduce(i.w64(j)));
+            let sib: [[Goldilocks; 4]; 20] =
+                core::array::from_fn(|j| core::array::from_fn(|k| Goldilocks::reduce(i.w64(j + k + 4))));
+            let root = gp::w12::merkle::root_from_path(&leaf, MERKLE_IDX as u64, &sib);
+            let mut ok = true;
+            for _ in 0..n {
+                ok &= gp::w12::merkle::verify_path(
+                    black_box(&root),
+                    black_box(&leaf),
+                    MERKLE_IDX as u64,
+                    black_box(&sib[..]),
+                    20,
+                );
+            }
+            if !ok {
+                return false;
+            }
+        }
+        9 => {
+            let leaf: [Goldilocks; 4] = core::array::from_fn(|j| Goldilocks::reduce(i.w64(j)));
+            let sib: [[Goldilocks; 4]; 20] =
+                core::array::from_fn(|j| core::array::from_fn(|k| Goldilocks::reduce(i.w64(j + k + 4))));
+            let root = gp::w16::merkle::root_from_path(&leaf, MERKLE_IDX as u64, &sib);
+            let mut ok = true;
+            for _ in 0..n {
+                ok &= gp::w16::merkle::verify_path(
+                    black_box(&root),
+                    black_box(&leaf),
+                    MERKLE_IDX as u64,
+                    black_box(&sib[..]),
+                    20,
+                );
+            }
+            if !ok {
+                return false;
+            }
         }
         _ => return false,
     }

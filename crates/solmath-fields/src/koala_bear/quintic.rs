@@ -736,7 +736,9 @@ impl Quintic {
     /// caller-provided `scratch` (length at least `vals.len()`).
     ///
     /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
-    /// or if any entry of `vals` is zero.
+    /// or if any entry of `vals` is zero. Overwrites `vals` in place; for the
+    /// out-of-place form that writes inverses into `out`, use
+    /// [`Quintic::batch_inv_into`].
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -763,6 +765,50 @@ impl Quintic {
             let cur = vals[j];
             vals[j] = scratch[j].mul(inv);
             inv = inv.mul(cur);
+        }
+        true
+    }
+
+    /// Invert every element of `xs` into `out` using Montgomery's trick, using
+    /// `out` as scratch so no separate scratch buffer is needed.
+    ///
+    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
+    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
+    /// For the in-place form that overwrites its first argument, use
+    /// [`Quintic::batch_inv`].
+    ///
+    /// ```
+    /// use solmath_fields::KoalaBearExt5;
+    /// let xs = [KoalaBearExt5([1, 2, 3, 4, 5]), KoalaBearExt5([7, 0, 1, 2, 3])];
+    /// let mut out = [KoalaBearExt5::ZERO; 2];
+    /// assert!(KoalaBearExt5::batch_inv_into(&xs, &mut out));
+    /// assert_eq!(xs[0].mul(out[0]), KoalaBearExt5::ONE);
+    /// assert_eq!(xs[1].mul(out[1]), KoalaBearExt5::ONE);
+    /// ```
+    pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
+        let n = xs.len();
+        if out.len() != n {
+            return false;
+        }
+        if n == 0 {
+            return true;
+        }
+        let mut acc = Self::ONE;
+        let mut i = 0usize;
+        while i < n {
+            out[i] = acc;
+            acc = acc.mul(xs[i]);
+            i = i.wrapping_add(1);
+        }
+        let mut inv = match inv_f(acc) {
+            Some(v) => v,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            out[j] = out[j].mul(inv);
+            inv = inv.mul(xs[j]);
         }
         true
     }

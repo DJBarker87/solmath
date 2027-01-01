@@ -2144,3 +2144,94 @@ fn goldilocks_poseidon2_matches_plonky3() {
         );
     }
 }
+
+#[test]
+fn goldilocks_batch_inv_into_matches_batch_inv() {
+    let mut r = Rng(2027);
+    // Base Goldilocks
+    let mut empty_out: [Goldilocks; 0] = [];
+    let mut one_out = [Goldilocks::ZERO; 1];
+    assert!(Goldilocks::batch_inv_into(&[], &mut empty_out));
+    assert!(!Goldilocks::batch_inv_into(&[], &mut one_out));
+    assert!(!Goldilocks::batch_inv_into(&[gl(3), gl(5)], &mut one_out));
+    for len in [1usize, 2, 3, 7, 16, 64] {
+        let xs: Vec<Goldilocks> = (0..len)
+            .map(|_| {
+                let v = r.limb_gl();
+                gl(if v == 0 { 1 } else { v })
+            })
+            .collect();
+        let mut out = vec![Goldilocks::ZERO; len];
+        let mut inp = xs.clone();
+        let mut scratch = vec![Goldilocks::ZERO; len];
+        assert!(Goldilocks::batch_inv_into(&xs, &mut out));
+        assert!(Goldilocks::batch_inv(&mut inp, &mut scratch));
+        assert_eq!(out, inp);
+        for i in 0..len {
+            assert_eq!(xs[i].mul(out[i]), Goldilocks::ONE);
+        }
+        let mut with_zero = xs.clone();
+        with_zero[len / 2] = Goldilocks::ZERO;
+        assert!(!Goldilocks::batch_inv_into(&with_zero, &mut out));
+    }
+
+    // GoldilocksExt2
+    let mut e2_empty: [GoldilocksExt2; 0] = [];
+    let mut e2_one = [GoldilocksExt2::ZERO; 1];
+    assert!(GoldilocksExt2::batch_inv_into(&[], &mut e2_empty));
+    assert!(!GoldilocksExt2::batch_inv_into(&[], &mut e2_one));
+    assert!(!GoldilocksExt2::batch_inv_into(&[GoldilocksExt2::ONE, GoldilocksExt2::ONE], &mut e2_one));
+    for len in [1usize, 2, 5, 16, 64] {
+        let xs: Vec<GoldilocksExt2> = (0..len)
+            .map(|_| {
+                let mut l = r.limbs_gl::<2>();
+                if l == [0; 2] {
+                    l[0] = 1;
+                }
+                gl2(l)
+            })
+            .collect();
+        let mut out = vec![GoldilocksExt2::ZERO; len];
+        let mut inp = xs.clone();
+        let mut scratch = vec![GoldilocksExt2::ZERO; len];
+        assert!(GoldilocksExt2::batch_inv_into(&xs, &mut out));
+        assert!(GoldilocksExt2::batch_inv(&mut inp, &mut scratch));
+        assert_eq!(out, inp);
+        for i in 0..len {
+            assert_eq!(xs[i].mul(out[i]), GoldilocksExt2::ONE);
+        }
+        let mut with_zero = xs.clone();
+        with_zero[len / 2] = GoldilocksExt2::ZERO;
+        assert!(!GoldilocksExt2::batch_inv_into(&with_zero, &mut out));
+    }
+
+    // GoldilocksExt5
+    let mut e5_empty: [GoldilocksExt5; 0] = [];
+    let mut e5_one = [GoldilocksExt5::ZERO; 1];
+    assert!(GoldilocksExt5::batch_inv_into(&[], &mut e5_empty));
+    assert!(!GoldilocksExt5::batch_inv_into(&[], &mut e5_one));
+    assert!(!GoldilocksExt5::batch_inv_into(&[GoldilocksExt5::ONE, GoldilocksExt5::ONE], &mut e5_one));
+    for len in [1usize, 2, 5, 16, 64] {
+        let xs: Vec<GoldilocksExt5> = (0..len)
+            .map(|_| {
+                let mut l = r.limbs_gl::<5>();
+                if l == [0; 5] {
+                    l[0] = 1;
+                }
+                gl5(l)
+            })
+            .collect();
+        let mut out = vec![GoldilocksExt5::ZERO; len];
+        let mut inp = xs.clone();
+        let mut scratch = vec![GoldilocksExt5::ZERO; len];
+        assert!(GoldilocksExt5::batch_inv_into(&xs, &mut out));
+        assert!(GoldilocksExt5::batch_inv(&mut inp, &mut scratch));
+        assert_eq!(out, inp);
+        for i in 0..len {
+            assert_eq!(xs[i].mul(out[i]), GoldilocksExt5::ONE);
+        }
+        let mut with_zero = xs.clone();
+        with_zero[len / 2] = GoldilocksExt5::ZERO;
+        assert!(!GoldilocksExt5::batch_inv_into(&with_zero, &mut out));
+    }
+}

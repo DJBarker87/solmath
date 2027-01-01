@@ -1,6 +1,8 @@
 //! Tests pinning documented Poseidon2 hash/compress layout identities and
 //! single-block domain separation.
-use solmath_fields::{baby_bear, koala_bear, poseidon2, BabyBear, KoalaBear, M31, P};
+use solmath_fields::{
+    baby_bear, goldilocks, koala_bear, poseidon2, BabyBear, Goldilocks, KoalaBear, M31, P,
+};
 
 #[test]
 fn hash8_equals_compress_w16_baby_bear() {
@@ -548,6 +550,95 @@ fn merkle_w24_node_domain_blocks_single_block_leaf_forgery() {
         use koala_bear::poseidon2::w24::merkle;
         let zeros = [KoalaBear::ZERO; 8];
         assert_ne!(merkle::leaf(KoalaBear::ZERO, &[]), merkle::node(&zeros, &zeros));
+        assert_ne!(merkle::leaf(merkle::LEAF_DOMAIN, &[]), merkle::node(&zeros, &zeros));
+    }
+}
+
+#[test]
+fn merkle_goldilocks_all_three_widths_and_forgeries() {
+    let g = |v: u64| Goldilocks::reduce(v);
+
+    // Width 8: valid depth-4 tree, wrong depth / wrong index / wrong root rejected,
+    // plus 4-element leaf length-extension forgery rejected by fixed-depth verify_path.
+    {
+        use goldilocks::poseidon2::w8::merkle;
+        let d = g(42);
+        let x: [Goldilocks; 4] = core::array::from_fn(|i| g((i as u64) + 1));
+        let leaf0 = merkle::leaf(d, &x);
+        let leaf1 = merkle::leaf(d, &[g(99)]);
+        let leaf2 = merkle::leaf(d, &[g(100)]);
+        let leaf3 = merkle::leaf(d, &[g(101)]);
+        let n01 = merkle::node(&leaf0, &leaf1);
+        let n23 = merkle::node(&leaf2, &leaf3);
+        let root = merkle::node(&n01, &n23);
+        let depth = 2usize;
+
+        assert!(merkle::verify_path(&root, &leaf0, 0, &[leaf1, n23], depth));
+        assert!(merkle::verify_path(&root, &leaf1, 1, &[leaf0, n23], depth));
+        assert!(merkle::verify_path(&root, &leaf2, 2, &[leaf3, n01], depth));
+        assert!(merkle::verify_path(&root, &leaf3, 3, &[leaf2, n01], depth));
+        // Non-canonical index (>= 2^depth) rejected.
+        assert!(!merkle::verify_path(&root, &leaf0, 4, &[leaf1, n23], depth));
+        // Wrong depth rejected.
+        assert!(!merkle::verify_path(&root, &leaf0, 0, &[leaf1, n23], 3));
+        // Tampered root rejected.
+        let mut bad_root = root;
+        bad_root[0] = bad_root[0].add(Goldilocks::ONE);
+        assert!(!merkle::verify_path(&bad_root, &leaf0, 0, &[leaf1, n23], depth));
+
+        // Width-8 4-element forgery: hash(d, &x) == compress(&x, &[d, 4, 0, 0]).
+        let forged_sib = [d, g(4), Goldilocks::ZERO, Goldilocks::ZERO];
+        let forged_path = [forged_sib, leaf1, n23];
+        assert_eq!(merkle::root_from_path(&x, 0, &forged_path), root);
+        assert!(!merkle::verify_path(&root, &x, 0, &forged_path, depth));
+        // Truncated internal node as leaf rejected by depth check.
+        assert_eq!(merkle::root_from_path(&n01, 0, &[n23]), root);
+        assert!(!merkle::verify_path(&root, &n01, 0, &[n23], depth));
+    }
+
+    // Width 12: NODE_DOMAIN in lane 11 separates nodes from single-block leaves, plus verify_path checks.
+    {
+        use goldilocks::poseidon2::w12::merkle;
+        assert_ne!(merkle::LEAF_DOMAIN, merkle::NODE_DOMAIN);
+        assert_ne!(merkle::LEAF_DOMAIN, Goldilocks::ZERO);
+        assert_ne!(merkle::NODE_DOMAIN, Goldilocks::ZERO);
+
+        let l0 = merkle::leaf(merkle::LEAF_DOMAIN, &[g(1), g(2)]);
+        let l1 = merkle::leaf(merkle::LEAF_DOMAIN, &[g(3), g(4)]);
+        let l2 = merkle::leaf(merkle::LEAF_DOMAIN, &[g(5), g(6)]);
+        let l3 = merkle::leaf(merkle::LEAF_DOMAIN, &[g(7), g(8)]);
+        let n01 = merkle::node(&l0, &l1);
+        let n23 = merkle::node(&l2, &l3);
+        let root = merkle::node(&n01, &n23);
+        assert!(merkle::verify_path(&root, &l0, 0, &[l1, n23], 2));
+        assert!(merkle::verify_path(&root, &l2, 2, &[l3, n01], 2));
+        assert!(!merkle::verify_path(&root, &l0, 4, &[l1, n23], 2));
+        assert!(!merkle::verify_path(&root, &n01, 0, &[n23], 2));
+        let zeros = [Goldilocks::ZERO; 4];
+        assert_ne!(merkle::leaf(Goldilocks::ZERO, &[]), merkle::node(&zeros, &zeros));
+        assert_ne!(merkle::leaf(merkle::LEAF_DOMAIN, &[]), merkle::node(&zeros, &zeros));
+    }
+
+    // Width 16: NODE_DOMAIN in lane 15 separates nodes from single-block leaves, plus verify_path checks.
+    {
+        use goldilocks::poseidon2::w16::merkle;
+        assert_ne!(merkle::LEAF_DOMAIN, merkle::NODE_DOMAIN);
+        assert_ne!(merkle::LEAF_DOMAIN, Goldilocks::ZERO);
+        assert_ne!(merkle::NODE_DOMAIN, Goldilocks::ZERO);
+
+        let l0 = merkle::leaf(merkle::LEAF_DOMAIN, &[g(1), g(2)]);
+        let l1 = merkle::leaf(merkle::LEAF_DOMAIN, &[g(3), g(4)]);
+        let l2 = merkle::leaf(merkle::LEAF_DOMAIN, &[g(5), g(6)]);
+        let l3 = merkle::leaf(merkle::LEAF_DOMAIN, &[g(7), g(8)]);
+        let n01 = merkle::node(&l0, &l1);
+        let n23 = merkle::node(&l2, &l3);
+        let root = merkle::node(&n01, &n23);
+        assert!(merkle::verify_path(&root, &l0, 0, &[l1, n23], 2));
+        assert!(merkle::verify_path(&root, &l3, 3, &[l2, n01], 2));
+        assert!(!merkle::verify_path(&root, &l0, 4, &[l1, n23], 2));
+        assert!(!merkle::verify_path(&root, &n01, 0, &[n23], 2));
+        let zeros = [Goldilocks::ZERO; 4];
+        assert_ne!(merkle::leaf(Goldilocks::ZERO, &[]), merkle::node(&zeros, &zeros));
         assert_ne!(merkle::leaf(merkle::LEAF_DOMAIN, &[]), merkle::node(&zeros, &zeros));
     }
 }

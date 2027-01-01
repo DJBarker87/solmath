@@ -691,6 +691,50 @@ impl Goldilocks {
     pub const fn to_le_bytes(self) -> [u8; 8] {
         self.0.to_le_bytes()
     }
+
+    /// Invert every element of `xs` into `out` using Montgomery's trick, using
+    /// `out` as scratch so no separate scratch buffer is needed.
+    ///
+    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
+    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
+    /// For the in-place form that overwrites its first argument, use
+    /// [`Goldilocks::batch_inv`].
+    ///
+    /// ```
+    /// use solmath_fields::Goldilocks;
+    /// let xs = [Goldilocks::reduce(3), Goldilocks::reduce(7)];
+    /// let mut out = [Goldilocks::ZERO; 2];
+    /// assert!(Goldilocks::batch_inv_into(&xs, &mut out));
+    /// assert_eq!(xs[0].mul(out[0]), Goldilocks::ONE);
+    /// assert_eq!(xs[1].mul(out[1]), Goldilocks::ONE);
+    /// ```
+    pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
+        let n = xs.len();
+        if out.len() != n {
+            return false;
+        }
+        if n == 0 {
+            return true;
+        }
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            out[i] = Self(acc);
+            acc = mul_raw(acc, xs[i].0);
+            i = i.wrapping_add(1);
+        }
+        let mut inv = match Self(acc).try_inv() {
+            Some(v) => v.0,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            out[j] = Self(mul_raw(out[j].0, inv));
+            inv = mul_raw(inv, xs[j].0);
+        }
+        true
+    }
 }
 
 #[inline(never)]
@@ -960,6 +1004,58 @@ impl GoldilocksExt2 {
         out[0..8].copy_from_slice(&self.0[0].to_le_bytes());
         out[8..16].copy_from_slice(&self.0[1].to_le_bytes());
         out
+    }
+
+    /// Invert every element of `xs` into `out` via base-field norms, using
+    /// `out` as scratch so no separate scratch buffer is needed.
+    ///
+    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
+    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
+    /// For the in-place form that overwrites its first argument, use
+    /// [`GoldilocksExt2::batch_inv`].
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt2};
+    /// let e = GoldilocksExt2::new(Goldilocks::reduce(1), Goldilocks::reduce(2));
+    /// let xs = [e];
+    /// let mut out = [GoldilocksExt2::ZERO; 1];
+    /// assert!(GoldilocksExt2::batch_inv_into(&xs, &mut out));
+    /// assert_eq!(xs[0].mul(out[0]), GoldilocksExt2::ONE);
+    /// ```
+    pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
+        let n = xs.len();
+        if out.len() != n {
+            return false;
+        }
+        if n == 0 {
+            return true;
+        }
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            let a0 = xs[i].0[0];
+            let a1 = xs[i].0[1];
+            let norm = sub_raw(square_raw(a0), mul7_raw(square_raw(a1)));
+            out[i] = Self([acc, norm]);
+            acc = mul_raw(acc, norm);
+            i = i.wrapping_add(1);
+        }
+        let mut inv_acc = match Goldilocks(acc).try_inv() {
+            Some(v) => v.0,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let prefix = out[j].0[0];
+            let norm = out[j].0[1];
+            let inv = mul_raw(prefix, inv_acc);
+            inv_acc = mul_raw(inv_acc, norm);
+            let a0 = xs[j].0[0];
+            let a1 = xs[j].0[1];
+            out[j] = Self([mul_raw(a0, inv), mul_raw(neg_raw(a1), inv)]);
+        }
+        true
     }
 }
 
@@ -1547,6 +1643,53 @@ impl GoldilocksExt5 {
         out[24..32].copy_from_slice(&self.0[3].to_le_bytes());
         out[32..40].copy_from_slice(&self.0[4].to_le_bytes());
         out
+    }
+
+    /// Invert every element of `xs` into `out` using Montgomery's trick, using
+    /// `out` as scratch so no separate scratch buffer is needed.
+    ///
+    /// Writes the inverses into `out` and leaves `xs` unchanged. Returns
+    /// `false` if `out.len() != xs.len()` or if any entry of `xs` is zero.
+    /// For the in-place form that overwrites its first argument, use
+    /// [`GoldilocksExt5::batch_inv`].
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt5};
+    /// let e = GoldilocksExt5::new(
+    ///     Goldilocks::reduce(1), Goldilocks::reduce(2), Goldilocks::reduce(3),
+    ///     Goldilocks::reduce(4), Goldilocks::reduce(5),
+    /// );
+    /// let xs = [e];
+    /// let mut out = [GoldilocksExt5::ZERO; 1];
+    /// assert!(GoldilocksExt5::batch_inv_into(&xs, &mut out));
+    /// assert_eq!(xs[0].mul(out[0]), GoldilocksExt5::ONE);
+    /// ```
+    pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
+        let n = xs.len();
+        if out.len() != n {
+            return false;
+        }
+        if n == 0 {
+            return true;
+        }
+        let mut acc = Self::ONE;
+        let mut i = 0usize;
+        while i < n {
+            out[i] = acc;
+            acc = acc.mul(xs[i]);
+            i = i.wrapping_add(1);
+        }
+        let mut inv = match acc.try_inv() {
+            Some(v) => v,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            out[j] = out[j].mul(inv);
+            inv = inv.mul(xs[j]);
+        }
+        true
     }
 }
 

@@ -462,6 +462,19 @@ fn rows() -> Vec<Row> {
             v.push(r!(key, P3, name, p3, *c));
         }
     }
+    // 0.2.0 merged additions: batch_inv_into on ext5/ext10/goldilocks and Goldilocks merkle::verify_path
+    v.extend([
+        r!("bb5.batch_inv_into", OURS, "BabyBear Ext5 batch_inv_into, 64 elements", 610, P),
+        r!("bb10.batch_inv_into", OURS, "BabyBear Ext10 batch_inv_into, 64 elements", 611, P),
+        r!("kb5.batch_inv_into", OURS, "KoalaBear Ext5 batch_inv_into, 64 elements", 612, P),
+        r!("kb10.batch_inv_into", OURS, "KoalaBear Ext10 batch_inv_into, 64 elements", 613, P),
+        r!("gl.batch_inv_into", OURS, "Goldilocks batch_inv_into, 64 elements", 614, P),
+        r!("gl2.batch_inv_into", OURS, "Goldilocks Ext2 batch_inv_into, 64 elements", 615, P),
+        r!("gl5.batch_inv_into", OURS, "Goldilocks Ext5 batch_inv_into, 64 elements", 616, P),
+        r!("p2.glw8.merkle20_verify", OURS, "Goldilocks width 8 merkle::verify_path depth 20", 617, M),
+        r!("p2.glw12.merkle20_verify", OURS, "Goldilocks width 12 merkle::verify_path depth 20", 618, M),
+        r!("p2.glw16.merkle20_verify", OURS, "Goldilocks width 16 merkle::verify_path depth 20", 619, M),
+    ]);
     v
 }
 
