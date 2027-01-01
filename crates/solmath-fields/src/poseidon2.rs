@@ -262,12 +262,9 @@ fn add_col_store(s: &[u64; WIDTH], col: &[u64; 4], state: &mut [M31; WIDTH]) {
     let mut k = 0usize;
     while k < WIDTH {
         state[k] = M31((s[k].wrapping_add(c0) % P64) as u32);
-        state[k.wrapping_add(1)] =
-            M31((s[k.wrapping_add(1)].wrapping_add(c1) % P64) as u32);
-        state[k.wrapping_add(2)] =
-            M31((s[k.wrapping_add(2)].wrapping_add(c2) % P64) as u32);
-        state[k.wrapping_add(3)] =
-            M31((s[k.wrapping_add(3)].wrapping_add(c3) % P64) as u32);
+        state[k.wrapping_add(1)] = M31((s[k.wrapping_add(1)].wrapping_add(c1) % P64) as u32);
+        state[k.wrapping_add(2)] = M31((s[k.wrapping_add(2)].wrapping_add(c2) % P64) as u32);
+        state[k.wrapping_add(3)] = M31((s[k.wrapping_add(3)].wrapping_add(c3) % P64) as u32);
         k = k.wrapping_add(4);
     }
 }

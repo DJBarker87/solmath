@@ -51,7 +51,9 @@ fn q(a: [u32; 4]) -> Qm31 {
 fn m31_dot_sum_eval_batch_inv() {
     let mut r = Rng(101);
     // Exhaustive small & boundary lengths for dot_product, sum, eval_poly, batch_inv
-    for len in [0usize, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33, 64, 100, 1000] {
+    for len in [
+        0usize, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33, 64, 100, 1000,
+    ] {
         let a: Vec<M31> = (0..len).map(|_| m(r.limb())).collect();
         let b: Vec<M31> = (0..len).map(|_| m(r.limb())).collect();
         let want_dot = a
@@ -65,7 +67,9 @@ fn m31_dot_sum_eval_batch_inv() {
 
         let want_sum = a
             .iter()
-            .fold(Mersenne31::ZERO, |acc, x| acc + Mersenne31::from_u32(x.get()))
+            .fold(Mersenne31::ZERO, |acc, x| {
+                acc + Mersenne31::from_u32(x.get())
+            })
             .as_canonical_u32();
         assert_eq!(M31::sum(&a).get(), want_sum);
 
@@ -74,7 +78,9 @@ fn m31_dot_sum_eval_batch_inv() {
         let want_eval = a
             .iter()
             .rev()
-            .fold(Mersenne31::ZERO, |acc, c| acc * px + Mersenne31::from_u32(c.get()))
+            .fold(Mersenne31::ZERO, |acc, c| {
+                acc * px + Mersenne31::from_u32(c.get())
+            })
             .as_canonical_u32();
         assert_eq!(M31::eval_poly(&a, x).get(), want_eval);
 
@@ -140,7 +146,9 @@ fn m31_dot_sum_eval_batch_inv() {
     assert_eq!(M31::eval_poly(&maxv, m(P - 1)).get(), want_max_eval);
     let want_max_sum = maxv
         .iter()
-        .fold(Mersenne31::ZERO, |acc, x| acc + Mersenne31::from_u32(x.get()))
+        .fold(Mersenne31::ZERO, |acc, x| {
+            acc + Mersenne31::from_u32(x.get())
+        })
         .as_canonical_u32();
     assert_eq!(M31::sum(&maxv).get(), want_max_sum);
 }

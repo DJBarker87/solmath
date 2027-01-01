@@ -888,18 +888,6 @@ fn m31_sqn(mut a: M31, n: usize) -> M31 {
     a
 }
 
-/// Optimal addition-chain inversion in M31: x^(2^31 - 3).
-#[inline(always)]
-pub(crate) fn m31_inv(x: M31) -> M31 {
-    let x2 = m31_mul_fast(m31_mul_fast(x, x), x);
-    let x3 = m31_mul_fast(m31_mul_fast(x2, x2), x);
-    let x6 = m31_mul_fast(m31_sqn(x3, 3), x3);
-    let x12 = m31_mul_fast(m31_sqn(x6, 6), x6);
-    let x15 = m31_mul_fast(m31_sqn(x12, 3), x3);
-    let x29 = m31_mul_fast(m31_sqn(x15, 14), m31_mul_fast(m31_sqn(x12, 2), x2));
-    m31_mul_fast(m31_sqn(x29, 2), x)
-}
-
 /// 38-multiplication sequential addition chain for x^(2^31 - 3) with low register pressure.
 #[inline(always)]
 fn m31_inv_chain(x: M31) -> M31 {

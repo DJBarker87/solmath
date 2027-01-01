@@ -2,7 +2,7 @@ import Qm31
 import Mathlib.NumberTheory.LucasLehmer
 import Mathlib.FieldTheory.Finite.Basic
 
-/-! # `M31::try_inv`, `M31::batch_inv`, `M31::batch_inv_in_place`, `Qm31::try_inv`, and `quintic::m31_inv` -/
+/-! # `M31::try_inv`, `M31::batch_inv`, `M31::batch_inv_in_place`, and `Qm31::try_inv` -/
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -69,36 +69,6 @@ theorem sqn_correct (a : m31.M31) (n : Usize) (ha : a.val < p) :
     (fun (r : m31.M31) => r.val < p ∧ (r.val : F) = (a.val : F) ^ (2 ^ n.val)) step last n.val (a, 0#usize)
     ⟨Nat.zero_le _, by simp, ha, by simp⟩
   exact ⟨y, h, B, V⟩
-
-/-- `quintic::m31_inv x` is `x ^ (p - 2)`. -/
-theorem m31_inv_pow (x : m31.M31) (hx : x.val < p) :
-    ∃ r : m31.M31, quintic.m31_inv x = .ok r ∧ r.val < p ∧ (r.val : F) = (x.val : F) ^ (p - 2) := by
-  have c3 : (3#usize : Usize).val = 3 := rfl
-  have c6 : (6#usize : Usize).val = 6 := rfl
-  have c14 : (14#usize : Usize).val = 14 := rfl
-  have c2 : (2#usize : Usize).val = 2 := rfl
-  obtain ⟨m, e1, B1, V1⟩ := mul_fast_correct x x hx hx
-  obtain ⟨x2, e2, B2, V2⟩ := mul_fast_correct m x B1 hx
-  obtain ⟨m1, e3, B3, V3⟩ := mul_fast_correct x2 x2 B2 B2
-  obtain ⟨x3, e4, B4, V4⟩ := mul_fast_correct m1 x B3 hx
-  obtain ⟨m2, e5, B5, V5⟩ := sqn_correct x3 3#usize B4
-  obtain ⟨x6, e6, B6, V6⟩ := mul_fast_correct m2 x3 B5 B4
-  obtain ⟨m3, e7, B7, V7⟩ := sqn_correct x6 6#usize B6
-  obtain ⟨x12, e8, B8, V8⟩ := mul_fast_correct m3 x6 B7 B6
-  obtain ⟨m4, e9, B9, V9⟩ := sqn_correct x12 3#usize B8
-  obtain ⟨x15, e10, B10, V10⟩ := mul_fast_correct m4 x3 B9 B4
-  obtain ⟨m5, e11, B11, V11⟩ := sqn_correct x15 14#usize B10
-  obtain ⟨m6, e12, B12, V12⟩ := sqn_correct x12 2#usize B8
-  obtain ⟨m7, e13, B13, V13⟩ := mul_fast_correct m6 x2 B12 B2
-  obtain ⟨x29, e14, B14, V14⟩ := mul_fast_correct m5 m7 B11 B13
-  obtain ⟨m8, e15, B15, V15⟩ := sqn_correct x29 2#usize B14
-  obtain ⟨r, e16, B16, V16⟩ := mul_fast_correct m8 x B15 hx
-  refine ⟨r, ?_, B16, ?_⟩
-  · unfold quintic.m31_inv
-    simp only [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, bind_ok]
-  · rw [c3] at V5 V9; rw [c6] at V7; rw [c14] at V11; rw [c2] at V12 V15
-    rw [V16, V15, V14, V11, V13, V12, V10, V9, V8, V7, V6, V5, V4, V3, V2, V1]
-    ring
 
 /-! ## `M31::try_inv` via the 37-operation addition chain -/
 
@@ -1244,7 +1214,6 @@ theorem qm31_try_inv_correct (a : qm31.Qm31) (ha : Canon a) :
       exact hvdQ
 
 #print axioms prime_p
-#print axioms m31_inv_pow
 #print axioms try_inv_correct
 #print axioms m31_batch_inv_correct
 #print axioms m31_batch_inv_in_place_correct

@@ -1307,7 +1307,7 @@ theorem prepared_mul_add_correct (b : quintic.Prepared) (x w : quintic.Quintic)
   · rw [abs_five, u0, u1, u2, u3, u4, eval5_add, t0, t1, t2, t3, r1, r2, r3, r4, prepared_dot_product]
     rfl
 
-/-! ## Inversion: `m31_inv`, Frobenius maps, `inv_f`, and `Quintic::try_inv` -/
+/-! ## Inversion: `m31_inv_chain`, Frobenius maps, `inv_f`, and `Quintic::try_inv` -/
 
 private theorem m31_mul_fast_correct (x y : m31.M31) (hx : CanonM31 x) (hy : CanonM31 y) :
     ∃ z, quintic.m31_mul_fast x y = Result.ok z ∧ CanonM31 z ∧ absM31 z = absM31 x * absM31 y := by
@@ -1357,30 +1357,6 @@ private theorem inv_exp_m31 (a : F) : a ^ (p - 2) = a⁻¹ := by
   apply mul_right_cancel₀ hz
   rw [inv_mul_cancel₀ hz, ← pow_succ, show p - 2 + 1 = p - 1 by decide]
   exact ZMod.pow_card_sub_one_eq_one hz
-
-/-- **`m31_inv`** computes `x⁻¹` in `M31` (`0⁻¹ = 0`) via the addition chain for `x^(p - 2)`. -/
-theorem m31_inv_correct (x : m31.M31) (hx : CanonM31 x) :
-    ∃ z, quintic.m31_inv x = Result.ok z ∧ CanonM31 z ∧ absM31 z = (absM31 x)⁻¹ := by
-  have a : PowerM31 (absM31 x) x 1 := ⟨hx, (pow_one _).symm⟩
-  obtain ⟨_, e₁, b⟩ := power_mul a a
-  obtain ⟨_, e₂, c⟩ := power_mul b a
-  obtain ⟨_, e₃, d⟩ := power_mul c c
-  obtain ⟨_, e₄, f⟩ := power_mul d a
-  obtain ⟨_, e₅, g⟩ := power_sqn f 3#usize
-  obtain ⟨_, e₆, h⟩ := power_mul g f
-  obtain ⟨_, e₇, i⟩ := power_sqn h 6#usize
-  obtain ⟨_, e₈, j⟩ := power_mul i h
-  obtain ⟨_, e₉, k⟩ := power_sqn j 3#usize
-  obtain ⟨_, e₁₀, l⟩ := power_mul k f
-  obtain ⟨_, e₁₁, m⟩ := power_sqn l 14#usize
-  obtain ⟨_, e₁₂, n⟩ := power_sqn j 2#usize
-  obtain ⟨_, e₁₃, o⟩ := power_mul n c
-  obtain ⟨_, e₁₄, q⟩ := power_mul m o
-  obtain ⟨_, e₁₅, r⟩ := power_sqn q 2#usize
-  obtain ⟨z, e₁₆, s⟩ := power_mul r a
-  refine ⟨z, ?_, s.1, s.2.trans (inv_exp_m31 _)⟩
-  simp only [quintic.m31_inv, e₁, e₂, e₃, e₄, e₅, e₆, e₇, e₈, e₉, e₁₀, e₁₁, e₁₂, e₁₃, e₁₄, e₁₅,
-    e₁₆, bind_ok]
 
 /-- **`m31_inv_chain`** computes `x⁻¹` in `M31` (`0⁻¹ = 0`) via the 38-mul sequential addition chain. -/
 theorem m31_inv_chain_correct (x : m31.M31) (hx : CanonM31 x) :
@@ -3923,7 +3899,6 @@ theorem gamma_sample_f_correct (block : Array U8 32#usize) :
 #print axioms prepared_new_correct
 #print axioms prepared_mul_correct
 #print axioms prepared_mul_add_correct
-#print axioms m31_inv_correct
 #print axioms m31_inv_chain_correct
 #print axioms frob1_correct
 #print axioms frob2_correct

@@ -169,10 +169,38 @@ pub mod w16 {
     /// Initial 4x4 blocks reading directly from `state`.
     #[inline(never)]
     fn init_blocks(state: &[KoalaBear; WIDTH], s: &mut [u64; WIDTH]) {
-        block4_inline(s, 0, state[0].0 as u64, state[1].0 as u64, state[2].0 as u64, state[3].0 as u64);
-        block4_inline(s, 4, state[4].0 as u64, state[5].0 as u64, state[6].0 as u64, state[7].0 as u64);
-        block4_inline(s, 8, state[8].0 as u64, state[9].0 as u64, state[10].0 as u64, state[11].0 as u64);
-        block4_inline(s, 12, state[12].0 as u64, state[13].0 as u64, state[14].0 as u64, state[15].0 as u64);
+        block4_inline(
+            s,
+            0,
+            state[0].0 as u64,
+            state[1].0 as u64,
+            state[2].0 as u64,
+            state[3].0 as u64,
+        );
+        block4_inline(
+            s,
+            4,
+            state[4].0 as u64,
+            state[5].0 as u64,
+            state[6].0 as u64,
+            state[7].0 as u64,
+        );
+        block4_inline(
+            s,
+            8,
+            state[8].0 as u64,
+            state[9].0 as u64,
+            state[10].0 as u64,
+            state[11].0 as u64,
+        );
+        block4_inline(
+            s,
+            12,
+            state[12].0 as u64,
+            state[13].0 as u64,
+            state[14].0 as u64,
+            state[15].0 as u64,
+        );
     }
 
     #[inline(never)]
@@ -557,7 +585,12 @@ pub mod w24 {
         let x3 = s[c.wrapping_add(12)];
         let x4 = s[c.wrapping_add(16)];
         let x5 = s[c.wrapping_add(20)];
-        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        let sum = x0
+            .wrapping_add(x1)
+            .wrapping_add(x2)
+            .wrapping_add(x3)
+            .wrapping_add(x4)
+            .wrapping_add(x5);
         s[c] = x0.wrapping_add(sum);
         s[c.wrapping_add(4)] = x1.wrapping_add(sum);
         s[c.wrapping_add(8)] = x2.wrapping_add(sum);
@@ -611,12 +644,54 @@ pub mod w24 {
     /// Initial 4x4 blocks reading directly from `state`.
     #[inline(never)]
     fn init_blocks(state: &[KoalaBear; WIDTH], s: &mut [u64; WIDTH]) {
-        block4_inline(s, 0, state[0].0 as u64, state[1].0 as u64, state[2].0 as u64, state[3].0 as u64);
-        block4_inline(s, 4, state[4].0 as u64, state[5].0 as u64, state[6].0 as u64, state[7].0 as u64);
-        block4_inline(s, 8, state[8].0 as u64, state[9].0 as u64, state[10].0 as u64, state[11].0 as u64);
-        block4_inline(s, 12, state[12].0 as u64, state[13].0 as u64, state[14].0 as u64, state[15].0 as u64);
-        block4_inline(s, 16, state[16].0 as u64, state[17].0 as u64, state[18].0 as u64, state[19].0 as u64);
-        block4_inline(s, 20, state[20].0 as u64, state[21].0 as u64, state[22].0 as u64, state[23].0 as u64);
+        block4_inline(
+            s,
+            0,
+            state[0].0 as u64,
+            state[1].0 as u64,
+            state[2].0 as u64,
+            state[3].0 as u64,
+        );
+        block4_inline(
+            s,
+            4,
+            state[4].0 as u64,
+            state[5].0 as u64,
+            state[6].0 as u64,
+            state[7].0 as u64,
+        );
+        block4_inline(
+            s,
+            8,
+            state[8].0 as u64,
+            state[9].0 as u64,
+            state[10].0 as u64,
+            state[11].0 as u64,
+        );
+        block4_inline(
+            s,
+            12,
+            state[12].0 as u64,
+            state[13].0 as u64,
+            state[14].0 as u64,
+            state[15].0 as u64,
+        );
+        block4_inline(
+            s,
+            16,
+            state[16].0 as u64,
+            state[17].0 as u64,
+            state[18].0 as u64,
+            state[19].0 as u64,
+        );
+        block4_inline(
+            s,
+            20,
+            state[20].0 as u64,
+            state[21].0 as u64,
+            state[22].0 as u64,
+            state[23].0 as u64,
+        );
     }
 
     #[inline(never)]
@@ -627,7 +702,12 @@ pub mod w24 {
         let x3 = s[13];
         let x4 = s[17];
         let x5 = s[21];
-        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        let sum = x0
+            .wrapping_add(x1)
+            .wrapping_add(x2)
+            .wrapping_add(x3)
+            .wrapping_add(x4)
+            .wrapping_add(x5);
         let v0 = x0.wrapping_add(sum) % P64;
         let v1 = x1.wrapping_add(sum) % P64;
         let v2 = x2.wrapping_add(sum) % P64;
@@ -640,7 +720,11 @@ pub mod w24 {
         s[13] = v3;
         s[17] = v4;
         s[21] = v5;
-        v0.wrapping_add(v1).wrapping_add(v2).wrapping_add(v3).wrapping_add(v4).wrapping_add(v5)
+        v0.wrapping_add(v1)
+            .wrapping_add(v2)
+            .wrapping_add(v3)
+            .wrapping_add(v4)
+            .wrapping_add(v5)
     }
 
     #[inline(never)]
@@ -651,7 +735,12 @@ pub mod w24 {
         let x3 = s[14];
         let x4 = s[18];
         let x5 = s[22];
-        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        let sum = x0
+            .wrapping_add(x1)
+            .wrapping_add(x2)
+            .wrapping_add(x3)
+            .wrapping_add(x4)
+            .wrapping_add(x5);
         let v0 = x0.wrapping_add(sum) % P64;
         let v1 = x1.wrapping_add(sum) % P64;
         let v2 = x2.wrapping_add(sum) % P64;
@@ -664,7 +753,11 @@ pub mod w24 {
         s[14] = v3;
         s[18] = v4;
         s[22] = v5;
-        v0.wrapping_add(v1).wrapping_add(v2).wrapping_add(v3).wrapping_add(v4).wrapping_add(v5)
+        v0.wrapping_add(v1)
+            .wrapping_add(v2)
+            .wrapping_add(v3)
+            .wrapping_add(v4)
+            .wrapping_add(v5)
     }
 
     #[inline(never)]
@@ -675,7 +768,12 @@ pub mod w24 {
         let x3 = s[15];
         let x4 = s[19];
         let x5 = s[23];
-        let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        let sum = x0
+            .wrapping_add(x1)
+            .wrapping_add(x2)
+            .wrapping_add(x3)
+            .wrapping_add(x4)
+            .wrapping_add(x5);
         let v0 = x0.wrapping_add(sum) % P64;
         let v1 = x1.wrapping_add(sum) % P64;
         let v2 = x2.wrapping_add(sum) % P64;
@@ -688,7 +786,11 @@ pub mod w24 {
         s[15] = v3;
         s[19] = v4;
         s[23] = v5;
-        v0.wrapping_add(v1).wrapping_add(v2).wrapping_add(v3).wrapping_add(v4).wrapping_add(v5)
+        v0.wrapping_add(v1)
+            .wrapping_add(v2)
+            .wrapping_add(v3)
+            .wrapping_add(v4)
+            .wrapping_add(v5)
     }
 
     /// Mix columns after `INITIAL[3]`, reduce lanes `1..WIDTH` below `P`, and
@@ -701,7 +803,12 @@ pub mod w24 {
         let x3 = s[12];
         let x4 = s[16];
         let x5 = s[20];
-        let sum0 = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+        let sum0 = x0
+            .wrapping_add(x1)
+            .wrapping_add(x2)
+            .wrapping_add(x3)
+            .wrapping_add(x4)
+            .wrapping_add(x5);
         let s0 = x0.wrapping_add(sum0);
         let v1 = x1.wrapping_add(sum0) % P64;
         let v2 = x2.wrapping_add(sum0) % P64;
@@ -713,7 +820,11 @@ pub mod w24 {
         s[12] = v3;
         s[16] = v4;
         s[20] = v5;
-        let rest0 = v1.wrapping_add(v2).wrapping_add(v3).wrapping_add(v4).wrapping_add(v5);
+        let rest0 = v1
+            .wrapping_add(v2)
+            .wrapping_add(v3)
+            .wrapping_add(v4)
+            .wrapping_add(v5);
         let rest = rest0
             .wrapping_add(col_to_partial_1(s))
             .wrapping_add(col_to_partial_2(s))
@@ -839,7 +950,12 @@ pub mod w24 {
             let x3 = s[c.wrapping_add(12)];
             let x4 = s[c.wrapping_add(16)];
             let x5 = s[c.wrapping_add(20)];
-            let sum = x0.wrapping_add(x1).wrapping_add(x2).wrapping_add(x3).wrapping_add(x4).wrapping_add(x5);
+            let sum = x0
+                .wrapping_add(x1)
+                .wrapping_add(x2)
+                .wrapping_add(x3)
+                .wrapping_add(x4)
+                .wrapping_add(x5);
             state[c] = KoalaBear((x0.wrapping_add(sum) % P64) as u32);
             state[c.wrapping_add(4)] = KoalaBear((x1.wrapping_add(sum) % P64) as u32);
             state[c.wrapping_add(8)] = KoalaBear((x2.wrapping_add(sum) % P64) as u32);

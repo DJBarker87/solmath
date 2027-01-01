@@ -45,7 +45,11 @@ impl M31 {
     /// Field subtraction `(self - rhs) mod P`.
     #[inline(always)]
     pub const fn sub(self, rhs: Self) -> Self {
-        Self::reduce((self.0 as u64).wrapping_add(2 * P64).wrapping_sub(rhs.0 as u64))
+        Self::reduce(
+            (self.0 as u64)
+                .wrapping_add(2 * P64)
+                .wrapping_sub(rhs.0 as u64),
+        )
     }
 
     /// Additive inverse `-self mod P`.
@@ -172,10 +176,7 @@ impl M31 {
         let mut i = coeffs.len();
         while i > 0 {
             i = i.wrapping_sub(1);
-            acc = acc
-                .wrapping_mul(x1)
-                .wrapping_add(coeffs[i].0 as u64)
-                % P64;
+            acc = acc.wrapping_mul(x1).wrapping_add(coeffs[i].0 as u64) % P64;
         }
         Self(acc as u32)
     }
