@@ -1,4 +1,4 @@
-//! Every kernel against an independent implementation: Plonky3 0.6.1 for M31,
+//! Every kernel against an independent implementation: Plonky3 0.8.0 for M31,
 //! BabyBear, KoalaBear, their quartic binomial extensions, and Poseidon2;
 //! naive polynomial arithmetic for the M31 extensions.
 use p3_baby_bear::{
@@ -9,7 +9,7 @@ use p3_field::{BasedVectorSpace, Field, PrimeCharacteristicRing, PrimeField32};
 use p3_koala_bear::{
     default_koalabear_poseidon2_16, default_koalabear_poseidon2_24, KoalaBear as P3KoalaBear,
 };
-use p3_mersenne_31::{default_mersenne31_poseidon2_24, Mersenne31};
+use p3_mersenne_31::{default_mersenne31_poseidon2_24, Mersenne31, QM31 as P3Qm31};
 use p3_symmetric::Permutation;
 use solmath_fields::{
     baby_bear, koala_bear, poseidon2, quintic, BabyBear, BabyBearExt4, Decic, KoalaBear,
@@ -160,6 +160,53 @@ fn qm31_matches_schoolbook() {
     }
     let top = [P - 1; 4];
     assert_eq!(q(top).mul(q(top)), q(naive_qm31(top, top)));
+}
+
+#[test]
+fn qm31_matches_plonky3() {
+    let mut r = Rng(20);
+    let to_p3 = |a: [u32; 4]| P3Qm31::from_basis_coefficients_fn(|i| Mersenne31::from_u32(a[i]));
+    let from_p3 = |e: P3Qm31| -> [u32; 4] {
+        let c: &[Mersenne31] = e.as_basis_coefficients_slice();
+        [
+            c[0].as_canonical_u32(),
+            c[1].as_canonical_u32(),
+            c[2].as_canonical_u32(),
+            c[3].as_canonical_u32(),
+        ]
+    };
+    for k in 0..N {
+        let (a, b): ([u32; 4], [u32; 4]) = match k {
+            0 => ([0; 4], [0; 4]),
+            1 => ([P - 1; 4], [P - 1; 4]),
+            2 => ([0, 1, 0, 0], [0, 1, 0, 0]),
+            3 => ([0, 0, 1, 0], [0, 0, 1, 0]),
+            _ => (r.limbs(), r.limbs()),
+        };
+        let s = r.limb();
+        let (x, y) = (to_p3(a), to_p3(b));
+        assert_eq!(q(a).add(q(b)).coords().map(|v| v.get()), from_p3(x + y));
+        assert_eq!(q(a).sub(q(b)).coords().map(|v| v.get()), from_p3(x - y));
+        assert_eq!(q(a).neg().coords().map(|v| v.get()), from_p3(-x));
+        assert_eq!(q(a).mul(q(b)).coords().map(|v| v.get()), from_p3(x * y));
+        assert_eq!(q(a).square().coords().map(|v| v.get()), from_p3(x * x));
+        assert_eq!(
+            q(a).mul_m31(m(s)).coords().map(|v| v.get()),
+            from_p3(x * Mersenne31::from_u32(s))
+        );
+        if k < 5_000 {
+            match q(a).try_inv() {
+                Some(inv) => {
+                    assert_eq!(inv.mul(q(a)), Qm31::ONE);
+                    assert_eq!(
+                        inv.coords().map(|v| v.get()),
+                        from_p3(x.try_inverse().unwrap())
+                    );
+                }
+                None => assert_eq!(a, [0; 4]),
+            }
+        }
+    }
 }
 
 #[test]
