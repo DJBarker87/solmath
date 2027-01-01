@@ -1,8 +1,8 @@
 # solmath-fields
 
-`solmath-fields` is the fastest small-field arithmetic and Poseidon2 library measured on Solana, about four times cheaper than [Plonky3](https://github.com/Plonky3/Plonky3) 0.6.1, with all 167 public functions machine-proved in Lean 4 against the actual Rust. The crate is built for zero-knowledge proof systems on Solana, including STARK and other proof verifiers, Merkle trees and Poseidon2 hashing on-chain. The Mersenne-31, BabyBear and KoalaBear fields, extensions and Poseidon2 permutations are `no_std` with `#![forbid(unsafe_code)]`, zero dependencies, no heap and a 288-byte maximum stack frame.
+`solmath-fields` is the fastest small-field arithmetic and Poseidon2 library measured on Solana, about four times cheaper than [Plonky3](https://github.com/Plonky3/Plonky3) 0.8.0, with all 176 public functions machine-proved in Lean 4 against the actual Rust. The crate is built for zero-knowledge proof systems on Solana, including STARK and other proof verifiers, Merkle trees and Poseidon2 hashing on-chain. The Mersenne-31, BabyBear and KoalaBear fields, extensions and Poseidon2 permutations are `no_std` with `#![forbid(unsafe_code)]`, zero dependencies, no heap and a 288-byte maximum stack frame.
 
-| Operation | solmath-fields | Plonky3 0.6.1 | Starkraft | sbpf-stark-preview |
+| Operation | solmath-fields | Plonky3 0.8.0 | Starkraft | sbpf-stark-preview |
 |:--|--:|--:|--:|--:|
 | BabyBear mul | 2.88 | 13.9 | 2.88 | |
 | BabyBear add | 3.12 | 6.36 | 5.88 | |
@@ -34,7 +34,7 @@ Cargo enables the `m31`, `baby-bear` and `koala-bear` field features alongside P
 
 ## Batch and slice routines
 
-All three prime fields implement inner products, polynomial evaluation and allocation-free Montgomery batch inversion on caller slices. The BabyBear and KoalaBear quartic extensions add the same slice operations together with mixed base-by-extension inner products. On Mersenne-31, `quintic` and `decic` supply streaming accumulators for extension inner products. Each `batch_inv` calls a single base-field `try_inv` and returns `false` on zero or a short buffer.
+All three prime fields implement inner products, polynomial evaluation and allocation-free Montgomery batch inversion on caller slices. The BabyBear and KoalaBear quartic extensions add the same slice operations together with mixed base-by-extension inner products. On Mersenne-31, `quintic` and `decic` supply streaming accumulators for extension inner products. The `quintic` module also exposes delayed-reduction building blocks for hot loops, documenting the exact input bound on each function. Each `batch_inv` calls a single base-field `try_inv` and returns `false` on zero or a short buffer.
 
 | Routine | Length | Total CU | CU / element |
 |:--|--:|--:|--:|
@@ -69,14 +69,14 @@ Instruction profiles, stack frames and per-kernel breakdowns are in [`bench/RESU
 
 ## What is proved
 
-[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate `src/` into Lean 4 under `proofs/lean/SolmathFields/`. Across all 167 public functions (983 declarations in 14 Lean files), each translated function is proved free of panics and overflow on canonical inputs and equal to the mathematical field or Poseidon2 specification, with `X^5 - X - 6` and `Y^2 + 1` proved irreducible. [`proofs/coverage.tsv`](proofs/coverage.tsv) maps every public function to the corresponding theorem, and `proofs/coverage.sh` checks all 177 theorem references and rejects `sorry`, `axiom`, `native_decide` and `admit`.
+[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate `src/` into Lean 4 under `proofs/lean/SolmathFields/`. Across all 176 public functions (986 declarations in 14 Lean files), each translated function is proved free of panics and overflow on canonical inputs and equal to the mathematical field or Poseidon2 specification, with `X^5 - X - 6` and `Y^2 + 1` proved irreducible. [`proofs/coverage.tsv`](proofs/coverage.tsv) maps every public function to the corresponding theorem, and `proofs/coverage.sh` checks all 189 theorem references and rejects `sorry`, `axiom`, `native_decide` and `admit`.
 
 | Module | Public functions | Proved operations | Lean files |
 |:--|--:|:--|:--|
-| `m31` | 16 | `M31` (`p = 2^31 - 1`) constructors, reduction, arithmetic, inversion, `dot_product`, `sum`, `eval_poly`, `batch_inv`, `batch_inv_in_place` and byte codecs | `Field.lean`, `Bytes.lean`, `Inv.lean` |
+| `m31` | 17 | `M31` (`p = 2^31 - 1`) constructors, reduction, arithmetic, inversion, `dot_product`, `sum`, `eval_poly`, `batch_inv`, `batch_inv_in_place` and byte codecs | `Field.lean`, `Bytes.lean`, `Inv.lean` |
 | `qm31` | 12 | Quartic tower `M31[i][u]` (`i^2 = -1`, `u^2 = 2 + i`) arithmetic, squaring, inversion, `M31` scaling and byte codecs | `Qm31.lean`, `Inv.lean`, `Bytes.lean` |
 | `poseidon2` | 3 | Width-24 `M31` Poseidon2 `permute`, `compress` and sponge `hash` | `Poseidon.lean`, `Sponge.lean` |
-| `quintic` | 37 | `M31[X] / (X^5 - X - 6)` irreducibility, arithmetic, `Prepared` multipliers, dot accumulators, Frobenius inversion, circle map, byte codecs and 32-byte samplers | `Quintic.lean` |
+| `quintic` | 45 | `M31[X] / (X^5 - X - 6)` irreducibility, arithmetic, delayed-reduction helpers (`P_U64`, `fold_m31`, `red1`, `red_u64`, `mul_raw`, `mul_lazy`, `mul_double`), `Prepared` multipliers, dot accumulators, Frobenius maps and `inv_f` inversion, circle map, byte codecs and 32-byte samplers | `Quintic.lean` |
 | `decic` | 23 | `Quintic[Y] / (Y^2 + 1)` irreducibility, arithmetic, inversion, `DenseDotGF`, byte codecs and 64-byte samplers | `Decic.lean` |
 | `baby_bear` | 32 | `BabyBear` (`p = 2^31 - 2^27 + 1`) and `BabyBearExt4` (`X^4 - 11`) arithmetic, inversion, `dot_product`, `dot_base`, `eval_poly`, `batch_inv`, Montgomery conversion and byte codecs | `BabyBear.lean` |
 | `baby_bear::poseidon2` | 6 | Width-16 and width-24 `BabyBear` Poseidon2 `permute`, `compress` and `hash` | `BabyBearPoseidon2.lean` |
@@ -97,11 +97,11 @@ proofs/coverage.sh
 
 ## Compatibility
 
-Moduli, quartic extensions, `R = 2^32` Montgomery conversions and all five Poseidon2 permutations follow Plonky3 0.6.1; KoalaBear uses Plonky3's Poseidon2 constants rather than SP1's. `cargo test --release` checks 100,000 random inputs per field and 20,000 random states per Poseidon2 width against Plonky3 0.6.1, alongside schoolbook polynomial checks for `Qm31`, `Quintic` and `Decic`.
+The crate matches Plonky3 0.8.0 exactly on fields, quartic extensions, `R = 2^32` Montgomery conversions and all five Poseidon2 permutations; KoalaBear uses Plonky3's Poseidon2 constants rather than SP1's. `cargo test --release` checks 100,000 random inputs per field and 20,000 random states per Poseidon2 width against Plonky3 0.8.0, alongside schoolbook polynomial checks for `Qm31`, `Quintic` and `Decic`. The same tests pass against Plonky3 0.9.0-rc.2.
 
 ## Proof foundations
 
-All 198 `#print axioms` checks in [`proofs/AXIOMS.txt`](proofs/AXIOMS.txt) use only Lean's standard axioms (`propext`, `Classical.choice` and `Quot.sound`). Verification trusts the Charon and Aeneas translation, the Lean `4.36.0-rc2` kernel, `rustc` and two `Option` `?` definitions in `proofs/lean/SolmathFields/FunsExternal.lean`.
+All 201 `#print axioms` checks in [`proofs/AXIOMS.txt`](proofs/AXIOMS.txt) use only Lean's standard axioms (`propext`, `Classical.choice` and `Quot.sound`). Verification trusts the Charon and Aeneas translation, the Lean `4.36.0-rc2` kernel, `rustc` and two `Option` `?` definitions in `proofs/lean/SolmathFields/FunsExternal.lean`.
 
 ## Licence
 
@@ -109,9 +109,9 @@ All 198 `#print axioms` checks in [`proofs/AXIOMS.txt`](proofs/AXIOMS.txt) use o
 
 ## Full benchmark table
 
-Compute units on sBPF v3 in Mollusk 0.17.1 with platform-tools v1.57 (`opt-level = 3`, fat LTO) over dependent chains including loads, stores and loop overhead; Plonky3 0.6.1, [Starkraft](https://github.com/blueshift-gg/starkraft) `stark-field` (`447769e3`) and [sbpf-stark-preview](https://github.com/Impius-Lab/sbpf-zk-bilinear) (`8a8839bb`) run in the same binary. Cells show `off / on` where `overflow-checks` differs by over 0.5%; full traces are in [`bench/RESULTS.md`](bench/RESULTS.md) and [`bench/results.json`](bench/results.json).
+Compute units on sBPF v3 in Mollusk 0.17.1 with platform-tools v1.57 (`opt-level = 3`, fat LTO) over dependent chains including loads, stores and loop overhead; Plonky3 0.8.0, [Starkraft](https://github.com/blueshift-gg/starkraft) `stark-field` (`447769e3`) and [sbpf-stark-preview](https://github.com/Impius-Lab/sbpf-zk-bilinear) (`8a8839bb`) run in the same binary. Cells show `off / on` where `overflow-checks` differs by over 0.5%; full traces are in [`bench/RESULTS.md`](bench/RESULTS.md) and [`bench/results.json`](bench/results.json).
 
-| Operation | solmath-fields | Plonky3 0.6.1 | Starkraft (`447769e3`) | sbpf-stark-preview (`8a8839bb`) |
+| Operation | solmath-fields | Plonky3 0.8.0 | Starkraft (`447769e3`) | sbpf-stark-preview (`8a8839bb`) |
 |:--|--:|--:|--:|--:|
 | BabyBear add | 3.12 | 6.36 / 9.36 | 5.88 / 6.88 | |
 | BabyBear sub | 3.88 | 8.02 | 6 / 7 | |
@@ -177,10 +177,10 @@ Compute units on sBPF v3 in Mollusk 0.17.1 with platform-tools v1.57 (`opt-level
 | M31 width-24 depth-20 Merkle path | 172,592 | 707,592 / 758,232 | | |
 | QM31 add | 16.1 | 33.8 / 37.2 | | 55.0 / 54.5 |
 | QM31 sub | 14.9 / 15.0 | 44.7 / 52.9 | | |
-| QM31 mul | 79.4 / 78.9 | 314 / 374 | | 605 |
+| QM31 mul | 79.4 / 78.9 | 314 / 378 | | 605 |
 | QM31 mul (`mul_karatsuba9`) | | | | 461 |
-| QM31 square | 44.0 | 255 / 302 | | |
-| QM31 inverse | 190 | 1,386 / 1,854 | | |
+| QM31 square | 44.0 | 241 / 273 | | |
+| QM31 inverse | 190 | 1,386 / 1,856 | | |
 | Quintic add | 18.8 | | | |
 | Quintic sub | 23.8 | | | |
 | Quintic mul | 124 / 126 | | | |

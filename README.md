@@ -37,7 +37,7 @@ other proof verifiers, Merkle trees, and Poseidon2 hashing on-chain, distinct
 from the fixed-point finance mathematics in `solmath`. The crate
 implements `no_std`, zero-dependency Mersenne-31, BabyBear, and KoalaBear prime
 and extension fields together with Poseidon2 permutations and sponges tuned for
-Solana sBPF, with Lean 4 correctness proofs for all 167 public functions via
+Solana sBPF, with Lean 4 correctness proofs for all 176 public functions via
 Charon and Aeneas. `solmath` does not depend on `solmath-fields`, so finance
 programs compile and link none of the field code or Poseidon2 round constants.
 
