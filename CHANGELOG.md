@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- Documented Poseidon2 Merkle-tree domain separation in `solmath-fields`:
+  added `# Merkle trees` notes on `baby_bear::poseidon2::w16` and
+  `koala_bear::poseidon2::w16` (module, `compress`, and `hash`) stating the
+  8-element `hash`/`compress` identity and the fixed-depth requirement;
+  documented the `domain = 0` single-block overlap on `poseidon2::compress`
+  and `poseidon2::hash` over `M31`; and documented the lane-16/17/23
+  separation (and single all-zero empty-input overlap) for `BabyBear` and
+  `KoalaBear` width-24 Poseidon2.
+- Added one-line notes on `M31::batch_inv`, `M31::batch_inv_in_place`,
+  `BabyBear::batch_inv`, `BabyBearExt4::batch_inv`, `KoalaBear::batch_inv`,
+  and `KoalaBearExt4::batch_inv` stating which slice receives the inverses and
+  naming the other convention.
+- Fixed the base-field `BabyBear::neg` and `KoalaBear::neg` doc comments and
+  updated the `src/lib.rs` comment on `quintic` and `decic` from
+  "byte-identical to" to "derived from".
+- Added `tests/domain_separation.rs` pinning the documented width-16 and
+  width-24 hash/compress identities and lane-23 separation for non-zero `M31`
+  compression domains.
+
 ## solmath-fields 0.1.0 - 2027-01-01
 
 - Added `crates/solmath-fields`, a Plonky3-compatible small-field arithmetic and

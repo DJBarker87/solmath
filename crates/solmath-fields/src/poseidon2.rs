@@ -455,6 +455,19 @@ fn digest(st: &[M31; WIDTH]) -> Digest {
 }
 
 /// Two-to-one compression: `permute(left || right || 0 || 0 || 0 || domain)[..10]`.
+///
+/// # Domain separation
+///
+/// `compress` places `left` in lanes `0..10`, `right` in lanes `10..20`, zeros
+/// in lanes `20..23`, and `domain` in lane 23, whereas [`hash`] places the
+/// first block in lanes `0..14`, `domain` in lane 14, `input.len() mod P` in
+/// lane 15, and zeros in lanes `16..24`. A 14-element hash therefore equals a
+/// domain-zero compression:
+/// `hash(d, &x) == compress(M31::ZERO, &x[..10], &[x[10], x[11], x[12], x[13], d, 14, 0, 0, 0, 0])`
+/// (and shorter inputs match with `x` zero-padded to 14 elements). Pass a
+/// non-zero `domain` for internal tree nodes so that lane 23 is non-zero and
+/// cannot match any single-block [`hash`] layout (Aspis uses distinct non-zero
+/// node and leaf domains).
 pub fn compress(domain: M31, left: &Digest, right: &Digest) -> Digest {
     let mut st = [M31::ZERO; WIDTH];
     let mut i = 0usize;
@@ -469,6 +482,14 @@ pub fn compress(domain: M31, left: &Digest, right: &Digest) -> Digest {
 }
 
 /// Sponge hash. The domain and the input length are placed in the capacity.
+///
+/// # Domain separation
+///
+/// Places `domain` in lane 14 (`RATE`), `input.len() mod P` in lane 15, and
+/// zeros in lanes `16..24` before absorbing 14-element blocks into lanes
+/// `0..14`. Single-block inputs (`input.len() <= 14`) leave lane 23 zero and
+/// therefore overlap [`compress`] when `compress` is called with `M31::ZERO`;
+/// use a non-zero domain in [`compress`] to separate tree nodes from leaves.
 pub fn hash(domain: M31, input: &[M31]) -> Digest {
     let mut st = [M31::ZERO; WIDTH];
     st[RATE] = domain;

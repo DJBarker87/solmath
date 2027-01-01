@@ -9,6 +9,19 @@ pub use w24::permute as permute_24;
 /// Poseidon2 over KoalaBear at width 16: 8 full rounds, 20 partial rounds, `x^3`.
 ///
 /// Matches Plonky3's `default_koalabear_poseidon2_16`.
+///
+/// # Merkle trees
+///
+/// [`w16::compress`] evaluates `permute(left || right)[..8]` with no domain
+/// tag, while [`w16::hash`] places `domain` in lane 8 and `input.len() mod P`
+/// in lane 9, so any 8-element input `x` satisfies
+/// `hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])` (and any shorter
+/// input matches with `x` zero-padded to 8 elements). Because a single-block
+/// leaf hash shares the same permutation input layout as an internal node, a
+/// Merkle verifier must enforce a fixed tree depth by checking the path
+/// length. Callers that need domain-separated internal nodes can use the
+/// width-24 functions ([`w24::compress`] and [`w24::hash`]), whose compression
+/// takes a domain.
 pub mod w16 {
     use super::super::{KoalaBear, P64};
 
@@ -408,6 +421,18 @@ pub mod w16 {
     }
 
     /// Two-to-one compression: `permute(left || right)[..8]`.
+    ///
+    /// # Merkle trees
+    ///
+    /// `compress` takes no domain tag, while [`hash`] places `domain` in lane 8
+    /// and `input.len() mod P` in lane 9, so any 8-element input `x` satisfies
+    /// `hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])` (and any
+    /// shorter input matches with `x` zero-padded to 8 elements). Because a
+    /// single-block leaf hash shares the same permutation input layout as an
+    /// internal node, a Merkle verifier must enforce a fixed tree depth by
+    /// checking the path length. Callers that need domain-separated internal
+    /// nodes can use [`super::w24::compress`] and [`super::w24::hash`], whose
+    /// compression takes a domain.
     pub fn compress(left: &Digest, right: &Digest) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         let mut i = 0usize;
@@ -421,6 +446,19 @@ pub mod w16 {
     }
 
     /// Sponge hash. The domain and the input length are placed in the capacity.
+    ///
+    /// # Merkle trees
+    ///
+    /// `hash` places `domain` in lane 8 and `input.len() mod P` in lane 9,
+    /// while [`compress`] evaluates `permute(left || right)[..8]` with no
+    /// domain tag, so any 8-element input `x` satisfies
+    /// `hash(d, &x) == compress(&x, &[d, 8, 0, 0, 0, 0, 0, 0])` (and any
+    /// shorter input matches with `x` zero-padded to 8 elements). Because a
+    /// single-block leaf hash shares the same permutation input layout as an
+    /// internal node, a Merkle verifier must enforce a fixed tree depth by
+    /// checking the path length. Callers that need domain-separated internal
+    /// nodes can use [`super::w24::compress`] and [`super::w24::hash`], whose
+    /// compression takes a domain.
     pub fn hash(domain: KoalaBear, input: &[KoalaBear]) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         st[RATE] = domain;
@@ -1023,6 +1061,19 @@ pub mod w24 {
     }
 
     /// Two-to-one compression: `permute(left || right || 0 || .. || domain)[..8]`.
+    ///
+    /// # Domain separation
+    ///
+    /// `compress` places `left` in lanes `0..8`, `right` in lanes `8..16`,
+    /// zeros in lanes `16..23`, and `domain` in lane 23, whereas [`hash`]
+    /// places the first block in lanes `0..16`, its domain in lane 16,
+    /// `input.len() mod P` in lane 17, and zeros in lanes `18..24`. For any
+    /// non-empty single-block input (`1 <= input.len() <= 16`), lane 17 is
+    /// non-zero in [`hash`] and zero in `compress`, so their layouts never
+    /// overlap. The only single-block overlap is the all-zero state where
+    /// `hash(KoalaBear::ZERO, &[])` equals
+    /// `compress(KoalaBear::ZERO, &[KoalaBear::ZERO; 8], &[KoalaBear::ZERO; 8])`;
+    /// passing a non-zero `domain` to either function eliminates that overlap.
     pub fn compress(domain: KoalaBear, left: &Digest, right: &Digest) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         let mut i = 0usize;
@@ -1037,6 +1088,16 @@ pub mod w24 {
     }
 
     /// Sponge hash. The domain and the input length are placed in the capacity.
+    ///
+    /// # Domain separation
+    ///
+    /// Places `domain` in lane 16 (`RATE`), `input.len() mod P` in lane 17,
+    /// and zeros in lanes `18..24` before absorbing 16-element blocks into
+    /// lanes `0..16`. Non-empty single-block inputs (`1 <= input.len() <= 16`)
+    /// never overlap [`compress`] because lane 17 is non-zero; the only
+    /// single-block overlap is `hash(KoalaBear::ZERO, &[])` matching
+    /// `compress(KoalaBear::ZERO, &[KoalaBear::ZERO; 8], &[KoalaBear::ZERO; 8])`,
+    /// and passing a non-zero domain to either function eliminates that overlap.
     pub fn hash(domain: KoalaBear, input: &[KoalaBear]) -> Digest {
         let mut st = [KoalaBear::ZERO; WIDTH];
         st[RATE] = domain;

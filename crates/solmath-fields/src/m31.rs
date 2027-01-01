@@ -199,6 +199,11 @@ impl M31 {
     /// scratch space (no heap). Returns `false` if lengths differ or any entry
     /// of `xs` is zero.
     ///
+    /// Writes the inverses into `out` and leaves `xs` unchanged; for the
+    /// in-place form that overwrites its first argument (matching
+    /// `BabyBear::batch_inv` and `KoalaBear::batch_inv`), use
+    /// [`M31::batch_inv_in_place`].
+    ///
     /// ```
     /// use solmath_fields::M31;
     /// let xs = [M31::reduce(3), M31::reduce(7)];
@@ -255,6 +260,11 @@ impl M31 {
     /// (`scratch.len() >= xs.len()`), with one [`M31::try_inv`] and `3 (n - 1)`
     /// multiplications (no heap). Returns `false` (leaving `xs` unchanged) if
     /// `scratch` is too short or any entry of `xs` is zero.
+    ///
+    /// Writes the inverses into `xs` and uses `scratch` as temporary storage
+    /// (matching `BabyBear::batch_inv` and `KoalaBear::batch_inv`); for the
+    /// out-of-place form that writes into a second slice, use
+    /// [`M31::batch_inv`].
     ///
     /// ```
     /// use solmath_fields::M31;

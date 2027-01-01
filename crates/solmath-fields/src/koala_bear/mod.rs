@@ -63,7 +63,7 @@ impl KoalaBear {
         )
     }
 
-    /// Extension-field additive inverse.
+    /// Additive inverse `-self mod P`.
     #[inline(always)]
     pub const fn neg(self) -> Self {
         Self::reduce(P64.wrapping_sub(self.0 as u64))
@@ -136,6 +136,10 @@ impl KoalaBear {
     ///
     /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
     /// or if any entry of `vals` is zero.
+    ///
+    /// Writes the inverses into `vals` and uses `scratch` as temporary storage
+    /// (matching `M31::batch_inv_in_place`, whereas `M31::batch_inv` writes
+    /// into its second argument).
     ///
     /// ```
     /// use solmath_fields::KoalaBear;
@@ -634,6 +638,10 @@ impl KoalaBearExt4 {
     /// of the base-field norms, storing `(n0, n1, prefix, norm)` in
     /// `scratch[i]`. Returns `false` (leaving `vals` unchanged) if
     /// `scratch.len() < vals.len()` or if any entry of `vals` is zero.
+    ///
+    /// Writes the inverses into `vals` and uses `scratch` as temporary storage
+    /// (matching `M31::batch_inv_in_place`, whereas `M31::batch_inv` writes
+    /// into its second argument).
     ///
     /// ```
     /// use solmath_fields::{KoalaBear, KoalaBearExt4};

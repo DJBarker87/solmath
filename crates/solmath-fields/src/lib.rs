@@ -9,8 +9,8 @@ pub mod poseidon2;
 #[cfg(feature = "m31")]
 mod qm31;
 
-// These two files are byte-identical to the ones in the Aspis verifier, whose
-// Lean proofs refer to them. The only `unwrap`s convert fixed-size slices of a
+// These two files are derived from the Aspis verifier, with additional public
+// helpers and documentation. The only `unwrap`s convert fixed-size slices of a
 // `[u8; 32]` and cannot fail.
 #[cfg(feature = "m31")]
 #[allow(clippy::all, clippy::unwrap_used, rustdoc::broken_intra_doc_links)]
