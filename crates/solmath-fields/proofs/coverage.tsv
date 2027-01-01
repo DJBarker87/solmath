@@ -63,6 +63,7 @@ quintic	Quintic::pow	SolmathFields.Correct.quintic_pow_correct	Quintic.lean
 quintic	Quintic::add_m31	SolmathFields.Correct.quintic_add_m31_correct	Quintic.lean
 quintic	Quintic::try_inv	SolmathFields.Correct.quintic_try_inv_correct	Quintic.lean
 quintic	Prepared::new	SolmathFields.Correct.prepared_new_correct	Quintic.lean
+quintic	Prepared::value	SolmathFields.Correct.prepared_value_correct	Quintic.lean
 quintic	Prepared::mul_add	SolmathFields.Correct.prepared_mul_add_correct	Quintic.lean
 quintic	Prepared::mul	SolmathFields.Correct.prepared_mul_correct	Quintic.lean
 quintic	pack_base4	SolmathFields.Correct.pack_base4_correct	Quintic.lean
@@ -79,11 +80,16 @@ quintic	sum_products3	SolmathFields.Correct.sum_products3_correct	Quintic.lean
 quintic	sum_products4	SolmathFields.Correct.sum_products4_correct	Quintic.lean
 quintic	frob_apply	SolmathFields.Correct.frob_apply_correct,SolmathFields.Correct.frob1_correct,SolmathFields.Correct.frob2_correct	Quintic.lean
 quintic	inv_f	SolmathFields.Correct.inv_f_correct	Quintic.lean
+quintic	QuinticCirclePoint::new	SolmathFields.Correct.circle_point_new_correct	Quintic.lean
+quintic	QuinticCirclePoint::x	SolmathFields.Correct.circle_point_x_correct	Quintic.lean
+quintic	QuinticCirclePoint::y	SolmathFields.Correct.circle_point_y_correct	Quintic.lean
 quintic	double_x_f	SolmathFields.Correct.double_x_f_correct	Quintic.lean
 quintic	circle_point_from_param_f	SolmathFields.Correct.circle_point_from_param_f_correct	Quintic.lean
 quintic	ordinary_sample_f	SolmathFields.Correct.ordinary_sample_f_correct	Quintic.lean
 quintic	gamma_sample_f	SolmathFields.Correct.gamma_sample_f_correct	Quintic.lean
 decic	Decic::new	SolmathFields.Correct.decic_new_correct	Decic.lean
+decic	Decic::lo	SolmathFields.Correct.decic_lo_correct	Decic.lean
+decic	Decic::hi	SolmathFields.Correct.decic_hi_correct	Decic.lean
 decic	Decic::from_f	SolmathFields.Correct.decic_from_f_correct	Decic.lean
 decic	Decic::from_m31	SolmathFields.Correct.decic_from_m31_correct	Decic.lean
 decic	Decic::from_le_bytes	SolmathFields.Correct.decic_from_le_bytes_correct	Decic.lean
@@ -261,6 +267,7 @@ baby_bear::quintic	Quintic::dot_product	SolmathFields.Correct.BabyBearQuintic.do
 baby_bear::quintic	Quintic::batch_inv	SolmathFields.Correct.BabyBearQuintic.batch_inv_correct	BabyBearQuintic.lean
 baby_bear::quintic	Quintic::eval_poly	SolmathFields.Correct.BabyBearQuintic.eval_poly_correct	BabyBearQuintic.lean
 baby_bear::quintic	Prepared::new	SolmathFields.Correct.BabyBearQuintic.prepared_new_correct	BabyBearQuintic.lean
+baby_bear::quintic	Prepared::value	SolmathFields.Correct.BabyBearQuintic.prepared_value_correct	BabyBearQuintic.lean
 baby_bear::quintic	Prepared::mul_add	SolmathFields.Correct.BabyBearQuintic.prepared_mul_add_correct	BabyBearQuintic.lean
 baby_bear::quintic	Prepared::mul	SolmathFields.Correct.BabyBearQuintic.prepared_mul_correct	BabyBearQuintic.lean
 baby_bear::quintic	pack_base4	SolmathFields.Correct.BabyBearQuintic.pack_base4_correct	BabyBearQuintic.lean
@@ -280,6 +287,8 @@ baby_bear::quintic	inv_f	SolmathFields.Correct.BabyBearQuintic.inv_f_correct	Bab
 baby_bear::quintic	ordinary_sample_f	SolmathFields.Correct.BabyBearQuintic.ordinary_sample_f_correct	BabyBearQuintic.lean
 baby_bear::quintic	gamma_sample_f	SolmathFields.Correct.BabyBearQuintic.gamma_sample_f_correct	BabyBearQuintic.lean
 baby_bear::decic	Decic::new	SolmathFields.Correct.BabyBearDecic.new_correct	BabyBearDecic.lean
+baby_bear::decic	Decic::lo	SolmathFields.Correct.BabyBearDecic.lo_correct	BabyBearDecic.lean
+baby_bear::decic	Decic::hi	SolmathFields.Correct.BabyBearDecic.hi_correct	BabyBearDecic.lean
 baby_bear::decic	Decic::from_f	SolmathFields.Correct.BabyBearDecic.from_f_correct	BabyBearDecic.lean
 baby_bear::decic	Decic::from_base	SolmathFields.Correct.BabyBearDecic.from_base_correct	BabyBearDecic.lean
 baby_bear::decic	Decic::from_le_bytes	SolmathFields.Correct.BabyBearDecic.from_le_bytes_correct	BabyBearDecic.lean
@@ -337,6 +346,7 @@ koala_bear::quintic	Quintic::dot_product	SolmathFields.Correct.KoalaBearQuintic.
 koala_bear::quintic	Quintic::batch_inv	SolmathFields.Correct.KoalaBearQuintic.batch_inv_correct	KoalaBearQuintic.lean
 koala_bear::quintic	Quintic::eval_poly	SolmathFields.Correct.KoalaBearQuintic.eval_poly_correct	KoalaBearQuintic.lean
 koala_bear::quintic	Prepared::new	SolmathFields.Correct.KoalaBearQuintic.prepared_new_correct	KoalaBearQuintic.lean
+koala_bear::quintic	Prepared::value	SolmathFields.Correct.KoalaBearQuintic.prepared_value_correct	KoalaBearQuintic.lean
 koala_bear::quintic	Prepared::mul_add	SolmathFields.Correct.KoalaBearQuintic.prepared_mul_add_correct	KoalaBearQuintic.lean
 koala_bear::quintic	Prepared::mul	SolmathFields.Correct.KoalaBearQuintic.prepared_mul_correct	KoalaBearQuintic.lean
 koala_bear::quintic	pack_base4	SolmathFields.Correct.KoalaBearQuintic.pack_base4_correct	KoalaBearQuintic.lean
@@ -356,6 +366,8 @@ koala_bear::quintic	inv_f	SolmathFields.Correct.KoalaBearQuintic.inv_f_correct	K
 koala_bear::quintic	ordinary_sample_f	SolmathFields.Correct.KoalaBearQuintic.ordinary_sample_f_correct	KoalaBearQuintic.lean
 koala_bear::quintic	gamma_sample_f	SolmathFields.Correct.KoalaBearQuintic.gamma_sample_f_correct	KoalaBearQuintic.lean
 koala_bear::decic	Decic::new	SolmathFields.Correct.KoalaBearDecic.new_correct	KoalaBearDecic.lean
+koala_bear::decic	Decic::lo	SolmathFields.Correct.KoalaBearDecic.lo_correct	KoalaBearDecic.lean
+koala_bear::decic	Decic::hi	SolmathFields.Correct.KoalaBearDecic.hi_correct	KoalaBearDecic.lean
 koala_bear::decic	Decic::from_f	SolmathFields.Correct.KoalaBearDecic.from_f_correct	KoalaBearDecic.lean
 koala_bear::decic	Decic::from_base	SolmathFields.Correct.KoalaBearDecic.from_base_correct	KoalaBearDecic.lean
 koala_bear::decic	Decic::from_le_bytes	SolmathFields.Correct.KoalaBearDecic.from_le_bytes_correct	KoalaBearDecic.lean
