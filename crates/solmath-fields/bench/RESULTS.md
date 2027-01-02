@@ -142,6 +142,177 @@ The largest measured frame among 341 symbols occupied 800 bytes in `bb5_batch_in
 | `(own frame) goldilocks::dot_chunk` | 488 |
 | `goldilocksext5_dot_product` | 368 |
 
+## Program size
+
+`bench/size-cases.sh PLATFORM_TOOLS_DIR` builds one sBPF program per case of `bench/size-cases` (98 programs) with platform-tools v1.57 and measures the file after `llvm-objcopy --strip-all`. The entrypoint of each program calls only the named public functions on inputs read from instruction data. Added bytes are the stripped ELF bytes of the program minus those of the bare program in the same profile. The figures below are for profile `anchor` (sBPF v3, `lto = "fat"`, `codegen-units = 1`, `overflow-checks = true`, opt-level 3); [out/size-cases.md](out/size-cases.md) has every case and [out/size-cases.tsv](out/size-cases.tsv) every profile.
+
+| Program | Stripped ELF bytes | Added bytes |
+| :-- | --: | --: |
+| `bare`: entrypoint only, no dependency | 544 | |
+| `linked_no_call`: depends on solmath-fields and solmath-hash with default features, calls nothing | 544 | 0 |
+| `m31_mul`: one M31 multiply | 600 | 56 |
+
+Added bytes for one multiply or one inverse:
+
+| Type | `mul` | `try_inv` | `try_inv_vartime` |
+| :-- | --: | --: | --: |
+| `M31` | 56 | 672 |  |
+| `BabyBear` | 56 | 664 |  |
+| `KoalaBear` | 56 | 664 |  |
+| `Goldilocks` | 504 | 5,432 | 656 |
+| `Qm31` | 488 | 1,184 |  |
+| `BabyBearExt4` | 344 | 1,160 |  |
+| `KoalaBearExt4` | 344 | 1,152 |  |
+| `Quintic` (M31) | 456 | 4,784 |  |
+| `Decic` (M31) | 1,720 | 8,392 |  |
+| `BabyBearExt5` | 400 | 3,072 |  |
+| `BabyBearExt10` | 1,656 | 6,840 |  |
+| `KoalaBearExt5` | 608 | 4,760 |  |
+| `KoalaBearExt10` | 2,112 | 8,896 |  |
+| `GoldilocksExt2` | 2,008 | 7,304 | 2,480 |
+| `GoldilocksExt5` | 5,048 | 31,832 | 27,064 |
+
+Added bytes for one Poseidon2 function of solmath-hash (`hash64`: hash of 64 field elements; `merkle_verify`: `merkle::root_from_path` and `merkle::verify_path`):
+
+| Field and width | `permute` | `compress` | `hash64` | `merkle_verify` |
+| :-- | --: | --: | --: | --: |
+| M31 width 24 | 13,568 | 13,440 | 13,144 | 14,096 |
+| BabyBear width 16 | 19,256 | 19,256 | 19,128 | 20,400 |
+| BabyBear width 24 | 32,912 | 32,640 | 32,488 | 33,968 |
+| KoalaBear width 16 | 15,376 | 15,376 | 15,248 | 16,520 |
+| KoalaBear width 24 | 26,392 | 26,120 | 25,968 | 27,448 |
+| Goldilocks width 8 | 9,008 | 9,008 | 9,032 | 9,648 |
+| Goldilocks width 12 | 11,320 | 11,064 | 11,088 | 11,800 |
+| Goldilocks width 16 | 13,384 | 12,856 | 12,848 | 13,688 |
+
+Added bytes for programs that call several functions:
+
+| Case | Functions called | Added bytes |
+| :-- | --: | --: |
+| `v_m31_qm31_core`: M31 and `Qm31`: base add, sub, mul, inverse; extension add, sub, mul, square, inverse, mul by base | 10 | 2,848 |
+| `v_m31_qm31_all`: every probed function of M31 and `Qm31` | 24 | 6,080 |
+| `v_m31_stark`: `v_m31_qm31_all` with Poseidon2 M31 width 24 `hash64` and `merkle_verify` | 26 | 20,688 |
+| `v_bb_ext4_core`: BabyBear and `BabyBearExt4`, the same ten operations | 10 | 2,976 |
+| `v_kb_ext4_core`: KoalaBear and `KoalaBearExt4`, the same ten operations | 10 | 2,592 |
+| `v_gl_ext2_core`: Goldilocks and `GoldilocksExt2`, the same ten operations | 10 | 13,168 |
+| `all_fields`: every probed function of solmath-fields | 204 | 406,880 |
+| `all_p2`: every probed function of solmath-hash | 32 | 153,680 |
+| `all`: every probed function of both crates | 236 | 564,512 |
+
+The other profiles of `bench/size-cases.sh`, against `anchor` (difference in added bytes over the 97 programs other than `bare`):
+
+| Profile | Settings | `linked_no_call` added | `m31_mul` added | Programs identical to `anchor` | Programs differing | Smallest difference | Largest difference | `all` added |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | --: |
+| `anchor` | sBPF v3, fat LTO, 1 codegen unit, overflow checks on, opt-level 3 | 0 | 56 | 97 | 0 | 0 | 0 | 564,512 |
+| `lto-unchecked` | `anchor` with overflow checks off | 0 | 56 | 97 | 0 | 0 | 0 | 564,512 |
+| `cargo-default` | cargo release defaults (no LTO, 16 codegen units, checks off) | 0 | 56 | 29 | 68 | -11,240 | +13,192 | 564,856 |
+| `cargo-default-checked` | `cargo-default` with overflow checks on | 0 | 56 | 29 | 68 | -11,240 | +13,192 | 564,856 |
+| `opt-s` | `anchor` with opt-level "s" | 0 | 56 | 14 | 83 | -129,760 | +1,520 | 434,752 |
+| `opt-z` | `anchor` with opt-level "z" | 0 | 56 | 12 | 85 | -71,224 | +18,256 | 493,288 |
+| `v0` | `anchor` on sBPF v0 (`sbpf-solana-solana`) | 0 | 56 | 70 | 27 | +176 | +848 | 565,360 |
+
+The programs are built and measured, not run. In profiles `opt-s` and `opt-z` the entrypoints of `all_p2` and `all` exceed the 4,096-byte sBPF stack frame; no other program of any profile does. Three builds of revision `bf874e4` (a Linux host in two directories, one of them a clean export, and a macOS host) gave the same stripped ELF, text and read-only data bytes in all 686 rows; between two builds the ELF bytes before stripping differed in at most 79 rows, by at most 120 bytes.
+
+### Program size against other field libraries
+
+`PROBE=size-compare bench/size-cases.sh PLATFORM_TOOLS_DIR anchor` builds the same kind of program for solmath-fields with solmath-hash, Starkraft `stark-field`, `sbpf-stark-preview` and Plonky3 0.8.0 at the revisions of the CU bench (177 programs, probe `bench/size-compare`). Each program builds its operands with the library's own constructor from integers and writes coordinates of the result back. Bytes are added stripped ELF bytes in profile `anchor`; CU is the figure of the CU bench with overflow checks on for the same operation and library. A dash marks an operation the library does not have. `stark-field` has BabyBear and its quartic extension only; `sbpf-stark-preview` has `m31_reduce64` and add and multiply of QM31 and of the BabyBear quartic extension only; neither has Poseidon2. [out/size-compare.md](out/size-compare.md) lists the functions each case calls.
+
+| Operation | solmath bytes | CU | Starkraft bytes | CU | sbpf-stark-preview bytes | CU | Plonky3 0.8.0 bytes | CU |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| `m31.reduce` | 24 | 2.88 | – | – | 128 | 12.25 | – | – |
+| `m31.add` | 64 | 3.12 | – | – | – | – | 312 | 7.86 |
+| `m31.sub` | 80 | 3.88 | – | – | – | – | 344 | 10.79 |
+| `m31.mul` | 56 | 2.88 | – | – | – | – | 352 | 12.75 |
+| `m31.square` | 40 | 2.88 | – | – | – | – | 256 | 13.07 |
+| `m31.inv` | 672 | 89.62 | – | – | – | – | 808 | 1,452.38 |
+| `qm31.add` | 128 | 16.12 | – | – | 672 | 54.50 | 608 | 37.16 |
+| `qm31.sub` | 144 | 15 | – | – | – | – | 664 | 52.94 |
+| `qm31.mul` | 488 | 78 | – | – | 5,904 | 605 | 2,632 | 378.12 |
+| `qm31.square` | 296 | 44 | – | – | – | – | 1,888 | 272.73 |
+| `qm31.inv` | 1,184 | 190.12 | – | – | – | – | 3,920 | 1,856.25 |
+| `bb.add` | 64 | 3.12 | 80 | 6.88 | – | – | 216 | 9.36 |
+| `bb.sub` | 80 | 3.88 | 88 | 7 | – | – | 232 | 8.02 |
+| `bb.mul` | 56 | 2.88 | 56 | 3 | – | – | 288 | 13.91 |
+| `bb.square` | 40 | 2.88 | 40 | 2.88 | – | – | 264 | 13.75 |
+| `bb.inv` | 664 | 88.62 | 224 | 462.62 | – | – | 976 | 1,321.62 |
+| `bb4.add` | 128 | 16 | 144 | 42.61 | 192 | 24.05 | 400 | 46.62 |
+| `bb4.sub` | 144 | 15 | 160 | 28.29 | – | – | 432 | 44.62 |
+| `bb4.mul` | 344 | 68.50 | 376 | 71.50 | 2,552 | 983.16 | 1,240 | 244.21 |
+| `bb4.square` | 232 | 38.75 | 1,040 | 47.41 | – | – | 1,232 | 172.89 |
+| `bb4.inv` | 1,160 | 171.38 | 1,832 | 788.38 | – | – | 3,360 | 1,847.75 |
+| `kb.add` | 64 | 3.12 | – | – | – | – | 216 | 9.20 |
+| `kb.sub` | 80 | 3.88 | – | – | – | – | 232 | 8.18 |
+| `kb.mul` | 56 | 2.88 | – | – | – | – | 288 | 13.90 |
+| `kb.square` | 40 | 2.88 | – | – | – | – | 264 | 13.75 |
+| `kb.inv` | 664 | 88.62 | – | – | – | – | 976 | 1,468.12 |
+| `kb4.add` | 128 | 16 | – | – | – | – | 400 | 46.65 |
+| `kb4.sub` | 144 | 15 | – | – | – | – | 432 | 44.63 |
+| `kb4.mul` | 344 | 68.50 | – | – | – | – | 1,240 | 244.08 |
+| `kb4.square` | 232 | 38.75 | – | – | – | – | 1,232 | 172.81 |
+| `kb4.inv` | 1,152 | 170 | – | – | – | – | 3,360 | 1,852.75 |
+| `gl.mul` | 504 | 35.87 | – | – | – | – | 744 | 69.45 |
+| `gl.inv` | 5,432 | 1,878.75 | – | – | – | – | 2,976 | 3,017.62 |
+| `gl.inv_vartime` | 656 | 245 | – | – | – | – | 2,976 | 3,017.62 |
+| `gl5.mul` | 5,048 | 898.98 | – | – | – | – | 7,496 | 1,960.71 |
+| `gl5.inv` | 31,832 | 4,553.62 | – | – | – | – | 17,128 | 8,525 |
+| `gl5.inv_vartime` | 27,064 | 2,911.12 | – | – | – | – | 17,128 | 8,525 |
+| `p2.m31w24.perm` | 13,568 | 8,575 | – | – | – | – | 7,640 | 37,811 |
+| `p2.m31w24.compress` | 13,440 | 8,614 | – | – | – | – | 9,440 | 37,909.12 |
+| `p2.m31w24.hash64` | 13,144 | 43,977 | – | – | – | – | 9,424 | 189,340.25 |
+| `p2.m31w24.merkle` | 14,096 | 172,541 | – | – | – | – | 11,128 | 758,232 |
+| `p2.bbw16.perm` | 19,256 | 4,624 | – | – | – | – | 13,632 | 20,959.62 |
+| `p2.bbw16.compress` | 19,256 | 4,654 | – | – | – | – | 13,632 | 21,010.62 |
+| `p2.bbw16.hash64` | 19,128 | 38,063 | – | – | – | – | 14,224 | 167,968.50 |
+| `p2.bbw16.merkle` | 20,400 | 93,192 | – | – | – | – | 14,768 | 420,001 |
+| `p2.bbw24.perm` | 32,912 | 8,224 | – | – | – | – | 15,048 | 40,316.50 |
+| `p2.bbw24.compress` | 32,640 | 8,259 | – | – | – | – | 14,624 | 40,398.25 |
+| `p2.bbw24.hash64` | 32,488 | 34,003 | – | – | – | – | 15,824 | 161,713 |
+| `p2.bbw24.merkle` | 33,968 | 165,339 | – | – | – | – | 15,688 | 808,514 |
+| `p2.kbw16.perm` | 15,376 | 4,823 | – | – | – | – | 13,384 | 20,750 |
+| `p2.kbw16.compress` | 15,376 | 4,853 | – | – | – | – | 13,432 | 20,809 |
+| `p2.kbw16.hash64` | 15,248 | 39,655 | – | – | – | – | 13,984 | 166,456.50 |
+| `p2.kbw16.merkle` | 16,520 | 97,172 | – | – | – | – | 14,464 | 416,065 |
+| `p2.kbw24.perm` | 26,392 | 7,680 | – | – | – | – | 14,512 | 35,772.25 |
+| `p2.kbw24.compress` | 26,120 | 7,715 | – | – | – | – | 14,160 | 35,876 |
+| `p2.kbw24.hash64` | 25,968 | 31,827 | – | – | – | – | 15,360 | 143,584.50 |
+| `p2.kbw24.merkle` | 27,448 | 154,459 | – | – | – | – | 15,248 | 718,157 |
+| `p2.glw8.perm` | 9,008 | 15,838 | – | – | – | – | 26,536 | 36,256.75 |
+| `p2.glw8.compress` | 9,008 | 15,866.25 | – | – | – | – | 26,752 | 36,278.88 |
+| `p2.glw8.hash64` | 9,032 | 254,483.75 | – | – | – | – | 27,536 | 580,434 |
+| `p2.glw8.merkle` | 9,648 | 317,067 | – | – | – | – | 27,936 | 726,081 |
+| `p2.glw12.perm` | 11,320 | 22,676.75 | – | – | – | – | 26,712 | 51,480.62 |
+| `p2.glw12.compress` | 11,064 | 22,714.75 | – | – | – | – | 27,024 | 51,527 |
+| `p2.glw12.hash64` | 11,088 | 182,618.75 | – | – | – | – | 27,808 | 412,179.25 |
+| `p2.glw12.merkle` | 11,800 | 454,407 | – | – | – | – | 28,192 | 1,031,273 |
+| `p2.glw16.perm` | 13,384 | 29,046.62 | – | – | – | – | 21,088 | 67,752.62 |
+| `p2.glw16.compress` | 12,856 | 29,108.12 | – | – | – | – | 21,344 | 67,773.88 |
+| `p2.glw16.hash64` | 12,848 | 175,555.25 | – | – | – | – | 21,040 | 406,776.50 |
+| `p2.glw16.merkle` | 13,688 | 581,785 | – | – | – | – | 22,536 | 1,356,828 |
+| `qm31.mul_karatsuba9` | – | – | – | – | 4,824 | 461 | – | – |
+| `bb4.mul_schoolbook` | – | – | – | – | 6,808 | 1,567.86 | – | – |
+
+`qm31.mul_karatsuba9` and `bb4.mul_schoolbook` are the second multiply functions of `sbpf-stark-preview`; its `mul_rank7` is in the `qm31.mul` and `bb4.mul` rows. `gl.inv` and `gl5.inv` call the fixed-chain `try_inv` of solmath-fields and `gl.inv_vartime` and `gl5.inv_vartime` its `try_inv_vartime`; the Plonky3 figure in all four rows is its one `try_inverse`. The `hash64` rows hash 64 field elements. The `merkle` CU figures are for a path of depth 20 (`merkle20_verify` for solmath-hash, `merkle20` for Plonky3, whose path loop is the one of the CU bench).
+
+The Linux clean export and the macOS build of revision `bf874e4` gave the same stripped ELF, text and read-only data bytes in all 177 rows (before stripping: at most 8 rows differed, by 8 bytes), and no program exceeds the stack frame.
+
+| Program | solmath bytes | Starkraft bytes | sbpf-stark-preview bytes | Plonky3 0.8.0 bytes |
+| :-- | --: | --: | --: | --: |
+| `set.bb_core`: BabyBear and its quartic extension: base add, sub, mul, inverse; extension add, sub, mul, square, inverse, mul by base | 2,976 | 4,120 | – | 8,096 |
+| `set.m31_core`: M31 and QM31: base add, sub, mul, inverse; extension add, sub, mul, square, inverse, mul by base | 2,848 | – | – | 10,888 |
+| `set.qm31_add_mul`: QM31 add and mul | 640 | – | 6,456 | 3,280 |
+| `set.bb4_add_mul`: BabyBear quartic extension add and mul | 496 | 544 | 2,760 | 1,640 |
+| `set.m31w24_hash_merkle`: Poseidon2 M31 width 24: hash of 64 elements and Merkle path check | 14,576 | – | – | 13,576 |
+| `set.bbw24_hash_merkle`: Poseidon2 BabyBear width 24: hash of 64 elements and Merkle path check | 34,384 | – | – | 17,232 |
+| `set.m31_core_hash_merkle`: set.m31_core with set.m31w24_hash_merkle | 17,424 | – | – | 23,728 |
+| depends on the library, calls nothing | 0 | 0 | 0 | 0 |
+
+```sh
+bench/size-cases.sh PLATFORM_TOOLS_DIR > bench/out/size-cases.tsv
+python3 bench/size-cases/report.py > bench/out/size-cases.md
+PROBE=size-compare bench/size-cases.sh PLATFORM_TOOLS_DIR anchor > bench/out/size-compare.tsv
+python3 bench/size-compare/report.py > bench/out/size-compare.md
+```
+
 ## Full tables
 
 The [generated tables](out/TABLES.md) below use rounded figures. Each pair lists overflow checks off and on. For differences within 0.5% or 0.05 CU the table gives the first measurement.
