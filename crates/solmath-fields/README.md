@@ -32,11 +32,11 @@ assert_eq!(z.mul(inv), Qm31::ONE);
 # }
 ```
 
-Cargo enables Mersenne-31 (`m31`), BabyBear (`baby-bear`) and KoalaBear (`koala-bear`) by default. The default feature set also includes `goldilocks`, and a single-field build sets `default-features = false` to compile only the selected field. The Poseidon2 code that `solmath-fields` 0.1.0 exposed as `solmath_fields::poseidon2` (alongside `baby_bear::poseidon2` and `koala_bear::poseidon2`) now lives in [`solmath-hash`](https://github.com/DJBarker87/solmath/tree/main/crates/solmath-hash), with import-path replacements in the [0.2.0 migration table](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/CHANGELOG.md#poseidon2-moved-to-solmath-hash).
+Cargo enables all four field features by default, while single-field builds set `default-features = false`. The feature flags are `m31` and `baby-bear` for Mersenne-31 and BabyBear. The other two flags are `koala-bear` and `goldilocks`. Poseidon2 hashing moved to [`solmath-hash`](https://github.com/DJBarker87/solmath/tree/main/crates/solmath-hash) in 0.2.0, and the [0.2.0 migration table](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/CHANGELOG.md#poseidon2-moved-to-solmath-hash) lists the new import paths.
 
 ## Goldilocks
 
-The Goldilocks module implements the 64-bit Goldilocks prime field (`p = 2^64 - 2^32 + 1`) alongside its quadratic (`X^2 - 7`) and quintic (`X^5 - 3`) extensions. All three Goldilocks types provide fixed-chain inverses (`try_inv`) alongside Euclidean variable-time inverses for public inputs (`try_inv_vartime` and `batch_inv_vartime`), measuring 245 CU in the base field against 1,632.12 CU for Plonky3 0.8.0's variable-time inverse with overflow checks off. The fixed-chain Goldilocks inverses still execute a zero test and data-dependent modular corrections, and the crate makes no constant-time guarantee.
+The `goldilocks` module is for programs using the 64-bit Goldilocks field or its quadratic and quintic extensions. All three types provide fixed-chain inversion with `try_inv`. For public inputs, `try_inv_vartime` and `batch_inv_vartime` use Euclidean division, taking 245 CU in the base field. The fixed-chain Goldilocks inverses still execute a zero test and data-dependent modular corrections, and the crate makes no constant-time guarantee.
 
 Cells below report sBPF v3 compute units with overflow checks off / on, or a single figure where both builds agree.
 
@@ -54,7 +54,11 @@ Cells below report sBPF v3 compute units with overflow checks off / on, or a sin
 
 ## Lane primitives and canonical constructors
 
-Hash functions and verifiers built on top of `solmath-fields` can keep intermediate state in 64-bit sBPF registers using each field's `lanes` submodule and wrap already-reduced outputs with `from_canonical` without re-implementing field constants or Goldilocks reduction internals. On Mersenne-31, BabyBear and KoalaBear, the `lanes` submodule exports the prime `P` and its 64-bit widening `P64` for use alongside the base-field wide helpers. On Goldilocks, the lane module exports `P` and `EPS` (`2^64 - P = 2^32 - 1`) alongside ten raw and lazy 64-bit arithmetic primitives. On all four prime fields, `from_canonical(x)` wraps an integer `x < P` at zero runtime cost in release builds and panics in debug builds when `x >= P`. Passing a value that is not below `P` is a contract violation; results computed from the returned value can be wrong, some functions can panic when overflow checks are on, and other functions' documented guarantees no longer hold. Passing `x >= P` can never cause memory unsafety.
+Only authors writing a custom hash function or verifier need these primitives, so other callers can skip this section. Each field's `lanes` module exposes the prime and 64-bit constants, and `goldilocks::lanes` adds the raw 64-bit helpers below. On all four prime fields, `from_canonical` wraps an already-reduced integer below `P` at zero cost in release builds.
+
+- The caller must pass `x < P`, and debug builds panic when `x >= P`.
+- In release builds, `x >= P` breaks downstream guarantees and can produce wrong results or overflow-check panics.
+- Passing `x >= P` can never cause memory unsafety.
 
 | Public function | Input range | Output range and congruence |
 |:--|:--|:--|
@@ -81,18 +85,19 @@ Plonky3 is built to make proving fast on desktop and server processors, where a 
 
 On Solana sBPF every ordinary instruction costs one compute unit, including a 64-bit remainder, so each kernel is written to execute as few instructions as possible.
 
-- On Mersenne-31, BabyBear and KoalaBear, multiplication reduces each product with a single 64-bit remainder instruction in 2.88 CU, or 2.62 CU in the wide 64-bit helpers (`add_wide`, `sub_wide` and `mul_wide`).
-- Addition and subtraction on the 31-bit fields offset the intermediate sum or difference before taking a single 64-bit remainder in 3.12 and 3.88 CU.
-- On Goldilocks, `2^64` leaves remainder `2^32 - 1` modulo the prime, so multiplication and squaring fold 128-bit products in 64-bit arithmetic in 35.87 and 24.09 CU.
-- Fixed-chain base-field inversion runs 37 multiplications on the 31-bit fields (88.62 to 89.62 CU, where the zero test is the only data-dependent branch) and 63 squarings with nine multiplications on Goldilocks (1,878.75 CU, with data-dependent modular corrections).
-- Slice inner products and polynomial evaluation accumulate multiple products before each reduction, computing a 1,000-term 31-bit inner product in 4,905 CU and a 1,000-term Goldilocks inner product in 29,101 CU with overflow checks off.
-- Batch inversion unrolls four-wide loops on `BabyBear` and `KoalaBear` (1,072 CU for 64 elements) and reduces degree-5 and degree-10 BabyBear batches to base-field inversions via element adjoints and norms.
+- Multiplication on the 31-bit fields reduces with one 64-bit remainder in 2.88 CU, or 2.62 CU via `mul_wide`.
+- On the 31-bit fields, addition and subtraction offset before one 64-bit remainder, costing 3.12 and 3.88 CU.
+- On Goldilocks, `2^64` leaves remainder `2^32 - 1`, so multiplication and squaring fold 128-bit products in 35.87 and 24.09 CU.
+- Base-field `try_inv` on the 31-bit fields runs 37 multiplications in 88.62 to 89.62 CU, branching only on zero.
+- Fixed-chain Goldilocks `try_inv` runs 63 squarings and nine multiplications in 1,878.75 CU, with data-dependent modular corrections.
+- Slice inner products and polynomial evaluation accumulate several products before each modular reduction. A 1,000-term `dot_product` takes 4,905 CU on 31-bit fields and 29,101 CU on Goldilocks with overflow checks off.
+- Batch inversion unrolls four-wide loops on `BabyBear` and `KoalaBear`, inverting 64 elements in 1,072 CU. Degree-5 and degree-10 BabyBear batches reduce to one base-field inversion through element adjoints and norms.
 
-Instruction counts, ELF sizes and stack frames (800 bytes maximum across 341 measured symbols, in `bb5_batch_inv_into`) are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md).
+The largest stack frame among 341 measured symbols is 800 bytes in `bb5_batch_inv_into`. Instruction counts, ELF sizes and stack frames are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md).
 
 ## Program size
 
-Depending on `solmath-fields` and `solmath-hash` with all features adds 0 stripped ELF bytes when a program calls nothing and 56 bytes for one Mersenne-31 multiply. Programs pay only for called functions across all 7 measured profiles, with overflow checks on or off. Cells give Anchor-profile added stripped ELF bytes and sBPF v3 compute units (`bytes / CU`, overflow checks on) beside Starkraft `stark-field` and Plonky3 0.8.0.
+Linked binaries include only called functions, in all 7 measured profiles and both overflow-check settings. Linking `solmath-fields` and `solmath-hash` with all features adds 0 stripped ELF bytes when unused. Calling one Mersenne-31 multiply adds 56 stripped ELF bytes. Cells report Anchor-profile added stripped ELF bytes and sBPF v3 compute units as `bytes / CU` with overflow checks on.
 
 | Operation | solmath-fields | Starkraft | Plonky3 0.8.0 |
 |:--|--:|--:|--:|
@@ -109,7 +114,11 @@ Depending on `solmath-fields` and `solmath-hash` with all features adds 0 stripp
 
 ## Batch and slice routines
 
-All four prime fields and their extensions implement allocation-free inner products, polynomial evaluation and Montgomery batch inversion on caller slices. Mersenne-31, BabyBear and KoalaBear include degree-5 and degree-10 extension modules (`quintic` and `decic`) with streaming dot accumulators, prepared multipliers and delayed-reduction helpers. For chained quartic arithmetic, `BabyBearExt4Wide` and `KoalaBearExt4Wide` keep limbs in 64-bit lanes between reductions. Across the 12 field and extension types supporting batch inversion, in-place `batch_inv(vals, scratch)` overwrites `vals` when every entry is nonzero and the scratch slice is at least as long. On a zero entry or a short scratch slice, `batch_inv` returns `false` with `vals` unchanged and the scratch slice unspecified. Out-of-place `batch_inv_into(xs, out)` requires equal slice lengths and writes the inverses into `out` when every entry is nonzero. If the lengths differ or any input entry is zero, `batch_inv_into` returns `false` with `xs` unchanged and the contents of the output slice unspecified.
+The prime and extension fields compute inner products, polynomial evaluations and batch inversions on caller slices without heap allocation. The 31-bit fields also provide `quintic` and `decic` streaming accumulators, plus wide 64-bit quartic types on BabyBear and KoalaBear. Twelve field and extension types provide in-place `batch_inv` and out-of-place `batch_inv_into`.
+
+- `batch_inv(vals, scratch)` overwrites `vals` when every entry is nonzero and the scratch slice is at least as long.
+- `batch_inv_into(xs, out)` writes inverses into `out` when the slices have equal length and every input entry is nonzero.
+- Otherwise both functions return `false`, leave the input slice unchanged, and leave the scratch or output slice unspecified.
 
 | Routine | Length | Total CU | CU / element |
 |:--|--:|--:|--:|
@@ -132,7 +141,11 @@ All four prime fields and their extensions implement allocation-free inner produ
 
 ## What is proved
 
-[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate the release build twice, once with overflow checks off and once with overflow checks on, and Lean 4 proves the same specification theorem for all 435 public functions in `solmath-fields` (459 theorem references per setting) in both builds; see [`proofs/CHECKS-ON.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/CHECKS-ON.md). Each theorem relates the translated Rust function to its prime field, extension, `lanes` range contract, canonical constructor or byte codec specification. Eight of the 11 extension fields (the quadratic, quintic and decic extensions) have a Lean polynomial irreducibility theorem, while for the three quartic extensions (`Qm31`, `BabyBearExt4` and `KoalaBearExt4`) Lean proves that every nonzero canonical element has a canonical multiplicative inverse. The shared proof project checks both `solmath-fields` and `solmath-hash` across 46 Lean modules (491 public functions and 515 checked theorem references per setting). [`proofs/coverage.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/coverage.tsv) maps every public function to its Lean theorem under `proofs/coverage.sh`. [`proofs/AXIOMS.txt`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/AXIOMS.txt) records 2,512 `#print axioms` checks across both crates and both overflow-check settings. Every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice` and `Quot.sound`). The proof chain trusts the Charon and Aeneas translation and core model, the Lean 4.36.0-rc2 kernel, the Rust compiler, and two hand-written definitions for `?` on `Option` in `FunsExternal.lean`.
+[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate the release build twice, with overflow checks off and with overflow checks on. Lean 4 proves the field or range specification for all 435 public functions in both builds; see [`proofs/CHECKS-ON.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/CHECKS-ON.md). Eight of the 11 extensions have polynomial irreducibility theorems, and the three quartic extensions have proved nonzero multiplicative inverses.
+
+- [`proofs/coverage.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/coverage.tsv) maps the 435 functions to 459 theorem references per build. The 46-module suite checks 491 functions and 515 references combined.
+- [`proofs/AXIOMS.txt`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/AXIOMS.txt) records 2,512 `#print axioms` checks for both crates and both builds. Every theorem depends only on Lean's three standard axioms, `propext`, `Classical.choice` and `Quot.sound`.
+- The proofs trust the Rust compiler, the Lean 4.36.0-rc2 kernel, and the Charon and Aeneas translation and core model. The proof chain also trusts two hand-written definitions for `?` on Option in `FunsExternal.lean`.
 
 | Module | Proved operations | Lean files |
 |:--|:--|:--|
@@ -145,7 +158,7 @@ All four prime fields and their extensions implement allocation-free inner produ
 | `koala_bear::quintic`, `koala_bear::decic` | `KoalaBear[X] / (X^5 + X^2 - 1)` and `KoalaBearExt5[Y] / (Y^2 - 3)` irreducibility, arithmetic, delayed-reduction helpers, dot accumulators, Frobenius and batch inversion, byte codecs and samplers | `KoalaBearQuintic.lean`, `KoalaBearDecic.lean` |
 | `goldilocks`, `goldilocks::lanes` | `Goldilocks` (`p = 2^64 - 2^32 + 1`), `from_canonical`, raw and lazy 64-bit `lanes` helpers, `GoldilocksExt2` (`X^2 - 7`) and `GoldilocksExt5` (`X^5 - 3`) irreducibility, arithmetic, fixed-chain and public-input variable-time inversions, slice inner products, `sum`, `eval_poly`, batch inversions and byte codecs | `Goldilocks.lean`, `GoldilocksExt.lean` |
 
-Reproduce benchmarks (platform-tools v1.57), Lean proofs (Aeneas `nightly-2026.11.10-0d21a9e`, Lean `4.36.0-rc2`) and coverage from a repository checkout with the scripts below.
+From a repository checkout, run the scripts below with platform-tools v1.57, Aeneas `nightly-2026.11.10-0d21a9e` and Lean `4.36.0-rc2`.
 
 ```sh
 bench/run.sh PLATFORM_TOOLS_DIR
@@ -155,11 +168,11 @@ proofs/coverage.sh
 
 ## Compatibility
 
-The crate matches Plonky3 0.8.0 across all four prime fields, their quadratic, quartic and quintic Plonky3 extensions, and `R = 2^32` Montgomery conversions on BabyBear and KoalaBear. Under both overflow-check settings, `cargo test --release --all-features` passes 68 doctests on the published crate and adds 70 integration tests (plus 1 ignored accumulator-capacity stress test) in a repository checkout and in CI. The integration tests live in the repository so the download stays small, and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. In debug builds, five contract tests (including four `#[should_panic]` checks at `x == P`) verify the `from_canonical` canonicality precondition. The test suite checks 100,000 inputs per field against Plonky3 0.8.0 alongside schoolbook polynomial checks for `Quintic`, `Decic` and the degree-10 BabyBear and KoalaBear extensions. The published crate packages 20 files (483.5 KiB uncompressed, 88.4 KiB compressed `.crate`).
+The crate matches Plonky3 0.8.0 on all four prime fields and on the quadratic, quartic and quintic Plonky3 extensions. BabyBear and KoalaBear also provide `R = 2^32` Montgomery conversions matching Plonky3 0.8.0. The published crate passes 68 doctests, while 70 integration tests stay in the repository to keep the download small. Full test counts and reproduction records are in [`bench/out/facts-0.2.0.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/facts-0.2.0.md).
 
 ## Full benchmark table
 
-`bench/run.sh` measures `solmath-fields` and `solmath-hash` together on sBPF v3 in Mollusk 0.17.1 with platform-tools v1.57 across 142 operations shared with external libraries. Comparator versions, per-operation standings and traces are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md), [`bench/out/facts-0.2.0.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/facts-0.2.0.md) and [`bench/results.json`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/results.json).
+`bench/run.sh` benchmarks both crates on sBPF v3 in Mollusk 0.17.1 with platform-tools v1.57 on 142 shared operations. Comparator versions and standings are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md) and [`bench/out/facts-0.2.0.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/facts-0.2.0.md). Raw step and compute-unit totals are in [`bench/results.json`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/results.json).
 
 | SolMath representation | Overflow checks | Ahead | Tied | Behind |
 |:--|:--|--:|--:|--:|
@@ -168,7 +181,7 @@ The crate matches Plonky3 0.8.0 across all four prime fields, their quadratic, q
 | Best of packed and wide | off | 129 | 9 | 4 |
 | Best of packed and wide | on | 132 | 10 | 0 |
 
-The per-function field table below measures dependent chains including loads, stores and loop overhead, with Plonky3 0.8.0, [Starkraft](https://github.com/blueshift-gg/starkraft) `stark-field` (`447769e3`) and [sbpf-stark-preview](https://github.com/Impius-Lab/sbpf-zk-bilinear) (`8a8839bb`) compiled into the same binary. Cells show `off / on` where `overflow-checks` differs by over 0.5%.
+The table below measures dependent chains including loads, stores and loop overhead. Plonky3 0.8.0, [Starkraft](https://github.com/blueshift-gg/starkraft) `stark-field` and [sbpf-stark-preview](https://github.com/Impius-Lab/sbpf-zk-bilinear) are compiled into the same binary. Cells show `off / on` where `overflow-checks` differs by over 0.5%.
 
 | Operation | solmath-fields | Plonky3 0.8.0 | Starkraft (`447769e3`) | sbpf-stark-preview (`8a8839bb`) |
 |:--|--:|--:|--:|--:|

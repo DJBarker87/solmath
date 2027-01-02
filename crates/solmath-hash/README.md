@@ -80,19 +80,29 @@ Cargo enables all four field features by default. A single-field build sets `def
 | `koala-bear` | `poseidon2::koala_bear::{w16, w24}` and `merkle` | `solmath-fields/koala-bear` |
 | `goldilocks` | `poseidon2::goldilocks::{w8, w12, w16}` and `merkle` | `solmath-fields/goldilocks` |
 
-Protocols that call `hash` or `compress` directly pass a distinct non-zero domain value for each hash role, separate from the Merkle leaf and node domains 1 and 2.
+Protocols calling `hash` or `compress` directly pass a distinct non-zero domain per role, separate from Merkle domains 1 and 2.
 
 ## Poseidon2 and Merkle trees
 
-All eight Poseidon2 modules (Mersenne-31 width 24, BabyBear and KoalaBear widths 16 and 24, and Goldilocks widths 8, 12 and 16) pair `permute` with two-to-one `compress` and capacity-tagged sponge helpers. The `hash` and `merkle` functions use this crate's own sponge layout, placing the domain tag and reduced input length in the capacity lanes rather than matching Plonky3's `PaddingFreeSponge`. On the five wider layouts (width 24 on the 31-bit fields and widths 12 and 16 on Goldilocks), `compress` places `domain` in the final lane, matching Plonky3 0.8.0's `TruncatedPermutation` when the domain is zero. Passing a non-zero domain separates internal tree nodes from single-block sponge hashes, as with `merkle::NODE_DOMAIN = 2` and `LEAF_DOMAIN = 1`. On BabyBear width 16, KoalaBear width 16 and Goldilocks width 8, two digests fill the entire state, so `compress` matches Plonky3 0.8.0's `TruncatedPermutation` unconditionally and takes no domain tag. Because untagged compression overlaps `hash` for inputs of any length on those three layouts, callers separate leaves from internal nodes by fixing the tree depth in `merkle::verify_path` or by choosing a wider layout.
+Each of the eight width modules provides `permute` and `compress`, plus sponge and Merkle helpers. Sponge `hash` and the Merkle helpers use a capacity-tagged sponge rather than Plonky3's `PaddingFreeSponge`.
+
+- Every sponge places the domain tag in lane `RATE` and the reduced input length in `RATE + 1`.
+- On 31-bit width 24 and Goldilocks widths 12 and 16, `compress` places `domain` in the final lane. Domain zero matches `TruncatedPermutation` in Plonky3 0.8.0, and `merkle` uses domains 1 and 2 for leaves and nodes.
+- On 31-bit width 16 and Goldilocks width 8, two digests fill the state, so untagged `compress` always matches `TruncatedPermutation`. Because untagged compression overlaps `hash`, callers fix tree depth in `merkle::verify_path` or use a wider layout.
 
 ## Why solmath-hash is fast
 
-On Solana sBPF every ordinary instruction costs one compute unit, including a 64-bit remainder, and there are no vector registers. Each Poseidon2 kernel fuses consecutive round steps so the permutation state moves to and from stack memory less often. Rather than duplicating field constants or modular arithmetic, `solmath-hash` imports 64-bit lane constants and Goldilocks raw and lazy folding primitives from `solmath-fields`'s public `lanes` submodules. On Mersenne-31, BabyBear and KoalaBear, final column sums reduce across the crate boundary with a single `mod64` instruction. On Goldilocks, the final state lanes are already canonical residues below `P`, so wrapping them with `Goldilocks::from_canonical` avoids per-lane range branches in release builds. Instruction counts, ELF sizes and stack frames (648 bytes maximum among Poseidon2 probes, in `p2_goldilocks_w16_hash64`) are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md).
+On Solana sBPF every ordinary instruction costs one compute unit, including a 64-bit remainder, with no vector registers. Each Poseidon2 kernel fuses consecutive round steps to hold the permutation state in registers instead of stack memory.
+
+- The kernels import 64-bit constants and Goldilocks helpers directly from the `lanes` modules in `solmath-fields`.
+- On the 31-bit fields, final column sums reduce with a single `mod64` remainder instruction.
+- On Goldilocks, `Goldilocks::from_canonical` wraps already-reduced final lanes below `P` with no release-build range branches.
+
+The largest Poseidon2 stack frame is 648 bytes in `p2_goldilocks_w16_hash64`. Instruction counts, ELF sizes and stack frames are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md).
 
 ## Program size
 
-Depending on `solmath-hash` and `solmath-fields` with all features adds 0 stripped ELF bytes when a program calls nothing and 56 bytes for one Mersenne-31 multiply. Programs pay only for called functions across all 7 measured profiles, with overflow checks on or off. Each Poseidon2 kernel writes out the permutation rounds to save compute units on every call. Cells give Anchor-profile added stripped ELF bytes for two-to-one `compress` and Merkle verification alongside sBPF v3 permutation CU.
+Linked binaries include only called functions, in all 7 measured profiles and both overflow-check settings. Linking `solmath-hash` and `solmath-fields` with all features adds 0 stripped ELF bytes when unused. Calling one Mersenne-31 multiply adds 56 bytes, while Poseidon2 kernels write out every round to save compute units. Cells report Anchor-profile added stripped ELF bytes for `compress` and Merkle verification, plus sBPF v3 `permute` CU.
 
 | Field and width | `compress` bytes | Merkle path bytes | `permute` CU |
 |:--|--:|--:|--:|
@@ -109,17 +119,23 @@ Full tables are in `solmath-fields`'s [`bench/RESULTS.md`](https://github.com/DJ
 
 ## Aspis privacy pool
 
-The [Aspis](https://github.com/DJBarker87/aspisZK) privacy pool on Solana runs this width-24 Mersenne-31 Poseidon2 code on chain, built against `solmath-fields` 0.1.0 from crates.io, where the code lived before moving to `solmath-hash`. In this repository's sBPF v3 benchmarks ([`bench/out/cu-overflow-off.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/cu-overflow-off.tsv)), the width-24 Mersenne-31 permutation measures 8,575 CU against 29,826 CU for the earlier Aspis pool's vendored permutation with overflow checks off. In on-chain measurements on 1 January 2027, recorded in the Aspis repository for [devnet](https://github.com/DJBarker87/aspisZK/blob/main/proofs/v2/DEVNET10.md) and [Edgenet](https://github.com/DJBarker87/aspisZK/blob/main/proofs/v2/EDGENET10.md), a browser SOL deposit into the upgraded pool consumed 240,980 CU on Solana devnet ([`2Mzczemi…`](https://explorer.solana.com/tx/2MzczemiygXHvbDrbtWJweMwxMKfquuowzoCSd4P4nDrbBJ9wcHfkwaUKTFCsQT3Jkk1asYnVHpDTAn88heqQFkX?cluster=devnet)) and 242,285 CU on Solana Edgenet ([`7fcd05c7…`](https://explorer.solana.com/tx/7fcd05c7b40652c307f54baed44ada68578d2ade199049a6716c2768a633be39?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com)), and a keeper checkpoint consumed 115,270 CU on devnet ([`55CHWmKV…`](https://explorer.solana.com/tx/55CHWmKVJaoyDZScnBuPxpnH4DsWYYwJkCj3uxCci9XjM7Tn9s29mLs6SxrT1FpWu5xmF1CkHKm26jLiboUh58RS?cluster=devnet)) and 114,691 CU on Edgenet ([`9d575ba1…`](https://explorer.solana.com/tx/9d575ba157f8d081396d512e06fd7e67529faa5a15c1360bcb3b11a0cf4ed323?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com)).
+The [Aspis](https://github.com/DJBarker87/aspisZK) privacy pool on Solana runs this width-24 Mersenne-31 Poseidon2 code on chain. The deployed pool builds against `solmath-fields` 0.1.0, where the permutation lived before moving into `solmath-hash`. In [`bench/out/cu-overflow-off.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/cu-overflow-off.tsv), the permutation costs 8,575 CU against 29,826 CU for the earlier vendored Aspis permutation with checks off. On-chain runs on 1 January 2027 are recorded for [devnet](https://github.com/DJBarker87/aspisZK/blob/main/proofs/v2/DEVNET10.md) and [Edgenet](https://github.com/DJBarker87/aspisZK/blob/main/proofs/v2/EDGENET10.md).
+
+| Operation | Network | Compute units | Transaction |
+|:--|:--|--:|:--|
+| Browser SOL deposit | Solana devnet | 240,980 | [`2Mzczemi…`](https://explorer.solana.com/tx/2MzczemiygXHvbDrbtWJweMwxMKfquuowzoCSd4P4nDrbBJ9wcHfkwaUKTFCsQT3Jkk1asYnVHpDTAn88heqQFkX?cluster=devnet) |
+| Browser SOL deposit | Solana Edgenet | 242,285 | [`7fcd05c7…`](https://explorer.solana.com/tx/7fcd05c7b40652c307f54baed44ada68578d2ade199049a6716c2768a633be39?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| Keeper checkpoint | Solana devnet | 115,270 | [`55CHWmKV…`](https://explorer.solana.com/tx/55CHWmKVJaoyDZScnBuPxpnH4DsWYYwJkCj3uxCci9XjM7Tn9s29mLs6SxrT1FpWu5xmF1CkHKm26jLiboUh58RS?cluster=devnet) |
+| Keeper checkpoint | Solana Edgenet | 114,691 | [`9d575ba1…`](https://explorer.solana.com/tx/9d575ba157f8d081396d512e06fd7e67529faa5a15c1360bcb3b11a0cf4ed323?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
 
 ## What is proved
 
-[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate `solmath-hash` together with its `solmath-fields` dependency (`--include solmath_fields`) twice, once with overflow checks off and once with overflow checks on, producing zero opaque external declarations. Lean 4 proves 46 cross-crate bridge equalities in `DepBridge.lean` and proves the same specification theorem for all 56 public functions in `solmath-hash` in both builds; see [`proofs/CHECKS-ON.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/CHECKS-ON.md).
+[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate `solmath-hash` with `solmath-fields` twice, with overflow checks off and on, producing zero opaque external declarations. Lean 4 proves 46 cross-crate equalities in `DepBridge.lean` and proves all 56 public functions in both builds; see [`proofs/CHECKS-ON.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/CHECKS-ON.md). On all eight widths, Lean proves `permute` matches the Lean Poseidon2 specification and proves `compress`, sponge hashing and Merkle helpers.
 
-Across all eight Poseidon2 widths, Lean proves `permute` equal to its Lean Poseidon2 specification and proves `compress`, `hash` and the Merkle path helpers against that specification. On Mersenne-31 width 24, the specification runs the external linear layer, 4 initial full rounds, 22 partial rounds and 4 final full rounds with S-box `x^5`. On BabyBear widths 16 and 24, the specifications run 4 + 13 + 4 and 4 + 21 + 4 rounds with S-box `x^7`. On KoalaBear widths 16 and 24, the specifications run 4 + 20 + 4 and 4 + 23 + 4 rounds with S-box `x^3`. On Goldilocks widths 8, 12 and 16, the specifications run 4 + 22 + 4 rounds with S-box `x^7`. For all eight widths, the Lean specification reads the initial, internal and final round-constant arrays directly from the translated Rust crate rather than independently deriving round constants in Lean from Plonky3 or the Grain LFSR. The internal-layer diagonal is defined explicitly as mathematical field elements in Lean for Mersenne-31 width 24 and Goldilocks widths 8, 12 and 16, and is read from the translated Rust `DIAG` array for BabyBear and KoalaBear widths 16 and 24.
-
-Agreement with Plonky3 0.8.0 is tested differentially on `permute` across 20,000 states per width, comprising all-zero, all-`P - 1` and 19,998 pseudo-random states on each of the five 31-bit widths (Mersenne-31 width 24, BabyBear widths 16 and 24, and KoalaBear widths 16 and 24), and all-zero, all-`P - 1`, one counting state `0..W` and 19,997 pseudo-random states on each of the three Goldilocks widths (8, 12 and 16). Two-to-one `compress` is tested against Plonky3 0.8.0's `TruncatedPermutation` across all eight widths (256 pseudo-random pairs per untagged width unconditionally, plus one extra Goldilocks width-8 pair, and 128 pseudo-random pairs at domain zero per domain-tagged width). There is no Plonky3 comparison for `hash` or the `merkle` helpers because this crate uses its own capacity-tagged sponge layout rather than Plonky3's `PaddingFreeSponge`. In every sponge layout, the domain tag occupies lane `RATE` and the reduced input length occupies `RATE + 1`.
-
-[`proofs/coverage.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/coverage.tsv) maps all 56 public functions in `solmath-hash` alongside the 435 public functions in `solmath-fields` (491 total, 515 checked theorem references per setting across 46 Lean modules). [`proofs/AXIOMS.txt`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/AXIOMS.txt) records 2,512 `#print axioms` checks across the combined suite. Every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice` and `Quot.sound`). The proof chain trusts the Charon and Aeneas translation and core model, the Lean 4.36.0-rc2 kernel, the Rust compiler, and two hand-written definitions for `?` on `Option` in `FunsExternal.lean`.
+- The Lean specifications read round constants from the translated Rust, with explicit internal diagonals on Mersenne-31 and Goldilocks. BabyBear and KoalaBear read `DIAG` from the translated Rust, and differential tests verify permutations and compression against Plonky3 0.8.0.
+- [`proofs/coverage.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/coverage.tsv) maps all 56 public functions and the 435 in `solmath-fields`. The 46 Lean modules check 491 functions and 515 theorem references per build.
+- [`proofs/AXIOMS.txt`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/AXIOMS.txt) records 2,512 `#print axioms` checks. Every theorem depends only on Lean's three standard axioms, `propext`, `Classical.choice` and `Quot.sound`.
+- The proofs trust the Rust compiler, the Lean 4.36.0-rc2 kernel, and the Charon and Aeneas translation and core model. The proof chain also trusts two hand-written definitions for `?` on Option in `FunsExternal.lean`.
 
 | Module | Proved operations | Lean files |
 |:--|:--|:--|
@@ -128,7 +144,7 @@ Agreement with Plonky3 0.8.0 is tested differentially on `permute` across 20,000
 | `poseidon2::koala_bear` | Width-16 and width-24 `KoalaBear` Poseidon2 `permute`, `compress`, `hash` and `merkle` helpers | `KoalaBearPoseidon.lean` |
 | `poseidon2::goldilocks` | Width-8, width-12 and width-16 `Goldilocks` Poseidon2 `permute`, `compress`, `hash` and `merkle` helpers | `GoldilocksPoseidon2.lean` |
 
-Reproduce benchmarks (platform-tools v1.57), Lean proofs (Aeneas `nightly-2026.11.10-0d21a9e`, Lean `4.36.0-rc2`) and coverage from a repository checkout under `crates/solmath-fields`:
+From `crates/solmath-fields` in a repository checkout, run the scripts below with platform-tools v1.57, Aeneas `nightly-2026.11.10-0d21a9e` and Lean 4.36.0-rc2.
 
 ```sh
 bench/run.sh PLATFORM_TOOLS_DIR
@@ -138,11 +154,11 @@ proofs/coverage.sh
 
 ## Compatibility
 
-`solmath-hash` matches Plonky3 0.8.0 across all eight Poseidon2 permutations and matches `TruncatedPermutation` two-to-one compression unconditionally on the three untagged widths and at domain zero on the five domain-tagged widths. Sponge `hash` and the `merkle` submodules use this crate's capacity-tagged sponge layout. Under both overflow-check settings, `cargo test --release --all-features` passes 4 doctests on the published crate and adds 32 integration tests in a repository checkout and in CI. The integration tests live in the repository so the download stays small, and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. The published crate packages 14 files (213.8 KiB uncompressed, 43.5 KiB compressed `.crate`).
+`solmath-hash` matches Plonky3 0.8.0 on all eight Poseidon2 permutations. Two-to-one `compress` matches `TruncatedPermutation` unconditionally on the three untagged widths, and at domain zero on the five tagged widths. Sponge `hash` and the `merkle` submodules use this crate's capacity-tagged sponge layout. The published crate passes 4 doctests, and 32 repository integration tests are recorded in [`bench/out/facts-0.2.0.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/facts-0.2.0.md).
 
 ## Full benchmark table
 
-`bench/run.sh` in `crates/solmath-fields` measures `solmath-hash` and Plonky3 0.8.0 compiled into the same sBPF v3 binary in Mollusk 0.17.1 with platform-tools v1.57. Traces and raw step counts are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md) and [`bench/results.json`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/results.json). Cells show `off / on` where `overflow-checks` differs by over 0.5%.
+`crates/solmath-fields/bench/run.sh` measures `solmath-hash` and Plonky3 0.8.0 in the same sBPF v3 binary under Mollusk 0.17.1 and platform-tools v1.57. Traces and raw step counts are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md) and [`bench/results.json`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/results.json). Cells show `off / on` where `overflow-checks` differs by over 0.5%.
 
 | Operation | solmath-hash | Plonky3 0.8.0 |
 |:--|--:|--:|
