@@ -34,23 +34,22 @@ pricing engines:
 Two separate companion crates in this repository provide small-field arithmetic
 and Poseidon2 hashing for Solana programs:
 
-- [`solmath-fields`](crates/solmath-fields) (`0.2.0`) implements `no_std`,
+- [`solmath-fields`](crates/solmath-fields) (`0.2.0`) provides `no_std`,
   zero-dependency Mersenne-31, BabyBear, KoalaBear and Goldilocks prime and
-  extension field arithmetic compatible with Plonky3's fields, with Lean 4
-  proofs across all 435 public functions in both overflow-check settings.
-- [`solmath-hash`](crates/solmath-hash) (`0.1.0`) implements eight Poseidon2
-  permutations matching Plonky3 0.8.0 alongside two-to-one compression,
-  capacity-tagged sponge hashing and fixed-depth Merkle path helpers over those
-  four fields, depending only on `solmath-fields`, with Lean 4 proofs across
-  all 56 public functions in both overflow-check settings.
+  extension field arithmetic compatible with Plonky3's fields. Base-field
+  multiplication on the 31-bit fields costs 2.88 compute units on sBPF v3
+  against 12.8 to 13.9 in Plonky3 0.8.0.
+- [`solmath-hash`](crates/solmath-hash) (`0.1.0`) implements Poseidon2
+  permutations matching Plonky3 0.8.0, plus two-to-one compression, sponge
+  hashing and Merkle paths over the same four fields, depending only on
+  `solmath-fields`. A permutation costs about a quarter of Plonky3 0.8.0's
+  compute units on the 31-bit fields and under half on Goldilocks.
 
-Counting the wide forms across the 142 operations shared with external
-libraries, the two crates are ahead on 129 and level on 9 with overflow checks
-off (and ahead on 132 and level on 10 with overflow checks on). Charon and
-Aeneas translate both release builds with overflow checks off and on, and Lean
-4 proves all 491 public functions across the two crates using only Lean's three
-standard axioms. `solmath` depends on neither crate, so quantitative finance
-programs compile and link none of the field code or Poseidon2 round constants.
+Every one of the 435 public functions in `solmath-fields` and 56 in
+`solmath-hash` is proved correct in Lean 4 against the compiled Rust, with
+overflow checks off and with overflow checks on. `solmath` depends on neither
+crate, so quantitative finance programs compile and link none of the field code
+or Poseidon2 round constants.
 
 ## Quick start
 
