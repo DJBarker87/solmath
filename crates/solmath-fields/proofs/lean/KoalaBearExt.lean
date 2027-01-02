@@ -1504,7 +1504,7 @@ theorem dot_product_correct (a b : Slice koala_bear.KoalaBearExt4)
               let i9 ← Array.index_usize bbe1 3#usize; let b3 ← lift (UScalar.cast .U64 i9)
               let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
               let i11 ← lift (core.num.U64.wrapping_add d0 i10)
-              let i12 ← koala_bear.P64
+              let i12 ← koala_bear.lanes.P64
               let d02 ← i11 % i12
               let i13 ← lift (core.num.U64.wrapping_mul a0 b11)
               let i14 ← lift (core.num.U64.wrapping_add d1 i13)
@@ -1582,7 +1582,7 @@ theorem dot_product_correct (a b : Slice koala_bear.KoalaBearExt4)
             let i9 ← Array.index_usize bbe1 3#usize; let b3 ← lift (UScalar.cast .U64 i9)
             let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
             let i11 ← lift (core.num.U64.wrapping_add d0 i10)
-            let i12 ← koala_bear.P64
+            let i12 ← koala_bear.lanes.P64
             let d02 ← i11 % i12
             let i13 ← lift (core.num.U64.wrapping_mul a0 b11)
             let i14 ← lift (core.num.U64.wrapping_add d1 i13)
@@ -1601,7 +1601,7 @@ theorem dot_product_correct (a b : Slice koala_bear.KoalaBearExt4)
       let (d2', d3', d4') ← loop (fun s => koala_bear.KoalaBearExt4.dot_product_loop1.body s.1 s.2.1 s.2.2.1 s.2.2.2.1 s.2.2.2.2) (0#u64, 0#u64, 0#u64, a_eq, b_eq)
       let i2 ← lift (core.num.U64.wrapping_mul koala_bear.W64 d4')
       let i3 ← lift (core.num.U64.wrapping_add d01 i2)
-      let i4 ← koala_bear.P64
+      let i4 ← koala_bear.lanes.P64
       let c0 ← i3 % i4
       let i5 ← lift (core.num.U64.wrapping_mul koala_bear.W64 d51)
       let i6 ← lift (core.num.U64.wrapping_add d11 i5)
@@ -2185,6 +2185,630 @@ theorem eval_poly_correct (coeffs : Slice koala_bear.KoalaBearExt4) (x : koala_b
     · rw [lb3, cast32 (lt_trans hr3 (by decide))]; exact vr3
   refine ⟨_, rfl, hcan, hcoords, ?_⟩
   unfold absE; rw [embed_congr hcoords]; exact embed_extHornerCoordsKB coeffs.val x
+
+/-! ## Out-of-place batch inversion and `KoalaBearExt4Wide` -/
+
+/-- **`KoalaBearExt4::batch_inv_into`**: writes inverses of `xs` into `out`, returning `true` iff
+`out.len == xs.len` and every entry of `xs` is nonzero. -/
+theorem batch_inv_into_correct (xs out : Slice koala_bear.KoalaBearExt4)
+    (hv : ∀ i < xs.val.length, CanonE (xs.val.getD i default)) :
+    ∃ (okb : Bool) (out' : Slice koala_bear.KoalaBearExt4),
+      koala_bear.KoalaBearExt4.batch_inv_into xs out = .ok (okb, out') ∧
+      out'.val.length = out.val.length ∧
+      (okb = true ↔ out.val.length = xs.val.length ∧
+        ∀ i < xs.val.length, ¬ ∀ k < 4, lb (xs.val.getD i default) k = 0) ∧
+      (okb = true → ∀ i < xs.val.length, CanonE (out'.val.getD i default) ∧
+        absE (xs.val.getD i default) * absE (out'.val.getD i default) = 1) := by
+  have hp : pKB = 2130706433 := rfl
+  let N := xs.val.length
+  let n : Usize := Slice.len xs
+  have hn : n.val = N := by simp [n, Slice.length, N]
+  have hnorm_zero_iff : ∀ (a : koala_bear.KoalaBearExt4), CanonE a → (extNormKB a = 0 ↔ ∀ k < 4, lb a k = 0) := by
+    intro a ha
+    constructor
+    · intro h0 k hk
+      obtain ⟨z0, z1, z2, z3⟩ := (quartic_norm_eq_zero_iff _ _ _ _).mp h0
+      interval_cases k
+      · exact val_zeroKB (ha 0 (by omega)) z0
+      · exact val_zeroKB (ha 1 (by omega)) z1
+      · exact val_zeroKB (ha 2 (by omega)) z2
+      · exact val_zeroKB (ha 3 (by omega)) z3
+    · intro hz
+      unfold extNormKB; dsimp only
+      rw [hz 0 (by omega), hz 1 (by omega), hz 2 (by omega), hz 3 (by omega)]; simp
+  unfold koala_bear.KoalaBearExt4.batch_inv_into koala_bear.KoalaBearExt4.batch_inv_into_loop0 koala_bear.KoalaBearExt4.batch_inv_into_loop1
+  by_cases hlen : (Slice.len out != Slice.len xs) = true
+  · have hneq : out.val.length ≠ N := by
+      intro e; exact (bne_iff_ne.mp hlen) (UScalar.eq_of_val_eq (by simp [Slice.length, N, e]))
+    simp only [hlen, ↓reduceIte]
+    exact ⟨false, out, rfl, rfl, ⟨(fun h => by cases h), fun h => absurd h.1 hneq⟩, fun h => by cases h⟩
+  · have hlen_eq : out.val.length = N := by
+      have h : Slice.len out = Slice.len xs := by by_contra hc; exact hlen (bne_iff_ne.mpr hc)
+      have hv' := congrArg UScalar.val h; simpa [Slice.length, N] using hv'
+    simp only [hlen, Bool.false_eq_true, ↓reduceIte]
+    by_cases h0 : N = 0
+    · have hn0 : Slice.len xs = 0#usize := UScalar.eq_of_val_eq (by simp [Slice.length, N, h0])
+      simp only [hn0, ↓reduceIte]
+      exact ⟨true, out, rfl, rfl, ⟨fun _ => ⟨hlen_eq, fun i hi => by omega⟩, fun _ => rfl⟩, fun _ i hi => by omega⟩
+    · have hn0 : ¬ (Slice.len xs = 0#usize) := fun h => h0 (by have := congrArg UScalar.val h; simpa [Slice.length, N] using this)
+      simp only [hn0, ↓reduceIte]
+      let n0F : koala_bear.KoalaBearExt4 → FKB := fun a =>
+        (lb a 0 : FKB) ^ 2 + 3 * (lb a 2 : FKB) ^ 2 - 3 * (2 * (lb a 1 : FKB) * (lb a 3 : FKB))
+      let n1F : koala_bear.KoalaBearExt4 → FKB := fun a =>
+        2 * (lb a 0 : FKB) * (lb a 2 : FKB) - (lb a 1 : FKB) ^ 2 - 3 * (lb a 3 : FKB) ^ 2
+      let I0 : ℕ → (Slice koala_bear.KoalaBearExt4 × U64 × Usize) → Prop := fun q s =>
+        let (sc, acc, i) := s
+        i.val ≤ N ∧ q = N - i.val ∧ sc.val.length = N ∧ acc.val < pKB ∧
+        (acc.val : FKB) = ∏ m ∈ Finset.range i.val, extNormKB (xs.val.getD m default) ∧
+        ∀ m < i.val, CanonE (sc.val.getD m default) ∧
+          (lb (sc.val.getD m default) 0 : FKB) = n0F (xs.val.getD m default) ∧
+          (lb (sc.val.getD m default) 1 : FKB) = n1F (xs.val.getD m default) ∧
+          (lb (sc.val.getD m default) 2 : FKB) = ∏ t ∈ Finset.range m, extNormKB (xs.val.getD t default) ∧
+          (lb (sc.val.getD m default) 3 : FKB) = extNormKB (xs.val.getD m default)
+      let P0 : (Slice koala_bear.KoalaBearExt4 × U64) → Prop := fun s =>
+        let (sc, acc) := s
+        sc.val.length = N ∧ acc.val < pKB ∧
+        (acc.val : FKB) = ∏ m ∈ Finset.range N, extNormKB (xs.val.getD m default) ∧
+        ∀ m < N, CanonE (sc.val.getD m default) ∧
+          (lb (sc.val.getD m default) 0 : FKB) = n0F (xs.val.getD m default) ∧
+          (lb (sc.val.getD m default) 1 : FKB) = n1F (xs.val.getD m default) ∧
+          (lb (sc.val.getD m default) 2 : FKB) = ∏ t ∈ Finset.range m, extNormKB (xs.val.getD t default) ∧
+          (lb (sc.val.getD m default) 3 : FKB) = extNormKB (xs.val.getD m default)
+      have hloop0 : ∃ y, loop (fun s => koala_bear.KoalaBearExt4.batch_inv_into_loop0.body xs n s.1 s.2.1 s.2.2) (out, 1#u64, 0#usize) = .ok y ∧ P0 y := by
+        refine loop_spec _ I0 P0 ?_ ?_ N (out, 1#u64, 0#usize)
+          ⟨Nat.zero_le _, by simp, hlen_eq, by decide, by simp, fun m hm => by change m < 0 at hm; omega⟩
+        · rintro q ⟨sc, acc, i⟩ ⟨hle, hq, hsl, hacc, vacc, hpref⟩
+          have hi : i < n := by change i.val < n.val; rw [hn]; omega
+          have hiN : i.val < N := by omega
+          set a := xs.val.getD i.val default
+          have ha : CanonE a := hv i.val hiN
+          have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+          set wa2 : U64 := umod (core.num.U64.wrapping_mul koala_bear.W64 (UScalar.cast .U64 (a.val.getD 2 default))) (UScalar.cast .U64 koala_bear.P)
+          set wa3 : U64 := umod (core.num.U64.wrapping_mul koala_bear.W64 (UScalar.cast .U64 (a.val.getD 3 default))) (UScalar.cast .U64 koala_bear.P)
+          set na1 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 koala_bear.P) (UScalar.cast .U64 (a.val.getD 1 default))
+          set na3 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 koala_bear.P) (UScalar.cast .U64 (a.val.getD 3 default))
+          have hwa2 : wa2.val = 3 * lb a 2 % pKB := by simp only [wa2]; natifyE; unwrapKB
+          have hwa3 : wa3.val = 3 * lb a 3 % pKB := by simp only [wa3]; natifyE; unwrapKB
+          have Bwa2 : wa2.val < pKB := by rw [hwa2]; exact Nat.mod_lt _ pKB_pos
+          have Bwa3 : wa3.val < pKB := by rw [hwa3]; exact Nat.mod_lt _ pKB_pos
+          have hna1 : na1.val = pKB - lb a 1 := by simp only [na1]; natifyE; omgKB
+          have hna3 : na3.val = pKB - lb a 3 := by simp only [na3]; natifyE; omgKB
+          have h2na1 : (U64.wrapping_shl na1 1#u32).val = 2 * (pKB - lb a 1) := by rw [dbl64 (by omega), hna1]
+          have h2a0 : (U64.wrapping_shl (UScalar.cast .U64 (a.val.getD 0 default)) 1#u32).val = 2 * lb a 0 := by
+            rw [dbl64 (by rw [cast64, getD_lb]; omega), cast64, getD_lb]
+          have := pbKB A0 A0; have := pbKB A2 Bwa2; have := pbKB A0 A2; have := pbKB A1 A1
+          have h_2na1_wa3 : 2 * (pKB - lb a 1) * wa3.val ≤ 2 * pKB * (pKB - 1) := Nat.mul_le_mul (by omega) (by omega)
+          have h_2a0_a2 : 2 * lb a 0 * lb a 2 ≤ 2 * (pKB - 1) * (pKB - 1) := Nat.mul_le_mul (by omega) (by omega)
+          have h_na1_a1 : (pKB - lb a 1) * lb a 1 ≤ pKB * (pKB - 1) := Nat.mul_le_mul (by omega) (by omega)
+          have h_na3_wa3 : (pKB - lb a 3) * wa3.val ≤ pKB * (pKB - 1) := Nat.mul_le_mul (by omega) (by omega)
+          set n0 : U64 := umod (core.num.U64.wrapping_add (core.num.U64.wrapping_add
+            (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 0 default)) (UScalar.cast .U64 (a.val.getD 0 default)))
+            (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 2 default)) wa2))
+            (core.num.U64.wrapping_mul (U64.wrapping_shl na1 1#u32) wa3)) (UScalar.cast .U64 koala_bear.P)
+          set n1 : U64 := umod (core.num.U64.wrapping_add (core.num.U64.wrapping_add
+            (core.num.U64.wrapping_mul (U64.wrapping_shl (UScalar.cast .U64 (a.val.getD 0 default)) 1#u32) (UScalar.cast .U64 (a.val.getD 2 default)))
+            (core.num.U64.wrapping_mul na1 (UScalar.cast .U64 (a.val.getD 1 default))))
+            (core.num.U64.wrapping_mul na3 wa3)) (UScalar.cast .U64 koala_bear.P)
+          have hn0_eq : n0.val = (lb a 0 * lb a 0 + lb a 2 * wa2.val + 2 * (pKB - lb a 1) * wa3.val) % pKB := by
+            simp only [n0]; natifyE; rw [h2na1]; unwrapKB
+          have hn1_eq : n1.val = (2 * lb a 0 * lb a 2 + (pKB - lb a 1) * lb a 1 + (pKB - lb a 3) * wa3.val) % pKB := by
+            simp only [n1]; natifyE; rw [h2a0, hna1, hna3]; unwrapKB
+          have Bn0 : n0.val < pKB := by rw [hn0_eq]; exact Nat.mod_lt _ pKB_pos
+          have Bn1 : n1.val < pKB := by rw [hn1_eq]; exact Nat.mod_lt _ pKB_pos
+          have hprod_nn1 : (pKB - n1.val) * n1.val ≤ pKB * pKB / 4 := by
+            have hq : 4 * ((pKB - n1.val) * n1.val) ≤ pKB * pKB := by
+              by_cases h2 : 2 * n1.val ≤ pKB
+              · have heq : 4 * ((pKB - n1.val) * n1.val) + (pKB - 2 * n1.val) * (pKB - 2 * n1.val) = pKB * pKB := by zify [Bn1.le, h2]; ring
+                omega
+              · have h2' : pKB ≤ 2 * n1.val := by omega
+                have heq : 4 * ((pKB - n1.val) * n1.val) + (2 * n1.val - pKB) * (2 * n1.val - pKB) = pKB * pKB := by zify [Bn1.le, h2']; ring
+                omega
+            omega
+          have := pbKB Bn0 Bn0
+          set nm : U64 := umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul n0 n0)
+            (core.num.U64.wrapping_mul koala_bear.W64 (core.num.U64.wrapping_mul (core.num.U64.wrapping_sub (UScalar.cast .U64 koala_bear.P) n1) n1)))
+            (UScalar.cast .U64 koala_bear.P)
+          have hnm : nm.val = (n0.val * n0.val + 3 * ((pKB - n1.val) * n1.val)) % pKB := by
+            simp only [nm]; natifyE
+            rw [show (2130706433 + (2 ^ 64 - n1.val)) % 2 ^ 64 = pKB - n1.val by omgKB]
+            unwrapKB
+          have Bnm : nm.val < pKB := by rw [hnm]; exact Nat.mod_lt _ pKB_pos
+          have := pbKB hacc Bnm
+          set entry : koala_bear.KoalaBearExt4 := Array.make 4#usize [UScalar.cast .U32 n0, UScalar.cast .U32 n1, UScalar.cast .U32 acc, UScalar.cast .U32 nm]
+          obtain ⟨sc', hupd, hsc'⟩ := slice_update_ok sc i entry (by omega)
+          have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := by
+            rw [core.num.Usize.wrapping_add_val_eq, UScalar.size_def]
+            have hnb := n.hBounds; rw [hn] at hnb
+            exact Nat.mod_eq_of_lt (by change i.val + 1 < _; omega)
+          have Fwa2 : (wa2.val : FKB) = 3 * (lb a 2 : FKB) := by rw [hwa2]; tofieldKB
+          have Fwa3 : (wa3.val : FKB) = 3 * (lb a 3 : FKB) := by rw [hwa3]; tofieldKB
+          have Fna1 : ((pKB - lb a 1 : ℕ) : FKB) = -(lb a 1 : FKB) := by rw [Nat.cast_sub A1.le, ZMod.natCast_self]; ring
+          have Fna3 : ((pKB - lb a 3 : ℕ) : FKB) = -(lb a 3 : FKB) := by rw [Nat.cast_sub A3.le, ZMod.natCast_self]; ring
+          have Fn0 : (n0.val : FKB) = n0F a := by
+            rw [hn0_eq, ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul,
+              Nat.cast_mul, Nat.cast_ofNat, Fwa2, Fwa3, Fna1]; simp only [n0F]; ring
+          have Fn1 : (n1.val : FKB) = n1F a := by
+            rw [hn1_eq, ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul,
+              Nat.cast_mul, Nat.cast_ofNat, Fwa3, Fna1, Fna3]; simp only [n1F]; ring
+          have Fnn1 : ((pKB - n1.val : ℕ) : FKB) = -(n1.val : FKB) := by rw [Nat.cast_sub Bn1.le, ZMod.natCast_self]; ring
+          have Fnm : (nm.val : FKB) = extNormKB a := by
+            rw [hnm, ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_ofNat, Fnn1, Fn0, Fn1]
+            simp only [extNormKB, n0F, n1F]; ring
+          unfold koala_bear.KoalaBearExt4.batch_inv_into_loop0.body
+          simp only [hi, ↓reduceIte, slice_idx_ok xs i hiN, ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+          dsimp only [entry, n0, n1, nm, wa2, wa3, na1, na3, a] at hupd
+          rw [hupd]; simp only [bind_ok]
+          refine ⟨_, rfl, by rw [his]; omega, by rw [his]; omega, by rw [hsc', List.length_set]; exact hsl,
+            by natifyE; omgKB, ?_, ?_⟩
+          · have e : (umod (core.num.U64.wrapping_mul acc nm) (UScalar.cast .U64 koala_bear.P)).val = acc.val * nm.val % pKB := by
+              natifyE; unwrapKB
+            rw [e, ZMod.natCast_mod, Nat.cast_mul, vacc, Fnm, his, Finset.prod_range_succ]
+          · intro m hm; rw [his] at hm; rw [hsc']
+            by_cases hmi : m = i.val
+            · subst hmi
+              rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+              refine ⟨canon_makeKB _ _ _ _
+                (by rw [cast32 (lt_trans Bn0 (by decide))]; exact Bn0)
+                (by rw [cast32 (lt_trans Bn1 (by decide))]; exact Bn1)
+                (by rw [cast32 (lt_trans hacc (by decide))]; exact hacc)
+                (by rw [cast32 (lt_trans Bnm (by decide))]; exact Bnm),
+                by rw [lb0, cast32 (lt_trans Bn0 (by decide))]; exact Fn0,
+                by rw [lb1, cast32 (lt_trans Bn1 (by decide))]; exact Fn1,
+                by rw [lb2, cast32 (lt_trans hacc (by decide))]; exact vacc,
+                by rw [lb3, cast32 (lt_trans Bnm (by decide))]; exact Fnm⟩
+            · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmi)]
+              exact hpref m (by omega)
+        · rintro ⟨sc, acc, i⟩ ⟨hle, hq, hsl, hacc, vacc, hpref⟩
+          have hni : ¬ i < n := by change ¬ i.val < n.val; rw [hn]; omega
+          have heq : i.val = N := by omega
+          unfold koala_bear.KoalaBearExt4.batch_inv_into_loop0.body
+          simp only [hni, ↓reduceIte]
+          exact ⟨(sc, acc), rfl, hsl, hacc, by rw [← heq]; exact vacc, fun m hm => hpref m (by omega)⟩
+      obtain ⟨⟨out1, acc⟩, hl0, hout1_len, hacc, vacc, hpref⟩ := hloop0
+      change ∃ okb out', (do
+        let (out1, acc) ← loop (fun s => koala_bear.KoalaBearExt4.batch_inv_into_loop0.body xs n s.1 s.2.1 s.2.2) (out, 1#u64, 0#usize)
+        let i1 ← lift (UScalar.cast .U32 acc)
+        let o ← koala_bear.KoalaBear.try_inv i1
+        match o with
+        | none => ok (false, out1)
+        | some v =>
+          let inv_acc ← lift (UScalar.cast .U64 v)
+          let out2 ← loop (fun s => koala_bear.KoalaBearExt4.batch_inv_into_loop1.body xs s.1 s.2.1 s.2.2) (out1, inv_acc, n)
+          ok (true, out2)) = ok (okb, out') ∧ _
+      rw [hl0, bind_ok]; simp only [lift, bind_ok]
+      set acc32 : koala_bear.KoalaBear := UScalar.cast .U32 acc
+      change ∃ okb out', (do
+        let o ← koala_bear.KoalaBear.try_inv acc32
+        match o with
+        | none => ok (false, out1)
+        | some v =>
+          let out2 ← loop (fun s => koala_bear.KoalaBearExt4.batch_inv_into_loop1.body xs s.1 s.2.1 s.2.2) (out1, UScalar.cast .U64 v, n)
+          ok (true, out2)) = ok (okb, out') ∧ _
+      have hacc32 : acc32.val = acc.val := cast32 (lt_trans hacc (by decide))
+      have Bacc32 : acc32.val < pKB := by rw [hacc32]; exact hacc
+      have hzero_iff : acc32.val = 0 ↔ ∃ i < N, ∀ k < 4, lb (xs.val.getD i default) k = 0 := by
+        constructor
+        · intro hz
+          have hF : (∏ m ∈ Finset.range N, extNormKB (xs.val.getD m default)) = 0 := by
+            rw [← vacc, ← hacc32, hz, Nat.cast_zero]
+          obtain ⟨k, hk, hkf⟩ := prod_eq_zero_iffKB.mp hF
+          exact ⟨k, hk, (hnorm_zero_iff _ (hv k hk)).mp hkf⟩
+        · rintro ⟨k, hk, hkz⟩
+          have hF : (acc32.val : FKB) = 0 := by
+            rw [hacc32, vacc]
+            exact prod_eq_zero_iffKB.mpr ⟨k, hk, (hnorm_zero_iff _ (hv k hk)).mpr hkz⟩
+          exact val_zeroKB Bacc32 hF
+      by_cases haz : acc32.val = 0
+      · rw [(KoalaBear.try_inv_correct acc32 Bacc32).1 haz, bind_ok]
+        obtain ⟨k, hk, hkz⟩ := hzero_iff.mp haz
+        refine ⟨false, out1, rfl, by omega, ?_, fun h => by cases h⟩
+        constructor
+        · intro h; cases h
+        · rintro ⟨_, hall⟩; exact absurd hkz (hall k hk)
+      · obtain ⟨v, ev, bv, vv, -⟩ := (KoalaBear.try_inv_correct acc32 Bacc32).2 haz
+        rw [ev, bind_ok]
+        have hall_nz : ∀ i < N, ¬ ∀ k < 4, lb (xs.val.getD i default) k = 0 := by
+          intro i hi hiz; exact haz (hzero_iff.mpr ⟨i, hi, hiz⟩)
+        let I1 : ℕ → (Slice koala_bear.KoalaBearExt4 × U64 × Usize) → Prop := fun q s =>
+          let (os, inv_acc, j) := s
+          j.val = q ∧ q ≤ N ∧ os.val.length = N ∧ inv_acc.val < pKB ∧
+          (inv_acc.val : FKB) * (∏ m ∈ Finset.range j.val, extNormKB (xs.val.getD m default)) = 1 ∧
+          (∀ m < j.val, CanonE (os.val.getD m default) ∧
+            (lb (os.val.getD m default) 0 : FKB) = n0F (xs.val.getD m default) ∧
+            (lb (os.val.getD m default) 1 : FKB) = n1F (xs.val.getD m default) ∧
+            (lb (os.val.getD m default) 2 : FKB) = ∏ t ∈ Finset.range m, extNormKB (xs.val.getD t default) ∧
+            (lb (os.val.getD m default) 3 : FKB) = extNormKB (xs.val.getD m default)) ∧
+          (∀ m, j.val ≤ m → m < N → CanonE (os.val.getD m default) ∧
+            absE (xs.val.getD m default) * absE (os.val.getD m default) = 1)
+        let P1 : Slice koala_bear.KoalaBearExt4 → Prop := fun os =>
+          os.val.length = N ∧ ∀ m < N, CanonE (os.val.getD m default) ∧
+            absE (xs.val.getD m default) * absE (os.val.getD m default) = 1
+        have hloop1 : ∃ os, loop (fun s => koala_bear.KoalaBearExt4.batch_inv_into_loop1.body xs s.1 s.2.1 s.2.2)
+            (out1, UScalar.cast .U64 v, n) = .ok os ∧ P1 os := by
+          refine loop_spec _ I1 P1 ?_ ?_ N (out1, UScalar.cast .U64 v, n)
+            ⟨hn, le_of_eq hn, hout1_len, by rw [cast64]; exact bv, by rw [cast64, hn, ← vacc, ← hacc32, mul_comm]; exact vv,
+              fun m hm => hpref m (by omega), fun m hm hlt => by omega⟩
+          · rintro q ⟨os, inv_acc, j⟩ ⟨hj, hle, hosl, hinv, vinv, hlo, hhi⟩
+            have hpos : j > 0#usize := by change 0 < j.val; omega
+            have hj1 : (core.num.Usize.wrapping_sub j 1#usize).val = q := by
+              rw [sub_usize_val (by change 1 ≤ j.val; omega)]; change j.val - 1 = q; omega
+            have hqN : q < N := by omega
+            set scq := os.val.getD q default
+            obtain ⟨hscq, Fn0q, Fn1q, Fprefq, Fnmq⟩ := hlo q (by omega)
+            have hscq' : CanonE scq := hscq
+            have Bn0q := hscq' 0 (by omega); have Bn1q := hscq' 1 (by omega)
+            have Bprefq := hscq' 2 (by omega); have Bnmq := hscq' 3 (by omega)
+            set a := xs.val.getD q default
+            have ha : CanonE a := hv q hqN
+            have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+            have := pbKB Bprefq hinv; have := pbKB hinv Bnmq
+            set inv : U64 := umod (core.num.U64.wrapping_mul (UScalar.cast .U64 (scq.val.getD 2 default)) inv_acc) (UScalar.cast .U64 koala_bear.P)
+            set inv_acc1 : U64 := umod (core.num.U64.wrapping_mul inv_acc (UScalar.cast .U64 (scq.val.getD 3 default))) (UScalar.cast .U64 koala_bear.P)
+            have hinv_eq : inv.val = lb scq 2 * inv_acc.val % pKB := by simp only [inv]; natifyE; unwrapKB
+            have Binv : inv.val < pKB := by rw [hinv_eq]; exact Nat.mod_lt _ pKB_pos
+            have hinv1_eq : inv_acc1.val = inv_acc.val * lb scq 3 % pKB := by simp only [inv_acc1]; natifyE; unwrapKB
+            have Binv1 : inv_acc1.val < pKB := by rw [hinv1_eq]; exact Nat.mod_lt _ pKB_pos
+            have := pbKB Bn0q Binv
+            have h_nn1_inv : (pKB - lb scq 1) * inv.val ≤ pKB * (pKB - 1) := Nat.mul_le_mul (by omega) (by omega)
+            set d0 : U64 := umod (core.num.U64.wrapping_mul (UScalar.cast .U64 (scq.val.getD 0 default)) inv) (UScalar.cast .U64 koala_bear.P)
+            set nn1 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 koala_bear.P) (UScalar.cast .U64 (scq.val.getD 1 default))
+            have hnn1 : nn1.val = pKB - lb scq 1 := by simp only [nn1]; natifyE; omgKB
+            set d1 : U64 := umod (core.num.U64.wrapping_mul nn1 inv) (UScalar.cast .U64 koala_bear.P)
+            have hd0 : d0.val = lb scq 0 * inv.val % pKB := by simp only [d0]; natifyE; unwrapKB
+            have hd1 : d1.val = (pKB - lb scq 1) * inv.val % pKB := by simp only [d1]; natifyE; rw [hnn1]; unwrapKB
+            have Bd0 : d0.val < pKB := by rw [hd0]; exact Nat.mod_lt _ pKB_pos
+            have Bd1 : d1.val < pKB := by rw [hd1]; exact Nat.mod_lt _ pKB_pos
+            set wd1 : U64 := core.num.U64.wrapping_mul koala_bear.W64 d1
+            have hwd1 : wd1.val = 3 * d1.val := by simp only [wd1]; natifyE; omgKB
+            set na1 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 koala_bear.P) (UScalar.cast .U64 (a.val.getD 1 default))
+            set na3 : U64 := core.num.U64.wrapping_sub (UScalar.cast .U64 koala_bear.P) (UScalar.cast .U64 (a.val.getD 3 default))
+            have hna1 : na1.val = pKB - lb a 1 := by simp only [na1]; natifyE; omgKB
+            have hna3 : na3.val = pKB - lb a 3 := by simp only [na3]; natifyE; omgKB
+            have := pbKB A0 Bd0; have := pbKB A0 Bd1; have := pbKB A2 Bd0
+            have h_a2_wd1 : lb a 2 * (3 * d1.val) ≤ 3 * ((pKB - 1) * (pKB - 1)) := by
+              have := pbKB A2 Bd1; rw [show lb a 2 * (3 * d1.val) = 3 * (lb a 2 * d1.val) by ring]; exact Nat.mul_le_mul_left 3 this
+            have h_na1_d0 : (pKB - lb a 1) * d0.val ≤ pKB * (pKB - 1) := Nat.mul_le_mul (by omega) (by omega)
+            have h_na3_wd1 : (pKB - lb a 3) * (3 * d1.val) ≤ 3 * (pKB * (pKB - 1)) := by
+              have h1 : (pKB - lb a 3) * d1.val ≤ pKB * (pKB - 1) := Nat.mul_le_mul (by omega) (by omega)
+              rw [show (pKB - lb a 3) * (3 * d1.val) = 3 * ((pKB - lb a 3) * d1.val) by ring]; exact Nat.mul_le_mul_left 3 h1
+            have h_na1_d1 : (pKB - lb a 1) * d1.val ≤ pKB * (pKB - 1) := Nat.mul_le_mul (by omega) (by omega)
+            have h_na3_d0 : (pKB - lb a 3) * d0.val ≤ pKB * (pKB - 1) := Nat.mul_le_mul (by omega) (by omega)
+            set out_q : koala_bear.KoalaBearExt4 := Array.make 4#usize [
+              UScalar.cast .U32 (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 0 default)) d0) (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 2 default)) wd1)) (UScalar.cast .U64 koala_bear.P)),
+              UScalar.cast .U32 (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul na1 d0) (core.num.U64.wrapping_mul na3 wd1)) (UScalar.cast .U64 koala_bear.P)),
+              UScalar.cast .U32 (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 0 default)) d1) (core.num.U64.wrapping_mul (UScalar.cast .U64 (a.val.getD 2 default)) d0)) (UScalar.cast .U64 koala_bear.P)),
+              UScalar.cast .U32 (umod (core.num.U64.wrapping_add (core.num.U64.wrapping_mul na1 d1) (core.num.U64.wrapping_mul na3 d0)) (UScalar.cast .U64 koala_bear.P))]
+            obtain ⟨os', hupd, hos'⟩ := slice_update_ok os (core.num.Usize.wrapping_sub j 1#usize) out_q (by rw [hj1]; omega)
+            unfold koala_bear.KoalaBearExt4.batch_inv_into_loop1.body
+            simp only [hpos, ↓reduceIte, lift, bind_ok,
+              slice_idx_k os _ q hj1 (by omega), slice_idx_k xs _ q hj1 (by omega),
+              ix0, ix1, ix2, ix3, P64_ok, remP]
+            dsimp only [out_q, d0, d1, nn1, wd1, inv, na1, na3, scq, a] at hupd
+            rw [hupd]; simp only [bind_ok]
+            have hprod_step : (∏ m ∈ Finset.range (q + 1), extNormKB (xs.val.getD m default)) =
+                (∏ m ∈ Finset.range q, extNormKB (xs.val.getD m default)) * extNormKB (xs.val.getD q default) :=
+              Finset.prod_range_succ _ q
+            rw [hj, hprod_step] at vinv
+            have Finv_norm : (inv.val : FKB) * extNormKB (xs.val.getD q default) = 1 := by
+              rw [hinv_eq, ZMod.natCast_mod, Nat.cast_mul, Fprefq]; linear_combination vinv
+            have Fna1 : ((pKB - lb a 1 : ℕ) : FKB) = -(lb a 1 : FKB) := by rw [Nat.cast_sub A1.le, ZMod.natCast_self]; ring
+            have Fna3 : ((pKB - lb a 3 : ℕ) : FKB) = -(lb a 3 : FKB) := by rw [Nat.cast_sub A3.le, ZMod.natCast_self]; ring
+            have Fnn1q : ((pKB - lb scq 1 : ℕ) : FKB) = -(lb scq 1 : FKB) := by rw [Nat.cast_sub Bn1q.le, ZMod.natCast_self]; ring
+            have Fd0 : (d0.val : FKB) = n0F a * inv.val := by rw [hd0, ZMod.natCast_mod, Nat.cast_mul, Fn0q]
+            have Fd1 : (d1.val : FKB) = -(n1F a) * inv.val := by rw [hd1, ZMod.natCast_mod, Nat.cast_mul, Fnn1q, Fn1q]
+            have Fc0 : (lb out_q 0 : FKB) = (lb a 0 : FKB) * d0.val + 3 * (lb a 2 : FKB) * d1.val := by
+              simp only [out_q, lb0]
+              apply u32_to_fieldKB (m := (lb a 0 * d0.val + lb a 2 * (3 * d1.val)) % pKB)
+              · natifyE; rw [hwd1]; unwrapKB
+              · tofieldKB
+            have Fc1 : (lb out_q 1 : FKB) = -((lb a 1 : FKB) * d0.val + 3 * (lb a 3 : FKB) * d1.val) := by
+              simp only [out_q, lb1]
+              apply u32_to_fieldKB (m := ((pKB - lb a 1) * d0.val + (pKB - lb a 3) * (3 * d1.val)) % pKB)
+              · natifyE; rw [hna1, hna3, hwd1]; unwrapKB
+              · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_ofNat, Fna1, Fna3]; ring
+            have Fc2 : (lb out_q 2 : FKB) = (lb a 0 : FKB) * d1.val + (lb a 2 : FKB) * d0.val := by
+              simp only [out_q, lb2]
+              apply u32_to_fieldKB (m := (lb a 0 * d1.val + lb a 2 * d0.val) % pKB)
+              · natifyE; unwrapKB
+              · tofieldKB
+            have Fc3 : (lb out_q 3 : FKB) = -((lb a 1 : FKB) * d1.val + (lb a 3 : FKB) * d0.val) := by
+              simp only [out_q, lb3]
+              apply u32_to_fieldKB (m := ((pKB - lb a 1) * d1.val + (pKB - lb a 3) * d0.val) % pKB)
+              · natifyE; rw [hna1, hna3]; unwrapKB
+              · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Fna1, Fna3]; ring
+            refine ⟨_, rfl, hj1, by omega, by rw [hos', List.length_set]; exact hosl, Binv1, ?_, ?_, ?_⟩
+            · rw [hj1, hinv1_eq, ZMod.natCast_mod, Nat.cast_mul, Fnmq]; linear_combination vinv
+            · intro m hm; rw [hj1] at hm; rw [hos', hj1]
+              simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show q ≠ m by omega)]
+              exact hlo m (by omega)
+            · intro m hm hlt; rw [hj1] at hm; rw [hos', hj1]
+              by_cases hmq : m = q
+              · subst hmq
+                rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; omega), List.getElem_set_self]
+                refine ⟨canon_makeKB _ _ _ _ (canon_ltKB _) (canon_ltKB _) (canon_ltKB _) (canon_ltKB _), ?_⟩
+                have h0' : (lb a 0 : FKB) * lb out_q 0 + 3 * (lb a 1 * lb out_q 3 + lb a 2 * lb out_q 2 + lb a 3 * lb out_q 1) = 1 := by
+                  rw [Fc0, Fc1, Fc2, Fc3, Fd0, Fd1]
+                  simp only [n0F, n1F, extNormKB, a] at Finv_norm ⊢
+                  linear_combination Finv_norm
+                have h1' : (lb a 0 : FKB) * lb out_q 1 + lb a 1 * lb out_q 0 + 3 * (lb a 2 * lb out_q 3 + lb a 3 * lb out_q 2) = 0 := by
+                  rw [Fc0, Fc1, Fc2, Fc3, Fd0, Fd1]; ring
+                have h2' : (lb a 0 : FKB) * lb out_q 2 + lb a 1 * lb out_q 1 + lb a 2 * lb out_q 0 + 3 * (lb a 3 * lb out_q 3) = 0 := by
+                  rw [Fc0, Fc1, Fc2, Fc3, Fd0, Fd1]; simp only [n0F, n1F]; ring
+                have h3' : (lb a 0 : FKB) * lb out_q 3 + lb a 1 * lb out_q 2 + lb a 2 * lb out_q 1 + lb a 3 * lb out_q 0 = 0 := by
+                  rw [Fc0, Fc1, Fc2, Fc3, Fd0, Fd1]; ring
+                unfold absE; rw [← embed_mul]
+                have htriv : embed (fun k =>
+                    let x := fun j => (lb a j : FKB)
+                    let y := fun j => (lb out_q j : FKB)
+                    if k = 0 then x 0 * y 0 + 3 * (x 1 * y 3 + x 2 * y 2 + x 3 * y 1)
+                    else if k = 1 then x 0 * y 1 + x 1 * y 0 + 3 * (x 2 * y 3 + x 3 * y 2)
+                    else if k = 2 then x 0 * y 2 + x 1 * y 1 + x 2 * y 0 + 3 * (x 3 * y 3)
+                    else x 0 * y 3 + x 1 * y 2 + x 2 * y 1 + x 3 * y 0) =
+                    embed (fun k => if k = 0 then 1 else 0) := by
+                  apply embed_congr; intro k hk; interval_cases k
+                  · simpa using h0'
+                  · simpa using h1'
+                  · simpa using h2'
+                  · simpa using h3'
+                rw [htriv]; unfold embed; simp
+              · simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hmq)]
+                exact hhi m (by omega) hlt
+          · rintro ⟨os, inv_acc, j⟩ ⟨hj, _, hosl, _, _, _, hhi⟩
+            have hnpos : ¬ j > 0#usize := by change ¬ 0 < j.val; omega
+            unfold koala_bear.KoalaBearExt4.batch_inv_into_loop1.body
+            simp only [hnpos, ↓reduceIte]
+            exact ⟨os, rfl, hosl, fun m hm => hhi m (by omega) hm⟩
+        obtain ⟨out2, hl1, ho2_len, ho2_inv⟩ := hloop1
+        dsimp only; rw [hl1, bind_ok]
+        exact ⟨true, out2, rfl, by omega, ⟨fun _ => ⟨hlen_eq, hall_nz⟩, fun _ => rfl⟩, fun _ => ho2_inv⟩
+
+/-- Limb `k` of a four-limb `u64` array (`KoalaBearExt4Wide`). -/
+def lbW (a : Array U64 4#usize) (k : ℕ) : ℕ := (a.val.getD k default).val
+/-- Canonical wide quartic element: every `u64` limb is below `pKB`. -/
+def CanonEW (a : Array U64 4#usize) : Prop := ∀ k < 4, lbW a k < pKB
+/-- Value of a `KoalaBearExt4Wide` in `EKB`. -/
+noncomputable def absEW (a : koala_bear.KoalaBearExt4Wide) : EKB :=
+  embed fun k => (lbW a k : FKB)
+
+private theorem lbW0 (a b c d : U64) : lbW (Array.make 4#usize [a, b, c, d]) 0 = a.val := rfl
+private theorem lbW1 (a b c d : U64) : lbW (Array.make 4#usize [a, b, c, d]) 1 = b.val := rfl
+private theorem lbW2 (a b c d : U64) : lbW (Array.make 4#usize [a, b, c, d]) 2 = c.val := rfl
+private theorem lbW3 (a b c d : U64) : lbW (Array.make 4#usize [a, b, c, d]) 3 = d.val := rfl
+private theorem getD_lbW (a : Array U64 4#usize) (k : ℕ) : (a.val.getD k default).val = lbW a k := rfl
+
+private theorem canonEW_make (a b c d : U64) (ha : a.val < pKB) (hb : b.val < pKB) (hc : c.val < pKB) (hd : d.val < pKB) :
+    CanonEW (Array.make 4#usize [a, b, c, d]) := by
+  intro k hk; interval_cases k
+  · exact ha
+  · exact hb
+  · exact hc
+  · exact hd
+
+theorem wide_new_correct (a b c d : U64) :
+    koala_bear.KoalaBearExt4Wide.new a b c d =
+      .ok (if a.val < pKB ∧ b.val < pKB ∧ c.val < pKB ∧ d.val < pKB then some (Array.make 4#usize [a, b, c, d]) else none) := by
+  unfold koala_bear.KoalaBearExt4Wide.new
+  simp only [P64_ok, bind_ok]
+  have hlt : ∀ x : U64, (x < UScalar.cast .U64 koala_bear.P) ↔ x.val < pKB := fun x => by
+    change x.val < (UScalar.cast .U64 koala_bear.P).val ↔ _; rw [P64_val]
+  by_cases ha : a.val < pKB <;> by_cases hb : b.val < pKB <;> by_cases hc : c.val < pKB <;> by_cases hd : d.val < pKB <;>
+    simp [hlt, ha, hb, hc, hd]
+
+theorem wide_coords_correct (a : koala_bear.KoalaBearExt4Wide) :
+    koala_bear.KoalaBearExt4Wide.coords a = .ok a := rfl
+
+theorem wide_from_ext4_correct (a : koala_bear.KoalaBearExt4) (ha : CanonE a) :
+    ∃ w, koala_bear.KoalaBearExt4Wide.from_ext4 a = .ok w ∧ CanonEW w ∧
+      (∀ k < 4, lbW w k = lb a k) ∧ absEW w = absE a := by
+  unfold koala_bear.KoalaBearExt4Wide.from_ext4
+  simp only [ix0, ix1, ix2, ix3, lift, bind_ok]
+  have hcoords : ∀ k < 4, lbW (Array.make 4#usize [
+      UScalar.cast .U64 (a.val.getD 0 default), UScalar.cast .U64 (a.val.getD 1 default),
+      UScalar.cast .U64 (a.val.getD 2 default), UScalar.cast .U64 (a.val.getD 3 default)]) k = lb a k := by
+    intro k hk; interval_cases k
+    · rw [lbW0, cast64]; rfl
+    · rw [lbW1, cast64]; rfl
+    · rw [lbW2, cast64]; rfl
+    · rw [lbW3, cast64]; rfl
+  refine ⟨_, rfl, canonEW_make _ _ _ _ (by rw [cast64]; exact ha 0 (by omega))
+    (by rw [cast64]; exact ha 1 (by omega)) (by rw [cast64]; exact ha 2 (by omega))
+    (by rw [cast64]; exact ha 3 (by omega)), hcoords, ?_⟩
+  unfold absEW absE; exact embed_congr fun k hk => by rw [hcoords k hk]
+
+theorem wide_to_ext4_correct (a : koala_bear.KoalaBearExt4Wide) (ha : CanonEW a) :
+    ∃ r, koala_bear.KoalaBearExt4Wide.to_ext4 a = .ok r ∧ CanonE r ∧
+      (∀ k < 4, lb r k = lbW a k) ∧ absE r = absEW a := by
+  unfold koala_bear.KoalaBearExt4Wide.to_ext4
+  simp only [ix0, ix1, ix2, ix3, lift, bind_ok]
+  have c0 := cast32 (lt_trans (ha 0 (by omega)) (by decide))
+  have c1 := cast32 (lt_trans (ha 1 (by omega)) (by decide))
+  have c2 := cast32 (lt_trans (ha 2 (by omega)) (by decide))
+  have c3 := cast32 (lt_trans (ha 3 (by omega)) (by decide))
+  have hcoords : ∀ k < 4, lb (Array.make 4#usize [
+      UScalar.cast .U32 (a.val.getD 0 default), UScalar.cast .U32 (a.val.getD 1 default),
+      UScalar.cast .U32 (a.val.getD 2 default), UScalar.cast .U32 (a.val.getD 3 default)]) k = lbW a k := by
+    intro k hk; interval_cases k
+    · rw [lb0, c0]; rfl
+    · rw [lb1, c1]; rfl
+    · rw [lb2, c2]; rfl
+    · rw [lb3, c3]; rfl
+  refine ⟨_, rfl, canon_makeKB _ _ _ _ (by rw [c0]; exact ha 0 (by omega))
+    (by rw [c1]; exact ha 1 (by omega)) (by rw [c2]; exact ha 2 (by omega))
+    (by rw [c3]; exact ha 3 (by omega)), hcoords, ?_⟩
+  unfold absE absEW; exact embed_congr fun k hk => by rw [hcoords k hk]
+
+theorem wide_from_base_correct (v : koala_bear.KoalaBear) (hv : v.val < pKB) :
+    ∃ w, koala_bear.KoalaBearExt4Wide.from_base v = .ok w ∧ CanonEW w ∧
+      absEW w = algebraMap FKB EKB (v.val : FKB) := by
+  unfold koala_bear.KoalaBearExt4Wide.from_base
+  simp only [lift, bind_ok]
+  refine ⟨_, rfl, canonEW_make _ _ _ _ (by rw [cast64]; exact hv) (by decide) (by decide) (by decide), ?_⟩
+  unfold absEW embed
+  simp [lbW0, lbW1, lbW2, lbW3, cast64]
+
+theorem wide_add_correct (a b : koala_bear.KoalaBearExt4Wide) (ha : CanonEW a) (hb : CanonEW b) :
+    ∃ r, koala_bear.KoalaBearExt4Wide.add a b = .ok r ∧ CanonEW r ∧ absEW r = absEW a + absEW b := by
+  unfold koala_bear.KoalaBearExt4Wide.add
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have B0 := hb 0 (by omega); have B1 := hb 1 (by omega); have B2 := hb 2 (by omega); have B3 := hb 3 (by omega)
+  refine ⟨_, rfl, canonEW_make _ _ _ _ (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB), ?_⟩
+  unfold absEW; rw [← embed_add]
+  apply embed_congr; intro k hk; interval_cases k
+  · simp only [lbW0]; apply nat_to_fieldKB (m := (lbW a 0 + lbW b 0 + pKB) % pKB)
+    · natifyE; rw [getD_lbW, getD_lbW]; unwrapKB
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+  · simp only [lbW1]; apply nat_to_fieldKB (m := (lbW a 1 + lbW b 1 + pKB) % pKB)
+    · natifyE; rw [getD_lbW, getD_lbW]; unwrapKB
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+  · simp only [lbW2]; apply nat_to_fieldKB (m := (lbW a 2 + lbW b 2 + pKB) % pKB)
+    · natifyE; rw [getD_lbW, getD_lbW]; unwrapKB
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+  · simp only [lbW3]; apply nat_to_fieldKB (m := (lbW a 3 + lbW b 3 + pKB) % pKB)
+    · natifyE; rw [getD_lbW, getD_lbW]; unwrapKB
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+
+theorem wide_sub_correct (a b : koala_bear.KoalaBearExt4Wide) (ha : CanonEW a) (hb : CanonEW b) :
+    ∃ r, koala_bear.KoalaBearExt4Wide.sub a b = .ok r ∧ CanonEW r ∧ absEW r = absEW a - absEW b := by
+  unfold koala_bear.KoalaBearExt4Wide.sub
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have B0 := hb 0 (by omega); have B1 := hb 1 (by omega); have B2 := hb 2 (by omega); have B3 := hb 3 (by omega)
+  have h2p : (U64.wrapping_mul 2#u64 (UScalar.cast .U64 koala_bear.P)).val = 2 * pKB := by
+    rw [U64.wrapping_mul_val_eq, size64, P64_val]; change (2 * pKB) % 2 ^ 64 = 2 * pKB; omgKB
+  refine ⟨_, rfl, canonEW_make _ _ _ _ (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB), ?_⟩
+  unfold absEW; rw [← embed_sub]
+  apply embed_congr; intro k hk; interval_cases k
+  · simp only [lbW0]; apply nat_to_fieldKB (m := (lbW a 0 + (2 * pKB - lbW b 0)) % pKB)
+    · natifyE; rw [h2p, getD_lbW, getD_lbW]; omgKB
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (by omgKB), Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self]; ring
+  · simp only [lbW1]; apply nat_to_fieldKB (m := (lbW a 1 + (2 * pKB - lbW b 1)) % pKB)
+    · natifyE; rw [h2p, getD_lbW, getD_lbW]; omgKB
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (by omgKB), Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self]; ring
+  · simp only [lbW2]; apply nat_to_fieldKB (m := (lbW a 2 + (2 * pKB - lbW b 2)) % pKB)
+    · natifyE; rw [h2p, getD_lbW, getD_lbW]; omgKB
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (by omgKB), Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self]; ring
+  · simp only [lbW3]; apply nat_to_fieldKB (m := (lbW a 3 + (2 * pKB - lbW b 3)) % pKB)
+    · natifyE; rw [h2p, getD_lbW, getD_lbW]; omgKB
+    · rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (by omgKB), Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self]; ring
+
+theorem wide_neg_correct (a : koala_bear.KoalaBearExt4Wide) (ha : CanonEW a) :
+    ∃ r, koala_bear.KoalaBearExt4Wide.neg a = .ok r ∧ CanonEW r ∧ absEW r = -absEW a := by
+  unfold koala_bear.KoalaBearExt4Wide.neg
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  refine ⟨_, rfl, canonEW_make _ _ _ _ (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB), ?_⟩
+  unfold absEW; rw [← embed_neg]
+  apply embed_congr; intro k hk; interval_cases k
+  · simp only [lbW0]; apply nat_to_fieldKB (m := (pKB - lbW a 0) % pKB)
+    · natifyE; rw [getD_lbW]; omgKB
+    · rw [ZMod.natCast_mod, Nat.cast_sub A0.le, ZMod.natCast_self]; ring
+  · simp only [lbW1]; apply nat_to_fieldKB (m := (pKB - lbW a 1) % pKB)
+    · natifyE; rw [getD_lbW]; omgKB
+    · rw [ZMod.natCast_mod, Nat.cast_sub A1.le, ZMod.natCast_self]; ring
+  · simp only [lbW2]; apply nat_to_fieldKB (m := (pKB - lbW a 2) % pKB)
+    · natifyE; rw [getD_lbW]; omgKB
+    · rw [ZMod.natCast_mod, Nat.cast_sub A2.le, ZMod.natCast_self]; ring
+  · simp only [lbW3]; apply nat_to_fieldKB (m := (pKB - lbW a 3) % pKB)
+    · natifyE; rw [getD_lbW]; omgKB
+    · rw [ZMod.natCast_mod, Nat.cast_sub A3.le, ZMod.natCast_self]; ring
+
+theorem wide_mul_correct (a b : koala_bear.KoalaBearExt4Wide) (ha : CanonEW a) (hb : CanonEW b) :
+    ∃ r, koala_bear.KoalaBearExt4Wide.mul a b = .ok r ∧ CanonEW r ∧ absEW r = absEW a * absEW b := by
+  unfold koala_bear.KoalaBearExt4Wide.mul
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have B0 := hb 0 (by omega); have B1 := hb 1 (by omega); have B2 := hb 2 (by omega); have B3 := hb 3 (by omega)
+  have := pbKB A0 B0; have := pbKB A0 B1; have := pbKB A0 B2; have := pbKB A0 B3
+  have := pbKB A1 B0; have := pbKB A1 B1; have := pbKB A1 B2; have := pbKB A1 B3
+  have := pbKB A2 B0; have := pbKB A2 B1; have := pbKB A2 B2; have := pbKB A2 B3
+  have := pbKB A3 B0; have := pbKB A3 B1; have := pbKB A3 B2; have := pbKB A3 B3
+  refine ⟨_, rfl, canonEW_make _ _ _ _ (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB), ?_⟩
+  unfold absEW; rw [← embed_mul]
+  apply embed_congr; intro k hk; interval_cases k
+  · simp only [lbW0, ite_true]
+    apply nat_to_fieldKB (m := (lbW a 0 * lbW b 0 + 3 * ((lbW a 1 * lbW b 3 + lbW a 2 * lbW b 2 + lbW a 3 * lbW b 1) % pKB)) % pKB)
+    · natifyE; simp only [getD_lbW]; unwrapKB
+    · tofieldKB
+  · simp only [lbW1, show (1 : ℕ) ≠ 0 by decide, ite_false, ite_true]
+    apply nat_to_fieldKB (m := (lbW a 0 * lbW b 1 + lbW a 1 * lbW b 0 + 3 * ((lbW a 2 * lbW b 3 + lbW a 3 * lbW b 2) % pKB)) % pKB)
+    · natifyE; simp only [getD_lbW]; unwrapKB
+    · tofieldKB
+  · simp only [lbW2, show (2 : ℕ) ≠ 0 by decide, show (2 : ℕ) ≠ 1 by decide, ite_false, ite_true]
+    apply nat_to_fieldKB (m := (lbW a 0 * lbW b 2 + lbW a 1 * lbW b 1 + lbW a 2 * lbW b 0 + 3 * (lbW a 3 * lbW b 3 % pKB)) % pKB)
+    · natifyE; simp only [getD_lbW]; unwrapKB
+    · tofieldKB
+  · simp only [lbW3, show (3 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 1 by decide, show (3 : ℕ) ≠ 2 by decide, ite_false]
+    apply nat_to_fieldKB (m := (lbW a 0 * lbW b 3 + lbW a 1 * lbW b 2 + lbW a 2 * lbW b 1 + lbW a 3 * lbW b 0) % pKB)
+    · natifyE; simp only [getD_lbW]; unwrapKB
+    · tofieldKB
+
+theorem wide_square_correct (a : koala_bear.KoalaBearExt4Wide) (ha : CanonEW a) :
+    ∃ r, koala_bear.KoalaBearExt4Wide.square a = .ok r ∧ CanonEW r ∧ absEW r = absEW a * absEW a := by
+  unfold koala_bear.KoalaBearExt4Wide.square
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have := pbKB A0 A0; have := pbKB A0 A1; have := pbKB A0 A3; have := pbKB A1 A2; have := pbKB A1 A1
+  have w2 : 3 * lbW a 2 % pKB < pKB := Nat.mod_lt _ pKB_pos
+  have w3 : 3 * lbW a 3 % pKB < pKB := Nat.mod_lt _ pKB_pos
+  have q1 := Nat.mul_le_mul (show lbW a 1 + lbW a 1 ≤ 2 * (pKB - 1) by omega) (show 3 * lbW a 3 % pKB ≤ pKB - 1 by omega)
+  have q2 := pbKB A2 w2; have q3 := pbKB w2 A3; have q4 := pbKB w3 A3
+  have q5 := Nat.mul_le_mul (show lbW a 0 + lbW a 0 ≤ 2 * (pKB - 1) by omega) (show lbW a 2 ≤ pKB - 1 by omega)
+  refine ⟨_, rfl, canonEW_make _ _ _ _ (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB), ?_⟩
+  unfold absEW; rw [← embed_mul]
+  apply embed_congr; intro k hk; interval_cases k
+  · simp only [lbW0, ite_true]
+    apply nat_to_fieldKB (m := (lbW a 0 * lbW a 0 + (lbW a 1 + lbW a 1) * (3 * lbW a 3 % pKB) + lbW a 2 * (3 * lbW a 2 % pKB)) % pKB)
+    · natifyE; simp only [getD_lbW]; unwrapKB
+    · tofieldKB
+  · simp only [lbW1, show (1 : ℕ) ≠ 0 by decide, ite_false, ite_true]
+    apply nat_to_fieldKB (m := (lbW a 0 * lbW a 1 + (3 * lbW a 2 % pKB) * lbW a 3 + (lbW a 0 * lbW a 1 + (3 * lbW a 2 % pKB) * lbW a 3)) % pKB)
+    · natifyE; simp only [getD_lbW]; unwrapKB
+    · tofieldKB
+  · simp only [lbW2, show (2 : ℕ) ≠ 0 by decide, show (2 : ℕ) ≠ 1 by decide, ite_false, ite_true]
+    apply nat_to_fieldKB (m := ((lbW a 0 + lbW a 0) * lbW a 2 + lbW a 1 * lbW a 1 + (3 * lbW a 3 % pKB) * lbW a 3) % pKB)
+    · natifyE; simp only [getD_lbW]; unwrapKB
+    · tofieldKB
+  · simp only [lbW3, show (3 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 1 by decide, show (3 : ℕ) ≠ 2 by decide, ite_false]
+    apply nat_to_fieldKB (m := (lbW a 0 * lbW a 3 + lbW a 1 * lbW a 2 + (lbW a 0 * lbW a 3 + lbW a 1 * lbW a 2)) % pKB)
+    · natifyE; simp only [getD_lbW]; unwrapKB
+    · tofieldKB
+
+theorem wide_mul_base_correct (a : koala_bear.KoalaBearExt4Wide) (s : U64) (ha : CanonEW a) (hs : s.val < pKB) :
+    ∃ r, koala_bear.KoalaBearExt4Wide.mul_base a s = .ok r ∧ CanonEW r ∧
+      absEW r = absEW a * algebraMap FKB EKB (s.val : FKB) := by
+  unfold koala_bear.KoalaBearExt4Wide.mul_base
+  simp only [ix0, ix1, ix2, ix3, P64_ok, remP, lift, bind_ok]
+  have A0 := ha 0 (by omega); have A1 := ha 1 (by omega); have A2 := ha 2 (by omega); have A3 := ha 3 (by omega)
+  have := pbKB A0 hs; have := pbKB A1 hs; have := pbKB A2 hs; have := pbKB A3 hs
+  refine ⟨_, rfl, canonEW_make _ _ _ _ (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB) (by natifyE; omgKB), ?_⟩
+  unfold absEW; rw [← embed_smul]
+  apply embed_congr; intro k hk; interval_cases k
+  · simp only [lbW0]; apply nat_to_fieldKB (m := (lbW a 0 * s.val) % pKB)
+    · natifyE; rw [getD_lbW]; unwrapKB
+    · tofieldKB
+  · simp only [lbW1]; apply nat_to_fieldKB (m := (lbW a 1 * s.val) % pKB)
+    · natifyE; rw [getD_lbW]; unwrapKB
+    · tofieldKB
+  · simp only [lbW2]; apply nat_to_fieldKB (m := (lbW a 2 * s.val) % pKB)
+    · natifyE; rw [getD_lbW]; unwrapKB
+    · tofieldKB
+  · simp only [lbW3]; apply nat_to_fieldKB (m := (lbW a 3 * s.val) % pKB)
+    · natifyE; rw [getD_lbW]; unwrapKB
+    · tofieldKB
+
+#print axioms batch_inv_into_correct
+#print axioms wide_new_correct
+#print axioms wide_coords_correct
+#print axioms wide_from_ext4_correct
+#print axioms wide_to_ext4_correct
+#print axioms wide_from_base_correct
+#print axioms wide_add_correct
+#print axioms wide_sub_correct
+#print axioms wide_neg_correct
+#print axioms wide_mul_correct
+#print axioms wide_square_correct
+#print axioms wide_mul_base_correct
 
 #print axioms zero_correct
 #print axioms one_correct

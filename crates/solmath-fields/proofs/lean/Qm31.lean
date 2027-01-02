@@ -422,5 +422,6 @@ theorem qm31_one_correct : absQ qm31.Qm31.ONE = 1 ∧ Canon qm31.Qm31.ONE := by
 #print axioms qm31_square_correct
 #print axioms qm31_coords_correct
 #print axioms qm31_from_m31_correct
+#print axioms qm31_new_correct
 
 end SolmathFields.Correct

@@ -29,16 +29,27 @@ pricing engines:
 
 `no_std` · zero dependencies · pure integer runtime · `SCALE = 1e12`
 
-## Companion crate
+## Companion crates
 
-[`solmath-fields`](crates/solmath-fields), a separate companion crate in this
-repository, implements Plonky3-compatible small-field arithmetic and Poseidon2
-tuned for Solana so programs can verify zero-knowledge proofs on-chain. The
-crate provides `no_std`, zero-dependency Mersenne-31, BabyBear, and KoalaBear
-prime and extension fields together with Poseidon2 permutations and sponges on
-Solana sBPF, with Lean 4 correctness proofs for all 176 public functions via
-Charon and Aeneas. `solmath` does not depend on `solmath-fields`, so finance
-programs compile and link none of the field code or Poseidon2 round constants.
+Two separate companion crates in this repository provide small-field arithmetic
+and Poseidon2 hashing for Solana programs:
+
+- [`solmath-fields`](crates/solmath-fields) (`0.2.0`) provides `no_std`,
+  zero-dependency Mersenne-31, BabyBear, KoalaBear and Goldilocks prime and
+  extension field arithmetic compatible with Plonky3's fields. Base-field
+  multiplication on the 31-bit fields costs 2.88 compute units on sBPF v3
+  against 12.8 to 13.9 in Plonky3 0.8.0.
+- [`solmath-hash`](crates/solmath-hash) (`0.1.0`) implements Poseidon2
+  permutations matching Plonky3 0.8.0, plus two-to-one compression, sponge
+  hashing and Merkle paths over the same four fields, depending only on
+  `solmath-fields`. A permutation costs about a quarter of Plonky3 0.8.0's
+  compute units on the 31-bit fields and under half on Goldilocks.
+
+Every one of the 435 public functions in `solmath-fields` and 56 in
+`solmath-hash` is proved correct in Lean 4 against the compiled Rust, with
+overflow checks off and with overflow checks on. `solmath` depends on neither
+crate, so quantitative finance programs compile and link none of the field code
+or Poseidon2 round constants.
 
 ## Quick start
 

@@ -21,6 +21,10 @@ jobs:
         with:
           toolchain: 1.79.0
       - run: cargo check --lib --all-features
+      - run: cargo check --lib --all-features
+        working-directory: crates/solmath-fields
+      - run: cargo check --lib --all-features
+        working-directory: crates/solmath-hash
 
   test:
     name: test and package
@@ -170,6 +174,31 @@ jobs:
       - run: cargo check --lib --target thumbv7em-none-eabihf
       - run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
       - run: cargo package
+
+  hash:
+    name: solmath-hash
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: crates/solmath-hash
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@fa04a1451ff1842e2626ccb99004d0195b455a88
+        with:
+          toolchain: 1.93.0
+          targets: thumbv7em-none-eabihf
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --lib -- -A warnings -D clippy::correctness -D clippy::suspicious -D clippy::perf -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic -D clippy::unreachable
+      - run: RUSTFLAGS="-C overflow-checks=on" cargo test --release
+      - run: RUSTFLAGS="-C overflow-checks=off" cargo test --release
+      - run: ./scripts/feature-matrix.sh
+      - run: cargo check --lib --target thumbv7em-none-eabihf
+      - run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+      - run: cargo package --list
 
   numerical-certificates:
     name: rigorous numerical certificates

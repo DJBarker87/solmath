@@ -13,9 +13,9 @@ use super::M31;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Decic {
     /// Constant (`1`) coordinate in `Quintic`.
-    pub lo: F,
+    pub(crate) lo: F,
     /// Imaginary (`Y`) coordinate in `Quintic`.
-    pub hi: F,
+    pub(crate) hi: F,
 }
 
 impl Decic {
@@ -32,6 +32,18 @@ impl Decic {
         Self { lo, hi }
     }
 
+    /// Return the constant (`1`) coordinate in `Quintic`.
+    #[inline(always)]
+    pub const fn lo(self) -> F {
+        self.lo
+    }
+
+    /// Return the imaginary (`Y`) coordinate in `Quintic`.
+    #[inline(always)]
+    pub const fn hi(self) -> F {
+        self.hi
+    }
+
     /// Embed a `Quintic` element into `Decic`.
     #[inline(always)]
     pub const fn from_f(lo: F) -> Self {
@@ -45,6 +57,7 @@ impl Decic {
     }
 
     /// Decode 40 little-endian bytes (`lo` then `hi`), rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
         if b.len() != 40 {
@@ -280,6 +293,7 @@ impl Decic {
     }
 
     /// Exact multiplicative inverse in G = F[Y]/(Y^2 + 1): (a + bY)^-1 = (a - bY) / (a^2 + b^2).
+    #[must_use = "returns None when the input is zero"]
     #[inline(never)]
     pub fn try_inv(self) -> Option<Self> {
         let norm = sum_of_squares(self.lo, self.hi);
@@ -376,6 +390,10 @@ impl DenseDotGF {
     }
 
     /// Accumulate `g * f` into the running sum.
+    ///
+    /// Correct for up to `134_217_728` (`2^27`) calls to `push` on one
+    /// accumulator (each coordinate delegates to [`DenseDot::push`]); past
+    /// that limit the `u64` accumulator limbs wrap modulo `2^64`.
     #[inline(always)]
     pub fn push(&mut self, g: Decic, f: F) {
         self.lo.push(g.lo, f);

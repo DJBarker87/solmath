@@ -8,8 +8,10 @@
 use mollusk_svm::Mollusk;
 use solana_instruction::Instruction;
 
+mod diff;
+
 /// (key, library, operation, opcode, operations per step, low and high step counts)
-type Row = (&'static str, &'static str, &'static str, u8, u64, u8, u8);
+type Row = (&'static str, &'static str, &'static str, u16, u64, u8, u8);
 
 const C: (u64, u8, u8) = (8, 20, 120); // cheap chained op
 const I: (u64, u8, u8) = (8, 1, 3); // inversion
@@ -24,11 +26,17 @@ macro_rules! r {
 }
 
 const OURS: &str = "solmath-fields";
+const OURS_WIDE: &str = "solmath-fields (wide)";
 const P3: &str = "Plonky3 0.8.0";
 const SR: &str = "Starkraft stark-field";
 const SBPF: &str = "sbpf-stark-preview (8a8839bb)";
 const R0: &str = "risc0-core 3.0.2";
 const POOL: &str = "Aspis Pool (vendored)";
+const POKOS: &str = "ed25519-pokos (7dfab6fd)";
+const ATEN: &str = "aten-constraints (a9401253)";
+const ZQASH: &str = "zqash-core (ad3ab6f2)";
+const AUDREN: &str = "audren-stark-core (9192e4a0)";
+const ZK9: &str = "zk9-withdraw-arith (848c8bee)";
 const REF: &str = "reference kernel";
 
 fn rows() -> Vec<Row> {
@@ -85,12 +93,12 @@ fn rows() -> Vec<Row> {
     ];
     // BabyBear and KoalaBear share layouts.
     for (f, ob, oe, pb, pe, name) in [
-        ("bb", 30u8, 40u8, 120u8, 127u8, "BabyBear"),
+        ("bb", 30u16, 40u16, 120u16, 127u16, "BabyBear"),
         ("kb", 50, 60, 132, 139, "KoalaBear"),
     ] {
         let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
         let base = [
-            ("add", "add", 0u8, C),
+            ("add", "add", 0u16, C),
             ("sub", "sub", 1, C),
             ("neg", "neg incl. black_box", 2, C),
             ("mul", "mul", 3, C),
@@ -104,14 +112,14 @@ fn rows() -> Vec<Row> {
         for (k, o, d, c) in base {
             v.push(r!(leak(format!("{f}.{k}")), OURS, leak(format!("{name} {o}")), ob + d, c));
         }
-        let p3base = [("add", 0u8), ("sub", 1), ("neg", 2), ("mul", 3), ("square", 4), ("inv", 5), ("u32", 6)];
+        let p3base = [("add", 0u16), ("sub", 1), ("neg", 2), ("mul", 3), ("square", 4), ("inv", 5), ("u32", 6)];
         for (k, d) in p3base {
             let c = if k == "inv" { I } else { C };
             let o = if k == "u32" { "as_canonical_u32/from_u32 round trip".to_string() } else if k == "inv" { "inverse".into() } else if k == "neg" { "neg incl. black_box".into() } else { k.into() };
             v.push(r!(leak(format!("{f}.{k}")), P3, leak(format!("{name} {o}")), pb + d, c));
         }
         let ext = [
-            ("add", "add", 0u8, C),
+            ("add", "add", 0u16, C),
             ("sub", "sub", 1, C),
             ("mul", "mul", 2, C),
             ("square", "square", 3, C),
@@ -122,7 +130,7 @@ fn rows() -> Vec<Row> {
         for (k, o, d, c) in ext {
             v.push(r!(leak(format!("{f}4.{k}")), OURS, leak(format!("{name} Ext4 {o}")), oe + d, c));
         }
-        for (k, d, c) in [("add", 0u8, C), ("mul", 1, C), ("square", 2, C), ("inv", 3, I), ("sub", 4, C)] {
+        for (k, d, c) in [("add", 0u16, C), ("mul", 1, C), ("square", 2, C), ("inv", 3, I), ("sub", 4, C)] {
             let o = if k == "inv" { "inverse" } else { k };
             v.push(r!(leak(format!("{f}4.{k}")), P3, leak(format!("{name} Ext4 {o}")), pe + d, c));
         }
@@ -178,8 +186,8 @@ fn rows() -> Vec<Row> {
     ];
     for (fi, (fk, fname)) in fams.iter().enumerate() {
         for (ki, (kk, kname, c)) in kinds.iter().enumerate() {
-            let ours = if ki < 5 { 70 + 5 * ki + fi } else { 95 + 5 * (ki - 5) + fi } as u8;
-            let p3 = (145 + 5 * ki + fi) as u8;
+            let ours = if ki < 5 { 70 + 5 * ki + fi } else { 95 + 5 * (ki - 5) + fi } as u16;
+            let p3 = (145 + 5 * ki + fi) as u16;
             let key = leak(format!("p2.{fk}.{kk}"));
             let name = leak(format!("{fname} {kname}"));
             v.push(r!(key, OURS, name, ours, *c));
@@ -199,11 +207,13 @@ fn rows() -> Vec<Row> {
         r!("ip.bb", SR, "BabyBear 1,000-term inner product", 198, P),
         r!("dot.m31", OURS, "M31 dot_product, 1,000 terms", 220, P),
         r!("dot.bb", OURS, "BabyBear dot_product, 1,000 terms", 221, P),
+        r!("dot.bb", P3, "BabyBear dot_product, 1,000 terms", 628, P),
         r!("dot.kb", OURS, "KoalaBear dot_product, 1,000 terms", 222, P),
+        r!("dot.kb", P3, "KoalaBear dot_product, 1,000 terms", 629, P),
         r!("m31.sum", OURS, "M31 sum, 1,000 terms", 225, P),
         r!("m31.eval_poly", OURS, "M31 eval_poly, 1,000 terms", 226, P),
-        r!("m31.batch_inv", OURS, "M31 batch_inv, 64 elements", 227, P),
-        r!("m31.batch_inv_in_place", OURS, "M31 batch_inv_in_place, 64 elements", 228, P),
+        r!("m31.batch_inv_into", OURS, "M31 batch_inv_into, 64 elements", 227, P),
+        r!("m31.batch_inv", OURS, "M31 batch_inv, 64 elements", 228, P),
         r!("bb.batch_inv", OURS, "BabyBear batch_inv, 64 elements", 229, P),
         r!("bb.eval_poly", OURS, "BabyBear eval_poly, 1,000 terms", 230, P),
         r!("bb4.dot_base", OURS, "BabyBear Ext4 dot_base, 256 terms", 231, P),
@@ -216,231 +226,311 @@ fn rows() -> Vec<Row> {
         r!("kb4.dot_product", OURS, "KoalaBear Ext4 dot_product, 256 terms", 238, P),
         r!("kb4.batch_inv", OURS, "KoalaBear Ext4 batch_inv, 64 elements", 239, P),
         r!("kb4.eval_poly", OURS, "KoalaBear Ext4 eval_poly, 64 terms", 240, P),
+        // ed25519-pokos-program (verifier/src/raw.rs and raw_air.rs)
+        r!("kb4.add", POKOS, "KoalaBear Ext4 add (raw::Ext [u64; 4])", 250, C),
+        r!("kb4.sub", POKOS, "KoalaBear Ext4 sub (raw::Ext [u64; 4])", 251, C),
+        r!("kb4.mul", POKOS, "KoalaBear Ext4 mul (raw::Ext [u64; 4])", 252, C),
+        r!("kb4.mul_base", POKOS, "KoalaBear Ext4 mul by base (raw::Ext)", 253, C),
+        r!("kb4.rawext_add", POKOS, "KoalaBear Ext4 add (RawExt [u32; 4])", 254, C),
+        r!("kb4.rawext_sub", POKOS, "KoalaBear Ext4 sub (RawExt [u32; 4])", 255, C),
+        r!("kb4.rawext_neg", POKOS, "KoalaBear Ext4 neg incl. black_box (RawExt)", 256, C),
+        r!("kb4.rawext_mul", POKOS, "KoalaBear Ext4 mul (RawExt [u32; 4])", 257, C),
+        // kaylum54/aten (aten-constraints QM31)
+        r!("qm31.add", ATEN, "QM31 add", 260, C),
+        r!("qm31.sub", ATEN, "QM31 sub", 261, C),
+        r!("qm31.neg", ATEN, "QM31 neg incl. black_box", 262, C),
+        r!("qm31.mul", ATEN, "QM31 mul", 263, C),
+        r!("qm31.square", ATEN, "QM31 square (x * x)", 264, C),
+        r!("qm31.inv", ATEN, "QM31 inverse", 265, I),
+        // Zqashxyz/zqash (zqash-core)
+        r!("kb.mul", ZQASH, "KoalaBear mul", 270, C),
+        r!("kb.inv", ZQASH, "KoalaBear inverse", 271, I),
+        r!("kb5.add", ZQASH, "KoalaBear Ext5 add", 272, C),
+        r!("kb5.sub", ZQASH, "KoalaBear Ext5 sub", 273, C),
+        r!("kb5.mul", ZQASH, "KoalaBear Ext5 mul", 274, C),
+        r!("kb5.mul_base", ZQASH, "KoalaBear Ext5 mul by base", 275, C),
+        r!("kb5.inv", ZQASH, "KoalaBear Ext5 inverse", 276, I),
+        r!("kb5.dot_base", ZQASH, "KoalaBear Ext5 dot, 256 terms", 277, P),
+        r!("kb5.horner_base", ZQASH, "KoalaBear Ext5 horner_base, 64 terms", 278, P),
+        r!("kb8.add", ZQASH, "KoalaBear Ext8 add", 279, C),
+        r!("kb8.sub", ZQASH, "KoalaBear Ext8 sub", 280, C),
+        r!("kb8.mul", ZQASH, "KoalaBear Ext8 mul", 281, C),
+        r!("kb8.mul_base", ZQASH, "KoalaBear Ext8 mul by base", 282, C),
+        r!("kb8.inv", ZQASH, "KoalaBear Ext8 inverse", 283, I),
+        r!("kb8.dot_base", ZQASH, "KoalaBear Ext8 dot, 256 terms", 284, P),
+        r!("kb8.eval_poly", ZQASH, "KoalaBear Ext8 horner_base, 64 terms", 285, P),
+        r!("p2.kbw16.perm", ZQASH, "KoalaBear width 16 Poseidon2 permutation", 286, P),
+        r!("p2.kbw16.compress_dm", ZQASH, "KoalaBear width 16 Davies-Meyer compress", 287, P),
+        // audren-xyz/audren (audren-stark-core)
+        r!("kb.add", AUDREN, "KoalaBear add", 290, C),
+        r!("kb.sub", AUDREN, "KoalaBear sub", 291, C),
+        r!("kb.neg", AUDREN, "KoalaBear neg incl. black_box", 292, C),
+        r!("kb.mul", AUDREN, "KoalaBear mul", 293, C),
+        r!("kb.square", AUDREN, "KoalaBear square", 294, C),
+        r!("kb.reduce", AUDREN, "KoalaBear from_u64 incl. one xor", 295, C),
+        r!("kb.inv", AUDREN, "KoalaBear inverse", 296, I),
+        r!("kb.u32", AUDREN, "KoalaBear as_u32/from_canonical round trip", 297, C),
+        r!("kb4.add", AUDREN, "KoalaBear Ext4 add", 298, C),
+        r!("kb4.sub", AUDREN, "KoalaBear Ext4 sub", 299, C),
+        r!("kb4.neg", AUDREN, "KoalaBear Ext4 neg incl. black_box", 300, C),
+        r!("kb4.mul", AUDREN, "KoalaBear Ext4 mul", 301, C),
+        r!("kb4.square", AUDREN, "KoalaBear Ext4 square", 302, C),
+        r!("kb4.mul_base", AUDREN, "KoalaBear Ext4 mul by base", 303, C),
+        r!("kb4.inv", AUDREN, "KoalaBear Ext4 inverse", 304, I),
+        r!("dot.kb", AUDREN, "KoalaBear dot_kb_base, 1,000 terms", 305, P),
+        r!("kb4.dot_base", AUDREN, "KoalaBear Ext4 dot_kb4_base, 256 terms", 306, P),
+        r!("kb4.dot_product_128", AUDREN, "KoalaBear Ext4 dot_kb4_kb4, 128 terms", 307, P),
+        r!("p2.kbw32.perm", AUDREN, "KoalaBear width 32 Poseidon2 permutation (untweaked)", 308, P),
+        r!("p2.kbw32.perm_tweaked", AUDREN, "KoalaBear width 32 Poseidon2 permutation (tweaked)", 309, P),
+        // cryptoghost1ng/zk9-solana-pq-reference (zk9-solana-withdraw-arithmetic)
+        r!("bb.add", ZK9, "BabyBear add", 320, C),
+        r!("bb.sub", ZK9, "BabyBear sub", 321, C),
+        r!("bb.neg", ZK9, "BabyBear neg incl. black_box", 322, C),
+        r!("bb.mul", ZK9, "BabyBear mul", 323, C),
+        r!("bb.inv", ZK9, "BabyBear inverse", 324, I),
+        r!("bb.u32", ZK9, "BabyBear canonical/new round trip", 325, C),
+        r!("bb.monty", ZK9, "BabyBear montgomery/from_montgomery round trip", 326, C),
+        r!("bb8.add", ZK9, "BabyBear Ext8 add", 327, C),
+        r!("bb8.sub", ZK9, "BabyBear Ext8 sub", 328, C),
+        r!("bb8.neg", ZK9, "BabyBear Ext8 neg incl. black_box", 329, C),
+        r!("bb8.mul", ZK9, "BabyBear Ext8 mul", 330, C),
+        r!("bb8.mul_base", ZK9, "BabyBear Ext8 mul by base", 331, C),
+        r!("bb8.inv", ZK9, "BabyBear Ext8 inverse", 332, I),
+        r!("bb8.bytes", ZK9, "BabyBear Ext8 encode/decode round trip", 333, C),
+        // Plonky3 0.8.0 width-32 Poseidon2 reference
+        r!("p2.kbw32.perm", P3, "KoalaBear width 32 Poseidon2 permutation", 340, P),
+        r!("p2.bbw32.perm", P3, "BabyBear width 32 Poseidon2 permutation", 341, P),
+        // solmath-fields 0.2.0 wide variants, batch_inv_into, and merkle::verify_path
+        r!("m31.mul", OURS_WIDE, "M31 mul_wide (u64)", 350, C),
+        r!("bb.mul", OURS_WIDE, "BabyBear mul_wide (u64)", 351, C),
+        r!("kb.mul", OURS_WIDE, "KoalaBear mul_wide (u64)", 352, C),
+        r!("bb4.add", OURS_WIDE, "BabyBear Ext4Wide add ([u64; 4])", 353, C),
+        r!("bb4.sub", OURS_WIDE, "BabyBear Ext4Wide sub ([u64; 4])", 354, C),
+        r!("bb4.mul", OURS_WIDE, "BabyBear Ext4Wide mul ([u64; 4])", 355, C),
+        r!("bb4.square", OURS_WIDE, "BabyBear Ext4Wide square ([u64; 4])", 356, C),
+        r!("bb4.mul_base", OURS_WIDE, "BabyBear Ext4Wide mul_base ([u64; 4])", 357, C),
+        r!("kb4.add", OURS_WIDE, "KoalaBear Ext4Wide add ([u64; 4])", 358, C),
+        r!("kb4.sub", OURS_WIDE, "KoalaBear Ext4Wide sub ([u64; 4])", 359, C),
+        r!("kb4.mul", OURS_WIDE, "KoalaBear Ext4Wide mul ([u64; 4])", 360, C),
+        r!("kb4.square", OURS_WIDE, "KoalaBear Ext4Wide square ([u64; 4])", 361, C),
+        r!("kb4.mul_base", OURS_WIDE, "KoalaBear Ext4Wide mul_base ([u64; 4])", 362, C),
+        r!("bb.batch_inv_into", OURS, "BabyBear batch_inv_into, 64 elements", 363, P),
+        r!("bb4.batch_inv_into", OURS, "BabyBear Ext4 batch_inv_into, 64 elements", 364, P),
+        r!("kb.batch_inv_into", OURS, "KoalaBear batch_inv_into, 64 elements", 365, P),
+        r!("kb4.batch_inv_into", OURS, "KoalaBear Ext4 batch_inv_into, 64 elements", 366, P),
+        r!("p2.m31w24.merkle20_verify", OURS, "M31 width 24 merkle::verify_path depth 20", 367, M),
+        r!("p2.bbw16.merkle20_verify", OURS, "BabyBear width 16 merkle::verify_path depth 20", 368, M),
+        r!("p2.bbw24.merkle20_verify", OURS, "BabyBear width 24 merkle::verify_path depth 20", 369, M),
+        r!("p2.kbw16.merkle20_verify", OURS, "KoalaBear width 16 merkle::verify_path depth 20", 370, M),
+        r!("p2.kbw24.merkle20_verify", OURS, "KoalaBear width 24 merkle::verify_path depth 20", 371, M),
+    ]);
+    // BabyBear and KoalaBear Ext5 / Ext10 (0.2.0)
+    for (f, o5, p5, o10, name) in [
+        ("bb", 400u16, 416u16, 424u16, "BabyBear"),
+        ("kb", 440u16, 456u16, 464u16, "KoalaBear"),
+    ] {
+        let e5 = [
+            ("add", "add", 0u16, C),
+            ("sub", "sub", 1, C),
+            ("neg", "neg incl. black_box", 2, C),
+            ("mul", "mul", 3, C),
+            ("square", "square", 4, C),
+            ("mul_base", "mul by base", 5, C),
+            ("frobenius", "frobenius", 6, C),
+            ("inv", "inverse", 7, I),
+            ("bytes", "to/from_le_bytes round trip", 8, C),
+            ("dot_base", "dot_base, 256 terms", 9, P),
+            ("dot_product", "dot_product, 256 terms", 10, P),
+            ("batch_inv", "batch_inv, 64 elements", 11, P),
+            ("eval_poly", "eval_poly, 64 terms", 12, P),
+            ("mul_add", "mul_add", 13, C),
+            ("mul_double", "mul_double", 14, C),
+        ];
+        for (k, o, d, c) in e5 {
+            v.push(r!(leak(format!("{f}5.{k}")), OURS, leak(format!("{name} Ext5 {o}")), o5 + d, c));
+        }
+        let p3e5 = [
+            ("add", "add", 0u16, C),
+            ("sub", "sub", 1, C),
+            ("mul", "mul", 2, C),
+            ("square", "square", 3, C),
+            ("inv", "inverse", 4, I),
+            ("frobenius", "frobenius", 5, C),
+        ];
+        for (k, o, d, c) in p3e5 {
+            v.push(r!(leak(format!("{f}5.{k}")), P3, leak(format!("{name} Ext5 {o}")), p5 + d, c));
+        }
+        let e10 = [
+            ("add", "add", 0u16, C),
+            ("sub", "sub", 1, C),
+            ("neg", "neg incl. black_box", 2, C),
+            ("mul", "mul", 3, C),
+            ("square", "square", 4, C),
+            ("mul_base", "mul by base", 5, C),
+            ("mul_f", "mul by Ext5", 6, C),
+            ("inv", "inverse", 7, I),
+            ("bytes", "to/from_le_bytes round trip", 8, C),
+            ("dot_f", "dot_f, 64 terms", 9, P),
+            ("dot_product", "dot_product, 64 terms", 10, P),
+            ("batch_inv", "batch_inv, 64 elements", 11, P),
+            ("dot_base", "dot_base, 64 terms", 12, P),
+            ("mul_add", "mul_add", 13, C),
+        ];
+        for (k, o, d, c) in e10 {
+            v.push(r!(leak(format!("{f}10.{k}")), OURS, leak(format!("{name} Ext10 {o}")), o10 + d, c));
+        }
+    }
+    // Goldilocks (opcodes 500..=603, shifted +250 from standalone goldilocks branch)
+    v.extend([
+        // Goldilocks base
+        r!("gl.add", OURS, "Goldilocks add", 500, C),
+        r!("gl.sub", OURS, "Goldilocks sub", 501, C),
+        r!("gl.neg", OURS, "Goldilocks neg incl. black_box", 502, C),
+        r!("gl.mul", OURS, "Goldilocks mul", 503, C),
+        r!("gl.square", OURS, "Goldilocks square", 504, C),
+        r!("gl.reduce", OURS, "Goldilocks reduce(u64) incl. one xor", 505, C),
+        r!("gl.inv", OURS, "Goldilocks inverse (fixed chain; Plonky3 is variable-time)", 506, I),
+        r!("gl.pow", OURS, "Goldilocks pow(64-bit exp)", 507, I),
+        r!("gl.bytes", OURS, "Goldilocks to/from_le_bytes round trip", 508, C),
+        r!("gl.u64", OURS, "Goldilocks get/new round trip", 509, C),
+        r!("gl.add", P3, "Goldilocks add", 560, C),
+        r!("gl.sub", P3, "Goldilocks sub", 561, C),
+        r!("gl.neg", P3, "Goldilocks neg incl. black_box", 562, C),
+        r!("gl.mul", P3, "Goldilocks mul", 563, C),
+        r!("gl.square", P3, "Goldilocks square", 564, C),
+        r!("gl.inv", P3, "Goldilocks inverse (variable-time)", 565, I),
+        r!("gl.u64", P3, "Goldilocks as_canonical_u64/from_u64 round trip", 566, C),
+        r!("gl.pow", P3, "Goldilocks pow(64-bit exp)", 567, I),
+        // Goldilocks Ext2
+        r!("gl2.add", OURS, "Goldilocks Ext2 add", 510, C),
+        r!("gl2.sub", OURS, "Goldilocks Ext2 sub", 511, C),
+        r!("gl2.neg", OURS, "Goldilocks Ext2 neg incl. black_box", 512, C),
+        r!("gl2.mul", OURS, "Goldilocks Ext2 mul", 513, C),
+        r!("gl2.square", OURS, "Goldilocks Ext2 square", 514, C),
+        r!("gl2.mul_base", OURS, "Goldilocks Ext2 mul by base", 515, C),
+        r!("gl2.inv", OURS, "Goldilocks Ext2 inverse (fixed chain; Plonky3 is variable-time)", 516, I),
+        r!("gl2.bytes", OURS, "Goldilocks Ext2 to/from_le_bytes round trip", 517, C),
+        r!("gl2.add", P3, "Goldilocks Ext2 add", 568, C),
+        r!("gl2.sub", P3, "Goldilocks Ext2 sub", 569, C),
+        r!("gl2.neg", P3, "Goldilocks Ext2 neg incl. black_box", 570, C),
+        r!("gl2.mul", P3, "Goldilocks Ext2 mul", 571, C),
+        r!("gl2.square", P3, "Goldilocks Ext2 square", 572, C),
+        r!("gl2.inv", P3, "Goldilocks Ext2 inverse (variable-time)", 573, I),
+        // Goldilocks Ext5
+        r!("gl5.add", OURS, "Goldilocks Ext5 add", 518, C),
+        r!("gl5.sub", OURS, "Goldilocks Ext5 sub", 519, C),
+        r!("gl5.neg", OURS, "Goldilocks Ext5 neg incl. black_box", 520, C),
+        r!("gl5.mul", OURS, "Goldilocks Ext5 mul", 521, C),
+        r!("gl5.square", OURS, "Goldilocks Ext5 square", 522, C),
+        r!("gl5.mul_base", OURS, "Goldilocks Ext5 mul by base", 523, C),
+        r!("gl5.inv", OURS, "Goldilocks Ext5 inverse (fixed chain; Plonky3 is variable-time)", 524, I),
+        r!("gl5.bytes", OURS, "Goldilocks Ext5 to/from_le_bytes round trip", 525, C),
+        r!("gl5.add", P3, "Goldilocks Ext5 add", 574, C),
+        r!("gl5.sub", P3, "Goldilocks Ext5 sub", 575, C),
+        r!("gl5.neg", P3, "Goldilocks Ext5 neg incl. black_box", 576, C),
+        r!("gl5.mul", P3, "Goldilocks Ext5 mul", 577, C),
+        r!("gl5.square", P3, "Goldilocks Ext5 square", 578, C),
+        r!("gl5.inv", P3, "Goldilocks Ext5 inverse (variable-time)", 579, I),
+        // Goldilocks batch / inner products / poly
+        r!("ip.gl", OURS, "Goldilocks 1,000-term inner product", 526, P),
+        r!("ip.gl", P3, "Goldilocks 1,000-term inner product", 601, P),
+        r!("dot.gl", OURS, "Goldilocks dot_product, 1,000 terms", 527, P),
+        r!("gl.sum", OURS, "Goldilocks sum, 1,000 terms", 528, P),
+        r!("gl.eval_poly", OURS, "Goldilocks eval_poly, 1,000 terms", 529, P),
+        r!("gl.batch_inv", OURS, "Goldilocks batch_inv, 64 elements", 530, P),
+        r!("gl2.dot_base", OURS, "Goldilocks Ext2 dot_base, 256 terms", 531, P),
+        r!("gl2.dot_product", OURS, "Goldilocks Ext2 dot_product, 256 terms", 532, P),
+        r!("gl2.batch_inv", OURS, "Goldilocks Ext2 batch_inv, 64 elements", 533, P),
+        r!("gl2.eval_poly", OURS, "Goldilocks Ext2 eval_poly, 64 terms", 534, P),
+        r!("gl5.dot_base", OURS, "Goldilocks Ext5 dot_base, 256 terms", 535, P),
+        r!("gl5.dot_product", OURS, "Goldilocks Ext5 dot_product, 256 terms", 536, P),
+        r!("gl5.batch_inv", OURS, "Goldilocks Ext5 batch_inv, 64 elements", 537, P),
+        r!("gl5.eval_poly", OURS, "Goldilocks Ext5 eval_poly, 64 terms", 538, P),
+        r!("baseline.black_box8", REF, "black_box of an 8-byte value (Goldilocks neg baseline)", 602, C),
+        r!("baseline.black_box40", REF, "black_box of a 40-byte value (Goldilocks Ext5 neg baseline)", 603, C),
+        r!("gl.inv_vartime", OURS, "Goldilocks variable-time inverse (same inputs as gl.inv)", 620, I),
+        r!("gl.inv_vartime", P3, "Goldilocks variable-time inverse (Plonky3 try_inverse; same inputs as gl.inv)", 565, I),
+        r!("gl.inv_vartime_fresh", OURS, "Goldilocks variable-time inverse, fresh input each time, incl. one reduce(x ^ k)", 621, I),
+        r!("gl.inv_fresh", OURS, "Goldilocks fixed-chain inverse, fresh input each time, incl. one reduce(x ^ k)", 627, I),
+        r!("gl2.inv_vartime", OURS, "Goldilocks Ext2 variable-time inverse", 622, I),
+        r!("gl2.inv_vartime", P3, "Goldilocks Ext2 variable-time inverse (Plonky3 try_inverse)", 573, I),
+        r!("gl5.inv_vartime", OURS, "Goldilocks Ext5 variable-time inverse", 623, I),
+        r!("gl5.inv_vartime", P3, "Goldilocks Ext5 variable-time inverse (Plonky3 try_inverse)", 579, I),
+        r!("gl.batch_inv_vartime", OURS, "Goldilocks batch_inv_vartime, 64 elements", 624, P),
+        r!("gl2.batch_inv_vartime", OURS, "Goldilocks Ext2 batch_inv_vartime, 64 elements", 625, P),
+        r!("gl5.batch_inv_vartime", OURS, "Goldilocks Ext5 batch_inv_vartime, 64 elements", 626, P),
+    ]);
+    let gl_fams = [
+        ("glw8", "Goldilocks width 8"),
+        ("glw12", "Goldilocks width 12"),
+        ("glw16", "Goldilocks width 16"),
+    ];
+    for (fi, (fk, fname)) in gl_fams.iter().enumerate() {
+        for (ki, (kk, kname, c)) in kinds.iter().enumerate() {
+            let ours = (539 + 7 * fi + ki) as u16;
+            let p3 = (580 + 7 * fi + ki) as u16;
+            let key = leak(format!("p2.{fk}.{kk}"));
+            let name = leak(format!("{fname} {kname}"));
+            v.push(r!(key, OURS, name, ours, *c));
+            v.push(r!(key, P3, name, p3, *c));
+        }
+    }
+    // 0.2.0 merged additions: batch_inv_into on ext5/ext10/goldilocks and Goldilocks merkle::verify_path
+    v.extend([
+        r!("bb5.batch_inv_into", OURS, "BabyBear Ext5 batch_inv_into, 64 elements", 610, P),
+        r!("bb10.batch_inv_into", OURS, "BabyBear Ext10 batch_inv_into, 64 elements", 611, P),
+        r!("kb5.batch_inv_into", OURS, "KoalaBear Ext5 batch_inv_into, 64 elements", 612, P),
+        r!("kb10.batch_inv_into", OURS, "KoalaBear Ext10 batch_inv_into, 64 elements", 613, P),
+        r!("gl.batch_inv_into", OURS, "Goldilocks batch_inv_into, 64 elements", 614, P),
+        r!("gl2.batch_inv_into", OURS, "Goldilocks Ext2 batch_inv_into, 64 elements", 615, P),
+        r!("gl5.batch_inv_into", OURS, "Goldilocks Ext5 batch_inv_into, 64 elements", 616, P),
+        r!("p2.glw8.merkle20_verify", OURS, "Goldilocks width 8 merkle::verify_path depth 20", 617, M),
+        r!("p2.glw12.merkle20_verify", OURS, "Goldilocks width 12 merkle::verify_path depth 20", 618, M),
+        r!("p2.glw16.merkle20_verify", OURS, "Goldilocks width 16 merkle::verify_path depth 20", 619, M),
     ]);
     v
 }
 
-fn data(op: u8, n: u8) -> Vec<u8> {
-    let mut d = vec![op, n, 0, 0, 0, 0, 0, 0];
+fn data(op: u16, n: u8) -> Vec<u8> {
+    let mut d = vec![(op & 0xff) as u8, n, (op >> 8) as u8, 0, 0, 0, 0, 0];
     for i in 0..24u32 {
         d.extend((((i as u64 + 1) * 1_234_567_891) % 2_013_265_921).to_le_bytes()[..4].iter());
     }
     d
 }
 
-fn splitmix64(state: &mut u64) -> u64 {
-    *state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
-    let mut z = *state;
-    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
-    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
-    z ^ (z >> 31)
-}
-
-fn run_sbpf_diff() {
-    use sbpf_stark_preview::{
-        m31_reduce64, BabyBear4, Qm31 as SbpfQm31, BABYBEAR_P as SBPF_BB_P, M31_P as SBPF_M31_P,
-    };
-    use solmath_fields::{
-        baby_bear::{BabyBear, BabyBearExt4, P as BB_P},
-        Qm31, M31, P as M31_P,
-    };
-
-    assert_eq!(SBPF_M31_P, M31_P, "M31 modulus mismatch");
-    assert_eq!(SBPF_BB_P, BB_P, "BabyBear modulus mismatch");
-
-    const N_RANDOM: usize = 100_000;
-    let mut seed = 0x501a_cafe_babe_0388u64;
-
-    // 1. M31::reduce vs m31_reduce64: edge values + 100,000 random u64 values.
-    let m31_p64 = M31_P as u64;
-    let m31_edges = [
-        0u64,
-        1,
-        2,
-        m31_p64 - 1,
-        m31_p64,
-        m31_p64 + 1,
-        2 * m31_p64 - 1,
-        2 * m31_p64,
-        2 * m31_p64 + 1,
-        (m31_p64 - 1) * (m31_p64 - 1),
-        1u64 << 31,
-        1u64 << 32,
-        1u64 << 62,
-        1u64 << 63,
-        u64::MAX - 1,
-        u64::MAX,
-    ];
-    for &x in &m31_edges {
-        let ours = M31::reduce(x).get();
-        let theirs = m31_reduce64(x);
-        assert!(theirs < M31_P, "m31_reduce64 non-canonical for {x}: {theirs}");
-        assert_eq!(ours, theirs, "m31_reduce64 mismatch for edge {x}");
-    }
-    for _ in 0..N_RANDOM {
-        let x = splitmix64(&mut seed);
-        let ours = M31::reduce(x).get();
-        let theirs = m31_reduce64(x);
-        assert!(theirs < M31_P, "m31_reduce64 non-canonical for {x}: {theirs}");
-        assert_eq!(ours, theirs, "m31_reduce64 mismatch for {x}");
-    }
-
-    // 2. Qm31 add / mul_rank7 / mul_karatsuba9: all pairs of edge values + 100,000 random pairs.
-    let max_m31 = M31_P - 1;
-    let qm31_edges: [[u32; 4]; 12] = [
-        [0, 0, 0, 0],
-        [1, 0, 0, 0],
-        [0, 1, 0, 0],
-        [0, 0, 1, 0],
-        [0, 0, 0, 1],
-        [max_m31, max_m31, max_m31, max_m31],
-        [0, 0, max_m31, max_m31],
-        [max_m31, max_m31, 0, 0],
-        [max_m31, 0, max_m31, 0],
-        [0, max_m31, 0, max_m31],
-        [1, max_m31, 1, max_m31],
-        [max_m31 - 1, 1, max_m31 - 1, 1],
-    ];
-    let check_qm31 = |a: [u32; 4], b: [u32; 4]| {
-        let oa = Qm31::new(
-            M31::new(a[0]).unwrap(),
-            M31::new(a[1]).unwrap(),
-            M31::new(a[2]).unwrap(),
-            M31::new(a[3]).unwrap(),
-        );
-        let ob = Qm31::new(
-            M31::new(b[0]).unwrap(),
-            M31::new(b[1]).unwrap(),
-            M31::new(b[2]).unwrap(),
-            M31::new(b[3]).unwrap(),
-        );
-        let sa = SbpfQm31::from_canonical(a).unwrap();
-        let sb = SbpfQm31::from_canonical(b).unwrap();
-
-        let o_add = oa.add(ob).coords().map(M31::get);
-        let s_add = sa.add(sb).to_array();
-        assert!(s_add.iter().all(|&c| c < M31_P));
-        assert_eq!(o_add, s_add, "Qm31 add mismatch for {a:?}, {b:?}");
-
-        let o_mul = oa.mul(ob).coords().map(M31::get);
-        let s_r7 = sa.mul_rank7(sb).to_array();
-        let s_k9 = sa.mul_karatsuba9(sb).to_array();
-        assert!(s_r7.iter().all(|&c| c < M31_P));
-        assert!(s_k9.iter().all(|&c| c < M31_P));
-        assert_eq!(o_mul, s_r7, "Qm31 mul_rank7 mismatch for {a:?}, {b:?}");
-        assert_eq!(o_mul, s_k9, "Qm31 mul_karatsuba9 mismatch for {a:?}, {b:?}");
-    };
-    for &a in &qm31_edges {
-        for &b in &qm31_edges {
-            check_qm31(a, b);
-        }
-    }
-    for _ in 0..N_RANDOM {
-        let a = [
-            (splitmix64(&mut seed) % m31_p64) as u32,
-            (splitmix64(&mut seed) % m31_p64) as u32,
-            (splitmix64(&mut seed) % m31_p64) as u32,
-            (splitmix64(&mut seed) % m31_p64) as u32,
-        ];
-        let b = [
-            (splitmix64(&mut seed) % m31_p64) as u32,
-            (splitmix64(&mut seed) % m31_p64) as u32,
-            (splitmix64(&mut seed) % m31_p64) as u32,
-            (splitmix64(&mut seed) % m31_p64) as u32,
-        ];
-        check_qm31(a, b);
-    }
-
-    // 3. BabyBearExt4 add / mul_rank7 / mul_schoolbook: all pairs of edge values + 100,000 random pairs.
-    let bb_p64 = BB_P as u64;
-    let max_bb = BB_P - 1;
-    let bb4_edges: [[u32; 4]; 12] = [
-        [0, 0, 0, 0],
-        [1, 0, 0, 0],
-        [0, 1, 0, 0],
-        [0, 0, 1, 0],
-        [0, 0, 0, 1],
-        [max_bb, max_bb, max_bb, max_bb],
-        [0, 0, max_bb, max_bb],
-        [max_bb, max_bb, 0, 0],
-        [max_bb, 0, max_bb, 0],
-        [0, max_bb, 0, max_bb],
-        [1, max_bb, 1, max_bb],
-        [max_bb - 1, 1, max_bb - 1, 1],
-    ];
-    let check_bb4 = |a: [u32; 4], b: [u32; 4]| {
-        let oa = BabyBearExt4::new(
-            BabyBear::new(a[0]).unwrap(),
-            BabyBear::new(a[1]).unwrap(),
-            BabyBear::new(a[2]).unwrap(),
-            BabyBear::new(a[3]).unwrap(),
-        );
-        let ob = BabyBearExt4::new(
-            BabyBear::new(b[0]).unwrap(),
-            BabyBear::new(b[1]).unwrap(),
-            BabyBear::new(b[2]).unwrap(),
-            BabyBear::new(b[3]).unwrap(),
-        );
-        let sa = BabyBear4::from_canonical(a).unwrap();
-        let sb = BabyBear4::from_canonical(b).unwrap();
-
-        let o_add = oa.add(ob).coords().map(BabyBear::get);
-        let s_add = sa.add(sb).to_array();
-        assert!(s_add.iter().all(|&c| c < BB_P));
-        assert_eq!(o_add, s_add, "BabyBear4 add mismatch for {a:?}, {b:?}");
-
-        let o_mul = oa.mul(ob).coords().map(BabyBear::get);
-        let s_r7 = sa.mul_rank7(sb).to_array();
-        let s_sb = sa.mul_schoolbook(sb).to_array();
-        assert!(s_r7.iter().all(|&c| c < BB_P));
-        assert!(s_sb.iter().all(|&c| c < BB_P));
-        assert_eq!(o_mul, s_r7, "BabyBear4 mul_rank7 mismatch for {a:?}, {b:?}");
-        assert_eq!(o_mul, s_sb, "BabyBear4 mul_schoolbook mismatch for {a:?}, {b:?}");
-    };
-    for &a in &bb4_edges {
-        for &b in &bb4_edges {
-            check_bb4(a, b);
-        }
-    }
-    for _ in 0..N_RANDOM {
-        let a = [
-            (splitmix64(&mut seed) % bb_p64) as u32,
-            (splitmix64(&mut seed) % bb_p64) as u32,
-            (splitmix64(&mut seed) % bb_p64) as u32,
-            (splitmix64(&mut seed) % bb_p64) as u32,
-        ];
-        let b = [
-            (splitmix64(&mut seed) % bb_p64) as u32,
-            (splitmix64(&mut seed) % bb_p64) as u32,
-            (splitmix64(&mut seed) % bb_p64) as u32,
-            (splitmix64(&mut seed) % bb_p64) as u32,
-        ];
-        check_bb4(a, b);
-    }
-
-    println!(
-        "diff OK: m31_reduce64 ({} edges + {} random), Qm31 add/mul_rank7/mul_karatsuba9 ({} edge pairs + {} random), BabyBear4 add/mul_rank7/mul_schoolbook ({} edge pairs + {} random)",
-        m31_edges.len(),
-        N_RANDOM,
-        qm31_edges.len() * qm31_edges.len(),
-        N_RANDOM,
-        bb4_edges.len() * bb4_edges.len(),
-        N_RANDOM,
-    );
-}
-
 #[cfg(test)]
 mod tests {
     #[test]
     fn sbpf_stark_preview_differential() {
-        super::run_sbpf_diff();
+        super::diff::run_sbpf_diff();
+    }
+    #[test]
+    fn ed25519_pokos_differential() {
+        super::diff::run_ed25519_pokos_diff();
+    }
+    #[test]
+    fn aten_constraints_differential() {
+        super::diff::run_aten_diff();
+    }
+    #[test]
+    fn zqash_core_differential() {
+        super::diff::run_zqash_diff();
+    }
+    #[test]
+    fn audren_stark_core_differential() {
+        super::diff::run_audren_diff();
+    }
+    #[test]
+    fn zk9_withdraw_arithmetic_differential() {
+        super::diff::run_zk9_diff();
     }
 }
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     if a.get(1).map(String::as_str) == Some("diff") {
-        run_sbpf_diff();
+        diff::run_all_diffs();
         return;
     }
     let elf = std::fs::read(&a[2]).unwrap();
@@ -453,7 +543,7 @@ fn main() {
     m.add_program_with_loader_and_elf(&id, &mollusk_svm::program::loader_keys::LOADER_V3, &elf);
     // Above the 1.4M transaction limit so that multi-path runs fit; per-op figures are differences.
     m.compute_budget.compute_unit_limit = 40_000_000;
-    let run = |m: &Mollusk, op: u8, n: u8| {
+    let run = |m: &Mollusk, op: u16, n: u8| {
         let r = m.process_instruction(
             &Instruction { program_id: id, accounts: vec![], data: data(op, n) },
             &[],
@@ -470,7 +560,7 @@ fn main() {
             }
         }
         "one" | "profile" => {
-            let (op, n) = (a[3].parse().unwrap(), a[4].parse().unwrap());
+            let (op, n): (u16, u8) = (a[3].parse().unwrap(), a[4].parse().unwrap());
             let x = run(&m, op, n);
             assert!(x.0, "op {op} failed: {:?}", x.2);
             println!("{}", x.1);

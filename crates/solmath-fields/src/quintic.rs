@@ -75,7 +75,7 @@ pub const fn red_u64(x: u64) -> u32 {
 
 /// Element of the degree-5 extension `F = M31[X]/(X^5 - X - 6)` in canonical limbs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Quintic(pub [u32; 5]);
+pub struct Quintic(pub(crate) [u32; 5]);
 
 impl Quintic {
     /// Additive identity (`0`).
@@ -92,6 +92,7 @@ impl Quintic {
     }
 
     /// Construct from five canonical `u32` limbs, returning `None` if any limb is `>= P`.
+    #[must_use = "returns None if any limb is >= P"]
     #[inline(always)]
     pub fn from_limbs(limbs: [u32; 5]) -> Option<Self> {
         if limbs[0] < P_U32
@@ -113,6 +114,7 @@ impl Quintic {
     }
 
     /// Decode 20 little-endian bytes, rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
         if b.len() != 20 {
@@ -219,11 +221,11 @@ impl Quintic {
     ///
     /// ```
     /// use solmath_fields::quintic::{red_u64, Quintic, P_U64};
-    /// let a = Quintic([1, 2, 3, 4, 5]);
-    /// let b = Quintic([6, 7, 8, 9, 10]);
+    /// let a = Quintic::from_limbs([1, 2, 3, 4, 5]).unwrap();
+    /// let b = Quintic::from_limbs([6, 7, 8, 9, 10]).unwrap();
     /// let raw = a.mul_raw(b);
     /// assert!(raw.iter().all(|&l| l < 8 * P_U64));
-    /// let reduced = Quintic([red_u64(raw[0]), red_u64(raw[1]), red_u64(raw[2]), red_u64(raw[3]), red_u64(raw[4])]);
+    /// let reduced = Quintic::from_limbs([red_u64(raw[0]), red_u64(raw[1]), red_u64(raw[2]), red_u64(raw[3]), red_u64(raw[4])]).unwrap();
     /// assert_eq!(reduced, a.mul(b));
     /// ```
     #[inline(always)]
@@ -298,11 +300,11 @@ impl Quintic {
     ///
     /// ```
     /// use solmath_fields::quintic::{red1, Quintic};
-    /// let a = Quintic([10, 20, 30, 40, 50]);
-    /// let b = Quintic([5, 4, 3, 2, 1]);
+    /// let a = Quintic::from_limbs([10, 20, 30, 40, 50]).unwrap();
+    /// let b = Quintic::from_limbs([5, 4, 3, 2, 1]).unwrap();
     /// let lazy = a.mul_lazy(b);
     /// assert!(lazy.iter().all(|&l| l <= 18_446_744_054_382_198_786));
-    /// let reduced = Quintic([red1(lazy[0]), red1(lazy[1]), red1(lazy[2]), red1(lazy[3]), red1(lazy[4])]);
+    /// let reduced = Quintic::from_limbs([red1(lazy[0]), red1(lazy[1]), red1(lazy[2]), red1(lazy[3]), red1(lazy[4])]).unwrap();
     /// assert_eq!(reduced, a.mul(b));
     /// ```
     #[inline(always)]
@@ -366,8 +368,8 @@ impl Quintic {
     ///
     /// ```
     /// use solmath_fields::Quintic;
-    /// let a = Quintic([3, 1, 4, 1, 5]);
-    /// let b = Quintic([9, 2, 6, 5, 3]);
+    /// let a = Quintic::from_limbs([3, 1, 4, 1, 5]).unwrap();
+    /// let b = Quintic::from_limbs([9, 2, 6, 5, 3]).unwrap();
     /// assert_eq!(a.mul_double(b), a.mul(b).double());
     /// ```
     #[inline(always)]
@@ -532,6 +534,7 @@ impl Quintic {
     }
 
     /// Multiplicative inverse in `Quintic`, or `None` for zero.
+    #[must_use = "returns None when the input is zero"]
     #[inline(always)]
     pub fn try_inv(self) -> Option<Self> {
         inv_f(self)
@@ -544,7 +547,7 @@ impl Quintic {
 #[derive(Clone, Copy)]
 pub struct Prepared {
     /// Underlying `Quintic` element.
-    pub value: Quintic,
+    pub(crate) value: Quintic,
     m1: u32,
     m2: u32,
     m3: u32,
@@ -569,6 +572,12 @@ impl Prepared {
         let s2 = red1((b2 as u64).wrapping_add(m3 as u64));
         let s3 = red1((b3 as u64).wrapping_add(m4 as u64));
         Self { value, m1, m2, m3, m4, s0, s1, s2, s3 }
+    }
+
+    /// Return the underlying `Quintic` element.
+    #[inline(always)]
+    pub const fn value(&self) -> Quintic {
+        self.value
     }
 
     /// Compute `self.value * x + add` using precomputed multiples.
@@ -681,9 +690,13 @@ impl Prepared {
     }
 }
 
-/// Injective base-4 packing in F using the M31-linearly independent basis {1, X, X^2, X^3}.
+/// Compute `x[0] + x[1]*X + x[2]*X^2 + x[3]*X^3` in `F`.
+///
+/// This map is injective on base-field inputs (each `x[k]` of the form
+/// `Quintic::from_m31(_)`) because `{1, X, X^2, X^3}` is linearly independent
+/// over `M31`; it is not injective on arbitrary `Quintic` elements.
 #[inline(always)]
-pub fn pack_base4(x: &[Quintic]) -> Quintic {
+pub fn pack_base4(x: &[Quintic; 4]) -> Quintic {
     let x0 = x[0].0;
     let x1 = x[1].0;
     let x2 = x[2].0;
@@ -724,7 +737,12 @@ pub fn pack_base4(x: &[Quintic]) -> Quintic {
 }
 
 /// Delayed-reduction dense dot product in F.
-/// Each raw product limb is < 8 * P < 2^34, so up to 4096 terms stay < 2^46 << 2^64.
+///
+/// Each raw product limb from [`Quintic::mul_raw`] is at most
+/// `8 * (P - 1) = 17_179_869_168` (`< 2^34`, strictly below the `64 * P` cap
+/// used in the Lean proof), so up to `1_073_741_825` calls to [`DenseDot::push`]
+/// (and in particular the `134_217_728` (`2^27`) calls proved under the `64 * P`
+/// cap) keep every `u64` accumulator limb strictly below `2^64`.
 #[derive(Clone, Copy)]
 pub struct DenseDot {
     sums: [u64; 5],
@@ -738,6 +756,11 @@ impl DenseDot {
     }
 
     /// Accumulate `x * y` into the running sum.
+    ///
+    /// Proved without wrap for up to `134_217_728` (`2^27`) calls under the
+    /// conservative `64 * P` Lean cap, and safe for up to `1_073_741_825` calls
+    /// under [`Quintic::mul_raw`]'s `8 * (P - 1)` bound; past `1_073_741_825`
+    /// calls the `u64` accumulator limbs may wrap modulo `2^64`.
     #[inline(always)]
     pub fn push(&mut self, x: Quintic, y: Quintic) {
         let r = x.mul_raw(y);
@@ -779,6 +802,10 @@ impl ScalarDot {
     }
 
     /// Accumulate `x * y` into the running sum.
+    ///
+    /// Folds the accumulators every four terms. The total number of calls to
+    /// `push` on one accumulator must stay below `usize::MAX` so the internal
+    /// term counter does not wrap.
     #[inline(always)]
     pub fn push(&mut self, x: Quintic, y: M31) {
         let s = y.0 as u64;
@@ -810,7 +837,8 @@ impl ScalarDot {
     }
 }
 
-/// Scalar inner product `sum_i x[i] * w[i]` in F, reducing once per four terms
+/// Scalar inner product `sum_i x[i] * w[i]` in F over the common prefix
+/// `min(x.len(), w.len())`, reducing once per four terms
 /// (`4 (P - 1)^2 + (P - 1) < 2^64`) without per-term counter branches.
 #[inline(always)]
 pub fn m31_dot(mut x: &[Quintic], mut w: &[M31]) -> Quintic {
@@ -858,7 +886,7 @@ pub fn m31_dot(mut x: &[Quintic], mut w: &[M31]) -> Quintic {
         w = &w[4..];
     }
     let mut i = 0usize;
-    while i < x.len() {
+    while i < x.len() && i < w.len() {
         let wi = w[i].0 as u64;
         s0 = s0.wrapping_add((x[i].0[0] as u64).wrapping_mul(wi));
         s1 = s1.wrapping_add((x[i].0[1] as u64).wrapping_mul(wi));
@@ -913,7 +941,7 @@ pub fn sum_products4(x: [Quintic; 4], y: [Quintic; 4]) -> Quintic {
 // --- Frobenius matrices and Itoh-Tsujii inversion ---
 
 /// Precomputed Frobenius matrix for `x -> x^P` in `F = M31[X] / (X^5 - X - 6)`.
-/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P)` for `k = 0..4`.
+/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P)` for `k = 0..=3`.
 pub const FROB1: [[u64; 5]; 4] = [
     [89_056_166, 821_439_466, 1_434_984_012, 274_035_591, 962_421_616],
     [1_575_193_960, 802_879_846, 352_792_069, 921_634_472, 178_491_197],
@@ -922,7 +950,7 @@ pub const FROB1: [[u64; 5]; 4] = [
 ];
 
 /// Precomputed Frobenius matrix for `x -> x^(P^2)` in `F = M31[X] / (X^5 - X - 6)`.
-/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P^2)` for `k = 0..4`.
+/// Row `k` holds the five canonical limbs (`< P`) of `X^((k + 1) * P^2)` for `k = 0..=3`.
 pub const FROB2: [[u64; 5]; 4] = [
     [860_940_477, 237_334_376, 920_720_767, 310_683_805, 534_437_139],
     [1_066_539_686, 1_064_181_584, 1_092_209_854, 460_519_946, 1_888_050_863],
@@ -941,7 +969,7 @@ pub const FROB2: [[u64; 5]; 4] = [
 ///
 /// ```
 /// use solmath_fields::quintic::{frob_apply, Quintic, FROB1, FROB2};
-/// let a = Quintic([1, 2, 3, 4, 5]);
+/// let a = Quintic::from_limbs([1, 2, 3, 4, 5]).unwrap();
 /// let p1 = frob_apply(a, &FROB1);
 /// let p2 = frob_apply(a, &FROB2);
 /// assert_eq!(frob_apply(p1, &FROB1), p2);
@@ -1030,10 +1058,11 @@ fn m31_inv_chain(x: M31) -> M31 {
 /// ```
 /// use solmath_fields::quintic::{inv_f, Quintic};
 /// assert_eq!(inv_f(Quintic::ZERO), None);
-/// let a = Quintic([7, 11, 13, 17, 19]);
+/// let a = Quintic::from_limbs([7, 11, 13, 17, 19]).unwrap();
 /// let inv = inv_f(a).unwrap();
 /// assert_eq!(a.mul(inv), Quintic::ONE);
 /// ```
+#[must_use = "returns None when the input is zero"]
 #[inline(never)]
 pub fn inv_f(x: Quintic) -> Option<Quintic> {
     if x == Quintic::ZERO {
@@ -1060,12 +1089,46 @@ pub fn inv_f(x: Quintic) -> Option<Quintic> {
 }
 
 /// Affine point `(x, y)` on the circle `x^2 + y^2 = 1` over `Quintic`.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct QuinticCirclePoint {
     /// First circle coordinate `x`.
-    pub x: Quintic,
+    pub(crate) x: Quintic,
     /// Second circle coordinate `y`.
-    pub y: Quintic,
+    pub(crate) y: Quintic,
+}
+
+impl QuinticCirclePoint {
+    /// Construct a circle point `(x, y)`, returning `None` unless `x^2 + y^2 == 1`.
+    #[must_use = "returns None on non-canonical or invalid input"]
+    #[inline(always)]
+    pub fn new(x: Quintic, y: Quintic) -> Option<Self> {
+        if x.square().add(y.square()) == Quintic::ONE {
+            Some(Self { x, y })
+        } else {
+            None
+        }
+    }
+
+    /// Return the first circle coordinate `x`.
+    #[inline(always)]
+    pub const fn x(self) -> Quintic {
+        self.x
+    }
+
+    /// Return the second circle coordinate `y`.
+    #[inline(always)]
+    pub const fn y(self) -> Quintic {
+        self.y
+    }
+}
+
+impl Default for QuinticCirclePoint {
+    fn default() -> Self {
+        Self {
+            x: Quintic::ONE,
+            y: Quintic::ZERO,
+        }
+    }
 }
 
 /// Circle doubling map `2 * x^2 - 1` on the `x`-coordinate.
@@ -1078,6 +1141,8 @@ pub fn double_x_f(x: Quintic) -> Quintic {
 /// Rational circle parameterisation phi(t) = ((1 - t^2)/(1 + t^2), 2t/(1 + t^2)) over F \ M31.
 /// Because p = 2^31 - 1 == 3 (mod 4) and 5 is odd, -1 is a non-square in F, so 1 + t^2 != 0
 /// on all of F and phi maps F \ M31 bijectively onto C(F) \ C(M31).
+/// Returns `None` when `t` lies in the base field `M31` (limbs `1..5` all zero).
+#[must_use = "returns None when t is in the base field M31"]
 #[inline(never)]
 pub fn circle_point_from_param_f(t: Quintic) -> Option<QuinticCirclePoint> {
     if (t.0[1] | t.0[2] | t.0[3] | t.0[4]) == 0 {

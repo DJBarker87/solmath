@@ -1,81 +1,81 @@
-m31.add	solmath-fields	M31 add	1	8	20	120	538	3038	3.12
-m31.sub	solmath-fields	M31 sub	2	8	20	120	658	3758	3.88
-m31.neg	solmath-fields	M31 neg incl. black_box	3	8	20	120	1257	7357	7.62
-m31.mul	solmath-fields	M31 mul	4	8	20	120	497	2797	2.88
-m31.square	solmath-fields	M31 square	5	8	20	120	494	2794	2.88
-m31.reduce	solmath-fields	M31 reduce(u64) incl. one xor	6	8	20	120	495	2795	2.88
-m31.inv	solmath-fields	M31 inverse	7	8	1	3	752	2186	89.62
-m31.bytes	solmath-fields	M31 to/from_le_bytes round trip	8	8	20	120	936	5436	5.62
-m31.u32	solmath-fields	M31 get/new round trip	9	8	20	120	936	5436	5.62
-m31.add	Plonky3 0.8.0	M31 add	110	8	20	120	1343	7634	7.86
-m31.sub	Plonky3 0.8.0	M31 sub	111	8	20	120	1811	10441	10.79
-m31.neg	Plonky3 0.8.0	M31 neg incl. black_box	112	8	20	120	1462	8362	8.62
-m31.mul	Plonky3 0.8.0	M31 mul	113	8	20	120	2126	12323	12.75
-m31.square	Plonky3 0.8.0	M31 square	114	8	20	120	2174	12627	13.07
-m31.inv	Plonky3 0.8.0	M31 inverse	115	8	1	3	11703	34941	1452.38
-m31.u32	Plonky3 0.8.0	M31 as_canonical_u32/from_u32 round trip	116	8	20	120	3063	17963	18.62
-qm31.add	solmath-fields	QM31 add	10	8	20	120	2672	15572	16.12
-qm31.sub	solmath-fields	QM31 sub	11	8	20	120	2494	14494	15.00
-qm31.neg	solmath-fields	QM31 neg incl. black_box	15	8	20	120	3768	22268	23.12
-qm31.mul	solmath-fields	QM31 mul	12	8	20	120	12706	75806	78.88
-qm31.square	solmath-fields	QM31 square	223	8	20	120	7160	42360	44.00
-qm31.mul_base	solmath-fields	QM31 mul by M31	13	8	20	120	1622	9322	9.62
-qm31.inv	solmath-fields	QM31 inverse	224	8	1	3	1644	4686	190.12
-qm31.bytes	solmath-fields	QM31 to/from_le_bytes round trip	14	8	20	120	22550	134950	140.50
-qm31.add	Plonky3 0.8.0	QM31 add	117	8	20	120	6094	35818	37.16
-qm31.sub	Plonky3 0.8.0	QM31 sub	242	8	20	120	8673	51028	52.94
-qm31.mul	Plonky3 0.8.0	QM31 mul	118	8	20	120	60662	363155	378.12
-qm31.square	Plonky3 0.8.0	QM31 square	119	8	20	120	43770	261956	272.73
-qm31.inv	Plonky3 0.8.0	QM31 inverse	241	8	1	3	15006	44706	1856.25
-m31.reduce	sbpf-stark-preview (8a8839bb)	M31 reduce(u64) incl. one xor	243	8	20	120	2177	11977	12.25
-qm31.add	sbpf-stark-preview (8a8839bb)	QM31 add	244	8	20	120	8950	52550	54.50
-qm31.mul	sbpf-stark-preview (8a8839bb)	QM31 mul (mul_rank7)	245	8	20	120	97030	581030	605.00
-qm31.mul_karatsuba9	sbpf-stark-preview (8a8839bb)	QM31 mul (mul_karatsuba9)	246	8	20	120	74006	442806	461.00
-quintic.add	solmath-fields	Quintic add	16	8	20	120	3089	18089	18.75
-quintic.sub	solmath-fields	Quintic sub	17	8	20	120	3890	22890	23.75
-quintic.mul	solmath-fields	Quintic mul	18	8	20	120	20248	121048	126.00
-quintic.square	solmath-fields	Quintic square	19	8	20	120	10984	65484	68.12
-quintic.mul_base	solmath-fields	Quintic mul by M31	22	8	20	120	1985	11485	11.88
-quintic.inv	solmath-fields	Quintic inverse	20	8	1	3	4792	14206	588.38
-quintic.bytes	solmath-fields	Quintic to/from_le_bytes round trip	21	8	20	120	4984	29484	30.62
-decic.add	solmath-fields	Decic add	23	8	20	120	6564	38764	40.25
-decic.sub	solmath-fields	Decic sub	24	8	20	120	8083	47883	49.75
-decic.mul	solmath-fields	Decic mul	25	8	20	120	81041	485641	505.75
-decic.square	solmath-fields	Decic square	26	8	20	120	52042	311731	324.61
-decic.inv	solmath-fields	Decic inverse	27	8	1	3	8471	25225	1047.12
-decic.bytes	solmath-fields	Decic to/from_le_bytes round trip	28	8	20	120	10517	62617	65.12
-bb.add	solmath-fields	BabyBear add	30	8	20	120	548	3048	3.12
-bb.sub	solmath-fields	BabyBear sub	31	8	20	120	668	3768	3.88
-bb.neg	solmath-fields	BabyBear neg incl. black_box	32	8	20	120	1267	7367	7.62
-bb.mul	solmath-fields	BabyBear mul	33	8	20	120	508	2808	2.88
-bb.square	solmath-fields	BabyBear square	34	8	20	120	508	2808	2.88
-bb.reduce	solmath-fields	BabyBear reduce(u64) incl. one xor	35	8	20	120	505	2805	2.88
-bb.inv	solmath-fields	BabyBear inverse	36	8	1	3	754	2172	88.62
-bb.bytes	solmath-fields	BabyBear to/from_le_bytes round trip	37	8	20	120	945	5445	5.62
-bb.u32	solmath-fields	BabyBear get/new round trip	38	8	20	120	946	5446	5.62
-bb.monty	solmath-fields	BabyBear to/from_monty round trip	39	8	20	120	1926	11326	11.75
-bb.add	Plonky3 0.8.0	BabyBear add	120	8	20	120	1572	9058	9.36
-bb.sub	Plonky3 0.8.0	BabyBear sub	121	8	20	120	1358	7771	8.02
-bb.neg	Plonky3 0.8.0	BabyBear neg incl. black_box	122	8	20	120	1476	8476	8.75
-bb.mul	Plonky3 0.8.0	BabyBear mul	123	8	20	120	2308	13437	13.91
-bb.square	Plonky3 0.8.0	BabyBear square	124	8	20	120	2282	13282	13.75
-bb.inv	Plonky3 0.8.0	BabyBear inverse	125	8	1	3	10649	31795	1321.62
-bb.u32	Plonky3 0.8.0	BabyBear as_canonical_u32/from_u32 round trip	126	8	20	120	2737	16037	16.62
-bb4.add	solmath-fields	BabyBear Ext4 add	40	8	20	120	2642	15442	16.00
-bb4.sub	solmath-fields	BabyBear Ext4 sub	41	8	20	120	2475	14475	15.00
-bb4.mul	solmath-fields	BabyBear Ext4 mul	42	8	20	120	11040	65840	68.50
-bb4.square	solmath-fields	BabyBear Ext4 square	43	8	20	120	6254	37254	38.75
-bb4.mul_base	solmath-fields	BabyBear Ext4 mul by base	44	8	20	120	1595	9295	9.62
-bb4.inv	solmath-fields	BabyBear Ext4 inverse	45	8	1	3	1426	4168	171.38
-bb4.bytes	solmath-fields	BabyBear Ext4 to/from_le_bytes round trip	46	8	20	120	3735	22135	23.00
-bb4.add	Plonky3 0.8.0	BabyBear Ext4 add	127	8	20	120	7541	44785	46.55
-bb4.mul	Plonky3 0.8.0	BabyBear Ext4 mul	128	8	20	120	39204	234572	244.21
-bb4.square	Plonky3 0.8.0	BabyBear Ext4 square	129	8	20	120	27775	166090	172.89
-bb4.inv	Plonky3 0.8.0	BabyBear Ext4 inverse	130	8	1	3	14889	44453	1847.75
-bb4.sub	Plonky3 0.8.0	BabyBear Ext4 sub	131	8	20	120	7294	43141	44.81
-bb4.add	sbpf-stark-preview (8a8839bb)	BabyBear Ext4 add	247	8	20	120	4122	23366	24.05
-bb4.mul	sbpf-stark-preview (8a8839bb)	BabyBear Ext4 mul (mul_rank7)	248	8	20	120	156187	942718	983.16
-bb4.mul_schoolbook	sbpf-stark-preview (8a8839bb)	BabyBear Ext4 mul (mul_schoolbook)	249	8	20	120	251544	1505828	1567.86
+m31.add	solmath-fields	M31 add	1	8	20	120	541	3041	3.12
+m31.sub	solmath-fields	M31 sub	2	8	20	120	661	3761	3.88
+m31.neg	solmath-fields	M31 neg incl. black_box	3	8	20	120	1100	6400	6.62
+m31.mul	solmath-fields	M31 mul	4	8	20	120	500	2800	2.88
+m31.square	solmath-fields	M31 square	5	8	20	120	497	2797	2.88
+m31.reduce	solmath-fields	M31 reduce(u64) incl. one xor	6	8	20	120	498	2798	2.88
+m31.inv	solmath-fields	M31 inverse	7	8	1	3	755	2189	89.62
+m31.bytes	solmath-fields	M31 to/from_le_bytes round trip	8	8	20	120	939	5439	5.62
+m31.u32	solmath-fields	M31 get/new round trip	9	8	20	120	939	5439	5.62
+m31.add	Plonky3 0.8.0	M31 add	110	8	20	120	1341	7632	7.86
+m31.sub	Plonky3 0.8.0	M31 sub	111	8	20	120	1809	10439	10.79
+m31.neg	Plonky3 0.8.0	M31 neg incl. black_box	112	8	20	120	1460	8360	8.62
+m31.mul	Plonky3 0.8.0	M31 mul	113	8	20	120	2124	12321	12.75
+m31.square	Plonky3 0.8.0	M31 square	114	8	20	120	2172	12625	13.07
+m31.inv	Plonky3 0.8.0	M31 inverse	115	8	1	3	11701	34939	1452.38
+m31.u32	Plonky3 0.8.0	M31 as_canonical_u32/from_u32 round trip	116	8	20	120	3061	17961	18.62
+qm31.add	solmath-fields	QM31 add	10	8	20	120	2824	15724	16.12
+qm31.sub	solmath-fields	QM31 sub	11	8	20	120	2639	14639	15.00
+qm31.neg	solmath-fields	QM31 neg incl. black_box	15	8	20	120	3204	18104	18.62
+qm31.mul	solmath-fields	QM31 mul	12	8	20	120	12718	75118	78.00
+qm31.square	solmath-fields	QM31 square	223	8	20	120	7151	42351	44.00
+qm31.mul_base	solmath-fields	QM31 mul by M31	13	8	20	120	1771	9471	9.62
+qm31.inv	solmath-fields	QM31 inverse	224	8	1	3	1635	4677	190.12
+qm31.bytes	solmath-fields	QM31 to/from_le_bytes round trip	14	8	20	120	22146	131746	137.00
+qm31.add	Plonky3 0.8.0	QM31 add	117	8	20	120	6092	35816	37.16
+qm31.sub	Plonky3 0.8.0	QM31 sub	242	8	20	120	8663	51018	52.94
+qm31.mul	Plonky3 0.8.0	QM31 mul	118	8	20	120	60660	363153	378.12
+qm31.square	Plonky3 0.8.0	QM31 square	119	8	20	120	43768	261954	272.73
+qm31.inv	Plonky3 0.8.0	QM31 inverse	241	8	1	3	14996	44696	1856.25
+m31.reduce	sbpf-stark-preview (8a8839bb)	M31 reduce(u64) incl. one xor	243	8	20	120	2167	11967	12.25
+qm31.add	sbpf-stark-preview (8a8839bb)	QM31 add	244	8	20	120	8940	52540	54.50
+qm31.mul	sbpf-stark-preview (8a8839bb)	QM31 mul (mul_rank7)	245	8	20	120	97020	581020	605.00
+qm31.mul_karatsuba9	sbpf-stark-preview (8a8839bb)	QM31 mul (mul_karatsuba9)	246	8	20	120	73996	442796	461.00
+quintic.add	solmath-fields	Quintic add	16	8	20	120	3260	18360	18.88
+quintic.sub	solmath-fields	Quintic sub	17	8	20	120	4043	23043	23.75
+quintic.mul	solmath-fields	Quintic mul	18	8	20	120	20438	121438	126.25
+quintic.square	solmath-fields	Quintic square	19	8	20	120	10877	64177	66.62
+quintic.mul_base	solmath-fields	Quintic mul by M31	22	8	20	120	2124	11624	11.88
+quintic.inv	solmath-fields	Quintic inverse	20	8	1	3	4912	14298	586.62
+quintic.bytes	solmath-fields	Quintic to/from_le_bytes round trip	21	8	20	120	5024	29024	30.00
+decic.add	solmath-fields	Decic add	23	8	20	120	6660	38660	40.00
+decic.sub	solmath-fields	Decic sub	24	8	20	120	8239	48139	49.88
+decic.mul	solmath-fields	Decic mul	25	8	20	120	81877	489977	510.12
+decic.square	solmath-fields	Decic square	26	8	20	120	54743	327295	340.69
+decic.inv	solmath-fields	Decic inverse	27	8	1	3	8586	25302	1044.75
+decic.bytes	solmath-fields	Decic to/from_le_bytes round trip	28	8	20	120	10509	61909	64.25
+bb.add	solmath-fields	BabyBear add	30	8	20	120	550	3050	3.12
+bb.sub	solmath-fields	BabyBear sub	31	8	20	120	670	3770	3.88
+bb.neg	solmath-fields	BabyBear neg incl. black_box	32	8	20	120	1269	7369	7.62
+bb.mul	solmath-fields	BabyBear mul	33	8	20	120	510	2810	2.88
+bb.square	solmath-fields	BabyBear square	34	8	20	120	510	2810	2.88
+bb.reduce	solmath-fields	BabyBear reduce(u64) incl. one xor	35	8	20	120	507	2807	2.88
+bb.inv	solmath-fields	BabyBear inverse	36	8	1	3	756	2174	88.62
+bb.bytes	solmath-fields	BabyBear to/from_le_bytes round trip	37	8	20	120	947	5447	5.62
+bb.u32	solmath-fields	BabyBear get/new round trip	38	8	20	120	948	5448	5.62
+bb.monty	solmath-fields	BabyBear to/from_monty round trip	39	8	20	120	1928	11328	11.75
+bb.add	Plonky3 0.8.0	BabyBear add	120	8	20	120	1568	9054	9.36
+bb.sub	Plonky3 0.8.0	BabyBear sub	121	8	20	120	1354	7767	8.02
+bb.neg	Plonky3 0.8.0	BabyBear neg incl. black_box	122	8	20	120	1472	8472	8.75
+bb.mul	Plonky3 0.8.0	BabyBear mul	123	8	20	120	2304	13433	13.91
+bb.square	Plonky3 0.8.0	BabyBear square	124	8	20	120	2278	13278	13.75
+bb.inv	Plonky3 0.8.0	BabyBear inverse	125	8	1	3	10645	31791	1321.62
+bb.u32	Plonky3 0.8.0	BabyBear as_canonical_u32/from_u32 round trip	126	8	20	120	2733	16033	16.62
+bb4.add	solmath-fields	BabyBear Ext4 add	40	8	20	120	2643	15443	16.00
+bb4.sub	solmath-fields	BabyBear Ext4 sub	41	8	20	120	2476	14476	15.00
+bb4.mul	solmath-fields	BabyBear Ext4 mul	42	8	20	120	11041	65841	68.50
+bb4.square	solmath-fields	BabyBear Ext4 square	43	8	20	120	6255	37255	38.75
+bb4.mul_base	solmath-fields	BabyBear Ext4 mul by base	44	8	20	120	1596	9296	9.62
+bb4.inv	solmath-fields	BabyBear Ext4 inverse	45	8	1	3	1427	4169	171.38
+bb4.bytes	solmath-fields	BabyBear Ext4 to/from_le_bytes round trip	46	8	20	120	3736	22136	23.00
+bb4.add	Plonky3 0.8.0	BabyBear Ext4 add	127	8	20	120	7561	44854	46.62
+bb4.mul	Plonky3 0.8.0	BabyBear Ext4 mul	128	8	20	120	39199	234567	244.21
+bb4.square	Plonky3 0.8.0	BabyBear Ext4 square	129	8	20	120	27771	166086	172.89
+bb4.inv	Plonky3 0.8.0	BabyBear Ext4 inverse	130	8	1	3	14885	44449	1847.75
+bb4.sub	Plonky3 0.8.0	BabyBear Ext4 sub	131	8	20	120	7262	42960	44.62
+bb4.add	sbpf-stark-preview (8a8839bb)	BabyBear Ext4 add	247	8	20	120	4112	23356	24.05
+bb4.mul	sbpf-stark-preview (8a8839bb)	BabyBear Ext4 mul (mul_rank7)	248	8	20	120	156177	942708	983.16
+bb4.mul_schoolbook	sbpf-stark-preview (8a8839bb)	BabyBear Ext4 mul (mul_schoolbook)	249	8	20	120	251534	1505818	1567.86
 kb.add	solmath-fields	KoalaBear add	50	8	20	120	558	3058	3.12
 kb.sub	solmath-fields	KoalaBear sub	51	8	20	120	678	3778	3.88
 kb.neg	solmath-fields	KoalaBear neg incl. black_box	52	8	20	120	1277	7377	7.62
@@ -86,145 +86,432 @@ kb.inv	solmath-fields	KoalaBear inverse	56	8	1	3	764	2182	88.62
 kb.bytes	solmath-fields	KoalaBear to/from_le_bytes round trip	57	8	20	120	955	5455	5.62
 kb.u32	solmath-fields	KoalaBear get/new round trip	58	8	20	120	956	5456	5.62
 kb.monty	solmath-fields	KoalaBear to/from_monty round trip	59	8	20	120	1936	11336	11.75
-kb.add	Plonky3 0.8.0	KoalaBear add	132	8	20	120	1538	8894	9.20
-kb.sub	Plonky3 0.8.0	KoalaBear sub	133	8	20	120	1394	7941	8.18
-kb.neg	Plonky3 0.8.0	KoalaBear neg incl. black_box	134	8	20	120	1480	8480	8.75
-kb.mul	Plonky3 0.8.0	KoalaBear mul	135	8	20	120	2301	13424	13.90
-kb.square	Plonky3 0.8.0	KoalaBear square	136	8	20	120	2284	13284	13.75
-kb.inv	Plonky3 0.8.0	KoalaBear inverse	137	8	1	3	11825	35315	1468.12
-kb.u32	Plonky3 0.8.0	KoalaBear as_canonical_u32/from_u32 round trip	138	8	20	120	2741	16041	16.62
-kb4.add	solmath-fields	KoalaBear Ext4 add	60	8	20	120	2652	15452	16.00
-kb4.sub	solmath-fields	KoalaBear Ext4 sub	61	8	20	120	2485	14485	15.00
-kb4.mul	solmath-fields	KoalaBear Ext4 mul	62	8	20	120	11050	65850	68.50
-kb4.square	solmath-fields	KoalaBear Ext4 square	63	8	20	120	6264	37264	38.75
-kb4.mul_base	solmath-fields	KoalaBear Ext4 mul by base	64	8	20	120	1605	9305	9.62
-kb4.inv	solmath-fields	KoalaBear Ext4 inverse	65	8	1	3	1425	4145	170.00
-kb4.bytes	solmath-fields	KoalaBear Ext4 to/from_le_bytes round trip	66	8	20	120	3745	22145	23.00
-kb4.add	Plonky3 0.8.0	KoalaBear Ext4 add	139	8	20	120	7568	44816	46.56
-kb4.mul	Plonky3 0.8.0	KoalaBear Ext4 mul	140	8	20	120	39196	234462	244.08
-kb4.square	Plonky3 0.8.0	KoalaBear Ext4 square	141	8	20	120	27758	166006	172.81
-kb4.inv	Plonky3 0.8.0	KoalaBear Ext4 inverse	142	8	1	3	14933	44577	1852.75
-kb4.sub	Plonky3 0.8.0	KoalaBear Ext4 sub	143	8	20	120	7300	43152	44.81
-bb.add	Starkraft stark-field	BabyBear add	185	8	20	120	1189	6692	6.88
-bb.sub	Starkraft stark-field	BabyBear sub	186	8	20	120	1210	6814	7.00
-bb.neg	Starkraft stark-field	BabyBear neg incl. black_box	187	8	20	120	1489	8489	8.75
-bb.mul	Starkraft stark-field	BabyBear mul	188	8	20	120	568	2968	3.00
-bb.square	Starkraft stark-field	BabyBear square	189	8	20	120	548	2848	2.88
-bb.inv	Starkraft stark-field	BabyBear inverse	190	8	1	3	3790	11192	462.62
-bb.u32	Starkraft stark-field	BabyBear as_u32/new_canonical round trip	191	8	20	120	989	5489	5.62
-bb.monty	Starkraft stark-field	BabyBear to/from_monty round trip	199	8	20	120	2013	11613	12.00
-bb4.add	Starkraft stark-field	BabyBear Ext4 add	192	8	20	120	6926	41016	42.61
-bb4.sub	Starkraft stark-field	BabyBear Ext4 sub	193	8	20	120	4619	27254	28.29
-bb4.mul	Starkraft stark-field	BabyBear Ext4 mul	194	8	20	120	11557	68757	71.50
-bb4.square	Starkraft stark-field	BabyBear Ext4 square	195	8	20	120	7709	45639	47.41
-bb4.inv	Starkraft stark-field	BabyBear Ext4 inverse	196	8	1	3	6403	19017	788.38
-bb4.bytes	Starkraft stark-field	BabyBear Ext4 to/from_monty_bytes round trip	197	8	20	120	19538	116738	121.50
-bb.add	risc0-core 3.0.2	BabyBear add	200	8	20	120	1210	6296	6.36
-bb.mul	risc0-core 3.0.2	BabyBear mul	201	8	20	120	2830	15973	16.43
-bb.inv	risc0-core 3.0.2	BabyBear inverse	202	8	1	3	10098	29908	1238.12
-bb4.add	risc0-core 3.0.2	BabyBear Ext4 add	203	8	20	120	4652	26893	27.80
-bb4.mul	risc0-core 3.0.2	BabyBear Ext4 mul	204	8	20	120	64727	387305	403.22
-bb4.inv	risc0-core 3.0.2	BabyBear Ext4 inverse	205	8	1	3	13890	41280	1711.88
-bb.mul_monty_inline	reference kernel	BabyBear inline Montgomery mul	215	8	20	120	1874	10691	11.02
-kb.mul_monty_inline	reference kernel	KoalaBear inline Montgomery mul	216	8	20	120	1865	10666	11.00
-baseline.black_box	reference kernel	black_box of a 4-byte value (neg baseline)	217	8	20	120	836	4536	4.62
-baseline.black_box16	reference kernel	black_box of a 16-byte value (QM31 neg baseline)	218	8	20	120	1241	6941	7.12
-p2.m31w24.perm	solmath-fields	M31 width 24 Poseidon2 permutation	70	1	1	9	8823	77423	8575.00
-p2.m31w24.perm	Plonky3 0.8.0	M31 width 24 Poseidon2 permutation	145	1	1	9	38139	340627	37811.00
-p2.m31w24.hash8	solmath-fields	M31 width 24 hash of 8 elements	75	1	1	9	9093	79085	8749.00
-p2.m31w24.hash8	Plonky3 0.8.0	M31 width 24 hash of 8 elements	150	1	1	9	38327	341233	37863.25
-p2.m31w24.hash16	solmath-fields	M31 width 24 hash of 16 elements	80	1	1	9	18006	157638	17454.00
-p2.m31w24.hash16	Plonky3 0.8.0	M31 width 24 hash of 16 elements	155	1	1	9	76409	682284	75734.38
-p2.m31w24.hash64	solmath-fields	M31 width 24 hash of 64 elements	85	1	1	5	45777	221685	43977.00
-p2.m31w24.hash64	Plonky3 0.8.0	M31 width 24 hash of 64 elements	160	1	1	5	191455	948816	189340.25
-p2.m31w24.compress	solmath-fields	M31 width 24 2-to-1 compress	90	1	1	9	8824	77736	8614.00
-p2.m31w24.compress	Plonky3 0.8.0	M31 width 24 2-to-1 compress	165	1	1	9	38247	341520	37909.12
-p2.m31w24.merkle20	solmath-fields	M31 width 24 depth-20 Merkle path	95	1	1	3	361312	706580	172634.00
-p2.m31w24.merkle20	Plonky3 0.8.0	M31 width 24 depth-20 Merkle path	170	1	1	3	1532575	3049039	758232.00
-p2.m31w24.pair32	solmath-fields	M31 width 24 hash of two 32-byte values	100	1	1	9	18358	159894	17692.00
-p2.m31w24.pair32	Plonky3 0.8.0	M31 width 24 hash of two 32-byte values	175	1	1	9	77024	686728	76213.00
-p2.bbw16.perm	solmath-fields	BabyBear width 16 Poseidon2 permutation	71	1	1	9	4817	41809	4624.00
-p2.bbw16.perm	Plonky3 0.8.0	BabyBear width 16 Poseidon2 permutation	146	1	1	9	21401	189078	20959.62
-p2.bbw16.hash8	solmath-fields	BabyBear width 16 hash of 8 elements	76	1	1	9	5130	43410	4785.00
-p2.bbw16.hash8	Plonky3 0.8.0	BabyBear width 16 hash of 8 elements	151	1	1	9	21624	189790	21020.75
-p2.bbw16.hash16	solmath-fields	BabyBear width 16 hash of 16 elements	81	1	1	9	10092	86404	9539.00
-p2.bbw16.hash16	Plonky3 0.8.0	BabyBear width 16 hash of 16 elements	156	1	1	9	42802	378986	42023.00
-p2.bbw16.hash64	solmath-fields	BabyBear width 16 hash of 64 elements	86	1	1	5	39864	192116	38063.00
-p2.bbw16.hash64	Plonky3 0.8.0	BabyBear width 16 hash of 64 elements	161	1	1	5	169867	841741	167968.50
-p2.bbw16.compress	solmath-fields	BabyBear width 16 2-to-1 compress	91	1	1	9	4835	42067	4654.00
-p2.bbw16.compress	Plonky3 0.8.0	BabyBear width 16 2-to-1 compress	166	1	1	9	21437	189522	21010.62
-p2.bbw16.merkle20	solmath-fields	BabyBear width 16 depth-20 Merkle path	96	1	1	3	199714	386288	93287.00
-p2.bbw16.merkle20	Plonky3 0.8.0	BabyBear width 16 depth-20 Merkle path	171	1	1	3	853677	1693679	420001.00
-p2.bbw16.pair32	solmath-fields	BabyBear width 16 hash of two 32-byte values	101	1	1	9	15063	130223	14395.00
-p2.bbw16.pair32	Plonky3 0.8.0	BabyBear width 16 hash of two 32-byte values	176	1	1	9	64203	570387	63273.00
-p2.bbw24.perm	solmath-fields	BabyBear width 24 Poseidon2 permutation	72	1	1	9	8473	74265	8224.00
-p2.bbw24.perm	Plonky3 0.8.0	BabyBear width 24 Poseidon2 permutation	147	1	1	9	42679	377674	41874.38
-p2.bbw24.hash8	solmath-fields	BabyBear width 24 hash of 8 elements	77	1	1	9	8742	75926	8398.00
-p2.bbw24.hash8	Plonky3 0.8.0	BabyBear width 24 hash of 8 elements	152	1	1	9	42488	378242	41969.25
-p2.bbw24.hash16	solmath-fields	BabyBear width 24 hash of 16 elements	82	1	1	9	9085	77349	8533.00
-p2.bbw24.hash16	Plonky3 0.8.0	BabyBear width 24 hash of 16 elements	157	1	1	9	42839	378969	42016.25
-p2.bbw24.hash64	solmath-fields	BabyBear width 24 hash of 64 elements	87	1	1	5	35803	171815	34003.00
-p2.bbw24.hash64	Plonky3 0.8.0	BabyBear width 24 hash of 64 elements	162	1	1	5	169921	841742	167955.25
-p2.bbw24.compress	solmath-fields	BabyBear width 24 2-to-1 compress	92	1	1	9	8441	74513	8259.00
-p2.bbw24.compress	Plonky3 0.8.0	BabyBear width 24 2-to-1 compress	167	1	1	9	42401	378081	41960.00
-p2.bbw24.merkle20	solmath-fields	BabyBear width 24 depth-20 Merkle path	97	1	1	3	343944	674734	165395.00
-p2.bbw24.merkle20	Plonky3 0.8.0	BabyBear width 24 depth-20 Merkle path	172	1	1	3	1693215	3372687	839736.00
-p2.bbw24.pair32	solmath-fields	BabyBear width 24 hash of two 32-byte values	102	1	1	9	17657	153577	16990.00
-p2.bbw24.pair32	Plonky3 0.8.0	BabyBear width 24 hash of two 32-byte values	177	1	1	9	85102	758422	84165.00
-p2.kbw16.perm	solmath-fields	KoalaBear width 16 Poseidon2 permutation	73	1	1	9	5017	43601	4823.00
-p2.kbw16.perm	Plonky3 0.8.0	KoalaBear width 16 Poseidon2 permutation	148	1	1	9	22189	195576	21673.38
-p2.kbw16.hash8	solmath-fields	KoalaBear width 16 hash of 8 elements	78	1	1	9	5329	45201	4984.00
-p2.kbw16.hash8	Plonky3 0.8.0	KoalaBear width 16 hash of 8 elements	153	1	1	9	22381	196494	21764.12
-p2.kbw16.hash16	solmath-fields	KoalaBear width 16 hash of 16 elements	83	1	1	9	10490	89986	9937.00
-p2.kbw16.hash16	Plonky3 0.8.0	KoalaBear width 16 hash of 16 elements	158	1	1	9	44295	392197	43487.75
-p2.kbw16.hash64	solmath-fields	KoalaBear width 16 hash of 64 elements	88	1	1	5	41456	200076	39655.00
-p2.kbw16.hash64	Plonky3 0.8.0	KoalaBear width 16 hash of 64 elements	163	1	1	5	175746	871091	173836.25
-p2.kbw16.compress	solmath-fields	KoalaBear width 16 2-to-1 compress	93	1	1	9	5033	43857	4853.00
-p2.kbw16.compress	Plonky3 0.8.0	KoalaBear width 16 2-to-1 compress	168	1	1	9	22189	196043	21731.75
-p2.kbw16.merkle20	solmath-fields	KoalaBear width 16 depth-20 Merkle path	98	1	1	3	207681	402217	97268.00
-p2.kbw16.merkle20	Plonky3 0.8.0	KoalaBear width 16 depth-20 Merkle path	173	1	1	3	882630	1751580	434475.00
-p2.kbw16.pair32	solmath-fields	KoalaBear width 16 hash of two 32-byte values	103	1	1	9	15659	135595	14992.00
-p2.kbw16.pair32	Plonky3 0.8.0	KoalaBear width 16 hash of two 32-byte values	178	1	1	9	66480	590824	65543.00
-p2.kbw24.perm	solmath-fields	KoalaBear width 24 Poseidon2 permutation	74	1	1	9	7930	69370	7680.00
-p2.kbw24.perm	Plonky3 0.8.0	KoalaBear width 24 Poseidon2 permutation	149	1	1	9	36753	322931	35772.25
-p2.kbw24.hash8	solmath-fields	KoalaBear width 24 hash of 8 elements	79	1	1	9	8199	71031	7854.00
-p2.kbw24.hash8	Plonky3 0.8.0	KoalaBear width 24 hash of 8 elements	154	1	1	9	36570	323502	35866.50
-p2.kbw24.hash16	solmath-fields	KoalaBear width 24 hash of 16 elements	84	1	1	9	8542	72454	7989.00
-p2.kbw24.hash16	Plonky3 0.8.0	KoalaBear width 24 hash of 16 elements	159	1	1	9	36717	324164	35930.88
-p2.kbw24.hash64	solmath-fields	KoalaBear width 24 hash of 64 elements	89	1	1	5	33628	160936	31827.00
-p2.kbw24.hash64	Plonky3 0.8.0	KoalaBear width 24 hash of 64 elements	164	1	1	5	145380	719718	143584.50
-p2.kbw24.compress	solmath-fields	KoalaBear width 24 2-to-1 compress	94	1	1	9	7898	69618	7715.00
-p2.kbw24.compress	Plonky3 0.8.0	KoalaBear width 24 2-to-1 compress	169	1	1	9	36376	323384	35876.00
-p2.kbw24.merkle20	solmath-fields	KoalaBear width 24 depth-20 Merkle path	99	1	1	3	322167	631177	154505.00
-p2.kbw24.merkle20	Plonky3 0.8.0	KoalaBear width 24 depth-20 Merkle path	174	1	1	3	1450027	2886341	718157.00
-p2.kbw24.pair32	solmath-fields	KoalaBear width 24 hash of two 32-byte values	104	1	1	9	16570	143786	15902.00
-p2.kbw24.pair32	Plonky3 0.8.0	KoalaBear width 24 hash of two 32-byte values	179	1	1	9	73002	649498	72062.00
-p2.m31w24.perm	Aspis Pool (vendored)	M31 width 24 Poseidon2 permutation	210	1	1	9	33437	298909	33184.00
-p2.m31w24.compress	Aspis Pool (vendored)	M31 width 24 2-to-1 compress	212	1	1	9	33428	299301	33234.12
-p2.m31w24.merkle20	Aspis Pool (vendored)	M31 width 24 depth-20 Merkle path	211	1	1	3	1334568	2664110	664771.00
-ip.m31	solmath-fields	M31 1,000-term inner product	105	1	1	9	50148	138388	11030.00
-ip.bb	solmath-fields	BabyBear 1,000-term inner product	106	1	1	9	49149	137389	11030.00
-ip.kb	solmath-fields	KoalaBear 1,000-term inner product	107	1	1	9	49148	137388	11030.00
-ip.m31	Plonky3 0.8.0	M31 1,000-term inner product	180	1	1	9	64385	274383	26249.75
-ip.bb	Plonky3 0.8.0	BabyBear 1,000-term inner product	181	1	1	9	69284	286436	27144.00
-ip.kb	Plonky3 0.8.0	KoalaBear 1,000-term inner product	182	1	1	9	69316	286740	27178.00
-ip.bb	Starkraft stark-field	BabyBear 1,000-term inner product	198	1	1	9	52160	164314	14019.25
-dot.m31	solmath-fields	M31 dot_product, 1,000 terms	220	1	1	9	43062	82302	4905.00
-dot.bb	solmath-fields	BabyBear dot_product, 1,000 terms	221	1	1	9	43062	82302	4905.00
-dot.kb	solmath-fields	KoalaBear dot_product, 1,000 terms	222	1	1	9	43062	82302	4905.00
-m31.sum	solmath-fields	M31 sum, 1,000 terms	225	1	1	9	21413	39661	2281.00
-m31.eval_poly	solmath-fields	M31 eval_poly, 1,000 terms	226	1	1	9	23920	62224	4788.00
-m31.batch_inv	solmath-fields	M31 batch_inv, 64 elements	227	1	1	9	2726	11358	1079.00
-m31.batch_inv_in_place	solmath-fields	M31 batch_inv_in_place, 64 elements	228	1	1	9	2734	11318	1073.00
-bb.batch_inv	solmath-fields	BabyBear batch_inv, 64 elements	229	1	1	9	3049	14209	1395.00
-bb.eval_poly	solmath-fields	BabyBear eval_poly, 1,000 terms	230	1	1	9	23919	62215	4787.00
-bb4.dot_base	solmath-fields	BabyBear Ext4 dot_base, 256 terms	231	1	1	9	31655	70535	4860.00
-bb4.dot_product	solmath-fields	BabyBear Ext4 dot_product, 256 terms	232	1	1	9	65677	241525	21981.00
-bb4.batch_inv	solmath-fields	BabyBear Ext4 batch_inv, 64 elements	233	1	1	9	13560	72376	7352.00
-bb4.eval_poly	solmath-fields	BabyBear Ext4 eval_poly, 64 terms	234	1	1	9	10065	46353	4536.00
-kb.batch_inv	solmath-fields	KoalaBear batch_inv, 64 elements	235	1	1	9	3048	14208	1395.00
-kb.eval_poly	solmath-fields	KoalaBear eval_poly, 1,000 terms	236	1	1	9	23920	62216	4787.00
-kb4.dot_base	solmath-fields	KoalaBear Ext4 dot_base, 256 terms	237	1	1	9	31655	70535	4860.00
-kb4.dot_product	solmath-fields	KoalaBear Ext4 dot_product, 256 terms	238	1	1	9	65677	241525	21981.00
-kb4.batch_inv	solmath-fields	KoalaBear Ext4 batch_inv, 64 elements	239	1	1	9	13497	71809	7289.00
-kb4.eval_poly	solmath-fields	KoalaBear Ext4 eval_poly, 64 terms	240	1	1	9	10065	46353	4536.00
+kb.add	Plonky3 0.8.0	KoalaBear add	132	8	20	120	1533	8889	9.20
+kb.sub	Plonky3 0.8.0	KoalaBear sub	133	8	20	120	1389	7936	8.18
+kb.neg	Plonky3 0.8.0	KoalaBear neg incl. black_box	134	8	20	120	1475	8475	8.75
+kb.mul	Plonky3 0.8.0	KoalaBear mul	135	8	20	120	2296	13419	13.90
+kb.square	Plonky3 0.8.0	KoalaBear square	136	8	20	120	2279	13279	13.75
+kb.inv	Plonky3 0.8.0	KoalaBear inverse	137	8	1	3	11820	35310	1468.12
+kb.u32	Plonky3 0.8.0	KoalaBear as_canonical_u32/from_u32 round trip	138	8	20	120	2736	16036	16.62
+kb4.add	solmath-fields	KoalaBear Ext4 add	60	8	20	120	2651	15451	16.00
+kb4.sub	solmath-fields	KoalaBear Ext4 sub	61	8	20	120	2484	14484	15.00
+kb4.mul	solmath-fields	KoalaBear Ext4 mul	62	8	20	120	11049	65849	68.50
+kb4.square	solmath-fields	KoalaBear Ext4 square	63	8	20	120	6263	37263	38.75
+kb4.mul_base	solmath-fields	KoalaBear Ext4 mul by base	64	8	20	120	1604	9304	9.62
+kb4.inv	solmath-fields	KoalaBear Ext4 inverse	65	8	1	3	1424	4144	170.00
+kb4.bytes	solmath-fields	KoalaBear Ext4 to/from_le_bytes round trip	66	8	20	120	3744	22144	23.00
+kb4.add	Plonky3 0.8.0	KoalaBear Ext4 add	139	8	20	120	7579	44895	46.65
+kb4.mul	Plonky3 0.8.0	KoalaBear Ext4 mul	140	8	20	120	39190	234456	244.08
+kb4.square	Plonky3 0.8.0	KoalaBear Ext4 square	141	8	20	120	27753	166001	172.81
+kb4.inv	Plonky3 0.8.0	KoalaBear Ext4 inverse	142	8	1	3	14928	44572	1852.75
+kb4.sub	Plonky3 0.8.0	KoalaBear Ext4 sub	143	8	20	120	7264	42970	44.63
+bb.add	Starkraft stark-field	BabyBear add	185	8	20	120	1184	6687	6.88
+bb.sub	Starkraft stark-field	BabyBear sub	186	8	20	120	1205	6809	7.00
+bb.neg	Starkraft stark-field	BabyBear neg incl. black_box	187	8	20	120	1484	8484	8.75
+bb.mul	Starkraft stark-field	BabyBear mul	188	8	20	120	563	2963	3.00
+bb.square	Starkraft stark-field	BabyBear square	189	8	20	120	543	2843	2.88
+bb.inv	Starkraft stark-field	BabyBear inverse	190	8	1	3	3785	11187	462.62
+bb.u32	Starkraft stark-field	BabyBear as_u32/new_canonical round trip	191	8	20	120	984	5484	5.62
+bb.monty	Starkraft stark-field	BabyBear to/from_monty round trip	199	8	20	120	2008	11608	12.00
+bb4.add	Starkraft stark-field	BabyBear Ext4 add	192	8	20	120	6921	41011	42.61
+bb4.sub	Starkraft stark-field	BabyBear Ext4 sub	193	8	20	120	4614	27249	28.29
+bb4.mul	Starkraft stark-field	BabyBear Ext4 mul	194	8	20	120	11552	68752	71.50
+bb4.square	Starkraft stark-field	BabyBear Ext4 square	195	8	20	120	7704	45634	47.41
+bb4.inv	Starkraft stark-field	BabyBear Ext4 inverse	196	8	1	3	6398	19012	788.38
+bb4.bytes	Starkraft stark-field	BabyBear Ext4 to/from_monty_bytes round trip	197	8	20	120	19533	116733	121.50
+bb.add	risc0-core 3.0.2	BabyBear add	200	8	20	120	1204	6290	6.36
+bb.mul	risc0-core 3.0.2	BabyBear mul	201	8	20	120	2824	15967	16.43
+bb.inv	risc0-core 3.0.2	BabyBear inverse	202	8	1	3	10092	29902	1238.12
+bb4.add	risc0-core 3.0.2	BabyBear Ext4 add	203	8	20	120	4646	26887	27.80
+bb4.mul	risc0-core 3.0.2	BabyBear Ext4 mul	204	8	20	120	64721	387299	403.22
+bb4.inv	risc0-core 3.0.2	BabyBear Ext4 inverse	205	8	1	3	13884	41274	1711.88
+bb.mul_monty_inline	reference kernel	BabyBear inline Montgomery mul	215	8	20	120	1866	10683	11.02
+kb.mul_monty_inline	reference kernel	KoalaBear inline Montgomery mul	216	8	20	120	1857	10658	11.00
+baseline.black_box	reference kernel	black_box of a 4-byte value (neg baseline)	217	8	20	120	828	4528	4.62
+baseline.black_box16	reference kernel	black_box of a 16-byte value (QM31 neg baseline)	218	8	20	120	1233	6933	7.12
+p2.m31w24.perm	solmath-fields	M31 width 24 Poseidon2 permutation	70	1	1	9	8822	77422	8575.00
+p2.m31w24.perm	Plonky3 0.8.0	M31 width 24 Poseidon2 permutation	145	1	1	9	38134	340622	37811.00
+p2.m31w24.hash8	solmath-fields	M31 width 24 hash of 8 elements	75	1	1	9	9092	79084	8749.00
+p2.m31w24.hash8	Plonky3 0.8.0	M31 width 24 hash of 8 elements	150	1	1	9	38322	341228	37863.25
+p2.m31w24.hash16	solmath-fields	M31 width 24 hash of 16 elements	80	1	1	9	18005	157637	17454.00
+p2.m31w24.hash16	Plonky3 0.8.0	M31 width 24 hash of 16 elements	155	1	1	9	76404	682279	75734.38
+p2.m31w24.hash64	solmath-fields	M31 width 24 hash of 64 elements	85	1	1	5	45776	221684	43977.00
+p2.m31w24.hash64	Plonky3 0.8.0	M31 width 24 hash of 64 elements	160	1	1	5	191450	948811	189340.25
+p2.m31w24.compress	solmath-fields	M31 width 24 2-to-1 compress	90	1	1	9	8823	77735	8614.00
+p2.m31w24.compress	Plonky3 0.8.0	M31 width 24 2-to-1 compress	165	1	1	9	38242	341515	37909.12
+p2.m31w24.merkle20	solmath-fields	M31 width 24 depth-20 Merkle path	95	1	1	3	361311	706579	172634.00
+p2.m31w24.merkle20	Plonky3 0.8.0	M31 width 24 depth-20 Merkle path	170	1	1	3	1532570	3049034	758232.00
+p2.m31w24.pair32	solmath-fields	M31 width 24 hash of two 32-byte values	100	1	1	9	18357	159893	17692.00
+p2.m31w24.pair32	Plonky3 0.8.0	M31 width 24 hash of two 32-byte values	175	1	1	9	77019	686723	76213.00
+p2.bbw16.perm	solmath-fields	BabyBear width 16 Poseidon2 permutation	71	1	1	9	4816	41808	4624.00
+p2.bbw16.perm	Plonky3 0.8.0	BabyBear width 16 Poseidon2 permutation	146	1	1	9	21396	189073	20959.62
+p2.bbw16.hash8	solmath-fields	BabyBear width 16 hash of 8 elements	76	1	1	9	5129	43409	4785.00
+p2.bbw16.hash8	Plonky3 0.8.0	BabyBear width 16 hash of 8 elements	151	1	1	9	21619	189785	21020.75
+p2.bbw16.hash16	solmath-fields	BabyBear width 16 hash of 16 elements	81	1	1	9	10091	86403	9539.00
+p2.bbw16.hash16	Plonky3 0.8.0	BabyBear width 16 hash of 16 elements	156	1	1	9	42797	378981	42023.00
+p2.bbw16.hash64	solmath-fields	BabyBear width 16 hash of 64 elements	86	1	1	5	39863	192115	38063.00
+p2.bbw16.hash64	Plonky3 0.8.0	BabyBear width 16 hash of 64 elements	161	1	1	5	169862	841736	167968.50
+p2.bbw16.compress	solmath-fields	BabyBear width 16 2-to-1 compress	91	1	1	9	4834	42066	4654.00
+p2.bbw16.compress	Plonky3 0.8.0	BabyBear width 16 2-to-1 compress	166	1	1	9	21432	189517	21010.62
+p2.bbw16.merkle20	solmath-fields	BabyBear width 16 depth-20 Merkle path	96	1	1	3	199713	386287	93287.00
+p2.bbw16.merkle20	Plonky3 0.8.0	BabyBear width 16 depth-20 Merkle path	171	1	1	3	853672	1693674	420001.00
+p2.bbw16.pair32	solmath-fields	BabyBear width 16 hash of two 32-byte values	101	1	1	9	15062	130222	14395.00
+p2.bbw16.pair32	Plonky3 0.8.0	BabyBear width 16 hash of two 32-byte values	176	1	1	9	64198	570382	63273.00
+p2.bbw24.perm	solmath-fields	BabyBear width 24 Poseidon2 permutation	72	1	1	9	8472	74264	8224.00
+p2.bbw24.perm	Plonky3 0.8.0	BabyBear width 24 Poseidon2 permutation	147	1	1	9	41116	363648	40316.50
+p2.bbw24.hash8	solmath-fields	BabyBear width 24 hash of 8 elements	77	1	1	9	8741	75925	8398.00
+p2.bbw24.hash8	Plonky3 0.8.0	BabyBear width 24 hash of 8 elements	152	1	1	9	40918	364205	40410.88
+p2.bbw24.hash16	solmath-fields	BabyBear width 24 hash of 16 elements	82	1	1	9	9084	77348	8533.00
+p2.bbw24.hash16	Plonky3 0.8.0	BabyBear width 24 hash of 16 elements	157	1	1	9	41265	364915	40456.25
+p2.bbw24.hash64	solmath-fields	BabyBear width 24 hash of 64 elements	87	1	1	5	35802	171814	34003.00
+p2.bbw24.hash64	Plonky3 0.8.0	BabyBear width 24 hash of 64 elements	162	1	1	5	163670	810522	161713.00
+p2.bbw24.compress	solmath-fields	BabyBear width 24 2-to-1 compress	92	1	1	9	8440	74512	8259.00
+p2.bbw24.compress	Plonky3 0.8.0	BabyBear width 24 2-to-1 compress	167	1	1	9	40839	364025	40398.25
+p2.bbw24.merkle20	solmath-fields	BabyBear width 24 depth-20 Merkle path	97	1	1	3	343943	674733	165395.00
+p2.bbw24.merkle20	Plonky3 0.8.0	BabyBear width 24 depth-20 Merkle path	172	1	1	3	1630766	3247794	808514.00
+p2.bbw24.pair32	solmath-fields	BabyBear width 24 hash of two 32-byte values	102	1	1	9	17656	153576	16990.00
+p2.bbw24.pair32	Plonky3 0.8.0	BabyBear width 24 hash of two 32-byte values	177	1	1	9	81980	730364	81048.00
+p2.kbw16.perm	solmath-fields	KoalaBear width 16 Poseidon2 permutation	73	1	1	9	5016	43600	4823.00
+p2.kbw16.perm	Plonky3 0.8.0	KoalaBear width 16 Poseidon2 permutation	148	1	1	9	21265	187265	20750.00
+p2.kbw16.hash8	solmath-fields	KoalaBear width 16 hash of 8 elements	78	1	1	9	5328	45200	4984.00
+p2.kbw16.hash8	Plonky3 0.8.0	KoalaBear width 16 hash of 8 elements	153	1	1	9	21447	188179	20841.50
+p2.kbw16.hash16	solmath-fields	KoalaBear width 16 hash of 16 elements	83	1	1	9	10489	89985	9937.00
+p2.kbw16.hash16	Plonky3 0.8.0	KoalaBear width 16 hash of 16 elements	158	1	1	9	42437	375585	41643.50
+p2.kbw16.hash64	solmath-fields	KoalaBear width 16 hash of 64 elements	88	1	1	5	41455	200075	39655.00
+p2.kbw16.hash64	Plonky3 0.8.0	KoalaBear width 16 hash of 64 elements	163	1	1	5	168368	834194	166456.50
+p2.kbw16.compress	solmath-fields	KoalaBear width 16 2-to-1 compress	93	1	1	9	5032	43856	4853.00
+p2.kbw16.compress	Plonky3 0.8.0	KoalaBear width 16 2-to-1 compress	168	1	1	9	21268	187740	20809.00
+p2.kbw16.merkle20	solmath-fields	KoalaBear width 16 depth-20 Merkle path	98	1	1	3	207680	402216	97268.00
+p2.kbw16.merkle20	Plonky3 0.8.0	KoalaBear width 16 depth-20 Merkle path	173	1	1	3	845805	1677935	416065.00
+p2.kbw16.pair32	solmath-fields	KoalaBear width 16 hash of two 32-byte values	103	1	1	9	15658	135594	14992.00
+p2.kbw16.pair32	Plonky3 0.8.0	KoalaBear width 16 hash of two 32-byte values	178	1	1	9	63711	565943	62779.00
+p2.kbw24.perm	solmath-fields	KoalaBear width 24 Poseidon2 permutation	74	1	1	9	7929	69369	7680.00
+p2.kbw24.perm	Plonky3 0.8.0	KoalaBear width 24 Poseidon2 permutation	149	1	1	9	36748	322926	35772.25
+p2.kbw24.hash8	solmath-fields	KoalaBear width 24 hash of 8 elements	79	1	1	9	8198	71030	7854.00
+p2.kbw24.hash8	Plonky3 0.8.0	KoalaBear width 24 hash of 8 elements	154	1	1	9	36565	323497	35866.50
+p2.kbw24.hash16	solmath-fields	KoalaBear width 24 hash of 16 elements	84	1	1	9	8541	72453	7989.00
+p2.kbw24.hash16	Plonky3 0.8.0	KoalaBear width 24 hash of 16 elements	159	1	1	9	36712	324159	35930.88
+p2.kbw24.hash64	solmath-fields	KoalaBear width 24 hash of 64 elements	89	1	1	5	33627	160935	31827.00
+p2.kbw24.hash64	Plonky3 0.8.0	KoalaBear width 24 hash of 64 elements	164	1	1	5	145375	719713	143584.50
+p2.kbw24.compress	solmath-fields	KoalaBear width 24 2-to-1 compress	94	1	1	9	7897	69617	7715.00
+p2.kbw24.compress	Plonky3 0.8.0	KoalaBear width 24 2-to-1 compress	169	1	1	9	36371	323379	35876.00
+p2.kbw24.merkle20	solmath-fields	KoalaBear width 24 depth-20 Merkle path	99	1	1	3	322166	631176	154505.00
+p2.kbw24.merkle20	Plonky3 0.8.0	KoalaBear width 24 depth-20 Merkle path	174	1	1	3	1450022	2886336	718157.00
+p2.kbw24.pair32	solmath-fields	KoalaBear width 24 hash of two 32-byte values	104	1	1	9	16569	143785	15902.00
+p2.kbw24.pair32	Plonky3 0.8.0	KoalaBear width 24 hash of two 32-byte values	179	1	1	9	72997	649493	72062.00
+p2.m31w24.perm	Aspis Pool (vendored)	M31 width 24 Poseidon2 permutation	210	1	1	9	33430	298902	33184.00
+p2.m31w24.compress	Aspis Pool (vendored)	M31 width 24 2-to-1 compress	212	1	1	9	33421	299294	33234.12
+p2.m31w24.merkle20	Aspis Pool (vendored)	M31 width 24 depth-20 Merkle path	211	1	1	3	1334561	2664103	664771.00
+ip.m31	solmath-fields	M31 1,000-term inner product	105	1	1	9	50147	138387	11030.00
+ip.bb	solmath-fields	BabyBear 1,000-term inner product	106	1	1	9	49148	137388	11030.00
+ip.kb	solmath-fields	KoalaBear 1,000-term inner product	107	1	1	9	49147	137387	11030.00
+ip.m31	Plonky3 0.8.0	M31 1,000-term inner product	180	1	1	9	64381	274379	26249.75
+ip.bb	Plonky3 0.8.0	BabyBear 1,000-term inner product	181	1	1	9	69280	286432	27144.00
+ip.kb	Plonky3 0.8.0	KoalaBear 1,000-term inner product	182	1	1	9	69312	286736	27178.00
+ip.bb	Starkraft stark-field	BabyBear 1,000-term inner product	198	1	1	9	52155	164309	14019.25
+dot.m31	solmath-fields	M31 dot_product, 1,000 terms	220	1	1	9	43053	82293	4905.00
+dot.bb	solmath-fields	BabyBear dot_product, 1,000 terms	221	1	1	9	43053	82293	4905.00
+dot.bb	Plonky3 0.8.0	BabyBear dot_product, 1,000 terms	628	1	1	9	66096	256976	23860.00
+dot.kb	solmath-fields	KoalaBear dot_product, 1,000 terms	222	1	1	9	43053	82293	4905.00
+dot.kb	Plonky3 0.8.0	KoalaBear dot_product, 1,000 terms	629	1	1	9	66120	257192	23884.00
+m31.sum	solmath-fields	M31 sum, 1,000 terms	225	1	1	9	21404	39652	2281.00
+m31.eval_poly	solmath-fields	M31 eval_poly, 1,000 terms	226	1	1	9	23911	62215	4788.00
+m31.batch_inv_into	solmath-fields	M31 batch_inv_into, 64 elements	227	1	1	9	2717	11349	1079.00
+m31.batch_inv	solmath-fields	M31 batch_inv, 64 elements	228	1	1	9	2725	11309	1073.00
+bb.batch_inv	solmath-fields	BabyBear batch_inv, 64 elements	229	1	1	9	2724	11300	1072.00
+bb.eval_poly	solmath-fields	BabyBear eval_poly, 1,000 terms	230	1	1	9	23910	62206	4787.00
+bb4.dot_base	solmath-fields	BabyBear Ext4 dot_base, 256 terms	231	1	1	9	31646	70526	4860.00
+bb4.dot_product	solmath-fields	BabyBear Ext4 dot_product, 256 terms	232	1	1	9	65668	241516	21981.00
+bb4.batch_inv	solmath-fields	BabyBear Ext4 batch_inv, 64 elements	233	1	1	9	13551	72367	7352.00
+bb4.eval_poly	solmath-fields	BabyBear Ext4 eval_poly, 64 terms	234	1	1	9	10056	46344	4536.00
+kb.batch_inv	solmath-fields	KoalaBear batch_inv, 64 elements	235	1	1	9	2723	11299	1072.00
+kb.eval_poly	solmath-fields	KoalaBear eval_poly, 1,000 terms	236	1	1	9	23911	62207	4787.00
+kb4.dot_base	solmath-fields	KoalaBear Ext4 dot_base, 256 terms	237	1	1	9	31646	70526	4860.00
+kb4.dot_product	solmath-fields	KoalaBear Ext4 dot_product, 256 terms	238	1	1	9	65668	241516	21981.00
+kb4.batch_inv	solmath-fields	KoalaBear Ext4 batch_inv, 64 elements	239	1	1	9	13488	71800	7289.00
+kb4.eval_poly	solmath-fields	KoalaBear Ext4 eval_poly, 64 terms	240	1	1	9	10056	46344	4536.00
+kb4.add	ed25519-pokos (7dfab6fd)	KoalaBear Ext4 add (raw::Ext [u64; 4])	250	8	20	120	6041	35632	36.99
+kb4.sub	ed25519-pokos (7dfab6fd)	KoalaBear Ext4 sub (raw::Ext [u64; 4])	251	8	20	120	2497	14400	14.88
+kb4.mul	ed25519-pokos (7dfab6fd)	KoalaBear Ext4 mul (raw::Ext [u64; 4])	252	8	20	120	12887	76687	79.75
+kb4.mul_base	ed25519-pokos (7dfab6fd)	KoalaBear Ext4 mul by base (raw::Ext)	253	8	20	120	1499	8399	8.62
+kb4.rawext_add	ed25519-pokos (7dfab6fd)	KoalaBear Ext4 add (RawExt [u32; 4])	254	8	20	120	7746	45959	47.77
+kb4.rawext_sub	ed25519-pokos (7dfab6fd)	KoalaBear Ext4 sub (RawExt [u32; 4])	255	8	20	120	7333	43494	45.20
+kb4.rawext_neg	ed25519-pokos (7dfab6fd)	KoalaBear Ext4 neg incl. black_box (RawExt)	256	8	20	120	5500	32400	33.62
+kb4.rawext_mul	ed25519-pokos (7dfab6fd)	KoalaBear Ext4 mul (RawExt [u32; 4])	257	8	20	120	12488	74288	77.25
+qm31.add	aten-constraints (a9401253)	QM31 add	260	8	20	120	6830	40331	41.88
+qm31.sub	aten-constraints (a9401253)	QM31 sub	261	8	20	120	8256	49057	51.00
+qm31.neg	aten-constraints (a9401253)	QM31 neg incl. black_box	262	8	20	120	6296	37096	38.50
+qm31.mul	aten-constraints (a9401253)	QM31 mul	263	8	20	120	60707	363814	378.88
+qm31.square	aten-constraints (a9401253)	QM31 square (x * x)	264	8	20	120	55655	333633	347.47
+qm31.inv	aten-constraints (a9401253)	QM31 inverse	265	8	1	3	11145	33163	1376.12
+kb.mul	zqash-core (ad3ab6f2)	KoalaBear mul	270	8	20	120	599	2699	2.62
+kb.inv	zqash-core (ad3ab6f2)	KoalaBear inverse	271	8	1	3	2665	7635	310.62
+kb5.add	zqash-core (ad3ab6f2)	KoalaBear Ext5 add	272	8	20	120	5719	33319	34.50
+kb5.sub	zqash-core (ad3ab6f2)	KoalaBear Ext5 sub	273	8	20	120	7799	45799	47.50
+kb5.mul	zqash-core (ad3ab6f2)	KoalaBear Ext5 mul	274	8	20	120	39959	238759	248.50
+kb5.mul_base	zqash-core (ad3ab6f2)	KoalaBear Ext5 mul by base	275	8	20	120	2089	11589	11.88
+kb5.inv	zqash-core (ad3ab6f2)	KoalaBear Ext5 inverse	276	8	1	3	217055	650797	27108.88
+kb5.dot_base	zqash-core (ad3ab6f2)	KoalaBear Ext5 dot, 256 terms	277	1	1	9	46179	153563	13423.00
+kb5.horner_base	zqash-core (ad3ab6f2)	KoalaBear Ext5 horner_base, 64 terms	278	1	1	9	28074	195610	20942.00
+kb8.add	zqash-core (ad3ab6f2)	KoalaBear Ext8 add	279	8	20	120	8694	51094	53.00
+kb8.sub	zqash-core (ad3ab6f2)	KoalaBear Ext8 sub	280	8	20	120	13534	80134	83.25
+kb8.mul	zqash-core (ad3ab6f2)	KoalaBear Ext8 mul	281	8	20	120	797854	4786054	4985.25
+kb8.mul_base	zqash-core (ad3ab6f2)	KoalaBear Ext8 mul by base	282	8	20	120	3238	18438	19.00
+kb8.inv	zqash-core (ad3ab6f2)	KoalaBear Ext8 inverse	283	8	1	3	773523	2320193	96666.88
+kb8.dot_base	zqash-core (ad3ab6f2)	KoalaBear Ext8 dot, 256 terms	284	1	1	9	72844	241908	21133.00
+kb8.eval_poly	zqash-core (ad3ab6f2)	KoalaBear Ext8 horner_base, 64 terms	285	1	1	9	45263	311823	33320.00
+p2.kbw16.perm	zqash-core (ad3ab6f2)	KoalaBear width 16 Poseidon2 permutation	286	1	1	9	11042	97090	10756.00
+p2.kbw16.compress_dm	zqash-core (ad3ab6f2)	KoalaBear width 16 Davies-Meyer compress	287	1	1	9	11149	98221	10884.00
+kb.add	audren-stark-core (9192e4a0)	KoalaBear add	290	8	20	120	915	4828	4.89
+kb.sub	audren-stark-core (9192e4a0)	KoalaBear sub	291	8	20	120	1069	5763	5.87
+kb.neg	audren-stark-core (9192e4a0)	KoalaBear neg incl. black_box	292	8	20	120	1532	8532	8.75
+kb.mul	audren-stark-core (9192e4a0)	KoalaBear mul	293	8	20	120	1879	10611	10.91
+kb.square	audren-stark-core (9192e4a0)	KoalaBear square	294	8	20	120	1905	10789	11.11
+kb.reduce	audren-stark-core (9192e4a0)	KoalaBear from_u64 incl. one xor	295	8	20	120	592	2892	2.88
+kb.inv	audren-stark-core (9192e4a0)	KoalaBear inverse	296	8	1	3	3213	9375	385.12
+kb.u32	audren-stark-core (9192e4a0)	KoalaBear as_u32/from_canonical round trip	297	8	20	120	1032	5532	5.62
+kb4.add	audren-stark-core (9192e4a0)	KoalaBear Ext4 add	298	8	20	120	4454	26041	26.98
+kb4.sub	audren-stark-core (9192e4a0)	KoalaBear Ext4 sub	299	8	20	120	4384	25583	26.50
+kb4.neg	audren-stark-core (9192e4a0)	KoalaBear Ext4 neg incl. black_box	300	8	20	120	5055	29655	30.75
+kb4.mul	audren-stark-core (9192e4a0)	KoalaBear Ext4 mul	301	8	20	120	23341	139409	145.09
+kb4.square	audren-stark-core (9192e4a0)	KoalaBear Ext4 square	302	8	20	120	16599	98847	102.81
+kb4.mul_base	audren-stark-core (9192e4a0)	KoalaBear Ext4 mul by base	303	8	20	120	6987	41061	42.59
+kb4.inv	audren-stark-core (9192e4a0)	KoalaBear Ext4 inverse	304	8	1	3	6168	18228	753.75
+dot.kb	audren-stark-core (9192e4a0)	KoalaBear dot_kb_base, 1,000 terms	305	1	1	9	43949	90123	5771.75
+kb4.dot_base	audren-stark-core (9192e4a0)	KoalaBear Ext4 dot_kb4_base, 256 terms	306	1	1	9	34899	99567	8083.50
+kb4.dot_product_128	audren-stark-core (9192e4a0)	KoalaBear Ext4 dot_kb4_kb4, 128 terms	307	1	1	9	37070	157974	15113.00
+p2.kbw32.perm	audren-stark-core (9192e4a0)	KoalaBear width 32 Poseidon2 permutation (untweaked)	308	1	1	9	53427	474162	52591.88
+p2.kbw32.perm_tweaked	audren-stark-core (9192e4a0)	KoalaBear width 32 Poseidon2 permutation (tweaked)	309	1	1	9	53412	473959	52568.38
+bb.add	zk9-withdraw-arith (848c8bee)	BabyBear add	320	8	20	120	1142	5845	5.88
+bb.sub	zk9-withdraw-arith (848c8bee)	BabyBear sub	321	8	20	120	1143	5847	5.88
+bb.neg	zk9-withdraw-arith (848c8bee)	BabyBear neg incl. black_box	322	8	20	120	1722	9322	9.50
+bb.mul	zk9-withdraw-arith (848c8bee)	BabyBear mul	323	8	20	120	661	2961	2.88
+bb.inv	zk9-withdraw-arith (848c8bee)	BabyBear inverse	324	8	1	3	4432	12892	528.75
+bb.u32	zk9-withdraw-arith (848c8bee)	BabyBear canonical/new round trip	325	8	20	120	1102	5602	5.62
+bb.monty	zk9-withdraw-arith (848c8bee)	BabyBear montgomery/from_montgomery round trip	326	8	20	120	3522	20122	20.75
+bb8.add	zk9-withdraw-arith (848c8bee)	BabyBear Ext8 add	327	8	20	120	19071	113295	117.78
+bb8.sub	zk9-withdraw-arith (848c8bee)	BabyBear Ext8 sub	328	8	20	120	16858	100566	104.64
+bb8.neg	zk9-withdraw-arith (848c8bee)	BabyBear Ext8 neg incl. black_box	329	8	20	120	15029	89129	92.62
+bb8.mul	zk9-withdraw-arith (848c8bee)	BabyBear Ext8 mul	330	8	20	120	218796	1311572	1365.97
+bb8.mul_base	zk9-withdraw-arith (848c8bee)	BabyBear Ext8 mul by base	331	8	20	120	3243	18343	18.88
+bb8.inv	zk9-withdraw-arith (848c8bee)	BabyBear Ext8 inverse	332	8	1	3	28080	83820	3483.75
+bb8.bytes	zk9-withdraw-arith (848c8bee)	BabyBear Ext8 encode/decode round trip	333	8	20	120	7028	41128	42.62
+p2.kbw32.perm	Plonky3 0.8.0	KoalaBear width 32 Poseidon2 permutation	340	1	1	9	58340	514330	56998.75
+p2.bbw32.perm	Plonky3 0.8.0	BabyBear width 32 Poseidon2 permutation	341	1	1	9	66123	586533	65051.25
+m31.mul	solmath-fields (wide)	M31 mul_wide (u64)	350	8	20	120	560	2660	2.62
+bb.mul	solmath-fields (wide)	BabyBear mul_wide (u64)	351	8	20	120	561	2661	2.62
+kb.mul	solmath-fields (wide)	KoalaBear mul_wide (u64)	352	8	20	120	562	2662	2.62
+bb4.add	solmath-fields (wide)	BabyBear Ext4Wide add ([u64; 4])	353	8	20	120	2435	13735	14.12
+bb4.sub	solmath-fields (wide)	BabyBear Ext4Wide sub ([u64; 4])	354	8	20	120	2251	12651	13.00
+bb4.mul	solmath-fields (wide)	BabyBear Ext4Wide mul ([u64; 4])	355	8	20	120	11130	65930	68.50
+bb4.square	solmath-fields (wide)	BabyBear Ext4Wide square ([u64; 4])	356	8	20	120	6205	36405	37.75
+bb4.mul_base	solmath-fields (wide)	BabyBear Ext4Wide mul_base ([u64; 4])	357	8	20	120	1547	8447	8.62
+kb4.add	solmath-fields (wide)	KoalaBear Ext4Wide add ([u64; 4])	358	8	20	120	2435	13735	14.12
+kb4.sub	solmath-fields (wide)	KoalaBear Ext4Wide sub ([u64; 4])	359	8	20	120	2252	12652	13.00
+kb4.mul	solmath-fields (wide)	KoalaBear Ext4Wide mul ([u64; 4])	360	8	20	120	11054	65454	68.00
+kb4.square	solmath-fields (wide)	KoalaBear Ext4Wide square ([u64; 4])	361	8	20	120	6208	36408	37.75
+kb4.mul_base	solmath-fields (wide)	KoalaBear Ext4Wide mul_base ([u64; 4])	362	8	20	120	1550	8450	8.62
+bb.batch_inv_into	solmath-fields	BabyBear batch_inv_into, 64 elements	363	1	1	9	2751	11375	1078.00
+bb4.batch_inv_into	solmath-fields	BabyBear Ext4 batch_inv_into, 64 elements	364	1	1	9	13570	72842	7409.00
+kb.batch_inv_into	solmath-fields	KoalaBear batch_inv_into, 64 elements	365	1	1	9	2753	11377	1078.00
+kb4.batch_inv_into	solmath-fields	KoalaBear Ext4 batch_inv_into, 64 elements	366	1	1	9	13505	72265	7345.00
+p2.m31w24.merkle20_verify	solmath-fields	M31 width 24 merkle::verify_path depth 20	367	1	1	3	350251	695333	172541.00
+p2.bbw16.merkle20_verify	solmath-fields	BabyBear width 16 merkle::verify_path depth 20	368	1	1	3	190443	376827	93192.00
+p2.bbw24.merkle20_verify	solmath-fields	BabyBear width 24 merkle::verify_path depth 20	369	1	1	3	334692	665370	165339.00
+p2.kbw16.merkle20_verify	solmath-fields	KoalaBear width 16 merkle::verify_path depth 20	370	1	1	3	198381	392725	97172.00
+p2.kbw24.merkle20_verify	solmath-fields	KoalaBear width 24 merkle::verify_path depth 20	371	1	1	3	312934	621852	154459.00
+bb5.add	solmath-fields	BabyBear Ext5 add	400	8	20	120	3517	19817	20.38
+bb5.sub	solmath-fields	BabyBear Ext5 sub	401	8	20	120	4011	22811	23.50
+bb5.neg	solmath-fields	BabyBear Ext5 neg incl. black_box	402	8	20	120	5469	31669	32.75
+bb5.mul	solmath-fields	BabyBear Ext5 mul	403	8	20	120	19311	114611	119.12
+bb5.square	solmath-fields	BabyBear Ext5 square	404	8	20	120	10211	60114	62.38
+bb5.mul_base	solmath-fields	BabyBear Ext5 mul by base	405	8	20	120	2137	11637	11.88
+bb5.frobenius	solmath-fields	BabyBear Ext5 frobenius	406	8	20	120	1773	9473	9.62
+bb5.inv	solmath-fields	BabyBear Ext5 inverse	407	8	1	3	3221	9201	373.75
+bb5.bytes	solmath-fields	BabyBear Ext5 to/from_le_bytes round trip	408	8	20	120	4669	26869	27.75
+bb5.dot_base	solmath-fields	BabyBear Ext5 dot_base, 256 terms	409	1	1	9	38940	88068	6141.00
+bb5.dot_product	solmath-fields	BabyBear Ext5 dot_product, 256 terms	410	1	1	9	91152	373592	35305.00
+bb5.batch_inv	solmath-fields	BabyBear Ext5 batch_inv, 64 elements	411	1	1	9	28465	195905	20930.00
+bb5.eval_poly	solmath-fields	BabyBear Ext5 eval_poly, 64 terms	412	1	1	9	15882	85050	8646.00
+bb5.mul_add	solmath-fields	BabyBear Ext5 mul_add	413	8	20	120	20694	122894	127.75
+bb5.mul_double	solmath-fields	BabyBear Ext5 mul_double	414	8	20	120	20828	123728	128.62
+bb5.add	Plonky3 0.8.0	BabyBear Ext5 add	416	8	20	120	10019	59095	61.34
+bb5.sub	Plonky3 0.8.0	BabyBear Ext5 sub	417	8	20	120	9734	57426	59.62
+bb5.mul	Plonky3 0.8.0	BabyBear Ext5 mul	418	8	20	120	60231	360649	375.52
+bb5.square	Plonky3 0.8.0	BabyBear Ext5 square	419	8	20	120	38859	232330	241.84
+bb5.inv	Plonky3 0.8.0	BabyBear Ext5 inverse	420	8	1	3	20750	61918	2573.00
+bb5.frobenius	Plonky3 0.8.0	BabyBear Ext5 frobenius	421	8	20	120	13927	82707	85.97
+bb10.add	solmath-fields	BabyBear Ext10 add	424	8	20	120	7281	41981	43.38
+bb10.sub	solmath-fields	BabyBear Ext10 sub	425	8	20	120	11895	69595	72.12
+bb10.neg	solmath-fields	BabyBear Ext10 neg incl. black_box	426	8	20	120	8946	52046	53.88
+bb10.mul	solmath-fields	BabyBear Ext10 mul	427	8	20	120	82696	494396	514.62
+bb10.square	solmath-fields	BabyBear Ext10 square	428	8	20	120	55086	328856	342.21
+bb10.mul_base	solmath-fields	BabyBear Ext10 mul by base	429	8	20	120	4589	25889	26.62
+bb10.mul_f	solmath-fields	BabyBear Ext10 mul by Ext5	430	8	20	120	43745	260845	271.38
+bb10.inv	solmath-fields	BabyBear Ext10 inverse	431	8	1	3	7196	20950	859.62
+bb10.bytes	solmath-fields	BabyBear Ext10 to/from_le_bytes round trip	432	8	20	120	8743	50843	52.62
+bb10.dot_f	solmath-fields	BabyBear Ext10 dot_f, 64 terms	433	1	1	9	41935	191871	18742.00
+bb10.dot_product	solmath-fields	BabyBear Ext10 dot_product, 64 terms	434	1	1	9	62496	310848	31044.00
+bb10.batch_inv	solmath-fields	BabyBear Ext10 batch_inv, 64 elements	435	1	1	9	64835	458515	49210.00
+bb10.dot_base	solmath-fields	BabyBear Ext10 dot_base, 64 terms	436	1	1	9	22092	62052	4995.00
+bb10.mul_add	solmath-fields	BabyBear Ext10 mul_add	437	8	20	120	85710	512510	533.50
+kb5.add	solmath-fields	KoalaBear Ext5 add	440	8	20	120	3535	19835	20.38
+kb5.sub	solmath-fields	KoalaBear Ext5 sub	441	8	20	120	4075	23075	23.75
+kb5.neg	solmath-fields	KoalaBear Ext5 neg incl. black_box	442	8	20	120	5490	31690	32.75
+kb5.mul	solmath-fields	KoalaBear Ext5 mul	443	8	20	120	21534	127834	132.88
+kb5.square	solmath-fields	KoalaBear Ext5 square	444	8	20	120	11761	69261	71.88
+kb5.mul_base	solmath-fields	KoalaBear Ext5 mul by base	445	8	20	120	2162	11662	11.88
+kb5.frobenius	solmath-fields	KoalaBear Ext5 frobenius	446	8	20	120	10940	64340	66.75
+kb5.inv	solmath-fields	KoalaBear Ext5 inverse	447	8	1	3	5093	14769	604.75
+kb5.bytes	solmath-fields	KoalaBear Ext5 to/from_le_bytes round trip	448	8	20	120	4693	26893	27.75
+kb5.dot_base	solmath-fields	KoalaBear Ext5 dot_base, 256 terms	449	1	1	9	39222	88358	6142.00
+kb5.dot_product	solmath-fields	KoalaBear Ext5 dot_product, 256 terms	450	1	1	9	91448	373992	35318.00
+kb5.batch_inv	solmath-fields	KoalaBear Ext5 batch_inv, 64 elements	451	1	1	9	37775	279511	30217.00
+kb5.eval_poly	solmath-fields	KoalaBear Ext5 eval_poly, 64 terms	452	1	1	9	15654	83342	8461.00
+kb5.mul_add	solmath-fields	KoalaBear Ext5 mul_add	453	8	20	120	21919	130119	135.25
+kb5.mul_double	solmath-fields	KoalaBear Ext5 mul_double	454	8	20	120	22018	130718	135.88
+kb5.add	Plonky3 0.8.0	KoalaBear Ext5 add	456	8	20	120	10038	59300	61.58
+kb5.sub	Plonky3 0.8.0	KoalaBear Ext5 sub	457	8	20	120	9743	57283	59.42
+kb5.mul	Plonky3 0.8.0	KoalaBear Ext5 mul	458	8	20	120	71150	425843	443.37
+kb5.square	Plonky3 0.8.0	KoalaBear Ext5 square	459	8	20	120	54327	324862	338.17
+kb5.inv	Plonky3 0.8.0	KoalaBear Ext5 inverse	460	8	1	3	25200	75240	3127.50
+kb5.frobenius	Plonky3 0.8.0	KoalaBear Ext5 frobenius	461	8	20	120	25117	149817	155.88
+kb10.add	solmath-fields	KoalaBear Ext10 add	464	8	20	120	7285	41985	43.38
+kb10.sub	solmath-fields	KoalaBear Ext10 sub	465	8	20	120	11892	69592	72.12
+kb10.neg	solmath-fields	KoalaBear Ext10 neg incl. black_box	466	8	20	120	8911	51811	53.62
+kb10.mul	solmath-fields	KoalaBear Ext10 mul	467	8	20	120	86048	514548	535.62
+kb10.square	solmath-fields	KoalaBear Ext10 square	468	8	20	120	60932	363932	378.75
+kb10.mul_base	solmath-fields	KoalaBear Ext10 mul by base	469	8	20	120	4638	26138	26.88
+kb10.mul_f	solmath-fields	KoalaBear Ext10 mul by Ext5	470	8	20	120	47632	284132	295.62
+kb10.inv	solmath-fields	KoalaBear Ext10 inverse	471	8	1	3	9415	27585	1135.62
+kb10.bytes	solmath-fields	KoalaBear Ext10 to/from_le_bytes round trip	472	8	20	120	8572	49772	51.50
+kb10.dot_f	solmath-fields	KoalaBear Ext10 dot_f, 64 terms	473	1	1	9	43730	207962	20529.00
+kb10.dot_product	solmath-fields	KoalaBear Ext10 dot_product, 64 terms	474	1	1	9	64053	324781	32591.00
+kb10.batch_inv	solmath-fields	KoalaBear Ext10 batch_inv, 64 elements	475	1	1	9	78808	582144	62917.00
+kb10.dot_base	solmath-fields	KoalaBear Ext10 dot_base, 64 terms	476	1	1	9	22033	61945	4989.00
+kb10.mul_add	solmath-fields	KoalaBear Ext10 mul_add	477	8	20	120	92995	556195	579.00
+gl.add	solmath-fields	Goldilocks add	500	8	20	120	1240	6585	6.68
+gl.sub	solmath-fields	Goldilocks sub	501	8	20	120	848	4236	4.24
+gl.neg	solmath-fields	Goldilocks neg incl. black_box	502	8	20	120	1397	7497	7.62
+gl.mul	solmath-fields	Goldilocks mul	503	8	20	120	5926	34624	35.87
+gl.square	solmath-fields	Goldilocks square	504	8	20	120	4035	23310	24.09
+gl.reduce	solmath-fields	Goldilocks reduce(u64) incl. one xor	505	8	20	120	657	3057	3.00
+gl.inv	solmath-fields	Goldilocks inverse (fixed chain; Plonky3 is variable-time)	506	8	1	3	15206	45266	1878.75
+gl.pow	solmath-fields	Goldilocks pow(64-bit exp)	507	8	1	3	23864	71275	2963.19
+gl.bytes	solmath-fields	Goldilocks to/from_le_bytes round trip	508	8	20	120	1078	5578	5.62
+gl.u64	solmath-fields	Goldilocks get/new round trip	509	8	20	120	1078	5578	5.62
+gl.add	Plonky3 0.8.0	Goldilocks add	560	8	20	120	2505	13407	13.63
+gl.sub	Plonky3 0.8.0	Goldilocks sub	561	8	20	120	1463	7161	7.12
+gl.neg	Plonky3 0.8.0	Goldilocks neg incl. black_box	562	8	20	120	1538	7638	7.62
+gl.mul	Plonky3 0.8.0	Goldilocks mul	563	8	20	120	11410	66973	69.45
+gl.square	Plonky3 0.8.0	Goldilocks square	564	8	20	120	11278	66078	68.50
+gl.inv	Plonky3 0.8.0	Goldilocks inverse (variable-time)	565	8	1	3	24457	72739	3017.62
+gl.u64	Plonky3 0.8.0	Goldilocks as_canonical_u64/from_u64 round trip	566	8	20	120	1218	5718	5.62
+gl.pow	Plonky3 0.8.0	Goldilocks pow(64-bit exp)	567	8	1	3	55587	166153	6910.38
+gl2.add	solmath-fields	Goldilocks Ext2 add	510	8	20	120	2278	12526	12.81
+gl2.sub	solmath-fields	Goldilocks Ext2 sub	511	8	20	120	1497	7887	7.99
+gl2.neg	solmath-fields	Goldilocks Ext2 neg incl. black_box	512	8	20	120	2241	12341	12.62
+gl2.mul	solmath-fields	Goldilocks Ext2 mul	513	8	20	120	25348	150837	156.86
+gl2.square	solmath-fields	Goldilocks Ext2 square	514	8	20	120	17807	105791	109.98
+gl2.mul_base	solmath-fields	Goldilocks Ext2 mul by base	515	8	20	120	11256	66340	68.86
+gl2.inv	solmath-fields	Goldilocks Ext2 inverse (fixed chain; Plonky3 is variable-time)	516	8	1	3	16550	49210	2041.25
+gl2.bytes	solmath-fields	Goldilocks Ext2 to/from_le_bytes round trip	517	8	20	120	2420	13420	13.75
+gl2.add	Plonky3 0.8.0	Goldilocks Ext2 add	568	8	20	120	4739	26841	27.63
+gl2.sub	Plonky3 0.8.0	Goldilocks Ext2 sub	569	8	20	120	2642	14222	14.47
+gl2.neg	Plonky3 0.8.0	Goldilocks Ext2 neg incl. black_box	570	8	20	120	2339	12439	12.62
+gl2.mul	Plonky3 0.8.0	Goldilocks Ext2 mul	571	8	20	120	57043	340897	354.82
+gl2.square	Plonky3 0.8.0	Goldilocks Ext2 square	572	8	20	120	46589	278123	289.42
+gl2.inv	Plonky3 0.8.0	Goldilocks Ext2 inverse (variable-time)	573	8	1	3	27308	81288	3373.75
+gl5.add	solmath-fields	Goldilocks Ext5 add	518	8	20	120	7471	42525	43.82
+gl5.sub	solmath-fields	Goldilocks Ext5 sub	519	8	20	120	4575	25625	26.31
+gl5.neg	solmath-fields	Goldilocks Ext5 neg incl. black_box	520	8	20	120	4812	27112	27.88
+gl5.mul	solmath-fields	Goldilocks Ext5 mul	521	8	20	120	144071	863256	898.98
+gl5.square	solmath-fields	Goldilocks Ext5 square	522	8	20	120	101507	606828	631.65
+gl5.mul_base	solmath-fields	Goldilocks Ext5 mul by base	523	8	20	120	29936	177848	184.89
+gl5.inv	solmath-fields	Goldilocks Ext5 inverse (fixed chain; Plonky3 is variable-time)	524	8	1	3	36780	109638	4553.62
+gl5.bytes	solmath-fields	Goldilocks Ext5 to/from_le_bytes round trip	525	8	20	120	4756	26756	27.50
+gl5.add	Plonky3 0.8.0	Goldilocks Ext5 add	574	8	20	120	12049	70901	73.56
+gl5.sub	Plonky3 0.8.0	Goldilocks Ext5 sub	575	8	20	120	7180	41376	42.74
+gl5.neg	Plonky3 0.8.0	Goldilocks Ext5 neg incl. black_box	576	8	20	120	5647	32247	33.25
+gl5.mul	Plonky3 0.8.0	Goldilocks Ext5 mul	577	8	20	120	314127	1882693	1960.71
+gl5.square	Plonky3 0.8.0	Goldilocks Ext5 square	578	8	20	120	196319	1176576	1225.32
+gl5.inv	Plonky3 0.8.0	Goldilocks Ext5 inverse (variable-time)	579	8	1	3	68528	204928	8525.00
+ip.gl	solmath-fields	Goldilocks 1,000-term inner product	526	1	1	9	132947	562267	53665.00
+ip.gl	Plonky3 0.8.0	Goldilocks 1,000-term inner product	601	1	1	9	144963	838763	86725.00
+dot.gl	solmath-fields	Goldilocks dot_product, 1,000 terms	527	1	1	9	108382	341198	29102.00
+gl.sum	solmath-fields	Goldilocks sum, 1,000 terms	528	1	1	9	53284	85484	4025.00
+gl.eval_poly	solmath-fields	Goldilocks eval_poly, 1,000 terms	529	1	1	9	86451	376093	36205.25
+gl.batch_inv	solmath-fields	Goldilocks batch_inv, 64 elements	530	1	1	9	12536	95520	10373.00
+gl2.dot_base	solmath-fields	Goldilocks Ext2 dot_base, 256 terms	531	1	1	9	51053	190824	17471.38
+gl2.dot_product	solmath-fields	Goldilocks Ext2 dot_product, 256 terms	532	1	1	9	78139	369053	36364.25
+gl2.batch_inv	solmath-fields	Goldilocks Ext2 batch_inv, 64 elements	533	1	1	9	23917	180365	19556.00
+gl2.eval_poly	solmath-fields	Goldilocks Ext2 eval_poly, 64 terms	534	1	1	9	16505	94858	9794.12
+gl5.dot_base	solmath-fields	Goldilocks Ext5 dot_base, 256 terms	535	1	1	9	110663	459655	43624.00
+gl5.dot_product	solmath-fields	Goldilocks Ext5 dot_product, 256 terms	536	1	1	9	346070	2166674	227575.50
+gl5.batch_inv	solmath-fields	Goldilocks Ext5 batch_inv, 64 elements	537	1	1	9	197652	1694948	187162.00
+gl5.eval_poly	solmath-fields	Goldilocks Ext5 eval_poly, 64 terms	538	1	1	9	70255	510675	55052.50
+baseline.black_box8	reference kernel	black_box of an 8-byte value (Goldilocks neg baseline)	602	8	20	120	928	4628	4.62
+baseline.black_box40	reference kernel	black_box of a 40-byte value (Goldilocks Ext5 neg baseline)	603	8	20	120	2263	12363	12.62
+gl.inv_vartime	solmath-fields	Goldilocks variable-time inverse (same inputs as gl.inv)	620	8	1	3	2166	6086	245.00
+gl.inv_vartime	Plonky3 0.8.0	Goldilocks variable-time inverse (Plonky3 try_inverse; same inputs as gl.inv)	565	8	1	3	24457	72739	3017.62
+gl.inv_vartime_fresh	solmath-fields	Goldilocks variable-time inverse, fresh input each time, incl. one reduce(x ^ k)	621	8	1	3	2482	6655	260.81
+gl.inv_fresh	solmath-fields	Goldilocks fixed-chain inverse, fresh input each time, incl. one reduce(x ^ k)	627	8	1	3	15260	45364	1881.50
+gl2.inv_vartime	solmath-fields	Goldilocks Ext2 variable-time inverse	622	8	1	3	4135	11963	489.25
+gl2.inv_vartime	Plonky3 0.8.0	Goldilocks Ext2 variable-time inverse (Plonky3 try_inverse)	573	8	1	3	27308	81288	3373.75
+gl5.inv_vartime	solmath-fields	Goldilocks Ext5 variable-time inverse	623	8	1	3	23549	70127	2911.12
+gl5.inv_vartime	Plonky3 0.8.0	Goldilocks Ext5 variable-time inverse (Plonky3 try_inverse)	579	8	1	3	68528	204928	8525.00
+gl.batch_inv_vartime	solmath-fields	Goldilocks batch_inv_vartime, 64 elements	624	1	1	9	10882	80386	8688.00
+gl2.batch_inv_vartime	solmath-fields	Goldilocks Ext2 batch_inv_vartime, 64 elements	625	1	1	9	22650	169186	18317.00
+gl5.batch_inv_vartime	solmath-fields	Goldilocks Ext5 batch_inv_vartime, 64 elements	626	1	1	9	195835	1677331	185187.00
+p2.glw8.perm	solmath-fields	Goldilocks width 8 Poseidon2 permutation	539	1	1	9	16151	142855	15838.00
+p2.glw8.perm	Plonky3 0.8.0	Goldilocks width 8 Poseidon2 permutation	580	1	1	9	36690	326744	36256.75
+p2.glw8.hash8	solmath-fields	Goldilocks width 8 hash of 8 elements	540	1	1	9	32326	286976	31831.25
+p2.glw8.hash8	Plonky3 0.8.0	Goldilocks width 8 hash of 8 elements	581	1	1	9	73243	654013	72596.25
+p2.glw8.hash16	solmath-fields	Goldilocks width 8 hash of 16 elements	541	1	1	9	64384	573423	63629.88
+p2.glw8.hash16	Plonky3 0.8.0	Goldilocks width 8 hash of 16 elements	582	1	1	9	146045	1307326	145160.12
+p2.glw8.hash64	solmath-fields	Goldilocks width 8 hash of 64 elements	542	1	1	5	256680	1274615	254483.75
+p2.glw8.hash64	Plonky3 0.8.0	Goldilocks width 8 hash of 64 elements	583	1	1	5	582709	2904445	580434.00
+p2.glw8.compress	solmath-fields	Goldilocks width 8 2-to-1 compress	543	1	1	9	16165	143095	15866.25
+p2.glw8.compress	Plonky3 0.8.0	Goldilocks width 8 2-to-1 compress	584	1	1	9	36696	326927	36278.88
+p2.glw8.merkle20	solmath-fields	Goldilocks width 8 depth-20 Merkle path	544	1	1	3	636817	1270941	317062.00
+p2.glw8.merkle20	Plonky3 0.8.0	Goldilocks width 8 depth-20 Merkle path	585	1	1	3	1454558	2906720	726081.00
+p2.glw8.pair32	solmath-fields	Goldilocks width 8 hash of two 32-byte values	545	1	1	9	48557	430821	47783.00
+p2.glw8.pair32	Plonky3 0.8.0	Goldilocks width 8 hash of two 32-byte values	586	1	1	9	109981	982573	109074.00
+p2.glw12.perm	solmath-fields	Goldilocks width 12 Poseidon2 permutation	546	1	1	9	23108	204522	22676.75
+p2.glw12.perm	Plonky3 0.8.0	Goldilocks width 12 Poseidon2 permutation	587	1	1	9	52011	463856	51480.62
+p2.glw12.hash8	solmath-fields	Goldilocks width 12 hash of 8 elements	547	1	1	9	23328	206246	22864.75
+p2.glw12.hash8	Plonky3 0.8.0	Goldilocks width 12 hash of 8 elements	588	1	1	9	52143	464794	51581.38
+p2.glw12.hash16	solmath-fields	Goldilocks width 12 hash of 16 elements	548	1	1	9	46547	412119	45696.50
+p2.glw12.hash16	Plonky3 0.8.0	Goldilocks width 12 hash of 16 elements	589	1	1	9	103896	928724	103103.50
+p2.glw12.hash64	solmath-fields	Goldilocks width 12 hash of 64 elements	549	1	1	5	184925	915400	182618.75
+p2.glw12.hash64	Plonky3 0.8.0	Goldilocks width 12 hash of 64 elements	590	1	1	5	414289	2063006	412179.25
+p2.glw12.compress	solmath-fields	Goldilocks width 12 2-to-1 compress	550	1	1	9	22998	204716	22714.75
+p2.glw12.compress	Plonky3 0.8.0	Goldilocks width 12 2-to-1 compress	591	1	1	9	51912	464128	51527.00
+p2.glw12.merkle20	solmath-fields	Goldilocks width 12 depth-20 Merkle path	551	1	1	3	910979	1819265	454143.00
+p2.glw12.merkle20	Plonky3 0.8.0	Goldilocks width 12 depth-20 Merkle path	592	1	1	3	2064549	4127095	1031273.00
+p2.glw12.pair32	solmath-fields	Goldilocks width 12 hash of two 32-byte values	552	1	1	9	46452	411868	45677.00
+p2.glw12.pair32	Plonky3 0.8.0	Goldilocks width 12 hash of two 32-byte values	593	1	1	9	104160	930176	103252.00
+p2.glw16.perm	solmath-fields	Goldilocks width 16 Poseidon2 permutation	553	1	1	9	29690	262063	29046.62
+p2.glw16.perm	Plonky3 0.8.0	Goldilocks width 16 Poseidon2 permutation	594	1	1	9	68572	610593	67752.62
+p2.glw16.hash8	solmath-fields	Goldilocks width 16 hash of 8 elements	554	1	1	9	29760	263637	29234.62
+p2.glw16.hash8	Plonky3 0.8.0	Goldilocks width 16 hash of 8 elements	595	1	1	9	68406	611279	67859.12
+p2.glw16.hash16	solmath-fields	Goldilocks width 16 hash of 16 elements	555	1	1	9	59163	526481	58414.75
+p2.glw16.hash16	Plonky3 0.8.0	Goldilocks width 16 hash of 16 elements	596	1	1	9	136449	1221327	135609.75
+p2.glw16.hash64	solmath-fields	Goldilocks width 16 hash of 64 elements	556	1	1	5	177708	879929	175555.25
+p2.glw16.hash64	Plonky3 0.8.0	Goldilocks width 16 hash of 64 elements	597	1	1	5	408868	2035974	406776.50
+p2.glw16.compress	solmath-fields	Goldilocks width 16 2-to-1 compress	557	1	1	9	29391	262256	29108.12
+p2.glw16.compress	Plonky3 0.8.0	Goldilocks width 16 2-to-1 compress	598	1	1	9	68197	610388	67773.88
+p2.glw16.merkle20	solmath-fields	Goldilocks width 16 depth-20 Merkle path	558	1	1	3	1166449	2330205	581878.00
+p2.glw16.merkle20	Plonky3 0.8.0	Goldilocks width 16 depth-20 Merkle path	599	1	1	3	2715635	5429291	1356828.00
+p2.glw16.pair32	solmath-fields	Goldilocks width 16 hash of two 32-byte values	559	1	1	9	30167	265311	29393.00
+p2.glw16.pair32	Plonky3 0.8.0	Goldilocks width 16 hash of two 32-byte values	600	1	1	9	68958	613358	68050.00
+bb5.batch_inv_into	solmath-fields	BabyBear Ext5 batch_inv_into, 64 elements	610	1	1	9	27629	189613	20248.00
+bb10.batch_inv_into	solmath-fields	BabyBear Ext10 batch_inv_into, 64 elements	611	1	1	9	64977	460617	49455.00
+kb5.batch_inv_into	solmath-fields	KoalaBear Ext5 batch_inv_into, 64 elements	612	1	1	9	34897	256049	27644.00
+kb10.batch_inv_into	solmath-fields	KoalaBear Ext10 batch_inv_into, 64 elements	613	1	1	9	75097	551713	59577.00
+gl.batch_inv_into	solmath-fields	Goldilocks batch_inv_into, 64 elements	614	1	1	9	12009	90537	9816.00
+gl2.batch_inv_into	solmath-fields	Goldilocks Ext2 batch_inv_into, 64 elements	615	1	1	9	23795	179707	19489.00
+gl5.batch_inv_into	solmath-fields	Goldilocks Ext5 batch_inv_into, 64 elements	616	1	1	9	195193	1673153	184745.00
+p2.glw8.merkle20_verify	solmath-fields	Goldilocks width 8 merkle::verify_path depth 20	617	1	1	3	636977	1271111	317067.00
+p2.glw12.merkle20_verify	solmath-fields	Goldilocks width 12 merkle::verify_path depth 20	618	1	1	3	911661	1820475	454407.00
+p2.glw16.merkle20_verify	solmath-fields	Goldilocks width 16 merkle::verify_path depth 20	619	1	1	3	1166417	2329987	581785.00

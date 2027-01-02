@@ -1,4 +1,4 @@
-import Poseidon
+import Arith
 import Mathlib.Tactic.LinearCombination
 
 /-! # The field operations of `solmath-fields` compute in `ZMod (2^31 - 1)` -/
@@ -9,6 +9,11 @@ set_option maxHeartbeats 1000000
 
 namespace SolmathFields.Correct
 open Aeneas Aeneas.Std Aeneas.Std.Result
+
+/-- `M31::from_canonical` wraps a caller-guaranteed canonical `x < p` at zero cost. -/
+theorem from_canonical_correct (x : U32) (hx : x.val < p) :
+    ∃ r : m31.M31, m31.M31.from_canonical x = .ok r ∧ r.val < p ∧ r.val = x.val :=
+  ⟨x, rfl, hx, rfl⟩
 
 /-- `M31::reduce` is the canonical remainder of any `u64`. -/
 theorem reduce_correct (x : U64) :
@@ -59,14 +64,67 @@ theorem sub_correct (a b : m31.M31) (ha : a.val < p) (hb : b.val < p) :
   rw [v, sub64 (by rw [e1, cast64]; omega), e1, cast64, Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul,
     ZMod.natCast_self, mul_zero, add_zero]
 
+private theorem xor_p_val (a : m31.M31) (ha : a.val < p) :
+    (UScalar.cast .U64 a ^^^ pU).val = p - a.val := by
+  have h1 : (UScalar.cast .U64 a ^^^ pU).val = (UScalar.cast .U64 a).val ^^^ pU.val := by
+    change (BitVec.xor (UScalar.cast .U64 a).bv pU.bv).toNat = _
+    exact BitVec.toNat_xor _ _
+  rw [h1, cast64, p64_val]
+  have hle : a.val < 2 ^ 31 := by unfold p at ha; omega
+  have hbv : (BitVec.ofNat 31 a.val ^^^ BitVec.allOnes 31).toNat = 2 ^ 31 - 1 - a.val := by
+    rw [BitVec.xor_allOnes, BitVec.toNat_not, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hle]
+  have hbv2 : (BitVec.ofNat 31 a.val ^^^ BitVec.allOnes 31).toNat = a.val ^^^ (2 ^ 31 - 1) := by
+    rw [BitVec.toNat_xor, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hle, BitVec.toNat_allOnes]
+  rw [hbv2] at hbv
+  exact hbv
+
 theorem neg_correct (a : m31.M31) (ha : a.val < p) :
     ∃ r : m31.M31, m31.M31.neg a = .ok r ∧ r.val < p ∧ (r.val : F) = -a.val := by
   unfold m31.M31.neg
   simp only [p64_ok, lift, bind_ok]
-  obtain ⟨r, h, hr, v⟩ := reduce_correct (core.num.U64.wrapping_sub pU (UScalar.cast .U64 a))
+  obtain ⟨r, h, hr, v⟩ := reduce_correct (UScalar.cast .U64 a ^^^ pU)
   refine ⟨r, h, hr, ?_⟩
-  rw [v, sub64 (by rw [cast64, p64_val]; exact ha.le), cast64, p64_val, Nat.cast_sub ha.le, ZMod.natCast_self,
-    zero_sub]
+  rw [v, xor_p_val a ha, Nat.cast_sub ha.le, ZMod.natCast_self, zero_sub]
+
+/-- **`M31::add_wide`** computes `(a + b) mod p` on canonical `u64` inputs. -/
+theorem add_wide_correct (a b : U64) (ha : a.val < p) (hb : b.val < p) :
+    ∃ r : U64, m31.M31.add_wide a b = .ok r ∧ r.val < p ∧ (r.val : F) = a.val + b.val := by
+  have hp : p = 2147483647 := rfl
+  unfold m31.M31.add_wide
+  simp only [p64_ok, lift, bind_ok]
+  have e1 : (core.num.U64.wrapping_add a b).val = a.val + b.val := add64 (by omega)
+  have e2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add a b) pU).val = a.val + b.val + p := by
+    rw [add64 (by rw [e1, p64_val]; omega), e1, p64_val]
+  obtain ⟨y, hy, vy⟩ := modp (core.num.U64.wrapping_add (core.num.U64.wrapping_add a b) pU)
+  refine ⟨y, hy, by rw [vy]; exact Nat.mod_lt _ (by decide), ?_⟩
+  rw [vy, cast_mod, e2, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero]
+
+/-- **`M31::sub_wide`** computes `(a - b) mod p` on canonical `u64` inputs. -/
+theorem sub_wide_correct (a b : U64) (ha : a.val < p) (hb : b.val < p) :
+    ∃ r : U64, m31.M31.sub_wide a b = .ok r ∧ r.val < p ∧ (r.val : F) = a.val - b.val := by
+  have hp : p = 2147483647 := rfl
+  unfold m31.M31.sub_wide
+  simp only [p64_ok, lift, bind_ok]
+  have e0 : (U64.wrapping_mul 2#u64 pU).val = 2 * p := by
+    rw [U64.wrapping_mul_val_eq, size64, p64_val]; decide
+  have e1 : (core.num.U64.wrapping_add a (U64.wrapping_mul 2#u64 pU)).val = a.val + 2 * p := by
+    rw [add64 (by rw [e0]; omega), e0]
+  have e2 : (core.num.U64.wrapping_sub (core.num.U64.wrapping_add a (U64.wrapping_mul 2#u64 pU)) b).val =
+      a.val + 2 * p - b.val := by
+    rw [sub64 (by rw [e1]; omega), e1]
+  obtain ⟨y, hy, vy⟩ := modp (core.num.U64.wrapping_sub (core.num.U64.wrapping_add a (U64.wrapping_mul 2#u64 pU)) b)
+  refine ⟨y, hy, by rw [vy]; exact Nat.mod_lt _ (by decide), ?_⟩
+  rw [vy, cast_mod, e2, Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, mul_zero, add_zero]
+
+/-- **`M31::mul_wide`** computes `(a * b) mod p` on canonical `u64` inputs. -/
+theorem mul_wide_correct (a b : U64) (ha : a.val < p) (hb : b.val < p) :
+    ∃ r : U64, m31.M31.mul_wide a b = .ok r ∧ r.val < p ∧ (r.val : F) = a.val * b.val := by
+  unfold m31.M31.mul_wide
+  simp only [p64_ok, lift, bind_ok]
+  have B : a.val * b.val < 2 ^ 64 := lt_trans (Nat.mul_lt_mul'' ha hb) (by decide)
+  obtain ⟨y, hy, vy⟩ := modp (core.num.U64.wrapping_mul a b)
+  refine ⟨y, hy, by rw [vy]; exact Nat.mod_lt _ (by decide), ?_⟩
+  rw [vy, cast_mod, mul64 B, Nat.cast_mul]
 
 /-! ## The degree-4 tower -/
 
@@ -1027,12 +1085,16 @@ theorem m31_eval_poly_correct (coeffs : Slice m31.M31) (x : m31.M31)
     · rw [cast32 (lt_trans hacc1_lt (by decide))]; exact hacc1_lt
     · rw [cast32 (lt_trans hacc1_lt (by decide))]; exact hacc1_F
 
+#print axioms from_canonical_correct
 #print axioms qm31_mul_correct
 #print axioms sub_correct
 #print axioms reduce_correct
 #print axioms add_correct
 #print axioms neg_correct
 #print axioms mul_correct
+#print axioms add_wide_correct
+#print axioms sub_wide_correct
+#print axioms mul_wide_correct
 #print axioms m31_dot_product_correct
 #print axioms m31_sum_correct
 #print axioms m31_eval_poly_correct

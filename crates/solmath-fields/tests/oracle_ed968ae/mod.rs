@@ -1,0 +1,1842 @@
+//! Goldilocks prime field (`p = 2^64 - 2^32 + 1`), its Plonky3 quadratic
+//! binomial extension `F[X] / (X^2 - 7)` and degree-5 binomial extension
+//! `F[X] / (X^5 - 3)`, and Poseidon2 at widths 8, 12, and 16.
+
+pub mod poseidon2;
+
+/// The Goldilocks prime `2^64 - 2^32 + 1 = 18446744069414584321`.
+pub const P: u64 = 0xFFFF_FFFF_0000_0001;
+
+/// `2^64 - P = 2^32 - 1 = 0xFFFF_FFFF`.
+pub(crate) const EPS: u64 = 0xFFFF_FFFF;
+
+/// Non-residue `W2 = 7` for the quadratic extension `Goldilocks[X] / (X^2 - 7)`.
+pub const W2: Goldilocks = Goldilocks(7);
+
+/// Non-residue `W5 = 3` for the degree-5 extension `Goldilocks[X] / (X^5 - 3)`.
+pub const W5: Goldilocks = Goldilocks(3);
+
+/// Primitive 5th root of unity `ZETA = 3^((P - 1) / 5) mod P` for Frobenius in `GoldilocksExt5`.
+const ZETA: u64 = 0x0e73_6627_a0ae_b983;
+const ZETA2: u64 = 0xdb8e_dc80_2dc0_b266;
+const ZETA3: u64 = 0x02ef_b5c2_a6f3_5241;
+const ZETA4: u64 = 0x130e_0794_8a9d_41d6;
+
+/// Reduce `lo + hi_lo * 2^64 + hi_hi * 2^96` modulo `P`, given `hi_lo < 2^32`
+/// and `hi_hi < 2^32`.
+///
+/// Uses `2^64 = EPS (mod P)` and `2^96 = -1 (mod P)`. Because
+/// `t1 = hi_lo * EPS <= (2^32 - 1)^2 = P - 2^32`, `c = P - t1 >= 2^32`, so a
+/// single comparison `t0 >= c` produces a canonical residue below `P`.
+#[inline(always)]
+pub(crate) const fn reduce_parts(lo: u64, hi_lo: u64, hi_hi: u64) -> u64 {
+    let mut t0 = lo.wrapping_sub(hi_hi);
+    if lo < hi_hi {
+        t0 = t0.wrapping_sub(EPS);
+    }
+    let t1 = hi_lo.wrapping_mul(EPS);
+    let c = P.wrapping_sub(t1);
+    if t0 >= c {
+        t0.wrapping_sub(c)
+    } else {
+        t0.wrapping_add(t1)
+    }
+}
+
+/// Reduce `lo + hi * 2^64` modulo `P` when `hi < 2^32`.
+#[inline(always)]
+pub(crate) const fn reduce_lo_hi(lo: u64, hi: u64) -> u64 {
+    let t1 = hi.wrapping_mul(EPS);
+    let c = P.wrapping_sub(t1);
+    if lo >= c {
+        lo.wrapping_sub(c)
+    } else {
+        lo.wrapping_add(t1)
+    }
+}
+
+/// Canonical `(a + b) mod P` for `a, b < P`.
+#[inline(always)]
+pub(crate) const fn add_raw(a: u64, b: u64) -> u64 {
+    let t = P.wrapping_sub(b);
+    if a >= t {
+        a.wrapping_sub(t)
+    } else {
+        a.wrapping_add(b)
+    }
+}
+
+/// Canonical `(a - b) mod P` for `a, b < P`.
+#[inline(always)]
+pub(crate) const fn sub_raw(a: u64, b: u64) -> u64 {
+    let d = a.wrapping_sub(b);
+    if a < b {
+        d.wrapping_add(P)
+    } else {
+        d
+    }
+}
+
+/// Canonical `(-a) mod P` for `a < P`.
+#[inline(always)]
+pub(crate) const fn neg_raw(a: u64) -> u64 {
+    P.wrapping_sub(a) % P
+}
+
+/// Canonical `(a * b) mod P` for `a, b < P`.
+///
+/// sBPF v3 (`SBPFVersion::V3`) does not enable the PQR instruction class
+/// (`uhmul64`), so `u128` multiplication lowers to a ~52-CU call to `__multi3`.
+/// Computing `lo = a.wrapping_mul(b)` alongside the four 32x32->64 products
+/// keeps the full multiplication inline with zero spills and zero calls.
+#[inline(always)]
+pub(crate) const fn mul_raw(a: u64, b: u64) -> u64 {
+    let lo = a.wrapping_mul(b);
+    let a0 = a & EPS;
+    let a1 = a >> 32u32;
+    let b0 = b & EPS;
+    let b1 = b >> 32u32;
+    let p00 = a0.wrapping_mul(b0);
+    let p01 = a0.wrapping_mul(b1);
+    let p10 = a1.wrapping_mul(b0);
+    let p11 = a1.wrapping_mul(b1);
+    let mid = p01.wrapping_add(p10);
+    let mut hi = p11.wrapping_add(mid >> 32u32);
+    if lo < p00 {
+        hi = hi.wrapping_add(1);
+    }
+    let mut hi_hi = hi >> 32u32;
+    if mid < p01 {
+        hi_hi = hi_hi.wrapping_add(1);
+    }
+    reduce_parts(lo, hi & EPS, hi_hi)
+}
+
+/// Canonical `a^2 mod P` for `a < P`, using four `mul64` instructions and zero
+/// carry branches in the 128-bit product.
+#[inline(always)]
+pub(crate) const fn square_raw(a: u64) -> u64 {
+    let lo = a.wrapping_mul(a);
+    let a0 = a & EPS;
+    let a1 = a >> 32u32;
+    let p00_hi = a0.wrapping_mul(a0) >> 32u32;
+    let p01 = a0.wrapping_mul(a1);
+    let p11 = a1.wrapping_mul(a1);
+    let m = p00_hi.wrapping_add((p01 & EPS) << 1u32);
+    let hi = p11
+        .wrapping_add((p01 >> 32u32) << 1u32)
+        .wrapping_add(m >> 32u32);
+    reduce_parts(lo, hi & EPS, hi >> 32u32)
+}
+
+/// Canonical `(3 * x) mod P` for `x < P`, using `3x = 4x - x`.
+#[inline(always)]
+const fn mul3_raw(x: u64) -> u64 {
+    let x4 = x << 2u32;
+    let lo = x4.wrapping_sub(x);
+    let mut hi = x >> 62u32;
+    if x4 < x {
+        hi = hi.wrapping_sub(1);
+    }
+    reduce_lo_hi(lo, hi)
+}
+
+/// Canonical `(7 * x) mod P` for `x < P`, using `7x = 8x - x`.
+#[inline(always)]
+const fn mul7_raw(x: u64) -> u64 {
+    let x8 = x << 3u32;
+    let lo = x8.wrapping_sub(x);
+    let mut hi = x >> 61u32;
+    if x8 < x {
+        hi = hi.wrapping_sub(1);
+    }
+    reduce_lo_hi(lo, hi)
+}
+
+/// Reduce `s0 + s1 * 2^32 + s2 * 2^64 + s3 * 2^96` modulo `P`, given
+/// `s0, s1, s2, s3 < 2^56`.
+#[inline(always)]
+const fn reduce_4limb(s0: u64, s1: u64, s2: u64, s3: u64) -> u64 {
+    let m1 = s1.wrapping_add(s0 >> 32u32);
+    let lo = (s0 & EPS) | (m1 << 32u32);
+    let m2 = s2.wrapping_add(m1 >> 32u32);
+    let hi_lo = m2 & EPS;
+    let hi_hi = s3.wrapping_add(m2 >> 32u32);
+    let r = reduce_lo_hi(lo, hi_lo);
+    sub_raw(r, hi_hi % P)
+}
+
+/// Reduce a 4-pass unwrapped accumulator `(r0, h1, r1, h2, r2, h3)` representing
+/// `s0 + s1 * 2^32 + s2 * 2^64 + s3 * 2^96` for up to `1_048_576` products.
+#[inline(always)]
+const fn finish_4pass(r0: u64, h1: u64, r1: u64, h2: u64, r2: u64, h3: u64) -> u64 {
+    let s0 = r0.wrapping_sub(h1 << 32u32);
+    let s1 = h1.wrapping_add(r1.wrapping_sub(h2 << 32u32));
+    let s2 = h2.wrapping_add(r2.wrapping_sub(h3 << 32u32));
+    reduce_4limb(s0, s1, s2, h3)
+}
+
+/// Inner product of a chunk of up to `1_048_576` canonical `Goldilocks` pairs
+/// using four zero-carry 32-bit `ldxw` passes and a single final reduction.
+#[inline(never)]
+fn dot_chunk(a: &[Goldilocks], b: &[Goldilocks]) -> u64 {
+    let mut r0 = 0u64;
+    let mut h1 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0 as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[1].0 as u32 as u64).wrapping_mul(pb[1].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[2].0 as u32 as u64).wrapping_mul(pb[2].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[3].0 as u32 as u64).wrapping_mul(pb[3].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0 as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+
+    let mut r1 = 0u64;
+    let mut h2 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0 as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0 as u32 as u64).wrapping_mul(pb[1].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0 as u32 as u64).wrapping_mul(pb[2].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0 as u32 as u64).wrapping_mul(pb[3].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0 as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0 >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0 >> 32u32).wrapping_mul(pb[1].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0 >> 32u32).wrapping_mul(pb[2].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0 >> 32u32).wrapping_mul(pb[3].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0 >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+
+    let mut r2 = 0u64;
+    let mut h3 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0 >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[1].0 >> 32u32).wrapping_mul(pb[1].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[2].0 >> 32u32).wrapping_mul(pb[2].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[3].0 >> 32u32).wrapping_mul(pb[3].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0 >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+
+    finish_4pass(r0, h1, r1, h2, r2, h3)
+}
+
+/// Fixed 3-term inner product with one final reduction.
+#[inline(always)]
+const fn dot3_raw(a: [u64; 3], b: [u64; 3]) -> u64 {
+    let mut r0 = 0u64;
+    let mut h1 = 0u64;
+    let mut r1 = 0u64;
+    let mut h2 = 0u64;
+    let mut r2 = 0u64;
+    let mut h3 = 0u64;
+    let mut i = 0usize;
+    while i < 3 {
+        let a0 = a[i] & EPS;
+        let a1 = a[i] >> 32u32;
+        let b0 = b[i] & EPS;
+        let b1 = b[i] >> 32u32;
+        let p00 = a0.wrapping_mul(b0);
+        let p01 = a0.wrapping_mul(b1);
+        let p10 = a1.wrapping_mul(b0);
+        let p11 = a1.wrapping_mul(b1);
+        r0 = r0.wrapping_add(p00);
+        h1 = h1.wrapping_add(p00 >> 32u32);
+        r1 = r1.wrapping_add(p01).wrapping_add(p10);
+        h2 = h2.wrapping_add(p01 >> 32u32).wrapping_add(p10 >> 32u32);
+        r2 = r2.wrapping_add(p11);
+        h3 = h3.wrapping_add(p11 >> 32u32);
+        i = i.wrapping_add(1);
+    }
+    finish_4pass(r0, h1, r1, h2, r2, h3)
+}
+
+/// Fixed 5-term inner product with one final reduction.
+#[inline(always)]
+const fn dot5_raw(a: [u64; 5], b: [u64; 5]) -> u64 {
+    let mut r0 = 0u64;
+    let mut h1 = 0u64;
+    let mut r1 = 0u64;
+    let mut h2 = 0u64;
+    let mut r2 = 0u64;
+    let mut h3 = 0u64;
+    let mut i = 0usize;
+    while i < 5 {
+        let a0 = a[i] & EPS;
+        let a1 = a[i] >> 32u32;
+        let b0 = b[i] & EPS;
+        let b1 = b[i] >> 32u32;
+        let p00 = a0.wrapping_mul(b0);
+        let p01 = a0.wrapping_mul(b1);
+        let p10 = a1.wrapping_mul(b0);
+        let p11 = a1.wrapping_mul(b1);
+        r0 = r0.wrapping_add(p00);
+        h1 = h1.wrapping_add(p00 >> 32u32);
+        r1 = r1.wrapping_add(p01).wrapping_add(p10);
+        h2 = h2.wrapping_add(p01 >> 32u32).wrapping_add(p10 >> 32u32);
+        r2 = r2.wrapping_add(p11);
+        h3 = h3.wrapping_add(p11 >> 32u32);
+        i = i.wrapping_add(1);
+    }
+    finish_4pass(r0, h1, r1, h2, r2, h3)
+}
+
+/// An element of Goldilocks, always stored canonically in `[0, P)`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[repr(transparent)]
+pub struct Goldilocks(pub(crate) u64);
+
+#[allow(clippy::should_implement_trait)]
+impl Goldilocks {
+    /// Additive identity (`0`).
+    pub const ZERO: Self = Self(0);
+    /// Multiplicative identity (`1`).
+    pub const ONE: Self = Self(1);
+
+    /// Accept an integer already below `P`; `None` otherwise.
+    #[inline(always)]
+    pub const fn new(x: u64) -> Option<Self> {
+        if x < P {
+            Some(Self(x))
+        } else {
+            None
+        }
+    }
+
+    /// Reduce any `u64` modulo `P`.
+    #[inline(always)]
+    pub const fn reduce(x: u64) -> Self {
+        Self(x % P)
+    }
+
+    /// The canonical integer, below `P`.
+    #[inline(always)]
+    pub const fn get(self) -> u64 {
+        self.0
+    }
+
+    /// Field addition `(self + rhs) mod P`.
+    #[inline(always)]
+    pub const fn add(self, rhs: Self) -> Self {
+        Self(add_raw(self.0, rhs.0))
+    }
+
+    /// Field subtraction `(self - rhs) mod P`.
+    #[inline(always)]
+    pub const fn sub(self, rhs: Self) -> Self {
+        Self(sub_raw(self.0, rhs.0))
+    }
+
+    /// Field additive inverse `(-self) mod P`.
+    #[inline(always)]
+    pub const fn neg(self) -> Self {
+        Self(neg_raw(self.0))
+    }
+
+    /// Field multiplication `(self * rhs) mod P`.
+    #[inline(always)]
+    pub const fn mul(self, rhs: Self) -> Self {
+        Self(mul_raw(self.0, rhs.0))
+    }
+
+    /// Field squaring `self^2 mod P`.
+    #[inline(always)]
+    pub const fn square(self) -> Self {
+        Self(square_raw(self.0))
+    }
+
+    /// Field exponentiation `self^exp mod P` by binary square-and-multiply.
+    ///
+    /// ```
+    /// use solmath_fields::Goldilocks;
+    /// assert_eq!(Goldilocks::reduce(3).pow(5).get(), 243);
+    /// ```
+    pub fn pow(self, mut exp: u64) -> Self {
+        let mut acc = 1u64;
+        let mut base = self.0;
+        while exp > 0 {
+            if (exp & 1) != 0 {
+                acc = mul_raw(acc, base);
+            }
+            exp >>= 1u32;
+            if exp > 0 {
+                base = square_raw(base);
+            }
+        }
+        Self(acc)
+    }
+
+    /// Multiplicative inverse, or `None` for zero.
+    ///
+    /// Uses a fixed 72-operation addition chain for
+    /// `P - 2 = 2^64 - 2^32 - 1 = ((2^31 - 1) * (2^32 + 1)) * 2 + 1`
+    /// (63 squarings and 9 multiplications) with no data-dependent branches on
+    /// nonzero inputs.
+    pub fn try_inv(self) -> Option<Self> {
+        if self.0 == 0 {
+            return None;
+        }
+        let x = self.0;
+        let a2 = mul_raw(square_raw(x), x); // x^(2^2 - 1)
+        let a3 = mul_raw(square_raw(a2), x); // x^(2^3 - 1)
+        let a6 = mul_raw(pow2_raw(a3, 3), a3); // x^(2^6 - 1)
+        let a12 = mul_raw(pow2_raw(a6, 6), a6); // x^(2^12 - 1)
+        let a24 = mul_raw(pow2_raw(a12, 12), a12); // x^(2^24 - 1)
+        let a30 = mul_raw(pow2_raw(a24, 6), a6); // x^(2^30 - 1)
+        let a31 = mul_raw(square_raw(a30), x); // x^(2^31 - 1)
+        let b = mul_raw(pow2_raw(a31, 32), a31); // x^((2^31 - 1) * (2^32 + 1))
+        Some(Self(mul_raw(square_raw(b), x))) // x^(P - 2)
+    }
+
+    /// Inner product over the common length of `a` and `b`.
+    ///
+    /// Processes chunks of up to `1_048_576` terms with four zero-carry 32-bit
+    /// passes and one reduction per chunk.
+    ///
+    /// ```
+    /// use solmath_fields::Goldilocks;
+    /// let a = [Goldilocks::reduce(2), Goldilocks::reduce(3)];
+    /// let b = [Goldilocks::reduce(4), Goldilocks::reduce(5)];
+    /// assert_eq!(Goldilocks::dot_product(&a, &b).get(), 23);
+    /// ```
+    pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
+        let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut a = &a[..n];
+        let mut b = &b[..n];
+        let mut acc = 0u64;
+        while !a.is_empty() && !b.is_empty() {
+            let chunk = if a.len() > 1_048_576 {
+                1_048_576
+            } else {
+                a.len()
+            };
+            let part = dot_chunk(&a[..chunk], &b[..chunk]);
+            acc = add_raw(acc, part);
+            a = &a[chunk..];
+            b = &b[chunk..];
+        }
+        Self(acc)
+    }
+
+    /// Sum of a slice with one modular reduction per `1_048_576` terms.
+    ///
+    /// Accumulates low and high 32-bit halves in two zero-carry passes; within
+    /// each chunk both accumulators stay below `2^52 < 2^64`.
+    ///
+    /// ```
+    /// use solmath_fields::Goldilocks;
+    /// let xs = [Goldilocks::reduce(10), Goldilocks::reduce(20), Goldilocks::reduce(30)];
+    /// assert_eq!(Goldilocks::sum(&xs).get(), 60);
+    /// ```
+    pub fn sum(mut xs: &[Self]) -> Self {
+        let mut acc = 0u64;
+        while !xs.is_empty() {
+            let chunk_len = if xs.len() > 1_048_576 {
+                1_048_576
+            } else {
+                xs.len()
+            };
+            let chunk = &xs[..chunk_len];
+            let mut s_lo = 0u64;
+            let mut s = chunk;
+            while s.len() >= 8 {
+                s_lo = s_lo
+                    .wrapping_add(s[0].0 as u32 as u64)
+                    .wrapping_add(s[1].0 as u32 as u64)
+                    .wrapping_add(s[2].0 as u32 as u64)
+                    .wrapping_add(s[3].0 as u32 as u64)
+                    .wrapping_add(s[4].0 as u32 as u64)
+                    .wrapping_add(s[5].0 as u32 as u64)
+                    .wrapping_add(s[6].0 as u32 as u64)
+                    .wrapping_add(s[7].0 as u32 as u64);
+                s = &s[8..];
+            }
+            while !s.is_empty() {
+                s_lo = s_lo.wrapping_add(s[0].0 as u32 as u64);
+                s = &s[1..];
+            }
+            let mut s_hi = 0u64;
+            let mut s = chunk;
+            while s.len() >= 8 {
+                s_hi = s_hi
+                    .wrapping_add(s[0].0 >> 32u32)
+                    .wrapping_add(s[1].0 >> 32u32)
+                    .wrapping_add(s[2].0 >> 32u32)
+                    .wrapping_add(s[3].0 >> 32u32)
+                    .wrapping_add(s[4].0 >> 32u32)
+                    .wrapping_add(s[5].0 >> 32u32)
+                    .wrapping_add(s[6].0 >> 32u32)
+                    .wrapping_add(s[7].0 >> 32u32);
+                s = &s[8..];
+            }
+            while !s.is_empty() {
+                s_hi = s_hi.wrapping_add(s[0].0 >> 32u32);
+                s = &s[1..];
+            }
+            let part = reduce_4limb(s_lo, s_hi, 0, 0);
+            acc = add_raw(acc, part);
+            xs = &xs[chunk_len..];
+        }
+        Self(acc)
+    }
+
+    /// Evaluate `coeffs[0] + coeffs[1] * x + ... + coeffs[n - 1] * x^(n - 1)`
+    /// via degree-4 Horner with 4-pass `ldxw` accumulation. Returns `ZERO` for
+    /// an empty slice.
+    ///
+    /// ```
+    /// use solmath_fields::Goldilocks;
+    /// let coeffs = [Goldilocks::reduce(1), Goldilocks::reduce(2), Goldilocks::reduce(3)];
+    /// assert_eq!(Goldilocks::eval_poly(&coeffs, Goldilocks::reduce(5)).get(), 86);
+    /// ```
+    #[inline(never)]
+    pub fn eval_poly(coeffs: &[Self], x: Self) -> Self {
+        let xv = x.0;
+        let x2 = square_raw(xv);
+        let x3 = mul_raw(x2, xv);
+        let x4 = square_raw(x2);
+        let xs = [xv, x2, x3, x4];
+        let mut acc = 0u64;
+        let mut rem = coeffs;
+        while rem.len() >= 4 {
+            let base = rem.len().wrapping_sub(4);
+            let ch = &rem[base..];
+            let al = acc & EPS;
+            let ah = acc >> 32u32;
+
+            let p0 = al.wrapping_mul(xs[3] as u32 as u64);
+            let p1 = (ch[3].0 as u32 as u64).wrapping_mul(xs[2] as u32 as u64);
+            let p2 = (ch[2].0 as u32 as u64).wrapping_mul(xs[1] as u32 as u64);
+            let p3 = (ch[1].0 as u32 as u64).wrapping_mul(xs[0] as u32 as u64);
+            let r0 = p0.wrapping_add(p1).wrapping_add(p2).wrapping_add(p3);
+            let h1 = (p0 >> 32u32)
+                .wrapping_add(p1 >> 32u32)
+                .wrapping_add(p2 >> 32u32)
+                .wrapping_add(p3 >> 32u32);
+
+            let mut r1 = 0u64;
+            let mut h2 = 0u64;
+            let q = al.wrapping_mul(xs[3] >> 32u32);
+            r1 = r1.wrapping_add(q);
+            h2 = h2.wrapping_add(q >> 32u32);
+            let q = ah.wrapping_mul(xs[3] as u32 as u64);
+            r1 = r1.wrapping_add(q);
+            h2 = h2.wrapping_add(q >> 32u32);
+            let q = (ch[3].0 as u32 as u64).wrapping_mul(xs[2] >> 32u32);
+            r1 = r1.wrapping_add(q);
+            h2 = h2.wrapping_add(q >> 32u32);
+            let q = (ch[3].0 >> 32u32).wrapping_mul(xs[2] as u32 as u64);
+            r1 = r1.wrapping_add(q);
+            h2 = h2.wrapping_add(q >> 32u32);
+            let q = (ch[2].0 as u32 as u64).wrapping_mul(xs[1] >> 32u32);
+            r1 = r1.wrapping_add(q);
+            h2 = h2.wrapping_add(q >> 32u32);
+            let q = (ch[2].0 >> 32u32).wrapping_mul(xs[1] as u32 as u64);
+            r1 = r1.wrapping_add(q);
+            h2 = h2.wrapping_add(q >> 32u32);
+            let q = (ch[1].0 as u32 as u64).wrapping_mul(xs[0] >> 32u32);
+            r1 = r1.wrapping_add(q);
+            h2 = h2.wrapping_add(q >> 32u32);
+            let q = (ch[1].0 >> 32u32).wrapping_mul(xs[0] as u32 as u64);
+            r1 = r1.wrapping_add(q);
+            h2 = h2.wrapping_add(q >> 32u32);
+
+            let u0 = ah.wrapping_mul(xs[3] >> 32u32);
+            let u1 = (ch[3].0 >> 32u32).wrapping_mul(xs[2] >> 32u32);
+            let u2 = (ch[2].0 >> 32u32).wrapping_mul(xs[1] >> 32u32);
+            let u3 = (ch[1].0 >> 32u32).wrapping_mul(xs[0] >> 32u32);
+            let r2 = u0.wrapping_add(u1).wrapping_add(u2).wrapping_add(u3);
+            let h3 = (u0 >> 32u32)
+                .wrapping_add(u1 >> 32u32)
+                .wrapping_add(u2 >> 32u32)
+                .wrapping_add(u3 >> 32u32);
+
+            acc = add_raw(finish_4pass(r0, h1, r1, h2, r2, h3), ch[0].0);
+            rem = &rem[..base];
+        }
+        while !rem.is_empty() {
+            let last = rem.len().wrapping_sub(1);
+            acc = add_raw(mul_raw(acc, xv), rem[last].0);
+            rem = &rem[..last];
+        }
+        Self(acc)
+    }
+
+    /// Invert every element of `vals` in place using Montgomery's trick and
+    /// caller-provided `scratch` (which must have length at least `vals.len()`).
+    ///
+    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
+    /// or if any entry of `vals` is zero.
+    ///
+    /// ```
+    /// use solmath_fields::Goldilocks;
+    /// let orig = [Goldilocks::reduce(3), Goldilocks::reduce(7)];
+    /// let mut vals = orig;
+    /// let mut scratch = [Goldilocks::ZERO; 2];
+    /// assert!(Goldilocks::batch_inv(&mut vals, &mut scratch));
+    /// assert_eq!(orig[0].mul(vals[0]), Goldilocks::ONE);
+    /// assert_eq!(orig[1].mul(vals[1]), Goldilocks::ONE);
+    /// ```
+    pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
+        let n = vals.len();
+        if n == 0 {
+            return true;
+        }
+        if scratch.len() < n {
+            return false;
+        }
+        let scratch = &mut scratch[..n];
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            scratch[i] = Self(acc);
+            acc = mul_raw(acc, vals[i].0);
+            i = i.wrapping_add(1);
+        }
+        let mut inv = match Self(acc).try_inv() {
+            Some(v) => v.0,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let cur = vals[j].0;
+            vals[j] = Self(mul_raw(scratch[j].0, inv));
+            inv = mul_raw(inv, cur);
+        }
+        true
+    }
+
+    /// Decode eight little-endian bytes, rejecting values that are not below `P`.
+    #[inline(always)]
+    pub const fn from_le_bytes(b: [u8; 8]) -> Option<Self> {
+        Self::new(u64::from_le_bytes(b))
+    }
+
+    /// Encode the canonical residue as eight little-endian bytes.
+    #[inline(always)]
+    pub const fn to_le_bytes(self) -> [u8; 8] {
+        self.0.to_le_bytes()
+    }
+}
+
+#[inline(never)]
+fn pow2_raw(mut x: u64, mut k: usize) -> u64 {
+    while k >= 2 {
+        x = square_raw(x);
+        x = square_raw(x);
+        k = k.wrapping_sub(2);
+    }
+    if k != 0 {
+        x = square_raw(x);
+    }
+    x
+}
+
+/// Quadratic binomial extension `Goldilocks[X] / (X^2 - 7)`, matching Plonky3's
+/// `BinomialExtensionField<Goldilocks, 2>`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[repr(transparent)]
+pub struct GoldilocksExt2(pub(crate) [u64; 2]);
+
+/// Alias for [`GoldilocksExt2`].
+pub type Ext2 = GoldilocksExt2;
+
+#[allow(clippy::should_implement_trait)]
+impl GoldilocksExt2 {
+    /// Additive identity (`0`).
+    pub const ZERO: Self = Self([0; 2]);
+    /// Multiplicative identity (`1`).
+    pub const ONE: Self = Self([1, 0]);
+
+    /// Build from the coordinates of `1, X`.
+    #[inline(always)]
+    pub const fn new(a: Goldilocks, b: Goldilocks) -> Self {
+        Self([a.0, b.0])
+    }
+
+    /// The coordinates of `1, X`.
+    #[inline(always)]
+    pub const fn coords(self) -> [Goldilocks; 2] {
+        [Goldilocks(self.0[0]), Goldilocks(self.0[1])]
+    }
+
+    /// Embed a base-field `Goldilocks` element into `GoldilocksExt2`.
+    #[inline(always)]
+    pub const fn from_base(v: Goldilocks) -> Self {
+        Self([v.0, 0])
+    }
+
+    /// Extension-field addition.
+    #[inline(always)]
+    pub const fn add(self, r: Self) -> Self {
+        Self([add_raw(self.0[0], r.0[0]), add_raw(self.0[1], r.0[1])])
+    }
+
+    /// Extension-field subtraction.
+    #[inline(always)]
+    pub const fn sub(self, r: Self) -> Self {
+        Self([sub_raw(self.0[0], r.0[0]), sub_raw(self.0[1], r.0[1])])
+    }
+
+    /// Extension-field additive inverse.
+    #[inline(always)]
+    pub const fn neg(self) -> Self {
+        Self([neg_raw(self.0[0]), neg_raw(self.0[1])])
+    }
+
+    /// Multiplication in `Goldilocks[X] / (X^2 - 7)` via Karatsuba (three base
+    /// multiplications and a shift-subtract multiply by `7`).
+    #[inline(always)]
+    pub const fn mul(self, r: Self) -> Self {
+        let a0 = self.0[0];
+        let a1 = self.0[1];
+        let b0 = r.0[0];
+        let b1 = r.0[1];
+        let v0 = mul_raw(a0, b0);
+        let v1 = mul_raw(a1, b1);
+        let sa = add_raw(a0, a1);
+        let sb = add_raw(b0, b1);
+        let v2 = mul_raw(sa, sb);
+        let c0 = add_raw(v0, mul7_raw(v1));
+        let c1 = sub_raw(sub_raw(v2, v0), v1);
+        Self([c0, c1])
+    }
+
+    /// Squaring in `Goldilocks[X] / (X^2 - 7)`: `(a0^2 + 7 a1^2, 2 a0 a1)`.
+    #[inline(always)]
+    pub const fn square(self) -> Self {
+        let a0 = self.0[0];
+        let a1 = self.0[1];
+        let s0 = square_raw(a0);
+        let s1 = square_raw(a1);
+        let p = mul_raw(a0, a1);
+        let c0 = add_raw(s0, mul7_raw(s1));
+        let c1 = add_raw(p, p);
+        Self([c0, c1])
+    }
+
+    /// Multiply each coordinate by a base-field `Goldilocks` scalar.
+    #[inline(always)]
+    pub const fn mul_base(self, r: Goldilocks) -> Self {
+        Self([mul_raw(self.0[0], r.0), mul_raw(self.0[1], r.0)])
+    }
+
+    /// Multiplicative inverse, or `None` for zero.
+    ///
+    /// Computes `(a0 - a1 X) / (a0^2 - 7 a1^2)` with one base-field inversion.
+    pub fn try_inv(self) -> Option<Self> {
+        let a0 = self.0[0];
+        let a1 = self.0[1];
+        let norm = sub_raw(square_raw(a0), mul7_raw(square_raw(a1)));
+        let inv = match Goldilocks(norm).try_inv() {
+            Some(v) => v.0,
+            None => return None,
+        };
+        let c0 = mul_raw(a0, inv);
+        let c1 = mul_raw(neg_raw(a1), inv);
+        Some(Self([c0, c1]))
+    }
+
+    /// Inner product of an extension slice with a base-field slice over their
+    /// common length.
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt2};
+    /// let e = GoldilocksExt2::new(Goldilocks::reduce(1), Goldilocks::reduce(2));
+    /// assert_eq!(GoldilocksExt2::dot_base(&[e], &[Goldilocks::reduce(5)]), e.mul_base(Goldilocks::reduce(5)));
+    /// ```
+    pub fn dot_base(a: &[Self], b: &[Goldilocks]) -> Self {
+        let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut a = &a[..n];
+        let mut b = &b[..n];
+        let mut c0 = 0u64;
+        let mut c1 = 0u64;
+        while !a.is_empty() && !b.is_empty() {
+            let chunk = if a.len() > 1_048_576 {
+                1_048_576
+            } else {
+                a.len()
+            };
+            let (p0, p1) = ext2_dot_base_chunk(&a[..chunk], &b[..chunk]);
+            c0 = add_raw(c0, p0);
+            c1 = add_raw(c1, p1);
+            a = &a[chunk..];
+            b = &b[chunk..];
+        }
+        Self([c0, c1])
+    }
+
+    /// Inner product of two extension slices over their common length,
+    /// accumulating the three unreduced degree coefficients per chunk and
+    /// applying `X^2 = 7` once per chunk.
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt2};
+    /// let x = GoldilocksExt2::new(Goldilocks::reduce(1), Goldilocks::reduce(2));
+    /// let y = GoldilocksExt2::new(Goldilocks::reduce(3), Goldilocks::reduce(4));
+    /// assert_eq!(GoldilocksExt2::dot_product(&[x], &[y]), x.mul(y));
+    /// ```
+    pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
+        let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut a = &a[..n];
+        let mut b = &b[..n];
+        let mut c0 = 0u64;
+        let mut c1 = 0u64;
+        while !a.is_empty() && !b.is_empty() {
+            let chunk = if a.len() > 524_288 { 524_288 } else { a.len() };
+            let (p0, p1) = ext2_dot_chunk(&a[..chunk], &b[..chunk]);
+            c0 = add_raw(c0, p0);
+            c1 = add_raw(c1, p1);
+            a = &a[chunk..];
+            b = &b[chunk..];
+        }
+        Self([c0, c1])
+    }
+
+    /// Invert every element of `vals` in place using norm-based Montgomery
+    /// batch inversion and caller-provided `scratch` (length at least
+    /// `vals.len()`).
+    ///
+    /// Reduces all inversions to a single base-field `Goldilocks::try_inv`.
+    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
+    /// or if any entry of `vals` is zero.
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt2};
+    /// let e = GoldilocksExt2::new(Goldilocks::reduce(1), Goldilocks::reduce(2));
+    /// let mut vals = [e];
+    /// let mut scratch = [GoldilocksExt2::ZERO; 1];
+    /// assert!(GoldilocksExt2::batch_inv(&mut vals, &mut scratch));
+    /// assert_eq!(e.mul(vals[0]), GoldilocksExt2::ONE);
+    /// ```
+    pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
+        let n = vals.len();
+        if n == 0 {
+            return true;
+        }
+        if scratch.len() < n {
+            return false;
+        }
+        let scratch = &mut scratch[..n];
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            let a0 = vals[i].0[0];
+            let a1 = vals[i].0[1];
+            let norm = sub_raw(square_raw(a0), mul7_raw(square_raw(a1)));
+            scratch[i] = Self([acc, norm]);
+            acc = mul_raw(acc, norm);
+            i = i.wrapping_add(1);
+        }
+        let mut inv_acc = match Goldilocks(acc).try_inv() {
+            Some(v) => v.0,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let prefix = scratch[j].0[0];
+            let norm = scratch[j].0[1];
+            let inv = mul_raw(prefix, inv_acc);
+            inv_acc = mul_raw(inv_acc, norm);
+            let a0 = vals[j].0[0];
+            let a1 = vals[j].0[1];
+            vals[j] = Self([mul_raw(a0, inv), mul_raw(neg_raw(a1), inv)]);
+        }
+        true
+    }
+
+    /// Evaluate `coeffs[0] + coeffs[1] * x + ... + coeffs[n - 1] * x^(n - 1)`
+    /// via Horner's method. Returns `ZERO` for an empty slice.
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt2};
+    /// let c0 = GoldilocksExt2::from_base(Goldilocks::reduce(1));
+    /// let c1 = GoldilocksExt2::from_base(Goldilocks::reduce(2));
+    /// let x = GoldilocksExt2::from_base(Goldilocks::reduce(5));
+    /// assert_eq!(GoldilocksExt2::eval_poly(&[c0, c1], x), GoldilocksExt2::from_base(Goldilocks::reduce(11)));
+    /// ```
+    #[inline(never)]
+    pub fn eval_poly(coeffs: &[Self], x: Self) -> Self {
+        let mut acc = Self::ZERO;
+        let mut i = coeffs.len();
+        while i > 0 {
+            i = i.wrapping_sub(1);
+            acc = acc.mul(x).add(coeffs[i]);
+        }
+        acc
+    }
+
+    /// Decode 16 little-endian bytes, rejecting non-canonical limbs.
+    #[inline(always)]
+    pub const fn from_le_bytes(b: &[u8; 16]) -> Option<Self> {
+        let a = u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
+        let c = u64::from_le_bytes([b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]]);
+        if a < P && c < P {
+            Some(Self([a, c]))
+        } else {
+            None
+        }
+    }
+
+    /// Encode the two canonical coordinates as 16 little-endian bytes.
+    #[inline(always)]
+    pub fn to_le_bytes(self) -> [u8; 16] {
+        let mut out = [0u8; 16];
+        out[0..8].copy_from_slice(&self.0[0].to_le_bytes());
+        out[8..16].copy_from_slice(&self.0[1].to_le_bytes());
+        out
+    }
+}
+
+/// Accumulate `sum(a[i].0[k] * b[i].0)` for one coordinate `k` of `Ext2` (up to `1_048_576` terms).
+#[inline(never)]
+fn ext2_dot_coord_base(a: &[GoldilocksExt2], b: &[Goldilocks], k: usize) -> u64 {
+    if k >= 2 {
+        return 0;
+    }
+    let mut r0 = 0u64;
+    let mut h1 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[k] as u32 as u64).wrapping_mul(pb[1].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[k] as u32 as u64).wrapping_mul(pb[2].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[k] as u32 as u64).wrapping_mul(pb[3].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut r1 = 0u64;
+    let mut h2 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[k] as u32 as u64).wrapping_mul(pb[1].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[k] as u32 as u64).wrapping_mul(pb[2].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[k] as u32 as u64).wrapping_mul(pb[3].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[k] >> 32u32).wrapping_mul(pb[1].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[k] >> 32u32).wrapping_mul(pb[2].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[k] >> 32u32).wrapping_mul(pb[3].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut r2 = 0u64;
+    let mut h3 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[k] >> 32u32).wrapping_mul(pb[1].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[k] >> 32u32).wrapping_mul(pb[2].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[k] >> 32u32).wrapping_mul(pb[3].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    finish_4pass(r0, h1, r1, h2, r2, h3)
+}
+
+#[inline(never)]
+fn ext2_dot_base_chunk(a: &[GoldilocksExt2], b: &[Goldilocks]) -> (u64, u64) {
+    (ext2_dot_coord_base(a, b, 0), ext2_dot_coord_base(a, b, 1))
+}
+
+/// Accumulate `sum(a[i].0[ka] * b[i].0[kb])` over a chunk of `Ext2` pairs.
+#[inline(never)]
+fn ext2_dot_pair(a: &[GoldilocksExt2], b: &[GoldilocksExt2], ka: usize, kb: usize) -> u64 {
+    if ka >= 2 || kb >= 2 {
+        return 0;
+    }
+    let mut r0 = 0u64;
+    let mut h1 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[ka] as u32 as u64).wrapping_mul(pb[1].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[ka] as u32 as u64).wrapping_mul(pb[2].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[ka] as u32 as u64).wrapping_mul(pb[3].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut r1 = 0u64;
+    let mut h2 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[ka] as u32 as u64).wrapping_mul(pb[1].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[ka] as u32 as u64).wrapping_mul(pb[2].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[ka] as u32 as u64).wrapping_mul(pb[3].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[ka] >> 32u32).wrapping_mul(pb[1].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[ka] >> 32u32).wrapping_mul(pb[2].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[ka] >> 32u32).wrapping_mul(pb[3].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut r2 = 0u64;
+    let mut h3 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[ka] >> 32u32).wrapping_mul(pb[1].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[ka] >> 32u32).wrapping_mul(pb[2].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[ka] >> 32u32).wrapping_mul(pb[3].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    finish_4pass(r0, h1, r1, h2, r2, h3)
+}
+
+#[inline(never)]
+fn ext2_dot_chunk(a: &[GoldilocksExt2], b: &[GoldilocksExt2]) -> (u64, u64) {
+    let d0 = ext2_dot_pair(a, b, 0, 0);
+    let d2 = ext2_dot_pair(a, b, 1, 1);
+    let d1a = ext2_dot_pair(a, b, 0, 1);
+    let d1b = ext2_dot_pair(a, b, 1, 0);
+    (add_raw(d0, mul7_raw(d2)), add_raw(d1a, d1b))
+}
+
+/// Degree-5 binomial extension `Goldilocks[X] / (X^5 - 3)`, matching Plonky3's
+/// `BinomialExtensionField<Goldilocks, 5>`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[repr(transparent)]
+pub struct GoldilocksExt5(pub(crate) [u64; 5]);
+
+/// Alias for [`GoldilocksExt5`].
+pub type Ext5 = GoldilocksExt5;
+
+#[allow(clippy::should_implement_trait)]
+impl GoldilocksExt5 {
+    /// Additive identity (`0`).
+    pub const ZERO: Self = Self([0; 5]);
+    /// Multiplicative identity (`1`).
+    pub const ONE: Self = Self([1, 0, 0, 0, 0]);
+
+    /// Build from the coordinates of `1, X, X^2, X^3, X^4`.
+    #[inline(always)]
+    pub const fn new(
+        a: Goldilocks,
+        b: Goldilocks,
+        c: Goldilocks,
+        d: Goldilocks,
+        e: Goldilocks,
+    ) -> Self {
+        Self([a.0, b.0, c.0, d.0, e.0])
+    }
+
+    /// The coordinates of `1, X, X^2, X^3, X^4`.
+    #[inline(always)]
+    pub const fn coords(self) -> [Goldilocks; 5] {
+        [
+            Goldilocks(self.0[0]),
+            Goldilocks(self.0[1]),
+            Goldilocks(self.0[2]),
+            Goldilocks(self.0[3]),
+            Goldilocks(self.0[4]),
+        ]
+    }
+
+    /// Embed a base-field `Goldilocks` element into `GoldilocksExt5`.
+    #[inline(always)]
+    pub const fn from_base(v: Goldilocks) -> Self {
+        Self([v.0, 0, 0, 0, 0])
+    }
+
+    /// Extension-field addition.
+    #[inline(always)]
+    pub const fn add(self, r: Self) -> Self {
+        Self([
+            add_raw(self.0[0], r.0[0]),
+            add_raw(self.0[1], r.0[1]),
+            add_raw(self.0[2], r.0[2]),
+            add_raw(self.0[3], r.0[3]),
+            add_raw(self.0[4], r.0[4]),
+        ])
+    }
+
+    /// Extension-field subtraction.
+    #[inline(always)]
+    pub const fn sub(self, r: Self) -> Self {
+        Self([
+            sub_raw(self.0[0], r.0[0]),
+            sub_raw(self.0[1], r.0[1]),
+            sub_raw(self.0[2], r.0[2]),
+            sub_raw(self.0[3], r.0[3]),
+            sub_raw(self.0[4], r.0[4]),
+        ])
+    }
+
+    /// Extension-field additive inverse.
+    #[inline(always)]
+    pub const fn neg(self) -> Self {
+        Self([
+            neg_raw(self.0[0]),
+            neg_raw(self.0[1]),
+            neg_raw(self.0[2]),
+            neg_raw(self.0[3]),
+            neg_raw(self.0[4]),
+        ])
+    }
+
+    /// Multiplication in `Goldilocks[X] / (X^5 - 3)` with pre-scaled `3 * b`
+    /// coordinates and one lazy reduction per output coordinate.
+    #[inline(always)]
+    pub const fn mul(self, r: Self) -> Self {
+        let a = self.0;
+        let b0 = r.0[0];
+        let b1 = r.0[1];
+        let b2 = r.0[2];
+        let b3 = r.0[3];
+        let b4 = r.0[4];
+        let tb1 = mul3_raw(b1);
+        let tb2 = mul3_raw(b2);
+        let tb3 = mul3_raw(b3);
+        let tb4 = mul3_raw(b4);
+        let c0 = dot5_raw(a, [b0, tb4, tb3, tb2, tb1]);
+        let c1 = dot5_raw(a, [b1, b0, tb4, tb3, tb2]);
+        let c2 = dot5_raw(a, [b2, b1, b0, tb4, tb3]);
+        let c3 = dot5_raw(a, [b3, b2, b1, b0, tb4]);
+        let c4 = dot5_raw(a, [b4, b3, b2, b1, b0]);
+        Self([c0, c1, c2, c3, c4])
+    }
+
+    /// Squaring in `Goldilocks[X] / (X^5 - 3)` with 15 products and 5 reductions.
+    #[inline(always)]
+    pub const fn square(self) -> Self {
+        let a0 = self.0[0];
+        let a1 = self.0[1];
+        let a2 = self.0[2];
+        let a3 = self.0[3];
+        let a4 = self.0[4];
+        let d0 = add_raw(a0, a0);
+        let d1 = add_raw(a1, a1);
+        let d2 = add_raw(a2, a2);
+        let d3 = add_raw(a3, a3);
+        let t3 = mul3_raw(a3);
+        let t4 = mul3_raw(a4);
+        let c0 = dot3_raw([a0, d1, d2], [a0, t4, t3]);
+        let c1 = dot3_raw([d0, d2, a3], [a1, t4, t3]);
+        let c2 = dot3_raw([d0, a1, d3], [a2, a1, t4]);
+        let c3 = dot3_raw([d0, d1, a4], [a3, a2, t4]);
+        let c4 = dot3_raw([d0, d1, a2], [a4, a3, a2]);
+        Self([c0, c1, c2, c3, c4])
+    }
+
+    /// Multiply each coordinate by a base-field `Goldilocks` scalar.
+    #[inline(always)]
+    pub const fn mul_base(self, r: Goldilocks) -> Self {
+        Self([
+            mul_raw(self.0[0], r.0),
+            mul_raw(self.0[1], r.0),
+            mul_raw(self.0[2], r.0),
+            mul_raw(self.0[3], r.0),
+            mul_raw(self.0[4], r.0),
+        ])
+    }
+
+    /// Multiplicative inverse, or `None` for zero.
+    ///
+    /// Computes the conjugate product `conj = sigma(a) * sigma^2(a) * sigma^3(a) * sigma^4(a)`
+    /// in two `GoldilocksExt5` multiplications via the Frobenius automorphism
+    /// `sigma(X) = ZETA * X`, then divides by the base-field norm `a * conj`.
+    pub fn try_inv(self) -> Option<Self> {
+        let f1 = frob1(self);
+        let f2 = frob2(self);
+        let p12 = f1.mul(f2);
+        let p34 = frob2(p12);
+        let conj = p12.mul(p34);
+        let norm = dot5_raw(
+            self.0,
+            [
+                conj.0[0],
+                mul3_raw(conj.0[4]),
+                mul3_raw(conj.0[3]),
+                mul3_raw(conj.0[2]),
+                mul3_raw(conj.0[1]),
+            ],
+        );
+        let inv = match Goldilocks(norm).try_inv() {
+            Some(v) => v.0,
+            None => return None,
+        };
+        Some(conj.mul_base(Goldilocks(inv)))
+    }
+
+    /// Inner product of an extension slice with a base-field slice over their
+    /// common length.
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt5};
+    /// let e = GoldilocksExt5::new(
+    ///     Goldilocks::reduce(1), Goldilocks::reduce(2), Goldilocks::reduce(3),
+    ///     Goldilocks::reduce(4), Goldilocks::reduce(5),
+    /// );
+    /// assert_eq!(GoldilocksExt5::dot_base(&[e], &[Goldilocks::reduce(6)]), e.mul_base(Goldilocks::reduce(6)));
+    /// ```
+    pub fn dot_base(a: &[Self], b: &[Goldilocks]) -> Self {
+        let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut a = &a[..n];
+        let mut b = &b[..n];
+        let mut acc = [0u64; 5];
+        while !a.is_empty() && !b.is_empty() {
+            let chunk = if a.len() > 1_048_576 {
+                1_048_576
+            } else {
+                a.len()
+            };
+            let mut k = 0usize;
+            while k < 5 {
+                let part = ext5_dot_coord_base(&a[..chunk], &b[..chunk], k);
+                acc[k] = add_raw(acc[k], part);
+                k = k.wrapping_add(1);
+            }
+            a = &a[chunk..];
+            b = &b[chunk..];
+        }
+        Self(acc)
+    }
+
+    /// Inner product of two extension slices over their common length,
+    /// accumulating the nine unreduced degree coefficients per chunk and
+    /// applying `X^5 = 3` once per chunk.
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt5};
+    /// let x = GoldilocksExt5::new(
+    ///     Goldilocks::reduce(1), Goldilocks::reduce(2), Goldilocks::reduce(3),
+    ///     Goldilocks::reduce(4), Goldilocks::reduce(5),
+    /// );
+    /// let y = GoldilocksExt5::new(
+    ///     Goldilocks::reduce(6), Goldilocks::reduce(7), Goldilocks::reduce(8),
+    ///     Goldilocks::reduce(9), Goldilocks::reduce(10),
+    /// );
+    /// assert_eq!(GoldilocksExt5::dot_product(&[x], &[y]), x.mul(y));
+    /// ```
+    pub fn dot_product(a: &[Self], b: &[Self]) -> Self {
+        let n = if a.len() < b.len() { a.len() } else { b.len() };
+        let mut a = &a[..n];
+        let mut b = &b[..n];
+        let mut acc = Self::ZERO;
+        while !a.is_empty() && !b.is_empty() {
+            let chunk = if a.len() > 524_288 { 524_288 } else { a.len() };
+            let part = ext5_dot_chunk(&a[..chunk], &b[..chunk]);
+            acc = acc.add(part);
+            a = &a[chunk..];
+            b = &b[chunk..];
+        }
+        acc
+    }
+
+    /// Invert every element of `vals` in place using Montgomery's trick and
+    /// caller-provided `scratch` (length at least `vals.len()`).
+    ///
+    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
+    /// or if any entry of `vals` is zero.
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt5};
+    /// let e = GoldilocksExt5::new(
+    ///     Goldilocks::reduce(1), Goldilocks::reduce(2), Goldilocks::reduce(3),
+    ///     Goldilocks::reduce(4), Goldilocks::reduce(5),
+    /// );
+    /// let mut vals = [e];
+    /// let mut scratch = [GoldilocksExt5::ZERO; 1];
+    /// assert!(GoldilocksExt5::batch_inv(&mut vals, &mut scratch));
+    /// assert_eq!(e.mul(vals[0]), GoldilocksExt5::ONE);
+    /// ```
+    pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
+        let n = vals.len();
+        if n == 0 {
+            return true;
+        }
+        if scratch.len() < n {
+            return false;
+        }
+        let scratch = &mut scratch[..n];
+        let mut acc = Self::ONE;
+        let mut i = 0usize;
+        while i < n {
+            scratch[i] = acc;
+            acc = acc.mul(vals[i]);
+            i = i.wrapping_add(1);
+        }
+        let mut inv = match acc.try_inv() {
+            Some(v) => v,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let cur = vals[j];
+            vals[j] = scratch[j].mul(inv);
+            inv = inv.mul(cur);
+        }
+        true
+    }
+
+    /// Evaluate `coeffs[0] + coeffs[1] * x + ... + coeffs[n - 1] * x^(n - 1)`
+    /// via Horner's method with pre-scaled `3 * x` coordinates. Returns `ZERO`
+    /// for an empty slice.
+    ///
+    /// ```
+    /// use solmath_fields::{Goldilocks, GoldilocksExt5};
+    /// let c0 = GoldilocksExt5::from_base(Goldilocks::reduce(1));
+    /// let c1 = GoldilocksExt5::from_base(Goldilocks::reduce(2));
+    /// let x = GoldilocksExt5::from_base(Goldilocks::reduce(5));
+    /// assert_eq!(GoldilocksExt5::eval_poly(&[c0, c1], x), GoldilocksExt5::from_base(Goldilocks::reduce(11)));
+    /// ```
+    #[inline(never)]
+    pub fn eval_poly(coeffs: &[Self], x: Self) -> Self {
+        let b0 = x.0[0];
+        let b1 = x.0[1];
+        let b2 = x.0[2];
+        let b3 = x.0[3];
+        let b4 = x.0[4];
+        let tb1 = mul3_raw(b1);
+        let tb2 = mul3_raw(b2);
+        let tb3 = mul3_raw(b3);
+        let tb4 = mul3_raw(b4);
+        let mut a = [0u64; 5];
+        let mut i = coeffs.len();
+        while i > 0 {
+            i = i.wrapping_sub(1);
+            let d = coeffs[i].0;
+            let c0 = add_raw(dot5_raw(a, [b0, tb4, tb3, tb2, tb1]), d[0]);
+            let c1 = add_raw(dot5_raw(a, [b1, b0, tb4, tb3, tb2]), d[1]);
+            let c2 = add_raw(dot5_raw(a, [b2, b1, b0, tb4, tb3]), d[2]);
+            let c3 = add_raw(dot5_raw(a, [b3, b2, b1, b0, tb4]), d[3]);
+            let c4 = add_raw(dot5_raw(a, [b4, b3, b2, b1, b0]), d[4]);
+            a = [c0, c1, c2, c3, c4];
+        }
+        Self(a)
+    }
+
+    /// Decode 40 little-endian bytes, rejecting non-canonical limbs.
+    #[inline(always)]
+    pub const fn from_le_bytes(b: &[u8; 40]) -> Option<Self> {
+        let a0 = u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
+        let a1 = u64::from_le_bytes([b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]]);
+        let a2 = u64::from_le_bytes([b[16], b[17], b[18], b[19], b[20], b[21], b[22], b[23]]);
+        let a3 = u64::from_le_bytes([b[24], b[25], b[26], b[27], b[28], b[29], b[30], b[31]]);
+        let a4 = u64::from_le_bytes([b[32], b[33], b[34], b[35], b[36], b[37], b[38], b[39]]);
+        if a0 < P && a1 < P && a2 < P && a3 < P && a4 < P {
+            Some(Self([a0, a1, a2, a3, a4]))
+        } else {
+            None
+        }
+    }
+
+    /// Encode the five canonical coordinates as 40 little-endian bytes.
+    #[inline(always)]
+    pub fn to_le_bytes(self) -> [u8; 40] {
+        let mut out = [0u8; 40];
+        out[0..8].copy_from_slice(&self.0[0].to_le_bytes());
+        out[8..16].copy_from_slice(&self.0[1].to_le_bytes());
+        out[16..24].copy_from_slice(&self.0[2].to_le_bytes());
+        out[24..32].copy_from_slice(&self.0[3].to_le_bytes());
+        out[32..40].copy_from_slice(&self.0[4].to_le_bytes());
+        out
+    }
+}
+
+/// Frobenius automorphism `sigma(a0 + a1 X + a2 X^2 + a3 X^3 + a4 X^4)`.
+#[inline(always)]
+const fn frob1(a: GoldilocksExt5) -> GoldilocksExt5 {
+    GoldilocksExt5([
+        a.0[0],
+        mul_raw(a.0[1], ZETA),
+        mul_raw(a.0[2], ZETA2),
+        mul_raw(a.0[3], ZETA3),
+        mul_raw(a.0[4], ZETA4),
+    ])
+}
+
+/// Squared Frobenius automorphism `sigma^2`.
+#[inline(always)]
+const fn frob2(a: GoldilocksExt5) -> GoldilocksExt5 {
+    GoldilocksExt5([
+        a.0[0],
+        mul_raw(a.0[1], ZETA2),
+        mul_raw(a.0[2], ZETA4),
+        mul_raw(a.0[3], ZETA),
+        mul_raw(a.0[4], ZETA3),
+    ])
+}
+
+/// Accumulate `sum(a[i].0[k] * b[i].0)` for one coordinate `k` of `Ext5`.
+#[inline(never)]
+fn ext5_dot_coord_base(a: &[GoldilocksExt5], b: &[Goldilocks], k: usize) -> u64 {
+    if k >= 5 {
+        return 0;
+    }
+    let mut r0 = 0u64;
+    let mut h1 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[k] as u32 as u64).wrapping_mul(pb[1].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[k] as u32 as u64).wrapping_mul(pb[2].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[k] as u32 as u64).wrapping_mul(pb[3].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut r1 = 0u64;
+    let mut h2 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[k] as u32 as u64).wrapping_mul(pb[1].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[k] as u32 as u64).wrapping_mul(pb[2].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[k] as u32 as u64).wrapping_mul(pb[3].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[k] as u32 as u64).wrapping_mul(pb[0].0 >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[k] >> 32u32).wrapping_mul(pb[1].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[k] >> 32u32).wrapping_mul(pb[2].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[k] >> 32u32).wrapping_mul(pb[3].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut r2 = 0u64;
+    let mut h3 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[k] >> 32u32).wrapping_mul(pb[1].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[k] >> 32u32).wrapping_mul(pb[2].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[k] >> 32u32).wrapping_mul(pb[3].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[k] >> 32u32).wrapping_mul(pb[0].0 >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    finish_4pass(r0, h1, r1, h2, r2, h3)
+}
+
+/// Accumulate `sum(a[i].0[ka] * b[i].0[kb])` over a chunk of `Ext5` pairs.
+#[inline(never)]
+fn ext5_dot_pair(a: &[GoldilocksExt5], b: &[GoldilocksExt5], ka: usize, kb: usize) -> u64 {
+    if ka >= 5 || kb >= 5 {
+        return 0;
+    }
+    let mut r0 = 0u64;
+    let mut h1 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[ka] as u32 as u64).wrapping_mul(pb[1].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[ka] as u32 as u64).wrapping_mul(pb[2].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[ka] as u32 as u64).wrapping_mul(pb[3].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] as u32 as u64);
+        r0 = r0.wrapping_add(p);
+        h1 = h1.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut r1 = 0u64;
+    let mut h2 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[ka] as u32 as u64).wrapping_mul(pb[1].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[ka] as u32 as u64).wrapping_mul(pb[2].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[ka] as u32 as u64).wrapping_mul(pb[3].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[ka] as u32 as u64).wrapping_mul(pb[0].0[kb] >> 32u32);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[ka] >> 32u32).wrapping_mul(pb[1].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[ka] >> 32u32).wrapping_mul(pb[2].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[ka] >> 32u32).wrapping_mul(pb[3].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] as u32 as u64);
+        r1 = r1.wrapping_add(p);
+        h2 = h2.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    let mut r2 = 0u64;
+    let mut h3 = 0u64;
+    let mut pa = a;
+    let mut pb = b;
+    while pa.len() >= 4 && pb.len() >= 4 {
+        let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[1].0[ka] >> 32u32).wrapping_mul(pb[1].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[2].0[ka] >> 32u32).wrapping_mul(pb[2].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        let p = (pa[3].0[ka] >> 32u32).wrapping_mul(pb[3].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[4..];
+        pb = &pb[4..];
+    }
+    while !pa.is_empty() && !pb.is_empty() {
+        let p = (pa[0].0[ka] >> 32u32).wrapping_mul(pb[0].0[kb] >> 32u32);
+        r2 = r2.wrapping_add(p);
+        h3 = h3.wrapping_add(p >> 32u32);
+        pa = &pa[1..];
+        pb = &pb[1..];
+    }
+    finish_4pass(r0, h1, r1, h2, r2, h3)
+}
+
+#[inline(never)]
+fn ext5_dot_chunk(a: &[GoldilocksExt5], b: &[GoldilocksExt5]) -> GoldilocksExt5 {
+    let d0 = ext5_dot_pair(a, b, 0, 0);
+    let d1 = add_raw(ext5_dot_pair(a, b, 0, 1), ext5_dot_pair(a, b, 1, 0));
+    let d2 = add_raw(
+        add_raw(ext5_dot_pair(a, b, 0, 2), ext5_dot_pair(a, b, 1, 1)),
+        ext5_dot_pair(a, b, 2, 0),
+    );
+    let d3 = add_raw(
+        add_raw(ext5_dot_pair(a, b, 0, 3), ext5_dot_pair(a, b, 1, 2)),
+        add_raw(ext5_dot_pair(a, b, 2, 1), ext5_dot_pair(a, b, 3, 0)),
+    );
+    let d4 = add_raw(
+        add_raw(
+            add_raw(ext5_dot_pair(a, b, 0, 4), ext5_dot_pair(a, b, 1, 3)),
+            add_raw(ext5_dot_pair(a, b, 2, 2), ext5_dot_pair(a, b, 3, 1)),
+        ),
+        ext5_dot_pair(a, b, 4, 0),
+    );
+    let d5 = add_raw(
+        add_raw(ext5_dot_pair(a, b, 1, 4), ext5_dot_pair(a, b, 2, 3)),
+        add_raw(ext5_dot_pair(a, b, 3, 2), ext5_dot_pair(a, b, 4, 1)),
+    );
+    let d6 = add_raw(
+        add_raw(ext5_dot_pair(a, b, 2, 4), ext5_dot_pair(a, b, 3, 3)),
+        ext5_dot_pair(a, b, 4, 2),
+    );
+    let d7 = add_raw(ext5_dot_pair(a, b, 3, 4), ext5_dot_pair(a, b, 4, 3));
+    let d8 = ext5_dot_pair(a, b, 4, 4);
+    GoldilocksExt5([
+        add_raw(d0, mul3_raw(d5)),
+        add_raw(d1, mul3_raw(d6)),
+        add_raw(d2, mul3_raw(d7)),
+        add_raw(d3, mul3_raw(d8)),
+        d4,
+    ])
+}

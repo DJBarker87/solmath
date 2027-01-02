@@ -12,4 +12,14 @@ mollusk-svm = "=0.17.1"
 solana-instruction = "3"
 solana-pubkey = "4"
 solmath-fields = { path = "../.." }
+solmath-hash = { path = "../../../solmath-hash" }
+p3-baby-bear = { version = "=0.8.0", default-features = false }
+p3-field = { version = "=0.8.0", default-features = false }
+p3-koala-bear = { version = "=0.8.0", default-features = false }
+p3-symmetric = { version = "=0.8.0", default-features = false }
 sbpf-stark-preview = { git = "https://github.com/Impius-Lab/sbpf-zk-bilinear", rev = "8a8839bb91c61b7afa2a813e6a27468b867ce688" }
+solana-ed25519-pokos-verifier = { git = "https://github.com/solana-program/ed25519-pokos-program", rev = "7dfab6fd35a6d69329cfbbc234346fb974274001" }
+aten-constraints = { git = "https://github.com/kaylum54/aten", rev = "a9401253150da7bccd3df85391e709e55ee5ed75" }
+zqash-core = { git = "https://github.com/Zqashxyz/zqash", rev = "ad3ab6f2f71e1062d3efe91244be647eeeed9cbd", features = ["bench-sets"] }
+audren-stark-core = { git = "https://github.com/audren-xyz/audren", rev = "9192e4a0a5a5117593654e7ddfefcceb3f618810", default-features = false }
+zk9-field-third-party = { path = "../third_party/zk9" }

@@ -1,0 +1,41 @@
+[package]
+name = "solmath-hash"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.79"
+license = "MIT OR Apache-2.0"
+description = "Poseidon2 hashing for ZK proofs on Solana, engineered for low compute-unit cost and proved in Lean 4"
+repository = "https://github.com/DJBarker87/solmath"
+documentation = "https://docs.rs/solmath-hash"
+readme = "README.md"
+keywords = ["solana", "zk", "stark", "poseidon2", "merkle"]
+categories = ["cryptography", "no-std::no-alloc"]
+include = [
+    "src/**",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE-*",
+]
+
+[features]
+default = ["m31", "baby-bear", "koala-bear", "goldilocks"]
+m31 = ["solmath-fields/m31"]
+baby-bear = ["solmath-fields/baby-bear"]
+koala-bear = ["solmath-fields/koala-bear"]
+goldilocks = ["solmath-fields/goldilocks"]
+
+[dependencies]
+solmath-fields = { path = "../solmath-fields", version = "0.2.0", default-features = false }
+
+[dev-dependencies]
+p3-baby-bear = "=0.8.0"
+p3-field = "=0.8.0"
+p3-goldilocks = "=0.8.0"
+p3-koala-bear = "=0.8.0"
+p3-mersenne-31 = "=0.8.0"
+p3-poseidon2 = "=0.8.0"
+p3-symmetric = "=0.8.0"
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu"]

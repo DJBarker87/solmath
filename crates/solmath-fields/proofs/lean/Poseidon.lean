@@ -1,216 +1,29 @@
-import SolmathFields.Funs
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.IntervalCases
+import Arith
+import DepBridge
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 1000000
 
-namespace SolmathFields.Correct
+namespace SolmathHash.Correct
 open Aeneas Aeneas.Std Aeneas.Std.Result
+open SolmathFields.Correct SolmathHash SolmathHash.DepBridge
 
-/-! ## Machine arithmetic -/
-
-abbrev p : ℕ := 2147483647
-
-abbrev pU : U64 := 2147483647#u64
-
-theorem p64_ok : m31.P64 = .ok pU := by
-  unfold m31.P64 m31.P; rfl
-
-theorem p64_val : pU.val = p := rfl
-
-theorem uncurry_pair {α β γ : Type} (f : α → β → γ) (a : α) (b : β) :
-    Aeneas.Std.uncurry f (a, b) = f a b := rfl
-
-theorem size64 : UScalar.size .U64 = 2 ^ 64 := by simp [UScalar.size_def, UScalarTy.U64_numBits_eq]
-
-theorem sizeU : 2 ^ 32 ≤ UScalar.size .Usize := by
-  rw [UScalar.size_def, UScalarTy.Usize_numBits_eq]
-  cases System.Platform.numBits_eq with
-  | inl h => rw [h]
-  | inr h => rw [h]; decide
-
-theorem u32_lt (x : U32) : x.val < 2 ^ 32 := by
-  have h := x.hBounds; rwa [UScalarTy.U32_numBits_eq] at h
-
-theorem cast64 (x : U32) : (UScalar.cast .U64 x).val = x.val := by
-  change (BitVec.setWidth 64 x.bv).toNat = x.bv.toNat
-  rw [BitVec.toNat_setWidth]
-  exact Nat.mod_eq_of_lt (lt_trans x.bv.isLt (by decide))
-
-theorem cast32 {x : U64} (h : x.val < 2 ^ 32) : (UScalar.cast .U32 x).val = x.val := by
-  change (BitVec.setWidth 32 x.bv).toNat = x.bv.toNat
-  rw [BitVec.toNat_setWidth]
-  exact Nat.mod_eq_of_lt h
-
-theorem castU32 {x : Usize} (h : x.val < 2 ^ 32) : (UScalar.cast .U32 x).val = x.val := by
-  change (BitVec.setWidth 32 x.bv).toNat = x.bv.toNat
-  rw [BitVec.toNat_setWidth]
-  exact Nat.mod_eq_of_lt h
-
-theorem add64 {a b : U64} (h : a.val + b.val < 2 ^ 64) :
-    (core.num.U64.wrapping_add a b).val = a.val + b.val := by
-  rw [core.num.U64.wrapping_add_val_eq, size64]; exact Nat.mod_eq_of_lt h
-
-theorem mul64 {a b : U64} (h : a.val * b.val < 2 ^ 64) :
-    (core.num.U64.wrapping_mul a b).val = a.val * b.val := by
-  rw [core.num.U64.wrapping_mul_val_eq, size64]; exact Nat.mod_eq_of_lt h
-
-theorem sub64 {a b : U64} (h : b.val ≤ a.val) :
-    (core.num.U64.wrapping_sub a b).val = a.val - b.val := by
-  rw [core.num.U64.wrapping_sub_val_eq, size64]
-  have ha : a.val < 2 ^ 64 := by have h1 := a.hBounds; rwa [UScalarTy.U64_numBits_eq] at h1
-  rw [show a.val + (2 ^ 64 - b.val) = (a.val - b.val) + 2 ^ 64 by omega,
-    Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-
-theorem shl64 {a : U64} {n : U32} (hn : n.val < 64) (h : a.val * 2 ^ n.val < 2 ^ 64) :
-    (U64.wrapping_shl a n).val = a.val * 2 ^ n.val := by
-  simp only [U64.wrapping_shl, UScalar.wrapping_shl, UScalar.val, UScalarTy.U64_numBits_eq]
-  change (a.bv <<< (n.val % 64)).toNat = a.val * 2 ^ n.val
-  rw [Nat.mod_eq_of_lt hn, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
-  exact Nat.mod_eq_of_lt h
-
-theorem shl64_core {a : U64} {n : U32} (hn : n.val < 64) (h : a.val * 2 ^ n.val < 2 ^ 64) :
-    (core.num.U64.wrapping_shl a n).val = a.val * 2 ^ n.val :=
-  shl64 hn h
-
-theorem shr64_1 (a : U64) : (U64.wrapping_shr a 1#u32).val = a.val / 2 := by
-  simp only [U64.wrapping_shr, UScalar.wrapping_shr, UScalar.val, UScalarTy.U64_numBits_eq]
-  change (a.bv >>> (1 % 64)).toNat = a.bv.toNat / 2
-  rw [show (1 : ℕ) % 64 = 1 from rfl, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, pow_one]
-
-theorem dbl64 {a : U64} (h : 2 * a.val < 2 ^ 64) : (U64.wrapping_shl a 1#u32).val = 2 * a.val := by
-  have := shl64 (a := a) (n := 1#u32) (by decide) (by change a.val * 2 ^ 1 < _; omega)
-  rw [this]; change a.val * 2 ^ 1 = _; omega
-
-theorem addU {a b : Usize} (h : a.val + b.val < 2 ^ 32) :
-    (core.num.Usize.wrapping_add a b).val = a.val + b.val := by
-  rw [core.num.Usize.wrapping_add_val_eq]
-  exact Nat.mod_eq_of_lt (lt_of_lt_of_le h sizeU)
-
-theorem subU {a b : Usize} (h : b.val ≤ a.val) :
-    (core.num.Usize.wrapping_sub a b).val = a.val - b.val := by
-  rw [core.num.Usize.wrapping_sub_val_eq]
-  have ha : a.val < UScalar.size .Usize := by rw [UScalar.size_def]; exact a.hBounds
-  rw [show a.val + (UScalar.size .Usize - b.val) = (a.val - b.val) + UScalar.size .Usize by omega,
-    Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-
-/-- `x % P` never fails and is the remainder. -/
-theorem modp (x : U64) : ∃ r : U64, (x % pU) = Result.ok r ∧ r.val = x.val % p := by
-  have hspec := @UScalar.rem_spec .U64 x pU (by rw [p64_val]; decide)
-  obtain ⟨r, hr, hv⟩ : ∃ r : U64, (x % pU) = Result.ok r ∧ r.val = x.val % pU.val := by
-    cases h : (x % pU) with
-    | ret r => rw [h] at hspec; exact ⟨r, rfl, by simpa [Aeneas.Std.WP.spec_ok] using hspec⟩
-    | vis e k => rw [h] at hspec; cases e; simp at hspec
-    | div => rw [h] at hspec; simp [Aeneas.Std.WP.spec_div] at hspec
-  exact ⟨r, hr, by rw [hv, p64_val]⟩
-
-/-! ## Lanes, columns and loops -/
-
-abbrev Lanes := Array U64 24#usize
-abbrev Cols := Array U64 4#usize
-
-/-- The integer in lane `k` (zero past the end). -/
-def lane (s : Lanes) (k : ℕ) : ℕ := (s.val.getD k 0#u64).val
-
-/-- The integer in column accumulator `c` (zero past the end). -/
-def colVal (col : Cols) (c : ℕ) : ℕ := (col.val.getD c 0#u64).val
-
-theorem len (s : Lanes) : s.val.length = 24 := by have h := s.property; simp
-
-theorem colLen (col : Cols) : col.val.length = 4 := by have h := col.property; simp
-
-theorem index_ok {α : Type} {n : Usize} (a : Array α n) (i : Usize) (hi : i.val < n.val) :
-    Array.index_usize a i = .ok (a.val[i.val]'(by have := a.property; omega)) := by
-  have hlt : i.val < a.val.length := by have := a.property; omega
-  unfold Array.index_usize
-  change (match a.val[i.val]? with | none => fail Error.arrayOutOfBounds | some x => ok x) =
-    ok (a.val[i.val]'hlt)
-  rw [List.getElem?_eq_getElem hlt]
-
-theorem update_ok {α : Type} {n : Usize} (a : Array α n) (i : Usize) (x : α) (hi : i.val < n.val) :
-    ∃ a' : Array α n, Array.update a i x = .ok a' ∧ a'.val = a.val.set i.val x := by
-  have hlt : i.val < a.val.length := by have := a.property; omega
-  unfold Array.update
-  have hget : a[i]? = some (a.val[i.val]'hlt) := by
-    change a.val[i.val]? = some (a.val[i.val]'hlt)
-    exact List.getElem?_eq_getElem hlt
-  rw [hget]
-  exact ⟨_, rfl, Array.from_val _ _⟩
-
-theorem idx (s : Lanes) (i : Usize) (h : i.val < 24) :
-    ∃ x, Array.index_usize s i = .ok x ∧ x.val = lane s i.val := by
-  refine ⟨_, index_ok s i h, ?_⟩
-  unfold lane
-  rw [List.getD_eq_getElem _ _ (by rw [len]; exact h)]
-
-theorem upd (s : Lanes) (i : Usize) (v : U64) (h : i.val < 24) :
-    ∃ s' : Lanes, Array.update s i v = .ok s' ∧
-      ∀ k, lane s' k = if k = i.val then v.val else lane s k := by
-  obtain ⟨s', h1, h2⟩ := update_ok s i v h
-  refine ⟨s', h1, fun k => ?_⟩
-  unfold lane
-  rw [h2]
-  by_cases hk : k = i.val
-  · subst hk
-    rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by rw [List.length_set, len]; exact h),
-      List.getElem_set_self]
-  · rw [ite_eq_right hk]
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hk)]
-
-theorem col_idx (col : Cols) (i : Usize) (h : i.val < 4) :
-    ∃ x, Array.index_usize col i = .ok x ∧ x.val = colVal col i.val := by
-  refine ⟨_, index_ok col i h, ?_⟩
-  unfold colVal
-  rw [List.getD_eq_getElem _ _ (by rw [colLen]; exact h)]
-
-theorem col_upd (col : Cols) (i : Usize) (v : U64) (h : i.val < 4) :
-    ∃ col' : Cols, Array.update col i v = .ok col' ∧
-      ∀ c, colVal col' c = if c = i.val then v.val else colVal col c := by
-  obtain ⟨col', h1, h2⟩ := update_ok col i v h
-  refine ⟨col', h1, fun c => ?_⟩
-  unfold colVal
-  rw [h2]
-  by_cases hc : c = i.val
-  · subst hc
-    rw [ite_eq_left rfl, List.getD_eq_getElem _ _ (by rw [List.length_set, colLen]; exact h),
-      List.getElem_set_self]
-  · rw [ite_eq_right hc]
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hc)]
-
-/-- A loop whose counter reaches its end in `n` steps. -/
-theorem loop_spec {α β : Type} (body : α → Result (ControlFlow α β))
-    (I : ℕ → α → Prop) (Q : β → Prop)
-    (step : ∀ n x, I (n + 1) x → ∃ x', body x = .ok (.cont x') ∧ I n x')
-    (last : ∀ x, I 0 x → ∃ y, body x = .ok (.done y) ∧ Q y) :
-    ∀ n x, I n x → ∃ y, loop body x = .ok y ∧ Q y := by
-  intro n
-  induction n with
-  | zero =>
-    intro x hx
-    obtain ⟨y, hb, hq⟩ := last x hx
-    exact ⟨y, by rw [loop.eq_1, hb, bind_ok], hq⟩
-  | succ n ih =>
-    intro x hx
-    obtain ⟨x', hb, hx'⟩ := step n x hx
-    obtain ⟨y, hl, hq⟩ := ih x' hx'
-    exact ⟨y, by rw [loop.eq_1, hb, bind_ok]; exact hl, hq⟩
+private theorem p64_ok : solmath_fields.m31.lanes.P64 = .ok pU := by
+  rw [m31_P64]; exact SolmathFields.Correct.p64_ok
 
 /-! ## Specification
 
 Poseidon2 (Grassi, Khovratovich and Schofnegger) at width 24 over `F = ZMod (2^31 - 1)`, written without
 reference to the Rust. A state is a function on lane numbers; only lanes `0..23` matter. -/
 
-theorem width : poseidon2.WIDTH.val = 24 := by unfold poseidon2.WIDTH; rfl
+theorem width : poseidon2.m31.WIDTH.val = 24 := by unfold poseidon2.m31.WIDTH; rfl
 
-theorem lt_width {i : Usize} (h : i.val < 24) : i < poseidon2.WIDTH := by
-  change i.val < poseidon2.WIDTH.val; rw [width]; exact h
+theorem lt_width {i : Usize} (h : i.val < 24) : i < poseidon2.m31.WIDTH := by
+  change i.val < poseidon2.m31.WIDTH.val; rw [width]; exact h
 
-theorem not_lt_width {i : Usize} (h : i.val = 24) : ¬ i < poseidon2.WIDTH := by
-  change ¬ i.val < poseidon2.WIDTH.val; rw [width]; omega
+theorem not_lt_width {i : Usize} (h : i.val = 24) : ¬ i < poseidon2.m31.WIDTH := by
+  change ¬ i.val < poseidon2.m31.WIDTH.val; rw [width]; omega
 
 theorem next (i : Usize) (h : i.val < 24) : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 :=
   addU (by change i.val + 1 < _; omega)
@@ -236,7 +49,6 @@ def con (rc : Array U32 24#usize) (k : ℕ) : ℕ := (rc.val.getD k 0#u32).val
 
 theorem con_lt (rc : Array U32 24#usize) (k : ℕ) : con rc k < 2 ^ 32 := u32_lt _
 
-abbrev F := ZMod p
 
 /-- The external matrix: the four-lane block, then every lane plus its column sum. -/
 def externalLayer (z : ℕ → F) : ℕ → F := columnsN (blockN z)
@@ -255,9 +67,9 @@ def rounds (step : ℕ → (ℕ → F) → ℕ → F) : ℕ → (ℕ → F) → 
   | n + 1, z => step n (rounds step n z)
 
 /-- Round constants, read from the crate's tables. -/
-def initialC (r k : ℕ) : F := con (poseidon2.INITIAL.val.getD r (Array.repeat 24#usize 0#u32)) k
-def finalC (r k : ℕ) : F := con (poseidon2.FINAL.val.getD r (Array.repeat 24#usize 0#u32)) k
-def internalC (r : ℕ) : F := (poseidon2.INTERNAL.val.getD r 0#u32).val
+def initialC (r k : ℕ) : F := con (poseidon2.m31.INITIAL.val.getD r (Array.repeat 24#usize 0#u32)) k
+def finalC (r k : ℕ) : F := con (poseidon2.m31.FINAL.val.getD r (Array.repeat 24#usize 0#u32)) k
+def internalC (r : ℕ) : F := (poseidon2.m31.INTERNAL.val.getD r 0#u32).val
 
 /-- An external layer, 4 full rounds, 22 partial rounds, 4 full rounds. -/
 def permutation (z : ℕ → F) : ℕ → F :=
@@ -268,13 +80,12 @@ def permutation (z : ℕ → F) : ℕ → F :=
 /-- The lanes of `s` represent the field state `z`. -/
 def Rep (s : Lanes) (z : ℕ → F) : Prop := ∀ k < 24, (lane s k : F) = z k
 
-theorem cast_mod (n : ℕ) : ((n % p : ℕ) : F) = n := ZMod.natCast_mod n p
 
 /-! ## Kernels: S-box, block4, column sums -/
 
 theorem sbox_small_ok (x : U64) (h : x.val < 2 * p) :
-    ∃ y, poseidon2.sbox_small x = .ok y ∧ y.val = x.val ^ 5 % p := by
-  unfold poseidon2.sbox_small
+    ∃ y, poseidon2.m31.sbox_small x = .ok y ∧ y.val = x.val ^ 5 % p := by
+  unfold poseidon2.m31.sbox_small
   simp only [p64_ok, lift, bind_ok]
   have hsq : ∀ a b : ℕ, a < 2 * p → b < 2 * p → a * b < 2 ^ 64 := fun a b ha hb =>
     lt_trans (Nat.mul_lt_mul'' ha hb) (by decide)
@@ -295,8 +106,8 @@ theorem sbox_small_ok (x : U64) (h : x.val < 2 * p) :
     ← Nat.mul_mod]
 
 theorem sbox_ok (x : U64) :
-    ∃ y, poseidon2.sbox x = .ok y ∧ y.val = x.val ^ 5 % p := by
-  unfold poseidon2.sbox
+    ∃ y, poseidon2.m31.sbox x = .ok y ∧ y.val = x.val ^ 5 % p := by
+  unfold poseidon2.m31.sbox
   simp only [p64_ok, bind_ok]
   obtain ⟨r, hr, vr⟩ := modp x
   rw [hr, bind_ok]
@@ -307,12 +118,12 @@ theorem sbox_ok (x : U64) :
 
 theorem block4_ok (a b c d : U64) (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40)
     (hc : c.val < 2 ^ 40) (hd : d.val < 2 ^ 40) :
-    ∃ y0 y1 y2 y3 : U64, poseidon2.block4 a b c d = .ok (y0, y1, y2, y3) ∧
+    ∃ y0 y1 y2 y3 : U64, poseidon2.m31.block4 a b c d = .ok (y0, y1, y2, y3) ∧
       y0.val = 2 * a.val + 3 * b.val + c.val + d.val ∧
       y1.val = a.val + 2 * b.val + 3 * c.val + d.val ∧
       y2.val = a.val + b.val + 2 * c.val + 3 * d.val ∧
       y3.val = 3 * a.val + b.val + c.val + 2 * d.val := by
-  unfold poseidon2.block4
+  unfold poseidon2.m31.block4
   simp only [lift, bind_ok]
   have t1 : (core.num.U64.wrapping_add a b).val = a.val + b.val := add64 (by omega)
   have t2 : (core.num.U64.wrapping_add (core.num.U64.wrapping_add a b) c).val = a.val + b.val + c.val := by
@@ -335,7 +146,7 @@ theorem block4_ok (a b c d : U64) (ha : a.val < 2 ^ 40) (hb : b.val < 2 ^ 40)
   · rw [out d a hd ha, t3]; omega
 
 theorem sum_cols_ok (s : Lanes) (col : Cols) (hB : ∀ k < 24, lane s k < 2 ^ 40) :
-    ∃ col', poseidon2.sum_cols s col = .ok col' ∧ ∀ c < 4, colVal col' c = colSumN (lane s) c := by
+    ∃ col', poseidon2.m31.sum_cols s col = .ok col' ∧ ∀ c < 4, colVal col' c = colSumN (lane s) c := by
   have psum : ∀ m c, m ≤ 6 → c < 4 →
       ∑ j ∈ Finset.range m, lane s (4 * j + c) ≤ m * 2 ^ 40 := by
     intro m c hm hc
@@ -343,12 +154,12 @@ theorem sum_cols_ok (s : Lanes) (col : Cols) (hB : ∀ k < 24, lane s k < 2 ^ 40
           Finset.sum_le_sum fun j hj => (hB (4 * j + c) (by have := Finset.mem_range.mp hj; omega)).le
       _ = _ := by simp
   obtain ⟨⟨c0, c1, c2, c3⟩, hloop, v0, v1, v2, v3⟩ :
-      ∃ x : U64 × U64 × U64 × U64, poseidon2.sum_cols_loop s 0#u64 0#u64 0#u64 0#u64 0#usize = .ok x ∧
+      ∃ x : U64 × U64 × U64 × U64, poseidon2.m31.sum_cols_loop s 0#u64 0#u64 0#u64 0#u64 0#usize = .ok x ∧
         x.1.val = colSumN (lane s) 0 ∧ x.2.1.val = colSumN (lane s) 1 ∧
         x.2.2.1.val = colSumN (lane s) 2 ∧ x.2.2.2.val = colSumN (lane s) 3 := by
-    unfold poseidon2.sum_cols_loop
+    unfold poseidon2.m31.sum_cols_loop
     refine loop_spec
-      (fun (x : U64 × U64 × U64 × U64 × Usize) => poseidon2.sum_cols_loop.body s x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2)
+      (fun (x : U64 × U64 × U64 × U64 × Usize) => poseidon2.m31.sum_cols_loop.body s x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2)
       (fun n x => x.2.2.2.2.val + 4 * n = 24 ∧
         x.1.val = ∑ j ∈ Finset.range (x.2.2.2.2.val / 4), lane s (4 * j) ∧
         x.2.1.val = ∑ j ∈ Finset.range (x.2.2.2.2.val / 4), lane s (4 * j + 1) ∧
@@ -368,7 +179,7 @@ theorem sum_cols_ok (s : Lanes) (col : Cols) (hB : ∀ k < 24, lane s k < 2 ^ 40
       obtain ⟨x1, hx1, vx1⟩ := idx s _ (by rw [e1]; omega : (core.num.Usize.wrapping_add k 1#usize).val < 24)
       obtain ⟨x2, hx2, vx2⟩ := idx s _ (by rw [e2]; omega : (core.num.Usize.wrapping_add k 2#usize).val < 24)
       obtain ⟨x3, hx3, vx3⟩ := idx s _ (by rw [e3]; omega : (core.num.Usize.wrapping_add k 3#usize).val < 24)
-      unfold poseidon2.sum_cols_loop.body
+      unfold poseidon2.m31.sum_cols_loop.body
       simp only [lt_width hk, ↓reduceIte, hx0, hx1, hx2, hx3, lift, bind_ok]
       have hd : (k.val + 4) / 4 = k.val / 4 + 1 := by omega
       have h4k : 4 * (k.val / 4) = k.val := by omega
@@ -390,7 +201,7 @@ theorem sum_cols_ok (s : Lanes) (col : Cols) (hB : ∀ k < 24, lane s k < 2 ^ 40
     · rintro ⟨a0, a1, a2, a3, k⟩ ⟨hn, h0, h1, h2, h3⟩
       dsimp only at hn h0 h1 h2 h3 ⊢
       have hk : k.val = 24 := by omega
-      unfold poseidon2.sum_cols_loop.body
+      unfold poseidon2.m31.sum_cols_loop.body
       simp only [not_lt_width hk, ↓reduceIte]
       have hdiv : k.val / 4 = 6 := by omega
       rw [hdiv] at h0 h1 h2 h3
@@ -399,7 +210,7 @@ theorem sum_cols_ok (s : Lanes) (col : Cols) (hB : ∀ k < 24, lane s k < 2 ^ 40
       · unfold colSumN; rw [h1]; simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
       · unfold colSumN; rw [h2]; simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
       · unfold colSumN; rw [h3]; simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
-  unfold poseidon2.sum_cols
+  unfold poseidon2.m31.sum_cols
   obtain ⟨u1, hu1, wu1⟩ := col_upd col 0#usize c0 (by decide)
   obtain ⟨u2, hu2, wu2⟩ := col_upd u1 1#usize c1 (by decide)
   obtain ⟨u3, hu3, wu3⟩ := col_upd u2 2#usize c2 (by decide)
@@ -432,7 +243,7 @@ theorem carry_col_lt {s : Lanes} {col : Cols} {z : ℕ → F} (h : CarryRep s co
 theorem carry_of_blockN (s : Lanes) (col : Cols) (f : ℕ → ℕ) (w : ℕ → F)
     (hf : ∀ k < 24, f k < p) (hfw : ∀ k < 24, (f k : F) = w k)
     (hs : ∀ k < 24, lane s k = blockN f k) :
-    ∃ col', poseidon2.sum_cols s col = .ok col' ∧ CarryRep s col' (externalLayer w) := by
+    ∃ col', poseidon2.m31.sum_cols s col = .ok col' ∧ CarryRep s col' (externalLayer w) := by
   have Bs : ∀ k < 24, lane s k < 7 * p := by
     intro k hk; rw [hs k hk]; unfold blockN; dsimp only
     have h0 := hf (4 * (k / 4)) (by omega); have h1 := hf (4 * (k / 4) + 1) (by omega)
@@ -451,7 +262,7 @@ theorem carry_of_blockN (s : Lanes) (col : Cols) (f : ℕ → ℕ) (w : ℕ → 
   rw [Rs k hk, Rs (k % 4) (by omega), Rs (k % 4 + 4) (by omega), Rs (k % 4 + 8) (by omega),
     Rs (k % 4 + 12) (by omega), Rs (k % 4 + 16) (by omega), Rs (k % 4 + 20) (by omega)]
 
-abbrev State := Array m31.M31 24#usize
+abbrev State := Array solmath_fields.m31.M31 24#usize
 
 private theorem con_idx (rc : Array U32 24#usize) (i : Usize) (h : i.val < 24) :
     ∃ x : U32, Array.index_usize rc i = .ok x ∧ x.val = con rc i.val := by
@@ -461,13 +272,13 @@ private theorem con_idx (rc : Array U32 24#usize) (i : Usize) (h : i.val < 24) :
   rw [List.getD_eq_getElem _ _ (by omega)]
 
 theorem init_external_rep (st : State) (s : Lanes) (col : Cols) (hB : ∀ k < 24, con st k < p) :
-    ∃ s1 col1, poseidon2.init_external st s col = .ok (s1, col1) ∧
+    ∃ s1 col1, poseidon2.m31.init_external st s col = .ok (s1, col1) ∧
       CarryRep s1 col1 (externalLayer fun j => (con st j : F)) := by
   obtain ⟨s1, hs1, vs1⟩ :
-      ∃ s1, poseidon2.init_external_loop st s 0#usize = .ok s1 ∧
+      ∃ s1, poseidon2.m31.init_external_loop st s 0#usize = .ok s1 ∧
         ∀ k < 24, lane s1 k = blockN (con st) k := by
-    unfold poseidon2.init_external_loop
-    refine loop_spec (fun (x : Lanes × Usize) => poseidon2.init_external_loop.body st x.1 x.2)
+    unfold poseidon2.m31.init_external_loop
+    refine loop_spec (fun (x : Lanes × Usize) => poseidon2.m31.init_external_loop.body st x.1 x.2)
       (fun n x => x.2.val + 4 * n = 24 ∧ ∀ k < x.2.val, lane x.1 k = blockN (con st) k)
       (fun t => ∀ k < 24, lane t k = blockN (con st) k)
       ?_ ?_ 6 (s, 0#usize) ⟨rfl, fun k hk => absurd hk (Nat.not_lt_zero _)⟩
@@ -483,8 +294,8 @@ theorem init_external_rep (st : State) (s : Lanes) (col : Cols) (hB : ∀ k < 24
       obtain ⟨m2, i2, v2⟩ := con_idx st _ (by rw [e2]; omega : (core.num.Usize.wrapping_add k 2#usize).val < 24)
       obtain ⟨m3, i3, v3⟩ := con_idx st _ (by rw [e3]; omega : (core.num.Usize.wrapping_add k 3#usize).val < 24)
       rw [e1] at v1; rw [e2] at v2; rw [e3] at v3
-      unfold poseidon2.init_external_loop.body
-      simp only [lt_width hk, ↓reduceIte, i0, i1, i2, i3, lift, bind_ok]
+      unfold poseidon2.m31.init_external_loop.body
+      simp only [lt_width hk, ↓reduceIte, i0, i1, i2, i3, solmath_fields.m31.M31.get, lift, bind_ok]
       have B0 : (UScalar.cast .U64 m0).val < 2 ^ 40 := by rw [cast64, v0]; exact lt_trans (hB _ hk) (by decide)
       have B1 : (UScalar.cast .U64 m1).val < 2 ^ 40 := by rw [cast64, v1]; exact lt_trans (hB _ (by omega)) (by decide)
       have B2 : (UScalar.cast .U64 m2).val < 2 ^ 40 := by rw [cast64, v2]; exact lt_trans (hB _ (by omega)) (by decide)
@@ -507,17 +318,17 @@ theorem init_external_rep (st : State) (s : Lanes) (col : Cols) (hB : ∀ k < 24
     · rintro ⟨u, k⟩ ⟨hn, hd⟩
       dsimp only at hn hd ⊢
       have hk : k.val = 24 := by omega
-      unfold poseidon2.init_external_loop.body
+      unfold poseidon2.m31.init_external_loop.body
       simp only [not_lt_width hk, ↓reduceIte]
       exact ⟨u, rfl, fun j hj => hd j (by omega)⟩
   obtain ⟨col1, hcol, hC⟩ := carry_of_blockN s1 col (con st) (fun j => (con st j : F)) hB (fun _ _ => rfl) vs1
   refine ⟨s1, col1, ?_, hC⟩
-  unfold poseidon2.init_external
+  unfold poseidon2.m31.init_external
   simp only [hs1, hcol, bind_ok]
 
 theorem full_round_carry_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Array U32 24#usize)
     (h : CarryRep s col z) :
-    ∃ s1 col1, poseidon2.full_round_carry s col rc = .ok (s1, col1) ∧
+    ∃ s1 col1, poseidon2.m31.full_round_carry s col rc = .ok (s1, col1) ∧
       CarryRep s1 col1 (fullRound (fun k => con rc k) z) := by
   have hp : p = 2147483647 := rfl
   obtain ⟨p0, ep0, vp0⟩ := col_idx col 0#usize (by decide)
@@ -533,7 +344,7 @@ theorem full_round_carry_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Arra
     rw [cast_mod, Nat.cast_pow, Nat.cast_add, h.2.2 k hk]
   have sstep : ∀ (x pc : U64) (c : U32) (k : ℕ), k < 24 →
       x.val = lane s k → pc.val = colVal col (k % 4) → c.val = con rc k →
-      ∃ y, poseidon2.sbox (core.num.U64.wrapping_add (core.num.U64.wrapping_add x pc) (UScalar.cast .U64 c)) = .ok y ∧
+      ∃ y, poseidon2.m31.sbox (core.num.U64.wrapping_add (core.num.U64.wrapping_add x pc) (UScalar.cast .U64 c)) = .ok y ∧
         y.val = f k ∧ y.val < 2 ^ 40 := by
     intro x pc c k hk vx vpc vc
     have Bx := h.1 k hk
@@ -548,10 +359,10 @@ theorem full_round_carry_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Arra
     rw [a2] at vy
     exact ⟨y, hy, vy, by rw [vy]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)⟩
   obtain ⟨s1, hs1, vs1⟩ :
-      ∃ s1, poseidon2.full_round_carry_loop s rc p0 p1 p2 p3 0#usize = .ok s1 ∧
+      ∃ s1, poseidon2.m31.full_round_carry_loop s rc p0 p1 p2 p3 0#usize = .ok s1 ∧
         ∀ k < 24, lane s1 k = blockN f k := by
-    unfold poseidon2.full_round_carry_loop
-    refine loop_spec (fun (x : Lanes × Usize) => poseidon2.full_round_carry_loop.body rc p0 p1 p2 p3 x.1 x.2)
+    unfold poseidon2.m31.full_round_carry_loop
+    refine loop_spec (fun (x : Lanes × Usize) => poseidon2.m31.full_round_carry_loop.body rc p0 p1 p2 p3 x.1 x.2)
       (fun n x => x.2.val + 4 * n = 24 ∧ (∀ k < x.2.val, lane x.1 k = blockN f k) ∧
         ∀ k, x.2.val ≤ k → lane x.1 k = lane s k)
       (fun t => ∀ k < 24, lane t k = blockN f k)
@@ -576,7 +387,7 @@ theorem full_round_carry_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Arra
       obtain ⟨c2, r2, vr2⟩ := con_idx rc _ (by rw [e2]; omega : (core.num.Usize.wrapping_add k 2#usize).val < 24)
       obtain ⟨c3, r3, vr3⟩ := con_idx rc _ (by rw [e3]; omega : (core.num.Usize.wrapping_add k 3#usize).val < 24)
       rw [e1] at vr1; rw [e2] at vr2; rw [e3] at vr3
-      unfold poseidon2.full_round_carry_loop.body
+      unfold poseidon2.m31.full_round_carry_loop.body
       simp only [lt_width hk, ↓reduceIte, hx0, hx1, hx2, hx3, r0, r1, r2, r3, lift, bind_ok]
       obtain ⟨a, ha, va, Ba⟩ := sstep x0 p0 c0 k.val hk vx0 (by rw [vp0]; congr 1; omega) vr0
       obtain ⟨b, hb, vb, Bb⟩ := sstep x1 p1 c1 (k.val + 1) (by omega) vx1 (by rw [vp1]; congr 1; omega) vr1
@@ -604,17 +415,17 @@ theorem full_round_carry_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Arra
     · rintro ⟨u, k⟩ ⟨hn, hd, _⟩
       dsimp only at hn hd ⊢
       have hk : k.val = 24 := by omega
-      unfold poseidon2.full_round_carry_loop.body
+      unfold poseidon2.m31.full_round_carry_loop.body
       simp only [not_lt_width hk, ↓reduceIte]
       exact ⟨u, rfl, fun j hj => hd j (by omega)⟩
   obtain ⟨col1, hcol, hC⟩ := carry_of_blockN s1 col f (fun k => (z k + con rc k) ^ 5) hf_lt hf_eq vs1
   refine ⟨s1, col1, ?_, hC⟩
-  unfold poseidon2.full_round_carry
+  unfold poseidon2.m31.full_round_carry
   simp only [ep0, ep1, ep2, ep3, hs1, hcol, bind_ok]
 
 theorem full_round_canon_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Array U32 24#usize)
     (hB : ∀ k < 24, lane s k < p) (hrc : ∀ k < 24, con rc k < p) (h : Rep s z) :
-    ∃ s1 col1, poseidon2.full_round_canon s col rc = .ok (s1, col1) ∧
+    ∃ s1 col1, poseidon2.m31.full_round_canon s col rc = .ok (s1, col1) ∧
       CarryRep s1 col1 (fullRound (fun k => con rc k) z) := by
   have hp : p = 2147483647 := rfl
   let f : ℕ → ℕ := fun k => (lane s k + con rc k) ^ 5 % p
@@ -624,7 +435,7 @@ theorem full_round_canon_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Arra
     rw [cast_mod, Nat.cast_pow, Nat.cast_add, h k hk]
   have sstep : ∀ (x : U64) (c : U32) (k : ℕ), k < 24 →
       x.val = lane s k → c.val = con rc k →
-      ∃ y, poseidon2.sbox_small (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) = .ok y ∧
+      ∃ y, poseidon2.m31.sbox_small (core.num.U64.wrapping_add x (UScalar.cast .U64 c)) = .ok y ∧
         y.val = f k ∧ y.val < 2 ^ 40 := by
     intro x c k hk vx vc
     have Bx := hB k hk; have Bc := hrc k hk
@@ -634,10 +445,10 @@ theorem full_round_canon_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Arra
     rw [a1] at vy
     exact ⟨y, hy, vy, by rw [vy]; exact lt_trans (Nat.mod_lt _ (by decide)) (by decide)⟩
   obtain ⟨s1, hs1, vs1⟩ :
-      ∃ s1, poseidon2.full_round_canon_loop s rc 0#usize = .ok s1 ∧
+      ∃ s1, poseidon2.m31.full_round_canon_loop s rc 0#usize = .ok s1 ∧
         ∀ k < 24, lane s1 k = blockN f k := by
-    unfold poseidon2.full_round_canon_loop
-    refine loop_spec (fun (x : Lanes × Usize) => poseidon2.full_round_canon_loop.body rc x.1 x.2)
+    unfold poseidon2.m31.full_round_canon_loop
+    refine loop_spec (fun (x : Lanes × Usize) => poseidon2.m31.full_round_canon_loop.body rc x.1 x.2)
       (fun n x => x.2.val + 4 * n = 24 ∧ (∀ k < x.2.val, lane x.1 k = blockN f k) ∧
         ∀ k, x.2.val ≤ k → lane x.1 k = lane s k)
       (fun t => ∀ k < 24, lane t k = blockN f k)
@@ -662,7 +473,7 @@ theorem full_round_canon_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Arra
       obtain ⟨c2, r2, vr2⟩ := con_idx rc _ (by rw [e2]; omega : (core.num.Usize.wrapping_add k 2#usize).val < 24)
       obtain ⟨c3, r3, vr3⟩ := con_idx rc _ (by rw [e3]; omega : (core.num.Usize.wrapping_add k 3#usize).val < 24)
       rw [e1] at vr1; rw [e2] at vr2; rw [e3] at vr3
-      unfold poseidon2.full_round_canon_loop.body
+      unfold poseidon2.m31.full_round_canon_loop.body
       simp only [lt_width hk, ↓reduceIte, hx0, hx1, hx2, hx3, r0, r1, r2, r3, lift, bind_ok]
       obtain ⟨a, ha, va, Ba⟩ := sstep x0 c0 k.val hk vx0 vr0
       obtain ⟨b, hb, vb, Bb⟩ := sstep x1 c1 (k.val + 1) (by omega) vx1 vr1
@@ -690,16 +501,16 @@ theorem full_round_canon_rep {s : Lanes} {col : Cols} {z : ℕ → F} (rc : Arra
     · rintro ⟨u, k⟩ ⟨hn, hd, _⟩
       dsimp only at hn hd ⊢
       have hk : k.val = 24 := by omega
-      unfold poseidon2.full_round_canon_loop.body
+      unfold poseidon2.m31.full_round_canon_loop.body
       simp only [not_lt_width hk, ↓reduceIte]
       exact ⟨u, rfl, fun j hj => hd j (by omega)⟩
   obtain ⟨col1, hcol, hC⟩ := carry_of_blockN s1 col f (fun k => (z k + con rc k) ^ 5) hf_lt hf_eq vs1
   refine ⟨s1, col1, ?_, hC⟩
-  unfold poseidon2.full_round_canon
+  unfold poseidon2.m31.full_round_canon
   simp only [hs1, hcol, bind_ok]
 
 theorem add_col_store_rep {s : Lanes} {col : Cols} {z : ℕ → F} (st : State) (h : CarryRep s col z) :
-    ∃ out : State, poseidon2.add_col_store s col st = .ok out ∧
+    ∃ out : State, poseidon2.m31.add_col_store s col st = .ok out ∧
       (∀ k < 24, con out k < p) ∧ ∀ k < 24, (con out k : F) = z k := by
   have hp : p = 2147483647 := rfl
   obtain ⟨c0, ec0, vc0⟩ := col_idx col 0#usize (by decide)
@@ -723,10 +534,10 @@ theorem add_col_store_rep {s : Lanes} {col : Cols} {z : ℕ → F} (st : State) 
     · rw [cast32 (lt_trans Br (by decide))]; exact Br
     · rw [cast32 (lt_trans Br (by decide)), vr, cast_mod, h.2.2 k hk]
   obtain ⟨out, ho, vo⟩ :
-      ∃ out : State, poseidon2.add_col_store_loop s st c0 c1 c2 c3 0#usize = .ok out ∧
+      ∃ out : State, poseidon2.m31.add_col_store_loop s st c0 c1 c2 c3 0#usize = .ok out ∧
         ∀ k < 24, con out k < p ∧ (con out k : F) = z k := by
-    unfold poseidon2.add_col_store_loop
-    refine loop_spec (fun (x : State × Usize) => poseidon2.add_col_store_loop.body s c0 c1 c2 c3 x.1 x.2)
+    unfold poseidon2.m31.add_col_store_loop
+    refine loop_spec (fun (x : State × Usize) => poseidon2.m31.add_col_store_loop.body s c0 c1 c2 c3 x.1 x.2)
       (fun n x => x.2.val + 4 * n = 24 ∧ ∀ k < x.2.val, con x.1 k < p ∧ (con x.1 k : F) = z k)
       (fun out => ∀ k < 24, con out k < p ∧ (con out k : F) = z k)
       ?_ ?_ 6 (st, 0#usize) ⟨rfl, fun k hk => absurd hk (Nat.not_lt_zero _)⟩
@@ -750,8 +561,8 @@ theorem add_col_store_rep {s : Lanes} {col : Cols} {z : ℕ → F} (st : State) 
       obtain ⟨u2, hu2, wu2⟩ := update_ok u1 _ (UScalar.cast .U32 r1) (by rw [e1]; omega : (core.num.Usize.wrapping_add k 1#usize).val < 24)
       obtain ⟨u3, hu3, wu3⟩ := update_ok u2 _ (UScalar.cast .U32 r2) (by rw [e2]; omega : (core.num.Usize.wrapping_add k 2#usize).val < 24)
       obtain ⟨u4, hu4, wu4⟩ := update_ok u3 _ (UScalar.cast .U32 r3) (by rw [e3]; omega : (core.num.Usize.wrapping_add k 3#usize).val < 24)
-      unfold poseidon2.add_col_store_loop.body
-      simp only [lt_width hk, ↓reduceIte, p64_ok, hx0, hx1, hx2, hx3, hr0, hr1, hr2, hr3,
+      unfold poseidon2.m31.add_col_store_loop.body
+      simp only [lt_width hk, ↓reduceIte, solmath_fields.m31.M31.reduce, m31_P64, SolmathFields.Correct.p64_ok, hx0, hx1, hx2, hx3, hr0, hr1, hr2, hr3,
         hu1, hu2, hu3, hu4, lift, bind_ok]
       have set_con : ∀ (a a' : State) (i : Usize) (v : U32), i.val < 24 → a'.val = a.val.set i.val v →
           ∀ j, con a' j = if j = i.val then v.val else con a j := by
@@ -785,11 +596,11 @@ theorem add_col_store_rep {s : Lanes} {col : Cols} {z : ℕ → F} (st : State) 
     · rintro ⟨u, k⟩ ⟨hn, hd⟩
       dsimp only at hn hd ⊢
       have hk : k.val = 24 := by omega
-      unfold poseidon2.add_col_store_loop.body
+      unfold poseidon2.m31.add_col_store_loop.body
       simp only [not_lt_width hk, ↓reduceIte]
       exact ⟨u, rfl, fun j hj => hd j (by omega)⟩
   refine ⟨out, ?_, fun k hk => (vo k hk).1, fun k hk => (vo k hk).2⟩
-  unfold poseidon2.add_col_store
+  unfold poseidon2.m31.add_col_store
   simp only [ec0, ec1, ec2, ec3, ho, bind_ok]
 
 /-! ## Transition into paired partial rounds (`add_col_reduce_init_partial`) -/
@@ -864,7 +675,7 @@ theorem restN_step4 (f : ℕ → ℕ) (k : ℕ) (hk : k + 4 ≤ 24) :
   ring
 
 theorem add_col_reduce_init_partial_rep {s : Lanes} {col : Cols} {z : ℕ → F} (h : CarryRep s col z) :
-    ∃ rest w s', poseidon2.add_col_reduce_init_partial s col = .ok ((rest, w), s') ∧
+    ∃ rest w s', poseidon2.m31.add_col_reduce_init_partial s col = .ok ((rest, w), s') ∧
       (∀ k < 24, lane s' k < p) ∧ Rep s' z ∧
       rest.val = restN (lane s') 1 24 ∧ w.val = weightN (lane s') 1 24 := by
   have hp : p = 2147483647 := rfl
@@ -889,13 +700,13 @@ theorem add_col_reduce_init_partial_rep {s : Lanes} {col : Cols} {z : ℕ → F}
     rw [ha] at vv
     exact ⟨v, hv, vv, by rw [vv]; exact Nat.mod_lt _ (by decide)⟩
   obtain ⟨s1, rest0, w0, hloop, hs1_hi, hs1_lo, hr0, hw0⟩ :
-      ∃ s1 rest0 w0, poseidon2.add_col_reduce_init_partial_loop s c0 c1 c2 c3 0#u64 0#u64 20#usize = .ok (s1, rest0, w0) ∧
+      ∃ s1 rest0 w0, poseidon2.m31.add_col_reduce_init_partial_loop s c0 c1 c2 c3 0#u64 0#u64 20#usize = .ok (s1, rest0, w0) ∧
         (∀ k, 4 ≤ k → k < 24 → lane s1 k = tgt k) ∧
         (∀ k < 4, lane s1 k = lane s k) ∧
         rest0.val = restN tgt 4 24 ∧ w0.val = weightN tgt 4 24 := by
-    unfold poseidon2.add_col_reduce_init_partial_loop
+    unfold poseidon2.m31.add_col_reduce_init_partial_loop
     suffices hL : ∃ y, loop
-        (fun (x : Lanes × U64 × U64 × Usize) => poseidon2.add_col_reduce_init_partial_loop.body c0 c1 c2 c3 x.1 x.2.1 x.2.2.1 x.2.2.2)
+        (fun (x : Lanes × U64 × U64 × Usize) => poseidon2.m31.add_col_reduce_init_partial_loop.body c0 c1 c2 c3 x.1 x.2.1 x.2.2.1 x.2.2.2)
         (s, 0#u64, 0#u64, 20#usize) = .ok y ∧
         (∀ j, 4 ≤ j → j < 24 → lane y.1 j = tgt j) ∧
         (∀ j < 4, lane y.1 j = lane s j) ∧
@@ -903,7 +714,7 @@ theorem add_col_reduce_init_partial_rep {s : Lanes} {col : Cols} {z : ℕ → F}
       obtain ⟨⟨s1, rest0, w0⟩, hl, hQ⟩ := hL
       exact ⟨s1, rest0, w0, hl, hQ.1, hQ.2.1, hQ.2.2.1, hQ.2.2.2⟩
     refine loop_spec
-      (fun (x : Lanes × U64 × U64 × Usize) => poseidon2.add_col_reduce_init_partial_loop.body c0 c1 c2 c3 x.1 x.2.1 x.2.2.1 x.2.2.2)
+      (fun (x : Lanes × U64 × U64 × Usize) => poseidon2.m31.add_col_reduce_init_partial_loop.body c0 c1 c2 c3 x.1 x.2.1 x.2.2.1 x.2.2.2)
       (fun n x => x.2.2.2.val = 4 * n ∧ n ≤ 5 ∧
         (∀ j, 4 * n + 4 ≤ j → j < 24 → lane x.1 j = tgt j) ∧
         (∀ j < 4 * n + 4, lane x.1 j = lane s j) ∧
@@ -940,7 +751,7 @@ theorem add_col_reduce_init_partial_rep {s : Lanes} {col : Cols} {z : ℕ → F}
       obtain ⟨u2, hu2, wu2⟩ := upd u1 _ v2 (by rw [e2]; omega : (core.num.Usize.wrapping_add k 2#usize).val < 24)
       obtain ⟨u3, hu3, wu3⟩ := upd u2 _ v1 (by rw [e1]; omega : (core.num.Usize.wrapping_add k 1#usize).val < 24)
       obtain ⟨u4, hu4, wu4⟩ := upd u3 k v0 (by omega)
-      unfold poseidon2.add_col_reduce_init_partial_loop.body
+      unfold poseidon2.m31.add_col_reduce_init_partial_loop.body
       simp only [hk4, ↓reduceIte, p64_ok, hx3, hx2, hx1, hx0, hv3, hv2, hv1, hv0,
         hu1, hu2, hu3, hu4, lift, bind_ok]
       have B_rest : rest.val ≤ 20 * p := by
@@ -992,7 +803,7 @@ theorem add_col_reduce_init_partial_rep {s : Lanes} {col : Cols} {z : ℕ → F}
     · rintro ⟨u, rest, w, k⟩ ⟨hk, _, hhi, hlo, hrest, hw⟩
       dsimp only at hk hhi hlo hrest hw ⊢
       have hk4 : ¬ k ≥ 4#usize := by change ¬ 4 ≤ k.val; omega
-      unfold poseidon2.add_col_reduce_init_partial_loop.body
+      unfold poseidon2.m31.add_col_reduce_init_partial_loop.body
       simp only [hk4, ↓reduceIte]
       exact ⟨_, rfl, fun j hj1 hj2 => hhi j (by omega) hj2, fun j hj => hlo j (by omega),
         by simpa using hrest, by simpa using hw⟩
@@ -1076,7 +887,7 @@ theorem add_col_reduce_init_partial_rep {s : Lanes} {col : Cols} {z : ℕ → F}
     core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (U64.wrapping_shl w0 3#u32) (U64.wrapping_shl v3 2#u32)) (U64.wrapping_shl v2 1#u32)) v1,
     s5, ?_, fun k hk => by rw [hs5_eq k hk]; exact htgt_lt k hk,
     fun k hk => by rw [hs5_eq k hk]; exact htgt_eq k hk, ?_, ?_⟩
-  · unfold poseidon2.add_col_reduce_init_partial
+  · unfold poseidon2.m31.add_col_reduce_init_partial
     simp only [ec0, ec1, ec2, ec3, hloop, p64_ok, hx3, hx2, hx1, hv3, hv2, hv1, hs2, hs3, hs4,
       hx0, hv0, hs5, lift, bind_ok, uncurry_pair]
   · rw [r3, hr0, wv3, wv2, wv1, hrest_eq]
@@ -1278,7 +1089,7 @@ private theorem weightN_4 (f : ℕ → ℕ) (lo : ℕ) :
 private theorem k2_g4_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
     (hB : ∀ k < 24, lane s k < p) (hsum0 : sum0 < p) (hsum1 : sum1.val < p)
     (hs0 : s0.val = sum0 * 2 ^ 22) :
-    ∃ r w s', poseidon2.k2_g4 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 19 24 sum0 sum1.val r w := by
+    ∃ r w s', poseidon2.m31.k2_g4 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 19 24 sum0 sum1.val r w := by
   have hs0_b : ∀ m ≤ 22, sum0 * 2 ^ m < p * 2 ^ 22 := fun m hm =>
     lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hsum0 (Nat.two_pow_pos _))
       (Nat.mul_le_mul_left p (Nat.pow_le_pow_right (by decide) hm))
@@ -1315,7 +1126,7 @@ private theorem k2_g4_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
       (U64.wrapping_shl v4 4#u32) (U64.wrapping_shl v3 3#u32)) (U64.wrapping_shl v2 2#u32)) (U64.wrapping_shl v1 1#u32)) v0,
     s5, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp only [s01, s02, s03, s04] at hv3 hv2 hv1 hv0
-    unfold poseidon2.k2_g4
+    unfold poseidon2.m31.k2_g4
     simp only [p64_ok, hx4, hv4, hu4, hx3, hv3, hu3, hx2, hv2, hu2, hx1, hv1, hu1, hx0, hv0, hu0, lift, bind_ok]
   · intro k hk1 hk2; interval_cases k <;> (rw [ws5, ws4, ws3, ws2, ws1]; simp [c23, c22, c21, c20, c19, k2Val, wv4, wv3, wv2, wv1, wv0])
   · intro k hk; rw [ws5, ws4, ws3, ws2, ws1, c23, c22, c21, c20, c19]
@@ -1327,7 +1138,7 @@ private theorem k2_g4_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
 private theorem k2_g3_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
     (hB : ∀ k < 24, lane s k < p) (hsum0 : sum0 < p) (hsum1 : sum1.val < p)
     (hs0 : s0.val = sum0 * 2 ^ 17) :
-    ∃ r w s', poseidon2.k2_g3 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 14 19 sum0 sum1.val r w := by
+    ∃ r w s', poseidon2.m31.k2_g3 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 14 19 sum0 sum1.val r w := by
   have hs0_b : ∀ m ≤ 22, sum0 * 2 ^ m < p * 2 ^ 22 := fun m hm =>
     lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hsum0 (Nat.two_pow_pos _))
       (Nat.mul_le_mul_left p (Nat.pow_le_pow_right (by decide) hm))
@@ -1364,7 +1175,7 @@ private theorem k2_g3_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
       (U64.wrapping_shl v4 4#u32) (U64.wrapping_shl v3 3#u32)) (U64.wrapping_shl v2 2#u32)) (U64.wrapping_shl v1 1#u32)) v0,
     s5, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp only [s01, s02, s03, s04] at hv3 hv2 hv1 hv0
-    unfold poseidon2.k2_g3
+    unfold poseidon2.m31.k2_g3
     simp only [p64_ok, hx4, hv4, hu4, hx3, hv3, hu3, hx2, hv2, hu2, hx1, hv1, hu1, hx0, hv0, hu0, lift, bind_ok]
   · intro k hk1 hk2; interval_cases k <;> (rw [ws5, ws4, ws3, ws2, ws1]; simp [c18, c17, c16, c15, c14, k2Val, wv4, wv3, wv2, wv1, wv0])
   · intro k hk; rw [ws5, ws4, ws3, ws2, ws1, c18, c17, c16, c15, c14]
@@ -1376,7 +1187,7 @@ private theorem k2_g3_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
 private theorem k2_g2_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
     (hB : ∀ k < 24, lane s k < p) (hsum0 : sum0 < p) (hsum1 : sum1.val < p)
     (hs0 : s0.val = sum0 * 2 ^ 12) :
-    ∃ r w s', poseidon2.k2_g2 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 9 14 sum0 sum1.val r w := by
+    ∃ r w s', poseidon2.m31.k2_g2 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 9 14 sum0 sum1.val r w := by
   have hs0_b : ∀ m ≤ 22, sum0 * 2 ^ m < p * 2 ^ 22 := fun m hm =>
     lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hsum0 (Nat.two_pow_pos _))
       (Nat.mul_le_mul_left p (Nat.pow_le_pow_right (by decide) hm))
@@ -1413,7 +1224,7 @@ private theorem k2_g2_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
       (U64.wrapping_shl v4 4#u32) (U64.wrapping_shl v3 3#u32)) (U64.wrapping_shl v2 2#u32)) (U64.wrapping_shl v1 1#u32)) v0,
     s5, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp only [s01, s02, s03, s04] at hv3 hv2 hv1 hv0
-    unfold poseidon2.k2_g2
+    unfold poseidon2.m31.k2_g2
     simp only [p64_ok, hx4, hv4, hu4, hx3, hv3, hu3, hx2, hv2, hu2, hx1, hv1, hu1, hx0, hv0, hu0, lift, bind_ok]
   · intro k hk1 hk2; interval_cases k <;> (rw [ws5, ws4, ws3, ws2, ws1]; simp [c13, c12, c11, c10, c9, k2Val, wv4, wv3, wv2, wv1, wv0])
   · intro k hk; rw [ws5, ws4, ws3, ws2, ws1, c13, c12, c11, c10, c9]
@@ -1425,7 +1236,7 @@ private theorem k2_g2_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
 private theorem k2_g1_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
     (hB : ∀ k < 24, lane s k < p) (hsum0 : sum0 < p) (hsum1 : sum1.val < p)
     (hs0 : s0.val = sum0 * 2 ^ 7) :
-    ∃ r w s', poseidon2.k2_g1 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 5 9 sum0 sum1.val r w := by
+    ∃ r w s', poseidon2.m31.k2_g1 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 5 9 sum0 sum1.val r w := by
   have hs0_b : ∀ m ≤ 22, sum0 * 2 ^ m < p * 2 ^ 22 := fun m hm =>
     lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hsum0 (Nat.two_pow_pos _))
       (Nat.mul_le_mul_left p (Nat.pow_le_pow_right (by decide) hm))
@@ -1455,7 +1266,7 @@ private theorem k2_g1_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
       (U64.wrapping_shl v3 3#u32) (U64.wrapping_shl v2 2#u32)) (U64.wrapping_shl v1 1#u32)) v0,
     s4, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp only [s01, s02, s03] at hv2 hv1 hv0
-    unfold poseidon2.k2_g1
+    unfold poseidon2.m31.k2_g1
     simp only [p64_ok, hx3, hv3, hu3, hx2, hv2, hu2, hx1, hv1, hu1, hx0, hv0, hu0, lift, bind_ok]
   · intro k hk1 hk2; interval_cases k <;> (rw [ws4, ws3, ws2, ws1]; simp [c8, c7, c6, c5, k2Val, wv3, wv2, wv1, wv0])
   · intro k hk; rw [ws4, ws3, ws2, ws1, c8, c7, c6, c5]
@@ -1466,7 +1277,7 @@ private theorem k2_g1_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
 private theorem k2_g0_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
     (hB : ∀ k < 24, lane s k < p) (hsum0 : sum0 < p) (hsum1 : sum1.val < p)
     (hs0 : s0.val = sum0 * 2 ^ 3) :
-    ∃ r w s', poseidon2.k2_g0 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 1 5 sum0 sum1.val r w := by
+    ∃ r w s', poseidon2.m31.k2_g0 s s0 sum1 = .ok ((r, w), s') ∧ ChunkSpec s s' 1 5 sum0 sum1.val r w := by
   have hs0_b : ∀ m ≤ 22, sum0 * 2 ^ m < p * 2 ^ 22 := fun m hm =>
     lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hsum0 (Nat.two_pow_pos _))
       (Nat.mul_le_mul_left p (Nat.pow_le_pow_right (by decide) hm))
@@ -1496,7 +1307,7 @@ private theorem k2_g0_ok (s : Lanes) (s0 sum1 : U64) (sum0 : ℕ)
       (U64.wrapping_shl v3 3#u32) (U64.wrapping_shl v2 2#u32)) (U64.wrapping_shl v1 1#u32)) v0,
     s4, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp only [s01, s02, s03] at hv2 hv1 hv0
-    unfold poseidon2.k2_g0
+    unfold poseidon2.m31.k2_g0
     simp only [p64_ok, hx3, hv3, hu3, hx2, hv2, hu2, hx1, hv1, hu1, hx0, hv0, hu0, lift, bind_ok]
   · intro k hk1 hk2; interval_cases k <;> (rw [ws4, ws3, ws2, ws1]; simp [c4, c3, c2, c1, k2Val, wv3, wv2, wv1, wv0])
   · intro k hk; rw [ws4, ws3, ws2, ws1, c4, c3, c2, c1]
@@ -1529,7 +1340,7 @@ private theorem weightN_split (f : ℕ → ℕ) (a b c : ℕ) (hab : a ≤ b) (h
 
 theorem partial_k2_lanes_ok (s : Lanes) (sum0 sum1 : U64)
     (hB : ∀ k < 24, lane s k < p) (hsum0 : sum0.val < p) (hsum1 : sum1.val < p) :
-    ∃ rest w s', poseidon2.partial_k2_lanes s sum0 sum1 = .ok ((rest, w), s') ∧
+    ∃ rest w s', poseidon2.m31.partial_k2_lanes s sum0 sum1 = .ok ((rest, w), s') ∧
       lane s' 0 = lane s 0 ∧
       (∀ k, 1 ≤ k → k < 24 → lane s' k = k2Val s sum0.val sum1.val k) ∧
       rest.val = restN (lane s') 1 24 ∧ w.val = weightN (lane s') 1 24 := by
@@ -1658,7 +1469,7 @@ theorem partial_k2_lanes_ok (s : Lanes) (sum0 sum1 : U64)
   refine ⟨core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add (core.num.U64.wrapping_add r4 r3) r2) r1) r0,
     core.num.U64.wrapping_add (U64.wrapping_shl (core.num.U64.wrapping_add (U64.wrapping_shl (core.num.U64.wrapping_add (U64.wrapping_shl (core.num.U64.wrapping_add (U64.wrapping_shl w4 5#u32) w3) 5#u32) w2) 4#u32) w1) 4#u32) w0,
     s5, ?_, hs5_0, hs5_k, ?_, ?_⟩
-  · unfold poseidon2.partial_k2_lanes
+  · unfold poseidon2.m31.partial_k2_lanes
     simp only [hg4, hg3, hg2, hg1, hg0, lift, bind_ok, uncurry_pair]
   · rw [ra4, ra3, ra2, ra1, hr4', hr3', hr2', hr1', vr0]
     rw [restN_split (lane s5) 1 5 24 (by omega) (by omega),
@@ -1675,7 +1486,7 @@ theorem partial_k2_lanes_ok (s : Lanes) (sum0 sum1 : U64)
 
 theorem partial_k2_last_ok (s : Lanes) (sum0 sum1 : U64)
     (hB : ∀ k < 24, lane s k < p) (hsum0 : sum0.val < p) (hsum1 : sum1.val < p) :
-    ∃ s', poseidon2.partial_k2_last s sum0 sum1 = .ok s' ∧
+    ∃ s', poseidon2.m31.partial_k2_last s sum0 sum1 = .ok s' ∧
       lane s' 0 = lane s 0 ∧
       ∀ k, 1 ≤ k → k < 24 → lane s' k = k2Val s sum0.val sum1.val k := by
   have hp : p = 2147483647 := rfl
@@ -1686,20 +1497,20 @@ theorem partial_k2_last_ok (s : Lanes) (sum0 sum1 : U64)
     shl64 (by decide) (by change sum0.val * 2 ^ 22 < _; have := hs0_b 22 (by omega); omega)
   -- Loop 0: i = 23 down to 17, sh2 = 2*(i - 1) - 31
   obtain ⟨s1, s0_mid, hloop0, hl0_hi, hl0_lo, hs0_mid⟩ :
-      ∃ s1 s0_mid, poseidon2.partial_k2_last_loop0 s sum1 (U64.wrapping_shl sum0 22#u32) 23#usize 13#u64 = .ok (s1, s0_mid) ∧
+      ∃ s1 s0_mid, poseidon2.m31.partial_k2_last_loop0 s sum1 (U64.wrapping_shl sum0 22#u32) 23#usize 13#u64 = .ok (s1, s0_mid) ∧
         (∀ k, 17 ≤ k → k < 24 → lane s1 k = k2Val s sum0.val sum1.val k) ∧
         (∀ k < 17, lane s1 k = lane s k) ∧
         s0_mid.val = sum0.val * 2 ^ 15 := by
-    unfold poseidon2.partial_k2_last_loop0
+    unfold poseidon2.m31.partial_k2_last_loop0
     suffices hL : ∃ y, loop
-        (fun (x : Lanes × U64 × Usize × U64) => poseidon2.partial_k2_last_loop0.body sum1 x.1 x.2.1 x.2.2.1 x.2.2.2)
+        (fun (x : Lanes × U64 × Usize × U64) => poseidon2.m31.partial_k2_last_loop0.body sum1 x.1 x.2.1 x.2.2.1 x.2.2.2)
         (s, U64.wrapping_shl sum0 22#u32, 23#usize, 13#u64) = .ok y ∧
         (∀ k, 17 ≤ k → k < 24 → lane y.1 k = k2Val s sum0.val sum1.val k) ∧
         (∀ k < 17, lane y.1 k = lane s k) ∧ y.2.val = sum0.val * 2 ^ 15 by
       obtain ⟨⟨s1, s0_mid⟩, hl, hQ⟩ := hL
       exact ⟨s1, s0_mid, hl, hQ.1, hQ.2.1, hQ.2.2⟩
     refine loop_spec
-      (fun (x : Lanes × U64 × Usize × U64) => poseidon2.partial_k2_last_loop0.body sum1 x.1 x.2.1 x.2.2.1 x.2.2.2)
+      (fun (x : Lanes × U64 × Usize × U64) => poseidon2.m31.partial_k2_last_loop0.body sum1 x.1 x.2.1 x.2.2.1 x.2.2.2)
       (fun n x => x.2.2.1.val = 16 + n ∧ n ≤ 7 ∧
         x.2.1.val = sum0.val * 2 ^ (15 + n) ∧
         (n > 0 → x.2.2.2.val = 2 * n - 1) ∧
@@ -1719,7 +1530,7 @@ theorem partial_k2_last_ok (s : Lanes) (sum0 sum1 : U64)
         k2_lane_step u i (UScalar.cast .U32 sh2) sum1 s0c (by omega) (by rw [hcast]; omega)
           (by rw [hlo _ (by omega)]; exact hB i.val (by omega)) hsum1
           (by rw [hs0c]; exact hs0_b (15 + (n + 1)) (by omega))
-      unfold poseidon2.partial_k2_last_loop0.body
+      unfold poseidon2.m31.partial_k2_last_loop0.body
       simp only [hge, ↓reduceIte, p64_ok, hx, lift, bind_ok]
       rw [show core.num.U64.wrapping_shl = U64.wrapping_shl from rfl, hv, bind_ok, hu, bind_ok]
       have hi' : (core.num.Usize.wrapping_sub i 1#usize).val = 16 + n := by
@@ -1738,17 +1549,17 @@ theorem partial_k2_last_ok (s : Lanes) (sum0 sum1 : U64)
     · rintro ⟨u, s0c, i, sh2⟩ ⟨hi, _, hs0c, _, hhi, hlo⟩
       dsimp only at hi hs0c hhi hlo ⊢
       have hge : ¬ i ≥ 17#usize := by change ¬ 17 ≤ i.val; omega
-      unfold poseidon2.partial_k2_last_loop0.body
+      unfold poseidon2.m31.partial_k2_last_loop0.body
       simp only [hge, ↓reduceIte]
       exact ⟨_, rfl, fun k hk1 hk2 => hhi k (by omega) hk2, fun k hk => hlo k (by omega), by simpa using hs0c⟩
   -- Loop 1: i = 16 down to 1, sh2 = 2*(i - 1)
   obtain ⟨s2, hloop1, hl1_hi, hl1_lo⟩ :
-      ∃ s2, poseidon2.partial_k2_last_loop1 s1 sum1 s0_mid 16#usize 30#u64 = .ok s2 ∧
+      ∃ s2, poseidon2.m31.partial_k2_last_loop1 s1 sum1 s0_mid 16#usize 30#u64 = .ok s2 ∧
         (∀ k, 1 ≤ k → k < 17 → lane s2 k = k2Val s sum0.val sum1.val k) ∧
         (∀ k, (k = 0 ∨ 17 ≤ k) → lane s2 k = lane s1 k) := by
-    unfold poseidon2.partial_k2_last_loop1
+    unfold poseidon2.m31.partial_k2_last_loop1
     refine loop_spec
-      (fun (x : Lanes × U64 × Usize × U64) => poseidon2.partial_k2_last_loop1.body sum1 x.1 x.2.1 x.2.2.1 x.2.2.2)
+      (fun (x : Lanes × U64 × Usize × U64) => poseidon2.m31.partial_k2_last_loop1.body sum1 x.1 x.2.1 x.2.2.1 x.2.2.2)
       (fun n x => x.2.2.1.val = n ∧ n ≤ 16 ∧
         (n > 0 → x.2.1.val = sum0.val * 2 ^ (n - 1)) ∧
         (n > 0 → x.2.2.2.val = 2 * (n - 1)) ∧
@@ -1771,7 +1582,7 @@ theorem partial_k2_last_ok (s : Lanes) (sum0 sum1 : U64)
         k2_lane_step u i (UScalar.cast .U32 sh2) sum1 s0c (by omega) (by rw [hcast]; omega)
           (by rw [hu_i]; exact hB i.val (by omega)) hsum1
           (by rw [hs0c_v]; exact hs0_b n (by omega))
-      unfold poseidon2.partial_k2_last_loop1.body
+      unfold poseidon2.m31.partial_k2_last_loop1.body
       simp only [hge, ↓reduceIte, p64_ok, hx, lift, bind_ok]
       rw [show core.num.U64.wrapping_shl = U64.wrapping_shl from rfl, hv, bind_ok, hu, bind_ok]
       have hi' : (core.num.Usize.wrapping_sub i 1#usize).val = n := by
@@ -1788,36 +1599,36 @@ theorem partial_k2_last_ok (s : Lanes) (sum0 sum1 : U64)
     · rintro ⟨u, s0c, i, sh2⟩ ⟨hi, _, _, _, hhi, hlo⟩
       dsimp only at hi hhi hlo ⊢
       have hge : ¬ i ≥ 1#usize := by change ¬ 1 ≤ i.val; omega
-      unfold poseidon2.partial_k2_last_loop1.body
+      unfold poseidon2.m31.partial_k2_last_loop1.body
       simp only [hge, ↓reduceIte]
       exact ⟨u, rfl, fun k hk1 hk2 => hhi k (by omega) hk2, fun k hk => hlo k (by omega)⟩
   refine ⟨s2, ?_, ?_, ?_⟩
-  · unfold poseidon2.partial_k2_last; simp only [lift, bind_ok, hloop0]; exact hloop1
+  · unfold poseidon2.m31.partial_k2_last; simp only [lift, bind_ok, hloop0]; exact hloop1
   · rw [hl1_lo 0 (Or.inl rfl), hl0_lo 0 (by omega)]
   · intro k hk1 hk2
     by_cases h17 : k < 17
     · exact hl1_hi k hk1 h17
     · rw [hl1_lo k (Or.inr (by omega))]; exact hl0_hi k (by omega) hk2
 
-theorem internal_lt : ∀ r < 22, (poseidon2.INTERNAL.val.getD r 0#u32).val < p := by
-  intro r hr; unfold poseidon2.INTERNAL; interval_cases r <;> decide
+theorem internal_lt : ∀ r < 22, (poseidon2.m31.INTERNAL.val.getD r 0#u32).val < p := by
+  intro r hr; unfold poseidon2.m31.INTERNAL; interval_cases r <;> decide
 
-theorem final0_lt : ∀ k < 24, con (poseidon2.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k < p := by
-  intro k hk; unfold con poseidon2.FINAL; interval_cases k <;> decide
+theorem final0_lt : ∀ k < 24, con (poseidon2.m31.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k < p := by
+  intro k hk; unfold con poseidon2.m31.FINAL; interval_cases k <;> decide
 
 /-- One K = 2 lane-0 + scalar step (shared by `partial_rounds_k2_loop.body` and the final pair). -/
 private theorem k2_pair_scalars {s : Lanes} {rest0 w0 s0 : U64} {z : ℕ → F} {r : ℕ}
     (hr : r + 1 < 22) (hB : ∀ k < 24, lane s k < p) (hR : Rep s z)
     (hs0 : s0.val = lane s 0) (hrest : rest0.val = restN (lane s) 1 24)
     (hw : w0.val = weightN (lane s) 1 24) :
-    let rc0 := poseidon2.INTERNAL.val.getD r 0#u32
-    let rc1 := poseidon2.INTERNAL.val.getD (r + 1) 0#u32
+    let rc0 := poseidon2.m31.INTERNAL.val.getD r 0#u32
+    let rc1 := poseidon2.m31.INTERNAL.val.getD (r + 1) 0#u32
     let z2 := partialRound (internalC (r + 1)) (partialRound (internalC r) z)
     ∃ x0 sum0 s0_mid x1 sum1 s0_new : U64,
-      poseidon2.sbox_small (core.num.U64.wrapping_add s0 (UScalar.cast .U64 rc0)) = .ok x0 ∧
+      poseidon2.m31.sbox_small (core.num.U64.wrapping_add s0 (UScalar.cast .U64 rc0)) = .ok x0 ∧
       ((core.num.U64.wrapping_add rest0 x0) % pU : Result U64) = .ok sum0 ∧
       ((core.num.U64.wrapping_sub (core.num.U64.wrapping_add rest0 pU) x0) % pU : Result U64) = .ok s0_mid ∧
-      poseidon2.sbox_small (core.num.U64.wrapping_add s0_mid (UScalar.cast .U64 rc1)) = .ok x1 ∧
+      poseidon2.m31.sbox_small (core.num.U64.wrapping_add s0_mid (UScalar.cast .U64 rc1)) = .ok x1 ∧
       ((core.num.U64.wrapping_add (core.num.U64.wrapping_add w0 (core.num.U64.wrapping_mul sum0 23#u64)) x1) % pU : Result U64) = .ok sum1 ∧
       ((core.num.U64.wrapping_sub (core.num.U64.wrapping_add (core.num.U64.wrapping_add w0 (core.num.U64.wrapping_mul sum0 23#u64)) pU) x1) % pU : Result U64) = .ok s0_new ∧
       sum0.val < p ∧ sum1.val < p ∧ s0_new.val < p ∧
@@ -1912,7 +1723,7 @@ private theorem arr_idx_getD {α : Type} {n : Usize} (a : Array α n) (dflt : α
 theorem partial_rounds_k2_rep {s : Lanes} {rest0 w0 : U64} {z : ℕ → F}
     (hB : ∀ k < 24, lane s k < p) (hR : Rep s z)
     (hrest : rest0.val = restN (lane s) 1 24) (hw : w0.val = weightN (lane s) 1 24) :
-    ∃ s', poseidon2.partial_rounds_k2 s rest0 w0 = .ok s' ∧
+    ∃ s', poseidon2.m31.partial_rounds_k2 s rest0 w0 = .ok s' ∧
       Rep s' (rounds (fun r => partialRound (internalC r)) 22 z) ∧
       ∀ k < 24, lane s' k < p := by
   obtain ⟨s0_init, hs0_init, vs0_init⟩ := idx s 0#usize (by decide)
@@ -1921,17 +1732,17 @@ theorem partial_rounds_k2_rep {s : Lanes} {rest0 w0 : U64} {z : ℕ → F}
   -- Main loop: 10 pairs, r = 0, 2, ..., 18 -> finishes at r = 20
   obtain ⟨s1, rest1, w1, s01, hloop, hB1, hR1_0, hR1_hi, hrest1, hw1, Bs01⟩ :
       ∃ s1 rest1 w1 s01,
-        poseidon2.partial_rounds_k2_loop s rest0 w0 s0_init 0#usize = .ok (s1, rest1, w1, s01) ∧
+        poseidon2.m31.partial_rounds_k2_loop s rest0 w0 s0_init 0#usize = .ok (s1, rest1, w1, s01) ∧
         (∀ k < 24, lane s1 k < p) ∧
         (s01.val : F) = stF 20 0 ∧
         (∀ k, 1 ≤ k → k < 24 → (lane s1 k : F) = stF 20 k) ∧
         rest1.val = restN (lane s1) 1 24 ∧
         w1.val = weightN (lane s1) 1 24 ∧
         s01.val < p := by
-    unfold poseidon2.partial_rounds_k2_loop
+    unfold poseidon2.m31.partial_rounds_k2_loop
     suffices hL : ∃ y, loop
         (fun (x : Lanes × U64 × U64 × U64 × Usize) =>
-          poseidon2.partial_rounds_k2_loop.body x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2)
+          poseidon2.m31.partial_rounds_k2_loop.body x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2)
         (s, rest0, w0, s0_init, 0#usize) = .ok y ∧
         (∀ k < 24, lane y.1 k < p) ∧
         (y.2.2.2.val : F) = stF 20 0 ∧
@@ -1943,7 +1754,7 @@ theorem partial_rounds_k2_rep {s : Lanes} {rest0 w0 : U64} {z : ℕ → F}
       exact ⟨s1, rest1, w1, s01, hl, hQ.1, hQ.2.1, hQ.2.2.1, hQ.2.2.2.1, hQ.2.2.2.2.1, hQ.2.2.2.2.2⟩
     refine loop_spec
       (fun (x : Lanes × U64 × U64 × U64 × Usize) =>
-        poseidon2.partial_rounds_k2_loop.body x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2)
+        poseidon2.m31.partial_rounds_k2_loop.body x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2)
       (fun n x => x.2.2.2.2.val + 2 * n = 20 ∧
         (∀ k < 24, lane x.1 k < p) ∧
         x.2.2.2.1.val < p ∧
@@ -1965,11 +1776,11 @@ theorem partial_rounds_k2_rep {s : Lanes} {rest0 w0 : U64} {z : ℕ → F}
       have hr20 : r < 20#usize := by change r.val < 20; omega
       have e1 : (core.num.Usize.wrapping_add r 1#usize).val = r.val + 1 := addU (by change r.val + 1 < _; omega)
       have e2 : (core.num.Usize.wrapping_add r 2#usize).val = r.val + 2 := addU (by change r.val + 2 < _; omega)
-      have hi0 : Array.index_usize poseidon2.INTERNAL r = .ok (poseidon2.INTERNAL.val.getD r.val 0#u32) :=
-        arr_idx_getD poseidon2.INTERNAL 0#u32 r (by change r.val < 22; omega)
-      have hi1 : Array.index_usize poseidon2.INTERNAL (core.num.Usize.wrapping_add r 1#usize) =
-          .ok (poseidon2.INTERNAL.val.getD (r.val + 1) 0#u32) := by
-        rw [arr_idx_getD poseidon2.INTERNAL 0#u32 _ (by change (core.num.Usize.wrapping_add r 1#usize).val < 22; rw [e1]; omega), e1]
+      have hi0 : Array.index_usize poseidon2.m31.INTERNAL r = .ok (poseidon2.m31.INTERNAL.val.getD r.val 0#u32) :=
+        arr_idx_getD poseidon2.m31.INTERNAL 0#u32 r (by change r.val < 22; omega)
+      have hi1 : Array.index_usize poseidon2.m31.INTERNAL (core.num.Usize.wrapping_add r 1#usize) =
+          .ok (poseidon2.m31.INTERNAL.val.getD (r.val + 1) 0#u32) := by
+        rw [arr_idx_getD poseidon2.m31.INTERNAL 0#u32 _ (by change (core.num.Usize.wrapping_add r 1#usize).val < 22; rw [e1]; omega), e1]
       -- Construct a virtual array u_eff whose lane 0 is s0u and lanes 1..23 match u
       obtain ⟨u_eff, _, wu_eff⟩ := upd u 0#usize s0u (by decide)
       have c0u : (0#usize).val = 0 := rfl
@@ -1994,7 +1805,7 @@ theorem partial_rounds_k2_rep {s : Lanes} {rest0 w0 : U64} {z : ℕ → F}
           (by omega) hu_eff_B hu_eff_R (by rw [wu_eff, c0u]; simp) hu_eff_rest hu_eff_w
       obtain ⟨ru', wu', u', hlanes, hu'_0, hu'_k, hru', hwu'⟩ :=
         partial_k2_lanes_ok u sum0 sum1 hBu Bsum0 Bsum1
-      unfold poseidon2.partial_rounds_k2_loop.body
+      unfold poseidon2.m31.partial_rounds_k2_loop.body
       simp only [hr20, ↓reduceIte, p64_ok, hi0, hi1, hx0, hsum0, hs0_mid, hx1, hsum1, hs0_new,
         lift, bind_ok]
       rw [hlanes, bind_ok]
@@ -2012,15 +1823,15 @@ theorem partial_rounds_k2_rep {s : Lanes} {rest0 w0 : U64} {z : ℕ → F}
       dsimp only at hn hBu Bs0u hR0 hRhi hru hwu ⊢
       have hr20 : ¬ r < 20#usize := by change ¬ r.val < 20; omega
       have hrv : r.val = 20 := by omega
-      unfold poseidon2.partial_rounds_k2_loop.body
+      unfold poseidon2.m31.partial_rounds_k2_loop.body
       simp only [hr20, ↓reduceIte]
       rw [hrv] at hR0 hRhi
       exact ⟨_, rfl, hBu, hR0, hRhi, hru, hwu, Bs0u⟩
   -- Final pair (r = 20, 21)
-  have hi20 : Array.index_usize poseidon2.INTERNAL 20#usize = .ok (poseidon2.INTERNAL.val.getD 20 0#u32) :=
-    arr_idx_getD poseidon2.INTERNAL 0#u32 20#usize (by decide)
-  have hi21 : Array.index_usize poseidon2.INTERNAL 21#usize = .ok (poseidon2.INTERNAL.val.getD 21 0#u32) :=
-    arr_idx_getD poseidon2.INTERNAL 0#u32 21#usize (by decide)
+  have hi20 : Array.index_usize poseidon2.m31.INTERNAL 20#usize = .ok (poseidon2.m31.INTERNAL.val.getD 20 0#u32) :=
+    arr_idx_getD poseidon2.m31.INTERNAL 0#u32 20#usize (by decide)
+  have hi21 : Array.index_usize poseidon2.m31.INTERNAL 21#usize = .ok (poseidon2.m31.INTERNAL.val.getD 21 0#u32) :=
+    arr_idx_getD poseidon2.m31.INTERNAL 0#u32 21#usize (by decide)
   obtain ⟨u_eff, _, wu_eff⟩ := upd s1 0#usize s01 (by decide)
   have c0u : (0#usize).val = 0 := rfl
   have hu_eff_B : ∀ k < 24, lane u_eff k < p := fun k hk => by
@@ -2049,7 +1860,7 @@ theorem partial_rounds_k2_rep {s : Lanes} {rest0 w0 : U64} {z : ℕ → F}
     · exact hB1 k hk
   obtain ⟨s3, hs3, hs3_0, hs3_k⟩ := partial_k2_last_ok s2 sum0 sum1 Bs2 Bsum0 Bsum1
   refine ⟨s3, ?_, ?_, ?_⟩
-  · unfold poseidon2.partial_rounds_k2
+  · unfold poseidon2.m31.partial_rounds_k2
     simp only [hs0_init, hloop, lift, bind_ok, uncurry_pair, p64_ok, hi20, hx0, hsum0, hs0_mid, hi21, hx1, hsum1, hs0_new, hs2, hs3]
   · intro k hk
     by_cases hk0 : k = 0
@@ -2075,7 +1886,7 @@ private theorem rounds_succ (step : ℕ → (ℕ → F) → ℕ → F) (n : ℕ)
 guarantees), the Rust returns without panicking, every output is below `p`, and the output is the
 specification's permutation of the input. -/
 theorem permute_correct (st : State) (hB : ∀ k < 24, con st k < p) :
-    ∃ out : State, poseidon2.permute st = .ok out ∧ (∀ k < 24, con out k < p) ∧
+    ∃ out : State, poseidon2.m31.permute st = .ok out ∧ (∀ k < 24, con out k < p) ∧
       ∀ k < 24, (con out k : F) = permutation (fun j => (con st j : F)) k := by
   let z0 : ℕ → F := externalLayer fun j => (con st j : F)
   let z1 : ℕ → F := rounds (fun r => fullRound (initialC r)) 4 z0
@@ -2083,23 +1894,23 @@ theorem permute_correct (st : State) (hB : ∀ k < 24, con st k < p) :
   obtain ⟨s1, col1, hinit, hC1⟩ := init_external_rep st (Array.repeat 24#usize 0#u64) (Array.repeat 4#usize 0#u64) hB
   -- Initial 4 full rounds
   obtain ⟨s2, col2, hloop0, hC2⟩ :
-      ∃ s2 col2, poseidon2.permute_loop0 s1 col1 0#usize = .ok (s2, col2) ∧ CarryRep s2 col2 z1 := by
-    unfold poseidon2.permute_loop0
+      ∃ s2 col2, poseidon2.m31.permute_loop0 s1 col1 0#usize = .ok (s2, col2) ∧ CarryRep s2 col2 z1 := by
+    unfold poseidon2.m31.permute_loop0
     suffices hL : ∃ y, loop
-        (fun (x : Lanes × Cols × Usize) => poseidon2.permute_loop0.body x.1 x.2.1 x.2.2)
+        (fun (x : Lanes × Cols × Usize) => poseidon2.m31.permute_loop0.body x.1 x.2.1 x.2.2)
         (s1, col1, 0#usize) = .ok y ∧ CarryRep y.1 y.2 z1 by
       obtain ⟨⟨s2, col2⟩, hl, hQ⟩ := hL; exact ⟨s2, col2, hl, hQ⟩
     refine loop_spec
-      (fun (x : Lanes × Cols × Usize) => poseidon2.permute_loop0.body x.1 x.2.1 x.2.2)
+      (fun (x : Lanes × Cols × Usize) => poseidon2.m31.permute_loop0.body x.1 x.2.1 x.2.2)
       (fun n x => x.2.2.val + n = 4 ∧ CarryRep x.1 x.2.1 (rounds (fun r => fullRound (initialC r)) x.2.2.val z0))
       (fun y => CarryRep y.1 y.2 z1)
       ?_ ?_ 4 (s1, col1, 0#usize) ⟨rfl, hC1⟩
     · rintro n ⟨u, c, r⟩ ⟨hn, hCu⟩
       dsimp only at hn hCu ⊢
       have hr : r < 4#usize := by change r.val < 4; omega
-      have hi := arr_idx_getD poseidon2.INITIAL (Array.repeat 24#usize 0#u32) r (by change r.val < 4; omega)
-      obtain ⟨u', c', hf, hCu'⟩ := full_round_carry_rep (poseidon2.INITIAL.val.getD r.val (Array.repeat 24#usize 0#u32)) hCu
-      unfold poseidon2.permute_loop0.body
+      have hi := arr_idx_getD poseidon2.m31.INITIAL (Array.repeat 24#usize 0#u32) r (by change r.val < 4; omega)
+      obtain ⟨u', c', hf, hCu'⟩ := full_round_carry_rep (poseidon2.m31.INITIAL.val.getD r.val (Array.repeat 24#usize 0#u32)) hCu
+      unfold poseidon2.m31.permute_loop0.body
       simp only [hr, ↓reduceIte, hi, hf, lift, bind_ok]
       have er : (core.num.Usize.wrapping_add r 1#usize).val = r.val + 1 := addU (by change r.val + 1 < _; omega)
       refine ⟨_, rfl, by rw [er]; omega, ?_⟩
@@ -2108,7 +1919,7 @@ theorem permute_correct (st : State) (hB : ∀ k < 24, con st k < p) :
       dsimp only at hn hCu ⊢
       have hr : ¬ r < 4#usize := by change ¬ r.val < 4; omega
       have hrv : r.val = 4 := by omega
-      unfold poseidon2.permute_loop0.body
+      unfold poseidon2.m31.permute_loop0.body
       simp only [hr, ↓reduceIte]
       rw [hrv] at hCu
       exact ⟨_, rfl, hCu⟩
@@ -2117,39 +1928,39 @@ theorem permute_correct (st : State) (hB : ∀ k < 24, con st k < p) :
   -- 22 partial rounds (K = 2)
   obtain ⟨s4, hpart, Rs4, Bs4⟩ := partial_rounds_k2_rep Bs3 Rs3 hrest hw
   -- Final full round 0 (canonical input, sbox_small)
-  have hf0_idx := arr_idx_getD poseidon2.FINAL (Array.repeat 24#usize 0#u32) 0#usize (by decide)
+  have hf0_idx := arr_idx_getD poseidon2.m31.FINAL (Array.repeat 24#usize 0#u32) 0#usize (by decide)
   obtain ⟨s5, col3, hfc0, hC5⟩ := full_round_canon_rep (col := col2)
-    (poseidon2.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) Bs4 final0_lt Rs4
+    (poseidon2.m31.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) Bs4 final0_lt Rs4
   have hC5_1 : CarryRep s5 col3 (rounds (fun r => fullRound (finalC r)) (1#usize).val z2) := by
-    have hf0_eq : (fun k => (con (poseidon2.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k : F)) = finalC 0 := by
+    have hf0_eq : (fun k => (con (poseidon2.m31.FINAL.val.getD 0 (Array.repeat 24#usize 0#u32)) k : F)) = finalC 0 := by
       funext k; rfl
     rw [show (1#usize).val = 1 from rfl, rounds_one, ← hf0_eq]
     exact hC5
   -- Final full rounds 1..3
   obtain ⟨s6, col4, hloop1, hC6⟩ :
-      ∃ s6 col4, poseidon2.permute_loop1 s5 col3 1#usize = .ok (s6, col4) ∧
+      ∃ s6 col4, poseidon2.m31.permute_loop1 s5 col3 1#usize = .ok (s6, col4) ∧
         CarryRep s6 col4 (rounds (fun r => fullRound (finalC r)) 4 z2) := by
-    unfold poseidon2.permute_loop1
+    unfold poseidon2.m31.permute_loop1
     suffices hL : ∃ y, loop
-        (fun (x : Lanes × Cols × Usize) => poseidon2.permute_loop1.body x.1 x.2.1 x.2.2)
+        (fun (x : Lanes × Cols × Usize) => poseidon2.m31.permute_loop1.body x.1 x.2.1 x.2.2)
         (s5, col3, 1#usize) = .ok y ∧ CarryRep y.1 y.2 (rounds (fun r => fullRound (finalC r)) 4 z2) by
       obtain ⟨⟨s6, col4⟩, hl, hQ⟩ := hL; exact ⟨s6, col4, hl, hQ⟩
     refine loop_spec
-      (fun (x : Lanes × Cols × Usize) => poseidon2.permute_loop1.body x.1 x.2.1 x.2.2)
+      (fun (x : Lanes × Cols × Usize) => poseidon2.m31.permute_loop1.body x.1 x.2.1 x.2.2)
       (fun n x => x.2.2.val + n = 4 ∧ CarryRep x.1 x.2.1 (rounds (fun r => fullRound (finalC r)) x.2.2.val z2))
       (fun y => CarryRep y.1 y.2 (rounds (fun r => fullRound (finalC r)) 4 z2))
       ?_ ?_ 3 (s5, col3, 1#usize) ⟨rfl, hC5_1⟩
     · rintro n ⟨u, c, r⟩ ⟨hn, hCu⟩
       dsimp only at hn hCu ⊢
       have hr : r < 4#usize := by change r.val < 4; omega
-      have hi := arr_idx_getD poseidon2.FINAL (Array.repeat 24#usize 0#u32) r (by change r.val < 4; omega)
-      obtain ⟨u', c', hf, hCu'⟩ := full_round_carry_rep (poseidon2.FINAL.val.getD r.val (Array.repeat 24#usize 0#u32)) hCu
-      unfold poseidon2.permute_loop1.body
+      have hi := arr_idx_getD poseidon2.m31.FINAL (Array.repeat 24#usize 0#u32) r (by change r.val < 4; omega)
+      obtain ⟨u', c', hf, hCu'⟩ := full_round_carry_rep (poseidon2.m31.FINAL.val.getD r.val (Array.repeat 24#usize 0#u32)) hCu
+      unfold poseidon2.m31.permute_loop1.body
       simp only [hr, ↓reduceIte, hi, hf, lift, bind_ok]
       have er : (core.num.Usize.wrapping_add r 1#usize).val = r.val + 1 := addU (by change r.val + 1 < _; omega)
       refine ⟨_, rfl, by rw [er]; omega, ?_⟩
       dsimp only; rw [er]
-      have hfr : (fun k => (con (poseidon2.FINAL.val.getD r.val (Array.repeat 24#usize 0#u32)) k : F)) = finalC r.val := by
+      have hfr : (fun k => (con (poseidon2.m31.FINAL.val.getD r.val (Array.repeat 24#usize 0#u32)) k : F)) = finalC r.val := by
         funext k; rfl
       rw [rounds_succ, ← hfr]
       exact hCu'
@@ -2157,18 +1968,18 @@ theorem permute_correct (st : State) (hB : ∀ k < 24, con st k < p) :
       dsimp only at hn hCu ⊢
       have hr : ¬ r < 4#usize := by change ¬ r.val < 4; omega
       have hrv : r.val = 4 := by omega
-      unfold poseidon2.permute_loop1.body
+      unfold poseidon2.m31.permute_loop1.body
       simp only [hr, ↓reduceIte]
       rw [hrv] at hCu
       exact ⟨_, rfl, hCu⟩
   -- Final store
   obtain ⟨out, hout, Bout, Vout⟩ := add_col_store_rep st hC6
   refine ⟨out, ?_, Bout, Vout⟩
-  unfold poseidon2.permute
+  unfold poseidon2.m31.permute
   have c0u : (0#usize).val = 0 := rfl
   rw [c0u] at hf0_idx
   simp only [hinit, hloop0, hred, hpart, hf0_idx, hfc0, hloop1, hout, bind_ok, uncurry_pair]
 
 #print axioms permute_correct
 
-end SolmathFields.Correct
+end SolmathHash.Correct

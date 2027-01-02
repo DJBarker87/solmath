@@ -1,45 +1,6 @@
 # Changelog
 
-## solmath-fields 0.1.0 - 2027-01-01
-
-- Added `crates/solmath-fields`, a Plonky3-compatible small-field arithmetic and
-  Poseidon2 crate tuned for Solana so programs can verify zero-knowledge proofs
-  on-chain. The crate provides `no_std`, zero-dependency,
-  `#![forbid(unsafe_code)]`, allocation-free prime fields, extension fields, and
-  Poseidon2 for Solana sBPF (`M31` with `Qm31`, `Quintic`, `Decic`, and width-24
-  Poseidon2; `BabyBear` with `BabyBearExt4` and width-16/24 Poseidon2;
-  `KoalaBear` with `KoalaBearExt4` and width-16/24 Poseidon2), matching Plonky3
-  0.8.0 parameters and differential tests (100,000 random inputs per field,
-  20,000 random states per Poseidon2 width, also verified against Plonky3
-  0.9.0-rc.2).
-- Included allocation-free slice and batch routines across base and extension
-  fields (`M31::{double, dot_product, sum, eval_poly, batch_inv, batch_inv_in_place}`,
-  `Qm31::{square, try_inv}`, `BabyBear::{dot_product, eval_poly, batch_inv}`,
-  `BabyBearExt4::{dot_base, dot_product, eval_poly, batch_inv}`,
-  `KoalaBear::{dot_product, eval_poly, batch_inv}`,
-  `KoalaBearExt4::{dot_base, dot_product, eval_poly, batch_inv}`, streaming
-  `quintic` / `decic` dot accumulators, and `quintic` delayed-reduction and
-  Frobenius helpers).
-- Tuned arithmetic around sBPF's 1-CU `mod64` instruction to 2.88 CU
-  base-field multiplication, 3.12 CU addition, 3.88 CU subtraction, and 88.6 to
-  89.6 CU 37-multiplication fixed-chain inversion across `M31`, `BabyBear`, and
-  `KoalaBear`; 170 to 190 CU quartic extension inversion; 4,905 CU per
-  1,000-term `dot_product`, 4,787 to 4,788 CU per 1,000-term `eval_poly`, 2,281
-  CU per 1,000-term `M31::sum`, and 1,073 to 1,395 CU per 64-element base-field
-  `batch_inv`; 4,624 to 8,575 CU Poseidon2 permutations across all five
-  instances; and a 288-byte maximum stack frame.
-- Added Charon and Aeneas Lean 4 proofs (`proofs/lean/`, `proofs/translate.sh`,
-  `proofs/check.sh`) for all 176 public functions (986 theorems and lemmas
-  across 14 Lean proof files), enforced by `proofs/coverage.tsv` (189 theorem
-  references) and `proofs/coverage.sh` with 201 `#print axioms` checks recorded
-  in `proofs/AXIOMS.txt` (`propext`, `Classical.choice`, and `Quot.sound` only;
-  no `sorry`, custom axioms, `native_decide`, or `admit`).
-- Added an sBPF v3 Mollusk 0.17.1 benchmark harness (`bench/run.sh`,
-  `bench/RESULTS.md`, `bench/results.json`) for compute units, ELF sizes,
-  instruction profiles, and stack frames against Plonky3 0.8.0, Starkraft
-  `stark-field` (`447769e3`), `sbpf-stark-preview` (`8a8839bb`), `risc0-core`
-  3.0.2, and the vendored Aspis Pool width-24 baseline under both
-  `overflow-checks` settings.
+See [`crates/solmath-fields/CHANGELOG.md`](crates/solmath-fields/CHANGELOG.md) and [`crates/solmath-hash/CHANGELOG.md`](crates/solmath-hash/CHANGELOG.md) for the companion crates' release histories.
 
 ## 0.2.0 - 2026-07-14
 

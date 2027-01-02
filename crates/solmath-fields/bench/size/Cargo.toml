@@ -15,10 +15,16 @@ crate-type = ["cdylib"]
 m31 = ["solmath-fields/m31"]
 baby-bear = ["solmath-fields/baby-bear"]
 koala-bear = ["solmath-fields/koala-bear"]
-poseidon2 = ["solmath-fields/poseidon2"]
+goldilocks = ["solmath-fields/goldilocks"]
+poseidon2 = ["solmath-hash"]
+m31-poseidon2 = ["m31", "poseidon2", "solmath-hash/m31"]
+baby-bear-poseidon2 = ["baby-bear", "poseidon2", "solmath-hash/baby-bear"]
+koala-bear-poseidon2 = ["koala-bear", "poseidon2", "solmath-hash/koala-bear"]
+goldilocks-poseidon2 = ["goldilocks", "poseidon2", "solmath-hash/goldilocks"]
 
 [dependencies]
 solmath-fields = { path = "../..", default-features = false }
+solmath-hash = { path = "../../../solmath-hash", default-features = false, optional = true }
 
 [profile.release]
 lto = "fat"

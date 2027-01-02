@@ -1,12 +1,41 @@
-//! BabyBear prime field (`p = 15 * 2^27 + 1`), its Plonky3 degree-4 binomial
-//! extension `F[X] / (X^4 - 11)`, and Poseidon2 at widths 16 and 24.
+//! BabyBear prime field (`p = 15 * 2^27 + 1`) and its Plonky3 degree-4,
+//! degree-5 and degree-10 extensions.
 
-#[cfg(feature = "poseidon2")]
-pub mod poseidon2;
+#[allow(clippy::question_mark, clippy::new_without_default)]
+pub mod decic;
+#[allow(clippy::question_mark, clippy::new_without_default)]
+pub mod quintic;
+
+/// Degree-10 quadratic extension `BabyBearExt5[Y] / (Y^2 - 11)`.
+pub use decic::Decic as BabyBearExt10;
+/// Degree-5 binomial extension `BabyBear[X] / (X^5 - 2)`, matching Plonky3's
+/// `BinomialExtensionField<BabyBear, 5>`.
+pub use quintic::Quintic as BabyBearExt5;
+/// Alias for [`BabyBearExt5`].
+pub type Ext5 = BabyBearExt5;
+/// Alias for [`BabyBearExt10`].
+pub type Ext10 = BabyBearExt10;
 
 /// The BabyBear prime `15 * 2^27 + 1 = 2013265921`.
 pub const P: u32 = 0x7800_0001;
-pub(crate) const P64: u64 = P as u64;
+
+/// Unreduced 64-bit lane constants for BabyBear (`p = 15 * 2^27 + 1`).
+///
+/// Downstream hash functions and verifiers that keep BabyBear state in `u64`
+/// lanes can pair [`P64`] with [`BabyBear::add_wide`](super::BabyBear::add_wide),
+/// [`BabyBear::sub_wide`](super::BabyBear::sub_wide),
+/// [`BabyBear::mul_wide`](super::BabyBear::mul_wide),
+/// [`BabyBear::reduce`](super::BabyBear::reduce), and
+/// [`BabyBear::from_canonical`](super::BabyBear::from_canonical).
+pub mod lanes {
+    /// The BabyBear prime `15 * 2^27 + 1` (`0x7800_0001`).
+    pub use super::P;
+
+    /// The BabyBear prime `15 * 2^27 + 1` widened to `u64` for 64-bit lane arithmetic.
+    pub const P64: u64 = super::P as u64;
+}
+
+use lanes::P64;
 
 /// Non-residue `W = 11` for the quartic extension `BabyBear[X] / (X^4 - 11)`.
 pub const W: BabyBear = BabyBear(11);
@@ -25,6 +54,7 @@ impl BabyBear {
     pub const ONE: Self = Self(1);
 
     /// Accept an integer already below `P`; `None` otherwise.
+    #[must_use = "returns None on non-canonical or invalid input"]
     #[inline(always)]
     pub const fn new(x: u32) -> Option<Self> {
         if x < P {
@@ -32,6 +62,28 @@ impl BabyBear {
         } else {
             None
         }
+    }
+
+    /// Wrap an integer that the caller guarantees is already canonical (`x < P`).
+    ///
+    /// Accepts `x` in `[0, P)` and returns a canonical `BabyBear` in `[0, P)`
+    /// with `self.get() == x` at zero runtime cost in release builds. Panics in
+    /// debug builds (`cfg(debug_assertions)`) if `x >= P`.
+    ///
+    /// Passing `x >= P` is a contract violation; results computed from the
+    /// returned value can be wrong, some functions can panic when overflow
+    /// checks are on, and other functions' documented guarantees no longer
+    /// hold. Passing `x >= P` can never cause memory unsafety.
+    ///
+    /// ```
+    /// use solmath_fields::baby_bear::{BabyBear, P};
+    /// let x = BabyBear::from_canonical(P - 1);
+    /// assert_eq!(x.get(), P - 1);
+    /// ```
+    #[inline(always)]
+    pub const fn from_canonical(x: u32) -> Self {
+        debug_assert!(x < P);
+        Self(x)
     }
 
     /// Reduce any `u64`. One `mod64` instruction on sBPF.
@@ -63,7 +115,7 @@ impl BabyBear {
         )
     }
 
-    /// Extension-field additive inverse.
+    /// Additive inverse `-self mod P`.
     #[inline(always)]
     pub const fn neg(self) -> Self {
         Self::reduce(P64.wrapping_sub(self.0 as u64))
@@ -73,6 +125,36 @@ impl BabyBear {
     #[inline(always)]
     pub const fn mul(self, rhs: Self) -> Self {
         Self::reduce((self.0 as u64).wrapping_mul(rhs.0 as u64))
+    }
+
+    /// Wide field addition `(a + b) mod P` on `u64` operands for hot loops,
+    /// avoiding `u32 -> u64` zero-extension shifts across loop headers.
+    ///
+    /// Requires `a < P` and `b < P` (valid for any `a, b` with `a + b + P < 2^64`).
+    /// Returns a canonical residue in `[0, P)`.
+    #[inline(always)]
+    pub const fn add_wide(a: u64, b: u64) -> u64 {
+        a.wrapping_add(b).wrapping_add(P64) % P64
+    }
+
+    /// Wide field subtraction `(a - b) mod P` on `u64` operands for hot loops,
+    /// avoiding `u32 -> u64` zero-extension shifts across loop headers.
+    ///
+    /// Requires `a < P` and `b < P` (valid for any `a, b` with `b <= a + 2 P`
+    /// and `a + 2 P < 2^64`). Returns a canonical residue in `[0, P)`.
+    #[inline(always)]
+    pub const fn sub_wide(a: u64, b: u64) -> u64 {
+        a.wrapping_add(2 * P64).wrapping_sub(b) % P64
+    }
+
+    /// Wide field multiplication `(a * b) mod P` on `u64` operands for hot loops,
+    /// avoiding `u32 -> u64` zero-extension shifts across loop headers.
+    ///
+    /// Requires `a < P` and `b < P` (valid for any `a, b` with `a * b < 2^64`).
+    /// Returns a canonical residue in `[0, P)`.
+    #[inline(always)]
+    pub const fn mul_wide(a: u64, b: u64) -> u64 {
+        a.wrapping_mul(b) % P64
     }
 
     /// Field squaring `self^2 mod P`.
@@ -116,6 +198,10 @@ impl BabyBear {
     }
 
     /// Multiplicative inverse, or `None` for zero.
+    ///
+    /// Uses a fixed 37-operation addition chain for `P - 2`; the only
+    /// data-dependent branch is the zero test.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv(self) -> Option<Self> {
         if self.0 == 0 {
             return None;
@@ -133,10 +219,14 @@ impl BabyBear {
     }
 
     /// Invert every element of `vals` in place using Montgomery's trick and
-    /// caller-provided `scratch` (which must have length at least `vals.len()`).
+    /// caller-provided `scratch`.
     ///
-    /// Returns `false` (leaving `vals` unchanged) if `scratch.len() < vals.len()`
-    /// or if any entry of `vals` is zero.
+    /// Requires `scratch.len() >= vals.len()` (only `scratch[..vals.len()]` is
+    /// used). Returns `false` if `scratch.len() < vals.len()` or if any entry of
+    /// `vals` is zero; on `false`, `vals` is unchanged and the contents of
+    /// `scratch` are unspecified. Overwrites `vals` in place; for the
+    /// out-of-place form that writes into a second slice, use
+    /// [`BabyBear::batch_inv_into`].
     ///
     /// ```
     /// use solmath_fields::BabyBear;
@@ -147,33 +237,84 @@ impl BabyBear {
     /// assert_eq!(orig[0].mul(vals[0]), BabyBear::ONE);
     /// assert_eq!(orig[1].mul(vals[1]), BabyBear::ONE);
     /// ```
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
-        if n == 0 {
-            return true;
-        }
         if scratch.len() < n {
             return false;
         }
-        let scratch = &mut scratch[..n];
-        let mut acc = 1u64;
-        let mut i = 0usize;
-        while i < n {
-            scratch[i] = Self(acc as u32);
-            acc = acc.wrapping_mul(vals[i].0 as u64) % P64;
-            i = i.wrapping_add(1);
+        if n == 0 {
+            return true;
         }
-        let mut inv = match Self(acc as u32).try_inv() {
-            Some(v) => v.0 as u64,
+        let acc = batch_inv_prefixes(vals, scratch);
+        let inv_all = match Self(acc).try_inv() {
+            Some(v) => v,
             None => return false,
         };
-        let mut j = n;
-        while j > 0 {
-            j = j.wrapping_sub(1);
-            let cur = vals[j].0 as u64;
-            vals[j] = Self(((scratch[j].0 as u64).wrapping_mul(inv) % P64) as u32);
-            inv = inv.wrapping_mul(cur) % P64;
+        batch_inv_finish_in_place(vals, scratch, inv_all);
+        true
+    }
+
+    /// Montgomery batch inversion into `out`, using one [`BabyBear::try_inv`]
+    /// and `3 (n - 1)` multiplications with `out` itself as scratch space (no
+    /// heap).
+    ///
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`; for the in-place form that overwrites
+    /// its first argument, use [`BabyBear::batch_inv`].
+    ///
+    /// ```
+    /// use solmath_fields::BabyBear;
+    /// let xs = [BabyBear::reduce(3), BabyBear::reduce(7)];
+    /// let mut out = [BabyBear::ZERO; 2];
+    /// assert!(BabyBear::batch_inv_into(&xs, &mut out));
+    /// assert_eq!(xs[0].mul(out[0]), BabyBear::ONE);
+    /// assert_eq!(xs[1].mul(out[1]), BabyBear::ONE);
+    /// ```
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
+    pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
+        let n = xs.len();
+        if out.len() != n {
+            return false;
         }
+        if n == 0 {
+            return true;
+        }
+        let acc = batch_inv_prefixes(xs, out);
+        let inv_all = match Self(acc).try_inv() {
+            Some(v) => v,
+            None => return false,
+        };
+        let mut inv_acc = inv_all.0 as u64;
+        let mut j = n;
+        while j >= 5 && j <= n {
+            let x0 = xs[j - 1].0 as u64;
+            out[j - 1] = Self(((out[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(x0) % P64;
+
+            let x1 = xs[j - 2].0 as u64;
+            out[j - 2] = Self(((out[j - 2].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(x1) % P64;
+
+            let x2 = xs[j - 3].0 as u64;
+            out[j - 3] = Self(((out[j - 3].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(x2) % P64;
+
+            let x3 = xs[j - 4].0 as u64;
+            out[j - 4] = Self(((out[j - 4].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(x3) % P64;
+
+            j -= 4;
+        }
+        while j > 1 && j <= n {
+            let xj = xs[j - 1].0 as u64;
+            out[j - 1] = Self(((out[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+            inv_acc = inv_acc.wrapping_mul(xj) % P64;
+            j -= 1;
+        }
+        out[0] = Self(inv_acc as u32);
         true
     }
 
@@ -216,6 +357,7 @@ impl BabyBear {
     }
 
     /// Decode four little-endian bytes, rejecting values that are not below `P`.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub const fn from_le_bytes(b: [u8; 4]) -> Option<Self> {
         Self::new(u32::from_le_bytes(b))
@@ -235,6 +377,7 @@ impl BabyBear {
     }
 
     /// Decode Plonky3's Montgomery representation, rejecting `m >= P`.
+    #[must_use = "returns None if raw is outside the canonical range"]
     #[inline(always)]
     pub const fn from_monty(m: u32) -> Option<Self> {
         if m < P {
@@ -247,6 +390,71 @@ impl BabyBear {
 
 /// `2^-32 mod P`, so that `to_monty` and `from_monty` are inverse.
 pub const R_INV: u32 = 0x3840_0000;
+
+#[inline(always)]
+fn batch_inv_prefixes(xs: &[BabyBear], prefixes: &mut [BabyBear]) -> u32 {
+    let n = xs.len();
+    prefixes[0] = BabyBear::ONE;
+    let mut acc = xs[0].0 as u64;
+    let mut i = 1usize;
+    if n >= 4 {
+        let limit = n - 3;
+        while i < limit {
+            let x3 = xs[i + 3].0 as u64;
+            let x2 = xs[i + 2].0 as u64;
+            let x1 = xs[i + 1].0 as u64;
+            let x0 = xs[i].0 as u64;
+            prefixes[i] = BabyBear(acc as u32);
+            acc = acc.wrapping_mul(x0) % P64;
+            prefixes[i + 1] = BabyBear(acc as u32);
+            acc = acc.wrapping_mul(x1) % P64;
+            prefixes[i + 2] = BabyBear(acc as u32);
+            acc = acc.wrapping_mul(x2) % P64;
+            prefixes[i + 3] = BabyBear(acc as u32);
+            acc = acc.wrapping_mul(x3) % P64;
+            i += 4;
+        }
+    }
+    while i < n {
+        prefixes[i] = BabyBear(acc as u32);
+        acc = acc.wrapping_mul(xs[i].0 as u64) % P64;
+        i += 1;
+    }
+    acc as u32
+}
+
+#[inline(always)]
+fn batch_inv_finish_in_place(xs: &mut [BabyBear], prefixes: &[BabyBear], inv_all: BabyBear) {
+    let n = xs.len();
+    let mut inv_acc = inv_all.0 as u64;
+    let mut j = n;
+    while j >= 5 && j <= n {
+        let x0 = xs[j - 1].0 as u64;
+        xs[j - 1] = BabyBear(((prefixes[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x0) % P64;
+
+        let x1 = xs[j - 2].0 as u64;
+        xs[j - 2] = BabyBear(((prefixes[j - 2].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x1) % P64;
+
+        let x2 = xs[j - 3].0 as u64;
+        xs[j - 3] = BabyBear(((prefixes[j - 3].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x2) % P64;
+
+        let x3 = xs[j - 4].0 as u64;
+        xs[j - 4] = BabyBear(((prefixes[j - 4].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(x3) % P64;
+
+        j -= 4;
+    }
+    while j > 1 && j <= n {
+        let xj = xs[j - 1].0 as u64;
+        xs[j - 1] = BabyBear(((prefixes[j - 1].0 as u64).wrapping_mul(inv_acc) % P64) as u32);
+        inv_acc = inv_acc.wrapping_mul(xj) % P64;
+        j -= 1;
+    }
+    xs[0] = BabyBear(inv_acc as u32);
+}
 
 #[inline(always)]
 fn pow2(mut x: BabyBear, mut k: u32) -> BabyBear {
@@ -420,6 +628,7 @@ impl BabyBearExt4 {
     /// Computes the norm into `F[Y] / (Y^2 - W)` and then into `F` in `u64`
     /// with branchless `P - x` negations; every accumulated sum stays below
     /// `4 P^2 < 2^64`.
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv(self) -> Option<Self> {
         let a0 = self.0[0] as u64;
         let a1 = self.0[1] as u64;
@@ -633,8 +842,12 @@ impl BabyBearExt4 {
     ///
     /// Reduces all inversions to a single base-field `try_inv` on the product
     /// of the base-field norms, storing `(n0, n1, prefix, norm)` in
-    /// `scratch[i]`. Returns `false` (leaving `vals` unchanged) if
-    /// `scratch.len() < vals.len()` or if any entry of `vals` is zero.
+    /// `scratch[i]`. Requires `scratch.len() >= vals.len()` (only
+    /// `scratch[..vals.len()]` is used). Returns `false` if
+    /// `scratch.len() < vals.len()` or if any entry of `vals` is zero; on
+    /// `false`, `vals` is unchanged and the contents of `scratch` are
+    /// unspecified. Overwrites `vals` in place; for the out-of-place form that
+    /// writes into a second slice, use [`BabyBearExt4::batch_inv_into`].
     ///
     /// ```
     /// use solmath_fields::{BabyBear, BabyBearExt4};
@@ -644,6 +857,7 @@ impl BabyBearExt4 {
     /// assert!(BabyBearExt4::batch_inv(&mut vals, &mut scratch));
     /// assert_eq!(e.mul(vals[0]), BabyBearExt4::ONE);
     /// ```
+    #[must_use = "returns false and leaves vals unchanged on a zero entry or short scratch"]
     pub fn batch_inv(vals: &mut [Self], scratch: &mut [Self]) -> bool {
         let n = vals.len();
         if n == 0 {
@@ -707,6 +921,91 @@ impl BabyBearExt4 {
             let c2 = a0.wrapping_mul(d1).wrapping_add(a2.wrapping_mul(d0)) % P64;
             let c3 = na1.wrapping_mul(d1).wrapping_add(na3.wrapping_mul(d0)) % P64;
             vals[j] = Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32]);
+        }
+        true
+    }
+
+    /// Norm-based Montgomery batch inversion into `out`, using `out` itself to
+    /// hold the intermediate `(n0, n1, prefix, norm)` values during the forward
+    /// pass (no extra scratch slice, no heap).
+    ///
+    /// Requires `out.len() == xs.len()`. Returns `false` if `out.len() != xs.len()`
+    /// or if any entry of `xs` is zero; on `false`, `xs` is unchanged and the
+    /// contents of `out` are unspecified. Writes the inverses into `out` and
+    /// leaves `xs` unchanged on `true`; for the in-place form that overwrites
+    /// its first argument, use [`BabyBearExt4::batch_inv`].
+    ///
+    /// ```
+    /// use solmath_fields::{BabyBear, BabyBearExt4};
+    /// let e = BabyBearExt4::new(BabyBear::reduce(1), BabyBear::reduce(2), BabyBear::reduce(3), BabyBear::reduce(4));
+    /// let xs = [e];
+    /// let mut out = [BabyBearExt4::ZERO; 1];
+    /// assert!(BabyBearExt4::batch_inv_into(&xs, &mut out));
+    /// assert_eq!(xs[0].mul(out[0]), BabyBearExt4::ONE);
+    /// ```
+    #[must_use = "returns false if xs contains zero or out.len() != xs.len()"]
+    pub fn batch_inv_into(xs: &[Self], out: &mut [Self]) -> bool {
+        let n = xs.len();
+        if out.len() != n {
+            return false;
+        }
+        if n == 0 {
+            return true;
+        }
+        let mut acc = 1u64;
+        let mut i = 0usize;
+        while i < n {
+            let a0 = xs[i].0[0] as u64;
+            let a1 = xs[i].0[1] as u64;
+            let a2 = xs[i].0[2] as u64;
+            let a3 = xs[i].0[3] as u64;
+            let wa2 = W64.wrapping_mul(a2) % P64;
+            let wa3 = W64.wrapping_mul(a3) % P64;
+            let na1 = P64.wrapping_sub(a1);
+            let na3 = P64.wrapping_sub(a3);
+            let n0 = a0
+                .wrapping_mul(a0)
+                .wrapping_add(a2.wrapping_mul(wa2))
+                .wrapping_add((na1 << 1u32).wrapping_mul(wa3))
+                % P64;
+            let n1 = (a0 << 1u32)
+                .wrapping_mul(a2)
+                .wrapping_add(na1.wrapping_mul(a1))
+                .wrapping_add(na3.wrapping_mul(wa3))
+                % P64;
+            let norm = n0
+                .wrapping_mul(n0)
+                .wrapping_add(W64.wrapping_mul(P64.wrapping_sub(n1).wrapping_mul(n1)))
+                % P64;
+            out[i] = Self([n0 as u32, n1 as u32, acc as u32, norm as u32]);
+            acc = acc.wrapping_mul(norm) % P64;
+            i = i.wrapping_add(1);
+        }
+        let mut inv_acc = match BabyBear(acc as u32).try_inv() {
+            Some(v) => v.0 as u64,
+            None => return false,
+        };
+        let mut j = n;
+        while j > 0 {
+            j = j.wrapping_sub(1);
+            let n0 = out[j].0[0] as u64;
+            let n1 = out[j].0[1] as u64;
+            let prefix = out[j].0[2] as u64;
+            let norm = out[j].0[3] as u64;
+            let inv = prefix.wrapping_mul(inv_acc) % P64;
+            inv_acc = inv_acc.wrapping_mul(norm) % P64;
+            let d0 = n0.wrapping_mul(inv) % P64;
+            let d1 = P64.wrapping_sub(n1).wrapping_mul(inv) % P64;
+            let wd1 = W64.wrapping_mul(d1) % P64;
+            let a0 = xs[j].0[0] as u64;
+            let na1 = P64.wrapping_sub(xs[j].0[1] as u64);
+            let a2 = xs[j].0[2] as u64;
+            let na3 = P64.wrapping_sub(xs[j].0[3] as u64);
+            let c0 = a0.wrapping_mul(d0).wrapping_add(a2.wrapping_mul(wd1)) % P64;
+            let c1 = na1.wrapping_mul(d0).wrapping_add(na3.wrapping_mul(wd1)) % P64;
+            let c2 = a0.wrapping_mul(d1).wrapping_add(a2.wrapping_mul(d0)) % P64;
+            let c3 = na1.wrapping_mul(d1).wrapping_add(na3.wrapping_mul(d0)) % P64;
+            out[j] = Self([c0 as u32, c1 as u32, c2 as u32, c3 as u32]);
         }
         true
     }
@@ -776,6 +1075,7 @@ impl BabyBearExt4 {
     }
 
     /// Decode 16 little-endian bytes, rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub const fn from_le_bytes(b: &[u8; 16]) -> Option<Self> {
         let a = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
@@ -798,5 +1098,184 @@ impl BabyBearExt4 {
         out[8..12].copy_from_slice(&self.0[2].to_le_bytes());
         out[12..16].copy_from_slice(&self.0[3].to_le_bytes());
         out
+    }
+}
+
+/// Unpacked `[u64; 4]` form of [`BabyBearExt4`] for hot loops.
+///
+/// Keeping coordinates in 64-bit limbs eliminates `lsh64; rsh64` loop-header
+/// zero-extensions on sBPF while retaining canonical `< P` limbs and
+/// `overflow-checks`-independent wrapping arithmetic. Narrow back to
+/// [`BabyBearExt4`] with [`BabyBearExt4Wide::to_ext4`] at slice or wire
+/// boundaries.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[repr(transparent)]
+pub struct BabyBearExt4Wide(pub(crate) [u64; 4]);
+
+/// Alias for [`BabyBearExt4Wide`].
+pub type Ext4Wide = BabyBearExt4Wide;
+
+#[allow(clippy::should_implement_trait)]
+impl BabyBearExt4Wide {
+    /// Additive identity (`0`).
+    pub const ZERO: Self = Self([0; 4]);
+    /// Multiplicative identity (`1`).
+    pub const ONE: Self = Self([1, 0, 0, 0]);
+
+    /// Construct from four canonical `u64` coordinates strictly below `P`;
+    /// returns `None` if any coordinate is `>= P`.
+    #[must_use = "returns None on non-canonical or invalid input"]
+    #[inline(always)]
+    pub const fn new(a: u64, b: u64, c: u64, d: u64) -> Option<Self> {
+        if a < P64 && b < P64 && c < P64 && d < P64 {
+            Some(Self([a, b, c, d]))
+        } else {
+            None
+        }
+    }
+
+    /// The four canonical `u64` coordinates, each strictly below `P`.
+    #[inline(always)]
+    pub const fn coords(self) -> [u64; 4] {
+        self.0
+    }
+
+    /// Widen a packed [`BabyBearExt4`] into four canonical `u64` limbs.
+    #[inline(always)]
+    pub const fn from_ext4(x: BabyBearExt4) -> Self {
+        Self([x.0[0] as u64, x.0[1] as u64, x.0[2] as u64, x.0[3] as u64])
+    }
+
+    /// Narrow back to a packed [`BabyBearExt4`].
+    #[inline(always)]
+    pub const fn to_ext4(self) -> BabyBearExt4 {
+        BabyBearExt4([
+            self.0[0] as u32,
+            self.0[1] as u32,
+            self.0[2] as u32,
+            self.0[3] as u32,
+        ])
+    }
+
+    /// Embed a base-field [`BabyBear`] element into `BabyBearExt4Wide`.
+    #[inline(always)]
+    pub const fn from_base(v: BabyBear) -> Self {
+        Self([v.0 as u64, 0, 0, 0])
+    }
+
+    /// Extension-field addition on canonical `< P` limbs.
+    #[inline(always)]
+    pub const fn add(self, r: Self) -> Self {
+        let (a, b) = (self.0, r.0);
+        Self([
+            a[0].wrapping_add(b[0]).wrapping_add(P64) % P64,
+            a[1].wrapping_add(b[1]).wrapping_add(P64) % P64,
+            a[2].wrapping_add(b[2]).wrapping_add(P64) % P64,
+            a[3].wrapping_add(b[3]).wrapping_add(P64) % P64,
+        ])
+    }
+
+    /// Extension-field subtraction on canonical `< P` limbs.
+    #[inline(always)]
+    pub const fn sub(self, r: Self) -> Self {
+        let (a, b) = (self.0, r.0);
+        Self([
+            a[0].wrapping_add(2 * P64).wrapping_sub(b[0]) % P64,
+            a[1].wrapping_add(2 * P64).wrapping_sub(b[1]) % P64,
+            a[2].wrapping_add(2 * P64).wrapping_sub(b[2]) % P64,
+            a[3].wrapping_add(2 * P64).wrapping_sub(b[3]) % P64,
+        ])
+    }
+
+    /// Extension-field additive inverse on canonical `< P` limbs.
+    #[inline(always)]
+    pub const fn neg(self) -> Self {
+        let a = self.0;
+        Self([
+            P64.wrapping_sub(a[0]) % P64,
+            P64.wrapping_sub(a[1]) % P64,
+            P64.wrapping_sub(a[2]) % P64,
+            P64.wrapping_sub(a[3]) % P64,
+        ])
+    }
+
+    /// Multiplication in `BabyBear[X] / (X^4 - 11)` on canonical `< P` limbs.
+    #[inline(always)]
+    pub const fn mul(self, r: Self) -> Self {
+        let a0 = self.0[0];
+        let a1 = self.0[1];
+        let a2 = self.0[2];
+        let a3 = self.0[3];
+        let b0 = r.0[0];
+        let b1 = r.0[1];
+        let b2 = r.0[2];
+        let b3 = r.0[3];
+        let t0 = a1
+            .wrapping_mul(b3)
+            .wrapping_add(a2.wrapping_mul(b2))
+            .wrapping_add(a3.wrapping_mul(b1))
+            % P64;
+        let c0 = a0.wrapping_mul(b0).wrapping_add(W64.wrapping_mul(t0)) % P64;
+        let t1 = a2.wrapping_mul(b3).wrapping_add(a3.wrapping_mul(b2)) % P64;
+        let c1 = a0
+            .wrapping_mul(b1)
+            .wrapping_add(a1.wrapping_mul(b0))
+            .wrapping_add(W64.wrapping_mul(t1))
+            % P64;
+        let t2 = a3.wrapping_mul(b3) % P64;
+        let c2 = a0
+            .wrapping_mul(b2)
+            .wrapping_add(a1.wrapping_mul(b1))
+            .wrapping_add(a2.wrapping_mul(b0))
+            .wrapping_add(W64.wrapping_mul(t2))
+            % P64;
+        let c3 = a0
+            .wrapping_mul(b3)
+            .wrapping_add(a1.wrapping_mul(b2))
+            .wrapping_add(a2.wrapping_mul(b1))
+            .wrapping_add(a3.wrapping_mul(b0))
+            % P64;
+        Self([c0, c1, c2, c3])
+    }
+
+    /// Squaring in `BabyBear[X] / (X^4 - 11)` on canonical `< P` limbs.
+    #[inline(always)]
+    pub const fn square(self) -> Self {
+        let a0 = self.0[0];
+        let a1 = self.0[1];
+        let a2 = self.0[2];
+        let a3 = self.0[3];
+        let wa2 = W64.wrapping_mul(a2) % P64;
+        let wa3 = W64.wrapping_mul(a3) % P64;
+        let c0 = a0
+            .wrapping_mul(a0)
+            .wrapping_add(a1.wrapping_add(a1).wrapping_mul(wa3))
+            .wrapping_add(a2.wrapping_mul(wa2))
+            % P64;
+        let c1 = a0.wrapping_mul(a1).wrapping_add(wa2.wrapping_mul(a3));
+        let c1 = c1.wrapping_add(c1) % P64;
+        let c2 = a0
+            .wrapping_add(a0)
+            .wrapping_mul(a2)
+            .wrapping_add(a1.wrapping_mul(a1))
+            .wrapping_add(wa3.wrapping_mul(a3))
+            % P64;
+        let c3 = a0.wrapping_mul(a3).wrapping_add(a1.wrapping_mul(a2));
+        let c3 = c3.wrapping_add(c3) % P64;
+        Self([c0, c1, c2, c3])
+    }
+
+    /// Multiply each coordinate by a canonical `u64` base-field scalar `r`.
+    ///
+    /// Requires `r < P` (valid for any `r` with `(P - 1) * r < 2^64`).
+    #[inline(always)]
+    pub const fn mul_base(self, r: u64) -> Self {
+        let a = self.0;
+        Self([
+            a[0].wrapping_mul(r) % P64,
+            a[1].wrapping_mul(r) % P64,
+            a[2].wrapping_mul(r) % P64,
+            a[3].wrapping_mul(r) % P64,
+        ])
     }
 }

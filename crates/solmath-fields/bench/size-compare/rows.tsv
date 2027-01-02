@@ -1,0 +1,7 @@
+set.bb_core	BabyBear and its quartic extension: base add, sub, mul, inverse; extension add, sub, mul, square, inverse, mul by base
+set.m31_core	M31 and QM31: base add, sub, mul, inverse; extension add, sub, mul, square, inverse, mul by base
+set.qm31_add_mul	QM31 add and mul
+set.bb4_add_mul	BabyBear quartic extension add and mul
+set.m31w24_hash_merkle	Poseidon2 M31 width 24: hash of 64 elements and Merkle path check
+set.bbw24_hash_merkle	Poseidon2 BabyBear width 24: hash of 64 elements and Merkle path check
+set.m31_core_hash_merkle	set.m31_core with set.m31w24_hash_merkle

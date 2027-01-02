@@ -216,5 +216,6 @@ theorem qm31_bytes_roundtrip (a : qm31.Qm31) (ha : Canon a) :
 #print axioms qm31_from_le_bytes_correct
 #print axioms qm31_to_le_bytes_correct
 #print axioms qm31_bytes_roundtrip
+#print axioms m31_get_correct
 
 end SolmathFields.Correct

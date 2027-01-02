@@ -1,177 +1,492 @@
-module	item	theorem	file
-m31	M31::new	SolmathFields.Correct.m31_new_correct	Bytes.lean
-m31	M31::reduce	SolmathFields.Correct.reduce_correct	Field.lean
-m31	M31::get	SolmathFields.Correct.m31_get_correct	Bytes.lean
-m31	M31::add	SolmathFields.Correct.add_correct	Field.lean
-m31	M31::sub	SolmathFields.Correct.sub_correct	Field.lean
-m31	M31::neg	SolmathFields.Correct.neg_correct	Field.lean
-m31	M31::mul	SolmathFields.Correct.mul_correct	Field.lean
-m31	M31::square	SolmathFields.Correct.m31_square_correct	Bytes.lean
-m31	M31::double	SolmathFields.Correct.m31_double_correct	Bytes.lean
-m31	M31::dot_product	SolmathFields.Correct.m31_dot_product_correct	Field.lean
-m31	M31::sum	SolmathFields.Correct.m31_sum_correct	Field.lean
-m31	M31::eval_poly	SolmathFields.Correct.m31_eval_poly_correct	Field.lean
-m31	M31::batch_inv	SolmathFields.Correct.m31_batch_inv_correct	Inv.lean
-m31	M31::batch_inv_in_place	SolmathFields.Correct.m31_batch_inv_in_place_correct	Inv.lean
-m31	M31::try_inv	SolmathFields.Correct.try_inv_correct	Inv.lean
-m31	M31::from_le_bytes	SolmathFields.Correct.m31_from_le_bytes_correct	Bytes.lean
-m31	M31::to_le_bytes	SolmathFields.Correct.m31_to_le_bytes_correct,SolmathFields.Correct.m31_bytes_roundtrip	Bytes.lean
-qm31	Qm31::new	SolmathFields.Correct.qm31_new_correct	Qm31.lean
-qm31	Qm31::coords	SolmathFields.Correct.qm31_coords_correct	Qm31.lean
-qm31	Qm31::from_m31	SolmathFields.Correct.qm31_from_m31_correct	Qm31.lean
-qm31	Qm31::add	SolmathFields.Correct.qm31_add_correct	Qm31.lean
-qm31	Qm31::sub	SolmathFields.Correct.qm31_sub_correct	Qm31.lean
-qm31	Qm31::neg	SolmathFields.Correct.qm31_neg_correct	Qm31.lean
-qm31	Qm31::mul	SolmathFields.Correct.qm31_mul_field	Qm31.lean
-qm31	Qm31::square	SolmathFields.Correct.qm31_square_correct	Qm31.lean
-qm31	Qm31::try_inv	SolmathFields.Correct.qm31_try_inv_correct	Inv.lean
-qm31	Qm31::mul_m31	SolmathFields.Correct.qm31_mul_m31_correct	Qm31.lean
-qm31	Qm31::from_le_bytes	SolmathFields.Correct.qm31_from_le_bytes_correct	Bytes.lean
-qm31	Qm31::to_le_bytes	SolmathFields.Correct.qm31_to_le_bytes_correct,SolmathFields.Correct.qm31_bytes_roundtrip	Bytes.lean
-poseidon2	permute	SolmathFields.Correct.permute_correct	Poseidon.lean
-poseidon2	compress	SolmathFields.Correct.compress_correct	Sponge.lean
-poseidon2	hash	SolmathFields.Correct.hash_correct	Sponge.lean
-quintic	fold_m31	SolmathFields.Correct.fold_m31_correct,SolmathFields.Correct.fold_m31_canonical	Quintic.lean
-quintic	red1	SolmathFields.Correct.red1_correct	Quintic.lean
-quintic	red_u64	SolmathFields.Correct.red_u64_correct	Quintic.lean
-quintic	Quintic::from_m31	SolmathFields.Correct.quintic_from_m31_correct	Quintic.lean
-quintic	Quintic::from_limbs	SolmathFields.Correct.quintic_from_limbs_correct	Quintic.lean
-quintic	Quintic::to_limbs	SolmathFields.Correct.quintic_to_limbs_correct	Quintic.lean
-quintic	Quintic::from_le_bytes	SolmathFields.Correct.quintic_from_le_bytes_correct	Quintic.lean
-quintic	Quintic::to_le_bytes	SolmathFields.Correct.quintic_to_le_bytes_correct,SolmathFields.Correct.quintic_bytes_roundtrip	Quintic.lean
-quintic	Quintic::write_le_bytes	SolmathFields.Correct.quintic_write_le_bytes_correct	Quintic.lean
-quintic	Quintic::add	SolmathFields.Correct.quintic_add_correct	Quintic.lean
-quintic	Quintic::sub	SolmathFields.Correct.quintic_sub_correct	Quintic.lean
-quintic	Quintic::neg	SolmathFields.Correct.quintic_neg_correct	Quintic.lean
-quintic	Quintic::double	SolmathFields.Correct.quintic_double_correct	Quintic.lean
-quintic	Quintic::mul_m31	SolmathFields.Correct.quintic_mul_m31_correct	Quintic.lean
-quintic	Quintic::mul_raw	SolmathFields.Correct.quintic_mul_raw_correct	Quintic.lean
-quintic	Quintic::mul_lazy	SolmathFields.Correct.quintic_mul_lazy_correct	Quintic.lean
-quintic	Quintic::mul_double	SolmathFields.Correct.quintic_mul_double_correct	Quintic.lean
-quintic	Quintic::mul	SolmathFields.Correct.quintic_mul_correct	Quintic.lean
-quintic	Quintic::mul_add	SolmathFields.Correct.quintic_mul_add_correct	Quintic.lean
-quintic	Quintic::square	SolmathFields.Correct.quintic_square_correct	Quintic.lean
-quintic	Quintic::pow5	SolmathFields.Correct.quintic_pow5_correct	Quintic.lean
-quintic	Quintic::pow	SolmathFields.Correct.quintic_pow_correct	Quintic.lean
-quintic	Quintic::add_m31	SolmathFields.Correct.quintic_add_m31_correct	Quintic.lean
-quintic	Quintic::try_inv	SolmathFields.Correct.quintic_try_inv_correct	Quintic.lean
-quintic	Prepared::new	SolmathFields.Correct.prepared_new_correct	Quintic.lean
-quintic	Prepared::mul_add	SolmathFields.Correct.prepared_mul_add_correct	Quintic.lean
-quintic	Prepared::mul	SolmathFields.Correct.prepared_mul_correct	Quintic.lean
-quintic	pack_base4	SolmathFields.Correct.pack_base4_correct	Quintic.lean
-quintic	DenseDot::new	SolmathFields.Correct.dense_dot_new_correct	Quintic.lean
-quintic	DenseDot::push	SolmathFields.Correct.dense_dot_push_correct	Quintic.lean
-quintic	DenseDot::finish	SolmathFields.Correct.dense_dot_finish_correct	Quintic.lean
-quintic	ScalarDot::new	SolmathFields.Correct.scalar_dot_new_correct	Quintic.lean
-quintic	ScalarDot::push	SolmathFields.Correct.scalar_dot_push_correct	Quintic.lean
-quintic	ScalarDot::finish	SolmathFields.Correct.scalar_dot_finish_correct	Quintic.lean
-quintic	m31_dot	SolmathFields.Correct.m31_dot_correct	Quintic.lean
-quintic	sum_products3_prepared	SolmathFields.Correct.sum_products3_prepared_correct	Quintic.lean
-quintic	sum_products2	SolmathFields.Correct.sum_products2_correct	Quintic.lean
-quintic	sum_products3	SolmathFields.Correct.sum_products3_correct	Quintic.lean
-quintic	sum_products4	SolmathFields.Correct.sum_products4_correct	Quintic.lean
-quintic	frob_apply	SolmathFields.Correct.frob_apply_correct,SolmathFields.Correct.frob1_correct,SolmathFields.Correct.frob2_correct	Quintic.lean
-quintic	inv_f	SolmathFields.Correct.inv_f_correct	Quintic.lean
-quintic	double_x_f	SolmathFields.Correct.double_x_f_correct	Quintic.lean
-quintic	circle_point_from_param_f	SolmathFields.Correct.circle_point_from_param_f_correct	Quintic.lean
-quintic	ordinary_sample_f	SolmathFields.Correct.ordinary_sample_f_correct	Quintic.lean
-quintic	gamma_sample_f	SolmathFields.Correct.gamma_sample_f_correct	Quintic.lean
-decic	Decic::new	SolmathFields.Correct.decic_new_correct	Decic.lean
-decic	Decic::from_f	SolmathFields.Correct.decic_from_f_correct	Decic.lean
-decic	Decic::from_m31	SolmathFields.Correct.decic_from_m31_correct	Decic.lean
-decic	Decic::from_le_bytes	SolmathFields.Correct.decic_from_le_bytes_correct	Decic.lean
-decic	Decic::to_le_bytes	SolmathFields.Correct.decic_to_le_bytes_correct,SolmathFields.Correct.decic_bytes_roundtrip	Decic.lean
-decic	Decic::add	SolmathFields.Correct.decic_add_correct	Decic.lean
-decic	Decic::add_f	SolmathFields.Correct.decic_add_f_correct	Decic.lean
-decic	Decic::sub	SolmathFields.Correct.decic_sub_correct	Decic.lean
-decic	Decic::sub_f	SolmathFields.Correct.decic_sub_f_correct	Decic.lean
-decic	Decic::neg	SolmathFields.Correct.decic_neg_correct	Decic.lean
-decic	Decic::double	SolmathFields.Correct.decic_double_correct	Decic.lean
-decic	Decic::mul_m31	SolmathFields.Correct.decic_mul_m31_correct	Decic.lean
-decic	Decic::mul_f	SolmathFields.Correct.decic_mul_f_correct	Decic.lean
-decic	Decic::mul_f_add	SolmathFields.Correct.decic_mul_f_add_correct	Decic.lean
-decic	Decic::mul	SolmathFields.Correct.decic_mul_correct	Decic.lean
-decic	Decic::mul_add	SolmathFields.Correct.decic_mul_add_correct	Decic.lean
-decic	Decic::square	SolmathFields.Correct.decic_square_correct	Decic.lean
-decic	Decic::try_inv	SolmathFields.Correct.decic_try_inv_correct	Decic.lean
-decic	DenseDotGF::new	SolmathFields.Correct.dense_dot_gf_new_correct	Decic.lean
-decic	DenseDotGF::push	SolmathFields.Correct.dense_dot_gf_push_correct	Decic.lean
-decic	DenseDotGF::finish	SolmathFields.Correct.dense_dot_gf_finish_correct	Decic.lean
-decic	ordinary_sample_g	SolmathFields.Correct.ordinary_sample_g_correct	Decic.lean
-decic	gamma_sample_g	SolmathFields.Correct.gamma_sample_g_correct	Decic.lean
-baby_bear	BabyBear::new	SolmathFields.Correct.BabyBear.new_eq	BabyBear.lean
-baby_bear	BabyBear::reduce	SolmathFields.Correct.BabyBear.reduce_correct	BabyBear.lean
-baby_bear	BabyBear::get	SolmathFields.Correct.BabyBear.get_eq	BabyBear.lean
-baby_bear	BabyBear::add	SolmathFields.Correct.BabyBear.add_correct	BabyBear.lean
-baby_bear	BabyBear::sub	SolmathFields.Correct.BabyBear.sub_correct	BabyBear.lean
-baby_bear	BabyBear::neg	SolmathFields.Correct.BabyBear.neg_correct	BabyBear.lean
-baby_bear	BabyBear::mul	SolmathFields.Correct.BabyBear.mul_correct	BabyBear.lean
-baby_bear	BabyBear::square	SolmathFields.Correct.BabyBear.square_correct	BabyBear.lean
-baby_bear	BabyBear::dot_product	SolmathFields.Correct.BabyBear.dot_product_correct	BabyBear.lean
-baby_bear	BabyBear::try_inv	SolmathFields.Correct.BabyBear.try_inv_correct	BabyBear.lean
-baby_bear	BabyBear::from_le_bytes	SolmathFields.Correct.BabyBear.from_le_bytes_eq	BabyBear.lean
-baby_bear	BabyBear::to_le_bytes	SolmathFields.Correct.BabyBear.to_le_bytes_eq,SolmathFields.Correct.BabyBear.bytes_roundtrip	BabyBear.lean
-baby_bear	BabyBear::to_monty	SolmathFields.Correct.BabyBear.to_monty_correct	BabyBear.lean
-baby_bear	BabyBear::from_monty	SolmathFields.Correct.BabyBear.from_monty_correct,SolmathFields.Correct.BabyBear.monty_roundtrip	BabyBear.lean
-baby_bear	BabyBear::batch_inv	SolmathFields.Correct.BabyBear.batch_inv_correct	BabyBear.lean
-baby_bear	BabyBear::eval_poly	SolmathFields.Correct.BabyBear.eval_poly_correct	BabyBear.lean
-baby_bear	BabyBearExt4::new	SolmathFields.Correct.BabyBear.ext_new_eq	BabyBear.lean
-baby_bear	BabyBearExt4::coords	SolmathFields.Correct.BabyBear.ext_coords_eq	BabyBear.lean
-baby_bear	BabyBearExt4::from_base	SolmathFields.Correct.BabyBear.ext_from_base_eq	BabyBear.lean
-baby_bear	BabyBearExt4::add	SolmathFields.Correct.BabyBear.ext_add_correct	BabyBear.lean
-baby_bear	BabyBearExt4::sub	SolmathFields.Correct.BabyBear.ext_sub_correct	BabyBear.lean
-baby_bear	BabyBearExt4::neg	SolmathFields.Correct.BabyBear.ext_neg_correct	BabyBear.lean
-baby_bear	BabyBearExt4::mul	SolmathFields.Correct.BabyBear.ext_mul_correct	BabyBear.lean
-baby_bear	BabyBearExt4::square	SolmathFields.Correct.BabyBear.ext_square_correct	BabyBear.lean
-baby_bear	BabyBearExt4::mul_base	SolmathFields.Correct.BabyBear.ext_mul_base_correct	BabyBear.lean
-baby_bear	BabyBearExt4::try_inv	SolmathFields.Correct.BabyBear.ext_try_inv_correct	BabyBear.lean
-baby_bear	BabyBearExt4::from_le_bytes	SolmathFields.Correct.BabyBear.ext_from_le_bytes_eq	BabyBear.lean
-baby_bear	BabyBearExt4::to_le_bytes	SolmathFields.Correct.BabyBear.ext_to_le_bytes_eq,SolmathFields.Correct.BabyBear.ext_bytes_roundtrip	BabyBear.lean
-baby_bear	BabyBearExt4::dot_base	SolmathFields.Correct.BabyBear.ext_dot_base_correct	BabyBear.lean
-baby_bear	BabyBearExt4::dot_product	SolmathFields.Correct.BabyBear.ext_dot_product_correct	BabyBear.lean
-baby_bear	BabyBearExt4::batch_inv	SolmathFields.Correct.BabyBear.ext_batch_inv_correct	BabyBear.lean
-baby_bear	BabyBearExt4::eval_poly	SolmathFields.Correct.BabyBear.ext_eval_poly_correct	BabyBear.lean
-baby_bear::poseidon2::w16	permute	SolmathFields.Correct.BabyBear.W16.permute_correct	BabyBearPoseidon2.lean
-baby_bear::poseidon2::w16	compress	SolmathFields.Correct.BabyBear.W16.compress_correct	BabyBearPoseidon2.lean
-baby_bear::poseidon2::w16	hash	SolmathFields.Correct.BabyBear.W16.hash_correct	BabyBearPoseidon2.lean
-baby_bear::poseidon2::w24	permute	SolmathFields.Correct.BabyBear.W24.permute_correct	BabyBearPoseidon2.lean
-baby_bear::poseidon2::w24	compress	SolmathFields.Correct.BabyBear.W24.compress_correct	BabyBearPoseidon2.lean
-baby_bear::poseidon2::w24	hash	SolmathFields.Correct.BabyBear.W24.hash_correct	BabyBearPoseidon2.lean
-koala_bear	KoalaBear::new	SolmathFields.Correct.KoalaBear.new_correct	KoalaBear.lean
-koala_bear	KoalaBear::reduce	SolmathFields.Correct.KoalaBear.reduce_correct	KoalaBear.lean
-koala_bear	KoalaBear::get	SolmathFields.Correct.KoalaBear.get_correct	KoalaBear.lean
-koala_bear	KoalaBear::add	SolmathFields.Correct.KoalaBear.add_correct	KoalaBear.lean
-koala_bear	KoalaBear::sub	SolmathFields.Correct.KoalaBear.sub_correct	KoalaBear.lean
-koala_bear	KoalaBear::neg	SolmathFields.Correct.KoalaBear.neg_correct	KoalaBear.lean
-koala_bear	KoalaBear::mul	SolmathFields.Correct.KoalaBear.mul_correct	KoalaBear.lean
-koala_bear	KoalaBear::square	SolmathFields.Correct.KoalaBear.square_correct	KoalaBear.lean
-koala_bear	KoalaBear::dot_product	SolmathFields.Correct.KoalaBear.dot_product_correct	KoalaBear.lean
-koala_bear	KoalaBear::try_inv	SolmathFields.Correct.KoalaBear.try_inv_correct	KoalaBear.lean
-koala_bear	KoalaBear::from_le_bytes	SolmathFields.Correct.KoalaBear.from_le_bytes_correct	KoalaBear.lean
-koala_bear	KoalaBear::to_le_bytes	SolmathFields.Correct.KoalaBear.to_le_bytes_correct,SolmathFields.Correct.KoalaBear.bytes_roundtrip	KoalaBear.lean
-koala_bear	KoalaBear::to_monty	SolmathFields.Correct.KoalaBear.to_monty_correct	KoalaBear.lean
-koala_bear	KoalaBear::from_monty	SolmathFields.Correct.KoalaBear.from_monty_correct,SolmathFields.Correct.KoalaBear.monty_roundtrip	KoalaBear.lean
-koala_bear	KoalaBear::batch_inv	SolmathFields.Correct.KoalaBear.batch_inv_correct	KoalaBear.lean
-koala_bear	KoalaBear::eval_poly	SolmathFields.Correct.KoalaBear.eval_poly_correct	KoalaBear.lean
-koala_bear	KoalaBearExt4::new	SolmathFields.Correct.KoalaBearExt.new_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::coords	SolmathFields.Correct.KoalaBearExt.coords_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::from_base	SolmathFields.Correct.KoalaBearExt.from_base_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::add	SolmathFields.Correct.KoalaBearExt.add_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::sub	SolmathFields.Correct.KoalaBearExt.sub_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::neg	SolmathFields.Correct.KoalaBearExt.neg_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::mul	SolmathFields.Correct.KoalaBearExt.mul_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::square	SolmathFields.Correct.KoalaBearExt.square_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::mul_base	SolmathFields.Correct.KoalaBearExt.mul_base_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::try_inv	SolmathFields.Correct.KoalaBearExt.try_inv_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::from_le_bytes	SolmathFields.Correct.KoalaBearExt.from_le_bytes_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::to_le_bytes	SolmathFields.Correct.KoalaBearExt.to_le_bytes_eq,SolmathFields.Correct.KoalaBearExt.bytes_roundtrip	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::dot_base	SolmathFields.Correct.KoalaBearExt.dot_base_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::dot_product	SolmathFields.Correct.KoalaBearExt.dot_product_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::batch_inv	SolmathFields.Correct.KoalaBearExt.batch_inv_correct	KoalaBearExt.lean
-koala_bear	KoalaBearExt4::eval_poly	SolmathFields.Correct.KoalaBearExt.eval_poly_correct	KoalaBearExt.lean
-koala_bear::poseidon2::w16	permute	SolmathFields.Correct.KoalaBearPoseidon.W16.permute_correct	KoalaBearPoseidon.lean
-koala_bear::poseidon2::w16	compress	SolmathFields.Correct.KoalaBearPoseidon.W16.compress_correct	KoalaBearPoseidon.lean
-koala_bear::poseidon2::w16	hash	SolmathFields.Correct.KoalaBearPoseidon.W16.hash_correct	KoalaBearPoseidon.lean
-koala_bear::poseidon2::w24	permute	SolmathFields.Correct.KoalaBearPoseidon.W24.permute_correct	KoalaBearPoseidon.lean
-koala_bear::poseidon2::w24	compress	SolmathFields.Correct.KoalaBearPoseidon.W24.compress_correct	KoalaBearPoseidon.lean
-koala_bear::poseidon2::w24	hash	SolmathFields.Correct.KoalaBearPoseidon.W24.hash_correct	KoalaBearPoseidon.lean
+crate	module	item	theorem	file
+solmath-fields	m31	M31::new	SolmathFields.Correct.m31_new_correct	Bytes.lean
+solmath-fields	m31	M31::from_canonical	SolmathFields.Correct.from_canonical_correct	Field.lean
+solmath-fields	m31	M31::reduce	SolmathFields.Correct.reduce_correct	Field.lean
+solmath-fields	m31	M31::get	SolmathFields.Correct.m31_get_correct	Bytes.lean
+solmath-fields	m31	M31::add	SolmathFields.Correct.add_correct	Field.lean
+solmath-fields	m31	M31::sub	SolmathFields.Correct.sub_correct	Field.lean
+solmath-fields	m31	M31::neg	SolmathFields.Correct.neg_correct	Field.lean
+solmath-fields	m31	M31::mul	SolmathFields.Correct.mul_correct	Field.lean
+solmath-fields	m31	M31::add_wide	SolmathFields.Correct.add_wide_correct	Field.lean
+solmath-fields	m31	M31::sub_wide	SolmathFields.Correct.sub_wide_correct	Field.lean
+solmath-fields	m31	M31::mul_wide	SolmathFields.Correct.mul_wide_correct	Field.lean
+solmath-fields	m31	M31::square	SolmathFields.Correct.m31_square_correct	Bytes.lean
+solmath-fields	m31	M31::double	SolmathFields.Correct.m31_double_correct	Bytes.lean
+solmath-fields	m31	M31::dot_product	SolmathFields.Correct.m31_dot_product_correct	Field.lean
+solmath-fields	m31	M31::sum	SolmathFields.Correct.m31_sum_correct	Field.lean
+solmath-fields	m31	M31::eval_poly	SolmathFields.Correct.m31_eval_poly_correct	Field.lean
+solmath-fields	m31	M31::batch_inv_into	SolmathFields.Correct.m31_batch_inv_into_correct	Inv.lean
+solmath-fields	m31	M31::batch_inv	SolmathFields.Correct.m31_batch_inv_correct	Inv.lean
+solmath-fields	m31	M31::try_inv	SolmathFields.Correct.try_inv_correct	Inv.lean
+solmath-fields	m31	M31::from_le_bytes	SolmathFields.Correct.m31_from_le_bytes_correct	Bytes.lean
+solmath-fields	m31	M31::to_le_bytes	SolmathFields.Correct.m31_to_le_bytes_correct,SolmathFields.Correct.m31_bytes_roundtrip	Bytes.lean
+solmath-fields	qm31	Qm31::new	SolmathFields.Correct.qm31_new_correct	Qm31.lean
+solmath-fields	qm31	Qm31::coords	SolmathFields.Correct.qm31_coords_correct	Qm31.lean
+solmath-fields	qm31	Qm31::from_m31	SolmathFields.Correct.qm31_from_m31_correct	Qm31.lean
+solmath-fields	qm31	Qm31::add	SolmathFields.Correct.qm31_add_correct	Qm31.lean
+solmath-fields	qm31	Qm31::sub	SolmathFields.Correct.qm31_sub_correct	Qm31.lean
+solmath-fields	qm31	Qm31::neg	SolmathFields.Correct.qm31_neg_correct	Qm31.lean
+solmath-fields	qm31	Qm31::mul	SolmathFields.Correct.qm31_mul_field	Qm31.lean
+solmath-fields	qm31	Qm31::square	SolmathFields.Correct.qm31_square_correct	Qm31.lean
+solmath-fields	qm31	Qm31::try_inv	SolmathFields.Correct.qm31_try_inv_correct	Inv.lean
+solmath-fields	qm31	Qm31::mul_m31	SolmathFields.Correct.qm31_mul_m31_correct	Qm31.lean
+solmath-fields	qm31	Qm31::from_le_bytes	SolmathFields.Correct.qm31_from_le_bytes_correct	Bytes.lean
+solmath-fields	qm31	Qm31::to_le_bytes	SolmathFields.Correct.qm31_to_le_bytes_correct,SolmathFields.Correct.qm31_bytes_roundtrip	Bytes.lean
+solmath-hash	poseidon2::m31	permute	SolmathHash.Correct.permute_correct	Poseidon.lean
+solmath-hash	poseidon2::m31	compress	SolmathHash.Correct.compress_correct	Sponge.lean
+solmath-hash	poseidon2::m31	hash	SolmathHash.Correct.hash_correct	Sponge.lean
+solmath-hash	poseidon2::m31::merkle	leaf	SolmathHash.Correct.merkle_leaf_correct	Sponge.lean
+solmath-hash	poseidon2::m31::merkle	node	SolmathHash.Correct.merkle_node_correct	Sponge.lean
+solmath-hash	poseidon2::m31::merkle	root_from_path	SolmathHash.Correct.merkle_root_from_path_correct	Sponge.lean
+solmath-hash	poseidon2::m31::merkle	verify_path	SolmathHash.Correct.merkle_verify_path_correct	Sponge.lean
+solmath-fields	quintic	fold_m31	SolmathFields.Correct.fold_m31_correct,SolmathFields.Correct.fold_m31_canonical	Quintic.lean
+solmath-fields	quintic	red1	SolmathFields.Correct.red1_correct	Quintic.lean
+solmath-fields	quintic	red_u64	SolmathFields.Correct.red_u64_correct	Quintic.lean
+solmath-fields	quintic	Quintic::from_m31	SolmathFields.Correct.quintic_from_m31_correct	Quintic.lean
+solmath-fields	quintic	Quintic::from_limbs	SolmathFields.Correct.quintic_from_limbs_correct	Quintic.lean
+solmath-fields	quintic	Quintic::to_limbs	SolmathFields.Correct.quintic_to_limbs_correct	Quintic.lean
+solmath-fields	quintic	Quintic::from_le_bytes	SolmathFields.Correct.quintic_from_le_bytes_correct	Quintic.lean
+solmath-fields	quintic	Quintic::to_le_bytes	SolmathFields.Correct.quintic_to_le_bytes_correct,SolmathFields.Correct.quintic_bytes_roundtrip	Quintic.lean
+solmath-fields	quintic	Quintic::write_le_bytes	SolmathFields.Correct.quintic_write_le_bytes_correct	Quintic.lean
+solmath-fields	quintic	Quintic::add	SolmathFields.Correct.quintic_add_correct	Quintic.lean
+solmath-fields	quintic	Quintic::sub	SolmathFields.Correct.quintic_sub_correct	Quintic.lean
+solmath-fields	quintic	Quintic::neg	SolmathFields.Correct.quintic_neg_correct	Quintic.lean
+solmath-fields	quintic	Quintic::double	SolmathFields.Correct.quintic_double_correct	Quintic.lean
+solmath-fields	quintic	Quintic::mul_m31	SolmathFields.Correct.quintic_mul_m31_correct	Quintic.lean
+solmath-fields	quintic	Quintic::mul_raw	SolmathFields.Correct.quintic_mul_raw_correct	Quintic.lean
+solmath-fields	quintic	Quintic::mul_lazy	SolmathFields.Correct.quintic_mul_lazy_correct	Quintic.lean
+solmath-fields	quintic	Quintic::mul_double	SolmathFields.Correct.quintic_mul_double_correct	Quintic.lean
+solmath-fields	quintic	Quintic::mul	SolmathFields.Correct.quintic_mul_correct	Quintic.lean
+solmath-fields	quintic	Quintic::mul_add	SolmathFields.Correct.quintic_mul_add_correct	Quintic.lean
+solmath-fields	quintic	Quintic::square	SolmathFields.Correct.quintic_square_correct	Quintic.lean
+solmath-fields	quintic	Quintic::pow5	SolmathFields.Correct.quintic_pow5_correct	Quintic.lean
+solmath-fields	quintic	Quintic::pow	SolmathFields.Correct.quintic_pow_correct	Quintic.lean
+solmath-fields	quintic	Quintic::add_m31	SolmathFields.Correct.quintic_add_m31_correct	Quintic.lean
+solmath-fields	quintic	Quintic::try_inv	SolmathFields.Correct.quintic_try_inv_correct	Quintic.lean
+solmath-fields	quintic	Prepared::new	SolmathFields.Correct.prepared_new_correct	Quintic.lean
+solmath-fields	quintic	Prepared::value	SolmathFields.Correct.prepared_value_correct	Quintic.lean
+solmath-fields	quintic	Prepared::mul_add	SolmathFields.Correct.prepared_mul_add_correct	Quintic.lean
+solmath-fields	quintic	Prepared::mul	SolmathFields.Correct.prepared_mul_correct	Quintic.lean
+solmath-fields	quintic	pack_base4	SolmathFields.Correct.pack_base4_correct	Quintic.lean
+solmath-fields	quintic	DenseDot::new	SolmathFields.Correct.dense_dot_new_correct	Quintic.lean
+solmath-fields	quintic	DenseDot::push	SolmathFields.Correct.dense_dot_push_correct	Quintic.lean
+solmath-fields	quintic	DenseDot::finish	SolmathFields.Correct.dense_dot_finish_correct	Quintic.lean
+solmath-fields	quintic	ScalarDot::new	SolmathFields.Correct.scalar_dot_new_correct	Quintic.lean
+solmath-fields	quintic	ScalarDot::push	SolmathFields.Correct.scalar_dot_push_correct	Quintic.lean
+solmath-fields	quintic	ScalarDot::finish	SolmathFields.Correct.scalar_dot_finish_correct	Quintic.lean
+solmath-fields	quintic	m31_dot	SolmathFields.Correct.m31_dot_correct	Quintic.lean
+solmath-fields	quintic	sum_products3_prepared	SolmathFields.Correct.sum_products3_prepared_correct	Quintic.lean
+solmath-fields	quintic	sum_products2	SolmathFields.Correct.sum_products2_correct	Quintic.lean
+solmath-fields	quintic	sum_products3	SolmathFields.Correct.sum_products3_correct	Quintic.lean
+solmath-fields	quintic	sum_products4	SolmathFields.Correct.sum_products4_correct	Quintic.lean
+solmath-fields	quintic	frob_apply	SolmathFields.Correct.frob_apply_correct,SolmathFields.Correct.frob1_correct,SolmathFields.Correct.frob2_correct	Quintic.lean
+solmath-fields	quintic	inv_f	SolmathFields.Correct.inv_f_correct	Quintic.lean
+solmath-fields	quintic	QuinticCirclePoint::new	SolmathFields.Correct.circle_point_new_correct	Quintic.lean
+solmath-fields	quintic	QuinticCirclePoint::x	SolmathFields.Correct.circle_point_x_correct	Quintic.lean
+solmath-fields	quintic	QuinticCirclePoint::y	SolmathFields.Correct.circle_point_y_correct	Quintic.lean
+solmath-fields	quintic	double_x_f	SolmathFields.Correct.double_x_f_correct	Quintic.lean
+solmath-fields	quintic	circle_point_from_param_f	SolmathFields.Correct.circle_point_from_param_f_correct	Quintic.lean
+solmath-fields	quintic	ordinary_sample_f	SolmathFields.Correct.ordinary_sample_f_correct	Quintic.lean
+solmath-fields	quintic	gamma_sample_f	SolmathFields.Correct.gamma_sample_f_correct	Quintic.lean
+solmath-fields	decic	Decic::new	SolmathFields.Correct.decic_new_correct	Decic.lean
+solmath-fields	decic	Decic::lo	SolmathFields.Correct.decic_lo_correct	Decic.lean
+solmath-fields	decic	Decic::hi	SolmathFields.Correct.decic_hi_correct	Decic.lean
+solmath-fields	decic	Decic::from_f	SolmathFields.Correct.decic_from_f_correct	Decic.lean
+solmath-fields	decic	Decic::from_m31	SolmathFields.Correct.decic_from_m31_correct	Decic.lean
+solmath-fields	decic	Decic::from_le_bytes	SolmathFields.Correct.decic_from_le_bytes_correct	Decic.lean
+solmath-fields	decic	Decic::to_le_bytes	SolmathFields.Correct.decic_to_le_bytes_correct,SolmathFields.Correct.decic_bytes_roundtrip	Decic.lean
+solmath-fields	decic	Decic::add	SolmathFields.Correct.decic_add_correct	Decic.lean
+solmath-fields	decic	Decic::add_f	SolmathFields.Correct.decic_add_f_correct	Decic.lean
+solmath-fields	decic	Decic::sub	SolmathFields.Correct.decic_sub_correct	Decic.lean
+solmath-fields	decic	Decic::sub_f	SolmathFields.Correct.decic_sub_f_correct	Decic.lean
+solmath-fields	decic	Decic::neg	SolmathFields.Correct.decic_neg_correct	Decic.lean
+solmath-fields	decic	Decic::double	SolmathFields.Correct.decic_double_correct	Decic.lean
+solmath-fields	decic	Decic::mul_m31	SolmathFields.Correct.decic_mul_m31_correct	Decic.lean
+solmath-fields	decic	Decic::mul_f	SolmathFields.Correct.decic_mul_f_correct	Decic.lean
+solmath-fields	decic	Decic::mul_f_add	SolmathFields.Correct.decic_mul_f_add_correct	Decic.lean
+solmath-fields	decic	Decic::mul	SolmathFields.Correct.decic_mul_correct	Decic.lean
+solmath-fields	decic	Decic::mul_add	SolmathFields.Correct.decic_mul_add_correct	Decic.lean
+solmath-fields	decic	Decic::square	SolmathFields.Correct.decic_square_correct	Decic.lean
+solmath-fields	decic	Decic::try_inv	SolmathFields.Correct.decic_try_inv_correct	Decic.lean
+solmath-fields	decic	DenseDotGF::new	SolmathFields.Correct.dense_dot_gf_new_correct	Decic.lean
+solmath-fields	decic	DenseDotGF::push	SolmathFields.Correct.dense_dot_gf_push_correct	Decic.lean
+solmath-fields	decic	DenseDotGF::finish	SolmathFields.Correct.dense_dot_gf_finish_correct	Decic.lean
+solmath-fields	decic	ordinary_sample_g	SolmathFields.Correct.ordinary_sample_g_correct	Decic.lean
+solmath-fields	decic	gamma_sample_g	SolmathFields.Correct.gamma_sample_g_correct	Decic.lean
+solmath-fields	baby_bear	BabyBear::new	SolmathFields.Correct.BabyBear.new_eq	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::from_canonical	SolmathFields.Correct.BabyBear.from_canonical_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::reduce	SolmathFields.Correct.BabyBear.reduce_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::get	SolmathFields.Correct.BabyBear.get_eq	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::add	SolmathFields.Correct.BabyBear.add_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::sub	SolmathFields.Correct.BabyBear.sub_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::neg	SolmathFields.Correct.BabyBear.neg_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::mul	SolmathFields.Correct.BabyBear.mul_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::add_wide	SolmathFields.Correct.BabyBear.add_wide_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::sub_wide	SolmathFields.Correct.BabyBear.sub_wide_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::mul_wide	SolmathFields.Correct.BabyBear.mul_wide_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::square	SolmathFields.Correct.BabyBear.square_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::dot_product	SolmathFields.Correct.BabyBear.dot_product_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::try_inv	SolmathFields.Correct.BabyBear.try_inv_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::from_le_bytes	SolmathFields.Correct.BabyBear.from_le_bytes_eq	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::to_le_bytes	SolmathFields.Correct.BabyBear.to_le_bytes_eq,SolmathFields.Correct.BabyBear.bytes_roundtrip	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::to_monty	SolmathFields.Correct.BabyBear.to_monty_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::from_monty	SolmathFields.Correct.BabyBear.from_monty_correct,SolmathFields.Correct.BabyBear.monty_roundtrip	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::batch_inv	SolmathFields.Correct.BabyBear.batch_inv_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::batch_inv_into	SolmathFields.Correct.BabyBear.batch_inv_into_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBear::eval_poly	SolmathFields.Correct.BabyBear.eval_poly_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::new	SolmathFields.Correct.BabyBear.ext_new_eq	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::coords	SolmathFields.Correct.BabyBear.ext_coords_eq	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::from_base	SolmathFields.Correct.BabyBear.ext_from_base_eq	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::add	SolmathFields.Correct.BabyBear.ext_add_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::sub	SolmathFields.Correct.BabyBear.ext_sub_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::neg	SolmathFields.Correct.BabyBear.ext_neg_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::mul	SolmathFields.Correct.BabyBear.ext_mul_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::square	SolmathFields.Correct.BabyBear.ext_square_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::mul_base	SolmathFields.Correct.BabyBear.ext_mul_base_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::try_inv	SolmathFields.Correct.BabyBear.ext_try_inv_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::from_le_bytes	SolmathFields.Correct.BabyBear.ext_from_le_bytes_eq	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::to_le_bytes	SolmathFields.Correct.BabyBear.ext_to_le_bytes_eq,SolmathFields.Correct.BabyBear.ext_bytes_roundtrip	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::dot_base	SolmathFields.Correct.BabyBear.ext_dot_base_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::dot_product	SolmathFields.Correct.BabyBear.ext_dot_product_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::batch_inv	SolmathFields.Correct.BabyBear.ext_batch_inv_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::batch_inv_into	SolmathFields.Correct.BabyBear.ext_batch_inv_into_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4::eval_poly	SolmathFields.Correct.BabyBear.ext_eval_poly_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::new	SolmathFields.Correct.BabyBear.wide_new_eq	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::coords	SolmathFields.Correct.BabyBear.wide_coords_eq	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::from_ext4	SolmathFields.Correct.BabyBear.wide_from_ext4_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::to_ext4	SolmathFields.Correct.BabyBear.wide_to_ext4_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::from_base	SolmathFields.Correct.BabyBear.wide_from_base_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::add	SolmathFields.Correct.BabyBear.wide_add_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::sub	SolmathFields.Correct.BabyBear.wide_sub_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::neg	SolmathFields.Correct.BabyBear.wide_neg_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::mul	SolmathFields.Correct.BabyBear.wide_mul_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::square	SolmathFields.Correct.BabyBear.wide_square_correct	BabyBear.lean
+solmath-fields	baby_bear	BabyBearExt4Wide::mul_base	SolmathFields.Correct.BabyBear.wide_mul_base_correct	BabyBear.lean
+solmath-hash	poseidon2::baby_bear::w16	permute	SolmathHash.Correct.BabyBear.W16.permute_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w16	compress	SolmathHash.Correct.BabyBear.W16.compress_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w16	hash	SolmathHash.Correct.BabyBear.W16.hash_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w16::merkle	leaf	SolmathHash.Correct.BabyBear.W16.merkle_leaf_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w16::merkle	node	SolmathHash.Correct.BabyBear.W16.merkle_node_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w16::merkle	root_from_path	SolmathHash.Correct.BabyBear.W16.merkle_root_from_path_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w16::merkle	verify_path	SolmathHash.Correct.BabyBear.W16.merkle_verify_path_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w24	permute	SolmathHash.Correct.BabyBear.W24.permute_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w24	compress	SolmathHash.Correct.BabyBear.W24.compress_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w24	hash	SolmathHash.Correct.BabyBear.W24.hash_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w24::merkle	leaf	SolmathHash.Correct.BabyBear.W24.merkle_leaf_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w24::merkle	node	SolmathHash.Correct.BabyBear.W24.merkle_node_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w24::merkle	root_from_path	SolmathHash.Correct.BabyBear.W24.merkle_root_from_path_correct	BabyBearPoseidon2.lean
+solmath-hash	poseidon2::baby_bear::w24::merkle	verify_path	SolmathHash.Correct.BabyBear.W24.merkle_verify_path_correct	BabyBearPoseidon2.lean
+solmath-fields	koala_bear	KoalaBear::new	SolmathFields.Correct.KoalaBear.new_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::from_canonical	SolmathFields.Correct.KoalaBear.from_canonical_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::reduce	SolmathFields.Correct.KoalaBear.reduce_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::get	SolmathFields.Correct.KoalaBear.get_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::add	SolmathFields.Correct.KoalaBear.add_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::sub	SolmathFields.Correct.KoalaBear.sub_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::neg	SolmathFields.Correct.KoalaBear.neg_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::mul	SolmathFields.Correct.KoalaBear.mul_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::add_wide	SolmathFields.Correct.KoalaBear.add_wide_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::sub_wide	SolmathFields.Correct.KoalaBear.sub_wide_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::mul_wide	SolmathFields.Correct.KoalaBear.mul_wide_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::square	SolmathFields.Correct.KoalaBear.square_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::dot_product	SolmathFields.Correct.KoalaBear.dot_product_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::try_inv	SolmathFields.Correct.KoalaBear.try_inv_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::from_le_bytes	SolmathFields.Correct.KoalaBear.from_le_bytes_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::to_le_bytes	SolmathFields.Correct.KoalaBear.to_le_bytes_correct,SolmathFields.Correct.KoalaBear.bytes_roundtrip	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::to_monty	SolmathFields.Correct.KoalaBear.to_monty_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::from_monty	SolmathFields.Correct.KoalaBear.from_monty_correct,SolmathFields.Correct.KoalaBear.monty_roundtrip	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::batch_inv	SolmathFields.Correct.KoalaBear.batch_inv_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::batch_inv_into	SolmathFields.Correct.KoalaBear.batch_inv_into_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBear::eval_poly	SolmathFields.Correct.KoalaBear.eval_poly_correct	KoalaBear.lean
+solmath-fields	koala_bear	KoalaBearExt4::new	SolmathFields.Correct.KoalaBearExt.new_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::coords	SolmathFields.Correct.KoalaBearExt.coords_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::from_base	SolmathFields.Correct.KoalaBearExt.from_base_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::add	SolmathFields.Correct.KoalaBearExt.add_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::sub	SolmathFields.Correct.KoalaBearExt.sub_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::neg	SolmathFields.Correct.KoalaBearExt.neg_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::mul	SolmathFields.Correct.KoalaBearExt.mul_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::square	SolmathFields.Correct.KoalaBearExt.square_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::mul_base	SolmathFields.Correct.KoalaBearExt.mul_base_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::try_inv	SolmathFields.Correct.KoalaBearExt.try_inv_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::from_le_bytes	SolmathFields.Correct.KoalaBearExt.from_le_bytes_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::to_le_bytes	SolmathFields.Correct.KoalaBearExt.to_le_bytes_eq,SolmathFields.Correct.KoalaBearExt.bytes_roundtrip	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::dot_base	SolmathFields.Correct.KoalaBearExt.dot_base_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::dot_product	SolmathFields.Correct.KoalaBearExt.dot_product_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::batch_inv	SolmathFields.Correct.KoalaBearExt.batch_inv_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::batch_inv_into	SolmathFields.Correct.KoalaBearExt.batch_inv_into_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4::eval_poly	SolmathFields.Correct.KoalaBearExt.eval_poly_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::new	SolmathFields.Correct.KoalaBearExt.wide_new_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::coords	SolmathFields.Correct.KoalaBearExt.wide_coords_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::from_ext4	SolmathFields.Correct.KoalaBearExt.wide_from_ext4_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::to_ext4	SolmathFields.Correct.KoalaBearExt.wide_to_ext4_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::from_base	SolmathFields.Correct.KoalaBearExt.wide_from_base_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::add	SolmathFields.Correct.KoalaBearExt.wide_add_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::sub	SolmathFields.Correct.KoalaBearExt.wide_sub_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::neg	SolmathFields.Correct.KoalaBearExt.wide_neg_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::mul	SolmathFields.Correct.KoalaBearExt.wide_mul_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::square	SolmathFields.Correct.KoalaBearExt.wide_square_correct	KoalaBearExt.lean
+solmath-fields	koala_bear	KoalaBearExt4Wide::mul_base	SolmathFields.Correct.KoalaBearExt.wide_mul_base_correct	KoalaBearExt.lean
+solmath-hash	poseidon2::koala_bear::w16	permute	SolmathHash.Correct.KoalaBearPoseidon.W16.permute_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w16	compress	SolmathHash.Correct.KoalaBearPoseidon.W16.compress_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w16	hash	SolmathHash.Correct.KoalaBearPoseidon.W16.hash_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w16::merkle	leaf	SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_leaf_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w16::merkle	node	SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_node_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w16::merkle	root_from_path	SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_root_from_path_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w16::merkle	verify_path	SolmathHash.Correct.KoalaBearPoseidon.W16.merkle_verify_path_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w24	permute	SolmathHash.Correct.KoalaBearPoseidon.W24.permute_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w24	compress	SolmathHash.Correct.KoalaBearPoseidon.W24.compress_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w24	hash	SolmathHash.Correct.KoalaBearPoseidon.W24.hash_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w24::merkle	leaf	SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_leaf_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w24::merkle	node	SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_node_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w24::merkle	root_from_path	SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_root_from_path_correct	KoalaBearPoseidon.lean
+solmath-hash	poseidon2::koala_bear::w24::merkle	verify_path	SolmathHash.Correct.KoalaBearPoseidon.W24.merkle_verify_path_correct	KoalaBearPoseidon.lean
+solmath-fields	baby_bear::quintic	fold_u64	SolmathFields.Correct.BabyBearQuintic.fold_u64_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	red1	SolmathFields.Correct.BabyBearQuintic.red1_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	red_u64	SolmathFields.Correct.BabyBearQuintic.red_u64_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::from_base	SolmathFields.Correct.BabyBearQuintic.from_base_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::from_limbs	SolmathFields.Correct.BabyBearQuintic.from_limbs_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::to_limbs	SolmathFields.Correct.BabyBearQuintic.to_limbs_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::from_le_bytes	SolmathFields.Correct.BabyBearQuintic.from_le_bytes_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::write_le_bytes	SolmathFields.Correct.BabyBearQuintic.write_le_bytes_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::to_le_bytes	SolmathFields.Correct.BabyBearQuintic.to_le_bytes_correct,SolmathFields.Correct.BabyBearQuintic.bytes_roundtrip	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::add	SolmathFields.Correct.BabyBearQuintic.add_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::sub	SolmathFields.Correct.BabyBearQuintic.sub_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::neg	SolmathFields.Correct.BabyBearQuintic.neg_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::double	SolmathFields.Correct.BabyBearQuintic.double_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::mul_base	SolmathFields.Correct.BabyBearQuintic.mul_base_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::add_base	SolmathFields.Correct.BabyBearQuintic.add_base_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::mul_raw	SolmathFields.Correct.BabyBearQuintic.mul_raw_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::mul_lazy	SolmathFields.Correct.BabyBearQuintic.mul_lazy_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::mul_double	SolmathFields.Correct.BabyBearQuintic.mul_double_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::mul	SolmathFields.Correct.BabyBearQuintic.mul_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::mul_add	SolmathFields.Correct.BabyBearQuintic.mul_add_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::square	SolmathFields.Correct.BabyBearQuintic.square_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::pow5	SolmathFields.Correct.BabyBearQuintic.pow5_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::pow	SolmathFields.Correct.BabyBearQuintic.pow_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::frobenius	SolmathFields.Correct.BabyBearQuintic.frobenius_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::frobenius2	SolmathFields.Correct.BabyBearQuintic.frobenius2_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::try_inv	SolmathFields.Correct.BabyBearQuintic.try_inv_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::dot_base	SolmathFields.Correct.BabyBearQuintic.dot_base_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::dot_product	SolmathFields.Correct.BabyBearQuintic.dot_product_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::batch_inv	SolmathFields.Correct.BabyBearQuintic.batch_inv_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Quintic::eval_poly	SolmathFields.Correct.BabyBearQuintic.eval_poly_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Prepared::new	SolmathFields.Correct.BabyBearQuintic.prepared_new_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Prepared::value	SolmathFields.Correct.BabyBearQuintic.prepared_value_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Prepared::mul_add	SolmathFields.Correct.BabyBearQuintic.prepared_mul_add_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	Prepared::mul	SolmathFields.Correct.BabyBearQuintic.prepared_mul_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	pack_base4	SolmathFields.Correct.BabyBearQuintic.pack_base4_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	DenseDot::new	SolmathFields.Correct.BabyBearQuintic.dense_dot_new_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	DenseDot::push	SolmathFields.Correct.BabyBearQuintic.dense_dot_push_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	DenseDot::finish	SolmathFields.Correct.BabyBearQuintic.dense_dot_finish_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	ScalarDot::new	SolmathFields.Correct.BabyBearQuintic.scalar_dot_new_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	ScalarDot::push	SolmathFields.Correct.BabyBearQuintic.scalar_dot_push_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	ScalarDot::finish	SolmathFields.Correct.BabyBearQuintic.scalar_dot_finish_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	base_dot	SolmathFields.Correct.BabyBearQuintic.base_dot_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	sum_products3_prepared	SolmathFields.Correct.BabyBearQuintic.sum_products3_prepared_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	sum_products2	SolmathFields.Correct.BabyBearQuintic.sum_products2_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	sum_products3	SolmathFields.Correct.BabyBearQuintic.sum_products3_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	sum_products4	SolmathFields.Correct.BabyBearQuintic.sum_products4_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	frob_apply	SolmathFields.Correct.BabyBearQuintic.frob_apply_correct,SolmathFields.Correct.BabyBearQuintic.frob1_correct,SolmathFields.Correct.BabyBearQuintic.frob2_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	inv_f	SolmathFields.Correct.BabyBearQuintic.inv_f_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	ordinary_sample_f	SolmathFields.Correct.BabyBearQuintic.ordinary_sample_f_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::quintic	gamma_sample_f	SolmathFields.Correct.BabyBearQuintic.gamma_sample_f_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::decic	Decic::new	SolmathFields.Correct.BabyBearDecic.new_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::lo	SolmathFields.Correct.BabyBearDecic.lo_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::hi	SolmathFields.Correct.BabyBearDecic.hi_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::from_f	SolmathFields.Correct.BabyBearDecic.from_f_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::from_base	SolmathFields.Correct.BabyBearDecic.from_base_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::from_le_bytes	SolmathFields.Correct.BabyBearDecic.from_le_bytes_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::to_le_bytes	SolmathFields.Correct.BabyBearDecic.to_le_bytes_correct,SolmathFields.Correct.BabyBearDecic.bytes_roundtrip	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::add	SolmathFields.Correct.BabyBearDecic.add_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::add_f	SolmathFields.Correct.BabyBearDecic.add_f_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::sub	SolmathFields.Correct.BabyBearDecic.sub_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::sub_f	SolmathFields.Correct.BabyBearDecic.sub_f_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::neg	SolmathFields.Correct.BabyBearDecic.neg_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::double	SolmathFields.Correct.BabyBearDecic.double_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::mul_base	SolmathFields.Correct.BabyBearDecic.mul_base_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::mul_f	SolmathFields.Correct.BabyBearDecic.mul_f_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::mul_f_add	SolmathFields.Correct.BabyBearDecic.mul_f_add_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::mul	SolmathFields.Correct.BabyBearDecic.mul_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::mul_add	SolmathFields.Correct.BabyBearDecic.mul_add_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::square	SolmathFields.Correct.BabyBearDecic.square_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::try_inv	SolmathFields.Correct.BabyBearDecic.try_inv_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::dot_base	SolmathFields.Correct.BabyBearDecic.dot_base_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::dot_f	SolmathFields.Correct.BabyBearDecic.dot_f_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::dot_product	SolmathFields.Correct.BabyBearDecic.dot_product_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	Decic::batch_inv	SolmathFields.Correct.BabyBearDecic.batch_inv_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	DenseDotGF::new	SolmathFields.Correct.BabyBearDecic.dense_dot_gf_new_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	DenseDotGF::push	SolmathFields.Correct.BabyBearDecic.dense_dot_gf_push_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	DenseDotGF::finish	SolmathFields.Correct.BabyBearDecic.dense_dot_gf_finish_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	ordinary_sample_g	SolmathFields.Correct.BabyBearDecic.ordinary_sample_g_correct	BabyBearDecic.lean
+solmath-fields	baby_bear::decic	gamma_sample_g	SolmathFields.Correct.BabyBearDecic.gamma_sample_g_correct	BabyBearDecic.lean
+solmath-fields	koala_bear::quintic	fold_u64	SolmathFields.Correct.KoalaBearQuintic.fold_u64_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	red1	SolmathFields.Correct.KoalaBearQuintic.red1_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	red_u64	SolmathFields.Correct.KoalaBearQuintic.red_u64_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::from_base	SolmathFields.Correct.KoalaBearQuintic.from_base_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::from_limbs	SolmathFields.Correct.KoalaBearQuintic.from_limbs_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::to_limbs	SolmathFields.Correct.KoalaBearQuintic.to_limbs_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::from_le_bytes	SolmathFields.Correct.KoalaBearQuintic.from_le_bytes_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::write_le_bytes	SolmathFields.Correct.KoalaBearQuintic.write_le_bytes_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::to_le_bytes	SolmathFields.Correct.KoalaBearQuintic.to_le_bytes_correct,SolmathFields.Correct.KoalaBearQuintic.bytes_roundtrip	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::add	SolmathFields.Correct.KoalaBearQuintic.add_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::sub	SolmathFields.Correct.KoalaBearQuintic.sub_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::neg	SolmathFields.Correct.KoalaBearQuintic.neg_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::double	SolmathFields.Correct.KoalaBearQuintic.double_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::mul_base	SolmathFields.Correct.KoalaBearQuintic.mul_base_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::add_base	SolmathFields.Correct.KoalaBearQuintic.add_base_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::mul_raw	SolmathFields.Correct.KoalaBearQuintic.mul_raw_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::mul_lazy	SolmathFields.Correct.KoalaBearQuintic.mul_lazy_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::mul_double	SolmathFields.Correct.KoalaBearQuintic.mul_double_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::mul	SolmathFields.Correct.KoalaBearQuintic.mul_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::mul_add	SolmathFields.Correct.KoalaBearQuintic.mul_add_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::square	SolmathFields.Correct.KoalaBearQuintic.square_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::pow5	SolmathFields.Correct.KoalaBearQuintic.pow5_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::pow	SolmathFields.Correct.KoalaBearQuintic.pow_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::frobenius	SolmathFields.Correct.KoalaBearQuintic.frobenius_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::frobenius2	SolmathFields.Correct.KoalaBearQuintic.frobenius2_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::try_inv	SolmathFields.Correct.KoalaBearQuintic.try_inv_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::dot_base	SolmathFields.Correct.KoalaBearQuintic.dot_base_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::dot_product	SolmathFields.Correct.KoalaBearQuintic.dot_product_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::batch_inv	SolmathFields.Correct.KoalaBearQuintic.batch_inv_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Quintic::eval_poly	SolmathFields.Correct.KoalaBearQuintic.eval_poly_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Prepared::new	SolmathFields.Correct.KoalaBearQuintic.prepared_new_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Prepared::value	SolmathFields.Correct.KoalaBearQuintic.prepared_value_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Prepared::mul_add	SolmathFields.Correct.KoalaBearQuintic.prepared_mul_add_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	Prepared::mul	SolmathFields.Correct.KoalaBearQuintic.prepared_mul_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	pack_base4	SolmathFields.Correct.KoalaBearQuintic.pack_base4_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	DenseDot::new	SolmathFields.Correct.KoalaBearQuintic.dense_dot_new_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	DenseDot::push	SolmathFields.Correct.KoalaBearQuintic.dense_dot_push_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	DenseDot::finish	SolmathFields.Correct.KoalaBearQuintic.dense_dot_finish_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	ScalarDot::new	SolmathFields.Correct.KoalaBearQuintic.scalar_dot_new_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	ScalarDot::push	SolmathFields.Correct.KoalaBearQuintic.scalar_dot_push_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	ScalarDot::finish	SolmathFields.Correct.KoalaBearQuintic.scalar_dot_finish_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	base_dot	SolmathFields.Correct.KoalaBearQuintic.base_dot_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	sum_products3_prepared	SolmathFields.Correct.KoalaBearQuintic.sum_products3_prepared_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	sum_products2	SolmathFields.Correct.KoalaBearQuintic.sum_products2_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	sum_products3	SolmathFields.Correct.KoalaBearQuintic.sum_products3_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	sum_products4	SolmathFields.Correct.KoalaBearQuintic.sum_products4_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	frob_apply	SolmathFields.Correct.KoalaBearQuintic.frob_apply_correct,SolmathFields.Correct.KoalaBearQuintic.frob1_correct,SolmathFields.Correct.KoalaBearQuintic.frob2_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	inv_f	SolmathFields.Correct.KoalaBearQuintic.inv_f_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	ordinary_sample_f	SolmathFields.Correct.KoalaBearQuintic.ordinary_sample_f_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::quintic	gamma_sample_f	SolmathFields.Correct.KoalaBearQuintic.gamma_sample_f_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::decic	Decic::new	SolmathFields.Correct.KoalaBearDecic.new_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::lo	SolmathFields.Correct.KoalaBearDecic.lo_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::hi	SolmathFields.Correct.KoalaBearDecic.hi_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::from_f	SolmathFields.Correct.KoalaBearDecic.from_f_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::from_base	SolmathFields.Correct.KoalaBearDecic.from_base_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::from_le_bytes	SolmathFields.Correct.KoalaBearDecic.from_le_bytes_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::to_le_bytes	SolmathFields.Correct.KoalaBearDecic.to_le_bytes_correct,SolmathFields.Correct.KoalaBearDecic.bytes_roundtrip	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::add	SolmathFields.Correct.KoalaBearDecic.add_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::add_f	SolmathFields.Correct.KoalaBearDecic.add_f_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::sub	SolmathFields.Correct.KoalaBearDecic.sub_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::sub_f	SolmathFields.Correct.KoalaBearDecic.sub_f_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::neg	SolmathFields.Correct.KoalaBearDecic.neg_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::double	SolmathFields.Correct.KoalaBearDecic.double_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::mul_base	SolmathFields.Correct.KoalaBearDecic.mul_base_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::mul_f	SolmathFields.Correct.KoalaBearDecic.mul_f_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::mul_f_add	SolmathFields.Correct.KoalaBearDecic.mul_f_add_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::mul	SolmathFields.Correct.KoalaBearDecic.mul_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::mul_add	SolmathFields.Correct.KoalaBearDecic.mul_add_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::square	SolmathFields.Correct.KoalaBearDecic.square_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::try_inv	SolmathFields.Correct.KoalaBearDecic.try_inv_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::dot_base	SolmathFields.Correct.KoalaBearDecic.dot_base_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::dot_f	SolmathFields.Correct.KoalaBearDecic.dot_f_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::dot_product	SolmathFields.Correct.KoalaBearDecic.dot_product_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	Decic::batch_inv	SolmathFields.Correct.KoalaBearDecic.batch_inv_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	DenseDotGF::new	SolmathFields.Correct.KoalaBearDecic.dense_dot_gf_new_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	DenseDotGF::push	SolmathFields.Correct.KoalaBearDecic.dense_dot_gf_push_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	DenseDotGF::finish	SolmathFields.Correct.KoalaBearDecic.dense_dot_gf_finish_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	ordinary_sample_g	SolmathFields.Correct.KoalaBearDecic.ordinary_sample_g_correct	KoalaBearDecic.lean
+solmath-fields	koala_bear::decic	gamma_sample_g	SolmathFields.Correct.KoalaBearDecic.gamma_sample_g_correct	KoalaBearDecic.lean
+solmath-fields	goldilocks::lanes	add_raw	SolmathFields.Correct.Goldilocks.add_raw_correct	Goldilocks.lean
+solmath-fields	goldilocks::lanes	sub_raw	SolmathFields.Correct.Goldilocks.sub_raw_bounded	Goldilocks.lean
+solmath-fields	goldilocks::lanes	mul_wide	SolmathFields.Correct.Goldilocks.mul_wide_correct	Goldilocks.lean
+solmath-fields	goldilocks::lanes	square_wide	SolmathFields.Correct.Goldilocks.square_wide_correct	Goldilocks.lean
+solmath-fields	goldilocks::lanes	reduce_wide	SolmathFields.Correct.Goldilocks.reduce_wide_correct	Goldilocks.lean
+solmath-fields	goldilocks::lanes	reduce_wide_lazy	SolmathFields.Correct.Goldilocks.reduce_wide_lazy_correct	Goldilocks.lean
+solmath-fields	goldilocks::lanes	mul_raw	SolmathFields.Correct.Goldilocks.mul_raw_correct	Goldilocks.lean
+solmath-fields	goldilocks::lanes	square_raw	SolmathFields.Correct.Goldilocks.square_raw_correct	Goldilocks.lean
+solmath-fields	goldilocks::lanes	mul_lazy	SolmathFields.Correct.Goldilocks.mul_lazy_correct	Goldilocks.lean
+solmath-fields	goldilocks::lanes	square_lazy	SolmathFields.Correct.Goldilocks.square_lazy_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::new	SolmathFields.Correct.Goldilocks.new_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::from_canonical	SolmathFields.Correct.Goldilocks.from_canonical_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::reduce	SolmathFields.Correct.Goldilocks.reduce_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::get	SolmathFields.Correct.Goldilocks.get_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::add	SolmathFields.Correct.Goldilocks.add_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::sub	SolmathFields.Correct.Goldilocks.sub_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::neg	SolmathFields.Correct.Goldilocks.neg_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::mul	SolmathFields.Correct.Goldilocks.mul_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::square	SolmathFields.Correct.Goldilocks.square_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::pow	SolmathFields.Correct.Goldilocks.pow_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::try_inv	SolmathFields.Correct.Goldilocks.try_inv_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::try_inv_vartime	SolmathFields.Correct.Goldilocks.try_inv_vartime_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::dot_product	SolmathFields.Correct.Goldilocks.dot_product_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::sum	SolmathFields.Correct.Goldilocks.sum_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::eval_poly	SolmathFields.Correct.Goldilocks.eval_poly_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::batch_inv	SolmathFields.Correct.Goldilocks.batch_inv_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::batch_inv_vartime	SolmathFields.Correct.Goldilocks.batch_inv_vartime_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::from_le_bytes	SolmathFields.Correct.Goldilocks.from_le_bytes_correct	Goldilocks.lean
+solmath-fields	goldilocks	Goldilocks::to_le_bytes	SolmathFields.Correct.Goldilocks.to_le_bytes_correct,SolmathFields.Correct.Goldilocks.bytes_roundtrip	Goldilocks.lean
+solmath-fields	goldilocks	GoldilocksExt2::new	SolmathFields.Correct.GoldilocksExt.ext2_new_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::coords	SolmathFields.Correct.GoldilocksExt.ext2_coords_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::from_base	SolmathFields.Correct.GoldilocksExt.ext2_from_base_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::add	SolmathFields.Correct.GoldilocksExt.ext2_add_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::sub	SolmathFields.Correct.GoldilocksExt.ext2_sub_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::neg	SolmathFields.Correct.GoldilocksExt.ext2_neg_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::mul	SolmathFields.Correct.GoldilocksExt.ext2_mul_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::square	SolmathFields.Correct.GoldilocksExt.ext2_square_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::mul_base	SolmathFields.Correct.GoldilocksExt.ext2_mul_base_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::try_inv	SolmathFields.Correct.GoldilocksExt.ext2_try_inv_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::try_inv_vartime	SolmathFields.Correct.GoldilocksExt.ext2_try_inv_vartime_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::dot_base	SolmathFields.Correct.GoldilocksExt.ext2_dot_base_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::dot_product	SolmathFields.Correct.GoldilocksExt.ext2_dot_product_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::batch_inv	SolmathFields.Correct.GoldilocksExt.ext2_batch_inv_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::batch_inv_vartime	SolmathFields.Correct.GoldilocksExt.ext2_batch_inv_vartime_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::eval_poly	SolmathFields.Correct.GoldilocksExt.ext2_eval_poly_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::from_le_bytes	SolmathFields.Correct.GoldilocksExt.ext2_from_le_bytes_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt2::to_le_bytes	SolmathFields.Correct.GoldilocksExt.ext2_to_le_bytes_correct,SolmathFields.Correct.GoldilocksExt.ext2_bytes_roundtrip	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::new	SolmathFields.Correct.GoldilocksExt.ext5_new_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::coords	SolmathFields.Correct.GoldilocksExt.ext5_coords_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::from_base	SolmathFields.Correct.GoldilocksExt.ext5_from_base_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::add	SolmathFields.Correct.GoldilocksExt.ext5_add_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::sub	SolmathFields.Correct.GoldilocksExt.ext5_sub_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::neg	SolmathFields.Correct.GoldilocksExt.ext5_neg_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::mul	SolmathFields.Correct.GoldilocksExt.ext5_mul_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::square	SolmathFields.Correct.GoldilocksExt.ext5_square_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::mul_base	SolmathFields.Correct.GoldilocksExt.ext5_mul_base_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::try_inv	SolmathFields.Correct.GoldilocksExt.ext5_try_inv_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::try_inv_vartime	SolmathFields.Correct.GoldilocksExt.ext5_try_inv_vartime_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::dot_base	SolmathFields.Correct.GoldilocksExt.ext5_dot_base_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::dot_product	SolmathFields.Correct.GoldilocksExt.ext5_dot_product_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::batch_inv	SolmathFields.Correct.GoldilocksExt.ext5_batch_inv_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::batch_inv_vartime	SolmathFields.Correct.GoldilocksExt.ext5_batch_inv_vartime_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::eval_poly	SolmathFields.Correct.GoldilocksExt.ext5_eval_poly_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::from_le_bytes	SolmathFields.Correct.GoldilocksExt.ext5_from_le_bytes_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::to_le_bytes	SolmathFields.Correct.GoldilocksExt.ext5_to_le_bytes_correct,SolmathFields.Correct.GoldilocksExt.ext5_bytes_roundtrip	GoldilocksExt.lean
+solmath-hash	poseidon2::goldilocks::w8	permute	SolmathHash.Correct.GoldilocksPoseidon2.w8_permute_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w8	compress	SolmathHash.Correct.GoldilocksPoseidon2.w8_compress_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w8	hash	SolmathHash.Correct.GoldilocksPoseidon2.w8_hash_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w12	permute	SolmathHash.Correct.GoldilocksPoseidon2.w12_permute_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w12	compress	SolmathHash.Correct.GoldilocksPoseidon2.w12_compress_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w12	hash	SolmathHash.Correct.GoldilocksPoseidon2.w12_hash_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w16	permute	SolmathHash.Correct.GoldilocksPoseidon2.w16_permute_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w16	compress	SolmathHash.Correct.GoldilocksPoseidon2.w16_compress_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w16	hash	SolmathHash.Correct.GoldilocksPoseidon2.w16_hash_correct	GoldilocksPoseidon2.lean
+solmath-fields	baby_bear::quintic	Quintic::batch_inv_into	SolmathFields.Correct.BabyBearQuintic.batch_inv_into_correct	BabyBearQuintic.lean
+solmath-fields	baby_bear::decic	Decic::batch_inv_into	SolmathFields.Correct.BabyBearDecic.batch_inv_into_correct	BabyBearDecic.lean
+solmath-fields	koala_bear::quintic	Quintic::batch_inv_into	SolmathFields.Correct.KoalaBearQuintic.batch_inv_into_correct	KoalaBearQuintic.lean
+solmath-fields	koala_bear::decic	Decic::batch_inv_into	SolmathFields.Correct.KoalaBearDecic.batch_inv_into_correct	KoalaBearDecic.lean
+solmath-fields	goldilocks	Goldilocks::batch_inv_into	SolmathFields.Correct.Goldilocks.batch_inv_into_correct	Goldilocks.lean
+solmath-fields	goldilocks	GoldilocksExt2::batch_inv_into	SolmathFields.Correct.GoldilocksExt.ext2_batch_inv_into_correct	GoldilocksExt.lean
+solmath-fields	goldilocks	GoldilocksExt5::batch_inv_into	SolmathFields.Correct.GoldilocksExt.ext5_batch_inv_into_correct	GoldilocksExt.lean
+solmath-hash	poseidon2::goldilocks::w8::merkle	leaf	SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_leaf_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w8::merkle	node	SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_node_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w8::merkle	root_from_path	SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_root_from_path_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w8::merkle	verify_path	SolmathHash.Correct.GoldilocksPoseidon2.w8_merkle_verify_path_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w12::merkle	leaf	SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_leaf_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w12::merkle	node	SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_node_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w12::merkle	root_from_path	SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_root_from_path_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w12::merkle	verify_path	SolmathHash.Correct.GoldilocksPoseidon2.w12_merkle_verify_path_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w16::merkle	leaf	SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_leaf_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w16::merkle	node	SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_node_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w16::merkle	root_from_path	SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_root_from_path_correct	GoldilocksPoseidon2.lean
+solmath-hash	poseidon2::goldilocks::w16::merkle	verify_path	SolmathHash.Correct.GoldilocksPoseidon2.w16_merkle_verify_path_correct	GoldilocksPoseidon2.lean

@@ -1,4 +1,4 @@
-use crate::m31::{M31, P64};
+use crate::m31::{lanes::P64, M31};
 
 /// `(a + b i) + (c + d i) u` with `i^2 = -1` and `u^2 = 2 + i`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -147,6 +147,7 @@ impl Qm31 {
     /// assert_eq!(a.mul(inv), Qm31::ONE);
     /// assert!(Qm31::ZERO.try_inv().is_none());
     /// ```
+    #[must_use = "returns None when the input is zero"]
     pub fn try_inv(self) -> Option<Self> {
         let a0 = self.0[0] as u64;
         let a1 = self.0[1] as u64;
@@ -197,6 +198,7 @@ impl Qm31 {
     }
 
     /// Decode 16 little-endian bytes, rejecting non-canonical limbs.
+    #[must_use = "returns None on wrong length or non-canonical input"]
     #[inline(always)]
     pub fn from_le_bytes(b: &[u8; 16]) -> Option<Self> {
         let a = M31::from_le_bytes([b[0], b[1], b[2], b[3]]);

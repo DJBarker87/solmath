@@ -4,3 +4,5 @@ Cargo.lock
 /bench/*/target
 !/bench/program/Cargo.lock
 /bench/*/target-*
+!/bench/size-cases/Cargo.lock
+!/bench/size-compare/Cargo.lock
