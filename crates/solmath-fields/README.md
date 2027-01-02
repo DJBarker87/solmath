@@ -105,7 +105,7 @@ Depending on `solmath-fields` and `solmath-hash` with all features adds 0 stripp
 | BabyBear/Ext4 10-op set | 2,976 / – | 4,120 / – | 8,096 / – |
 | M31/QM31 10-op set | 2,848 / – | – | 10,888 / – |
 
-[`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md#program-size) lists all 72 rows, and [`bench/size-cases.sh`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/size-cases.sh) rebuilds every program.
+[`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md#program-size) lists all 71 rows, and [`bench/size-cases.sh`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/size-cases.sh) rebuilds every program.
 
 ## Batch and slice routines
 
