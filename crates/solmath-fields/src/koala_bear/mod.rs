@@ -18,7 +18,24 @@ pub type Ext10 = KoalaBearExt10;
 
 /// The KoalaBear prime `2^31 - 2^24 + 1 = 2130706433`.
 pub const P: u32 = 0x7f00_0001;
-pub(crate) const P64: u64 = P as u64;
+
+/// Unreduced 64-bit lane constants for KoalaBear (`p = 2^31 - 2^24 + 1`).
+///
+/// Downstream hash functions and verifiers that keep KoalaBear state in `u64`
+/// lanes can pair [`P64`] with [`KoalaBear::add_wide`](super::KoalaBear::add_wide),
+/// [`KoalaBear::sub_wide`](super::KoalaBear::sub_wide),
+/// [`KoalaBear::mul_wide`](super::KoalaBear::mul_wide),
+/// [`KoalaBear::reduce`](super::KoalaBear::reduce), and
+/// [`KoalaBear::from_canonical`](super::KoalaBear::from_canonical).
+pub mod lanes {
+    /// The KoalaBear prime `2^31 - 2^24 + 1` (`0x7f00_0001`).
+    pub use super::P;
+
+    /// The KoalaBear prime `2^31 - 2^24 + 1` widened to `u64` for 64-bit lane arithmetic.
+    pub const P64: u64 = super::P as u64;
+}
+
+use lanes::P64;
 
 /// Non-residue `W = 3` for the quartic extension `KoalaBear[X] / (X^4 - 3)`.
 pub const W: KoalaBear = KoalaBear(3);
@@ -45,6 +62,28 @@ impl KoalaBear {
         } else {
             None
         }
+    }
+
+    /// Wrap an integer that the caller guarantees is already canonical (`x < P`).
+    ///
+    /// Accepts `x` in `[0, P)` and returns a canonical `KoalaBear` in `[0, P)`
+    /// with `self.get() == x` at zero runtime cost in release builds. Panics in
+    /// debug builds (`cfg(debug_assertions)`) if `x >= P`.
+    ///
+    /// This function is safe Rust: violating `x < P` in a release build can
+    /// produce wrong field results in subsequent operations, never memory
+    /// unsafety. Use [`KoalaBear::new`] to validate untrusted inputs or
+    /// [`KoalaBear::reduce`] to reduce an arbitrary `u64`.
+    ///
+    /// ```
+    /// use solmath_fields::koala_bear::{KoalaBear, P};
+    /// let x = KoalaBear::from_canonical(P - 1);
+    /// assert_eq!(x.get(), P - 1);
+    /// ```
+    #[inline(always)]
+    pub const fn from_canonical(x: u32) -> Self {
+        debug_assert!(x < P);
+        Self(x)
     }
 
     /// Reduce any `u64`. One `mod64` instruction on sBPF.

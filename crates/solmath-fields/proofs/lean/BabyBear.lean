@@ -17,7 +17,7 @@ abbrev F := ZMod p
 abbrev W : ℕ := 11
 
 theorem P_val : baby_bear.P.val = p := by unfold baby_bear.P; rfl
-theorem P64_ok : baby_bear.P64 = .ok (UScalar.cast .U64 baby_bear.P) := by unfold baby_bear.P64; rfl
+theorem P64_ok : baby_bear.lanes.P64 = .ok (UScalar.cast .U64 baby_bear.P) := by unfold baby_bear.lanes.P64; rfl
 theorem P64_val : (UScalar.cast .U64 baby_bear.P).val = p := by rw [cast64, P_val]
 theorem W64_val : baby_bear.W64.val = W := by unfold baby_bear.W64; rfl
 theorem W_val : baby_bear.W.val = W := by unfold baby_bear.W; rfl
@@ -78,6 +78,11 @@ macro "unwrap" : tactic => `(tactic| (
 /-- From a natural-number identity to the field identity. -/
 macro "tofield" : tactic => `(tactic| (
   simp only [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_pow]; try ring))
+
+/-- **`BabyBear::from_canonical`** wraps a caller-guaranteed canonical `x < p` at zero cost. -/
+theorem from_canonical_correct (x : U32) (hx : x.val < p) :
+    ∃ r : baby_bear.BabyBear, baby_bear.BabyBear.from_canonical x = .ok r ∧ r.val < p ∧ r.val = x.val :=
+  ⟨x, rfl, hx, rfl⟩
 
 /-- **`BabyBear::reduce`** is the remainder modulo `p`, for every `u64`. -/
 theorem reduce_correct (x : U64) :
@@ -1148,7 +1153,7 @@ private theorem prod_eq_zero_iff {n : ℕ} {f : ℕ → F} :
 
 
 private abbrev pU : U64 := UScalar.cast .U64 baby_bear.P
-private theorem p64_ok : baby_bear.P64 = .ok pU := P64_ok
+private theorem p64_ok : baby_bear.lanes.P64 = .ok pU := P64_ok
 private theorem modp (x : U64) : ∃ r : U64, (x % pU) = Result.ok r ∧ r.val = x.val % p :=
   ⟨umod x pU, remP x, umodP_val x⟩
 
@@ -2638,7 +2643,7 @@ theorem ext_dot_product_correct (a b : Slice baby_bear.BabyBearExt4)
               let i9 ← Array.index_usize bbe1 3#usize; let b3 ← lift (UScalar.cast .U64 i9)
               let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
               let i11 ← lift (core.num.U64.wrapping_add d0 i10)
-              let i12 ← baby_bear.P64
+              let i12 ← baby_bear.lanes.P64
               let d02 ← i11 % i12
               let i13 ← lift (core.num.U64.wrapping_mul a0 b11)
               let i14 ← lift (core.num.U64.wrapping_add d1 i13)
@@ -2716,7 +2721,7 @@ theorem ext_dot_product_correct (a b : Slice baby_bear.BabyBearExt4)
             let i9 ← Array.index_usize bbe1 3#usize; let b3 ← lift (UScalar.cast .U64 i9)
             let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
             let i11 ← lift (core.num.U64.wrapping_add d0 i10)
-            let i12 ← baby_bear.P64
+            let i12 ← baby_bear.lanes.P64
             let d02 ← i11 % i12
             let i13 ← lift (core.num.U64.wrapping_mul a0 b11)
             let i14 ← lift (core.num.U64.wrapping_add d1 i13)
@@ -2735,7 +2740,7 @@ theorem ext_dot_product_correct (a b : Slice baby_bear.BabyBearExt4)
       let (d2', d3', d4') ← loop (fun s => baby_bear.BabyBearExt4.dot_product_loop1.body s.1 s.2.1 s.2.2.1 s.2.2.2.1 s.2.2.2.2) (0#u64, 0#u64, 0#u64, a_eq, b_eq)
       let i2 ← lift (core.num.U64.wrapping_mul baby_bear.W64 d4')
       let i3 ← lift (core.num.U64.wrapping_add d01 i2)
-      let i4 ← baby_bear.P64
+      let i4 ← baby_bear.lanes.P64
       let c0 ← i3 % i4
       let i5 ← lift (core.num.U64.wrapping_mul baby_bear.W64 d51)
       let i6 ← lift (core.num.U64.wrapping_add d11 i5)
@@ -3940,6 +3945,7 @@ theorem wide_mul_base_correct (a : baby_bear.BabyBearExt4Wide) (s : U64) (ha : C
 #print axioms ext_from_le_bytes_eq
 #print axioms ext_to_le_bytes_eq
 #print axioms ext_bytes_roundtrip
+#print axioms from_canonical_correct
 #print axioms new_eq
 #print axioms get_eq
 #print axioms to_le_bytes_eq

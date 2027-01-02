@@ -11,6 +11,12 @@ theorem SolmathFieldsChecked.Correct.BabyBear.new_eq :
 #print axioms SolmathFieldsChecked.Correct.BabyBear.new_eq
 #covers SolmathFieldsChecked.baby_bear.BabyBear.new by SolmathFieldsChecked.Correct.BabyBear.new_eq
 
+theorem SolmathFieldsChecked.Correct.BabyBear.from_canonical_correct :
+    checked_statement% SolmathFields.Correct.BabyBear.from_canonical_correct := by
+  transfer_from SolmathFields.Correct.BabyBear.from_canonical_correct
+#print axioms SolmathFieldsChecked.Correct.BabyBear.from_canonical_correct
+#covers SolmathFieldsChecked.baby_bear.BabyBear.from_canonical by SolmathFieldsChecked.Correct.BabyBear.from_canonical_correct
+
 theorem SolmathFieldsChecked.Correct.BabyBear.reduce_correct :
     checked_statement% SolmathFields.Correct.BabyBear.reduce_correct := by
   transfer_from SolmathFields.Correct.BabyBear.reduce_correct

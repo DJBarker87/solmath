@@ -1504,7 +1504,7 @@ theorem dot_product_correct (a b : Slice koala_bear.KoalaBearExt4)
               let i9 ← Array.index_usize bbe1 3#usize; let b3 ← lift (UScalar.cast .U64 i9)
               let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
               let i11 ← lift (core.num.U64.wrapping_add d0 i10)
-              let i12 ← koala_bear.P64
+              let i12 ← koala_bear.lanes.P64
               let d02 ← i11 % i12
               let i13 ← lift (core.num.U64.wrapping_mul a0 b11)
               let i14 ← lift (core.num.U64.wrapping_add d1 i13)
@@ -1582,7 +1582,7 @@ theorem dot_product_correct (a b : Slice koala_bear.KoalaBearExt4)
             let i9 ← Array.index_usize bbe1 3#usize; let b3 ← lift (UScalar.cast .U64 i9)
             let i10 ← lift (core.num.U64.wrapping_mul a0 b0)
             let i11 ← lift (core.num.U64.wrapping_add d0 i10)
-            let i12 ← koala_bear.P64
+            let i12 ← koala_bear.lanes.P64
             let d02 ← i11 % i12
             let i13 ← lift (core.num.U64.wrapping_mul a0 b11)
             let i14 ← lift (core.num.U64.wrapping_add d1 i13)
@@ -1601,7 +1601,7 @@ theorem dot_product_correct (a b : Slice koala_bear.KoalaBearExt4)
       let (d2', d3', d4') ← loop (fun s => koala_bear.KoalaBearExt4.dot_product_loop1.body s.1 s.2.1 s.2.2.1 s.2.2.2.1 s.2.2.2.2) (0#u64, 0#u64, 0#u64, a_eq, b_eq)
       let i2 ← lift (core.num.U64.wrapping_mul koala_bear.W64 d4')
       let i3 ← lift (core.num.U64.wrapping_add d01 i2)
-      let i4 ← koala_bear.P64
+      let i4 ← koala_bear.lanes.P64
       let c0 ← i3 % i4
       let i5 ← lift (core.num.U64.wrapping_mul koala_bear.W64 d51)
       let i6 ← lift (core.num.U64.wrapping_add d11 i5)

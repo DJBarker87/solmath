@@ -34,8 +34,8 @@ def load_crate(off_ns, on_ns, expected_total, expected_changed):
     return off, on, changed, deps, required
 
 
-FIELDS = load_crate("SolmathFields", "SolmathFieldsChecked", 1210, 107)
-HASH = load_crate("SolmathHash", "SolmathHashChecked", 470, 50)
+FIELDS = load_crate("SolmathFields", "SolmathFieldsChecked", 1214, 107)
+HASH = load_crate("SolmathHash", "SolmathHashChecked", 465, 50)
 
 
 def crate_data(crate):
@@ -156,7 +156,7 @@ def equality(off_ns, on_ns, ref_ns, data, n):
         proof += index_proof(off, ref_ns, n) + "\n"
     elif "Std.U64.wrapping_mul" in body:
         ns = n.split(".")[0]
-        proof += f"""  simp only [{off_ns}.{ns}.P64, {off_ns}.{ns}.P, lift, bind_ok,
+        proof += f"""  simp only [{off_ns}.{ns}.lanes.P64, {off_ns}.{ns}.P, lift, bind_ok,
     checkedMul 2#u64 (UScalar.cast .U64 {prime[ns]}#u32) (by decide)]
 """
     else:

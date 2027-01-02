@@ -16,7 +16,7 @@ open SolmathFields.Correct.BabyBear SolmathHash SolmathHash.DepBridge
 
 abbrev pU : U64 := UScalar.cast .U64 SolmathFields.baby_bear.P
 
-theorem p64_ok : poseidon2.baby_bear.w16.P64 = .ok pU := by rw [p2_bb16_P64]; exact P64_ok
+theorem p64_ok : solmath_fields.baby_bear.lanes.P64 = .ok pU := by rw [baby_bear_P64]; exact P64_ok
 
 theorem p64_val : pU.val = p := P64_val
 
@@ -2165,7 +2165,7 @@ open SolmathFields.Correct.BabyBear SolmathHash SolmathHash.DepBridge
 
 abbrev pU : U64 := UScalar.cast .U64 SolmathFields.baby_bear.P
 
-theorem p64_ok : poseidon2.baby_bear.w24.P64 = .ok pU := by rw [p2_bb24_P64]; exact P64_ok
+theorem p64_ok : solmath_fields.baby_bear.lanes.P64 = .ok pU := by rw [baby_bear_P64]; exact P64_ok
 
 theorem p64_val : pU.val = p := P64_val
 

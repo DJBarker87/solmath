@@ -1,4 +1,4 @@
-use crate::m31::{M31, P64};
+use crate::m31::{lanes::P64, M31};
 
 /// `(a + b i) + (c + d i) u` with `i^2 = -1` and `u^2 = 2 + i`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]

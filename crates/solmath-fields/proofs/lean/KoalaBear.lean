@@ -32,8 +32,8 @@ theorem pKB_ne_zero : pKBU.val ≠ 0 := by decide
 
 theorem p_val : koala_bear.P.val = pKB := by unfold koala_bear.P; rfl
 
-theorem p64_ok : koala_bear.P64 = .ok pKBU := by
-  unfold koala_bear.P64 koala_bear.P; rfl
+theorem p64_ok : koala_bear.lanes.P64 = .ok pKBU := by
+  unfold koala_bear.lanes.P64 koala_bear.P; rfl
 
 theorem p64_val : pKBU.val = pKB := rfl
 
@@ -54,8 +54,8 @@ theorem modpKB (x : U64) : ∃ r : U64, (x % pKBU) = Result.ok r ∧ r.val = x.v
   refine ⟨umod x pKBU, rem_eq x pKBU pKB_ne_zero, ?_⟩
   rw [umod_val, p64_val]
 
-theorem P64_ok : koala_bear.P64 = .ok (UScalar.cast .U64 koala_bear.P) := by
-  unfold koala_bear.P64; rfl
+theorem P64_ok : koala_bear.lanes.P64 = .ok (UScalar.cast .U64 koala_bear.P) := by
+  unfold koala_bear.lanes.P64; rfl
 
 theorem P64_val : (UScalar.cast .U64 koala_bear.P).val = pKB := by
   rw [cast64, p_val]
@@ -257,6 +257,12 @@ theorem new_correct (x : U32) :
   by_cases hx : x.val < pKB
   · simp [h.mpr hx, hx]
   · simp [mt h.mp hx, hx]
+
+/-- **`KoalaBear::from_canonical`** wraps a caller-guaranteed canonical `x < pKB` at zero cost. -/
+theorem from_canonical_correct (x : U32) (hx : x.val < pKB) :
+    ∃ r : koala_bear.KoalaBear, koala_bear.KoalaBear.from_canonical x = .ok r ∧
+      r.val < pKB ∧ r.val = x.val :=
+  ⟨x, rfl, hx, rfl⟩
 
 theorem get_correct (a : koala_bear.KoalaBear) :
     koala_bear.KoalaBear.get a = .ok a := rfl
@@ -1815,6 +1821,7 @@ theorem mul_wide_correct (a b : U64) (ha : a.val < pKB) (hb : b.val < pKB) :
 
 #print axioms pKB_prime
 #print axioms new_correct
+#print axioms from_canonical_correct
 #print axioms reduce_correct
 #print axioms get_correct
 #print axioms add_correct

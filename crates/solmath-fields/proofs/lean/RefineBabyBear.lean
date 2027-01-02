@@ -287,15 +287,15 @@ theorem Refinement.baby_bear.P :
   unfold SolmathFieldsChecked.baby_bear.P SolmathFields.baby_bear.P
   rfl
 
-theorem Refinement.baby_bear.P64 :
-    SolmathFieldsChecked.baby_bear.P64 = SolmathFields.baby_bear.P64 := by
-  unfold SolmathFieldsChecked.baby_bear.P64 SolmathFields.baby_bear.P64
+theorem Refinement.baby_bear.lanes.P64 :
+    SolmathFieldsChecked.baby_bear.lanes.P64 = SolmathFields.baby_bear.lanes.P64 := by
+  unfold SolmathFieldsChecked.baby_bear.lanes.P64 SolmathFields.baby_bear.lanes.P64
   simp only [Refinement.baby_bear.P]
 
 theorem Refinement.baby_bear.BabyBear.reduce :
     SolmathFieldsChecked.baby_bear.BabyBear.reduce = SolmathFields.baby_bear.BabyBear.reduce := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.reduce SolmathFields.baby_bear.BabyBear.reduce
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBear.mul :
     SolmathFieldsChecked.baby_bear.BabyBear.mul = SolmathFields.baby_bear.BabyBear.mul := by
@@ -635,6 +635,11 @@ theorem Refinement.baby_bear.BabyBear.new :
   unfold SolmathFieldsChecked.baby_bear.BabyBear.new SolmathFields.baby_bear.BabyBear.new
   simp only [Refinement.baby_bear.P]
 
+theorem Refinement.baby_bear.BabyBear.from_canonical :
+    SolmathFieldsChecked.baby_bear.BabyBear.from_canonical = SolmathFields.baby_bear.BabyBear.from_canonical := by
+  unfold SolmathFieldsChecked.baby_bear.BabyBear.from_canonical SolmathFields.baby_bear.BabyBear.from_canonical
+  rfl
+
 theorem Refinement.baby_bear.BabyBear.get :
     SolmathFieldsChecked.baby_bear.BabyBear.get = SolmathFields.baby_bear.BabyBear.get := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.get SolmathFields.baby_bear.BabyBear.get
@@ -643,43 +648,43 @@ theorem Refinement.baby_bear.BabyBear.get :
 theorem Refinement.baby_bear.BabyBear.add :
     SolmathFieldsChecked.baby_bear.BabyBear.add = SolmathFields.baby_bear.BabyBear.add := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.add SolmathFields.baby_bear.BabyBear.add
-  simp only [Refinement.baby_bear.BabyBear.reduce, Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.BabyBear.reduce, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBear.sub :
     SolmathFieldsChecked.baby_bear.BabyBear.sub = SolmathFields.baby_bear.BabyBear.sub := by
   funext self rhs
   unfold SolmathFieldsChecked.baby_bear.BabyBear.sub SolmathFields.baby_bear.BabyBear.sub
-  simp only [Refinement.baby_bear.BabyBear.reduce, Refinement.baby_bear.P64]
-  simp only [SolmathFields.baby_bear.P64, SolmathFields.baby_bear.P, lift, bind_ok,
+  simp only [Refinement.baby_bear.BabyBear.reduce, Refinement.baby_bear.lanes.P64]
+  simp only [SolmathFields.baby_bear.lanes.P64, SolmathFields.baby_bear.P, lift, bind_ok,
     checkedMul 2#u64 (UScalar.cast .U64 2013265921#u32) (by decide)]
 
 theorem Refinement.baby_bear.BabyBear.neg :
     SolmathFieldsChecked.baby_bear.BabyBear.neg = SolmathFields.baby_bear.BabyBear.neg := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.neg SolmathFields.baby_bear.BabyBear.neg
-  simp only [Refinement.baby_bear.BabyBear.reduce, Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.BabyBear.reduce, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBear.add_wide :
     SolmathFieldsChecked.baby_bear.BabyBear.add_wide = SolmathFields.baby_bear.BabyBear.add_wide := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.add_wide SolmathFields.baby_bear.BabyBear.add_wide
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBear.sub_wide :
     SolmathFieldsChecked.baby_bear.BabyBear.sub_wide = SolmathFields.baby_bear.BabyBear.sub_wide := by
   funext a b
   unfold SolmathFieldsChecked.baby_bear.BabyBear.sub_wide SolmathFields.baby_bear.BabyBear.sub_wide
-  simp only [Refinement.baby_bear.P64]
-  simp only [SolmathFields.baby_bear.P64, SolmathFields.baby_bear.P, lift, bind_ok,
+  simp only [Refinement.baby_bear.lanes.P64]
+  simp only [SolmathFields.baby_bear.lanes.P64, SolmathFields.baby_bear.P, lift, bind_ok,
     checkedMul 2#u64 (UScalar.cast .U64 2013265921#u32) (by decide)]
 
 theorem Refinement.baby_bear.BabyBear.mul_wide :
     SolmathFieldsChecked.baby_bear.BabyBear.mul_wide = SolmathFields.baby_bear.BabyBear.mul_wide := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.mul_wide SolmathFields.baby_bear.BabyBear.mul_wide
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBear.dot_product_loop0.body :
     SolmathFieldsChecked.baby_bear.BabyBear.dot_product_loop0.body = SolmathFields.baby_bear.BabyBear.dot_product_loop0.body := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.dot_product_loop0.body SolmathFields.baby_bear.BabyBear.dot_product_loop0.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBear.dot_product_loop0 :
     SolmathFieldsChecked.baby_bear.BabyBear.dot_product_loop0 = SolmathFields.baby_bear.BabyBear.dot_product_loop0 := by
@@ -689,7 +694,7 @@ theorem Refinement.baby_bear.BabyBear.dot_product_loop0 :
 theorem Refinement.baby_bear.BabyBear.dot_product_loop1.body :
     SolmathFieldsChecked.baby_bear.BabyBear.dot_product_loop1.body = SolmathFields.baby_bear.BabyBear.dot_product_loop1.body := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.dot_product_loop1.body SolmathFields.baby_bear.BabyBear.dot_product_loop1.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBear.dot_product_loop1 :
     SolmathFieldsChecked.baby_bear.BabyBear.dot_product_loop1 = SolmathFields.baby_bear.BabyBear.dot_product_loop1 := by
@@ -705,7 +710,7 @@ theorem Refinement.baby_bear.batch_inv_finish_in_place_loop0.body :
     SolmathFieldsChecked.baby_bear.batch_inv_finish_in_place_loop0.body = SolmathFields.baby_bear.batch_inv_finish_in_place_loop0.body := by
   funext prefixes n xs inv_acc j
   unfold SolmathFieldsChecked.baby_bear.batch_inv_finish_in_place_loop0.body SolmathFields.baby_bear.batch_inv_finish_in_place_loop0.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
   by_cases hj : j ≥ 5#usize
   · have hv : 5 ≤ j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -724,7 +729,7 @@ theorem Refinement.baby_bear.batch_inv_finish_in_place_loop1.body :
     SolmathFieldsChecked.baby_bear.batch_inv_finish_in_place_loop1.body = SolmathFields.baby_bear.batch_inv_finish_in_place_loop1.body := by
   funext prefixes n xs inv_acc j
   unfold SolmathFieldsChecked.baby_bear.batch_inv_finish_in_place_loop1.body SolmathFields.baby_bear.batch_inv_finish_in_place_loop1.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
   by_cases hj : j > 1#usize
   · have hv : 1 < j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -745,7 +750,7 @@ theorem Refinement.baby_bear.batch_inv_prefixes_loop0.body (limit : Usize) (h : 
     SolmathFieldsChecked.baby_bear.batch_inv_prefixes_loop0.body xs limit = SolmathFields.baby_bear.batch_inv_prefixes_loop0.body xs limit := by
   funext prefixes acc i
   unfold SolmathFieldsChecked.baby_bear.batch_inv_prefixes_loop0.body SolmathFields.baby_bear.batch_inv_prefixes_loop0.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
   by_cases hi : i < limit
   · have hv : i.val < limit.val := hi
     have e1 := indexAdd i 1#usize (by change i.val + 1 < _; omega)
@@ -764,7 +769,7 @@ theorem Refinement.baby_bear.batch_inv_prefixes_loop1.body :
     SolmathFieldsChecked.baby_bear.batch_inv_prefixes_loop1.body = SolmathFields.baby_bear.batch_inv_prefixes_loop1.body := by
   funext xs n prefixes acc i
   unfold SolmathFieldsChecked.baby_bear.batch_inv_prefixes_loop1.body SolmathFields.baby_bear.batch_inv_prefixes_loop1.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
   by_cases hi : i < n
   · have hv : i.val < n.val := hi
     have hn := indexLt n
@@ -781,7 +786,7 @@ theorem Refinement.baby_bear.batch_inv_prefixes_loop2.body :
     SolmathFieldsChecked.baby_bear.batch_inv_prefixes_loop2.body = SolmathFields.baby_bear.batch_inv_prefixes_loop2.body := by
   funext xs n prefixes acc i
   unfold SolmathFieldsChecked.baby_bear.batch_inv_prefixes_loop2.body SolmathFields.baby_bear.batch_inv_prefixes_loop2.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
   by_cases hi : i < n
   · have hv : i.val < n.val := hi
     have hn := indexLt n
@@ -816,7 +821,7 @@ theorem Refinement.baby_bear.BabyBear.batch_inv_into_loop0.body :
     SolmathFieldsChecked.baby_bear.BabyBear.batch_inv_into_loop0.body = SolmathFields.baby_bear.BabyBear.batch_inv_into_loop0.body := by
   funext xs n out inv_acc j
   unfold SolmathFieldsChecked.baby_bear.BabyBear.batch_inv_into_loop0.body SolmathFields.baby_bear.BabyBear.batch_inv_into_loop0.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
   by_cases hj : j ≥ 5#usize
   · have hv : 5 ≤ j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -835,7 +840,7 @@ theorem Refinement.baby_bear.BabyBear.batch_inv_into_loop1.body :
     SolmathFieldsChecked.baby_bear.BabyBear.batch_inv_into_loop1.body = SolmathFields.baby_bear.BabyBear.batch_inv_into_loop1.body := by
   funext xs n out inv_acc j
   unfold SolmathFieldsChecked.baby_bear.BabyBear.batch_inv_into_loop1.body SolmathFields.baby_bear.BabyBear.batch_inv_into_loop1.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
   by_cases hj : j > 1#usize
   · have hv : 1 < j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -876,7 +881,7 @@ theorem Refinement.baby_bear.BabyBear.eval_poly_loop1 :
 theorem Refinement.baby_bear.BabyBear.eval_poly_loop2.body :
     SolmathFieldsChecked.baby_bear.BabyBear.eval_poly_loop2.body = SolmathFields.baby_bear.BabyBear.eval_poly_loop2.body := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.eval_poly_loop2.body SolmathFields.baby_bear.BabyBear.eval_poly_loop2.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBear.eval_poly_loop2 :
     SolmathFieldsChecked.baby_bear.BabyBear.eval_poly_loop2 = SolmathFields.baby_bear.BabyBear.eval_poly_loop2 := by
@@ -886,7 +891,7 @@ theorem Refinement.baby_bear.BabyBear.eval_poly_loop2 :
 theorem Refinement.baby_bear.BabyBear.eval_poly :
     SolmathFieldsChecked.baby_bear.BabyBear.eval_poly = SolmathFields.baby_bear.BabyBear.eval_poly := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.eval_poly SolmathFields.baby_bear.BabyBear.eval_poly
-  simp only [Refinement.baby_bear.BabyBear.eval_poly_loop0, Refinement.baby_bear.BabyBear.eval_poly_loop1, Refinement.baby_bear.BabyBear.eval_poly_loop2, Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.BabyBear.eval_poly_loop0, Refinement.baby_bear.BabyBear.eval_poly_loop1, Refinement.baby_bear.BabyBear.eval_poly_loop2, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBear.from_le_bytes :
     SolmathFieldsChecked.baby_bear.BabyBear.from_le_bytes = SolmathFields.baby_bear.BabyBear.from_le_bytes := by
@@ -902,7 +907,7 @@ theorem Refinement.baby_bear.BabyBear.to_monty :
     SolmathFieldsChecked.baby_bear.BabyBear.to_monty = SolmathFields.baby_bear.BabyBear.to_monty := by
   funext self
   unfold SolmathFieldsChecked.baby_bear.BabyBear.to_monty SolmathFields.baby_bear.BabyBear.to_monty
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.baby_bear.R_INV :
@@ -913,7 +918,7 @@ theorem Refinement.baby_bear.R_INV :
 theorem Refinement.baby_bear.BabyBear.from_monty :
     SolmathFieldsChecked.baby_bear.BabyBear.from_monty = SolmathFields.baby_bear.BabyBear.from_monty := by
   unfold SolmathFieldsChecked.baby_bear.BabyBear.from_monty SolmathFields.baby_bear.BabyBear.from_monty
-  simp only [Refinement.baby_bear.P, Refinement.baby_bear.P64, Refinement.baby_bear.R_INV]
+  simp only [Refinement.baby_bear.P, Refinement.baby_bear.R_INV, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.ZERO :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.ZERO = SolmathFields.baby_bear.BabyBearExt4.ZERO := by
@@ -958,12 +963,12 @@ theorem Refinement.baby_bear.BabyBearExt4.neg :
 theorem Refinement.baby_bear.BabyBearExt4.mul :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.mul = SolmathFields.baby_bear.BabyBearExt4.mul := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.mul SolmathFields.baby_bear.BabyBearExt4.mul
-  simp only [Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.square :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.square = SolmathFields.baby_bear.BabyBearExt4.square := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.square SolmathFields.baby_bear.BabyBearExt4.square
-  simp only [Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.mul_base :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.mul_base = SolmathFields.baby_bear.BabyBearExt4.mul_base := by
@@ -974,14 +979,14 @@ theorem Refinement.baby_bear.BabyBearExt4.try_inv :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.try_inv = SolmathFields.baby_bear.BabyBearExt4.try_inv := by
   funext self
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.try_inv SolmathFields.baby_bear.BabyBearExt4.try_inv
-  simp only [Refinement.baby_bear.BabyBear.try_inv, Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.BabyBear.try_inv, Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
   rfl
 
 theorem Refinement.baby_bear.BabyBearExt4.dot_base_loop0.body :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_base_loop0.body = SolmathFields.baby_bear.BabyBearExt4.dot_base_loop0.body := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_base_loop0.body SolmathFields.baby_bear.BabyBearExt4.dot_base_loop0.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.dot_base_loop0 :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_base_loop0 = SolmathFields.baby_bear.BabyBearExt4.dot_base_loop0 := by
@@ -991,7 +996,7 @@ theorem Refinement.baby_bear.BabyBearExt4.dot_base_loop0 :
 theorem Refinement.baby_bear.BabyBearExt4.dot_base_loop1.body :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_base_loop1.body = SolmathFields.baby_bear.BabyBearExt4.dot_base_loop1.body := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_base_loop1.body SolmathFields.baby_bear.BabyBearExt4.dot_base_loop1.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.dot_base_loop1 :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_base_loop1 = SolmathFields.baby_bear.BabyBearExt4.dot_base_loop1 := by
@@ -1006,7 +1011,7 @@ theorem Refinement.baby_bear.BabyBearExt4.dot_base :
 theorem Refinement.baby_bear.BabyBearExt4.dot_product_loop0.body :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_product_loop0.body = SolmathFields.baby_bear.BabyBearExt4.dot_product_loop0.body := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_product_loop0.body SolmathFields.baby_bear.BabyBearExt4.dot_product_loop0.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.dot_product_loop0 :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_product_loop0 = SolmathFields.baby_bear.BabyBearExt4.dot_product_loop0 := by
@@ -1016,7 +1021,7 @@ theorem Refinement.baby_bear.BabyBearExt4.dot_product_loop0 :
 theorem Refinement.baby_bear.BabyBearExt4.dot_product_loop1.body :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_product_loop1.body = SolmathFields.baby_bear.BabyBearExt4.dot_product_loop1.body := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_product_loop1.body SolmathFields.baby_bear.BabyBearExt4.dot_product_loop1.body
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.dot_product_loop1 :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_product_loop1 = SolmathFields.baby_bear.BabyBearExt4.dot_product_loop1 := by
@@ -1026,13 +1031,13 @@ theorem Refinement.baby_bear.BabyBearExt4.dot_product_loop1 :
 theorem Refinement.baby_bear.BabyBearExt4.dot_product :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_product = SolmathFields.baby_bear.BabyBearExt4.dot_product := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.dot_product SolmathFields.baby_bear.BabyBearExt4.dot_product
-  simp only [Refinement.baby_bear.BabyBearExt4.dot_product_loop0, Refinement.baby_bear.BabyBearExt4.dot_product_loop1, Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.BabyBearExt4.dot_product_loop0, Refinement.baby_bear.BabyBearExt4.dot_product_loop1, Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.batch_inv_loop0.body :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_loop0.body = SolmathFields.baby_bear.BabyBearExt4.batch_inv_loop0.body := by
   funext vals n scratch acc i
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_loop0.body SolmathFields.baby_bear.BabyBearExt4.batch_inv_loop0.body
-  simp only [Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.baby_bear.BabyBearExt4.batch_inv_loop0 :
@@ -1043,7 +1048,7 @@ theorem Refinement.baby_bear.BabyBearExt4.batch_inv_loop0 :
 theorem Refinement.baby_bear.BabyBearExt4.batch_inv_loop1.body :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_loop1.body = SolmathFields.baby_bear.BabyBearExt4.batch_inv_loop1.body := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_loop1.body SolmathFields.baby_bear.BabyBearExt4.batch_inv_loop1.body
-  simp only [Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.batch_inv_loop1 :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_loop1 = SolmathFields.baby_bear.BabyBearExt4.batch_inv_loop1 := by
@@ -1060,7 +1065,7 @@ theorem Refinement.baby_bear.BabyBearExt4.batch_inv_into_loop0.body :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_into_loop0.body = SolmathFields.baby_bear.BabyBearExt4.batch_inv_into_loop0.body := by
   funext xs n out acc i
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_into_loop0.body SolmathFields.baby_bear.BabyBearExt4.batch_inv_into_loop0.body
-  simp only [Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.baby_bear.BabyBearExt4.batch_inv_into_loop0 :
@@ -1071,7 +1076,7 @@ theorem Refinement.baby_bear.BabyBearExt4.batch_inv_into_loop0 :
 theorem Refinement.baby_bear.BabyBearExt4.batch_inv_into_loop1.body :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_into_loop1.body = SolmathFields.baby_bear.BabyBearExt4.batch_inv_into_loop1.body := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_into_loop1.body SolmathFields.baby_bear.BabyBearExt4.batch_inv_into_loop1.body
-  simp only [Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.batch_inv_into_loop1 :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.batch_inv_into_loop1 = SolmathFields.baby_bear.BabyBearExt4.batch_inv_into_loop1 := by
@@ -1097,7 +1102,7 @@ theorem Refinement.baby_bear.BabyBearExt4.eval_poly_loop :
 theorem Refinement.baby_bear.BabyBearExt4.eval_poly :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.eval_poly = SolmathFields.baby_bear.BabyBearExt4.eval_poly := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4.eval_poly SolmathFields.baby_bear.BabyBearExt4.eval_poly
-  simp only [Refinement.baby_bear.BabyBearExt4.eval_poly_loop, Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.BabyBearExt4.eval_poly_loop, Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4.from_le_bytes :
     SolmathFieldsChecked.baby_bear.BabyBearExt4.from_le_bytes = SolmathFields.baby_bear.BabyBearExt4.from_le_bytes := by
@@ -1122,7 +1127,7 @@ theorem Refinement.baby_bear.BabyBearExt4Wide.ONE :
 theorem Refinement.baby_bear.BabyBearExt4Wide.new :
     SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.new = SolmathFields.baby_bear.BabyBearExt4Wide.new := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.new SolmathFields.baby_bear.BabyBearExt4Wide.new
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4Wide.coords :
     SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.coords = SolmathFields.baby_bear.BabyBearExt4Wide.coords := by
@@ -1147,35 +1152,35 @@ theorem Refinement.baby_bear.BabyBearExt4Wide.from_base :
 theorem Refinement.baby_bear.BabyBearExt4Wide.add :
     SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.add = SolmathFields.baby_bear.BabyBearExt4Wide.add := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.add SolmathFields.baby_bear.BabyBearExt4Wide.add
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4Wide.sub :
     SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.sub = SolmathFields.baby_bear.BabyBearExt4Wide.sub := by
   funext self r
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.sub SolmathFields.baby_bear.BabyBearExt4Wide.sub
-  simp only [Refinement.baby_bear.P64]
-  simp only [SolmathFields.baby_bear.P64, SolmathFields.baby_bear.P, lift, bind_ok,
+  simp only [Refinement.baby_bear.lanes.P64]
+  simp only [SolmathFields.baby_bear.lanes.P64, SolmathFields.baby_bear.P, lift, bind_ok,
     checkedMul 2#u64 (UScalar.cast .U64 2013265921#u32) (by decide)]
 
 theorem Refinement.baby_bear.BabyBearExt4Wide.neg :
     SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.neg = SolmathFields.baby_bear.BabyBearExt4Wide.neg := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.neg SolmathFields.baby_bear.BabyBearExt4Wide.neg
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4Wide.mul :
     SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.mul = SolmathFields.baby_bear.BabyBearExt4Wide.mul := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.mul SolmathFields.baby_bear.BabyBearExt4Wide.mul
-  simp only [Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4Wide.square :
     SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.square = SolmathFields.baby_bear.BabyBearExt4Wide.square := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.square SolmathFields.baby_bear.BabyBearExt4Wide.square
-  simp only [Refinement.baby_bear.P64, Refinement.baby_bear.W64]
+  simp only [Refinement.baby_bear.W64, Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.BabyBearExt4Wide.mul_base :
     SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.mul_base = SolmathFields.baby_bear.BabyBearExt4Wide.mul_base := by
   unfold SolmathFieldsChecked.baby_bear.BabyBearExt4Wide.mul_base SolmathFields.baby_bear.BabyBearExt4Wide.mul_base
-  simp only [Refinement.baby_bear.P64]
+  simp only [Refinement.baby_bear.lanes.P64]
 
 theorem Refinement.baby_bear.quintic.W_U64 :
     SolmathFieldsChecked.baby_bear.quintic.W_U64 = SolmathFields.baby_bear.quintic.W_U64 := by
@@ -1506,7 +1511,7 @@ theorem Refinement.baby_bear.quintic.frob_apply :
 #print axioms Refinement.baby_bear.quintic.Quintic.frobenius
 #print axioms Refinement.baby_bear.quintic.adj_norm
 #print axioms Refinement.baby_bear.P
-#print axioms Refinement.baby_bear.P64
+#print axioms Refinement.baby_bear.lanes.P64
 #print axioms Refinement.baby_bear.BabyBear.reduce
 #print axioms Refinement.baby_bear.BabyBear.mul
 #print axioms Refinement.baby_bear.BabyBear.square
@@ -1574,6 +1579,7 @@ theorem Refinement.baby_bear.quintic.frob_apply :
 #print axioms Refinement.baby_bear.BabyBear.ZERO
 #print axioms Refinement.baby_bear.BabyBear.ONE
 #print axioms Refinement.baby_bear.BabyBear.new
+#print axioms Refinement.baby_bear.BabyBear.from_canonical
 #print axioms Refinement.baby_bear.BabyBear.get
 #print axioms Refinement.baby_bear.BabyBear.add
 #print axioms Refinement.baby_bear.BabyBear.sub

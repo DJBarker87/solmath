@@ -17,8 +17,8 @@ abbrev p : ℕ := 2147483647
 
 abbrev pU : U64 := 2147483647#u64
 
-theorem p64_ok : m31.P64 = .ok pU := by
-  unfold m31.P64 m31.P; rfl
+theorem p64_ok : m31.lanes.P64 = .ok pU := by
+  unfold m31.lanes.P64 m31.P; rfl
 
 theorem p64_val : pU.val = p := rfl
 

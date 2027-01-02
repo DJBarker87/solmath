@@ -9,8 +9,8 @@ namespace SolmathHash.Correct
 open Aeneas Aeneas.Std Aeneas.Std.Result
 open SolmathFields.Correct SolmathHash SolmathHash.DepBridge
 
-private theorem p64_ok : poseidon2.m31.P64 = .ok pU := by
-  rw [p2_m31_P64]; exact SolmathFields.Correct.p64_ok
+private theorem p64_ok : solmath_fields.m31.lanes.P64 = .ok pU := by
+  rw [m31_P64]; exact SolmathFields.Correct.p64_ok
 
 /-! ## Specification
 

@@ -5,8 +5,270 @@
 /// The Goldilocks prime `2^64 - 2^32 + 1 = 18446744069414584321`.
 pub const P: u64 = 0xFFFF_FFFF_0000_0001;
 
-/// `2^64 - P = 2^32 - 1 = 0xFFFF_FFFF`.
-pub(crate) const EPS: u64 = 0xFFFF_FFFF;
+/// Raw and lazy 64-bit lane operations for Goldilocks (`p = 2^64 - 2^32 + 1`).
+///
+/// Downstream hash functions and verifiers can run unreduced `u64` lane
+/// arithmetic directly with these helpers and wrap final canonical lanes with
+/// [`Goldilocks::from_canonical`](super::Goldilocks::from_canonical). Each
+/// function documents the exact input and output range proved by its Lean 4
+/// theorem.
+pub mod lanes {
+    /// The Goldilocks prime `2^64 - 2^32 + 1 = 18446744069414584321`.
+    pub use super::P;
+
+    /// `2^64 - P = 2^32 - 1 = 0xFFFF_FFFF`.
+    pub const EPS: u64 = 0xFFFF_FFFF;
+
+    /// Canonical `(a + b) mod P`.
+    ///
+    /// Input range: `a < P` and `b < P`.
+    /// Output range: canonical residue in `[0, P)` congruent to `a + b (mod P)`.
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::{add_raw, P};
+    /// assert_eq!(add_raw(P - 1, 2), 1);
+    /// assert_eq!(add_raw(0, 0), 0);
+    /// ```
+    #[inline(always)]
+    pub const fn add_raw(a: u64, b: u64) -> u64 {
+        let t = P.wrapping_sub(b);
+        if a >= t {
+            a.wrapping_sub(t)
+        } else {
+            a.wrapping_add(b)
+        }
+    }
+
+    /// Canonical `(a - b) mod P` (also accepts `P` on either operand).
+    ///
+    /// Input range: `a <= P` and `b <= P`.
+    /// Output range: congruent to `a - b (mod P)` in `[0, P]`, and strictly in
+    /// `[0, P)` whenever `a < P` (even when `b == P`, such as a weak negation
+    /// `P - x` of `x = 0`).
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::{sub_raw, P};
+    /// assert_eq!(sub_raw(1, 2), P - 1);
+    /// assert_eq!(sub_raw(5, P), 5);
+    /// ```
+    #[inline(always)]
+    pub const fn sub_raw(a: u64, b: u64) -> u64 {
+        let d = a.wrapping_sub(b);
+        if a < b {
+            d.wrapping_add(P)
+        } else {
+            d
+        }
+    }
+
+    /// The exact 128-bit product `a * b = lo + hi * 2^64`.
+    ///
+    /// Input range: any `a, b` in `[0, 2^64)`.
+    /// Output range: `(lo, hi)` with `lo, hi` in `[0, 2^64)` satisfying
+    /// `lo + hi * 2^64 = a * b` over the integers.
+    ///
+    /// sBPF v3 (`SBPFVersion::V3`) does not enable the PQR instruction class
+    /// (`uhmul64`), so `u128` multiplication lowers to a ~52-CU call to `__multi3`.
+    /// The low word is one wrapping `mul64`; the high word comes from the four
+    /// 32x32->64 products with a single carry test:
+    ///
+    /// * `t = p01 + (p00 >> 32) <= (2^32 - 1)^2 + 2^32 - 1 < 2^64` never wraps;
+    /// * `m = (t + p10) mod 2^64` wrapped exactly when `m < p10`, and a wrap is
+    ///   worth `2^64 * 2^32`, that is `2^32` in the high word;
+    /// * `hi = p11 + (m >> 32) + carry * 2^32 < 2^64` is the exact high word.
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::mul_wide;
+    /// let (lo, hi) = mul_wide(u64::MAX, u64::MAX);
+    /// assert_eq!((lo as u128) + ((hi as u128) << 64), (u64::MAX as u128) * (u64::MAX as u128));
+    /// ```
+    #[inline(always)]
+    pub const fn mul_wide(a: u64, b: u64) -> (u64, u64) {
+        let lo = a.wrapping_mul(b);
+        let a0 = a & EPS;
+        let a1 = a >> 32u32;
+        let b0 = b & EPS;
+        let b1 = b >> 32u32;
+        let p00 = a0.wrapping_mul(b0);
+        let p01 = a0.wrapping_mul(b1);
+        let p10 = a1.wrapping_mul(b0);
+        let p11 = a1.wrapping_mul(b1);
+        let t = p01.wrapping_add(p00 >> 32u32);
+        let m = t.wrapping_add(p10);
+        let mut hi = p11.wrapping_add(m >> 32u32);
+        if m < p10 {
+            hi = hi.wrapping_add(0x1_0000_0000);
+        }
+        (lo, hi)
+    }
+
+    /// The exact 128-bit square `a^2 = lo + hi * 2^64`, with no carry test.
+    ///
+    /// Input range: any `a` in `[0, 2^64)`.
+    /// Output range: `(lo, hi)` with `lo, hi` in `[0, 2^64)` satisfying
+    /// `lo + hi * 2^64 = a^2` over the integers.
+    ///
+    /// `a^2 = p00 + 2 * p01 * 2^32 + p11 * 2^64`, so
+    /// `hi = p11 + floor((2 * p01 + (p00 >> 32)) / 2^32)
+    ///     = p11 + ((p01 + (p00 >> 33)) >> 31)`,
+    /// and `p01 + (p00 >> 33) <= (2^32 - 1)^2 + 2^31 - 1 < 2^64` never wraps.
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::square_wide;
+    /// let (lo, hi) = square_wide(u64::MAX);
+    /// assert_eq!((lo as u128) + ((hi as u128) << 64), (u64::MAX as u128) * (u64::MAX as u128));
+    /// ```
+    #[inline(always)]
+    pub const fn square_wide(a: u64) -> (u64, u64) {
+        let lo = a.wrapping_mul(a);
+        let a0 = a & EPS;
+        let a1 = a >> 32u32;
+        let p00 = a0.wrapping_mul(a0);
+        let p01 = a0.wrapping_mul(a1);
+        let p11 = a1.wrapping_mul(a1);
+        let hi = p11.wrapping_add(p01.wrapping_add(p00 >> 33u32) >> 31u32);
+        (lo, hi)
+    }
+
+    /// Canonical `(lo + hi * 2^64) mod P`.
+    ///
+    /// Input range: any `lo, hi` in `[0, 2^64)`.
+    /// Output range: canonical residue in `[0, P)` congruent to
+    /// `lo + hi * 2^64 (mod P)`.
+    ///
+    /// Write `hi = hi_hi * 2^32 + hi_lo`. From `2^64 = EPS` and `2^96 = -1`
+    /// (mod `P`), `hi * 2^64 = hi_lo * EPS - hi_hi`. Because
+    /// `(2^32 + 1) * EPS = 2^64 - 1`, the single product
+    /// `v = (hi + (hi >> 32)) * EPS mod 2^64` is `hi_lo * EPS - hi_hi mod 2^64`,
+    /// with no need to split `hi`. The exact value `hi_lo * EPS - hi_hi` lies in
+    /// `[-(2^32 - 1), (2^32 - 1)^2] = [-(2^32 - 1), P - 2^32]`, so it is negative
+    /// exactly when `v >= P` (one case in `2^32` on random inputs).
+    ///
+    /// * `v < P`: `z = (lo + v) mod 2^64`. If the sum wrapped (`z < v`), the lost
+    ///   `2^64` is `EPS` and `z + EPS <= P - 2`. Otherwise `z` is below `2^64`
+    ///   and one conditional subtraction of `P` (adding `EPS` mod `2^64`)
+    ///   finishes.
+    /// * `v >= P`: `v = 2^64 - d` with `d = hi_hi` in `[1, 2^32 - 1]`, and
+    ///   `z = (lo - d) mod 2^64`. If `lo >= d` (`z < v`) then `z = lo - d`, at
+    ///   most one subtraction of `P` away from canonical. Otherwise
+    ///   `z = 2^64 + lo - d` and the answer `P + lo - d` is `z - EPS`.
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::{reduce_wide, EPS, P};
+    /// assert_eq!(reduce_wide(0, 1), EPS);
+    /// assert_eq!(reduce_wide(P, 0), 0);
+    /// ```
+    #[inline(always)]
+    pub const fn reduce_wide(lo: u64, hi: u64) -> u64 {
+        let v = hi.wrapping_add(hi >> 32u32).wrapping_mul(EPS);
+        let mut z = lo.wrapping_add(v);
+        if v >= P {
+            if z < v {
+                if z >= P {
+                    z = z.wrapping_add(EPS);
+                }
+            } else {
+                z = z.wrapping_sub(EPS);
+            }
+        } else {
+            if z < v {
+                z = z.wrapping_add(EPS);
+            }
+            if z >= P {
+                z = z.wrapping_add(EPS);
+            }
+        }
+        z
+    }
+
+    /// Unreduced representative of `(lo + hi * 2^64) mod P`.
+    ///
+    /// Input range: any `lo, hi` in `[0, 2^64)`.
+    /// Output range: any `u64` in `[0, 2^64)` congruent to `lo + hi * 2^64 (mod P)`
+    /// (omits the final conditional subtraction of `P` from [`reduce_wide`]).
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::{reduce_wide_lazy, EPS, P};
+    /// assert_eq!(reduce_wide_lazy(0, 1) % P, EPS);
+    /// assert_eq!(reduce_wide_lazy(u64::MAX, u64::MAX) % P, (((u64::MAX as u128) + ((u64::MAX as u128) << 64)) % (P as u128)) as u64);
+    /// ```
+    #[inline(always)]
+    pub const fn reduce_wide_lazy(lo: u64, hi: u64) -> u64 {
+        let v = hi.wrapping_add(hi >> 32u32).wrapping_mul(EPS);
+        let mut z = lo.wrapping_add(v);
+        if v >= P {
+            if z >= v {
+                z = z.wrapping_sub(EPS);
+            }
+        } else if z < v {
+            z = z.wrapping_add(EPS);
+        }
+        z
+    }
+
+    /// Canonical `(a * b) mod P`.
+    ///
+    /// Input range: any `a, b` in `[0, 2^64)` (reduced or unreduced).
+    /// Output range: canonical residue in `[0, P)` congruent to `a * b (mod P)`.
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::{mul_raw, P};
+    /// assert_eq!(mul_raw(P - 1, P - 1), 1);
+    /// assert_eq!(mul_raw(u64::MAX, 2), ((((u64::MAX as u128) * 2) % (P as u128)) as u64));
+    /// ```
+    #[inline(always)]
+    pub const fn mul_raw(a: u64, b: u64) -> u64 {
+        let (lo, hi) = mul_wide(a, b);
+        reduce_wide(lo, hi)
+    }
+
+    /// Canonical `a^2 mod P`, using four `mul64` instructions and no carry test.
+    ///
+    /// Input range: any `a` in `[0, 2^64)` (reduced or unreduced).
+    /// Output range: canonical residue in `[0, P)` congruent to `a^2 (mod P)`.
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::{square_raw, P};
+    /// assert_eq!(square_raw(P - 1), 1);
+    /// ```
+    #[inline(always)]
+    pub const fn square_raw(a: u64) -> u64 {
+        let (lo, hi) = square_wide(a);
+        reduce_wide(lo, hi)
+    }
+
+    /// Unreduced representative of `(a * b) mod P`.
+    ///
+    /// Input range: any `a, b` in `[0, 2^64)` (reduced or unreduced).
+    /// Output range: any `u64` in `[0, 2^64)` congruent to `a * b (mod P)`.
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::{mul_lazy, P};
+    /// assert_eq!(mul_lazy(P - 1, P - 1) % P, 1);
+    /// ```
+    #[inline(always)]
+    pub const fn mul_lazy(a: u64, b: u64) -> u64 {
+        let (lo, hi) = mul_wide(a, b);
+        reduce_wide_lazy(lo, hi)
+    }
+
+    /// Unreduced representative of `a^2 mod P`.
+    ///
+    /// Input range: any `a` in `[0, 2^64)` (reduced or unreduced).
+    /// Output range: any `u64` in `[0, 2^64)` congruent to `a^2 (mod P)`.
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::lanes::{square_lazy, P};
+    /// assert_eq!(square_lazy(P - 1) % P, 1);
+    /// ```
+    #[inline(always)]
+    pub const fn square_lazy(a: u64) -> u64 {
+        let (lo, hi) = square_wide(a);
+        reduce_wide_lazy(lo, hi)
+    }
+}
+
+use lanes::{add_raw, mul_lazy, mul_raw, reduce_wide, square_lazy, square_raw, sub_raw, EPS};
 
 /// Non-residue `W2 = 7` for the quadratic extension `Goldilocks[X] / (X^2 - 7)`.
 pub const W2: Goldilocks = Goldilocks(7);
@@ -35,171 +297,10 @@ pub(crate) const fn reduce_lo_hi(lo: u64, hi: u64) -> u64 {
     }
 }
 
-/// Canonical `(a + b) mod P` for `a, b < P`.
-#[inline(always)]
-pub(crate) const fn add_raw(a: u64, b: u64) -> u64 {
-    let t = P.wrapping_sub(b);
-    if a >= t {
-        a.wrapping_sub(t)
-    } else {
-        a.wrapping_add(b)
-    }
-}
-
-/// Canonical `(a - b) mod P` for `a, b < P`.
-///
-/// The subtrahend may also be `P` itself (a negation `P - x` of a canonical
-/// `x` that is zero): for `a < P` and `b <= P` the result is still canonical,
-/// and for `a <= P` and `b <= P` it is congruent and in `[0, P]`.
-#[inline(always)]
-pub(crate) const fn sub_raw(a: u64, b: u64) -> u64 {
-    let d = a.wrapping_sub(b);
-    if a < b {
-        d.wrapping_add(P)
-    } else {
-        d
-    }
-}
-
 /// Canonical `(-a) mod P` for `a < P`.
 #[inline(always)]
 pub(crate) const fn neg_raw(a: u64) -> u64 {
     P.wrapping_sub(a) % P
-}
-
-/// The full product `a * b = lo + hi * 2^64`, for every `a` and `b`.
-///
-/// sBPF v3 (`SBPFVersion::V3`) does not enable the PQR instruction class
-/// (`uhmul64`), so `u128` multiplication lowers to a ~52-CU call to `__multi3`.
-/// The low word is one wrapping `mul64`; the high word comes from the four
-/// 32x32->64 products with a single carry test:
-///
-/// * `t = p01 + (p00 >> 32) <= (2^32 - 1)^2 + 2^32 - 1 < 2^64` never wraps;
-/// * `m = (t + p10) mod 2^64` wrapped exactly when `m < p10`, and a wrap is
-///   worth `2^64 * 2^32`, that is `2^32` in the high word;
-/// * `hi = p11 + (m >> 32) + carry * 2^32 < 2^64` is the exact high word.
-#[inline(always)]
-pub(crate) const fn mul_wide(a: u64, b: u64) -> (u64, u64) {
-    let lo = a.wrapping_mul(b);
-    let a0 = a & EPS;
-    let a1 = a >> 32u32;
-    let b0 = b & EPS;
-    let b1 = b >> 32u32;
-    let p00 = a0.wrapping_mul(b0);
-    let p01 = a0.wrapping_mul(b1);
-    let p10 = a1.wrapping_mul(b0);
-    let p11 = a1.wrapping_mul(b1);
-    let t = p01.wrapping_add(p00 >> 32u32);
-    let m = t.wrapping_add(p10);
-    let mut hi = p11.wrapping_add(m >> 32u32);
-    if m < p10 {
-        hi = hi.wrapping_add(0x1_0000_0000);
-    }
-    (lo, hi)
-}
-
-/// The full square `a^2 = lo + hi * 2^64`, for every `a`, with no carry test.
-///
-/// `a^2 = p00 + 2 * p01 * 2^32 + p11 * 2^64`, so
-/// `hi = p11 + floor((2 * p01 + (p00 >> 32)) / 2^32)
-///     = p11 + ((p01 + (p00 >> 33)) >> 31)`,
-/// and `p01 + (p00 >> 33) <= (2^32 - 1)^2 + 2^31 - 1 < 2^64` never wraps.
-#[inline(always)]
-pub(crate) const fn square_wide(a: u64) -> (u64, u64) {
-    let lo = a.wrapping_mul(a);
-    let a0 = a & EPS;
-    let a1 = a >> 32u32;
-    let p00 = a0.wrapping_mul(a0);
-    let p01 = a0.wrapping_mul(a1);
-    let p11 = a1.wrapping_mul(a1);
-    let hi = p11.wrapping_add(p01.wrapping_add(p00 >> 33u32) >> 31u32);
-    (lo, hi)
-}
-
-/// Canonical `(lo + hi * 2^64) mod P`, for every `lo` and `hi`.
-///
-/// Write `hi = hi_hi * 2^32 + hi_lo`. From `2^64 = EPS` and `2^96 = -1`
-/// (mod `P`), `hi * 2^64 = hi_lo * EPS - hi_hi`. Because
-/// `(2^32 + 1) * EPS = 2^64 - 1`, the single product
-/// `v = (hi + (hi >> 32)) * EPS mod 2^64` is `hi_lo * EPS - hi_hi mod 2^64`,
-/// with no need to split `hi`. The exact value `hi_lo * EPS - hi_hi` lies in
-/// `[-(2^32 - 1), (2^32 - 1)^2] = [-(2^32 - 1), P - 2^32]`, so it is negative
-/// exactly when `v >= P` (one case in `2^32` on random inputs).
-///
-/// * `v < P`: `z = (lo + v) mod 2^64`. If the sum wrapped (`z < v`), the lost
-///   `2^64` is `EPS` and `z + EPS <= P - 2`. Otherwise `z` is below `2^64`
-///   and one conditional subtraction of `P` (adding `EPS` mod `2^64`)
-///   finishes.
-/// * `v >= P`: `v = 2^64 - d` with `d = hi_hi` in `[1, 2^32 - 1]`, and
-///   `z = (lo - d) mod 2^64`. If `lo >= d` (`z < v`) then `z = lo - d`, at
-///   most one subtraction of `P` away from canonical. Otherwise
-///   `z = 2^64 + lo - d` and the answer `P + lo - d` is `z - EPS`.
-#[inline(always)]
-pub(crate) const fn reduce_wide(lo: u64, hi: u64) -> u64 {
-    let v = hi.wrapping_add(hi >> 32u32).wrapping_mul(EPS);
-    let mut z = lo.wrapping_add(v);
-    if v >= P {
-        if z < v {
-            if z >= P {
-                z = z.wrapping_add(EPS);
-            }
-        } else {
-            z = z.wrapping_sub(EPS);
-        }
-    } else {
-        if z < v {
-            z = z.wrapping_add(EPS);
-        }
-        if z >= P {
-            z = z.wrapping_add(EPS);
-        }
-    }
-    z
-}
-
-/// A representative of `(lo + hi * 2^64) mod P` anywhere in `[0, 2^64)`: the
-/// `reduce_wide` steps without the last conditional subtraction.
-#[inline(always)]
-pub(crate) const fn reduce_wide_lazy(lo: u64, hi: u64) -> u64 {
-    let v = hi.wrapping_add(hi >> 32u32).wrapping_mul(EPS);
-    let mut z = lo.wrapping_add(v);
-    if v >= P {
-        if z >= v {
-            z = z.wrapping_sub(EPS);
-        }
-    } else if z < v {
-        z = z.wrapping_add(EPS);
-    }
-    z
-}
-
-/// Canonical `(a * b) mod P`, for every `a` and `b` (reduced or not).
-#[inline(always)]
-pub(crate) const fn mul_raw(a: u64, b: u64) -> u64 {
-    let (lo, hi) = mul_wide(a, b);
-    reduce_wide(lo, hi)
-}
-
-/// Canonical `a^2 mod P`, for every `a` (reduced or not), using four `mul64`
-/// instructions and no carry test.
-#[inline(always)]
-pub(crate) const fn square_raw(a: u64) -> u64 {
-    let (lo, hi) = square_wide(a);
-    reduce_wide(lo, hi)
-}
-
-/// `(a * b) mod P` up to a multiple of `P`: any `u64` in, any `u64` out.
-#[inline(always)]
-pub(crate) const fn mul_lazy(a: u64, b: u64) -> u64 {
-    let (lo, hi) = mul_wide(a, b);
-    reduce_wide_lazy(lo, hi)
-}
-
-/// `a^2 mod P` up to a multiple of `P`: any `u64` in, any `u64` out.
-#[inline(always)]
-pub(crate) const fn square_lazy(a: u64) -> u64 {
-    let (lo, hi) = square_wide(a);
-    reduce_wide_lazy(lo, hi)
 }
 
 /// Canonical `(3 * x) mod P` for `x < P`, using `3x = 4x - x`.
@@ -521,6 +622,28 @@ impl Goldilocks {
         } else {
             None
         }
+    }
+
+    /// Wrap an integer that the caller guarantees is already canonical (`x < P`).
+    ///
+    /// Accepts `x` in `[0, P)` and returns a canonical `Goldilocks` in `[0, P)`
+    /// with `self.get() == x` at zero runtime cost in release builds. Panics in
+    /// debug builds (`cfg(debug_assertions)`) if `x >= P`.
+    ///
+    /// This function is safe Rust: violating `x < P` in a release build can
+    /// produce wrong field results in subsequent operations, never memory
+    /// unsafety. Use [`Goldilocks::new`] to validate untrusted inputs or
+    /// [`Goldilocks::reduce`] to reduce an arbitrary `u64`.
+    ///
+    /// ```
+    /// use solmath_fields::goldilocks::{Goldilocks, P};
+    /// let x = Goldilocks::from_canonical(P - 1);
+    /// assert_eq!(x.get(), P - 1);
+    /// ```
+    #[inline(always)]
+    pub const fn from_canonical(x: u64) -> Self {
+        debug_assert!(x < P);
+        Self(x)
     }
 
     /// Reduce any `u64` modulo `P`.

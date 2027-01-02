@@ -3,9 +3,8 @@
 //! The constants and output match Plonky3's `default_mersenne31_poseidon2_24`.
 //! [`compress`] and [`hash`] are plain constructions over the permutation with a
 //! caller-supplied domain; Aspis's own note and tree hashes can be written with them.
-use solmath_fields::{M31, P};
-
-const P64: u64 = P as u64;
+use solmath_fields::m31::lanes::P64;
+use solmath_fields::M31;
 
 /// Permutation state width in `M31` elements.
 pub const WIDTH: usize = 24;

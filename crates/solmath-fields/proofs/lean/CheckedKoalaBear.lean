@@ -12,6 +12,12 @@ theorem SolmathFieldsChecked.Correct.KoalaBear.new_correct :
 #print axioms SolmathFieldsChecked.Correct.KoalaBear.new_correct
 #covers SolmathFieldsChecked.koala_bear.KoalaBear.new by SolmathFieldsChecked.Correct.KoalaBear.new_correct
 
+theorem SolmathFieldsChecked.Correct.KoalaBear.from_canonical_correct :
+    checked_statement% SolmathFields.Correct.KoalaBear.from_canonical_correct := by
+  transfer_from SolmathFields.Correct.KoalaBear.from_canonical_correct
+#print axioms SolmathFieldsChecked.Correct.KoalaBear.from_canonical_correct
+#covers SolmathFieldsChecked.koala_bear.KoalaBear.from_canonical by SolmathFieldsChecked.Correct.KoalaBear.from_canonical_correct
+
 theorem SolmathFieldsChecked.Correct.KoalaBear.reduce_correct :
     checked_statement% SolmathFields.Correct.KoalaBear.reduce_correct := by
   transfer_from SolmathFields.Correct.KoalaBear.reduce_correct

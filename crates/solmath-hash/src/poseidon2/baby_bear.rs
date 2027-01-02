@@ -21,9 +21,8 @@ pub use w24::permute as permute_24;
 /// program, since the depth check is the separation for width 16. Callers that
 /// need domain-separated internal nodes can use [`w24::merkle`].
 pub mod w16 {
-    use solmath_fields::baby_bear::{BabyBear, P};
-
-    const P64: u64 = P as u64;
+    use solmath_fields::baby_bear::lanes::P64;
+    use solmath_fields::baby_bear::BabyBear;
 
     /// Permutation state width in `BabyBear` elements.
     pub const WIDTH: usize = 16;
@@ -562,9 +561,8 @@ pub mod w16 {
 ///
 /// Matches Plonky3's `default_babybear_poseidon2_24`.
 pub mod w24 {
-    use solmath_fields::baby_bear::{BabyBear, P};
-
-    const P64: u64 = P as u64;
+    use solmath_fields::baby_bear::lanes::P64;
+    use solmath_fields::baby_bear::BabyBear;
 
     /// Permutation state width in `BabyBear` elements.
     pub const WIDTH: usize = 24;

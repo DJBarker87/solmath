@@ -118,12 +118,12 @@ with open(tsv_path, encoding="utf-8") as f:
         rows.append((lineno, crate, mod, item, thm, lean_file))
 
 rust_key_set = set(rust_keys)
-if len(fields_items) != 421:
-    errors.append(f"expected 421 public functions in solmath-fields, got {len(fields_items)}")
+if len(fields_items) != 435:
+    errors.append(f"expected 435 public functions in solmath-fields, got {len(fields_items)}")
 if len(hash_items) != 56:
     errors.append(f"expected 56 public functions in solmath-hash, got {len(hash_items)}")
-if len(rust_key_set) != len(rust_keys) or len(rust_keys) != 477:
-    errors.append(f"expected 477 distinct public functions total, got {len(rust_key_set)}")
+if len(rust_key_set) != len(rust_keys) or len(rust_keys) != 491:
+    errors.append(f"expected 491 distinct public functions total, got {len(rust_key_set)}")
 
 for crate, mod, item, loc in rust_items:
     if (crate, mod, item) not in seen:

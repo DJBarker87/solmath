@@ -21,28 +21,28 @@ set_option maxRecDepth 4096
 namespace SolmathHash
 
 /-- [solmath_fields::baby_bear::BabyBear]
-    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 30:0-30:19
+    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 47:0-47:19
     Name pattern: [solmath_fields::baby_bear::BabyBear]
     Visibility: public -/
 @[reducible, rust_type "solmath_fields::baby_bear::BabyBear"]
 def solmath_fields.baby_bear.BabyBear := Std.U32
 
 /-- [solmath_fields::goldilocks::Goldilocks]
-    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 506:0-506:21
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 607:0-607:21
     Name pattern: [solmath_fields::goldilocks::Goldilocks]
     Visibility: public -/
 @[reducible, rust_type "solmath_fields::goldilocks::Goldilocks"]
 def solmath_fields.goldilocks.Goldilocks := Std.U64
 
 /-- [solmath_fields::koala_bear::KoalaBear]
-    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 30:0-30:20
+    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 47:0-47:20
     Name pattern: [solmath_fields::koala_bear::KoalaBear]
     Visibility: public -/
 @[reducible, rust_type "solmath_fields::koala_bear::KoalaBear"]
 def solmath_fields.koala_bear.KoalaBear := Std.U32
 
 /-- [solmath_fields::m31::M31]
-    Source: '../solmath-fields/src/m31.rs', lines 8:0-8:14
+    Source: '../solmath-fields/src/m31.rs', lines 26:0-26:14
     Name pattern: [solmath_fields::m31::M31]
     Visibility: public -/
 @[reducible, rust_type "solmath_fields::m31::M31"]

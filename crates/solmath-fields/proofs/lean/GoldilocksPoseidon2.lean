@@ -623,7 +623,7 @@ theorem sbox_correct (x : U64) :
   obtain ⟨x6, hx6, vx6⟩ := square_lazy_correct x3
   obtain ⟨x7, hx7, cx7, vx7⟩ := mul_raw_correct x6 x
   refine ⟨x7, ?_, cx7, ?_⟩
-  · unfold poseidon2.goldilocks.sbox; simp only [p2_gl_square_lazy, p2_gl_mul_lazy, p2_gl_mul_raw, hx2, hx3, hx6, hx7, bind_ok]
+  · unfold poseidon2.goldilocks.sbox; simp only [goldilocks_square_lazy, goldilocks_mul_lazy, goldilocks_mul_raw, hx2, hx3, hx6, hx7, bind_ok]
   · rw [vx7, vx6, vx3, vx2]; ring
 
 /-- `div2(x)` computes `x / 2` in `FGL` for canonical `x < pGL`. -/
@@ -770,11 +770,11 @@ theorem div32_correct (x : U64) (hx : x.val < pGL) :
 
 theorem div2_32_correct (x : U64) (hx : x.val < pGL) :
     ∃ r, poseidon2.goldilocks.div2_32 x = .ok r ∧ r.val < pGL ∧ (r.val : FGL) = ((2 ^ 32 : ℕ) : FGL)⁻¹ * (x.val : FGL) := by
-  have heps : goldilocks.EPS.val = 2 ^ 32 - 1 := by rw [eps_val]; rfl
-  have hq : goldilocks.EPS.val = (pGL - 1) / 2 ^ 32 := by rw [eps_val]; rfl
-  have h := div_pow2_core x goldilocks.EPS goldilocks.EPS 32#u32 hx (by decide) (by decide) heps hq
+  have heps : goldilocks.lanes.EPS.val = 2 ^ 32 - 1 := by rw [eps_val]; rfl
+  have hq : goldilocks.lanes.EPS.val = (pGL - 1) / 2 ^ 32 := by rw [eps_val]; rfl
+  have h := div_pow2_core x goldilocks.lanes.EPS goldilocks.lanes.EPS 32#u32 hx (by decide) (by decide) heps hq
   unfold poseidon2.goldilocks.div2_32
-  rw [p2_gl_EPS]
+  rw [goldilocks_EPS]
   simp only [lift, bind_ok]
   exact ⟨_, rfl, h.1, h.2⟩
 
@@ -827,7 +827,7 @@ theorem block4_correct (a b c d : U64) (ha : a.val < pGL) (hb : b.val < pGL) (hc
   obtain ⟨o3, ho3, co3, vo3⟩ := sub_raw_right v aa cv caa
   refine ⟨Array.make 4#usize [o0, o1, o2, o3], ?_, ?_, ?_, ?_, ?_, ?_⟩
   · unfold poseidon2.goldilocks.block4
-    simp only [p2_gl_sub_raw, hnb, hnd, h01, h23, hn23, h0123, hu, hv, hnc, hna, hcc, haa,
+    simp only [goldilocks_sub_raw, hnb, hnd, h01, h23, hn23, h0123, hu, hv, hnc, hna, hcc, haa,
       hn01, ho0, ho1, ho2, ho3, bind_ok]
   · intro k hk; interval_cases k
     · exact co0
@@ -866,7 +866,7 @@ private theorem full_round_loop_generic {W : Usize} (hW : W.val < 100)
       if i < W then do
         let i1 ← Array.index_usize s i
         let i2 ← Array.index_usize rc i
-        let i3 ← goldilocks.add_raw i1 i2
+        let i3 ← goldilocks.lanes.add_raw i1 i2
         let i4 ← poseidon2.goldilocks.sbox i3
         let a ← Array.update s i i4
         let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
@@ -915,7 +915,7 @@ private theorem sum_rest_generic {W : Usize} (hW : W.val ≤ 16) (hWpos : 1 ≤ 
     (hbody : ∀ s nr i, body s nr i =
       if i < W then do
         let v ← Array.index_usize s i
-        let nr1 ← goldilocks.sub_raw nr v
+        let nr1 ← goldilocks.lanes.sub_raw nr v
         let i1 ← lift (core.num.Usize.wrapping_add i 1#usize)
         ok (cont (nr1, i1))
       else ok (done nr))
@@ -992,7 +992,7 @@ private theorem copy_reduce_loop_generic {W : Usize} (hW : W.val < 100)
     (hbody : ∀ src dst i, body src dst i =
       if i < W then do
         let i1 ← Array.index_usize src i
-        let g ← solmath_fields.goldilocks.Goldilocks.reduce i1
+        let g ← solmath_fields.goldilocks.Goldilocks.from_canonical i1
         let a ← Array.update dst i g
         let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
         ok (cont (a, i2))
@@ -1008,10 +1008,10 @@ private theorem copy_reduce_loop_generic {W : Usize} (hW : W.val < 100)
     have hi : i.val < W.val := by omega
     have hlt : i < W := hi
     obtain ⟨v, ev, hv⟩ := idxGL src i hi
-    obtain ⟨g, eg, cg, vg⟩ := Goldilocks.reduce_correct v
+    obtain ⟨g, eg, cg, vg⟩ := Goldilocks.from_canonical_correct v (by rw [hv]; exact (hsrc i.val hi).1)
     obtain ⟨u', eu, hu'⟩ := updGL u i g hi
     rw [hbody]
-    simp only [hlt, ↓reduceIte, ev, goldilocks_reduce, eg, eu, lift, bind_ok]
+    simp only [hlt, ↓reduceIte, ev, goldilocks_from_canonical, eg, eu, lift, bind_ok]
     have his : (core.num.Usize.wrapping_add i 1#usize).val = i.val + 1 := nextGL hW i hi
     refine ⟨_, rfl, by dsimp only; omega, ?_⟩
     intro k hk; dsimp only at hk ⊢; rw [hu']
@@ -1190,7 +1190,7 @@ private theorem w8_ext_linear_correct (s : Array U64 8#usize) (z : ℕ → FGL) 
   obtain ⟨s8, hs8, ls8⟩ := updGL_n s7 7#usize 7 o7 rfl (by decide)
   refine ⟨s8, ?_, ?_⟩
   · unfold poseidon2.goldilocks.w8.ext_linear
-    simp only [p2_gl_sub_raw, e0, e1, e2, e3, e4, e5, e6, e7, hb0, hb1,
+    simp only [goldilocks_sub_raw, e0, e1, e2, e3, e4, e5, e6, e7, hb0, hb1,
       eb00, eb10, hn0, hsum0, ho0, hs1, ho4, hs2,
       eb01, eb11, hn1, hsum1, ho1, hs3, ho5, hs4,
       eb02, eb12, hn2, hsum2, ho2, hs5, ho6, hs6,
@@ -1250,7 +1250,7 @@ private theorem w8_full_round_correct (s rc : Array U64 8#usize) (z : ℕ → FG
       RepGL out (fullRoundGL 2 (fun k => (laneGL rc k : FGL)) z) := by
   obtain ⟨s1, hs1, hrep1⟩ := full_round_loop_generic (W := 8#usize) (by decide)
     poseidon2.goldilocks.w8.full_round_loop.body
-    (fun rc s i => by unfold poseidon2.goldilocks.w8.full_round_loop.body poseidon2.goldilocks.w8.WIDTH; rw [p2_gl_add_raw])
+    (fun rc s i => by unfold poseidon2.goldilocks.w8.full_round_loop.body poseidon2.goldilocks.w8.WIDTH; rw [goldilocks_add_raw])
     s rc z hs hrc
   obtain ⟨s2, hs2, hrep2⟩ := w8_ext_linear_correct s1 _ hrep1
   exact ⟨s2, by unfold poseidon2.goldilocks.w8.full_round poseidon2.goldilocks.w8.full_round_loop; simp only [hs1, hs2, bind_ok], hrep2⟩
@@ -1366,7 +1366,7 @@ private theorem w8_partial_step_correct (s : Array U64 8#usize) (rest rc : U64) 
       rw [← hsum_eq, vv7, vt7c, vt7b, vt7a, d7]; simp only [ls7, ls6, ls5, ls4, ls3, ls2, ls1, show (7 : ℕ) ≠ 6 by decide, show (7 : ℕ) ≠ 5 by decide, show (7 : ℕ) ≠ 4 by decide, show (7 : ℕ) ≠ 3 by decide, show (7 : ℕ) ≠ 2 by decide, show (7 : ℕ) ≠ 1 by decide, show (7 : ℕ) ≠ 0 by decide, ↓reduceIte, (hs 7 (by decide)).2]; try ring
   refine ⟨nr7, s8, ?_, hrep, cnr7, ?_⟩
   · unfold poseidon2.goldilocks.w8.partial_step
-    simp only [p2_gl_add_raw, p2_gl_sub_raw, e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
+    simp only [goldilocks_add_raw, goldilocks_sub_raw, e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
       e1, hv1, hs2, hnr1,
       e2, ht2a, hv2, hs3, hnr2,
       e3, ht3, hv3, hs4, hnr3,
@@ -1423,7 +1423,7 @@ theorem w8_permute_correct (state : Array solmath_fields.goldilocks.Goldilocks 8
   have hrep6' : RepGL s6 z_mid := hrep6
   obtain ⟨rest0, hrest0, crest0, vrest0⟩ := sum_rest_generic (W := 8#usize) (by decide) (by decide)
     poseidon2.goldilocks.w8.neg_sum_rest_loop.body
-    (fun s nr i => by unfold poseidon2.goldilocks.w8.neg_sum_rest_loop.body poseidon2.goldilocks.w8.WIDTH; rw [p2_gl_sub_raw])
+    (fun s nr i => by unfold poseidon2.goldilocks.w8.neg_sum_rest_loop.body poseidon2.goldilocks.w8.WIDTH; rw [goldilocks_sub_raw])
     s6 z_mid hrep6'
   have hrest0' : poseidon2.goldilocks.w8.neg_sum_rest s6 = .ok rest0 := by
     unfold poseidon2.goldilocks.w8.neg_sum_rest poseidon2.goldilocks.w8.neg_sum_rest_loop; exact hrest0
@@ -1611,7 +1611,7 @@ private theorem w12_ext_linear_correct (s : Array U64 12#usize) (z : ℕ → FGL
   obtain ⟨s12, hs12, ls12⟩ := updGL_n s11 11#usize 11 o11 rfl (by decide)
   refine ⟨s12, ?_, ?_⟩
   · unfold poseidon2.goldilocks.w12.ext_linear
-    simp only [p2_gl_sub_raw, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, hb0, hb1, hb2,
+    simp only [goldilocks_sub_raw, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, hb0, hb1, hb2,
       eb00, eb10, eb20, hn0, hp01, hsum0, ho0, hs1, ho4, hs2, ho8, hs3,
       eb01, eb11, eb21, hn1, hp11, hsum1, ho1, hs4, ho5, hs5, ho9, hs6,
       eb02, eb12, eb22, hn2, hp21, hsum2, ho2, hs7, ho6, hs8, ho10, hs9,
@@ -1666,7 +1666,7 @@ private theorem w12_full_round_correct (s rc : Array U64 12#usize) (z : ℕ → 
       RepGL out (fullRoundGL 3 (fun k => (laneGL rc k : FGL)) z) := by
   obtain ⟨s1, hs1, hrep1⟩ := full_round_loop_generic (W := 12#usize) (by decide)
     poseidon2.goldilocks.w12.full_round_loop.body
-    (fun rc s i => by unfold poseidon2.goldilocks.w12.full_round_loop.body poseidon2.goldilocks.w12.WIDTH; rw [p2_gl_add_raw])
+    (fun rc s i => by unfold poseidon2.goldilocks.w12.full_round_loop.body poseidon2.goldilocks.w12.WIDTH; rw [goldilocks_add_raw])
     s rc z hs hrc
   obtain ⟨s2, hs2, hrep2⟩ := w12_ext_linear_correct s1 _ hrep1
   exact ⟨s2, by unfold poseidon2.goldilocks.w12.full_round poseidon2.goldilocks.w12.full_round_loop; simp only [hs1, hs2, bind_ok], hrep2⟩
@@ -1807,7 +1807,7 @@ private theorem w12_partial_step_correct (s : Array U64 12#usize) (rest rc : U64
       rw [← hsum_eq, vv11, vt11, vneg, d11]; simp only [ls11, ls10, ls9, ls8, ls7, ls6, ls5, ls4, ls3, ls2, ls1, Nat.reduceEqDiff, ↓reduceIte, (hs 11 (by decide)).2]; try ring
   refine ⟨nr11, s12, ?_, hrep, cnr11, ?_⟩
   · unfold poseidon2.goldilocks.w12.partial_step
-    simp only [p2_gl_add_raw, p2_gl_sub_raw, e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
+    simp only [goldilocks_add_raw, goldilocks_sub_raw, e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
       e1, hv1, hs2, hnr1,
       e2, ht2a, hv2, hs3, hnr2,
       e3, ht3, hv3, hs4, hnr3,
@@ -1876,7 +1876,7 @@ theorem w12_permute_correct (state : Array solmath_fields.goldilocks.Goldilocks 
   have hrep6' : RepGL s6 z_mid := hrep6
   obtain ⟨rest0, hrest0, crest0, vrest0⟩ := sum_rest_generic (W := 12#usize) (by decide) (by decide)
     poseidon2.goldilocks.w12.neg_sum_rest_loop.body
-    (fun s nr i => by unfold poseidon2.goldilocks.w12.neg_sum_rest_loop.body poseidon2.goldilocks.w12.WIDTH; rw [p2_gl_sub_raw])
+    (fun s nr i => by unfold poseidon2.goldilocks.w12.neg_sum_rest_loop.body poseidon2.goldilocks.w12.WIDTH; rw [goldilocks_sub_raw])
     s6 z_mid hrep6'
   have hrest0' : poseidon2.goldilocks.w12.neg_sum_rest s6 = .ok rest0 := by
     unfold poseidon2.goldilocks.w12.neg_sum_rest poseidon2.goldilocks.w12.neg_sum_rest_loop; exact hrest0
@@ -2094,7 +2094,7 @@ private theorem w16_ext_linear_correct (s : Array U64 16#usize) (z : ℕ → FGL
   obtain ⟨s16, hs16, ls16⟩ := updGL_n s15 15#usize 15 o15 rfl (by decide)
   refine ⟨s16, ?_, ?_⟩
   · unfold poseidon2.goldilocks.w16.ext_linear
-    simp only [p2_gl_sub_raw, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, hb0, hb1, hb2, hb3,
+    simp only [goldilocks_sub_raw, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, hb0, hb1, hb2, hb3,
       eb00, eb10, eb20, eb30, hn0, hp01, hp02, hsum0, ho0, hs1, ho4, hs2, ho8, hs3, ho12, hs4,
       eb01, eb11, eb21, eb31, hn1, hp11, hp12, hsum1, ho1, hs5, ho5, hs6, ho9, hs7, ho13, hs8,
       eb02, eb12, eb22, eb32, hn2, hp21, hp22, hsum2, ho2, hs9, ho6, hs10, ho10, hs11, ho14, hs12,
@@ -2162,7 +2162,7 @@ private theorem w16_full_round_correct (s rc : Array U64 16#usize) (z : ℕ → 
       RepGL out (fullRoundGL 4 (fun k => (laneGL rc k : FGL)) z) := by
   obtain ⟨s1, hs1, hrep1⟩ := full_round_loop_generic (W := 16#usize) (by decide)
     poseidon2.goldilocks.w16.full_round_loop.body
-    (fun rc s i => by unfold poseidon2.goldilocks.w16.full_round_loop.body poseidon2.goldilocks.w16.WIDTH; rw [p2_gl_add_raw])
+    (fun rc s i => by unfold poseidon2.goldilocks.w16.full_round_loop.body poseidon2.goldilocks.w16.WIDTH; rw [goldilocks_add_raw])
     s rc z hs hrc
   obtain ⟨s2, hs2, hrep2⟩ := w16_ext_linear_correct s1 _ hrep1
   exact ⟨s2, by unfold poseidon2.goldilocks.w16.full_round poseidon2.goldilocks.w16.full_round_loop; simp only [hs1, hs2, bind_ok], hrep2⟩
@@ -2339,7 +2339,7 @@ private theorem w16_partial_step_correct (s : Array U64 16#usize) (rest rc : U64
       rw [← hsum_eq, vv15, vt15, vneg, d15]; simp only [ls15, ls14, ls13, ls12, ls11, ls10, ls9, ls8, ls7, ls6, ls5, ls4, ls3, ls2, ls1, Nat.reduceEqDiff, ↓reduceIte, (hs 15 (by decide)).2]; try ring
   refine ⟨nr15, s16, ?_, hrep, cnr15, ?_⟩
   · unfold poseidon2.goldilocks.w16.partial_step
-    simp only [p2_gl_add_raw, p2_gl_sub_raw, e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
+    simp only [goldilocks_add_raw, goldilocks_sub_raw, e0, ha0, hx0, hsum, hm, ht0, hv0, hs1,
       e1, hv1, hs2, hnr1,
       e2, ht2a, hv2, hs3, hnr2,
       e3, ht3, hv3, hs4, hnr3,
@@ -2420,7 +2420,7 @@ theorem w16_permute_correct (state : Array solmath_fields.goldilocks.Goldilocks 
   have hrep6' : RepGL s6 z_mid := hrep6
   obtain ⟨rest0, hrest0, crest0, vrest0⟩ := sum_rest_generic (W := 16#usize) (by decide) (by decide)
     poseidon2.goldilocks.w16.neg_sum_rest_loop.body
-    (fun s nr i => by unfold poseidon2.goldilocks.w16.neg_sum_rest_loop.body poseidon2.goldilocks.w16.WIDTH; rw [p2_gl_sub_raw])
+    (fun s nr i => by unfold poseidon2.goldilocks.w16.neg_sum_rest_loop.body poseidon2.goldilocks.w16.WIDTH; rw [goldilocks_sub_raw])
     s6 z_mid hrep6'
   have hrest0' : poseidon2.goldilocks.w16.neg_sum_rest s6 = .ok rest0 := by
     unfold poseidon2.goldilocks.w16.neg_sum_rest poseidon2.goldilocks.w16.neg_sum_rest_loop; exact hrest0

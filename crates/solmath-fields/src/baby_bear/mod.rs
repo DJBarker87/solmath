@@ -18,7 +18,24 @@ pub type Ext10 = BabyBearExt10;
 
 /// The BabyBear prime `15 * 2^27 + 1 = 2013265921`.
 pub const P: u32 = 0x7800_0001;
-pub(crate) const P64: u64 = P as u64;
+
+/// Unreduced 64-bit lane constants for BabyBear (`p = 15 * 2^27 + 1`).
+///
+/// Downstream hash functions and verifiers that keep BabyBear state in `u64`
+/// lanes can pair [`P64`] with [`BabyBear::add_wide`](super::BabyBear::add_wide),
+/// [`BabyBear::sub_wide`](super::BabyBear::sub_wide),
+/// [`BabyBear::mul_wide`](super::BabyBear::mul_wide),
+/// [`BabyBear::reduce`](super::BabyBear::reduce), and
+/// [`BabyBear::from_canonical`](super::BabyBear::from_canonical).
+pub mod lanes {
+    /// The BabyBear prime `15 * 2^27 + 1` (`0x7800_0001`).
+    pub use super::P;
+
+    /// The BabyBear prime `15 * 2^27 + 1` widened to `u64` for 64-bit lane arithmetic.
+    pub const P64: u64 = super::P as u64;
+}
+
+use lanes::P64;
 
 /// Non-residue `W = 11` for the quartic extension `BabyBear[X] / (X^4 - 11)`.
 pub const W: BabyBear = BabyBear(11);
@@ -45,6 +62,28 @@ impl BabyBear {
         } else {
             None
         }
+    }
+
+    /// Wrap an integer that the caller guarantees is already canonical (`x < P`).
+    ///
+    /// Accepts `x` in `[0, P)` and returns a canonical `BabyBear` in `[0, P)`
+    /// with `self.get() == x` at zero runtime cost in release builds. Panics in
+    /// debug builds (`cfg(debug_assertions)`) if `x >= P`.
+    ///
+    /// This function is safe Rust: violating `x < P` in a release build can
+    /// produce wrong field results in subsequent operations, never memory
+    /// unsafety. Use [`BabyBear::new`] to validate untrusted inputs or
+    /// [`BabyBear::reduce`] to reduce an arbitrary `u64`.
+    ///
+    /// ```
+    /// use solmath_fields::baby_bear::{BabyBear, P};
+    /// let x = BabyBear::from_canonical(P - 1);
+    /// assert_eq!(x.get(), P - 1);
+    /// ```
+    #[inline(always)]
+    pub const fn from_canonical(x: u32) -> Self {
+        debug_assert!(x < P);
+        Self(x)
     }
 
     /// Reduce any `u64`. One `mod64` instruction on sBPF.

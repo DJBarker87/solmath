@@ -97,13 +97,13 @@ fn old_inv(x: u64) -> Option<u64> {
 #[test]
 fn wide_products_are_exact() {
     let check = |a: u64, b: u64| {
-        let (lo, hi) = src::mul_wide(a, b);
+        let (lo, hi) = src::lanes::mul_wide(a, b);
         assert_eq!(
             ((hi as u128) << 64) | lo as u128,
             a as u128 * b as u128,
             "mul_wide {a:#x} {b:#x}"
         );
-        let (lo, hi) = src::square_wide(a);
+        let (lo, hi) = src::lanes::square_wide(a);
         assert_eq!(
             ((hi as u128) << 64) | lo as u128,
             a as u128 * a as u128,
@@ -126,11 +126,11 @@ fn wide_reductions() {
     let check = |lo: u64, hi: u64| {
         let want = ((((hi as u128) << 64) | lo as u128) % P as u128) as u64;
         assert_eq!(
-            src::reduce_wide(lo, hi),
+            src::lanes::reduce_wide(lo, hi),
             want,
             "reduce_wide {lo:#x} {hi:#x}"
         );
-        let lazy = src::reduce_wide_lazy(lo, hi);
+        let lazy = src::lanes::reduce_wide_lazy(lo, hi);
         assert_eq!(lazy % P, want, "reduce_wide_lazy {lo:#x} {hi:#x}");
     };
     for &lo in &EDGES {
@@ -150,18 +150,18 @@ fn wide_reductions() {
 fn mul_and_square_match_previous_and_u128() {
     let check = |a: u64, b: u64| {
         // Unreduced inputs against u128.
-        assert_eq!(src::mul_raw(a, b), mulmod(a, b), "mul_raw {a:#x} {b:#x}");
-        assert_eq!(src::square_raw(a), mulmod(a, a), "square_raw {a:#x}");
+        assert_eq!(src::lanes::mul_raw(a, b), mulmod(a, b), "mul_raw {a:#x} {b:#x}");
+        assert_eq!(src::lanes::square_raw(a), mulmod(a, a), "square_raw {a:#x}");
         assert_eq!(
-            src::mul_lazy(a, b) % P,
+            src::lanes::mul_lazy(a, b) % P,
             mulmod(a, b),
             "mul_lazy {a:#x} {b:#x}"
         );
-        assert_eq!(src::square_lazy(a) % P, mulmod(a, a), "square_lazy {a:#x}");
+        assert_eq!(src::lanes::square_lazy(a) % P, mulmod(a, a), "square_lazy {a:#x}");
         // Canonical inputs against the previous kernels and through the public API.
         let (x, y) = (a % P, b % P);
-        assert_eq!(src::mul_raw(x, y), old::mul_raw(x, y));
-        assert_eq!(src::square_raw(x), old::square_raw(x));
+        assert_eq!(src::lanes::mul_raw(x, y), old::mul_raw(x, y));
+        assert_eq!(src::lanes::square_raw(x), old::square_raw(x));
         let (gx, gy) = (Goldilocks::new(x).unwrap(), Goldilocks::new(y).unwrap());
         assert_eq!(gx.mul(gy).get(), old::mul_raw(x, y));
         assert_eq!(gx.square().get(), old::square_raw(x));

@@ -13,9 +13,9 @@ theorem Refinement.m31.P :
   unfold SolmathFieldsChecked.m31.P SolmathFields.m31.P
   rfl
 
-theorem Refinement.m31.P64 :
-    SolmathFieldsChecked.m31.P64 = SolmathFields.m31.P64 := by
-  unfold SolmathFieldsChecked.m31.P64 SolmathFields.m31.P64
+theorem Refinement.m31.lanes.P64 :
+    SolmathFieldsChecked.m31.lanes.P64 = SolmathFields.m31.lanes.P64 := by
+  unfold SolmathFieldsChecked.m31.lanes.P64 SolmathFields.m31.lanes.P64
   simp only [Refinement.m31.P]
 
 theorem Refinement.m31.M31.ZERO :
@@ -33,10 +33,15 @@ theorem Refinement.m31.M31.new :
   unfold SolmathFieldsChecked.m31.M31.new SolmathFields.m31.M31.new
   simp only [Refinement.m31.P]
 
+theorem Refinement.m31.M31.from_canonical :
+    SolmathFieldsChecked.m31.M31.from_canonical = SolmathFields.m31.M31.from_canonical := by
+  unfold SolmathFieldsChecked.m31.M31.from_canonical SolmathFields.m31.M31.from_canonical
+  rfl
+
 theorem Refinement.m31.M31.reduce :
     SolmathFieldsChecked.m31.M31.reduce = SolmathFields.m31.M31.reduce := by
   unfold SolmathFieldsChecked.m31.M31.reduce SolmathFields.m31.M31.reduce
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
 
 theorem Refinement.m31.M31.get :
     SolmathFieldsChecked.m31.M31.get = SolmathFields.m31.M31.get := by
@@ -46,20 +51,20 @@ theorem Refinement.m31.M31.get :
 theorem Refinement.m31.M31.add :
     SolmathFieldsChecked.m31.M31.add = SolmathFields.m31.M31.add := by
   unfold SolmathFieldsChecked.m31.M31.add SolmathFields.m31.M31.add
-  simp only [Refinement.m31.M31.reduce, Refinement.m31.P64]
+  simp only [Refinement.m31.M31.reduce, Refinement.m31.lanes.P64]
 
 theorem Refinement.m31.M31.sub :
     SolmathFieldsChecked.m31.M31.sub = SolmathFields.m31.M31.sub := by
   funext self rhs
   unfold SolmathFieldsChecked.m31.M31.sub SolmathFields.m31.M31.sub
-  simp only [Refinement.m31.M31.reduce, Refinement.m31.P64]
-  simp only [SolmathFields.m31.P64, SolmathFields.m31.P, lift, bind_ok,
+  simp only [Refinement.m31.M31.reduce, Refinement.m31.lanes.P64]
+  simp only [SolmathFields.m31.lanes.P64, SolmathFields.m31.P, lift, bind_ok,
     checkedMul 2#u64 (UScalar.cast .U64 2147483647#u32) (by decide)]
 
 theorem Refinement.m31.M31.neg :
     SolmathFieldsChecked.m31.M31.neg = SolmathFields.m31.M31.neg := by
   unfold SolmathFieldsChecked.m31.M31.neg SolmathFields.m31.M31.neg
-  simp only [Refinement.m31.M31.reduce, Refinement.m31.P64]
+  simp only [Refinement.m31.M31.reduce, Refinement.m31.lanes.P64]
 
 theorem Refinement.m31.M31.mul :
     SolmathFieldsChecked.m31.M31.mul = SolmathFields.m31.M31.mul := by
@@ -69,20 +74,20 @@ theorem Refinement.m31.M31.mul :
 theorem Refinement.m31.M31.add_wide :
     SolmathFieldsChecked.m31.M31.add_wide = SolmathFields.m31.M31.add_wide := by
   unfold SolmathFieldsChecked.m31.M31.add_wide SolmathFields.m31.M31.add_wide
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
 
 theorem Refinement.m31.M31.sub_wide :
     SolmathFieldsChecked.m31.M31.sub_wide = SolmathFields.m31.M31.sub_wide := by
   funext a b
   unfold SolmathFieldsChecked.m31.M31.sub_wide SolmathFields.m31.M31.sub_wide
-  simp only [Refinement.m31.P64]
-  simp only [SolmathFields.m31.P64, SolmathFields.m31.P, lift, bind_ok,
+  simp only [Refinement.m31.lanes.P64]
+  simp only [SolmathFields.m31.lanes.P64, SolmathFields.m31.P, lift, bind_ok,
     checkedMul 2#u64 (UScalar.cast .U64 2147483647#u32) (by decide)]
 
 theorem Refinement.m31.M31.mul_wide :
     SolmathFieldsChecked.m31.M31.mul_wide = SolmathFields.m31.M31.mul_wide := by
   unfold SolmathFieldsChecked.m31.M31.mul_wide SolmathFields.m31.M31.mul_wide
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
 
 theorem Refinement.m31.M31.square :
     SolmathFieldsChecked.m31.M31.square = SolmathFields.m31.M31.square := by
@@ -97,7 +102,7 @@ theorem Refinement.m31.M31.double :
 theorem Refinement.m31.M31.dot_product_loop0.body :
     SolmathFieldsChecked.m31.M31.dot_product_loop0.body = SolmathFields.m31.M31.dot_product_loop0.body := by
   unfold SolmathFieldsChecked.m31.M31.dot_product_loop0.body SolmathFields.m31.M31.dot_product_loop0.body
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
 
 theorem Refinement.m31.M31.dot_product_loop0 :
     SolmathFieldsChecked.m31.M31.dot_product_loop0 = SolmathFields.m31.M31.dot_product_loop0 := by
@@ -107,7 +112,7 @@ theorem Refinement.m31.M31.dot_product_loop0 :
 theorem Refinement.m31.M31.dot_product_loop1.body :
     SolmathFieldsChecked.m31.M31.dot_product_loop1.body = SolmathFields.m31.M31.dot_product_loop1.body := by
   unfold SolmathFieldsChecked.m31.M31.dot_product_loop1.body SolmathFields.m31.M31.dot_product_loop1.body
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
 
 theorem Refinement.m31.M31.dot_product_loop1 :
     SolmathFieldsChecked.m31.M31.dot_product_loop1 = SolmathFields.m31.M31.dot_product_loop1 := by
@@ -147,7 +152,7 @@ theorem Refinement.m31.M31.sum_loop0_loop1 :
 theorem Refinement.m31.M31.sum_loop0.body :
     SolmathFieldsChecked.m31.M31.sum_loop0.body = SolmathFields.m31.M31.sum_loop0.body := by
   unfold SolmathFieldsChecked.m31.M31.sum_loop0.body SolmathFields.m31.M31.sum_loop0.body
-  simp only [Refinement.m31.M31.sum_loop0_loop0, Refinement.m31.M31.sum_loop0_loop1, Refinement.m31.P64]
+  simp only [Refinement.m31.M31.sum_loop0_loop0, Refinement.m31.M31.sum_loop0_loop1, Refinement.m31.lanes.P64]
 
 theorem Refinement.m31.M31.sum_loop0 :
     SolmathFieldsChecked.m31.M31.sum_loop0 = SolmathFields.m31.M31.sum_loop0 := by
@@ -182,13 +187,13 @@ theorem Refinement.m31.M31.eval_poly_loop1 :
 theorem Refinement.m31.M31.eval_poly :
     SolmathFieldsChecked.m31.M31.eval_poly = SolmathFields.m31.M31.eval_poly := by
   unfold SolmathFieldsChecked.m31.M31.eval_poly SolmathFields.m31.M31.eval_poly
-  simp only [Refinement.m31.M31.ZERO, Refinement.m31.M31.eval_poly_loop0, Refinement.m31.M31.eval_poly_loop1, Refinement.m31.P64]
+  simp only [Refinement.m31.M31.ZERO, Refinement.m31.M31.eval_poly_loop0, Refinement.m31.M31.eval_poly_loop1, Refinement.m31.lanes.P64]
 
 theorem Refinement.m31.batch_inv_prefixes_loop0.body (limit : Usize) (h : limit.val + 3 < UScalar.size .Usize) (xs : Slice U32) :
     SolmathFieldsChecked.m31.batch_inv_prefixes_loop0.body xs limit = SolmathFields.m31.batch_inv_prefixes_loop0.body xs limit := by
   funext prefixes acc i
   unfold SolmathFieldsChecked.m31.batch_inv_prefixes_loop0.body SolmathFields.m31.batch_inv_prefixes_loop0.body
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
   by_cases hi : i < limit
   · have hv : i.val < limit.val := hi
     have e1 := indexAdd i 1#usize (by change i.val + 1 < _; omega)
@@ -207,7 +212,7 @@ theorem Refinement.m31.batch_inv_prefixes_loop1.body :
     SolmathFieldsChecked.m31.batch_inv_prefixes_loop1.body = SolmathFields.m31.batch_inv_prefixes_loop1.body := by
   funext xs n prefixes acc i
   unfold SolmathFieldsChecked.m31.batch_inv_prefixes_loop1.body SolmathFields.m31.batch_inv_prefixes_loop1.body
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
   by_cases hi : i < n
   · have hv : i.val < n.val := hi
     have hn := indexLt n
@@ -224,7 +229,7 @@ theorem Refinement.m31.batch_inv_prefixes_loop2.body :
     SolmathFieldsChecked.m31.batch_inv_prefixes_loop2.body = SolmathFields.m31.batch_inv_prefixes_loop2.body := by
   funext xs n prefixes acc i
   unfold SolmathFieldsChecked.m31.batch_inv_prefixes_loop2.body SolmathFields.m31.batch_inv_prefixes_loop2.body
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
   by_cases hi : i < n
   · have hv : i.val < n.val := hi
     have hn := indexLt n
@@ -273,7 +278,7 @@ theorem Refinement.m31.M31.batch_inv_into_loop0.body :
     SolmathFieldsChecked.m31.M31.batch_inv_into_loop0.body = SolmathFields.m31.M31.batch_inv_into_loop0.body := by
   funext xs n out inv_acc j
   unfold SolmathFieldsChecked.m31.M31.batch_inv_into_loop0.body SolmathFields.m31.M31.batch_inv_into_loop0.body
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
   by_cases hj : j ≥ 5#usize
   · have hv : 5 ≤ j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -292,7 +297,7 @@ theorem Refinement.m31.M31.batch_inv_into_loop1.body :
     SolmathFieldsChecked.m31.M31.batch_inv_into_loop1.body = SolmathFields.m31.M31.batch_inv_into_loop1.body := by
   funext xs n out inv_acc j
   unfold SolmathFieldsChecked.m31.M31.batch_inv_into_loop1.body SolmathFields.m31.M31.batch_inv_into_loop1.body
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
   by_cases hj : j > 1#usize
   · have hv : 1 < j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -314,7 +319,7 @@ theorem Refinement.m31.batch_inv_finish_in_place_loop0.body :
     SolmathFieldsChecked.m31.batch_inv_finish_in_place_loop0.body = SolmathFields.m31.batch_inv_finish_in_place_loop0.body := by
   funext prefixes n xs inv_acc j
   unfold SolmathFieldsChecked.m31.batch_inv_finish_in_place_loop0.body SolmathFields.m31.batch_inv_finish_in_place_loop0.body
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
   by_cases hj : j ≥ 5#usize
   · have hv : 5 ≤ j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -333,7 +338,7 @@ theorem Refinement.m31.batch_inv_finish_in_place_loop1.body :
     SolmathFieldsChecked.m31.batch_inv_finish_in_place_loop1.body = SolmathFields.m31.batch_inv_finish_in_place_loop1.body := by
   funext prefixes n xs inv_acc j
   unfold SolmathFieldsChecked.m31.batch_inv_finish_in_place_loop1.body SolmathFields.m31.batch_inv_finish_in_place_loop1.body
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
   by_cases hj : j > 1#usize
   · have hv : 1 < j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -369,7 +374,7 @@ theorem Refinement.m31.M31.to_le_bytes :
 theorem Refinement.qm31.BIAS :
     SolmathFieldsChecked.qm31.BIAS = SolmathFields.qm31.BIAS := by
   unfold SolmathFieldsChecked.qm31.BIAS SolmathFields.qm31.BIAS
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
 
 theorem Refinement.qm31.Qm31.ZERO :
     SolmathFieldsChecked.qm31.Qm31.ZERO = SolmathFields.qm31.Qm31.ZERO := by
@@ -415,14 +420,14 @@ theorem Refinement.qm31.Qm31.square :
     SolmathFieldsChecked.qm31.Qm31.square = SolmathFields.qm31.Qm31.square := by
   funext self
   unfold SolmathFieldsChecked.qm31.Qm31.square SolmathFields.qm31.Qm31.square
-  simp only [Refinement.m31.P64]
+  simp only [Refinement.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.qm31.Qm31.try_inv :
     SolmathFieldsChecked.qm31.Qm31.try_inv = SolmathFields.qm31.Qm31.try_inv := by
   funext self
   unfold SolmathFieldsChecked.qm31.Qm31.try_inv SolmathFields.qm31.Qm31.try_inv
-  simp only [Refinement.m31.M31.try_inv, Refinement.m31.P64]
+  simp only [Refinement.m31.M31.try_inv, Refinement.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
   rfl
 
@@ -443,10 +448,11 @@ theorem Refinement.qm31.Qm31.to_le_bytes :
   rfl
 
 #print axioms Refinement.m31.P
-#print axioms Refinement.m31.P64
+#print axioms Refinement.m31.lanes.P64
 #print axioms Refinement.m31.M31.ZERO
 #print axioms Refinement.m31.M31.ONE
 #print axioms Refinement.m31.M31.new
+#print axioms Refinement.m31.M31.from_canonical
 #print axioms Refinement.m31.M31.reduce
 #print axioms Refinement.m31.M31.get
 #print axioms Refinement.m31.M31.add

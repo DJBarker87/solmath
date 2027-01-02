@@ -28,15 +28,17 @@ namespace SolmathHash
 @[global_simps, irreducible, rust_const "solmath_fields::baby_bear::P"]
 def solmath_fields.baby_bear.P : Std.U32 := 2013265921#u32
 
-/-- [solmath_fields::baby_bear::P64]
-    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 21:0-21:25
-    Name pattern: [solmath_fields::baby_bear::P64] -/
-@[global_simps, irreducible, rust_const "solmath_fields::baby_bear::P64"]
-def solmath_fields.baby_bear.P64 : Result Std.U64 :=
+/-- [solmath_fields::baby_bear::lanes::P64]
+    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 35:4-35:22
+    Name pattern: [solmath_fields::baby_bear::lanes::P64]
+    Visibility: public -/
+@[global_simps, irreducible, rust_const
+  "solmath_fields::baby_bear::lanes::P64"]
+def solmath_fields.baby_bear.lanes.P64 : Result Std.U64 :=
   ok (UScalar.cast .U64 solmath_fields.baby_bear.P)
 
 /-- [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBear}::clone]:
-    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 28:9-28:14
+    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 45:9-45:14
     Name pattern: [solmath_fields::baby_bear::{core::clone::Clone<solmath_fields::baby_bear::BabyBear>}::clone]
     Visibility: public -/
 @[rust_fun
@@ -48,7 +50,7 @@ def solmath_fields.baby_bear.BabyBear.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [solmath_fields::baby_bear::{impl core::clone::Clone for solmath_fields::baby_bear::BabyBear}]
-    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 28:9-28:14
+    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 45:9-45:14
     Name pattern: [core::clone::Clone<solmath_fields::baby_bear::BabyBear>] -/
 @[reducible, rust_trait_impl
   "core::clone::Clone<solmath_fields::baby_bear::BabyBear>"]
@@ -58,7 +60,7 @@ def solmath_fields.baby_bear.BabyBear.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::ZERO]
-    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 35:4-35:24
+    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 52:4-52:24
     Name pattern: [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::ZERO]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -68,7 +70,7 @@ def solmath_fields.baby_bear.BabyBear.ZERO
   0#u32
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::ONE]
-    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 37:4-37:23
+    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 54:4-54:23
     Name pattern: [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::ONE]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -78,20 +80,20 @@ def solmath_fields.baby_bear.BabyBear.ONE
   1#u32
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::reduce]:
-    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 52:4-52:39
+    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 91:4-91:39
     Name pattern: [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::reduce]
     Visibility: public -/
 @[rust_fun
   "solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::reduce"]
 def solmath_fields.baby_bear.BabyBear.reduce
   (x : Std.U64) : Result solmath_fields.baby_bear.BabyBear := do
-  let i ← solmath_fields.baby_bear.P64
+  let i ← solmath_fields.baby_bear.lanes.P64
   let i1 ← x % i
   let i2 ← lift (UScalar.cast .U32 i1)
   ok i2
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::get]:
-    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 58:4-58:33
+    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 97:4-97:33
     Name pattern: [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::get]
     Visibility: public -/
 @[rust_fun
@@ -101,7 +103,7 @@ def solmath_fields.baby_bear.BabyBear.get
   ok self
 
 /-- [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::add]:
-    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 65:4-65:45
+    Source: '../solmath-fields/src/baby_bear/mod.rs', lines 104:4-104:45
     Name pattern: [solmath_fields::baby_bear::{solmath_fields::baby_bear::BabyBear}::add]
     Visibility: public -/
 @[rust_fun
@@ -114,7 +116,7 @@ def solmath_fields.baby_bear.BabyBear.add
   let i ← lift (UScalar.cast .U64 self)
   let i1 ← lift (UScalar.cast .U64 rhs)
   let i2 ← lift (core.num.U64.wrapping_add i i1)
-  let i3 ← solmath_fields.baby_bear.P64
+  let i3 ← solmath_fields.baby_bear.lanes.P64
   let i4 ← lift (core.num.U64.wrapping_add i2 i3)
   solmath_fields.baby_bear.BabyBear.reduce i4
 
@@ -125,19 +127,167 @@ def solmath_fields.baby_bear.BabyBear.add
 @[global_simps, irreducible, rust_const "solmath_fields::goldilocks::P"]
 def solmath_fields.goldilocks.P : Std.U64 := 18446744069414584321#u64
 
-/-- [solmath_fields::goldilocks::add_raw]:
-    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 40:0-40:50
-    Name pattern: [solmath_fields::goldilocks::add_raw] -/
-@[rust_fun "solmath_fields::goldilocks::add_raw"]
-def solmath_fields.goldilocks.add_raw
+/-- [solmath_fields::goldilocks::lanes::EPS]
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 20:4-20:22
+    Name pattern: [solmath_fields::goldilocks::lanes::EPS]
+    Visibility: public -/
+@[global_simps, irreducible, rust_const
+  "solmath_fields::goldilocks::lanes::EPS"]
+def solmath_fields.goldilocks.lanes.EPS : Std.U64 := 4294967295#u64
+
+/-- [solmath_fields::goldilocks::lanes::add_raw]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 33:4-33:47
+    Name pattern: [solmath_fields::goldilocks::lanes::add_raw]
+    Visibility: public -/
+@[rust_fun "solmath_fields::goldilocks::lanes::add_raw"]
+def solmath_fields.goldilocks.lanes.add_raw
   (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
   let t ← lift (core.num.U64.wrapping_sub solmath_fields.goldilocks.P b)
   if a >= t
   then ok (core.num.U64.wrapping_sub a t)
   else ok (core.num.U64.wrapping_add a b)
 
+/-- [solmath_fields::goldilocks::lanes::sub_raw]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 55:4-55:47
+    Name pattern: [solmath_fields::goldilocks::lanes::sub_raw]
+    Visibility: public -/
+@[rust_fun "solmath_fields::goldilocks::lanes::sub_raw"]
+def solmath_fields.goldilocks.lanes.sub_raw
+  (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  let d ← lift (core.num.U64.wrapping_sub a b)
+  if a < b
+  then ok (core.num.U64.wrapping_add d solmath_fields.goldilocks.P)
+  else ok d
+
+/-- [solmath_fields::goldilocks::lanes::mul_wide]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 86:4-86:55
+    Name pattern: [solmath_fields::goldilocks::lanes::mul_wide]
+    Visibility: public -/
+@[rust_fun "solmath_fields::goldilocks::lanes::mul_wide"]
+def solmath_fields.goldilocks.lanes.mul_wide
+  (a : Std.U64) (b : Std.U64) : Result (Std.U64 × Std.U64) := do
+  let lo ← lift (core.num.U64.wrapping_mul a b)
+  let a0 ← lift (a &&& solmath_fields.goldilocks.lanes.EPS)
+  let a1 ← lift (Std.U64.wrapping_shr a 32#u32)
+  let b0 ← lift (b &&& solmath_fields.goldilocks.lanes.EPS)
+  let b1 ← lift (Std.U64.wrapping_shr b 32#u32)
+  let p00 ← lift (core.num.U64.wrapping_mul a0 b0)
+  let p01 ← lift (core.num.U64.wrapping_mul a0 b1)
+  let p10 ← lift (core.num.U64.wrapping_mul a1 b0)
+  let p11 ← lift (core.num.U64.wrapping_mul a1 b1)
+  let i ← lift (Std.U64.wrapping_shr p00 32#u32)
+  let t ← lift (core.num.U64.wrapping_add p01 i)
+  let m ← lift (core.num.U64.wrapping_add t p10)
+  let i1 ← lift (Std.U64.wrapping_shr m 32#u32)
+  let hi ← lift (core.num.U64.wrapping_add p11 i1)
+  if m < p10
+  then
+    let hi1 ← lift (core.num.U64.wrapping_add hi 4294967296#u64)
+    ok (lo, hi1)
+  else ok (lo, hi)
+
+/-- [solmath_fields::goldilocks::lanes::square_wide]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 122:4-122:50
+    Name pattern: [solmath_fields::goldilocks::lanes::square_wide]
+    Visibility: public -/
+@[rust_fun "solmath_fields::goldilocks::lanes::square_wide"]
+def solmath_fields.goldilocks.lanes.square_wide
+  (a : Std.U64) : Result (Std.U64 × Std.U64) := do
+  let lo ← lift (core.num.U64.wrapping_mul a a)
+  let a0 ← lift (a &&& solmath_fields.goldilocks.lanes.EPS)
+  let a1 ← lift (Std.U64.wrapping_shr a 32#u32)
+  let p00 ← lift (core.num.U64.wrapping_mul a0 a0)
+  let p01 ← lift (core.num.U64.wrapping_mul a0 a1)
+  let p11 ← lift (core.num.U64.wrapping_mul a1 a1)
+  let i ← lift (Std.U64.wrapping_shr p00 33#u32)
+  let i1 ← lift (core.num.U64.wrapping_add p01 i)
+  let i2 ← lift (Std.U64.wrapping_shr i1 31#u32)
+  let hi ← lift (core.num.U64.wrapping_add p11 i2)
+  ok (lo, hi)
+
+/-- [solmath_fields::goldilocks::lanes::reduce_wide]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 162:4-162:53
+    Name pattern: [solmath_fields::goldilocks::lanes::reduce_wide]
+    Visibility: public -/
+@[rust_fun "solmath_fields::goldilocks::lanes::reduce_wide"]
+def solmath_fields.goldilocks.lanes.reduce_wide
+  (lo : Std.U64) (hi : Std.U64) : Result Std.U64 := do
+  let i ← lift (Std.U64.wrapping_shr hi 32#u32)
+  let i1 ← lift (core.num.U64.wrapping_add hi i)
+  let v ←
+    lift (core.num.U64.wrapping_mul i1 solmath_fields.goldilocks.lanes.EPS)
+  let z ← lift (core.num.U64.wrapping_add lo v)
+  if v >= solmath_fields.goldilocks.P
+  then
+    if z < v
+    then
+      if z >= solmath_fields.goldilocks.P
+      then ok (core.num.U64.wrapping_add z solmath_fields.goldilocks.lanes.EPS)
+      else ok z
+    else ok (core.num.U64.wrapping_sub z solmath_fields.goldilocks.lanes.EPS)
+  else
+    let z1 ←
+      if z < v
+      then ok (core.num.U64.wrapping_add z solmath_fields.goldilocks.lanes.EPS)
+      else ok z
+    if z1 >= solmath_fields.goldilocks.P
+    then ok (core.num.U64.wrapping_add z1 solmath_fields.goldilocks.lanes.EPS)
+    else ok z1
+
+/-- [solmath_fields::goldilocks::lanes::reduce_wide_lazy]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 196:4-196:58
+    Name pattern: [solmath_fields::goldilocks::lanes::reduce_wide_lazy]
+    Visibility: public -/
+@[rust_fun "solmath_fields::goldilocks::lanes::reduce_wide_lazy"]
+def solmath_fields.goldilocks.lanes.reduce_wide_lazy
+  (lo : Std.U64) (hi : Std.U64) : Result Std.U64 := do
+  let i ← lift (Std.U64.wrapping_shr hi 32#u32)
+  let i1 ← lift (core.num.U64.wrapping_add hi i)
+  let v ←
+    lift (core.num.U64.wrapping_mul i1 solmath_fields.goldilocks.lanes.EPS)
+  let z ← lift (core.num.U64.wrapping_add lo v)
+  if v >= solmath_fields.goldilocks.P
+  then
+    if z >= v
+    then ok (core.num.U64.wrapping_sub z solmath_fields.goldilocks.lanes.EPS)
+    else ok z
+  else
+    if z < v
+    then ok (core.num.U64.wrapping_add z solmath_fields.goldilocks.lanes.EPS)
+    else ok z
+
+/-- [solmath_fields::goldilocks::lanes::mul_raw]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 220:4-220:47
+    Name pattern: [solmath_fields::goldilocks::lanes::mul_raw]
+    Visibility: public -/
+@[rust_fun "solmath_fields::goldilocks::lanes::mul_raw"]
+def solmath_fields.goldilocks.lanes.mul_raw
+  (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  let (lo, hi) ← solmath_fields.goldilocks.lanes.mul_wide a b
+  solmath_fields.goldilocks.lanes.reduce_wide lo hi
+
+/-- [solmath_fields::goldilocks::lanes::mul_lazy]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 250:4-250:48
+    Name pattern: [solmath_fields::goldilocks::lanes::mul_lazy]
+    Visibility: public -/
+@[rust_fun "solmath_fields::goldilocks::lanes::mul_lazy"]
+def solmath_fields.goldilocks.lanes.mul_lazy
+  (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  let (lo, hi) ← solmath_fields.goldilocks.lanes.mul_wide a b
+  solmath_fields.goldilocks.lanes.reduce_wide_lazy lo hi
+
+/-- [solmath_fields::goldilocks::lanes::square_lazy]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 265:4-265:43
+    Name pattern: [solmath_fields::goldilocks::lanes::square_lazy]
+    Visibility: public -/
+@[rust_fun "solmath_fields::goldilocks::lanes::square_lazy"]
+def solmath_fields.goldilocks.lanes.square_lazy
+  (a : Std.U64) : Result Std.U64 := do
+  let (lo, hi) ← solmath_fields.goldilocks.lanes.square_wide a
+  solmath_fields.goldilocks.lanes.reduce_wide_lazy lo hi
+
 /-- [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::Goldilocks}::clone]:
-    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 504:9-504:14
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 605:9-605:14
     Name pattern: [solmath_fields::goldilocks::{core::clone::Clone<solmath_fields::goldilocks::Goldilocks>}::clone]
     Visibility: public -/
 @[rust_fun
@@ -149,7 +299,7 @@ def solmath_fields.goldilocks.Goldilocks.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [solmath_fields::goldilocks::{impl core::clone::Clone for solmath_fields::goldilocks::Goldilocks}]
-    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 504:9-504:14
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 605:9-605:14
     Name pattern: [core::clone::Clone<solmath_fields::goldilocks::Goldilocks>] -/
 @[reducible, rust_trait_impl
   "core::clone::Clone<solmath_fields::goldilocks::Goldilocks>"]
@@ -159,7 +309,7 @@ def solmath_fields.goldilocks.Goldilocks.Insts.CoreCloneClone :
 }
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::ZERO]
-    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 511:4-511:24
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 612:4-612:24
     Name pattern: [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::ZERO]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -169,7 +319,7 @@ def solmath_fields.goldilocks.Goldilocks.ZERO
   0#u64
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::ONE]
-    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 513:4-513:23
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 614:4-614:23
     Name pattern: [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::ONE]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -178,8 +328,18 @@ def solmath_fields.goldilocks.Goldilocks.ONE
   : solmath_fields.goldilocks.Goldilocks :=
   1#u64
 
+/-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::from_canonical]:
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 644:4-644:47
+    Name pattern: [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::from_canonical]
+    Visibility: public -/
+@[rust_fun
+  "solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::from_canonical"]
+def solmath_fields.goldilocks.Goldilocks.from_canonical
+  (x : Std.U64) : Result solmath_fields.goldilocks.Goldilocks := do
+  ok x
+
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::reduce]:
-    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 528:4-528:39
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 651:4-651:39
     Name pattern: [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::reduce]
     Visibility: public -/
 @[rust_fun
@@ -190,7 +350,7 @@ def solmath_fields.goldilocks.Goldilocks.reduce
   ok i
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::get]:
-    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 534:4-534:33
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 657:4-657:33
     Name pattern: [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::get]
     Visibility: public -/
 @[rust_fun
@@ -200,7 +360,7 @@ def solmath_fields.goldilocks.Goldilocks.get
   ok self
 
 /-- [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::add]:
-    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 540:4-540:45
+    Source: '../solmath-fields/src/goldilocks/mod.rs', lines 663:4-663:45
     Name pattern: [solmath_fields::goldilocks::{solmath_fields::goldilocks::Goldilocks}::add]
     Visibility: public -/
 @[rust_fun
@@ -210,7 +370,7 @@ def solmath_fields.goldilocks.Goldilocks.add
   (rhs : solmath_fields.goldilocks.Goldilocks) :
   Result solmath_fields.goldilocks.Goldilocks
   := do
-  let i ← solmath_fields.goldilocks.add_raw self rhs
+  let i ← solmath_fields.goldilocks.lanes.add_raw self rhs
   ok i
 
 /-- [solmath_fields::koala_bear::P]
@@ -220,15 +380,17 @@ def solmath_fields.goldilocks.Goldilocks.add
 @[global_simps, irreducible, rust_const "solmath_fields::koala_bear::P"]
 def solmath_fields.koala_bear.P : Std.U32 := 2130706433#u32
 
-/-- [solmath_fields::koala_bear::P64]
-    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 21:0-21:25
-    Name pattern: [solmath_fields::koala_bear::P64] -/
-@[global_simps, irreducible, rust_const "solmath_fields::koala_bear::P64"]
-def solmath_fields.koala_bear.P64 : Result Std.U64 :=
+/-- [solmath_fields::koala_bear::lanes::P64]
+    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 35:4-35:22
+    Name pattern: [solmath_fields::koala_bear::lanes::P64]
+    Visibility: public -/
+@[global_simps, irreducible, rust_const
+  "solmath_fields::koala_bear::lanes::P64"]
+def solmath_fields.koala_bear.lanes.P64 : Result Std.U64 :=
   ok (UScalar.cast .U64 solmath_fields.koala_bear.P)
 
 /-- [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBear}::clone]:
-    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 28:9-28:14
+    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 45:9-45:14
     Name pattern: [solmath_fields::koala_bear::{core::clone::Clone<solmath_fields::koala_bear::KoalaBear>}::clone]
     Visibility: public -/
 @[rust_fun
@@ -240,7 +402,7 @@ def solmath_fields.koala_bear.KoalaBear.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [solmath_fields::koala_bear::{impl core::clone::Clone for solmath_fields::koala_bear::KoalaBear}]
-    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 28:9-28:14
+    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 45:9-45:14
     Name pattern: [core::clone::Clone<solmath_fields::koala_bear::KoalaBear>] -/
 @[reducible, rust_trait_impl
   "core::clone::Clone<solmath_fields::koala_bear::KoalaBear>"]
@@ -250,7 +412,7 @@ def solmath_fields.koala_bear.KoalaBear.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::ZERO]
-    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 35:4-35:24
+    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 52:4-52:24
     Name pattern: [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::ZERO]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -260,7 +422,7 @@ def solmath_fields.koala_bear.KoalaBear.ZERO
   0#u32
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::ONE]
-    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 37:4-37:23
+    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 54:4-54:23
     Name pattern: [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::ONE]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -270,20 +432,20 @@ def solmath_fields.koala_bear.KoalaBear.ONE
   1#u32
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::reduce]:
-    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 52:4-52:39
+    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 91:4-91:39
     Name pattern: [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::reduce]
     Visibility: public -/
 @[rust_fun
   "solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::reduce"]
 def solmath_fields.koala_bear.KoalaBear.reduce
   (x : Std.U64) : Result solmath_fields.koala_bear.KoalaBear := do
-  let i ← solmath_fields.koala_bear.P64
+  let i ← solmath_fields.koala_bear.lanes.P64
   let i1 ← x % i
   let i2 ← lift (UScalar.cast .U32 i1)
   ok i2
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::get]:
-    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 58:4-58:33
+    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 97:4-97:33
     Name pattern: [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::get]
     Visibility: public -/
 @[rust_fun
@@ -293,7 +455,7 @@ def solmath_fields.koala_bear.KoalaBear.get
   ok self
 
 /-- [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::add]:
-    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 65:4-65:45
+    Source: '../solmath-fields/src/koala_bear/mod.rs', lines 104:4-104:45
     Name pattern: [solmath_fields::koala_bear::{solmath_fields::koala_bear::KoalaBear}::add]
     Visibility: public -/
 @[rust_fun
@@ -306,26 +468,27 @@ def solmath_fields.koala_bear.KoalaBear.add
   let i ← lift (UScalar.cast .U64 self)
   let i1 ← lift (UScalar.cast .U64 rhs)
   let i2 ← lift (core.num.U64.wrapping_add i i1)
-  let i3 ← solmath_fields.koala_bear.P64
+  let i3 ← solmath_fields.koala_bear.lanes.P64
   let i4 ← lift (core.num.U64.wrapping_add i2 i3)
   solmath_fields.koala_bear.KoalaBear.reduce i4
 
 /-- [solmath_fields::m31::P]
-    Source: '../solmath-fields/src/m31.rs', lines 2:0-2:16
+    Source: '../solmath-fields/src/m31.rs', lines 4:0-4:16
     Name pattern: [solmath_fields::m31::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "solmath_fields::m31::P"]
 def solmath_fields.m31.P : Std.U32 := 2147483647#u32
 
-/-- [solmath_fields::m31::P64]
-    Source: '../solmath-fields/src/m31.rs', lines 3:0-3:25
-    Name pattern: [solmath_fields::m31::P64] -/
-@[global_simps, irreducible, rust_const "solmath_fields::m31::P64"]
-def solmath_fields.m31.P64 : Result Std.U64 :=
+/-- [solmath_fields::m31::lanes::P64]
+    Source: '../solmath-fields/src/m31.rs', lines 18:4-18:22
+    Name pattern: [solmath_fields::m31::lanes::P64]
+    Visibility: public -/
+@[global_simps, irreducible, rust_const "solmath_fields::m31::lanes::P64"]
+def solmath_fields.m31.lanes.P64 : Result Std.U64 :=
   ok (UScalar.cast .U64 solmath_fields.m31.P)
 
 /-- [solmath_fields::m31::{impl core::clone::Clone for solmath_fields::m31::M31}::clone]:
-    Source: '../solmath-fields/src/m31.rs', lines 6:9-6:14
+    Source: '../solmath-fields/src/m31.rs', lines 24:9-24:14
     Name pattern: [solmath_fields::m31::{core::clone::Clone<solmath_fields::m31::M31>}::clone]
     Visibility: public -/
 @[rust_fun
@@ -335,7 +498,7 @@ def solmath_fields.m31.M31.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [solmath_fields::m31::{impl core::clone::Clone for solmath_fields::m31::M31}]
-    Source: '../solmath-fields/src/m31.rs', lines 6:9-6:14
+    Source: '../solmath-fields/src/m31.rs', lines 24:9-24:14
     Name pattern: [core::clone::Clone<solmath_fields::m31::M31>] -/
 @[reducible, rust_trait_impl "core::clone::Clone<solmath_fields::m31::M31>"]
 def solmath_fields.m31.M31.Insts.CoreCloneClone : core.clone.Clone
@@ -344,7 +507,7 @@ def solmath_fields.m31.M31.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::ZERO]
-    Source: '../solmath-fields/src/m31.rs', lines 13:4-13:24
+    Source: '../solmath-fields/src/m31.rs', lines 31:4-31:24
     Name pattern: [solmath_fields::m31::{solmath_fields::m31::M31}::ZERO]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -352,7 +515,7 @@ def solmath_fields.m31.M31.Insts.CoreCloneClone : core.clone.Clone
 def solmath_fields.m31.M31.ZERO : solmath_fields.m31.M31 := 0#u32
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::ONE]
-    Source: '../solmath-fields/src/m31.rs', lines 15:4-15:23
+    Source: '../solmath-fields/src/m31.rs', lines 33:4-33:23
     Name pattern: [solmath_fields::m31::{solmath_fields::m31::M31}::ONE]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -360,19 +523,19 @@ def solmath_fields.m31.M31.ZERO : solmath_fields.m31.M31 := 0#u32
 def solmath_fields.m31.M31.ONE : solmath_fields.m31.M31 := 1#u32
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::reduce]:
-    Source: '../solmath-fields/src/m31.rs', lines 30:4-30:39
+    Source: '../solmath-fields/src/m31.rs', lines 70:4-70:39
     Name pattern: [solmath_fields::m31::{solmath_fields::m31::M31}::reduce]
     Visibility: public -/
 @[rust_fun "solmath_fields::m31::{solmath_fields::m31::M31}::reduce"]
 def solmath_fields.m31.M31.reduce
   (x : Std.U64) : Result solmath_fields.m31.M31 := do
-  let i ← solmath_fields.m31.P64
+  let i ← solmath_fields.m31.lanes.P64
   let i1 ← x % i
   let i2 ← lift (UScalar.cast .U32 i1)
   ok i2
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::get]:
-    Source: '../solmath-fields/src/m31.rs', lines 36:4-36:33
+    Source: '../solmath-fields/src/m31.rs', lines 76:4-76:33
     Name pattern: [solmath_fields::m31::{solmath_fields::m31::M31}::get]
     Visibility: public -/
 @[rust_fun "solmath_fields::m31::{solmath_fields::m31::M31}::get"]
@@ -381,7 +544,7 @@ def solmath_fields.m31.M31.get
   ok self
 
 /-- [solmath_fields::m31::{solmath_fields::m31::M31}::add]:
-    Source: '../solmath-fields/src/m31.rs', lines 42:4-42:45
+    Source: '../solmath-fields/src/m31.rs', lines 82:4-82:45
     Name pattern: [solmath_fields::m31::{solmath_fields::m31::M31}::add]
     Visibility: public -/
 @[rust_fun "solmath_fields::m31::{solmath_fields::m31::M31}::add"]
@@ -392,36 +555,30 @@ def solmath_fields.m31.M31.add
   let i ← lift (UScalar.cast .U64 self)
   let i1 ← lift (UScalar.cast .U64 rhs)
   let i2 ← lift (core.num.U64.wrapping_add i i1)
-  let i3 ← solmath_fields.m31.P64
+  let i3 ← solmath_fields.m31.lanes.P64
   let i4 ← lift (core.num.U64.wrapping_add i2 i3)
   solmath_fields.m31.M31.reduce i4
 
-/-- [solmath_hash::poseidon2::baby_bear::w16::P64]
-    Source: 'src/poseidon2/baby_bear.rs', lines 26:4-26:30 -/
-@[global_simps, irreducible]
-def poseidon2.baby_bear.w16.P64 : Result Std.U64 :=
-  ok (UScalar.cast .U64 solmath_fields.baby_bear.P)
-
 /-- [solmath_hash::poseidon2::baby_bear::w16::WIDTH]
-    Source: 'src/poseidon2/baby_bear.rs', lines 29:4-29:32
+    Source: 'src/poseidon2/baby_bear.rs', lines 28:4-28:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w16.WIDTH : Std.Usize := 16#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::RATE]
-    Source: 'src/poseidon2/baby_bear.rs', lines 31:4-31:30
+    Source: 'src/poseidon2/baby_bear.rs', lines 30:4-30:30
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w16.RATE : Std.Usize := 8#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::DIGEST]
-    Source: 'src/poseidon2/baby_bear.rs', lines 33:4-33:32
+    Source: 'src/poseidon2/baby_bear.rs', lines 32:4-32:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w16.DIGEST : Std.Usize := 8#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::INITIAL]
-    Source: 'src/poseidon2/baby_bear.rs', lines 37:4-58:6 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 36:4-57:6 -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w16.INITIAL : Array (Array Std.U32 16#usize) 4#usize :=
   Array.make 4#usize [
@@ -452,7 +609,7 @@ def poseidon2.baby_bear.w16.INITIAL : Array (Array Std.U32 16#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::FINAL]
-    Source: 'src/poseidon2/baby_bear.rs', lines 60:4-81:6 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 59:4-80:6 -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w16.FINAL : Array (Array Std.U32 16#usize) 4#usize :=
   Array.make 4#usize [
@@ -483,7 +640,7 @@ def poseidon2.baby_bear.w16.FINAL : Array (Array Std.U32 16#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::INTERNAL]
-    Source: 'src/poseidon2/baby_bear.rs', lines 83:4-86:6 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 82:4-85:6 -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w16.INTERNAL : Array Std.U32 13#usize :=
   Array.make 13#usize [
@@ -493,7 +650,7 @@ def poseidon2.baby_bear.w16.INTERNAL : Array Std.U32 13#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::DIAG]
-    Source: 'src/poseidon2/baby_bear.rs', lines 89:4-93:6 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 88:4-92:6 -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w16.DIAG : Array Std.U32 16#usize :=
   Array.make 16#usize [
@@ -503,10 +660,10 @@ def poseidon2.baby_bear.w16.DIAG : Array Std.U32 16#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::sbox]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 96:4-101:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 95:4-100:5 -/
 def poseidon2.baby_bear.w16.sbox (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
-  let i1 ← poseidon2.baby_bear.w16.P64
+  let i1 ← solmath_fields.baby_bear.lanes.P64
   let x2 ← i % i1
   let i2 ← lift (core.num.U64.wrapping_mul x2 x)
   let x3 ← i2 % i1
@@ -516,7 +673,7 @@ def poseidon2.baby_bear.w16.sbox (x : Std.U64) : Result Std.U64 := do
   i4 % i1
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::block4_inline]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 106:4-116:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 105:4-115:5 -/
 def poseidon2.baby_bear.w16.block4_inline
   (s : Array Std.U64 16#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
   (c : Std.U64) (d : Std.U64) :
@@ -542,7 +699,7 @@ def poseidon2.baby_bear.w16.block4_inline
   Array.update s3 i8 i7
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::block4_0]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 119:4-121:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 118:4-120:5 -/
 def poseidon2.baby_bear.w16.block4_0
   (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -551,7 +708,7 @@ def poseidon2.baby_bear.w16.block4_0
   poseidon2.baby_bear.w16.block4_inline s 0#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::block4_4]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 124:4-126:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 123:4-125:5 -/
 def poseidon2.baby_bear.w16.block4_4
   (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -560,7 +717,7 @@ def poseidon2.baby_bear.w16.block4_4
   poseidon2.baby_bear.w16.block4_inline s 4#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::block4_8]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 129:4-131:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 128:4-130:5 -/
 def poseidon2.baby_bear.w16.block4_8
   (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -569,7 +726,7 @@ def poseidon2.baby_bear.w16.block4_8
   poseidon2.baby_bear.w16.block4_inline s 8#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::block4_12]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 134:4-136:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 133:4-135:5 -/
 def poseidon2.baby_bear.w16.block4_12
   (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -578,7 +735,7 @@ def poseidon2.baby_bear.w16.block4_12
   poseidon2.baby_bear.w16.block4_inline s 12#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::mix_col]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 139:4-149:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 138:4-148:5 -/
 def poseidon2.baby_bear.w16.mix_col
   (s : Array Std.U64 16#usize) (c : Std.Usize) :
   Result (Array Std.U64 16#usize)
@@ -606,7 +763,7 @@ def poseidon2.baby_bear.w16.mix_col
   Array.update s3 i11 i10
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::mix_all_cols]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 152:4-157:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 151:4-156:5 -/
 def poseidon2.baby_bear.w16.mix_all_cols
   (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
   let s1 ← poseidon2.baby_bear.w16.mix_col s 0#usize
@@ -615,7 +772,7 @@ def poseidon2.baby_bear.w16.mix_all_cols
   poseidon2.baby_bear.w16.mix_col s3 3#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::full_sbox_blocks]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 160:4-181:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 159:4-180:5 -/
 def poseidon2.baby_bear.w16.full_sbox_blocks
   (s : Array Std.U64 16#usize) (rc : Array Std.U32 16#usize) :
   Result (Array Std.U64 16#usize)
@@ -624,7 +781,7 @@ def poseidon2.baby_bear.w16.full_sbox_blocks
   let i1 ← Array.index_usize rc 0#usize
   let i2 ← lift (UScalar.cast .U64 i1)
   let i3 ← lift (core.num.U64.wrapping_add i i2)
-  let i4 ← poseidon2.baby_bear.w16.P64
+  let i4 ← solmath_fields.baby_bear.lanes.P64
   let i5 ← i3 % i4
   let a ← poseidon2.baby_bear.w16.sbox i5
   let i6 ← Array.index_usize s 1#usize
@@ -723,7 +880,7 @@ def poseidon2.baby_bear.w16.full_sbox_blocks
   poseidon2.baby_bear.w16.block4_12 s3 a3 b3 c3 d3
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::init_blocks]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 185:4-218:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 184:4-217:5 -/
 def poseidon2.baby_bear.w16.init_blocks
   (state : Array solmath_fields.baby_bear.BabyBear 16#usize)
   (s : Array Std.U64 16#usize) :
@@ -783,7 +940,7 @@ def poseidon2.baby_bear.w16.init_blocks
   poseidon2.baby_bear.w16.block4_inline s3 12#usize i25 i27 i29 i31
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::col_to_partial_1]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 221:4-236:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 220:4-235:5 -/
 def poseidon2.baby_bear.w16.col_to_partial_1
   (s : Array Std.U64 16#usize) :
   Result (Std.U64 × (Array Std.U64 16#usize))
@@ -796,7 +953,7 @@ def poseidon2.baby_bear.w16.col_to_partial_1
   let i1 ← lift (core.num.U64.wrapping_add i x2)
   let sum ← lift (core.num.U64.wrapping_add i1 x3)
   let i2 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i3 ← poseidon2.baby_bear.w16.P64
+  let i3 ← solmath_fields.baby_bear.lanes.P64
   let v0 ← i2 % i3
   let i4 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i4 % i3
@@ -814,7 +971,7 @@ def poseidon2.baby_bear.w16.col_to_partial_1
   ok (i9, s4)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::col_to_partial_2]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 239:4-254:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 238:4-253:5 -/
 def poseidon2.baby_bear.w16.col_to_partial_2
   (s : Array Std.U64 16#usize) :
   Result (Std.U64 × (Array Std.U64 16#usize))
@@ -827,7 +984,7 @@ def poseidon2.baby_bear.w16.col_to_partial_2
   let i1 ← lift (core.num.U64.wrapping_add i x2)
   let sum ← lift (core.num.U64.wrapping_add i1 x3)
   let i2 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i3 ← poseidon2.baby_bear.w16.P64
+  let i3 ← solmath_fields.baby_bear.lanes.P64
   let v0 ← i2 % i3
   let i4 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i4 % i3
@@ -845,7 +1002,7 @@ def poseidon2.baby_bear.w16.col_to_partial_2
   ok (i9, s4)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::col_to_partial_3]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 257:4-272:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 256:4-271:5 -/
 def poseidon2.baby_bear.w16.col_to_partial_3
   (s : Array Std.U64 16#usize) :
   Result (Std.U64 × (Array Std.U64 16#usize))
@@ -858,7 +1015,7 @@ def poseidon2.baby_bear.w16.col_to_partial_3
   let i1 ← lift (core.num.U64.wrapping_add i x2)
   let sum ← lift (core.num.U64.wrapping_add i1 x3)
   let i2 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i3 ← poseidon2.baby_bear.w16.P64
+  let i3 ← solmath_fields.baby_bear.lanes.P64
   let v0 ← i2 % i3
   let i4 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i4 % i3
@@ -876,7 +1033,7 @@ def poseidon2.baby_bear.w16.col_to_partial_3
   ok (i9, s4)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::cols_to_partial]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 277:4-296:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 276:4-295:5 -/
 def poseidon2.baby_bear.w16.cols_to_partial
   (s : Array Std.U64 16#usize) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 16#usize))
@@ -890,7 +1047,7 @@ def poseidon2.baby_bear.w16.cols_to_partial
   let sum0 ← lift (core.num.U64.wrapping_add i1 x3)
   let s0 ← lift (core.num.U64.wrapping_add x0 sum0)
   let i2 ← lift (core.num.U64.wrapping_add x1 sum0)
-  let i3 ← poseidon2.baby_bear.w16.P64
+  let i3 ← solmath_fields.baby_bear.lanes.P64
   let v1 ← i2 % i3
   let i4 ← lift (core.num.U64.wrapping_add x2 sum0)
   let v2 ← i4 % i3
@@ -910,7 +1067,7 @@ def poseidon2.baby_bear.w16.cols_to_partial
   ok ((s0, rest), s6)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::partial_lane]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 299:4-303:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 298:4-302:5 -/
 def poseidon2.baby_bear.w16.partial_lane
   (s : Array Std.U64 16#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
   :
@@ -921,21 +1078,21 @@ def poseidon2.baby_bear.w16.partial_lane
   let i3 ← lift (UScalar.cast .U64 i2)
   let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
   let i5 ← lift (core.num.U64.wrapping_add sum i4)
-  let i6 ← poseidon2.baby_bear.w16.P64
+  let i6 ← solmath_fields.baby_bear.lanes.P64
   let v ← i5 % i6
   let s1 ← Array.update s i v
   let i7 ← lift (core.num.U64.wrapping_add rest v)
   ok (i7, s1)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::partial_step]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 307:4-328:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 306:4-327:5 -/
 def poseidon2.baby_bear.w16.partial_step
   (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 16#usize))
   := do
   let i ← lift (UScalar.cast .U64 rc)
   let i1 ← lift (core.num.U64.wrapping_add s0 i)
-  let i2 ← poseidon2.baby_bear.w16.P64
+  let i2 ← solmath_fields.baby_bear.lanes.P64
   let i3 ← i1 % i2
   let x0 ← poseidon2.baby_bear.w16.sbox i3
   let sum ← lift (core.num.U64.wrapping_add rest x0)
@@ -974,7 +1131,7 @@ def poseidon2.baby_bear.w16.partial_step
   ok ((next_s0, next_rest14), s15)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::last_partial_sbox]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 331:4-337:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 330:4-336:5 -/
 def poseidon2.baby_bear.w16.last_partial_sbox
   (s : Array Std.U64 16#usize) (i : Std.Usize) (sum : Std.U64) :
   Result Std.U64
@@ -988,12 +1145,12 @@ def poseidon2.baby_bear.w16.last_partial_sbox
   let i6 ← Array.index_usize a i
   let i7 ← lift (UScalar.cast .U64 i6)
   let i8 ← lift (core.num.U64.wrapping_add i5 i7)
-  let i9 ← poseidon2.baby_bear.w16.P64
+  let i9 ← solmath_fields.baby_bear.lanes.P64
   let i10 ← i8 % i9
   poseidon2.baby_bear.w16.sbox i10
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::last_partial_and_final0_blocks]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 341:4-365:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 340:4-364:5 -/
 def poseidon2.baby_bear.w16.last_partial_and_final0_blocks
   (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) :
   Result (Array Std.U64 16#usize)
@@ -1001,7 +1158,7 @@ def poseidon2.baby_bear.w16.last_partial_and_final0_blocks
   let i ← Array.index_usize poseidon2.baby_bear.w16.INTERNAL 12#usize
   let i1 ← lift (UScalar.cast .U64 i)
   let i2 ← lift (core.num.U64.wrapping_add s0 i1)
-  let i3 ← poseidon2.baby_bear.w16.P64
+  let i3 ← solmath_fields.baby_bear.lanes.P64
   let i4 ← i2 % i3
   let x0 ← poseidon2.baby_bear.w16.sbox i4
   let sum ← lift (core.num.U64.wrapping_add rest x0)
@@ -1034,7 +1191,7 @@ def poseidon2.baby_bear.w16.last_partial_and_final0_blocks
   poseidon2.baby_bear.w16.block4_12 s3 a4 b3 c3 d3
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::cols_to_state]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 371:8-382:9 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 370:8-381:9 -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w16.cols_to_state_loop.body
   (s : Array Std.U64 16#usize)
@@ -1074,7 +1231,7 @@ def poseidon2.baby_bear.w16.cols_to_state_loop.body
   else ok (done state)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::cols_to_state]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 371:8-382:9 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 370:8-381:9 -/
 @[rust_loop]
 def poseidon2.baby_bear.w16.cols_to_state_loop
   (s : Array Std.U64 16#usize)
@@ -1087,7 +1244,7 @@ def poseidon2.baby_bear.w16.cols_to_state_loop
     (state, c)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::cols_to_state]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 369:4-383:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 368:4-382:5 -/
 @[reducible]
 def poseidon2.baby_bear.w16.cols_to_state
   (s : Array Std.U64 16#usize)
@@ -1097,7 +1254,7 @@ def poseidon2.baby_bear.w16.cols_to_state
   poseidon2.baby_bear.w16.cols_to_state_loop s state 0#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::permute_lanes]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 398:8-401:9 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 397:8-400:9 -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w16.permute_lanes_loop.body
   (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (r : Std.Usize)
@@ -1114,7 +1271,7 @@ def poseidon2.baby_bear.w16.permute_lanes_loop.body
   else ok (done (s, s0, rest))
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::permute_lanes]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 398:8-401:9 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 397:8-400:9 -/
 @[rust_loop]
 def poseidon2.baby_bear.w16.permute_lanes_loop
   (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (r : Std.Usize)
@@ -1127,7 +1284,7 @@ def poseidon2.baby_bear.w16.permute_lanes_loop
     (s, s0, rest, r)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::permute_lanes]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 387:4-409:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 386:4-408:5 -/
 def poseidon2.baby_bear.w16.permute_lanes
   (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
   let s1 ← poseidon2.baby_bear.w16.mix_all_cols s
@@ -1158,7 +1315,7 @@ def poseidon2.baby_bear.w16.permute_lanes
   poseidon2.baby_bear.w16.full_sbox_blocks s16 a6
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::permute]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 413:4-418:5
+    Source: 'src/poseidon2/baby_bear.rs', lines 412:4-417:5
     Visibility: public -/
 def poseidon2.baby_bear.w16.permute
   (state : Array solmath_fields.baby_bear.BabyBear 16#usize) :
@@ -1170,7 +1327,7 @@ def poseidon2.baby_bear.w16.permute
   poseidon2.baby_bear.w16.cols_to_state s2 state
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::digest]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 420:4-422:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 419:4-421:5 -/
 def poseidon2.baby_bear.w16.digest
   (st : Array solmath_fields.baby_bear.BabyBear 16#usize) :
   Result (Array solmath_fields.baby_bear.BabyBear 8#usize)
@@ -1186,7 +1343,7 @@ def poseidon2.baby_bear.w16.digest
   ok (Array.make 8#usize [ bb, bb1, bb2, bb3, bb4, bb5, bb6, bb7 ])
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::compress]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 442:8-446:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 441:8-445:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w16.compress_loop.body
@@ -1209,7 +1366,7 @@ def poseidon2.baby_bear.w16.compress_loop.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::compress]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 442:8-446:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 441:8-445:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w16.compress_loop
@@ -1224,7 +1381,7 @@ def poseidon2.baby_bear.w16.compress_loop
     (st, i)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::compress]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 439:4-449:5
+    Source: 'src/poseidon2/baby_bear.rs', lines 438:4-448:5
     Visibility: public -/
 def poseidon2.baby_bear.w16.compress
   (left : Array solmath_fields.baby_bear.BabyBear 8#usize)
@@ -1237,7 +1394,7 @@ def poseidon2.baby_bear.w16.compress
   poseidon2.baby_bear.w16.digest st2
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::hash]: loop body 1:
-    Source: 'src/poseidon2/baby_bear.rs', lines 474:12-478:13
+    Source: 'src/poseidon2/baby_bear.rs', lines 473:12-477:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w16.hash_loop0_loop0.body
@@ -1264,7 +1421,7 @@ def poseidon2.baby_bear.w16.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::hash]: loop 1:
-    Source: 'src/poseidon2/baby_bear.rs', lines 474:12-478:13
+    Source: 'src/poseidon2/baby_bear.rs', lines 473:12-477:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w16.hash_loop0_loop0
@@ -1279,7 +1436,7 @@ def poseidon2.baby_bear.w16.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::hash]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 472:8-480:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 471:8-479:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w16.hash_loop0.body
@@ -1299,7 +1456,7 @@ def poseidon2.baby_bear.w16.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::hash]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 472:8-480:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 471:8-479:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w16.hash_loop0
@@ -1313,7 +1470,7 @@ def poseidon2.baby_bear.w16.hash_loop0
     (st, «at»)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::hash]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 464:4-482:5
+    Source: 'src/poseidon2/baby_bear.rs', lines 463:4-481:5
     Visibility: public -/
 def poseidon2.baby_bear.w16.hash
   (domain : solmath_fields.baby_bear.BabyBear)
@@ -1337,7 +1494,7 @@ def poseidon2.baby_bear.w16.hash
   poseidon2.baby_bear.w16.digest st3
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::leaf]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 501:8-503:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 500:8-502:9
     Visibility: public -/
 def poseidon2.baby_bear.w16.merkle.leaf
   (domain : solmath_fields.baby_bear.BabyBear)
@@ -1347,7 +1504,7 @@ def poseidon2.baby_bear.w16.merkle.leaf
   poseidon2.baby_bear.w16.hash domain input
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::node]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 506:8-508:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 505:8-507:9
     Visibility: public -/
 def poseidon2.baby_bear.w16.merkle.node
   (left : Array solmath_fields.baby_bear.BabyBear 8#usize)
@@ -1357,7 +1514,7 @@ def poseidon2.baby_bear.w16.merkle.node
   poseidon2.baby_bear.w16.compress left right
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::root_from_path]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 517:12-525:13
+    Source: 'src/poseidon2/baby_bear.rs', lines 516:12-524:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w16.merkle.root_from_path_loop.body
@@ -1387,7 +1544,7 @@ def poseidon2.baby_bear.w16.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::root_from_path]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 517:12-525:13
+    Source: 'src/poseidon2/baby_bear.rs', lines 516:12-524:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w16.merkle.root_from_path_loop
@@ -1403,7 +1560,7 @@ def poseidon2.baby_bear.w16.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::root_from_path]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 513:8-527:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 512:8-526:9
     Visibility: public -/
 @[reducible]
 def poseidon2.baby_bear.w16.merkle.root_from_path
@@ -1416,7 +1573,7 @@ def poseidon2.baby_bear.w16.merkle.root_from_path
     0#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::verify_path]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 550:12-557:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 549:12-556:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w16.merkle.verify_path_loop0.body
@@ -1438,7 +1595,7 @@ def poseidon2.baby_bear.w16.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::verify_path]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 550:12-557:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 549:12-556:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w16.merkle.verify_path_loop0
@@ -1453,7 +1610,7 @@ def poseidon2.baby_bear.w16.merkle.verify_path_loop0
     i
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::verify_path]: loop body 1:
-    Source: 'src/poseidon2/baby_bear.rs', lines 550:12-557:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 549:12-556:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w16.merkle.verify_path_loop1.body
@@ -1475,7 +1632,7 @@ def poseidon2.baby_bear.w16.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::verify_path]: loop 1:
-    Source: 'src/poseidon2/baby_bear.rs', lines 550:12-557:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 549:12-556:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w16.merkle.verify_path_loop1
@@ -1490,7 +1647,7 @@ def poseidon2.baby_bear.w16.merkle.verify_path_loop1
     i
 
 /-- [solmath_hash::poseidon2::baby_bear::w16::merkle::verify_path]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 535:8-557:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 534:8-556:9
     Visibility: public -/
 def poseidon2.baby_bear.w16.merkle.verify_path
   (root : Array solmath_fields.baby_bear.BabyBear 8#usize)
@@ -1519,32 +1676,26 @@ def poseidon2.baby_bear.w16.merkle.verify_path
         poseidon2.baby_bear.w16.merkle.root_from_path leaf_digest index path
       poseidon2.baby_bear.w16.merkle.verify_path_loop1 root computed 0#usize
 
-/-- [solmath_hash::poseidon2::baby_bear::w24::P64]
-    Source: 'src/poseidon2/baby_bear.rs', lines 567:4-567:30 -/
-@[global_simps, irreducible]
-def poseidon2.baby_bear.w24.P64 : Result Std.U64 :=
-  ok (UScalar.cast .U64 solmath_fields.baby_bear.P)
-
 /-- [solmath_hash::poseidon2::baby_bear::w24::WIDTH]
-    Source: 'src/poseidon2/baby_bear.rs', lines 570:4-570:32
+    Source: 'src/poseidon2/baby_bear.rs', lines 568:4-568:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w24.WIDTH : Std.Usize := 24#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::RATE]
-    Source: 'src/poseidon2/baby_bear.rs', lines 572:4-572:31
+    Source: 'src/poseidon2/baby_bear.rs', lines 570:4-570:31
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w24.RATE : Std.Usize := 16#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::DIGEST]
-    Source: 'src/poseidon2/baby_bear.rs', lines 574:4-574:32
+    Source: 'src/poseidon2/baby_bear.rs', lines 572:4-572:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w24.DIGEST : Std.Usize := 8#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::INITIAL]
-    Source: 'src/poseidon2/baby_bear.rs', lines 578:4-603:6 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 576:4-601:6 -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w24.INITIAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -1583,7 +1734,7 @@ def poseidon2.baby_bear.w24.INITIAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::FINAL]
-    Source: 'src/poseidon2/baby_bear.rs', lines 605:4-630:6 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 603:4-628:6 -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -1622,7 +1773,7 @@ def poseidon2.baby_bear.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::INTERNAL]
-    Source: 'src/poseidon2/baby_bear.rs', lines 632:4-636:6 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 630:4-634:6 -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w24.INTERNAL : Array Std.U32 21#usize :=
   Array.make 21#usize [
@@ -1635,7 +1786,7 @@ def poseidon2.baby_bear.w24.INTERNAL : Array Std.U32 21#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::DIAG]
-    Source: 'src/poseidon2/baby_bear.rs', lines 639:4-644:6 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 637:4-642:6 -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w24.DIAG : Array Std.U32 24#usize :=
   Array.make 24#usize [
@@ -1647,10 +1798,10 @@ def poseidon2.baby_bear.w24.DIAG : Array Std.U32 24#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::sbox]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 647:4-652:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 645:4-650:5 -/
 def poseidon2.baby_bear.w24.sbox (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
-  let i1 ← poseidon2.baby_bear.w24.P64
+  let i1 ← solmath_fields.baby_bear.lanes.P64
   let x2 ← i % i1
   let i2 ← lift (core.num.U64.wrapping_mul x2 x)
   let x3 ← i2 % i1
@@ -1660,7 +1811,7 @@ def poseidon2.baby_bear.w24.sbox (x : Std.U64) : Result Std.U64 := do
   i4 % i1
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::block4_inline]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 657:4-667:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 655:4-665:5 -/
 def poseidon2.baby_bear.w24.block4_inline
   (s : Array Std.U64 24#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
   (c : Std.U64) (d : Std.U64) :
@@ -1686,7 +1837,7 @@ def poseidon2.baby_bear.w24.block4_inline
   Array.update s3 i8 i7
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::block4_0]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 670:4-672:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 668:4-670:5 -/
 def poseidon2.baby_bear.w24.block4_0
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -1695,7 +1846,7 @@ def poseidon2.baby_bear.w24.block4_0
   poseidon2.baby_bear.w24.block4_inline s 0#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::block4_4]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 675:4-677:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 673:4-675:5 -/
 def poseidon2.baby_bear.w24.block4_4
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -1704,7 +1855,7 @@ def poseidon2.baby_bear.w24.block4_4
   poseidon2.baby_bear.w24.block4_inline s 4#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::block4_8]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 680:4-682:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 678:4-680:5 -/
 def poseidon2.baby_bear.w24.block4_8
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -1713,7 +1864,7 @@ def poseidon2.baby_bear.w24.block4_8
   poseidon2.baby_bear.w24.block4_inline s 8#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::block4_12]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 685:4-687:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 683:4-685:5 -/
 def poseidon2.baby_bear.w24.block4_12
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -1722,7 +1873,7 @@ def poseidon2.baby_bear.w24.block4_12
   poseidon2.baby_bear.w24.block4_inline s 12#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::block4_16]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 690:4-692:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 688:4-690:5 -/
 def poseidon2.baby_bear.w24.block4_16
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -1731,7 +1882,7 @@ def poseidon2.baby_bear.w24.block4_16
   poseidon2.baby_bear.w24.block4_inline s 16#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::block4_20]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 695:4-697:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 693:4-695:5 -/
 def poseidon2.baby_bear.w24.block4_20
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -1740,7 +1891,7 @@ def poseidon2.baby_bear.w24.block4_20
   poseidon2.baby_bear.w24.block4_inline s 20#usize a b c d
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::mix_col]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 700:4-719:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 698:4-717:5 -/
 def poseidon2.baby_bear.w24.mix_col
   (s : Array Std.U64 24#usize) (c : Std.Usize) :
   Result (Array Std.U64 24#usize)
@@ -1780,7 +1931,7 @@ def poseidon2.baby_bear.w24.mix_col
   Array.update s5 i19 i18
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::mix_all_cols]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 722:4-727:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 720:4-725:5 -/
 def poseidon2.baby_bear.w24.mix_all_cols
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
   let s1 ← poseidon2.baby_bear.w24.mix_col s 0#usize
@@ -1789,7 +1940,7 @@ def poseidon2.baby_bear.w24.mix_all_cols
   poseidon2.baby_bear.w24.mix_col s3 3#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::full_sbox_blocks]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 730:4-761:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 728:4-759:5 -/
 def poseidon2.baby_bear.w24.full_sbox_blocks
   (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
   Result (Array Std.U64 24#usize)
@@ -1798,7 +1949,7 @@ def poseidon2.baby_bear.w24.full_sbox_blocks
   let i1 ← Array.index_usize rc 0#usize
   let i2 ← lift (UScalar.cast .U64 i1)
   let i3 ← lift (core.num.U64.wrapping_add i i2)
-  let i4 ← poseidon2.baby_bear.w24.P64
+  let i4 ← solmath_fields.baby_bear.lanes.P64
   let i5 ← i3 % i4
   let a ← poseidon2.baby_bear.w24.sbox i5
   let i6 ← Array.index_usize s 1#usize
@@ -1947,7 +2098,7 @@ def poseidon2.baby_bear.w24.full_sbox_blocks
   poseidon2.baby_bear.w24.block4_20 s5 a5 b5 c5 d5
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::init_blocks]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 765:4-814:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 763:4-812:5 -/
 def poseidon2.baby_bear.w24.init_blocks
   (state : Array solmath_fields.baby_bear.BabyBear 24#usize)
   (s : Array Std.U64 24#usize) :
@@ -2033,7 +2184,7 @@ def poseidon2.baby_bear.w24.init_blocks
   poseidon2.baby_bear.w24.block4_inline s5 20#usize i41 i43 i45 i47
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::col_to_partial_1]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 817:4-847:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 815:4-845:5 -/
 def poseidon2.baby_bear.w24.col_to_partial_1
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -2050,7 +2201,7 @@ def poseidon2.baby_bear.w24.col_to_partial_1
   let i3 ← lift (core.num.U64.wrapping_add i2 x4)
   let sum ← lift (core.num.U64.wrapping_add i3 x5)
   let i4 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i5 ← poseidon2.baby_bear.w24.P64
+  let i5 ← solmath_fields.baby_bear.lanes.P64
   let v0 ← i4 % i5
   let i6 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i6 % i5
@@ -2076,7 +2227,7 @@ def poseidon2.baby_bear.w24.col_to_partial_1
   ok (i15, s6)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::col_to_partial_2]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 850:4-880:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 848:4-878:5 -/
 def poseidon2.baby_bear.w24.col_to_partial_2
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -2093,7 +2244,7 @@ def poseidon2.baby_bear.w24.col_to_partial_2
   let i3 ← lift (core.num.U64.wrapping_add i2 x4)
   let sum ← lift (core.num.U64.wrapping_add i3 x5)
   let i4 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i5 ← poseidon2.baby_bear.w24.P64
+  let i5 ← solmath_fields.baby_bear.lanes.P64
   let v0 ← i4 % i5
   let i6 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i6 % i5
@@ -2119,7 +2270,7 @@ def poseidon2.baby_bear.w24.col_to_partial_2
   ok (i15, s6)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::col_to_partial_3]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 883:4-913:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 881:4-911:5 -/
 def poseidon2.baby_bear.w24.col_to_partial_3
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -2136,7 +2287,7 @@ def poseidon2.baby_bear.w24.col_to_partial_3
   let i3 ← lift (core.num.U64.wrapping_add i2 x4)
   let sum ← lift (core.num.U64.wrapping_add i3 x5)
   let i4 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i5 ← poseidon2.baby_bear.w24.P64
+  let i5 ← solmath_fields.baby_bear.lanes.P64
   let v0 ← i4 % i5
   let i6 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i6 % i5
@@ -2162,7 +2313,7 @@ def poseidon2.baby_bear.w24.col_to_partial_3
   ok (i15, s6)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::cols_to_partial]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 918:4-952:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 916:4-950:5 -/
 def poseidon2.baby_bear.w24.cols_to_partial
   (s : Array Std.U64 24#usize) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -2180,7 +2331,7 @@ def poseidon2.baby_bear.w24.cols_to_partial
   let sum0 ← lift (core.num.U64.wrapping_add i3 x5)
   let s0 ← lift (core.num.U64.wrapping_add x0 sum0)
   let i4 ← lift (core.num.U64.wrapping_add x1 sum0)
-  let i5 ← poseidon2.baby_bear.w24.P64
+  let i5 ← solmath_fields.baby_bear.lanes.P64
   let v1 ← i4 % i5
   let i6 ← lift (core.num.U64.wrapping_add x2 sum0)
   let v2 ← i6 % i5
@@ -2208,7 +2359,7 @@ def poseidon2.baby_bear.w24.cols_to_partial
   ok ((s0, rest), s8)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::partial_lane]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 955:4-959:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 953:4-957:5 -/
 def poseidon2.baby_bear.w24.partial_lane
   (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
   :
@@ -2219,14 +2370,14 @@ def poseidon2.baby_bear.w24.partial_lane
   let i3 ← lift (UScalar.cast .U64 i2)
   let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
   let i5 ← lift (core.num.U64.wrapping_add sum i4)
-  let i6 ← poseidon2.baby_bear.w24.P64
+  let i6 ← solmath_fields.baby_bear.lanes.P64
   let v ← i5 % i6
   let s1 ← Array.update s i v
   let i7 ← lift (core.num.U64.wrapping_add rest v)
   ok (i7, s1)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::partial_lanes_lo]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 962:4-973:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 960:4-971:5 -/
 def poseidon2.baby_bear.w24.partial_lanes_lo
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -2241,7 +2392,7 @@ def poseidon2.baby_bear.w24.partial_lanes_lo
   poseidon2.baby_bear.w24.partial_lane s7 8#usize sum acc6
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::partial_lanes_mid]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 976:4-987:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 974:4-985:5 -/
 def poseidon2.baby_bear.w24.partial_lanes_mid
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -2256,7 +2407,7 @@ def poseidon2.baby_bear.w24.partial_lanes_mid
   poseidon2.baby_bear.w24.partial_lane s7 16#usize sum acc6
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::partial_lanes_hi]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 990:4-1000:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 988:4-998:5 -/
 def poseidon2.baby_bear.w24.partial_lanes_hi
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -2270,14 +2421,14 @@ def poseidon2.baby_bear.w24.partial_lanes_hi
   poseidon2.baby_bear.w24.partial_lane s6 23#usize sum acc5
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::partial_step]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1004:4-1012:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 1002:4-1010:5 -/
 def poseidon2.baby_bear.w24.partial_step
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
   := do
   let i ← lift (UScalar.cast .U64 rc)
   let i1 ← lift (core.num.U64.wrapping_add s0 i)
-  let i2 ← poseidon2.baby_bear.w24.P64
+  let i2 ← solmath_fields.baby_bear.lanes.P64
   let i3 ← i1 % i2
   let x0 ← poseidon2.baby_bear.w24.sbox i3
   let sum ← lift (core.num.U64.wrapping_add rest x0)
@@ -2291,7 +2442,7 @@ def poseidon2.baby_bear.w24.partial_step
   ok ((next_s0, next_rest), s3)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::last_partial_sbox]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1015:4-1021:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 1013:4-1019:5 -/
 def poseidon2.baby_bear.w24.last_partial_sbox
   (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) :
   Result Std.U64
@@ -2305,12 +2456,12 @@ def poseidon2.baby_bear.w24.last_partial_sbox
   let i6 ← Array.index_usize a i
   let i7 ← lift (UScalar.cast .U64 i6)
   let i8 ← lift (core.num.U64.wrapping_add i5 i7)
-  let i9 ← poseidon2.baby_bear.w24.P64
+  let i9 ← solmath_fields.baby_bear.lanes.P64
   let i10 ← i8 % i9
   poseidon2.baby_bear.w24.sbox i10
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::last_partial_and_final0_blocks]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1025:4-1059:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 1023:4-1057:5 -/
 def poseidon2.baby_bear.w24.last_partial_and_final0_blocks
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) :
   Result (Array Std.U64 24#usize)
@@ -2318,7 +2469,7 @@ def poseidon2.baby_bear.w24.last_partial_and_final0_blocks
   let i ← Array.index_usize poseidon2.baby_bear.w24.INTERNAL 20#usize
   let i1 ← lift (UScalar.cast .U64 i)
   let i2 ← lift (core.num.U64.wrapping_add s0 i1)
-  let i3 ← poseidon2.baby_bear.w24.P64
+  let i3 ← solmath_fields.baby_bear.lanes.P64
   let i4 ← i2 % i3
   let x0 ← poseidon2.baby_bear.w24.sbox i4
   let sum ← lift (core.num.U64.wrapping_add rest x0)
@@ -2361,7 +2512,7 @@ def poseidon2.baby_bear.w24.last_partial_and_final0_blocks
   poseidon2.baby_bear.w24.block4_20 s5 a6 b5 c5 d5
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::cols_to_state]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1065:8-1085:9 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 1063:8-1083:9 -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w24.cols_to_state_loop.body
   (s : Array Std.U64 24#usize)
@@ -2415,7 +2566,7 @@ def poseidon2.baby_bear.w24.cols_to_state_loop.body
   else ok (done state)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::cols_to_state]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1065:8-1085:9 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 1063:8-1083:9 -/
 @[rust_loop]
 def poseidon2.baby_bear.w24.cols_to_state_loop
   (s : Array Std.U64 24#usize)
@@ -2428,7 +2579,7 @@ def poseidon2.baby_bear.w24.cols_to_state_loop
     (state, c)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::cols_to_state]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1063:4-1086:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 1061:4-1084:5 -/
 @[reducible]
 def poseidon2.baby_bear.w24.cols_to_state
   (s : Array Std.U64 24#usize)
@@ -2438,7 +2589,7 @@ def poseidon2.baby_bear.w24.cols_to_state
   poseidon2.baby_bear.w24.cols_to_state_loop s state 0#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::permute_lanes]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1090:4-1127:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 1088:4-1125:5 -/
 def poseidon2.baby_bear.w24.permute_lanes
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
   let s1 ← poseidon2.baby_bear.w24.mix_all_cols s
@@ -2526,7 +2677,7 @@ def poseidon2.baby_bear.w24.permute_lanes
   poseidon2.baby_bear.w24.full_sbox_blocks s35 a6
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::permute]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1131:4-1136:5
+    Source: 'src/poseidon2/baby_bear.rs', lines 1129:4-1134:5
     Visibility: public -/
 def poseidon2.baby_bear.w24.permute
   (state : Array solmath_fields.baby_bear.BabyBear 24#usize) :
@@ -2538,7 +2689,7 @@ def poseidon2.baby_bear.w24.permute
   poseidon2.baby_bear.w24.cols_to_state s2 state
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::digest]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1138:4-1140:5 -/
+    Source: 'src/poseidon2/baby_bear.rs', lines 1136:4-1138:5 -/
 def poseidon2.baby_bear.w24.digest
   (st : Array solmath_fields.baby_bear.BabyBear 24#usize) :
   Result (Array solmath_fields.baby_bear.BabyBear 8#usize)
@@ -2554,7 +2705,7 @@ def poseidon2.baby_bear.w24.digest
   ok (Array.make 8#usize [ bb, bb1, bb2, bb3, bb4, bb5, bb6, bb7 ])
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::compress]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1165:8-1169:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1163:8-1167:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w24.compress_loop.body
@@ -2577,7 +2728,7 @@ def poseidon2.baby_bear.w24.compress_loop.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::compress]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1165:8-1169:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1163:8-1167:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w24.compress_loop
@@ -2592,7 +2743,7 @@ def poseidon2.baby_bear.w24.compress_loop
     (st, i)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::compress]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1162:4-1173:5
+    Source: 'src/poseidon2/baby_bear.rs', lines 1160:4-1171:5
     Visibility: public -/
 def poseidon2.baby_bear.w24.compress
   (domain : solmath_fields.baby_bear.BabyBear)
@@ -2607,7 +2758,7 @@ def poseidon2.baby_bear.w24.compress
   poseidon2.baby_bear.w24.digest st3
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::hash]: loop body 1:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1200:12-1204:13
+    Source: 'src/poseidon2/baby_bear.rs', lines 1198:12-1202:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w24.hash_loop0_loop0.body
@@ -2634,7 +2785,7 @@ def poseidon2.baby_bear.w24.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::hash]: loop 1:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1200:12-1204:13
+    Source: 'src/poseidon2/baby_bear.rs', lines 1198:12-1202:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w24.hash_loop0_loop0
@@ -2649,7 +2800,7 @@ def poseidon2.baby_bear.w24.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::hash]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1198:8-1206:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1196:8-1204:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w24.hash_loop0.body
@@ -2669,7 +2820,7 @@ def poseidon2.baby_bear.w24.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::hash]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1198:8-1206:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1196:8-1204:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w24.hash_loop0
@@ -2683,7 +2834,7 @@ def poseidon2.baby_bear.w24.hash_loop0
     (st, «at»)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::hash]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1190:4-1208:5
+    Source: 'src/poseidon2/baby_bear.rs', lines 1188:4-1206:5
     Visibility: public -/
 def poseidon2.baby_bear.w24.hash
   (domain : solmath_fields.baby_bear.BabyBear)
@@ -2707,7 +2858,7 @@ def poseidon2.baby_bear.w24.hash
   poseidon2.baby_bear.w24.digest st3
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::LEAF_DOMAIN]
-    Source: 'src/poseidon2/baby_bear.rs', lines 1220:8-1220:56
+    Source: 'src/poseidon2/baby_bear.rs', lines 1218:8-1218:56
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w24.merkle.LEAF_DOMAIN
@@ -2715,7 +2866,7 @@ def poseidon2.baby_bear.w24.merkle.LEAF_DOMAIN
   solmath_fields.baby_bear.BabyBear.ONE
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::NODE_DOMAIN]
-    Source: 'src/poseidon2/baby_bear.rs', lines 1222:8-1222:62
+    Source: 'src/poseidon2/baby_bear.rs', lines 1220:8-1220:62
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.baby_bear.w24.merkle.NODE_DOMAIN
@@ -2723,7 +2874,7 @@ def poseidon2.baby_bear.w24.merkle.NODE_DOMAIN
   solmath_fields.baby_bear.BabyBear.reduce 2#u64
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::leaf]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1229:8-1231:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1227:8-1229:9
     Visibility: public -/
 def poseidon2.baby_bear.w24.merkle.leaf
   (domain : solmath_fields.baby_bear.BabyBear)
@@ -2733,7 +2884,7 @@ def poseidon2.baby_bear.w24.merkle.leaf
   poseidon2.baby_bear.w24.hash domain input
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::node]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1234:8-1236:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1232:8-1234:9
     Visibility: public -/
 def poseidon2.baby_bear.w24.merkle.node
   (left : Array solmath_fields.baby_bear.BabyBear 8#usize)
@@ -2744,7 +2895,7 @@ def poseidon2.baby_bear.w24.merkle.node
   poseidon2.baby_bear.w24.compress bb left right
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::root_from_path]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1245:12-1253:13
+    Source: 'src/poseidon2/baby_bear.rs', lines 1243:12-1251:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w24.merkle.root_from_path_loop.body
@@ -2774,7 +2925,7 @@ def poseidon2.baby_bear.w24.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::root_from_path]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1245:12-1253:13
+    Source: 'src/poseidon2/baby_bear.rs', lines 1243:12-1251:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w24.merkle.root_from_path_loop
@@ -2790,7 +2941,7 @@ def poseidon2.baby_bear.w24.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::root_from_path]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1241:8-1255:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1239:8-1253:9
     Visibility: public -/
 @[reducible]
 def poseidon2.baby_bear.w24.merkle.root_from_path
@@ -2803,7 +2954,7 @@ def poseidon2.baby_bear.w24.merkle.root_from_path
     0#usize
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::verify_path]: loop body 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1277:12-1284:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1275:12-1282:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w24.merkle.verify_path_loop0.body
@@ -2825,7 +2976,7 @@ def poseidon2.baby_bear.w24.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::verify_path]: loop 0:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1277:12-1284:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1275:12-1282:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w24.merkle.verify_path_loop0
@@ -2840,7 +2991,7 @@ def poseidon2.baby_bear.w24.merkle.verify_path_loop0
     i
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::verify_path]: loop body 1:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1277:12-1284:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1275:12-1282:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.baby_bear.w24.merkle.verify_path_loop1.body
@@ -2862,7 +3013,7 @@ def poseidon2.baby_bear.w24.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::verify_path]: loop 1:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1277:12-1284:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1275:12-1282:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.baby_bear.w24.merkle.verify_path_loop1
@@ -2877,7 +3028,7 @@ def poseidon2.baby_bear.w24.merkle.verify_path_loop1
     i
 
 /-- [solmath_hash::poseidon2::baby_bear::w24::merkle::verify_path]:
-    Source: 'src/poseidon2/baby_bear.rs', lines 1262:8-1284:9
+    Source: 'src/poseidon2/baby_bear.rs', lines 1260:8-1282:9
     Visibility: public -/
 def poseidon2.baby_bear.w24.merkle.verify_path
   (root : Array solmath_fields.baby_bear.BabyBear 8#usize)
@@ -2906,175 +3057,49 @@ def poseidon2.baby_bear.w24.merkle.verify_path
         poseidon2.baby_bear.w24.merkle.root_from_path leaf_digest index path
       poseidon2.baby_bear.w24.merkle.verify_path_loop1 root computed 0#usize
 
-/-- [solmath_hash::poseidon2::goldilocks::EPS]
-    Source: 'src/poseidon2/goldilocks.rs', lines 9:0-9:29 -/
-@[global_simps, irreducible]
-def poseidon2.goldilocks.EPS : Std.U64 := 4294967295#u64
-
-/-- [solmath_hash::poseidon2::goldilocks::add_raw]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 13:0-20:1 -/
-def poseidon2.goldilocks.add_raw
-  (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
-  let t ← lift (core.num.U64.wrapping_sub solmath_fields.goldilocks.P b)
-  if a >= t
-  then ok (core.num.U64.wrapping_sub a t)
-  else ok (core.num.U64.wrapping_add a b)
-
-/-- [solmath_hash::poseidon2::goldilocks::sub_raw]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 24:0-31:1 -/
-def poseidon2.goldilocks.sub_raw
-  (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
-  let d ← lift (core.num.U64.wrapping_sub a b)
-  if a < b
-  then ok (core.num.U64.wrapping_add d solmath_fields.goldilocks.P)
-  else ok d
-
-/-- [solmath_hash::poseidon2::goldilocks::mul_wide]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 35:0-52:1 -/
-def poseidon2.goldilocks.mul_wide
-  (a : Std.U64) (b : Std.U64) : Result (Std.U64 × Std.U64) := do
-  let lo ← lift (core.num.U64.wrapping_mul a b)
-  let a0 ← lift (a &&& poseidon2.goldilocks.EPS)
-  let a1 ← lift (Std.U64.wrapping_shr a 32#u32)
-  let b0 ← lift (b &&& poseidon2.goldilocks.EPS)
-  let b1 ← lift (Std.U64.wrapping_shr b 32#u32)
-  let p00 ← lift (core.num.U64.wrapping_mul a0 b0)
-  let p01 ← lift (core.num.U64.wrapping_mul a0 b1)
-  let p10 ← lift (core.num.U64.wrapping_mul a1 b0)
-  let p11 ← lift (core.num.U64.wrapping_mul a1 b1)
-  let i ← lift (Std.U64.wrapping_shr p00 32#u32)
-  let t ← lift (core.num.U64.wrapping_add p01 i)
-  let m ← lift (core.num.U64.wrapping_add t p10)
-  let i1 ← lift (Std.U64.wrapping_shr m 32#u32)
-  let hi ← lift (core.num.U64.wrapping_add p11 i1)
-  if m < p10
-  then
-    let hi1 ← lift (core.num.U64.wrapping_add hi 4294967296#u64)
-    ok (lo, hi1)
-  else ok (lo, hi)
-
-/-- [solmath_hash::poseidon2::goldilocks::square_wide]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 56:0-65:1 -/
-def poseidon2.goldilocks.square_wide
-  (a : Std.U64) : Result (Std.U64 × Std.U64) := do
-  let lo ← lift (core.num.U64.wrapping_mul a a)
-  let a0 ← lift (a &&& poseidon2.goldilocks.EPS)
-  let a1 ← lift (Std.U64.wrapping_shr a 32#u32)
-  let p00 ← lift (core.num.U64.wrapping_mul a0 a0)
-  let p01 ← lift (core.num.U64.wrapping_mul a0 a1)
-  let p11 ← lift (core.num.U64.wrapping_mul a1 a1)
-  let i ← lift (Std.U64.wrapping_shr p00 33#u32)
-  let i1 ← lift (core.num.U64.wrapping_add p01 i)
-  let i2 ← lift (Std.U64.wrapping_shr i1 31#u32)
-  let hi ← lift (core.num.U64.wrapping_add p11 i2)
-  ok (lo, hi)
-
-/-- [solmath_hash::poseidon2::goldilocks::reduce_wide]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 69:0-89:1 -/
-def poseidon2.goldilocks.reduce_wide
-  (lo : Std.U64) (hi : Std.U64) : Result Std.U64 := do
-  let i ← lift (Std.U64.wrapping_shr hi 32#u32)
-  let i1 ← lift (core.num.U64.wrapping_add hi i)
-  let v ← lift (core.num.U64.wrapping_mul i1 poseidon2.goldilocks.EPS)
-  let z ← lift (core.num.U64.wrapping_add lo v)
-  if v >= solmath_fields.goldilocks.P
-  then
-    if z < v
-    then
-      if z >= solmath_fields.goldilocks.P
-      then ok (core.num.U64.wrapping_add z poseidon2.goldilocks.EPS)
-      else ok z
-    else ok (core.num.U64.wrapping_sub z poseidon2.goldilocks.EPS)
-  else
-    let z1 ←
-      if z < v
-      then ok (core.num.U64.wrapping_add z poseidon2.goldilocks.EPS)
-      else ok z
-    if z1 >= solmath_fields.goldilocks.P
-    then ok (core.num.U64.wrapping_add z1 poseidon2.goldilocks.EPS)
-    else ok z1
-
-/-- [solmath_hash::poseidon2::goldilocks::reduce_wide_lazy]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 93:0-104:1 -/
-def poseidon2.goldilocks.reduce_wide_lazy
-  (lo : Std.U64) (hi : Std.U64) : Result Std.U64 := do
-  let i ← lift (Std.U64.wrapping_shr hi 32#u32)
-  let i1 ← lift (core.num.U64.wrapping_add hi i)
-  let v ← lift (core.num.U64.wrapping_mul i1 poseidon2.goldilocks.EPS)
-  let z ← lift (core.num.U64.wrapping_add lo v)
-  if v >= solmath_fields.goldilocks.P
-  then
-    if z >= v
-    then ok (core.num.U64.wrapping_sub z poseidon2.goldilocks.EPS)
-    else ok z
-  else
-    if z < v
-    then ok (core.num.U64.wrapping_add z poseidon2.goldilocks.EPS)
-    else ok z
-
-/-- [solmath_hash::poseidon2::goldilocks::mul_raw]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 108:0-111:1 -/
-def poseidon2.goldilocks.mul_raw
-  (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
-  let (lo, hi) ← poseidon2.goldilocks.mul_wide a b
-  poseidon2.goldilocks.reduce_wide lo hi
-
-/-- [solmath_hash::poseidon2::goldilocks::mul_lazy]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 115:0-118:1 -/
-def poseidon2.goldilocks.mul_lazy
-  (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
-  let (lo, hi) ← poseidon2.goldilocks.mul_wide a b
-  poseidon2.goldilocks.reduce_wide_lazy lo hi
-
-/-- [solmath_hash::poseidon2::goldilocks::square_lazy]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 122:0-125:1 -/
-def poseidon2.goldilocks.square_lazy (a : Std.U64) : Result Std.U64 := do
-  let (lo, hi) ← poseidon2.goldilocks.square_wide a
-  poseidon2.goldilocks.reduce_wide_lazy lo hi
-
 /-- [solmath_hash::poseidon2::goldilocks::HALF_P_PLUS_1]
-    Source: 'src/poseidon2/goldilocks.rs', lines 131:0-131:49 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 14:0-14:49 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.HALF_P_PLUS_1 : Std.U64 := 9223372034707292161#u64
 
 /-- [solmath_hash::poseidon2::goldilocks::PM1_SHR2]
-    Source: 'src/poseidon2/goldilocks.rs', lines 132:0-132:38 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 15:0-15:38 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.PM1_SHR2 : Result Std.U64 := do
   let i ← solmath_fields.goldilocks.P - 1#u64
   i >>> 2#u32
 
 /-- [solmath_hash::poseidon2::goldilocks::PM1_SHR3]
-    Source: 'src/poseidon2/goldilocks.rs', lines 133:0-133:38 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 16:0-16:38 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.PM1_SHR3 : Result Std.U64 := do
   let i ← solmath_fields.goldilocks.P - 1#u64
   i >>> 3#u32
 
 /-- [solmath_hash::poseidon2::goldilocks::PM1_SHR4]
-    Source: 'src/poseidon2/goldilocks.rs', lines 134:0-134:38 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 17:0-17:38 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.PM1_SHR4 : Result Std.U64 := do
   let i ← solmath_fields.goldilocks.P - 1#u64
   i >>> 4#u32
 
 /-- [solmath_hash::poseidon2::goldilocks::PM1_SHR5]
-    Source: 'src/poseidon2/goldilocks.rs', lines 135:0-135:38 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 18:0-18:38 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.PM1_SHR5 : Result Std.U64 := do
   let i ← solmath_fields.goldilocks.P - 1#u64
   i >>> 5#u32
 
 /-- [solmath_hash::poseidon2::goldilocks::sbox]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 141:0-146:1 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 24:0-29:1 -/
 def poseidon2.goldilocks.sbox (x : Std.U64) : Result Std.U64 := do
-  let x2 ← poseidon2.goldilocks.square_lazy x
-  let x3 ← poseidon2.goldilocks.mul_lazy x2 x
-  let x6 ← poseidon2.goldilocks.square_lazy x3
-  poseidon2.goldilocks.mul_raw x6 x
+  let x2 ← solmath_fields.goldilocks.lanes.square_lazy x
+  let x3 ← solmath_fields.goldilocks.lanes.mul_lazy x2 x
+  let x6 ← solmath_fields.goldilocks.lanes.square_lazy x3
+  solmath_fields.goldilocks.lanes.mul_raw x6 x
 
 /-- [solmath_hash::poseidon2::goldilocks::div2]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 150:0-153:1 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 33:0-36:1 -/
 def poseidon2.goldilocks.div2 (x : Std.U64) : Result Std.U64 := do
   let r ← lift (x &&& 1#u64)
   let i ← lift (Std.U64.wrapping_shr x 1#u32)
@@ -3083,7 +3108,7 @@ def poseidon2.goldilocks.div2 (x : Std.U64) : Result Std.U64 := do
   ok (core.num.U64.wrapping_add i i1)
 
 /-- [solmath_hash::poseidon2::goldilocks::div4]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 157:0-160:1 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 40:0-43:1 -/
 def poseidon2.goldilocks.div4 (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
   let r ← lift (i &&& 3#u64)
@@ -3094,7 +3119,7 @@ def poseidon2.goldilocks.div4 (x : Std.U64) : Result Std.U64 := do
   ok (core.num.U64.wrapping_add i2 i4)
 
 /-- [solmath_hash::poseidon2::goldilocks::div8]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 164:0-167:1 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 47:0-50:1 -/
 def poseidon2.goldilocks.div8 (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
   let r ← lift (i &&& 7#u64)
@@ -3105,7 +3130,7 @@ def poseidon2.goldilocks.div8 (x : Std.U64) : Result Std.U64 := do
   ok (core.num.U64.wrapping_add i2 i4)
 
 /-- [solmath_hash::poseidon2::goldilocks::div16]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 171:0-174:1 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 54:0-57:1 -/
 def poseidon2.goldilocks.div16 (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
   let r ← lift (i &&& 15#u64)
@@ -3116,7 +3141,7 @@ def poseidon2.goldilocks.div16 (x : Std.U64) : Result Std.U64 := do
   ok (core.num.U64.wrapping_add i2 i4)
 
 /-- [solmath_hash::poseidon2::goldilocks::div32]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 178:0-181:1 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 61:0-64:1 -/
 def poseidon2.goldilocks.div32 (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
   let r ← lift (i &&& 31#u64)
@@ -3127,65 +3152,66 @@ def poseidon2.goldilocks.div32 (x : Std.U64) : Result Std.U64 := do
   ok (core.num.U64.wrapping_add i2 i4)
 
 /-- [solmath_hash::poseidon2::goldilocks::div2_32]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 185:0-188:1 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 68:0-71:1 -/
 def poseidon2.goldilocks.div2_32 (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_sub 0#u64 x)
-  let r ← lift (i &&& poseidon2.goldilocks.EPS)
+  let r ← lift (i &&& solmath_fields.goldilocks.lanes.EPS)
   let i1 ← lift (core.num.U64.wrapping_add x r)
   let i2 ← lift (Std.U64.wrapping_shr i1 32#u32)
-  let i3 ← lift (core.num.U64.wrapping_mul r poseidon2.goldilocks.EPS)
+  let i3 ←
+    lift (core.num.U64.wrapping_mul r solmath_fields.goldilocks.lanes.EPS)
   ok (core.num.U64.wrapping_add i2 i3)
 
 /-- [solmath_hash::poseidon2::goldilocks::neg_weak]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 193:0-195:1 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 76:0-78:1 -/
 def poseidon2.goldilocks.neg_weak (x : Std.U64) : Result Std.U64 := do
   ok (core.num.U64.wrapping_sub solmath_fields.goldilocks.P x)
 
 /-- [solmath_hash::poseidon2::goldilocks::block4]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 203:0-221:1 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 86:0-104:1 -/
 def poseidon2.goldilocks.block4
   (a : Std.U64) (b : Std.U64) (c : Std.U64) (d : Std.U64) :
   Result (Array Std.U64 4#usize)
   := do
   let nb ← poseidon2.goldilocks.neg_weak b
   let nd ← poseidon2.goldilocks.neg_weak d
-  let t01 ← poseidon2.goldilocks.sub_raw a nb
-  let t23 ← poseidon2.goldilocks.sub_raw c nd
+  let t01 ← solmath_fields.goldilocks.lanes.sub_raw a nb
+  let t23 ← solmath_fields.goldilocks.lanes.sub_raw c nd
   let n23 ← poseidon2.goldilocks.neg_weak t23
-  let t0123 ← poseidon2.goldilocks.sub_raw t01 n23
-  let t01123 ← poseidon2.goldilocks.sub_raw t0123 nb
-  let t01233 ← poseidon2.goldilocks.sub_raw t0123 nd
+  let t0123 ← solmath_fields.goldilocks.lanes.sub_raw t01 n23
+  let t01123 ← solmath_fields.goldilocks.lanes.sub_raw t0123 nb
+  let t01233 ← solmath_fields.goldilocks.lanes.sub_raw t0123 nd
   let i ← poseidon2.goldilocks.neg_weak c
-  let n2c ← poseidon2.goldilocks.sub_raw i c
+  let n2c ← solmath_fields.goldilocks.lanes.sub_raw i c
   let i1 ← poseidon2.goldilocks.neg_weak a
-  let n2a ← poseidon2.goldilocks.sub_raw i1 a
+  let n2a ← solmath_fields.goldilocks.lanes.sub_raw i1 a
   let i2 ← poseidon2.goldilocks.neg_weak t01
-  let i3 ← poseidon2.goldilocks.sub_raw t01123 i2
-  let i4 ← poseidon2.goldilocks.sub_raw t01123 n2c
-  let i5 ← poseidon2.goldilocks.sub_raw t01233 n23
-  let i6 ← poseidon2.goldilocks.sub_raw t01233 n2a
+  let i3 ← solmath_fields.goldilocks.lanes.sub_raw t01123 i2
+  let i4 ← solmath_fields.goldilocks.lanes.sub_raw t01123 n2c
+  let i5 ← solmath_fields.goldilocks.lanes.sub_raw t01233 n23
+  let i6 ← solmath_fields.goldilocks.lanes.sub_raw t01233 n2a
   ok (Array.make 4#usize [ i3, i4, i5, i6 ])
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::WIDTH]
-    Source: 'src/poseidon2/goldilocks.rs', lines 242:4-242:31
+    Source: 'src/poseidon2/goldilocks.rs', lines 125:4-125:31
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w8.WIDTH : Std.Usize := 8#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::RATE]
-    Source: 'src/poseidon2/goldilocks.rs', lines 244:4-244:30
+    Source: 'src/poseidon2/goldilocks.rs', lines 127:4-127:30
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w8.RATE : Std.Usize := 4#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::DIGEST]
-    Source: 'src/poseidon2/goldilocks.rs', lines 246:4-246:32
+    Source: 'src/poseidon2/goldilocks.rs', lines 129:4-129:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w8.DIGEST : Std.Usize := 4#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::INITIAL]
-    Source: 'src/poseidon2/goldilocks.rs', lines 250:4-291:6 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 133:4-174:6 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w8.INITIAL : Array (Array Std.U64 8#usize) 4#usize :=
   Array.make 4#usize [
@@ -3216,7 +3242,7 @@ def poseidon2.goldilocks.w8.INITIAL : Array (Array Std.U64 8#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::FINAL]
-    Source: 'src/poseidon2/goldilocks.rs', lines 293:4-334:6 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 176:4-217:6 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w8.FINAL : Array (Array Std.U64 8#usize) 4#usize :=
   Array.make 4#usize [
@@ -3247,7 +3273,7 @@ def poseidon2.goldilocks.w8.FINAL : Array (Array Std.U64 8#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::INTERNAL]
-    Source: 'src/poseidon2/goldilocks.rs', lines 336:4-359:6 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 219:4-242:6 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w8.INTERNAL : Array Std.U64 22#usize :=
   Array.make 22#usize [
@@ -3263,7 +3289,7 @@ def poseidon2.goldilocks.w8.INTERNAL : Array Std.U64 22#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::ext_linear]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 362:4-377:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 245:4-260:5 -/
 def poseidon2.goldilocks.w8.ext_linear
   (s : Array Std.U64 8#usize) : Result (Array Std.U64 8#usize) := do
   let i ← Array.index_usize s 0#usize
@@ -3279,38 +3305,38 @@ def poseidon2.goldilocks.w8.ext_linear
   let i8 ← Array.index_usize b0 0#usize
   let i9 ← poseidon2.goldilocks.neg_weak i8
   let i10 ← Array.index_usize b1 0#usize
-  let nsum0 ← poseidon2.goldilocks.sub_raw i9 i10
-  let i11 ← poseidon2.goldilocks.sub_raw i8 nsum0
+  let nsum0 ← solmath_fields.goldilocks.lanes.sub_raw i9 i10
+  let i11 ← solmath_fields.goldilocks.lanes.sub_raw i8 nsum0
   let s1 ← Array.update s 0#usize i11
-  let i12 ← poseidon2.goldilocks.sub_raw i10 nsum0
+  let i12 ← solmath_fields.goldilocks.lanes.sub_raw i10 nsum0
   let s2 ← Array.update s1 4#usize i12
   let i13 ← Array.index_usize b0 1#usize
   let i14 ← poseidon2.goldilocks.neg_weak i13
   let i15 ← Array.index_usize b1 1#usize
-  let nsum1 ← poseidon2.goldilocks.sub_raw i14 i15
-  let i16 ← poseidon2.goldilocks.sub_raw i13 nsum1
+  let nsum1 ← solmath_fields.goldilocks.lanes.sub_raw i14 i15
+  let i16 ← solmath_fields.goldilocks.lanes.sub_raw i13 nsum1
   let s3 ← Array.update s2 1#usize i16
-  let i17 ← poseidon2.goldilocks.sub_raw i15 nsum1
+  let i17 ← solmath_fields.goldilocks.lanes.sub_raw i15 nsum1
   let s4 ← Array.update s3 5#usize i17
   let i18 ← Array.index_usize b0 2#usize
   let i19 ← poseidon2.goldilocks.neg_weak i18
   let i20 ← Array.index_usize b1 2#usize
-  let nsum2 ← poseidon2.goldilocks.sub_raw i19 i20
-  let i21 ← poseidon2.goldilocks.sub_raw i18 nsum2
+  let nsum2 ← solmath_fields.goldilocks.lanes.sub_raw i19 i20
+  let i21 ← solmath_fields.goldilocks.lanes.sub_raw i18 nsum2
   let s5 ← Array.update s4 2#usize i21
-  let i22 ← poseidon2.goldilocks.sub_raw i20 nsum2
+  let i22 ← solmath_fields.goldilocks.lanes.sub_raw i20 nsum2
   let s6 ← Array.update s5 6#usize i22
   let i23 ← Array.index_usize b0 3#usize
   let i24 ← poseidon2.goldilocks.neg_weak i23
   let i25 ← Array.index_usize b1 3#usize
-  let nsum3 ← poseidon2.goldilocks.sub_raw i24 i25
-  let i26 ← poseidon2.goldilocks.sub_raw i23 nsum3
+  let nsum3 ← solmath_fields.goldilocks.lanes.sub_raw i24 i25
+  let i26 ← solmath_fields.goldilocks.lanes.sub_raw i23 nsum3
   let s7 ← Array.update s6 3#usize i26
-  let i27 ← poseidon2.goldilocks.sub_raw i25 nsum3
+  let i27 ← solmath_fields.goldilocks.lanes.sub_raw i25 nsum3
   Array.update s7 7#usize i27
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::full_round]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 382:8-385:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 265:8-268:9 -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.full_round_loop.body
   (rc : Array Std.U64 8#usize) (s : Array Std.U64 8#usize) (i : Std.Usize) :
@@ -3321,7 +3347,7 @@ def poseidon2.goldilocks.w8.full_round_loop.body
   then
     let i1 ← Array.index_usize s i
     let i2 ← Array.index_usize rc i
-    let i3 ← poseidon2.goldilocks.add_raw i1 i2
+    let i3 ← solmath_fields.goldilocks.lanes.add_raw i1 i2
     let i4 ← poseidon2.goldilocks.sbox i3
     let a ← Array.update s i i4
     let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
@@ -3329,7 +3355,7 @@ def poseidon2.goldilocks.w8.full_round_loop.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::full_round]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 382:8-385:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 265:8-268:9 -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.full_round_loop
   (s : Array Std.U64 8#usize) (rc : Array Std.U64 8#usize) (i : Std.Usize) :
@@ -3340,7 +3366,7 @@ def poseidon2.goldilocks.w8.full_round_loop
     (s, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::full_round]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 380:4-387:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 263:4-270:5 -/
 def poseidon2.goldilocks.w8.full_round
   (s : Array Std.U64 8#usize) (rc : Array Std.U64 8#usize) :
   Result (Array Std.U64 8#usize)
@@ -3349,61 +3375,61 @@ def poseidon2.goldilocks.w8.full_round
   poseidon2.goldilocks.w8.ext_linear s1
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::partial_step]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 397:4-436:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 280:4-319:5 -/
 def poseidon2.goldilocks.w8.partial_step
   (s : Array Std.U64 8#usize) (nrest : Std.U64) (rc : Std.U64) :
   Result (Std.U64 × (Array Std.U64 8#usize))
   := do
   let i ← Array.index_usize s 0#usize
-  let i1 ← poseidon2.goldilocks.add_raw i rc
+  let i1 ← solmath_fields.goldilocks.lanes.add_raw i rc
   let x0 ← poseidon2.goldilocks.sbox i1
-  let sum ← poseidon2.goldilocks.sub_raw x0 nrest
-  let m ← poseidon2.goldilocks.sub_raw nrest x0
-  let i2 ← poseidon2.goldilocks.sub_raw sum x0
-  let i3 ← poseidon2.goldilocks.sub_raw i2 x0
+  let sum ← solmath_fields.goldilocks.lanes.sub_raw x0 nrest
+  let m ← solmath_fields.goldilocks.lanes.sub_raw nrest x0
+  let i2 ← solmath_fields.goldilocks.lanes.sub_raw sum x0
+  let i3 ← solmath_fields.goldilocks.lanes.sub_raw i2 x0
   let s1 ← Array.update s 0#usize i3
   let i4 ← Array.index_usize s1 1#usize
-  let v1 ← poseidon2.goldilocks.sub_raw i4 m
+  let v1 ← solmath_fields.goldilocks.lanes.sub_raw i4 m
   let s2 ← Array.update s1 1#usize v1
-  let nr ← poseidon2.goldilocks.sub_raw 0#u64 v1
+  let nr ← solmath_fields.goldilocks.lanes.sub_raw 0#u64 v1
   let s21 ← Array.index_usize s2 2#usize
-  let i5 ← poseidon2.goldilocks.sub_raw m s21
-  let v2 ← poseidon2.goldilocks.sub_raw s21 i5
+  let i5 ← solmath_fields.goldilocks.lanes.sub_raw m s21
+  let v2 ← solmath_fields.goldilocks.lanes.sub_raw s21 i5
   let s3 ← Array.update s2 2#usize v2
-  let nr1 ← poseidon2.goldilocks.sub_raw nr v2
+  let nr1 ← solmath_fields.goldilocks.lanes.sub_raw nr v2
   let i6 ← Array.index_usize s3 3#usize
   let i7 ← poseidon2.goldilocks.div2 i6
-  let v3 ← poseidon2.goldilocks.sub_raw i7 m
+  let v3 ← solmath_fields.goldilocks.lanes.sub_raw i7 m
   let s4 ← Array.update s3 3#usize v3
-  let nr2 ← poseidon2.goldilocks.sub_raw nr1 v3
+  let nr2 ← solmath_fields.goldilocks.lanes.sub_raw nr1 v3
   let s41 ← Array.index_usize s4 4#usize
-  let i8 ← poseidon2.goldilocks.sub_raw m s41
-  let i9 ← poseidon2.goldilocks.sub_raw i8 s41
-  let v4 ← poseidon2.goldilocks.sub_raw s41 i9
+  let i8 ← solmath_fields.goldilocks.lanes.sub_raw m s41
+  let i9 ← solmath_fields.goldilocks.lanes.sub_raw i8 s41
+  let v4 ← solmath_fields.goldilocks.lanes.sub_raw s41 i9
   let s5 ← Array.update s4 4#usize v4
-  let nr3 ← poseidon2.goldilocks.sub_raw nr2 v4
+  let nr3 ← solmath_fields.goldilocks.lanes.sub_raw nr2 v4
   let i10 ← Array.index_usize s5 5#usize
   let i11 ← poseidon2.goldilocks.div2 i10
-  let v5 ← poseidon2.goldilocks.sub_raw sum i11
+  let v5 ← solmath_fields.goldilocks.lanes.sub_raw sum i11
   let s6 ← Array.update s5 5#usize v5
-  let nr4 ← poseidon2.goldilocks.sub_raw nr3 v5
+  let nr4 ← solmath_fields.goldilocks.lanes.sub_raw nr3 v5
   let s61 ← Array.index_usize s6 6#usize
-  let i12 ← poseidon2.goldilocks.sub_raw sum s61
-  let i13 ← poseidon2.goldilocks.sub_raw i12 s61
-  let v6 ← poseidon2.goldilocks.sub_raw i13 s61
+  let i12 ← solmath_fields.goldilocks.lanes.sub_raw sum s61
+  let i13 ← solmath_fields.goldilocks.lanes.sub_raw i12 s61
+  let v6 ← solmath_fields.goldilocks.lanes.sub_raw i13 s61
   let s7 ← Array.update s6 6#usize v6
-  let nr5 ← poseidon2.goldilocks.sub_raw nr4 v6
+  let nr5 ← solmath_fields.goldilocks.lanes.sub_raw nr4 v6
   let s71 ← Array.index_usize s7 7#usize
-  let i14 ← poseidon2.goldilocks.sub_raw sum s71
-  let i15 ← poseidon2.goldilocks.sub_raw i14 s71
-  let i16 ← poseidon2.goldilocks.sub_raw i15 s71
-  let v7 ← poseidon2.goldilocks.sub_raw i16 s71
+  let i14 ← solmath_fields.goldilocks.lanes.sub_raw sum s71
+  let i15 ← solmath_fields.goldilocks.lanes.sub_raw i14 s71
+  let i16 ← solmath_fields.goldilocks.lanes.sub_raw i15 s71
+  let v7 ← solmath_fields.goldilocks.lanes.sub_raw i16 s71
   let s8 ← Array.update s7 7#usize v7
-  let i17 ← poseidon2.goldilocks.sub_raw nr5 v7
+  let i17 ← solmath_fields.goldilocks.lanes.sub_raw nr5 v7
   ok (i17, s8)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::neg_sum_rest]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 443:8-446:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 326:8-329:9 -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.neg_sum_rest_loop.body
   (s : Array Std.U64 8#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -3412,13 +3438,13 @@ def poseidon2.goldilocks.w8.neg_sum_rest_loop.body
   if i < poseidon2.goldilocks.w8.WIDTH
   then
     let i1 ← Array.index_usize s i
-    let nr1 ← poseidon2.goldilocks.sub_raw nr i1
+    let nr1 ← solmath_fields.goldilocks.lanes.sub_raw nr i1
     let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
     ok (cont (nr1, i2))
   else ok (done nr)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::neg_sum_rest]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 443:8-446:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 326:8-329:9 -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.neg_sum_rest_loop
   (s : Array Std.U64 8#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -3429,14 +3455,14 @@ def poseidon2.goldilocks.w8.neg_sum_rest_loop
     (nr, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::neg_sum_rest]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 440:4-448:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 323:4-331:5 -/
 @[reducible]
 def poseidon2.goldilocks.w8.neg_sum_rest
   (s : Array Std.U64 8#usize) : Result Std.U64 := do
   poseidon2.goldilocks.w8.neg_sum_rest_loop s 0#u64 1#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::permute]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 455:8-458:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 338:8-341:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.permute_loop0.body
@@ -3455,7 +3481,7 @@ def poseidon2.goldilocks.w8.permute_loop0.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::permute]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 455:8-458:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 338:8-341:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.permute_loop0
@@ -3468,7 +3494,7 @@ def poseidon2.goldilocks.w8.permute_loop0
     (s, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::permute]: loop body 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 466:8-469:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 349:8-352:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.permute_loop1.body
@@ -3485,7 +3511,7 @@ def poseidon2.goldilocks.w8.permute_loop1.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::permute]: loop 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 466:8-469:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 349:8-352:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.permute_loop1
@@ -3498,7 +3524,7 @@ def poseidon2.goldilocks.w8.permute_loop1
     (s, nrest, r)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::permute]: loop body 2:
-    Source: 'src/poseidon2/goldilocks.rs', lines 475:8-478:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 358:8-361:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.permute_loop2.body
@@ -3511,14 +3537,14 @@ def poseidon2.goldilocks.w8.permute_loop2.body
   if i < poseidon2.goldilocks.w8.WIDTH
   then
     let i1 ← Array.index_usize s i
-    let g ← solmath_fields.goldilocks.Goldilocks.reduce i1
+    let g ← solmath_fields.goldilocks.Goldilocks.from_canonical i1
     let a ← Array.update state i g
     let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
     ok (cont (a, i2))
   else ok (done state)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::permute]: loop 2:
-    Source: 'src/poseidon2/goldilocks.rs', lines 475:8-478:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 358:8-361:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.permute_loop2
@@ -3532,7 +3558,7 @@ def poseidon2.goldilocks.w8.permute_loop2
     (state, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::permute]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 452:4-479:5
+    Source: 'src/poseidon2/goldilocks.rs', lines 335:4-362:5
     Visibility: public -/
 def poseidon2.goldilocks.w8.permute
   (state : Array solmath_fields.goldilocks.Goldilocks 8#usize) :
@@ -3562,7 +3588,7 @@ def poseidon2.goldilocks.w8.permute
   poseidon2.goldilocks.w8.permute_loop2 state s11 0#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::digest]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 481:4-483:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 364:4-366:5 -/
 def poseidon2.goldilocks.w8.digest
   (st : Array solmath_fields.goldilocks.Goldilocks 8#usize) :
   Result (Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -3574,7 +3600,7 @@ def poseidon2.goldilocks.w8.digest
   ok (Array.make 4#usize [ g, g1, g2, g3 ])
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::compress]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 502:8-506:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 385:8-389:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.compress_loop.body
@@ -3597,7 +3623,7 @@ def poseidon2.goldilocks.w8.compress_loop.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::compress]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 502:8-506:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 385:8-389:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.compress_loop
@@ -3612,7 +3638,7 @@ def poseidon2.goldilocks.w8.compress_loop
     (st, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::compress]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 499:4-509:5
+    Source: 'src/poseidon2/goldilocks.rs', lines 382:4-392:5
     Visibility: public -/
 def poseidon2.goldilocks.w8.compress
   (left : Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -3625,7 +3651,7 @@ def poseidon2.goldilocks.w8.compress
   poseidon2.goldilocks.w8.digest st2
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::hash]: loop body 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 534:12-538:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 417:12-421:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.hash_loop0_loop0.body
@@ -3652,7 +3678,7 @@ def poseidon2.goldilocks.w8.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::hash]: loop 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 534:12-538:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 417:12-421:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.hash_loop0_loop0
@@ -3667,7 +3693,7 @@ def poseidon2.goldilocks.w8.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::hash]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 532:8-540:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 415:8-423:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.hash_loop0.body
@@ -3687,7 +3713,7 @@ def poseidon2.goldilocks.w8.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::hash]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 532:8-540:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 415:8-423:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.hash_loop0
@@ -3701,7 +3727,7 @@ def poseidon2.goldilocks.w8.hash_loop0
     (st, «at»)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::hash]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 524:4-542:5
+    Source: 'src/poseidon2/goldilocks.rs', lines 407:4-425:5
     Visibility: public -/
 def poseidon2.goldilocks.w8.hash
   (domain : solmath_fields.goldilocks.Goldilocks)
@@ -3725,7 +3751,7 @@ def poseidon2.goldilocks.w8.hash
   poseidon2.goldilocks.w8.digest st3
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::leaf]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 561:8-563:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 444:8-446:9
     Visibility: public -/
 def poseidon2.goldilocks.w8.merkle.leaf
   (domain : solmath_fields.goldilocks.Goldilocks)
@@ -3735,7 +3761,7 @@ def poseidon2.goldilocks.w8.merkle.leaf
   poseidon2.goldilocks.w8.hash domain input
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::node]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 566:8-568:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 449:8-451:9
     Visibility: public -/
 def poseidon2.goldilocks.w8.merkle.node
   (left : Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -3745,7 +3771,7 @@ def poseidon2.goldilocks.w8.merkle.node
   poseidon2.goldilocks.w8.compress left right
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::root_from_path]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 577:12-585:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 460:12-468:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.merkle.root_from_path_loop.body
@@ -3775,7 +3801,7 @@ def poseidon2.goldilocks.w8.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::root_from_path]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 577:12-585:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 460:12-468:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.merkle.root_from_path_loop
@@ -3791,7 +3817,7 @@ def poseidon2.goldilocks.w8.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::root_from_path]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 573:8-587:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 456:8-470:9
     Visibility: public -/
 @[reducible]
 def poseidon2.goldilocks.w8.merkle.root_from_path
@@ -3804,7 +3830,7 @@ def poseidon2.goldilocks.w8.merkle.root_from_path
     0#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::verify_path]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 610:12-617:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 493:12-500:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.merkle.verify_path_loop0.body
@@ -3826,7 +3852,7 @@ def poseidon2.goldilocks.w8.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::verify_path]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 610:12-617:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 493:12-500:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.merkle.verify_path_loop0
@@ -3841,7 +3867,7 @@ def poseidon2.goldilocks.w8.merkle.verify_path_loop0
     i
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::verify_path]: loop body 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 610:12-617:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 493:12-500:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w8.merkle.verify_path_loop1.body
@@ -3863,7 +3889,7 @@ def poseidon2.goldilocks.w8.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::verify_path]: loop 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 610:12-617:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 493:12-500:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w8.merkle.verify_path_loop1
@@ -3878,7 +3904,7 @@ def poseidon2.goldilocks.w8.merkle.verify_path_loop1
     i
 
 /-- [solmath_hash::poseidon2::goldilocks::w8::merkle::verify_path]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 595:8-617:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 478:8-500:9
     Visibility: public -/
 def poseidon2.goldilocks.w8.merkle.verify_path
   (root : Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -3908,25 +3934,25 @@ def poseidon2.goldilocks.w8.merkle.verify_path
       poseidon2.goldilocks.w8.merkle.verify_path_loop1 root computed 0#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::WIDTH]
-    Source: 'src/poseidon2/goldilocks.rs', lines 630:4-630:32
+    Source: 'src/poseidon2/goldilocks.rs', lines 513:4-513:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w12.WIDTH : Std.Usize := 12#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::RATE]
-    Source: 'src/poseidon2/goldilocks.rs', lines 632:4-632:30
+    Source: 'src/poseidon2/goldilocks.rs', lines 515:4-515:30
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w12.RATE : Std.Usize := 8#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::DIGEST]
-    Source: 'src/poseidon2/goldilocks.rs', lines 634:4-634:32
+    Source: 'src/poseidon2/goldilocks.rs', lines 517:4-517:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w12.DIGEST : Std.Usize := 4#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::INITIAL]
-    Source: 'src/poseidon2/goldilocks.rs', lines 638:4-695:6 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 521:4-578:6 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w12.INITIAL
   : Array (Array Std.U64 12#usize) 4#usize :=
@@ -3966,7 +3992,7 @@ def poseidon2.goldilocks.w12.INITIAL
     ]
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::FINAL]
-    Source: 'src/poseidon2/goldilocks.rs', lines 697:4-754:6 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 580:4-637:6 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w12.FINAL : Array (Array Std.U64 12#usize) 4#usize :=
   Array.make 4#usize [
@@ -4004,7 +4030,7 @@ def poseidon2.goldilocks.w12.FINAL : Array (Array Std.U64 12#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::INTERNAL]
-    Source: 'src/poseidon2/goldilocks.rs', lines 756:4-779:6 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 639:4-662:6 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w12.INTERNAL : Array Std.U64 22#usize :=
   Array.make 22#usize [
@@ -4019,7 +4045,7 @@ def poseidon2.goldilocks.w12.INTERNAL : Array Std.U64 22#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::ext_linear]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 782:4-802:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 665:4-685:5 -/
 def poseidon2.goldilocks.w12.ext_linear
   (s : Array Std.U64 12#usize) : Result (Array Std.U64 12#usize) := do
   let i ← Array.index_usize s 0#usize
@@ -4040,54 +4066,54 @@ def poseidon2.goldilocks.w12.ext_linear
   let i12 ← Array.index_usize b0 0#usize
   let i13 ← poseidon2.goldilocks.neg_weak i12
   let i14 ← Array.index_usize b1 0#usize
-  let i15 ← poseidon2.goldilocks.sub_raw i13 i14
+  let i15 ← solmath_fields.goldilocks.lanes.sub_raw i13 i14
   let i16 ← Array.index_usize b2 0#usize
-  let nsum0 ← poseidon2.goldilocks.sub_raw i15 i16
-  let i17 ← poseidon2.goldilocks.sub_raw i12 nsum0
+  let nsum0 ← solmath_fields.goldilocks.lanes.sub_raw i15 i16
+  let i17 ← solmath_fields.goldilocks.lanes.sub_raw i12 nsum0
   let s1 ← Array.update s 0#usize i17
-  let i18 ← poseidon2.goldilocks.sub_raw i14 nsum0
+  let i18 ← solmath_fields.goldilocks.lanes.sub_raw i14 nsum0
   let s2 ← Array.update s1 4#usize i18
-  let i19 ← poseidon2.goldilocks.sub_raw i16 nsum0
+  let i19 ← solmath_fields.goldilocks.lanes.sub_raw i16 nsum0
   let s3 ← Array.update s2 8#usize i19
   let i20 ← Array.index_usize b0 1#usize
   let i21 ← poseidon2.goldilocks.neg_weak i20
   let i22 ← Array.index_usize b1 1#usize
-  let i23 ← poseidon2.goldilocks.sub_raw i21 i22
+  let i23 ← solmath_fields.goldilocks.lanes.sub_raw i21 i22
   let i24 ← Array.index_usize b2 1#usize
-  let nsum1 ← poseidon2.goldilocks.sub_raw i23 i24
-  let i25 ← poseidon2.goldilocks.sub_raw i20 nsum1
+  let nsum1 ← solmath_fields.goldilocks.lanes.sub_raw i23 i24
+  let i25 ← solmath_fields.goldilocks.lanes.sub_raw i20 nsum1
   let s4 ← Array.update s3 1#usize i25
-  let i26 ← poseidon2.goldilocks.sub_raw i22 nsum1
+  let i26 ← solmath_fields.goldilocks.lanes.sub_raw i22 nsum1
   let s5 ← Array.update s4 5#usize i26
-  let i27 ← poseidon2.goldilocks.sub_raw i24 nsum1
+  let i27 ← solmath_fields.goldilocks.lanes.sub_raw i24 nsum1
   let s6 ← Array.update s5 9#usize i27
   let i28 ← Array.index_usize b0 2#usize
   let i29 ← poseidon2.goldilocks.neg_weak i28
   let i30 ← Array.index_usize b1 2#usize
-  let i31 ← poseidon2.goldilocks.sub_raw i29 i30
+  let i31 ← solmath_fields.goldilocks.lanes.sub_raw i29 i30
   let i32 ← Array.index_usize b2 2#usize
-  let nsum2 ← poseidon2.goldilocks.sub_raw i31 i32
-  let i33 ← poseidon2.goldilocks.sub_raw i28 nsum2
+  let nsum2 ← solmath_fields.goldilocks.lanes.sub_raw i31 i32
+  let i33 ← solmath_fields.goldilocks.lanes.sub_raw i28 nsum2
   let s7 ← Array.update s6 2#usize i33
-  let i34 ← poseidon2.goldilocks.sub_raw i30 nsum2
+  let i34 ← solmath_fields.goldilocks.lanes.sub_raw i30 nsum2
   let s8 ← Array.update s7 6#usize i34
-  let i35 ← poseidon2.goldilocks.sub_raw i32 nsum2
+  let i35 ← solmath_fields.goldilocks.lanes.sub_raw i32 nsum2
   let s9 ← Array.update s8 10#usize i35
   let i36 ← Array.index_usize b0 3#usize
   let i37 ← poseidon2.goldilocks.neg_weak i36
   let i38 ← Array.index_usize b1 3#usize
-  let i39 ← poseidon2.goldilocks.sub_raw i37 i38
+  let i39 ← solmath_fields.goldilocks.lanes.sub_raw i37 i38
   let i40 ← Array.index_usize b2 3#usize
-  let nsum3 ← poseidon2.goldilocks.sub_raw i39 i40
-  let i41 ← poseidon2.goldilocks.sub_raw i36 nsum3
+  let nsum3 ← solmath_fields.goldilocks.lanes.sub_raw i39 i40
+  let i41 ← solmath_fields.goldilocks.lanes.sub_raw i36 nsum3
   let s10 ← Array.update s9 3#usize i41
-  let i42 ← poseidon2.goldilocks.sub_raw i38 nsum3
+  let i42 ← solmath_fields.goldilocks.lanes.sub_raw i38 nsum3
   let s11 ← Array.update s10 7#usize i42
-  let i43 ← poseidon2.goldilocks.sub_raw i40 nsum3
+  let i43 ← solmath_fields.goldilocks.lanes.sub_raw i40 nsum3
   Array.update s11 11#usize i43
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::full_round]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 807:8-810:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 690:8-693:9 -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.full_round_loop.body
   (rc : Array Std.U64 12#usize) (s : Array Std.U64 12#usize) (i : Std.Usize) :
@@ -4098,7 +4124,7 @@ def poseidon2.goldilocks.w12.full_round_loop.body
   then
     let i1 ← Array.index_usize s i
     let i2 ← Array.index_usize rc i
-    let i3 ← poseidon2.goldilocks.add_raw i1 i2
+    let i3 ← solmath_fields.goldilocks.lanes.add_raw i1 i2
     let i4 ← poseidon2.goldilocks.sbox i3
     let a ← Array.update s i i4
     let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
@@ -4106,7 +4132,7 @@ def poseidon2.goldilocks.w12.full_round_loop.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::full_round]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 807:8-810:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 690:8-693:9 -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.full_round_loop
   (s : Array Std.U64 12#usize) (rc : Array Std.U64 12#usize) (i : Std.Usize) :
@@ -4117,7 +4143,7 @@ def poseidon2.goldilocks.w12.full_round_loop
     (s, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::full_round]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 805:4-812:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 688:4-695:5 -/
 def poseidon2.goldilocks.w12.full_round
   (s : Array Std.U64 12#usize) (rc : Array Std.U64 12#usize) :
   Result (Array Std.U64 12#usize)
@@ -4126,83 +4152,83 @@ def poseidon2.goldilocks.w12.full_round
   poseidon2.goldilocks.w12.ext_linear s1
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::partial_step]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 822:4-878:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 705:4-761:5 -/
 def poseidon2.goldilocks.w12.partial_step
   (s : Array Std.U64 12#usize) (nrest : Std.U64) (rc : Std.U64) :
   Result (Std.U64 × (Array Std.U64 12#usize))
   := do
   let i ← Array.index_usize s 0#usize
-  let i1 ← poseidon2.goldilocks.add_raw i rc
+  let i1 ← solmath_fields.goldilocks.lanes.add_raw i rc
   let x0 ← poseidon2.goldilocks.sbox i1
-  let sum ← poseidon2.goldilocks.sub_raw x0 nrest
-  let m ← poseidon2.goldilocks.sub_raw nrest x0
-  let i2 ← poseidon2.goldilocks.sub_raw sum x0
-  let i3 ← poseidon2.goldilocks.sub_raw i2 x0
+  let sum ← solmath_fields.goldilocks.lanes.sub_raw x0 nrest
+  let m ← solmath_fields.goldilocks.lanes.sub_raw nrest x0
+  let i2 ← solmath_fields.goldilocks.lanes.sub_raw sum x0
+  let i3 ← solmath_fields.goldilocks.lanes.sub_raw i2 x0
   let s1 ← Array.update s 0#usize i3
   let i4 ← Array.index_usize s1 1#usize
-  let v1 ← poseidon2.goldilocks.sub_raw i4 m
+  let v1 ← solmath_fields.goldilocks.lanes.sub_raw i4 m
   let s2 ← Array.update s1 1#usize v1
-  let nr ← poseidon2.goldilocks.sub_raw 0#u64 v1
+  let nr ← solmath_fields.goldilocks.lanes.sub_raw 0#u64 v1
   let s21 ← Array.index_usize s2 2#usize
-  let i5 ← poseidon2.goldilocks.sub_raw m s21
-  let v2 ← poseidon2.goldilocks.sub_raw s21 i5
+  let i5 ← solmath_fields.goldilocks.lanes.sub_raw m s21
+  let v2 ← solmath_fields.goldilocks.lanes.sub_raw s21 i5
   let s3 ← Array.update s2 2#usize v2
-  let nr1 ← poseidon2.goldilocks.sub_raw nr v2
+  let nr1 ← solmath_fields.goldilocks.lanes.sub_raw nr v2
   let i6 ← Array.index_usize s3 3#usize
   let i7 ← poseidon2.goldilocks.div2 i6
-  let v3 ← poseidon2.goldilocks.sub_raw i7 m
+  let v3 ← solmath_fields.goldilocks.lanes.sub_raw i7 m
   let s4 ← Array.update s3 3#usize v3
-  let nr2 ← poseidon2.goldilocks.sub_raw nr1 v3
+  let nr2 ← solmath_fields.goldilocks.lanes.sub_raw nr1 v3
   let s41 ← Array.index_usize s4 4#usize
-  let i8 ← poseidon2.goldilocks.sub_raw m s41
-  let i9 ← poseidon2.goldilocks.sub_raw i8 s41
-  let v4 ← poseidon2.goldilocks.sub_raw s41 i9
+  let i8 ← solmath_fields.goldilocks.lanes.sub_raw m s41
+  let i9 ← solmath_fields.goldilocks.lanes.sub_raw i8 s41
+  let v4 ← solmath_fields.goldilocks.lanes.sub_raw s41 i9
   let s5 ← Array.update s4 4#usize v4
-  let nr3 ← poseidon2.goldilocks.sub_raw nr2 v4
+  let nr3 ← solmath_fields.goldilocks.lanes.sub_raw nr2 v4
   let s51 ← Array.index_usize s5 5#usize
-  let i10 ← poseidon2.goldilocks.sub_raw m s51
-  let i11 ← poseidon2.goldilocks.sub_raw i10 s51
-  let i12 ← poseidon2.goldilocks.sub_raw i11 s51
-  let v5 ← poseidon2.goldilocks.sub_raw s51 i12
+  let i10 ← solmath_fields.goldilocks.lanes.sub_raw m s51
+  let i11 ← solmath_fields.goldilocks.lanes.sub_raw i10 s51
+  let i12 ← solmath_fields.goldilocks.lanes.sub_raw i11 s51
+  let v5 ← solmath_fields.goldilocks.lanes.sub_raw s51 i12
   let s6 ← Array.update s5 5#usize v5
-  let nr4 ← poseidon2.goldilocks.sub_raw nr3 v5
+  let nr4 ← solmath_fields.goldilocks.lanes.sub_raw nr3 v5
   let i13 ← Array.index_usize s6 6#usize
   let i14 ← poseidon2.goldilocks.div2 i13
-  let v6 ← poseidon2.goldilocks.sub_raw sum i14
+  let v6 ← solmath_fields.goldilocks.lanes.sub_raw sum i14
   let s7 ← Array.update s6 6#usize v6
-  let nr5 ← poseidon2.goldilocks.sub_raw nr4 v6
+  let nr5 ← solmath_fields.goldilocks.lanes.sub_raw nr4 v6
   let s71 ← Array.index_usize s7 7#usize
-  let i15 ← poseidon2.goldilocks.sub_raw sum s71
-  let i16 ← poseidon2.goldilocks.sub_raw i15 s71
-  let v7 ← poseidon2.goldilocks.sub_raw i16 s71
+  let i15 ← solmath_fields.goldilocks.lanes.sub_raw sum s71
+  let i16 ← solmath_fields.goldilocks.lanes.sub_raw i15 s71
+  let v7 ← solmath_fields.goldilocks.lanes.sub_raw i16 s71
   let s8 ← Array.update s7 7#usize v7
-  let nr6 ← poseidon2.goldilocks.sub_raw nr5 v7
+  let nr6 ← solmath_fields.goldilocks.lanes.sub_raw nr5 v7
   let s81 ← Array.index_usize s8 8#usize
-  let i17 ← poseidon2.goldilocks.sub_raw sum s81
-  let i18 ← poseidon2.goldilocks.sub_raw i17 s81
-  let i19 ← poseidon2.goldilocks.sub_raw i18 s81
-  let v8 ← poseidon2.goldilocks.sub_raw i19 s81
+  let i17 ← solmath_fields.goldilocks.lanes.sub_raw sum s81
+  let i18 ← solmath_fields.goldilocks.lanes.sub_raw i17 s81
+  let i19 ← solmath_fields.goldilocks.lanes.sub_raw i18 s81
+  let v8 ← solmath_fields.goldilocks.lanes.sub_raw i19 s81
   let s9 ← Array.update s8 8#usize v8
-  let nr7 ← poseidon2.goldilocks.sub_raw nr6 v8
+  let nr7 ← solmath_fields.goldilocks.lanes.sub_raw nr6 v8
   let i20 ← Array.index_usize s9 9#usize
   let i21 ← poseidon2.goldilocks.div4 i20
-  let v9 ← poseidon2.goldilocks.sub_raw i21 m
+  let v9 ← solmath_fields.goldilocks.lanes.sub_raw i21 m
   let s10 ← Array.update s9 9#usize v9
-  let nr8 ← poseidon2.goldilocks.sub_raw nr7 v9
+  let nr8 ← solmath_fields.goldilocks.lanes.sub_raw nr7 v9
   let i22 ← Array.index_usize s10 10#usize
   let i23 ← poseidon2.goldilocks.div4 i22
-  let v10 ← poseidon2.goldilocks.sub_raw sum i23
+  let v10 ← solmath_fields.goldilocks.lanes.sub_raw sum i23
   let s11 ← Array.update s10 10#usize v10
-  let nr9 ← poseidon2.goldilocks.sub_raw nr8 v10
+  let nr9 ← solmath_fields.goldilocks.lanes.sub_raw nr8 v10
   let i24 ← Array.index_usize s11 11#usize
   let i25 ← poseidon2.goldilocks.div8 i24
-  let v11 ← poseidon2.goldilocks.sub_raw i25 m
+  let v11 ← solmath_fields.goldilocks.lanes.sub_raw i25 m
   let s12 ← Array.update s11 11#usize v11
-  let i26 ← poseidon2.goldilocks.sub_raw nr9 v11
+  let i26 ← solmath_fields.goldilocks.lanes.sub_raw nr9 v11
   ok (i26, s12)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::neg_sum_rest]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 885:8-888:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 768:8-771:9 -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.neg_sum_rest_loop.body
   (s : Array Std.U64 12#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -4211,13 +4237,13 @@ def poseidon2.goldilocks.w12.neg_sum_rest_loop.body
   if i < poseidon2.goldilocks.w12.WIDTH
   then
     let i1 ← Array.index_usize s i
-    let nr1 ← poseidon2.goldilocks.sub_raw nr i1
+    let nr1 ← solmath_fields.goldilocks.lanes.sub_raw nr i1
     let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
     ok (cont (nr1, i2))
   else ok (done nr)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::neg_sum_rest]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 885:8-888:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 768:8-771:9 -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.neg_sum_rest_loop
   (s : Array Std.U64 12#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -4228,14 +4254,14 @@ def poseidon2.goldilocks.w12.neg_sum_rest_loop
     (nr, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::neg_sum_rest]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 882:4-890:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 765:4-773:5 -/
 @[reducible]
 def poseidon2.goldilocks.w12.neg_sum_rest
   (s : Array Std.U64 12#usize) : Result Std.U64 := do
   poseidon2.goldilocks.w12.neg_sum_rest_loop s 0#u64 1#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::permute]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 897:8-900:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 780:8-783:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.permute_loop0.body
@@ -4254,7 +4280,7 @@ def poseidon2.goldilocks.w12.permute_loop0.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::permute]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 897:8-900:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 780:8-783:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.permute_loop0
@@ -4267,7 +4293,7 @@ def poseidon2.goldilocks.w12.permute_loop0
     (s, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::permute]: loop body 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 908:8-911:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 791:8-794:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.permute_loop1.body
@@ -4284,7 +4310,7 @@ def poseidon2.goldilocks.w12.permute_loop1.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::permute]: loop 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 908:8-911:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 791:8-794:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.permute_loop1
@@ -4297,7 +4323,7 @@ def poseidon2.goldilocks.w12.permute_loop1
     (s, nrest, r)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::permute]: loop body 2:
-    Source: 'src/poseidon2/goldilocks.rs', lines 917:8-920:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 800:8-803:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.permute_loop2.body
@@ -4310,14 +4336,14 @@ def poseidon2.goldilocks.w12.permute_loop2.body
   if i < poseidon2.goldilocks.w12.WIDTH
   then
     let i1 ← Array.index_usize s i
-    let g ← solmath_fields.goldilocks.Goldilocks.reduce i1
+    let g ← solmath_fields.goldilocks.Goldilocks.from_canonical i1
     let a ← Array.update state i g
     let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
     ok (cont (a, i2))
   else ok (done state)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::permute]: loop 2:
-    Source: 'src/poseidon2/goldilocks.rs', lines 917:8-920:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 800:8-803:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.permute_loop2
@@ -4331,7 +4357,7 @@ def poseidon2.goldilocks.w12.permute_loop2
     (state, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::permute]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 894:4-921:5
+    Source: 'src/poseidon2/goldilocks.rs', lines 777:4-804:5
     Visibility: public -/
 def poseidon2.goldilocks.w12.permute
   (state : Array solmath_fields.goldilocks.Goldilocks 12#usize) :
@@ -4361,7 +4387,7 @@ def poseidon2.goldilocks.w12.permute
   poseidon2.goldilocks.w12.permute_loop2 state s11 0#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::digest]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 923:4-925:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 806:4-808:5 -/
 def poseidon2.goldilocks.w12.digest
   (st : Array solmath_fields.goldilocks.Goldilocks 12#usize) :
   Result (Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -4373,7 +4399,7 @@ def poseidon2.goldilocks.w12.digest
   ok (Array.make 4#usize [ g, g1, g2, g3 ])
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::compress]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 944:8-948:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 827:8-831:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.compress_loop.body
@@ -4396,7 +4422,7 @@ def poseidon2.goldilocks.w12.compress_loop.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::compress]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 944:8-948:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 827:8-831:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.compress_loop
@@ -4411,7 +4437,7 @@ def poseidon2.goldilocks.w12.compress_loop
     (st, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::compress]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 941:4-952:5
+    Source: 'src/poseidon2/goldilocks.rs', lines 824:4-835:5
     Visibility: public -/
 def poseidon2.goldilocks.w12.compress
   (domain : solmath_fields.goldilocks.Goldilocks)
@@ -4426,7 +4452,7 @@ def poseidon2.goldilocks.w12.compress
   poseidon2.goldilocks.w12.digest st3
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::hash]: loop body 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 968:12-972:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 851:12-855:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.hash_loop0_loop0.body
@@ -4453,7 +4479,7 @@ def poseidon2.goldilocks.w12.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::hash]: loop 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 968:12-972:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 851:12-855:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.hash_loop0_loop0
@@ -4468,7 +4494,7 @@ def poseidon2.goldilocks.w12.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::hash]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 966:8-974:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 849:8-857:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.hash_loop0.body
@@ -4488,7 +4514,7 @@ def poseidon2.goldilocks.w12.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::hash]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 966:8-974:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 849:8-857:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.hash_loop0
@@ -4502,7 +4528,7 @@ def poseidon2.goldilocks.w12.hash_loop0
     (st, «at»)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::hash]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 958:4-976:5
+    Source: 'src/poseidon2/goldilocks.rs', lines 841:4-859:5
     Visibility: public -/
 def poseidon2.goldilocks.w12.hash
   (domain : solmath_fields.goldilocks.Goldilocks)
@@ -4527,7 +4553,7 @@ def poseidon2.goldilocks.w12.hash
   poseidon2.goldilocks.w12.digest st3
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::LEAF_DOMAIN]
-    Source: 'src/poseidon2/goldilocks.rs', lines 988:8-988:60
+    Source: 'src/poseidon2/goldilocks.rs', lines 871:8-871:60
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w12.merkle.LEAF_DOMAIN
@@ -4535,7 +4561,7 @@ def poseidon2.goldilocks.w12.merkle.LEAF_DOMAIN
   solmath_fields.goldilocks.Goldilocks.ONE
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::NODE_DOMAIN]
-    Source: 'src/poseidon2/goldilocks.rs', lines 990:8-990:66
+    Source: 'src/poseidon2/goldilocks.rs', lines 873:8-873:66
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w12.merkle.NODE_DOMAIN
@@ -4543,7 +4569,7 @@ def poseidon2.goldilocks.w12.merkle.NODE_DOMAIN
   solmath_fields.goldilocks.Goldilocks.reduce 2#u64
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::leaf]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 997:8-999:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 880:8-882:9
     Visibility: public -/
 def poseidon2.goldilocks.w12.merkle.leaf
   (domain : solmath_fields.goldilocks.Goldilocks)
@@ -4553,7 +4579,7 @@ def poseidon2.goldilocks.w12.merkle.leaf
   poseidon2.goldilocks.w12.hash domain input
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::node]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1002:8-1004:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 885:8-887:9
     Visibility: public -/
 def poseidon2.goldilocks.w12.merkle.node
   (left : Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -4564,7 +4590,7 @@ def poseidon2.goldilocks.w12.merkle.node
   poseidon2.goldilocks.w12.compress g left right
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::root_from_path]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1013:12-1021:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 896:12-904:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.merkle.root_from_path_loop.body
@@ -4594,7 +4620,7 @@ def poseidon2.goldilocks.w12.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::root_from_path]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1013:12-1021:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 896:12-904:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.merkle.root_from_path_loop
@@ -4610,7 +4636,7 @@ def poseidon2.goldilocks.w12.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::root_from_path]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1009:8-1023:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 892:8-906:9
     Visibility: public -/
 @[reducible]
 def poseidon2.goldilocks.w12.merkle.root_from_path
@@ -4623,7 +4649,7 @@ def poseidon2.goldilocks.w12.merkle.root_from_path
     0#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::verify_path]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1045:12-1052:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 928:12-935:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.merkle.verify_path_loop0.body
@@ -4645,7 +4671,7 @@ def poseidon2.goldilocks.w12.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::verify_path]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1045:12-1052:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 928:12-935:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.merkle.verify_path_loop0
@@ -4660,7 +4686,7 @@ def poseidon2.goldilocks.w12.merkle.verify_path_loop0
     i
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::verify_path]: loop body 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1045:12-1052:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 928:12-935:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w12.merkle.verify_path_loop1.body
@@ -4682,7 +4708,7 @@ def poseidon2.goldilocks.w12.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::verify_path]: loop 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1045:12-1052:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 928:12-935:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w12.merkle.verify_path_loop1
@@ -4697,7 +4723,7 @@ def poseidon2.goldilocks.w12.merkle.verify_path_loop1
     i
 
 /-- [solmath_hash::poseidon2::goldilocks::w12::merkle::verify_path]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1030:8-1052:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 913:8-935:9
     Visibility: public -/
 def poseidon2.goldilocks.w12.merkle.verify_path
   (root : Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -4727,25 +4753,25 @@ def poseidon2.goldilocks.w12.merkle.verify_path
       poseidon2.goldilocks.w12.merkle.verify_path_loop1 root computed 0#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::WIDTH]
-    Source: 'src/poseidon2/goldilocks.rs', lines 1065:4-1065:32
+    Source: 'src/poseidon2/goldilocks.rs', lines 948:4-948:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w16.WIDTH : Std.Usize := 16#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::RATE]
-    Source: 'src/poseidon2/goldilocks.rs', lines 1067:4-1067:31
+    Source: 'src/poseidon2/goldilocks.rs', lines 950:4-950:31
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w16.RATE : Std.Usize := 12#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::DIGEST]
-    Source: 'src/poseidon2/goldilocks.rs', lines 1069:4-1069:32
+    Source: 'src/poseidon2/goldilocks.rs', lines 952:4-952:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w16.DIGEST : Std.Usize := 4#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::INITIAL]
-    Source: 'src/poseidon2/goldilocks.rs', lines 1073:4-1146:6 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 956:4-1029:6 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w16.INITIAL
   : Array (Array Std.U64 16#usize) 4#usize :=
@@ -4793,7 +4819,7 @@ def poseidon2.goldilocks.w16.INITIAL
     ]
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::FINAL]
-    Source: 'src/poseidon2/goldilocks.rs', lines 1148:4-1221:6 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1031:4-1104:6 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w16.FINAL : Array (Array Std.U64 16#usize) 4#usize :=
   Array.make 4#usize [
@@ -4839,7 +4865,7 @@ def poseidon2.goldilocks.w16.FINAL : Array (Array Std.U64 16#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::INTERNAL]
-    Source: 'src/poseidon2/goldilocks.rs', lines 1223:4-1246:6 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1106:4-1129:6 -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w16.INTERNAL : Array Std.U64 22#usize :=
   Array.make 22#usize [
@@ -4855,7 +4881,7 @@ def poseidon2.goldilocks.w16.INTERNAL : Array Std.U64 22#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::ext_linear]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1249:4-1274:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1132:4-1157:5 -/
 def poseidon2.goldilocks.w16.ext_linear
   (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
   let i ← Array.index_usize s 0#usize
@@ -4881,70 +4907,70 @@ def poseidon2.goldilocks.w16.ext_linear
   let i16 ← Array.index_usize b0 0#usize
   let i17 ← poseidon2.goldilocks.neg_weak i16
   let i18 ← Array.index_usize b1 0#usize
-  let i19 ← poseidon2.goldilocks.sub_raw i17 i18
+  let i19 ← solmath_fields.goldilocks.lanes.sub_raw i17 i18
   let i20 ← Array.index_usize b2 0#usize
-  let i21 ← poseidon2.goldilocks.sub_raw i19 i20
+  let i21 ← solmath_fields.goldilocks.lanes.sub_raw i19 i20
   let i22 ← Array.index_usize b3 0#usize
-  let nsum0 ← poseidon2.goldilocks.sub_raw i21 i22
-  let i23 ← poseidon2.goldilocks.sub_raw i16 nsum0
+  let nsum0 ← solmath_fields.goldilocks.lanes.sub_raw i21 i22
+  let i23 ← solmath_fields.goldilocks.lanes.sub_raw i16 nsum0
   let s1 ← Array.update s 0#usize i23
-  let i24 ← poseidon2.goldilocks.sub_raw i18 nsum0
+  let i24 ← solmath_fields.goldilocks.lanes.sub_raw i18 nsum0
   let s2 ← Array.update s1 4#usize i24
-  let i25 ← poseidon2.goldilocks.sub_raw i20 nsum0
+  let i25 ← solmath_fields.goldilocks.lanes.sub_raw i20 nsum0
   let s3 ← Array.update s2 8#usize i25
-  let i26 ← poseidon2.goldilocks.sub_raw i22 nsum0
+  let i26 ← solmath_fields.goldilocks.lanes.sub_raw i22 nsum0
   let s4 ← Array.update s3 12#usize i26
   let i27 ← Array.index_usize b0 1#usize
   let i28 ← poseidon2.goldilocks.neg_weak i27
   let i29 ← Array.index_usize b1 1#usize
-  let i30 ← poseidon2.goldilocks.sub_raw i28 i29
+  let i30 ← solmath_fields.goldilocks.lanes.sub_raw i28 i29
   let i31 ← Array.index_usize b2 1#usize
-  let i32 ← poseidon2.goldilocks.sub_raw i30 i31
+  let i32 ← solmath_fields.goldilocks.lanes.sub_raw i30 i31
   let i33 ← Array.index_usize b3 1#usize
-  let nsum1 ← poseidon2.goldilocks.sub_raw i32 i33
-  let i34 ← poseidon2.goldilocks.sub_raw i27 nsum1
+  let nsum1 ← solmath_fields.goldilocks.lanes.sub_raw i32 i33
+  let i34 ← solmath_fields.goldilocks.lanes.sub_raw i27 nsum1
   let s5 ← Array.update s4 1#usize i34
-  let i35 ← poseidon2.goldilocks.sub_raw i29 nsum1
+  let i35 ← solmath_fields.goldilocks.lanes.sub_raw i29 nsum1
   let s6 ← Array.update s5 5#usize i35
-  let i36 ← poseidon2.goldilocks.sub_raw i31 nsum1
+  let i36 ← solmath_fields.goldilocks.lanes.sub_raw i31 nsum1
   let s7 ← Array.update s6 9#usize i36
-  let i37 ← poseidon2.goldilocks.sub_raw i33 nsum1
+  let i37 ← solmath_fields.goldilocks.lanes.sub_raw i33 nsum1
   let s8 ← Array.update s7 13#usize i37
   let i38 ← Array.index_usize b0 2#usize
   let i39 ← poseidon2.goldilocks.neg_weak i38
   let i40 ← Array.index_usize b1 2#usize
-  let i41 ← poseidon2.goldilocks.sub_raw i39 i40
+  let i41 ← solmath_fields.goldilocks.lanes.sub_raw i39 i40
   let i42 ← Array.index_usize b2 2#usize
-  let i43 ← poseidon2.goldilocks.sub_raw i41 i42
+  let i43 ← solmath_fields.goldilocks.lanes.sub_raw i41 i42
   let i44 ← Array.index_usize b3 2#usize
-  let nsum2 ← poseidon2.goldilocks.sub_raw i43 i44
-  let i45 ← poseidon2.goldilocks.sub_raw i38 nsum2
+  let nsum2 ← solmath_fields.goldilocks.lanes.sub_raw i43 i44
+  let i45 ← solmath_fields.goldilocks.lanes.sub_raw i38 nsum2
   let s9 ← Array.update s8 2#usize i45
-  let i46 ← poseidon2.goldilocks.sub_raw i40 nsum2
+  let i46 ← solmath_fields.goldilocks.lanes.sub_raw i40 nsum2
   let s10 ← Array.update s9 6#usize i46
-  let i47 ← poseidon2.goldilocks.sub_raw i42 nsum2
+  let i47 ← solmath_fields.goldilocks.lanes.sub_raw i42 nsum2
   let s11 ← Array.update s10 10#usize i47
-  let i48 ← poseidon2.goldilocks.sub_raw i44 nsum2
+  let i48 ← solmath_fields.goldilocks.lanes.sub_raw i44 nsum2
   let s12 ← Array.update s11 14#usize i48
   let i49 ← Array.index_usize b0 3#usize
   let i50 ← poseidon2.goldilocks.neg_weak i49
   let i51 ← Array.index_usize b1 3#usize
-  let i52 ← poseidon2.goldilocks.sub_raw i50 i51
+  let i52 ← solmath_fields.goldilocks.lanes.sub_raw i50 i51
   let i53 ← Array.index_usize b2 3#usize
-  let i54 ← poseidon2.goldilocks.sub_raw i52 i53
+  let i54 ← solmath_fields.goldilocks.lanes.sub_raw i52 i53
   let i55 ← Array.index_usize b3 3#usize
-  let nsum3 ← poseidon2.goldilocks.sub_raw i54 i55
-  let i56 ← poseidon2.goldilocks.sub_raw i49 nsum3
+  let nsum3 ← solmath_fields.goldilocks.lanes.sub_raw i54 i55
+  let i56 ← solmath_fields.goldilocks.lanes.sub_raw i49 nsum3
   let s13 ← Array.update s12 3#usize i56
-  let i57 ← poseidon2.goldilocks.sub_raw i51 nsum3
+  let i57 ← solmath_fields.goldilocks.lanes.sub_raw i51 nsum3
   let s14 ← Array.update s13 7#usize i57
-  let i58 ← poseidon2.goldilocks.sub_raw i53 nsum3
+  let i58 ← solmath_fields.goldilocks.lanes.sub_raw i53 nsum3
   let s15 ← Array.update s14 11#usize i58
-  let i59 ← poseidon2.goldilocks.sub_raw i55 nsum3
+  let i59 ← solmath_fields.goldilocks.lanes.sub_raw i55 nsum3
   Array.update s15 15#usize i59
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::full_round]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1279:8-1282:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1162:8-1165:9 -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.full_round_loop.body
   (rc : Array Std.U64 16#usize) (s : Array Std.U64 16#usize) (i : Std.Usize) :
@@ -4955,7 +4981,7 @@ def poseidon2.goldilocks.w16.full_round_loop.body
   then
     let i1 ← Array.index_usize s i
     let i2 ← Array.index_usize rc i
-    let i3 ← poseidon2.goldilocks.add_raw i1 i2
+    let i3 ← solmath_fields.goldilocks.lanes.add_raw i1 i2
     let i4 ← poseidon2.goldilocks.sbox i3
     let a ← Array.update s i i4
     let i5 ← lift (core.num.Usize.wrapping_add i 1#usize)
@@ -4963,7 +4989,7 @@ def poseidon2.goldilocks.w16.full_round_loop.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::full_round]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1279:8-1282:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1162:8-1165:9 -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.full_round_loop
   (s : Array Std.U64 16#usize) (rc : Array Std.U64 16#usize) (i : Std.Usize) :
@@ -4974,7 +5000,7 @@ def poseidon2.goldilocks.w16.full_round_loop
     (s, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::full_round]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1277:4-1284:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1160:4-1167:5 -/
 def poseidon2.goldilocks.w16.full_round
   (s : Array Std.U64 16#usize) (rc : Array Std.U64 16#usize) :
   Result (Array Std.U64 16#usize)
@@ -4983,103 +5009,103 @@ def poseidon2.goldilocks.w16.full_round
   poseidon2.goldilocks.w16.ext_linear s1
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::partial_step]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1294:4-1366:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1177:4-1249:5 -/
 def poseidon2.goldilocks.w16.partial_step
   (s : Array Std.U64 16#usize) (nrest : Std.U64) (rc : Std.U64) :
   Result (Std.U64 × (Array Std.U64 16#usize))
   := do
   let i ← Array.index_usize s 0#usize
-  let i1 ← poseidon2.goldilocks.add_raw i rc
+  let i1 ← solmath_fields.goldilocks.lanes.add_raw i rc
   let x0 ← poseidon2.goldilocks.sbox i1
-  let sum ← poseidon2.goldilocks.sub_raw x0 nrest
-  let m ← poseidon2.goldilocks.sub_raw nrest x0
-  let i2 ← poseidon2.goldilocks.sub_raw sum x0
-  let i3 ← poseidon2.goldilocks.sub_raw i2 x0
+  let sum ← solmath_fields.goldilocks.lanes.sub_raw x0 nrest
+  let m ← solmath_fields.goldilocks.lanes.sub_raw nrest x0
+  let i2 ← solmath_fields.goldilocks.lanes.sub_raw sum x0
+  let i3 ← solmath_fields.goldilocks.lanes.sub_raw i2 x0
   let s1 ← Array.update s 0#usize i3
   let i4 ← Array.index_usize s1 1#usize
-  let v1 ← poseidon2.goldilocks.sub_raw i4 m
+  let v1 ← solmath_fields.goldilocks.lanes.sub_raw i4 m
   let s2 ← Array.update s1 1#usize v1
-  let nr ← poseidon2.goldilocks.sub_raw 0#u64 v1
+  let nr ← solmath_fields.goldilocks.lanes.sub_raw 0#u64 v1
   let s21 ← Array.index_usize s2 2#usize
-  let i5 ← poseidon2.goldilocks.sub_raw m s21
-  let v2 ← poseidon2.goldilocks.sub_raw s21 i5
+  let i5 ← solmath_fields.goldilocks.lanes.sub_raw m s21
+  let v2 ← solmath_fields.goldilocks.lanes.sub_raw s21 i5
   let s3 ← Array.update s2 2#usize v2
-  let nr1 ← poseidon2.goldilocks.sub_raw nr v2
+  let nr1 ← solmath_fields.goldilocks.lanes.sub_raw nr v2
   let i6 ← Array.index_usize s3 3#usize
   let i7 ← poseidon2.goldilocks.div2 i6
-  let v3 ← poseidon2.goldilocks.sub_raw i7 m
+  let v3 ← solmath_fields.goldilocks.lanes.sub_raw i7 m
   let s4 ← Array.update s3 3#usize v3
-  let nr2 ← poseidon2.goldilocks.sub_raw nr1 v3
+  let nr2 ← solmath_fields.goldilocks.lanes.sub_raw nr1 v3
   let s41 ← Array.index_usize s4 4#usize
-  let i8 ← poseidon2.goldilocks.sub_raw m s41
-  let i9 ← poseidon2.goldilocks.sub_raw i8 s41
-  let v4 ← poseidon2.goldilocks.sub_raw s41 i9
+  let i8 ← solmath_fields.goldilocks.lanes.sub_raw m s41
+  let i9 ← solmath_fields.goldilocks.lanes.sub_raw i8 s41
+  let v4 ← solmath_fields.goldilocks.lanes.sub_raw s41 i9
   let s5 ← Array.update s4 4#usize v4
-  let nr3 ← poseidon2.goldilocks.sub_raw nr2 v4
+  let nr3 ← solmath_fields.goldilocks.lanes.sub_raw nr2 v4
   let s51 ← Array.index_usize s5 5#usize
-  let i10 ← poseidon2.goldilocks.sub_raw m s51
-  let i11 ← poseidon2.goldilocks.sub_raw i10 s51
-  let i12 ← poseidon2.goldilocks.sub_raw i11 s51
-  let v5 ← poseidon2.goldilocks.sub_raw s51 i12
+  let i10 ← solmath_fields.goldilocks.lanes.sub_raw m s51
+  let i11 ← solmath_fields.goldilocks.lanes.sub_raw i10 s51
+  let i12 ← solmath_fields.goldilocks.lanes.sub_raw i11 s51
+  let v5 ← solmath_fields.goldilocks.lanes.sub_raw s51 i12
   let s6 ← Array.update s5 5#usize v5
-  let nr4 ← poseidon2.goldilocks.sub_raw nr3 v5
+  let nr4 ← solmath_fields.goldilocks.lanes.sub_raw nr3 v5
   let i13 ← Array.index_usize s6 6#usize
   let i14 ← poseidon2.goldilocks.div2 i13
-  let v6 ← poseidon2.goldilocks.sub_raw sum i14
+  let v6 ← solmath_fields.goldilocks.lanes.sub_raw sum i14
   let s7 ← Array.update s6 6#usize v6
-  let nr5 ← poseidon2.goldilocks.sub_raw nr4 v6
+  let nr5 ← solmath_fields.goldilocks.lanes.sub_raw nr4 v6
   let s71 ← Array.index_usize s7 7#usize
-  let i15 ← poseidon2.goldilocks.sub_raw sum s71
-  let i16 ← poseidon2.goldilocks.sub_raw i15 s71
-  let v7 ← poseidon2.goldilocks.sub_raw i16 s71
+  let i15 ← solmath_fields.goldilocks.lanes.sub_raw sum s71
+  let i16 ← solmath_fields.goldilocks.lanes.sub_raw i15 s71
+  let v7 ← solmath_fields.goldilocks.lanes.sub_raw i16 s71
   let s8 ← Array.update s7 7#usize v7
-  let nr6 ← poseidon2.goldilocks.sub_raw nr5 v7
+  let nr6 ← solmath_fields.goldilocks.lanes.sub_raw nr5 v7
   let s81 ← Array.index_usize s8 8#usize
-  let i17 ← poseidon2.goldilocks.sub_raw sum s81
-  let i18 ← poseidon2.goldilocks.sub_raw i17 s81
-  let i19 ← poseidon2.goldilocks.sub_raw i18 s81
-  let v8 ← poseidon2.goldilocks.sub_raw i19 s81
+  let i17 ← solmath_fields.goldilocks.lanes.sub_raw sum s81
+  let i18 ← solmath_fields.goldilocks.lanes.sub_raw i17 s81
+  let i19 ← solmath_fields.goldilocks.lanes.sub_raw i18 s81
+  let v8 ← solmath_fields.goldilocks.lanes.sub_raw i19 s81
   let s9 ← Array.update s8 8#usize v8
-  let nr7 ← poseidon2.goldilocks.sub_raw nr6 v8
+  let nr7 ← solmath_fields.goldilocks.lanes.sub_raw nr6 v8
   let i20 ← Array.index_usize s9 9#usize
   let i21 ← poseidon2.goldilocks.div8 i20
-  let v9 ← poseidon2.goldilocks.sub_raw i21 m
+  let v9 ← solmath_fields.goldilocks.lanes.sub_raw i21 m
   let s10 ← Array.update s9 9#usize v9
-  let nr8 ← poseidon2.goldilocks.sub_raw nr7 v9
+  let nr8 ← solmath_fields.goldilocks.lanes.sub_raw nr7 v9
   let i22 ← Array.index_usize s10 10#usize
   let i23 ← poseidon2.goldilocks.div16 i22
-  let v10 ← poseidon2.goldilocks.sub_raw i23 m
+  let v10 ← solmath_fields.goldilocks.lanes.sub_raw i23 m
   let s11 ← Array.update s10 10#usize v10
-  let nr9 ← poseidon2.goldilocks.sub_raw nr8 v10
+  let nr9 ← solmath_fields.goldilocks.lanes.sub_raw nr8 v10
   let i24 ← Array.index_usize s11 11#usize
   let i25 ← poseidon2.goldilocks.div32 i24
-  let v11 ← poseidon2.goldilocks.sub_raw i25 m
+  let v11 ← solmath_fields.goldilocks.lanes.sub_raw i25 m
   let s12 ← Array.update s11 11#usize v11
-  let nr10 ← poseidon2.goldilocks.sub_raw nr9 v11
+  let nr10 ← solmath_fields.goldilocks.lanes.sub_raw nr9 v11
   let i26 ← Array.index_usize s12 12#usize
   let i27 ← poseidon2.goldilocks.div8 i26
-  let v12 ← poseidon2.goldilocks.sub_raw sum i27
+  let v12 ← solmath_fields.goldilocks.lanes.sub_raw sum i27
   let s13 ← Array.update s12 12#usize v12
-  let nr11 ← poseidon2.goldilocks.sub_raw nr10 v12
+  let nr11 ← solmath_fields.goldilocks.lanes.sub_raw nr10 v12
   let i28 ← Array.index_usize s13 13#usize
   let i29 ← poseidon2.goldilocks.div16 i28
-  let v13 ← poseidon2.goldilocks.sub_raw sum i29
+  let v13 ← solmath_fields.goldilocks.lanes.sub_raw sum i29
   let s14 ← Array.update s13 13#usize v13
-  let nr12 ← poseidon2.goldilocks.sub_raw nr11 v13
+  let nr12 ← solmath_fields.goldilocks.lanes.sub_raw nr11 v13
   let i30 ← Array.index_usize s14 14#usize
   let i31 ← poseidon2.goldilocks.div32 i30
-  let v14 ← poseidon2.goldilocks.sub_raw sum i31
+  let v14 ← solmath_fields.goldilocks.lanes.sub_raw sum i31
   let s15 ← Array.update s14 14#usize v14
-  let nr13 ← poseidon2.goldilocks.sub_raw nr12 v14
+  let nr13 ← solmath_fields.goldilocks.lanes.sub_raw nr12 v14
   let i32 ← Array.index_usize s15 15#usize
   let i33 ← poseidon2.goldilocks.div2_32 i32
-  let v15 ← poseidon2.goldilocks.sub_raw i33 m
+  let v15 ← solmath_fields.goldilocks.lanes.sub_raw i33 m
   let s16 ← Array.update s15 15#usize v15
-  let i34 ← poseidon2.goldilocks.sub_raw nr13 v15
+  let i34 ← solmath_fields.goldilocks.lanes.sub_raw nr13 v15
   ok (i34, s16)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::neg_sum_rest]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1373:8-1376:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1256:8-1259:9 -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.neg_sum_rest_loop.body
   (s : Array Std.U64 16#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -5088,13 +5114,13 @@ def poseidon2.goldilocks.w16.neg_sum_rest_loop.body
   if i < poseidon2.goldilocks.w16.WIDTH
   then
     let i1 ← Array.index_usize s i
-    let nr1 ← poseidon2.goldilocks.sub_raw nr i1
+    let nr1 ← solmath_fields.goldilocks.lanes.sub_raw nr i1
     let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
     ok (cont (nr1, i2))
   else ok (done nr)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::neg_sum_rest]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1373:8-1376:9 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1256:8-1259:9 -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.neg_sum_rest_loop
   (s : Array Std.U64 16#usize) (nr : Std.U64) (i : Std.Usize) :
@@ -5105,14 +5131,14 @@ def poseidon2.goldilocks.w16.neg_sum_rest_loop
     (nr, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::neg_sum_rest]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1370:4-1378:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1253:4-1261:5 -/
 @[reducible]
 def poseidon2.goldilocks.w16.neg_sum_rest
   (s : Array Std.U64 16#usize) : Result Std.U64 := do
   poseidon2.goldilocks.w16.neg_sum_rest_loop s 0#u64 1#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::permute]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1385:8-1388:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1268:8-1271:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.permute_loop0.body
@@ -5131,7 +5157,7 @@ def poseidon2.goldilocks.w16.permute_loop0.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::permute]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1385:8-1388:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1268:8-1271:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.permute_loop0
@@ -5144,7 +5170,7 @@ def poseidon2.goldilocks.w16.permute_loop0
     (s, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::permute]: loop body 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1396:8-1399:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1279:8-1282:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.permute_loop1.body
@@ -5161,7 +5187,7 @@ def poseidon2.goldilocks.w16.permute_loop1.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::permute]: loop 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1396:8-1399:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1279:8-1282:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.permute_loop1
@@ -5174,7 +5200,7 @@ def poseidon2.goldilocks.w16.permute_loop1
     (s, nrest, r)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::permute]: loop body 2:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1405:8-1408:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1288:8-1291:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.permute_loop2.body
@@ -5187,14 +5213,14 @@ def poseidon2.goldilocks.w16.permute_loop2.body
   if i < poseidon2.goldilocks.w16.WIDTH
   then
     let i1 ← Array.index_usize s i
-    let g ← solmath_fields.goldilocks.Goldilocks.reduce i1
+    let g ← solmath_fields.goldilocks.Goldilocks.from_canonical i1
     let a ← Array.update state i g
     let i2 ← lift (core.num.Usize.wrapping_add i 1#usize)
     ok (cont (a, i2))
   else ok (done state)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::permute]: loop 2:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1405:8-1408:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1288:8-1291:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.permute_loop2
@@ -5208,7 +5234,7 @@ def poseidon2.goldilocks.w16.permute_loop2
     (state, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::permute]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1382:4-1409:5
+    Source: 'src/poseidon2/goldilocks.rs', lines 1265:4-1292:5
     Visibility: public -/
 def poseidon2.goldilocks.w16.permute
   (state : Array solmath_fields.goldilocks.Goldilocks 16#usize) :
@@ -5238,7 +5264,7 @@ def poseidon2.goldilocks.w16.permute
   poseidon2.goldilocks.w16.permute_loop2 state s11 0#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::digest]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1411:4-1413:5 -/
+    Source: 'src/poseidon2/goldilocks.rs', lines 1294:4-1296:5 -/
 def poseidon2.goldilocks.w16.digest
   (st : Array solmath_fields.goldilocks.Goldilocks 16#usize) :
   Result (Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -5250,7 +5276,7 @@ def poseidon2.goldilocks.w16.digest
   ok (Array.make 4#usize [ g, g1, g2, g3 ])
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::compress]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1432:8-1436:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1315:8-1319:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.compress_loop.body
@@ -5273,7 +5299,7 @@ def poseidon2.goldilocks.w16.compress_loop.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::compress]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1432:8-1436:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1315:8-1319:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.compress_loop
@@ -5288,7 +5314,7 @@ def poseidon2.goldilocks.w16.compress_loop
     (st, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::compress]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1429:4-1440:5
+    Source: 'src/poseidon2/goldilocks.rs', lines 1312:4-1323:5
     Visibility: public -/
 def poseidon2.goldilocks.w16.compress
   (domain : solmath_fields.goldilocks.Goldilocks)
@@ -5303,7 +5329,7 @@ def poseidon2.goldilocks.w16.compress
   poseidon2.goldilocks.w16.digest st3
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::hash]: loop body 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1456:12-1460:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 1339:12-1343:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.hash_loop0_loop0.body
@@ -5330,7 +5356,7 @@ def poseidon2.goldilocks.w16.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::hash]: loop 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1456:12-1460:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 1339:12-1343:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.hash_loop0_loop0
@@ -5345,7 +5371,7 @@ def poseidon2.goldilocks.w16.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::hash]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1454:8-1462:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1337:8-1345:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.hash_loop0.body
@@ -5365,7 +5391,7 @@ def poseidon2.goldilocks.w16.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::hash]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1454:8-1462:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1337:8-1345:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.hash_loop0
@@ -5379,7 +5405,7 @@ def poseidon2.goldilocks.w16.hash_loop0
     (st, «at»)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::hash]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1446:4-1464:5
+    Source: 'src/poseidon2/goldilocks.rs', lines 1329:4-1347:5
     Visibility: public -/
 def poseidon2.goldilocks.w16.hash
   (domain : solmath_fields.goldilocks.Goldilocks)
@@ -5404,7 +5430,7 @@ def poseidon2.goldilocks.w16.hash
   poseidon2.goldilocks.w16.digest st3
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::LEAF_DOMAIN]
-    Source: 'src/poseidon2/goldilocks.rs', lines 1476:8-1476:60
+    Source: 'src/poseidon2/goldilocks.rs', lines 1359:8-1359:60
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w16.merkle.LEAF_DOMAIN
@@ -5412,7 +5438,7 @@ def poseidon2.goldilocks.w16.merkle.LEAF_DOMAIN
   solmath_fields.goldilocks.Goldilocks.ONE
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::NODE_DOMAIN]
-    Source: 'src/poseidon2/goldilocks.rs', lines 1478:8-1478:66
+    Source: 'src/poseidon2/goldilocks.rs', lines 1361:8-1361:66
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.goldilocks.w16.merkle.NODE_DOMAIN
@@ -5420,7 +5446,7 @@ def poseidon2.goldilocks.w16.merkle.NODE_DOMAIN
   solmath_fields.goldilocks.Goldilocks.reduce 2#u64
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::leaf]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1485:8-1487:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1368:8-1370:9
     Visibility: public -/
 def poseidon2.goldilocks.w16.merkle.leaf
   (domain : solmath_fields.goldilocks.Goldilocks)
@@ -5430,7 +5456,7 @@ def poseidon2.goldilocks.w16.merkle.leaf
   poseidon2.goldilocks.w16.hash domain input
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::node]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1490:8-1492:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1373:8-1375:9
     Visibility: public -/
 def poseidon2.goldilocks.w16.merkle.node
   (left : Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -5441,7 +5467,7 @@ def poseidon2.goldilocks.w16.merkle.node
   poseidon2.goldilocks.w16.compress g left right
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::root_from_path]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1501:12-1509:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 1384:12-1392:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.merkle.root_from_path_loop.body
@@ -5471,7 +5497,7 @@ def poseidon2.goldilocks.w16.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::root_from_path]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1501:12-1509:13
+    Source: 'src/poseidon2/goldilocks.rs', lines 1384:12-1392:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.merkle.root_from_path_loop
@@ -5487,7 +5513,7 @@ def poseidon2.goldilocks.w16.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::root_from_path]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1497:8-1511:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1380:8-1394:9
     Visibility: public -/
 @[reducible]
 def poseidon2.goldilocks.w16.merkle.root_from_path
@@ -5500,7 +5526,7 @@ def poseidon2.goldilocks.w16.merkle.root_from_path
     0#usize
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::verify_path]: loop body 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1533:12-1540:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1416:12-1423:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.merkle.verify_path_loop0.body
@@ -5522,7 +5548,7 @@ def poseidon2.goldilocks.w16.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::verify_path]: loop 0:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1533:12-1540:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1416:12-1423:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.merkle.verify_path_loop0
@@ -5537,7 +5563,7 @@ def poseidon2.goldilocks.w16.merkle.verify_path_loop0
     i
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::verify_path]: loop body 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1533:12-1540:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1416:12-1423:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.goldilocks.w16.merkle.verify_path_loop1.body
@@ -5559,7 +5585,7 @@ def poseidon2.goldilocks.w16.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::verify_path]: loop 1:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1533:12-1540:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1416:12-1423:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.goldilocks.w16.merkle.verify_path_loop1
@@ -5574,7 +5600,7 @@ def poseidon2.goldilocks.w16.merkle.verify_path_loop1
     i
 
 /-- [solmath_hash::poseidon2::goldilocks::w16::merkle::verify_path]:
-    Source: 'src/poseidon2/goldilocks.rs', lines 1518:8-1540:9
+    Source: 'src/poseidon2/goldilocks.rs', lines 1401:8-1423:9
     Visibility: public -/
 def poseidon2.goldilocks.w16.merkle.verify_path
   (root : Array solmath_fields.goldilocks.Goldilocks 4#usize)
@@ -5603,32 +5629,26 @@ def poseidon2.goldilocks.w16.merkle.verify_path
         poseidon2.goldilocks.w16.merkle.root_from_path leaf_digest index path
       poseidon2.goldilocks.w16.merkle.verify_path_loop1 root computed 0#usize
 
-/-- [solmath_hash::poseidon2::koala_bear::w16::P64]
-    Source: 'src/poseidon2/koala_bear.rs', lines 26:4-26:30 -/
-@[global_simps, irreducible]
-def poseidon2.koala_bear.w16.P64 : Result Std.U64 :=
-  ok (UScalar.cast .U64 solmath_fields.koala_bear.P)
-
 /-- [solmath_hash::poseidon2::koala_bear::w16::WIDTH]
-    Source: 'src/poseidon2/koala_bear.rs', lines 29:4-29:32
+    Source: 'src/poseidon2/koala_bear.rs', lines 28:4-28:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w16.WIDTH : Std.Usize := 16#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::RATE]
-    Source: 'src/poseidon2/koala_bear.rs', lines 31:4-31:30
+    Source: 'src/poseidon2/koala_bear.rs', lines 30:4-30:30
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w16.RATE : Std.Usize := 8#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::DIGEST]
-    Source: 'src/poseidon2/koala_bear.rs', lines 33:4-33:32
+    Source: 'src/poseidon2/koala_bear.rs', lines 32:4-32:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w16.DIGEST : Std.Usize := 8#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::INITIAL]
-    Source: 'src/poseidon2/koala_bear.rs', lines 37:4-58:6 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 36:4-57:6 -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w16.INITIAL
   : Array (Array Std.U32 16#usize) 4#usize :=
@@ -5660,7 +5680,7 @@ def poseidon2.koala_bear.w16.INITIAL
     ]
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::FINAL]
-    Source: 'src/poseidon2/koala_bear.rs', lines 60:4-81:6 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 59:4-80:6 -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w16.FINAL : Array (Array Std.U32 16#usize) 4#usize :=
   Array.make 4#usize [
@@ -5691,7 +5711,7 @@ def poseidon2.koala_bear.w16.FINAL : Array (Array Std.U32 16#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::INTERNAL]
-    Source: 'src/poseidon2/koala_bear.rs', lines 83:4-87:6 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 82:4-86:6 -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w16.INTERNAL : Array Std.U32 20#usize :=
   Array.make 20#usize [
@@ -5703,7 +5723,7 @@ def poseidon2.koala_bear.w16.INTERNAL : Array Std.U32 20#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::DIAG]
-    Source: 'src/poseidon2/koala_bear.rs', lines 90:4-94:6 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 89:4-93:6 -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w16.DIAG : Array Std.U32 16#usize :=
   Array.make 16#usize [
@@ -5713,16 +5733,16 @@ def poseidon2.koala_bear.w16.DIAG : Array Std.U32 16#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::sbox]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 97:4-100:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 96:4-99:5 -/
 def poseidon2.koala_bear.w16.sbox (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
-  let i1 ← poseidon2.koala_bear.w16.P64
+  let i1 ← solmath_fields.koala_bear.lanes.P64
   let x2 ← i % i1
   let i2 ← lift (core.num.U64.wrapping_mul x2 x)
   i2 % i1
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::block4_inline]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 105:4-115:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 104:4-114:5 -/
 def poseidon2.koala_bear.w16.block4_inline
   (s : Array Std.U64 16#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
   (c : Std.U64) (d : Std.U64) :
@@ -5748,7 +5768,7 @@ def poseidon2.koala_bear.w16.block4_inline
   Array.update s3 i8 i7
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::block4_0]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 118:4-120:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 117:4-119:5 -/
 def poseidon2.koala_bear.w16.block4_0
   (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -5757,7 +5777,7 @@ def poseidon2.koala_bear.w16.block4_0
   poseidon2.koala_bear.w16.block4_inline s 0#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::block4_4]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 123:4-125:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 122:4-124:5 -/
 def poseidon2.koala_bear.w16.block4_4
   (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -5766,7 +5786,7 @@ def poseidon2.koala_bear.w16.block4_4
   poseidon2.koala_bear.w16.block4_inline s 4#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::block4_8]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 128:4-130:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 127:4-129:5 -/
 def poseidon2.koala_bear.w16.block4_8
   (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -5775,7 +5795,7 @@ def poseidon2.koala_bear.w16.block4_8
   poseidon2.koala_bear.w16.block4_inline s 8#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::block4_12]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 133:4-135:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 132:4-134:5 -/
 def poseidon2.koala_bear.w16.block4_12
   (s : Array Std.U64 16#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -5784,7 +5804,7 @@ def poseidon2.koala_bear.w16.block4_12
   poseidon2.koala_bear.w16.block4_inline s 12#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::mix_col]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 138:4-148:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 137:4-147:5 -/
 def poseidon2.koala_bear.w16.mix_col
   (s : Array Std.U64 16#usize) (c : Std.Usize) :
   Result (Array Std.U64 16#usize)
@@ -5812,7 +5832,7 @@ def poseidon2.koala_bear.w16.mix_col
   Array.update s3 i11 i10
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::mix_all_cols]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 151:4-156:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 150:4-155:5 -/
 def poseidon2.koala_bear.w16.mix_all_cols
   (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
   let s1 ← poseidon2.koala_bear.w16.mix_col s 0#usize
@@ -5821,7 +5841,7 @@ def poseidon2.koala_bear.w16.mix_all_cols
   poseidon2.koala_bear.w16.mix_col s3 3#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::full_sbox_blocks]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 159:4-180:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 158:4-179:5 -/
 def poseidon2.koala_bear.w16.full_sbox_blocks
   (s : Array Std.U64 16#usize) (rc : Array Std.U32 16#usize) :
   Result (Array Std.U64 16#usize)
@@ -5830,7 +5850,7 @@ def poseidon2.koala_bear.w16.full_sbox_blocks
   let i1 ← Array.index_usize rc 0#usize
   let i2 ← lift (UScalar.cast .U64 i1)
   let i3 ← lift (core.num.U64.wrapping_add i i2)
-  let i4 ← poseidon2.koala_bear.w16.P64
+  let i4 ← solmath_fields.koala_bear.lanes.P64
   let i5 ← i3 % i4
   let a ← poseidon2.koala_bear.w16.sbox i5
   let i6 ← Array.index_usize s 1#usize
@@ -5929,7 +5949,7 @@ def poseidon2.koala_bear.w16.full_sbox_blocks
   poseidon2.koala_bear.w16.block4_12 s3 a3 b3 c3 d3
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::init_blocks]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 184:4-217:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 183:4-216:5 -/
 def poseidon2.koala_bear.w16.init_blocks
   (state : Array solmath_fields.koala_bear.KoalaBear 16#usize)
   (s : Array Std.U64 16#usize) :
@@ -5989,7 +6009,7 @@ def poseidon2.koala_bear.w16.init_blocks
   poseidon2.koala_bear.w16.block4_inline s3 12#usize i25 i27 i29 i31
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::col_to_partial_1]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 220:4-235:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 219:4-234:5 -/
 def poseidon2.koala_bear.w16.col_to_partial_1
   (s : Array Std.U64 16#usize) :
   Result (Std.U64 × (Array Std.U64 16#usize))
@@ -6002,7 +6022,7 @@ def poseidon2.koala_bear.w16.col_to_partial_1
   let i1 ← lift (core.num.U64.wrapping_add i x2)
   let sum ← lift (core.num.U64.wrapping_add i1 x3)
   let i2 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i3 ← poseidon2.koala_bear.w16.P64
+  let i3 ← solmath_fields.koala_bear.lanes.P64
   let v0 ← i2 % i3
   let i4 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i4 % i3
@@ -6020,7 +6040,7 @@ def poseidon2.koala_bear.w16.col_to_partial_1
   ok (i9, s4)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::col_to_partial_2]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 238:4-253:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 237:4-252:5 -/
 def poseidon2.koala_bear.w16.col_to_partial_2
   (s : Array Std.U64 16#usize) :
   Result (Std.U64 × (Array Std.U64 16#usize))
@@ -6033,7 +6053,7 @@ def poseidon2.koala_bear.w16.col_to_partial_2
   let i1 ← lift (core.num.U64.wrapping_add i x2)
   let sum ← lift (core.num.U64.wrapping_add i1 x3)
   let i2 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i3 ← poseidon2.koala_bear.w16.P64
+  let i3 ← solmath_fields.koala_bear.lanes.P64
   let v0 ← i2 % i3
   let i4 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i4 % i3
@@ -6051,7 +6071,7 @@ def poseidon2.koala_bear.w16.col_to_partial_2
   ok (i9, s4)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::col_to_partial_3]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 256:4-271:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 255:4-270:5 -/
 def poseidon2.koala_bear.w16.col_to_partial_3
   (s : Array Std.U64 16#usize) :
   Result (Std.U64 × (Array Std.U64 16#usize))
@@ -6064,7 +6084,7 @@ def poseidon2.koala_bear.w16.col_to_partial_3
   let i1 ← lift (core.num.U64.wrapping_add i x2)
   let sum ← lift (core.num.U64.wrapping_add i1 x3)
   let i2 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i3 ← poseidon2.koala_bear.w16.P64
+  let i3 ← solmath_fields.koala_bear.lanes.P64
   let v0 ← i2 % i3
   let i4 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i4 % i3
@@ -6082,7 +6102,7 @@ def poseidon2.koala_bear.w16.col_to_partial_3
   ok (i9, s4)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::cols_to_partial]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 276:4-295:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 275:4-294:5 -/
 def poseidon2.koala_bear.w16.cols_to_partial
   (s : Array Std.U64 16#usize) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 16#usize))
@@ -6096,7 +6116,7 @@ def poseidon2.koala_bear.w16.cols_to_partial
   let sum0 ← lift (core.num.U64.wrapping_add i1 x3)
   let s0 ← lift (core.num.U64.wrapping_add x0 sum0)
   let i2 ← lift (core.num.U64.wrapping_add x1 sum0)
-  let i3 ← poseidon2.koala_bear.w16.P64
+  let i3 ← solmath_fields.koala_bear.lanes.P64
   let v1 ← i2 % i3
   let i4 ← lift (core.num.U64.wrapping_add x2 sum0)
   let v2 ← i4 % i3
@@ -6116,7 +6136,7 @@ def poseidon2.koala_bear.w16.cols_to_partial
   ok ((s0, rest), s6)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::partial_lane]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 298:4-302:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 297:4-301:5 -/
 def poseidon2.koala_bear.w16.partial_lane
   (s : Array Std.U64 16#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
   :
@@ -6127,21 +6147,21 @@ def poseidon2.koala_bear.w16.partial_lane
   let i3 ← lift (UScalar.cast .U64 i2)
   let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
   let i5 ← lift (core.num.U64.wrapping_add sum i4)
-  let i6 ← poseidon2.koala_bear.w16.P64
+  let i6 ← solmath_fields.koala_bear.lanes.P64
   let v ← i5 % i6
   let s1 ← Array.update s i v
   let i7 ← lift (core.num.U64.wrapping_add rest v)
   ok (i7, s1)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::partial_step]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 306:4-327:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 305:4-326:5 -/
 def poseidon2.koala_bear.w16.partial_step
   (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 16#usize))
   := do
   let i ← lift (UScalar.cast .U64 rc)
   let i1 ← lift (core.num.U64.wrapping_add s0 i)
-  let i2 ← poseidon2.koala_bear.w16.P64
+  let i2 ← solmath_fields.koala_bear.lanes.P64
   let i3 ← i1 % i2
   let x0 ← poseidon2.koala_bear.w16.sbox i3
   let sum ← lift (core.num.U64.wrapping_add rest x0)
@@ -6180,7 +6200,7 @@ def poseidon2.koala_bear.w16.partial_step
   ok ((next_s0, next_rest14), s15)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::last_partial_sbox]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 330:4-336:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 329:4-335:5 -/
 def poseidon2.koala_bear.w16.last_partial_sbox
   (s : Array Std.U64 16#usize) (i : Std.Usize) (sum : Std.U64) :
   Result Std.U64
@@ -6194,12 +6214,12 @@ def poseidon2.koala_bear.w16.last_partial_sbox
   let i6 ← Array.index_usize a i
   let i7 ← lift (UScalar.cast .U64 i6)
   let i8 ← lift (core.num.U64.wrapping_add i5 i7)
-  let i9 ← poseidon2.koala_bear.w16.P64
+  let i9 ← solmath_fields.koala_bear.lanes.P64
   let i10 ← i8 % i9
   poseidon2.koala_bear.w16.sbox i10
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::last_partial_and_final0_blocks]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 340:4-364:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 339:4-363:5 -/
 def poseidon2.koala_bear.w16.last_partial_and_final0_blocks
   (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) :
   Result (Array Std.U64 16#usize)
@@ -6207,7 +6227,7 @@ def poseidon2.koala_bear.w16.last_partial_and_final0_blocks
   let i ← Array.index_usize poseidon2.koala_bear.w16.INTERNAL 19#usize
   let i1 ← lift (UScalar.cast .U64 i)
   let i2 ← lift (core.num.U64.wrapping_add s0 i1)
-  let i3 ← poseidon2.koala_bear.w16.P64
+  let i3 ← solmath_fields.koala_bear.lanes.P64
   let i4 ← i2 % i3
   let x0 ← poseidon2.koala_bear.w16.sbox i4
   let sum ← lift (core.num.U64.wrapping_add rest x0)
@@ -6240,7 +6260,7 @@ def poseidon2.koala_bear.w16.last_partial_and_final0_blocks
   poseidon2.koala_bear.w16.block4_12 s3 a4 b3 c3 d3
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::cols_to_state]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 370:8-381:9 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 369:8-380:9 -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w16.cols_to_state_loop.body
   (s : Array Std.U64 16#usize)
@@ -6281,7 +6301,7 @@ def poseidon2.koala_bear.w16.cols_to_state_loop.body
   else ok (done state)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::cols_to_state]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 370:8-381:9 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 369:8-380:9 -/
 @[rust_loop]
 def poseidon2.koala_bear.w16.cols_to_state_loop
   (s : Array Std.U64 16#usize)
@@ -6295,7 +6315,7 @@ def poseidon2.koala_bear.w16.cols_to_state_loop
     (state, c)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::cols_to_state]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 368:4-382:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 367:4-381:5 -/
 @[reducible]
 def poseidon2.koala_bear.w16.cols_to_state
   (s : Array Std.U64 16#usize)
@@ -6305,7 +6325,7 @@ def poseidon2.koala_bear.w16.cols_to_state
   poseidon2.koala_bear.w16.cols_to_state_loop s state 0#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::permute_lanes]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 397:8-400:9 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 396:8-399:9 -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w16.permute_lanes_loop.body
   (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (r : Std.Usize)
@@ -6323,7 +6343,7 @@ def poseidon2.koala_bear.w16.permute_lanes_loop.body
   else ok (done (s, s0, rest))
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::permute_lanes]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 397:8-400:9 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 396:8-399:9 -/
 @[rust_loop]
 def poseidon2.koala_bear.w16.permute_lanes_loop
   (s : Array Std.U64 16#usize) (s0 : Std.U64) (rest : Std.U64) (r : Std.Usize)
@@ -6336,7 +6356,7 @@ def poseidon2.koala_bear.w16.permute_lanes_loop
     (s, s0, rest, r)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::permute_lanes]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 386:4-408:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 385:4-407:5 -/
 def poseidon2.koala_bear.w16.permute_lanes
   (s : Array Std.U64 16#usize) : Result (Array Std.U64 16#usize) := do
   let s1 ← poseidon2.koala_bear.w16.mix_all_cols s
@@ -6367,7 +6387,7 @@ def poseidon2.koala_bear.w16.permute_lanes
   poseidon2.koala_bear.w16.full_sbox_blocks s16 a6
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::permute]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 412:4-417:5
+    Source: 'src/poseidon2/koala_bear.rs', lines 411:4-416:5
     Visibility: public -/
 def poseidon2.koala_bear.w16.permute
   (state : Array solmath_fields.koala_bear.KoalaBear 16#usize) :
@@ -6379,7 +6399,7 @@ def poseidon2.koala_bear.w16.permute
   poseidon2.koala_bear.w16.cols_to_state s2 state
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::digest]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 419:4-421:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 418:4-420:5 -/
 def poseidon2.koala_bear.w16.digest
   (st : Array solmath_fields.koala_bear.KoalaBear 16#usize) :
   Result (Array solmath_fields.koala_bear.KoalaBear 8#usize)
@@ -6395,7 +6415,7 @@ def poseidon2.koala_bear.w16.digest
   ok (Array.make 8#usize [ kb, kb1, kb2, kb3, kb4, kb5, kb6, kb7 ])
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::compress]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 441:8-445:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 440:8-444:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w16.compress_loop.body
@@ -6418,7 +6438,7 @@ def poseidon2.koala_bear.w16.compress_loop.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::compress]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 441:8-445:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 440:8-444:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w16.compress_loop
@@ -6433,7 +6453,7 @@ def poseidon2.koala_bear.w16.compress_loop
     (st, i)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::compress]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 438:4-448:5
+    Source: 'src/poseidon2/koala_bear.rs', lines 437:4-447:5
     Visibility: public -/
 def poseidon2.koala_bear.w16.compress
   (left : Array solmath_fields.koala_bear.KoalaBear 8#usize)
@@ -6446,7 +6466,7 @@ def poseidon2.koala_bear.w16.compress
   poseidon2.koala_bear.w16.digest st2
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::hash]: loop body 1:
-    Source: 'src/poseidon2/koala_bear.rs', lines 473:12-477:13
+    Source: 'src/poseidon2/koala_bear.rs', lines 472:12-476:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w16.hash_loop0_loop0.body
@@ -6473,7 +6493,7 @@ def poseidon2.koala_bear.w16.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::hash]: loop 1:
-    Source: 'src/poseidon2/koala_bear.rs', lines 473:12-477:13
+    Source: 'src/poseidon2/koala_bear.rs', lines 472:12-476:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w16.hash_loop0_loop0
@@ -6488,7 +6508,7 @@ def poseidon2.koala_bear.w16.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::hash]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 471:8-479:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 470:8-478:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w16.hash_loop0.body
@@ -6508,7 +6528,7 @@ def poseidon2.koala_bear.w16.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::hash]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 471:8-479:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 470:8-478:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w16.hash_loop0
@@ -6522,7 +6542,7 @@ def poseidon2.koala_bear.w16.hash_loop0
     (st, «at»)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::hash]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 463:4-481:5
+    Source: 'src/poseidon2/koala_bear.rs', lines 462:4-480:5
     Visibility: public -/
 def poseidon2.koala_bear.w16.hash
   (domain : solmath_fields.koala_bear.KoalaBear)
@@ -6547,7 +6567,7 @@ def poseidon2.koala_bear.w16.hash
   poseidon2.koala_bear.w16.digest st3
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::leaf]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 500:8-502:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 499:8-501:9
     Visibility: public -/
 def poseidon2.koala_bear.w16.merkle.leaf
   (domain : solmath_fields.koala_bear.KoalaBear)
@@ -6557,7 +6577,7 @@ def poseidon2.koala_bear.w16.merkle.leaf
   poseidon2.koala_bear.w16.hash domain input
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::node]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 505:8-507:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 504:8-506:9
     Visibility: public -/
 def poseidon2.koala_bear.w16.merkle.node
   (left : Array solmath_fields.koala_bear.KoalaBear 8#usize)
@@ -6567,7 +6587,7 @@ def poseidon2.koala_bear.w16.merkle.node
   poseidon2.koala_bear.w16.compress left right
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::root_from_path]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 516:12-524:13
+    Source: 'src/poseidon2/koala_bear.rs', lines 515:12-523:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w16.merkle.root_from_path_loop.body
@@ -6597,7 +6617,7 @@ def poseidon2.koala_bear.w16.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::root_from_path]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 516:12-524:13
+    Source: 'src/poseidon2/koala_bear.rs', lines 515:12-523:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w16.merkle.root_from_path_loop
@@ -6613,7 +6633,7 @@ def poseidon2.koala_bear.w16.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::root_from_path]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 512:8-526:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 511:8-525:9
     Visibility: public -/
 @[reducible]
 def poseidon2.koala_bear.w16.merkle.root_from_path
@@ -6626,7 +6646,7 @@ def poseidon2.koala_bear.w16.merkle.root_from_path
     0#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::verify_path]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 549:12-556:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 548:12-555:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w16.merkle.verify_path_loop0.body
@@ -6648,7 +6668,7 @@ def poseidon2.koala_bear.w16.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::verify_path]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 549:12-556:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 548:12-555:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w16.merkle.verify_path_loop0
@@ -6663,7 +6683,7 @@ def poseidon2.koala_bear.w16.merkle.verify_path_loop0
     i
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::verify_path]: loop body 1:
-    Source: 'src/poseidon2/koala_bear.rs', lines 549:12-556:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 548:12-555:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w16.merkle.verify_path_loop1.body
@@ -6685,7 +6705,7 @@ def poseidon2.koala_bear.w16.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::verify_path]: loop 1:
-    Source: 'src/poseidon2/koala_bear.rs', lines 549:12-556:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 548:12-555:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w16.merkle.verify_path_loop1
@@ -6700,7 +6720,7 @@ def poseidon2.koala_bear.w16.merkle.verify_path_loop1
     i
 
 /-- [solmath_hash::poseidon2::koala_bear::w16::merkle::verify_path]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 534:8-556:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 533:8-555:9
     Visibility: public -/
 def poseidon2.koala_bear.w16.merkle.verify_path
   (root : Array solmath_fields.koala_bear.KoalaBear 8#usize)
@@ -6729,32 +6749,26 @@ def poseidon2.koala_bear.w16.merkle.verify_path
         poseidon2.koala_bear.w16.merkle.root_from_path leaf_digest index path
       poseidon2.koala_bear.w16.merkle.verify_path_loop1 root computed 0#usize
 
-/-- [solmath_hash::poseidon2::koala_bear::w24::P64]
-    Source: 'src/poseidon2/koala_bear.rs', lines 566:4-566:30 -/
-@[global_simps, irreducible]
-def poseidon2.koala_bear.w24.P64 : Result Std.U64 :=
-  ok (UScalar.cast .U64 solmath_fields.koala_bear.P)
-
 /-- [solmath_hash::poseidon2::koala_bear::w24::WIDTH]
-    Source: 'src/poseidon2/koala_bear.rs', lines 569:4-569:32
+    Source: 'src/poseidon2/koala_bear.rs', lines 567:4-567:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w24.WIDTH : Std.Usize := 24#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::RATE]
-    Source: 'src/poseidon2/koala_bear.rs', lines 571:4-571:31
+    Source: 'src/poseidon2/koala_bear.rs', lines 569:4-569:31
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w24.RATE : Std.Usize := 16#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::DIGEST]
-    Source: 'src/poseidon2/koala_bear.rs', lines 573:4-573:32
+    Source: 'src/poseidon2/koala_bear.rs', lines 571:4-571:32
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w24.DIGEST : Std.Usize := 8#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::INITIAL]
-    Source: 'src/poseidon2/koala_bear.rs', lines 577:4-602:6 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 575:4-600:6 -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w24.INITIAL
   : Array (Array Std.U32 24#usize) 4#usize :=
@@ -6794,7 +6808,7 @@ def poseidon2.koala_bear.w24.INITIAL
     ]
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::FINAL]
-    Source: 'src/poseidon2/koala_bear.rs', lines 604:4-629:6 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 602:4-627:6 -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -6833,7 +6847,7 @@ def poseidon2.koala_bear.w24.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::INTERNAL]
-    Source: 'src/poseidon2/koala_bear.rs', lines 631:4-636:6 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 629:4-634:6 -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w24.INTERNAL : Array Std.U32 23#usize :=
   Array.make 23#usize [
@@ -6846,7 +6860,7 @@ def poseidon2.koala_bear.w24.INTERNAL : Array Std.U32 23#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::DIAG]
-    Source: 'src/poseidon2/koala_bear.rs', lines 639:4-644:6 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 637:4-642:6 -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w24.DIAG : Array Std.U32 24#usize :=
   Array.make 24#usize [
@@ -6858,16 +6872,16 @@ def poseidon2.koala_bear.w24.DIAG : Array Std.U32 24#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::sbox]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 647:4-650:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 645:4-648:5 -/
 def poseidon2.koala_bear.w24.sbox (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
-  let i1 ← poseidon2.koala_bear.w24.P64
+  let i1 ← solmath_fields.koala_bear.lanes.P64
   let x2 ← i % i1
   let i2 ← lift (core.num.U64.wrapping_mul x2 x)
   i2 % i1
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::block4_inline]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 655:4-665:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 653:4-663:5 -/
 def poseidon2.koala_bear.w24.block4_inline
   (s : Array Std.U64 24#usize) (k : Std.Usize) (a : Std.U64) (b : Std.U64)
   (c : Std.U64) (d : Std.U64) :
@@ -6893,7 +6907,7 @@ def poseidon2.koala_bear.w24.block4_inline
   Array.update s3 i8 i7
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::block4_0]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 668:4-670:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 666:4-668:5 -/
 def poseidon2.koala_bear.w24.block4_0
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6902,7 +6916,7 @@ def poseidon2.koala_bear.w24.block4_0
   poseidon2.koala_bear.w24.block4_inline s 0#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::block4_4]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 673:4-675:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 671:4-673:5 -/
 def poseidon2.koala_bear.w24.block4_4
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6911,7 +6925,7 @@ def poseidon2.koala_bear.w24.block4_4
   poseidon2.koala_bear.w24.block4_inline s 4#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::block4_8]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 678:4-680:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 676:4-678:5 -/
 def poseidon2.koala_bear.w24.block4_8
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6920,7 +6934,7 @@ def poseidon2.koala_bear.w24.block4_8
   poseidon2.koala_bear.w24.block4_inline s 8#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::block4_12]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 683:4-685:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 681:4-683:5 -/
 def poseidon2.koala_bear.w24.block4_12
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6929,7 +6943,7 @@ def poseidon2.koala_bear.w24.block4_12
   poseidon2.koala_bear.w24.block4_inline s 12#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::block4_16]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 688:4-690:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 686:4-688:5 -/
 def poseidon2.koala_bear.w24.block4_16
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6938,7 +6952,7 @@ def poseidon2.koala_bear.w24.block4_16
   poseidon2.koala_bear.w24.block4_inline s 16#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::block4_20]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 693:4-695:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 691:4-693:5 -/
 def poseidon2.koala_bear.w24.block4_20
   (s : Array Std.U64 24#usize) (a : Std.U64) (b : Std.U64) (c : Std.U64)
   (d : Std.U64) :
@@ -6947,7 +6961,7 @@ def poseidon2.koala_bear.w24.block4_20
   poseidon2.koala_bear.w24.block4_inline s 20#usize a b c d
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::mix_col]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 698:4-717:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 696:4-715:5 -/
 def poseidon2.koala_bear.w24.mix_col
   (s : Array Std.U64 24#usize) (c : Std.Usize) :
   Result (Array Std.U64 24#usize)
@@ -6987,7 +7001,7 @@ def poseidon2.koala_bear.w24.mix_col
   Array.update s5 i19 i18
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::mix_all_cols]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 720:4-725:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 718:4-723:5 -/
 def poseidon2.koala_bear.w24.mix_all_cols
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
   let s1 ← poseidon2.koala_bear.w24.mix_col s 0#usize
@@ -6996,7 +7010,7 @@ def poseidon2.koala_bear.w24.mix_all_cols
   poseidon2.koala_bear.w24.mix_col s3 3#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::full_sbox_blocks]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 728:4-759:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 726:4-757:5 -/
 def poseidon2.koala_bear.w24.full_sbox_blocks
   (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) :
   Result (Array Std.U64 24#usize)
@@ -7005,7 +7019,7 @@ def poseidon2.koala_bear.w24.full_sbox_blocks
   let i1 ← Array.index_usize rc 0#usize
   let i2 ← lift (UScalar.cast .U64 i1)
   let i3 ← lift (core.num.U64.wrapping_add i i2)
-  let i4 ← poseidon2.koala_bear.w24.P64
+  let i4 ← solmath_fields.koala_bear.lanes.P64
   let i5 ← i3 % i4
   let a ← poseidon2.koala_bear.w24.sbox i5
   let i6 ← Array.index_usize s 1#usize
@@ -7154,7 +7168,7 @@ def poseidon2.koala_bear.w24.full_sbox_blocks
   poseidon2.koala_bear.w24.block4_20 s5 a5 b5 c5 d5
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::init_blocks]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 763:4-812:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 761:4-810:5 -/
 def poseidon2.koala_bear.w24.init_blocks
   (state : Array solmath_fields.koala_bear.KoalaBear 24#usize)
   (s : Array Std.U64 24#usize) :
@@ -7240,7 +7254,7 @@ def poseidon2.koala_bear.w24.init_blocks
   poseidon2.koala_bear.w24.block4_inline s5 20#usize i41 i43 i45 i47
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::col_to_partial_1]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 815:4-845:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 813:4-843:5 -/
 def poseidon2.koala_bear.w24.col_to_partial_1
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7257,7 +7271,7 @@ def poseidon2.koala_bear.w24.col_to_partial_1
   let i3 ← lift (core.num.U64.wrapping_add i2 x4)
   let sum ← lift (core.num.U64.wrapping_add i3 x5)
   let i4 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i5 ← poseidon2.koala_bear.w24.P64
+  let i5 ← solmath_fields.koala_bear.lanes.P64
   let v0 ← i4 % i5
   let i6 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i6 % i5
@@ -7283,7 +7297,7 @@ def poseidon2.koala_bear.w24.col_to_partial_1
   ok (i15, s6)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::col_to_partial_2]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 848:4-878:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 846:4-876:5 -/
 def poseidon2.koala_bear.w24.col_to_partial_2
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7300,7 +7314,7 @@ def poseidon2.koala_bear.w24.col_to_partial_2
   let i3 ← lift (core.num.U64.wrapping_add i2 x4)
   let sum ← lift (core.num.U64.wrapping_add i3 x5)
   let i4 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i5 ← poseidon2.koala_bear.w24.P64
+  let i5 ← solmath_fields.koala_bear.lanes.P64
   let v0 ← i4 % i5
   let i6 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i6 % i5
@@ -7326,7 +7340,7 @@ def poseidon2.koala_bear.w24.col_to_partial_2
   ok (i15, s6)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::col_to_partial_3]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 881:4-911:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 879:4-909:5 -/
 def poseidon2.koala_bear.w24.col_to_partial_3
   (s : Array Std.U64 24#usize) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7343,7 +7357,7 @@ def poseidon2.koala_bear.w24.col_to_partial_3
   let i3 ← lift (core.num.U64.wrapping_add i2 x4)
   let sum ← lift (core.num.U64.wrapping_add i3 x5)
   let i4 ← lift (core.num.U64.wrapping_add x0 sum)
-  let i5 ← poseidon2.koala_bear.w24.P64
+  let i5 ← solmath_fields.koala_bear.lanes.P64
   let v0 ← i4 % i5
   let i6 ← lift (core.num.U64.wrapping_add x1 sum)
   let v1 ← i6 % i5
@@ -7369,7 +7383,7 @@ def poseidon2.koala_bear.w24.col_to_partial_3
   ok (i15, s6)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::cols_to_partial]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 916:4-950:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 914:4-948:5 -/
 def poseidon2.koala_bear.w24.cols_to_partial
   (s : Array Std.U64 24#usize) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -7387,7 +7401,7 @@ def poseidon2.koala_bear.w24.cols_to_partial
   let sum0 ← lift (core.num.U64.wrapping_add i3 x5)
   let s0 ← lift (core.num.U64.wrapping_add x0 sum0)
   let i4 ← lift (core.num.U64.wrapping_add x1 sum0)
-  let i5 ← poseidon2.koala_bear.w24.P64
+  let i5 ← solmath_fields.koala_bear.lanes.P64
   let v1 ← i4 % i5
   let i6 ← lift (core.num.U64.wrapping_add x2 sum0)
   let v2 ← i6 % i5
@@ -7415,7 +7429,7 @@ def poseidon2.koala_bear.w24.cols_to_partial
   ok ((s0, rest), s8)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::partial_lane]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 953:4-957:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 951:4-955:5 -/
 def poseidon2.koala_bear.w24.partial_lane
   (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) (rest : Std.U64)
   :
@@ -7426,14 +7440,14 @@ def poseidon2.koala_bear.w24.partial_lane
   let i3 ← lift (UScalar.cast .U64 i2)
   let i4 ← lift (core.num.U64.wrapping_mul i1 i3)
   let i5 ← lift (core.num.U64.wrapping_add sum i4)
-  let i6 ← poseidon2.koala_bear.w24.P64
+  let i6 ← solmath_fields.koala_bear.lanes.P64
   let v ← i5 % i6
   let s1 ← Array.update s i v
   let i7 ← lift (core.num.U64.wrapping_add rest v)
   ok (i7, s1)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::partial_lanes_lo]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 960:4-971:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 958:4-969:5 -/
 def poseidon2.koala_bear.w24.partial_lanes_lo
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7448,7 +7462,7 @@ def poseidon2.koala_bear.w24.partial_lanes_lo
   poseidon2.koala_bear.w24.partial_lane s7 8#usize sum acc6
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::partial_lanes_mid]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 974:4-985:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 972:4-983:5 -/
 def poseidon2.koala_bear.w24.partial_lanes_mid
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7463,7 +7477,7 @@ def poseidon2.koala_bear.w24.partial_lanes_mid
   poseidon2.koala_bear.w24.partial_lane s7 16#usize sum acc6
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::partial_lanes_hi]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 988:4-998:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 986:4-996:5 -/
 def poseidon2.koala_bear.w24.partial_lanes_hi
   (s : Array Std.U64 24#usize) (sum : Std.U64) :
   Result (Std.U64 × (Array Std.U64 24#usize))
@@ -7477,14 +7491,14 @@ def poseidon2.koala_bear.w24.partial_lanes_hi
   poseidon2.koala_bear.w24.partial_lane s6 23#usize sum acc5
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::partial_step]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1002:4-1010:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 1000:4-1008:5 -/
 def poseidon2.koala_bear.w24.partial_step
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) (rc : Std.U32) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
   := do
   let i ← lift (UScalar.cast .U64 rc)
   let i1 ← lift (core.num.U64.wrapping_add s0 i)
-  let i2 ← poseidon2.koala_bear.w24.P64
+  let i2 ← solmath_fields.koala_bear.lanes.P64
   let i3 ← i1 % i2
   let x0 ← poseidon2.koala_bear.w24.sbox i3
   let sum ← lift (core.num.U64.wrapping_add rest x0)
@@ -7498,7 +7512,7 @@ def poseidon2.koala_bear.w24.partial_step
   ok ((next_s0, next_rest), s3)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::last_partial_sbox]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1013:4-1019:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 1011:4-1017:5 -/
 def poseidon2.koala_bear.w24.last_partial_sbox
   (s : Array Std.U64 24#usize) (i : Std.Usize) (sum : Std.U64) :
   Result Std.U64
@@ -7512,12 +7526,12 @@ def poseidon2.koala_bear.w24.last_partial_sbox
   let i6 ← Array.index_usize a i
   let i7 ← lift (UScalar.cast .U64 i6)
   let i8 ← lift (core.num.U64.wrapping_add i5 i7)
-  let i9 ← poseidon2.koala_bear.w24.P64
+  let i9 ← solmath_fields.koala_bear.lanes.P64
   let i10 ← i8 % i9
   poseidon2.koala_bear.w24.sbox i10
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::last_partial_and_final0_blocks]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1023:4-1057:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 1021:4-1055:5 -/
 def poseidon2.koala_bear.w24.last_partial_and_final0_blocks
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (rest : Std.U64) :
   Result (Array Std.U64 24#usize)
@@ -7525,7 +7539,7 @@ def poseidon2.koala_bear.w24.last_partial_and_final0_blocks
   let i ← Array.index_usize poseidon2.koala_bear.w24.INTERNAL 22#usize
   let i1 ← lift (UScalar.cast .U64 i)
   let i2 ← lift (core.num.U64.wrapping_add s0 i1)
-  let i3 ← poseidon2.koala_bear.w24.P64
+  let i3 ← solmath_fields.koala_bear.lanes.P64
   let i4 ← i2 % i3
   let x0 ← poseidon2.koala_bear.w24.sbox i4
   let sum ← lift (core.num.U64.wrapping_add rest x0)
@@ -7568,7 +7582,7 @@ def poseidon2.koala_bear.w24.last_partial_and_final0_blocks
   poseidon2.koala_bear.w24.block4_20 s5 a6 b5 c5 d5
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::cols_to_state]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1063:8-1083:9 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 1061:8-1081:9 -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w24.cols_to_state_loop.body
   (s : Array Std.U64 24#usize)
@@ -7623,7 +7637,7 @@ def poseidon2.koala_bear.w24.cols_to_state_loop.body
   else ok (done state)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::cols_to_state]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1063:8-1083:9 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 1061:8-1081:9 -/
 @[rust_loop]
 def poseidon2.koala_bear.w24.cols_to_state_loop
   (s : Array Std.U64 24#usize)
@@ -7637,7 +7651,7 @@ def poseidon2.koala_bear.w24.cols_to_state_loop
     (state, c)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::cols_to_state]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1061:4-1084:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 1059:4-1082:5 -/
 @[reducible]
 def poseidon2.koala_bear.w24.cols_to_state
   (s : Array Std.U64 24#usize)
@@ -7647,7 +7661,7 @@ def poseidon2.koala_bear.w24.cols_to_state
   poseidon2.koala_bear.w24.cols_to_state_loop s state 0#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::permute_lanes]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1088:4-1127:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 1086:4-1125:5 -/
 def poseidon2.koala_bear.w24.permute_lanes
   (s : Array Std.U64 24#usize) : Result (Array Std.U64 24#usize) := do
   let s1 ← poseidon2.koala_bear.w24.mix_all_cols s
@@ -7742,7 +7756,7 @@ def poseidon2.koala_bear.w24.permute_lanes
   poseidon2.koala_bear.w24.full_sbox_blocks s37 a6
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::permute]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1131:4-1136:5
+    Source: 'src/poseidon2/koala_bear.rs', lines 1129:4-1134:5
     Visibility: public -/
 def poseidon2.koala_bear.w24.permute
   (state : Array solmath_fields.koala_bear.KoalaBear 24#usize) :
@@ -7754,7 +7768,7 @@ def poseidon2.koala_bear.w24.permute
   poseidon2.koala_bear.w24.cols_to_state s2 state
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::digest]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1138:4-1140:5 -/
+    Source: 'src/poseidon2/koala_bear.rs', lines 1136:4-1138:5 -/
 def poseidon2.koala_bear.w24.digest
   (st : Array solmath_fields.koala_bear.KoalaBear 24#usize) :
   Result (Array solmath_fields.koala_bear.KoalaBear 8#usize)
@@ -7770,7 +7784,7 @@ def poseidon2.koala_bear.w24.digest
   ok (Array.make 8#usize [ kb, kb1, kb2, kb3, kb4, kb5, kb6, kb7 ])
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::compress]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1165:8-1169:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1163:8-1167:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w24.compress_loop.body
@@ -7793,7 +7807,7 @@ def poseidon2.koala_bear.w24.compress_loop.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::compress]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1165:8-1169:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1163:8-1167:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w24.compress_loop
@@ -7808,7 +7822,7 @@ def poseidon2.koala_bear.w24.compress_loop
     (st, i)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::compress]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1162:4-1173:5
+    Source: 'src/poseidon2/koala_bear.rs', lines 1160:4-1171:5
     Visibility: public -/
 def poseidon2.koala_bear.w24.compress
   (domain : solmath_fields.koala_bear.KoalaBear)
@@ -7823,7 +7837,7 @@ def poseidon2.koala_bear.w24.compress
   poseidon2.koala_bear.w24.digest st3
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::hash]: loop body 1:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1200:12-1204:13
+    Source: 'src/poseidon2/koala_bear.rs', lines 1198:12-1202:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w24.hash_loop0_loop0.body
@@ -7850,7 +7864,7 @@ def poseidon2.koala_bear.w24.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::hash]: loop 1:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1200:12-1204:13
+    Source: 'src/poseidon2/koala_bear.rs', lines 1198:12-1202:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w24.hash_loop0_loop0
@@ -7865,7 +7879,7 @@ def poseidon2.koala_bear.w24.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::hash]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1198:8-1206:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1196:8-1204:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w24.hash_loop0.body
@@ -7885,7 +7899,7 @@ def poseidon2.koala_bear.w24.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::hash]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1198:8-1206:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1196:8-1204:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w24.hash_loop0
@@ -7899,7 +7913,7 @@ def poseidon2.koala_bear.w24.hash_loop0
     (st, «at»)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::hash]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1190:4-1208:5
+    Source: 'src/poseidon2/koala_bear.rs', lines 1188:4-1206:5
     Visibility: public -/
 def poseidon2.koala_bear.w24.hash
   (domain : solmath_fields.koala_bear.KoalaBear)
@@ -7924,7 +7938,7 @@ def poseidon2.koala_bear.w24.hash
   poseidon2.koala_bear.w24.digest st3
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::LEAF_DOMAIN]
-    Source: 'src/poseidon2/koala_bear.rs', lines 1220:8-1220:58
+    Source: 'src/poseidon2/koala_bear.rs', lines 1218:8-1218:58
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w24.merkle.LEAF_DOMAIN
@@ -7932,7 +7946,7 @@ def poseidon2.koala_bear.w24.merkle.LEAF_DOMAIN
   solmath_fields.koala_bear.KoalaBear.ONE
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::NODE_DOMAIN]
-    Source: 'src/poseidon2/koala_bear.rs', lines 1222:8-1222:64
+    Source: 'src/poseidon2/koala_bear.rs', lines 1220:8-1220:64
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.koala_bear.w24.merkle.NODE_DOMAIN
@@ -7940,7 +7954,7 @@ def poseidon2.koala_bear.w24.merkle.NODE_DOMAIN
   solmath_fields.koala_bear.KoalaBear.reduce 2#u64
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::leaf]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1229:8-1231:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1227:8-1229:9
     Visibility: public -/
 def poseidon2.koala_bear.w24.merkle.leaf
   (domain : solmath_fields.koala_bear.KoalaBear)
@@ -7950,7 +7964,7 @@ def poseidon2.koala_bear.w24.merkle.leaf
   poseidon2.koala_bear.w24.hash domain input
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::node]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1234:8-1236:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1232:8-1234:9
     Visibility: public -/
 def poseidon2.koala_bear.w24.merkle.node
   (left : Array solmath_fields.koala_bear.KoalaBear 8#usize)
@@ -7961,7 +7975,7 @@ def poseidon2.koala_bear.w24.merkle.node
   poseidon2.koala_bear.w24.compress kb left right
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::root_from_path]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1245:12-1253:13
+    Source: 'src/poseidon2/koala_bear.rs', lines 1243:12-1251:13
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w24.merkle.root_from_path_loop.body
@@ -7991,7 +8005,7 @@ def poseidon2.koala_bear.w24.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::root_from_path]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1245:12-1253:13
+    Source: 'src/poseidon2/koala_bear.rs', lines 1243:12-1251:13
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w24.merkle.root_from_path_loop
@@ -8007,7 +8021,7 @@ def poseidon2.koala_bear.w24.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::root_from_path]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1241:8-1255:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1239:8-1253:9
     Visibility: public -/
 @[reducible]
 def poseidon2.koala_bear.w24.merkle.root_from_path
@@ -8020,7 +8034,7 @@ def poseidon2.koala_bear.w24.merkle.root_from_path
     0#usize
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::verify_path]: loop body 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1277:12-1284:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1275:12-1282:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w24.merkle.verify_path_loop0.body
@@ -8042,7 +8056,7 @@ def poseidon2.koala_bear.w24.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::verify_path]: loop 0:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1277:12-1284:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1275:12-1282:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w24.merkle.verify_path_loop0
@@ -8057,7 +8071,7 @@ def poseidon2.koala_bear.w24.merkle.verify_path_loop0
     i
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::verify_path]: loop body 1:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1277:12-1284:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1275:12-1282:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.koala_bear.w24.merkle.verify_path_loop1.body
@@ -8079,7 +8093,7 @@ def poseidon2.koala_bear.w24.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::verify_path]: loop 1:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1277:12-1284:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1275:12-1282:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.koala_bear.w24.merkle.verify_path_loop1
@@ -8094,7 +8108,7 @@ def poseidon2.koala_bear.w24.merkle.verify_path_loop1
     i
 
 /-- [solmath_hash::poseidon2::koala_bear::w24::merkle::verify_path]:
-    Source: 'src/poseidon2/koala_bear.rs', lines 1262:8-1284:9
+    Source: 'src/poseidon2/koala_bear.rs', lines 1260:8-1282:9
     Visibility: public -/
 def poseidon2.koala_bear.w24.merkle.verify_path
   (root : Array solmath_fields.koala_bear.KoalaBear 8#usize)
@@ -8123,29 +8137,23 @@ def poseidon2.koala_bear.w24.merkle.verify_path
         poseidon2.koala_bear.w24.merkle.root_from_path leaf_digest index path
       poseidon2.koala_bear.w24.merkle.verify_path_loop1 root computed 0#usize
 
-/-- [solmath_hash::poseidon2::m31::P64]
-    Source: 'src/poseidon2/m31.rs', lines 8:0-8:26 -/
-@[global_simps, irreducible]
-def poseidon2.m31.P64 : Result Std.U64 :=
-  ok (UScalar.cast .U64 solmath_fields.m31.P)
-
 /-- [solmath_hash::poseidon2::m31::WIDTH]
-    Source: 'src/poseidon2/m31.rs', lines 11:0-11:28
+    Source: 'src/poseidon2/m31.rs', lines 10:0-10:28
     Visibility: public -/
 @[global_simps, irreducible] def poseidon2.m31.WIDTH : Std.Usize := 24#usize
 
 /-- [solmath_hash::poseidon2::m31::RATE]
-    Source: 'src/poseidon2/m31.rs', lines 13:0-13:27
+    Source: 'src/poseidon2/m31.rs', lines 12:0-12:27
     Visibility: public -/
 @[global_simps, irreducible] def poseidon2.m31.RATE : Std.Usize := 14#usize
 
 /-- [solmath_hash::poseidon2::m31::DIGEST]
-    Source: 'src/poseidon2/m31.rs', lines 15:0-15:29
+    Source: 'src/poseidon2/m31.rs', lines 14:0-14:29
     Visibility: public -/
 @[global_simps, irreducible] def poseidon2.m31.DIGEST : Std.Usize := 10#usize
 
 /-- [solmath_hash::poseidon2::m31::INITIAL]
-    Source: 'src/poseidon2/m31.rs', lines 19:0-44:2 -/
+    Source: 'src/poseidon2/m31.rs', lines 18:0-43:2 -/
 @[global_simps, irreducible]
 def poseidon2.m31.INITIAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -8184,7 +8192,7 @@ def poseidon2.m31.INITIAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::m31::FINAL]
-    Source: 'src/poseidon2/m31.rs', lines 46:0-71:2 -/
+    Source: 'src/poseidon2/m31.rs', lines 45:0-70:2 -/
 @[global_simps, irreducible]
 def poseidon2.m31.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
   Array.make 4#usize [
@@ -8223,7 +8231,7 @@ def poseidon2.m31.FINAL : Array (Array Std.U32 24#usize) 4#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::m31::INTERNAL]
-    Source: 'src/poseidon2/m31.rs', lines 73:0-77:2 -/
+    Source: 'src/poseidon2/m31.rs', lines 72:0-76:2 -/
 @[global_simps, irreducible]
 def poseidon2.m31.INTERNAL : Array Std.U32 22#usize :=
   Array.make 22#usize [
@@ -8235,7 +8243,7 @@ def poseidon2.m31.INTERNAL : Array Std.U32 22#usize :=
     ]
 
 /-- [solmath_hash::poseidon2::m31::block4]:
-    Source: 'src/poseidon2/m31.rs', lines 86:0-94:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 85:0-93:1 -/
 def poseidon2.m31.block4
   (a : Std.U64) (b : Std.U64) (c : Std.U64) (d : Std.U64) :
   Result (Std.U64 × Std.U64 × Std.U64 × Std.U64)
@@ -8258,10 +8266,10 @@ def poseidon2.m31.block4
   ok (i4, i7, i10, i13)
 
 /-- [solmath_hash::poseidon2::m31::sbox_small]:
-    Source: 'src/poseidon2/m31.rs', lines 98:0-102:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 97:0-101:1 -/
 def poseidon2.m31.sbox_small (x : Std.U64) : Result Std.U64 := do
   let i ← lift (core.num.U64.wrapping_mul x x)
-  let i1 ← poseidon2.m31.P64
+  let i1 ← solmath_fields.m31.lanes.P64
   let x2 ← i % i1
   let i2 ← lift (core.num.U64.wrapping_mul x2 x2)
   let x4 ← i2 % i1
@@ -8269,14 +8277,14 @@ def poseidon2.m31.sbox_small (x : Std.U64) : Result Std.U64 := do
   i3 % i1
 
 /-- [solmath_hash::poseidon2::m31::sbox]:
-    Source: 'src/poseidon2/m31.rs', lines 106:0-108:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 105:0-107:1 -/
 def poseidon2.m31.sbox (x : Std.U64) : Result Std.U64 := do
-  let i ← poseidon2.m31.P64
+  let i ← solmath_fields.m31.lanes.P64
   let i1 ← x % i
   poseidon2.m31.sbox_small i1
 
 /-- [solmath_hash::poseidon2::m31::sum_cols]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 119:4-125:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 118:4-124:5 -/
 @[rust_loop_body]
 def poseidon2.m31.sum_cols_loop.body
   (s : Array Std.U64 24#usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64)
@@ -8302,7 +8310,7 @@ def poseidon2.m31.sum_cols_loop.body
   else ok (done (c0, c1, c2, c3))
 
 /-- [solmath_hash::poseidon2::m31::sum_cols]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 119:4-125:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 118:4-124:5 -/
 @[rust_loop]
 def poseidon2.m31.sum_cols_loop
   (s : Array Std.U64 24#usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64)
@@ -8315,7 +8323,7 @@ def poseidon2.m31.sum_cols_loop
     (c0, c1, c2, c3, k)
 
 /-- [solmath_hash::poseidon2::m31::sum_cols]:
-    Source: 'src/poseidon2/m31.rs', lines 113:0-130:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 112:0-129:1 -/
 def poseidon2.m31.sum_cols
   (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize) :
   Result (Array Std.U64 4#usize)
@@ -8328,7 +8336,7 @@ def poseidon2.m31.sum_cols
   Array.update col3 3#usize c3
 
 /-- [solmath_hash::poseidon2::m31::init_external]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 137:4-149:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 136:4-148:5 -/
 @[rust_loop_body]
 def poseidon2.m31.init_external_loop.body
   (state : Array solmath_fields.m31.M31 24#usize) (s : Array Std.U64 24#usize)
@@ -8366,7 +8374,7 @@ def poseidon2.m31.init_external_loop.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::m31::init_external]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 137:4-149:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 136:4-148:5 -/
 @[rust_loop]
 def poseidon2.m31.init_external_loop
   (state : Array solmath_fields.m31.M31 24#usize) (s : Array Std.U64 24#usize)
@@ -8378,7 +8386,7 @@ def poseidon2.m31.init_external_loop
     (s, k)
 
 /-- [solmath_hash::poseidon2::m31::init_external]:
-    Source: 'src/poseidon2/m31.rs', lines 135:0-151:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 134:0-150:1 -/
 def poseidon2.m31.init_external
   (state : Array solmath_fields.m31.M31 24#usize) (s : Array Std.U64 24#usize)
   (col : Array Std.U64 4#usize) :
@@ -8389,7 +8397,7 @@ def poseidon2.m31.init_external
   ok (s1, col1)
 
 /-- [solmath_hash::poseidon2::m31::full_round_carry]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 162:4-185:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 161:4-184:5 -/
 @[rust_loop_body]
 def poseidon2.m31.full_round_carry_loop.body
   (rc : Array Std.U32 24#usize) (p0 : Std.U64) (p1 : Std.U64) (p2 : Std.U64)
@@ -8442,7 +8450,7 @@ def poseidon2.m31.full_round_carry_loop.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::m31::full_round_carry]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 162:4-185:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 161:4-184:5 -/
 @[rust_loop]
 def poseidon2.m31.full_round_carry_loop
   (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) (p0 : Std.U64)
@@ -8455,7 +8463,7 @@ def poseidon2.m31.full_round_carry_loop
     (s, k)
 
 /-- [solmath_hash::poseidon2::m31::full_round_carry]:
-    Source: 'src/poseidon2/m31.rs', lines 156:0-187:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 155:0-186:1 -/
 def poseidon2.m31.full_round_carry
   (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize)
   (rc : Array Std.U32 24#usize) :
@@ -8470,7 +8478,7 @@ def poseidon2.m31.full_round_carry
   ok (s1, col1)
 
 /-- [solmath_hash::poseidon2::m31::full_round_canon]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 194:4-205:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 193:4-204:5 -/
 @[rust_loop_body]
 def poseidon2.m31.full_round_canon_loop.body
   (rc : Array Std.U32 24#usize) (s : Array Std.U64 24#usize) (k : Std.Usize) :
@@ -8518,7 +8526,7 @@ def poseidon2.m31.full_round_canon_loop.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::m31::full_round_canon]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 194:4-205:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 193:4-204:5 -/
 @[rust_loop]
 def poseidon2.m31.full_round_canon_loop
   (s : Array Std.U64 24#usize) (rc : Array Std.U32 24#usize) (k : Std.Usize) :
@@ -8529,7 +8537,7 @@ def poseidon2.m31.full_round_canon_loop
     (s, k)
 
 /-- [solmath_hash::poseidon2::m31::full_round_canon]:
-    Source: 'src/poseidon2/m31.rs', lines 192:0-207:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 191:0-206:1 -/
 def poseidon2.m31.full_round_canon
   (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize)
   (rc : Array Std.U32 24#usize) :
@@ -8540,7 +8548,7 @@ def poseidon2.m31.full_round_canon
   ok (s1, col1)
 
 /-- [solmath_hash::poseidon2::m31::add_col_reduce_init_partial]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 222:4-242:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 221:4-241:5 -/
 @[rust_loop_body]
 def poseidon2.m31.add_col_reduce_init_partial_loop.body
   (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64) (c3 : Std.U64)
@@ -8553,7 +8561,7 @@ def poseidon2.m31.add_col_reduce_init_partial_loop.body
     let i ← lift (core.num.Usize.wrapping_add k 3#usize)
     let i1 ← Array.index_usize s i
     let i2 ← lift (core.num.U64.wrapping_add i1 c3)
-    let i3 ← poseidon2.m31.P64
+    let i3 ← solmath_fields.m31.lanes.P64
     let v3 ← i2 % i3
     let i4 ← lift (core.num.Usize.wrapping_add k 2#usize)
     let i5 ← Array.index_usize s i4
@@ -8590,7 +8598,7 @@ def poseidon2.m31.add_col_reduce_init_partial_loop.body
   else ok (done (s, rest, w))
 
 /-- [solmath_hash::poseidon2::m31::add_col_reduce_init_partial]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 222:4-242:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 221:4-241:5 -/
 @[rust_loop]
 def poseidon2.m31.add_col_reduce_init_partial_loop
   (s : Array Std.U64 24#usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64)
@@ -8604,7 +8612,7 @@ def poseidon2.m31.add_col_reduce_init_partial_loop
     (s, rest, w, k)
 
 /-- [solmath_hash::poseidon2::m31::add_col_reduce_init_partial]:
-    Source: 'src/poseidon2/m31.rs', lines 214:0-256:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 213:0-255:1 -/
 def poseidon2.m31.add_col_reduce_init_partial
   (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -8618,7 +8626,7 @@ def poseidon2.m31.add_col_reduce_init_partial
       20#usize
   let i ← Array.index_usize s1 3#usize
   let i1 ← lift (core.num.U64.wrapping_add i c3)
-  let i2 ← poseidon2.m31.P64
+  let i2 ← solmath_fields.m31.lanes.P64
   let v3 ← i1 % i2
   let i3 ← Array.index_usize s1 2#usize
   let i4 ← lift (core.num.U64.wrapping_add i3 c2)
@@ -8645,7 +8653,7 @@ def poseidon2.m31.add_col_reduce_init_partial
   ok ((rest1, w1), s5)
 
 /-- [solmath_hash::poseidon2::m31::add_col_store]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 265:4-271:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 264:4-270:5 -/
 @[rust_loop_body]
 def poseidon2.m31.add_col_store_loop.body
   (s : Array Std.U64 24#usize) (c0 : Std.U64) (c1 : Std.U64) (c2 : Std.U64)
@@ -8683,7 +8691,7 @@ def poseidon2.m31.add_col_store_loop.body
   else ok (done state)
 
 /-- [solmath_hash::poseidon2::m31::add_col_store]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 265:4-271:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 264:4-270:5 -/
 @[rust_loop]
 def poseidon2.m31.add_col_store_loop
   (s : Array Std.U64 24#usize) (state : Array solmath_fields.m31.M31 24#usize)
@@ -8696,7 +8704,7 @@ def poseidon2.m31.add_col_store_loop
     (state, k)
 
 /-- [solmath_hash::poseidon2::m31::add_col_store]:
-    Source: 'src/poseidon2/m31.rs', lines 259:0-272:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 258:0-271:1 -/
 def poseidon2.m31.add_col_store
   (s : Array Std.U64 24#usize) (col : Array Std.U64 4#usize)
   (state : Array solmath_fields.m31.M31 24#usize) :
@@ -8709,7 +8717,7 @@ def poseidon2.m31.add_col_store
   poseidon2.m31.add_col_store_loop s state c0 c1 c2 c3 0#usize
 
 /-- [solmath_hash::poseidon2::m31::k2_g4]:
-    Source: 'src/poseidon2/m31.rs', lines 282:8-308:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 341:0-341:73 -/
+    Source: 'src/poseidon2/m31.rs', lines 281:8-307:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 340:0-340:73 -/
 def poseidon2.m31.k2_g4
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -8718,7 +8726,7 @@ def poseidon2.m31.k2_g4
   let i1 ← lift (Std.U64.wrapping_shl i 13#u32)
   let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
   let i3 ← lift (core.num.U64.wrapping_add i2 s0)
-  let i4 ← poseidon2.m31.P64
+  let i4 ← solmath_fields.m31.lanes.P64
   let v4 ← i3 % i4
   let s1 ← Array.update s 23#usize v4
   let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
@@ -8764,7 +8772,7 @@ def poseidon2.m31.k2_g4
   ok ((r, w), s5)
 
 /-- [solmath_hash::poseidon2::m31::k2_g3]:
-    Source: 'src/poseidon2/m31.rs', lines 282:8-308:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 342:0-342:74 -/
+    Source: 'src/poseidon2/m31.rs', lines 281:8-307:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 341:0-341:74 -/
 def poseidon2.m31.k2_g3
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -8773,7 +8781,7 @@ def poseidon2.m31.k2_g3
   let i1 ← lift (Std.U64.wrapping_shl i 3#u32)
   let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
   let i3 ← lift (core.num.U64.wrapping_add i2 s0)
-  let i4 ← poseidon2.m31.P64
+  let i4 ← solmath_fields.m31.lanes.P64
   let v4 ← i3 % i4
   let s1 ← Array.update s 18#usize v4
   let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
@@ -8819,7 +8827,7 @@ def poseidon2.m31.k2_g3
   ok ((r, w), s5)
 
 /-- [solmath_hash::poseidon2::m31::k2_g2]:
-    Source: 'src/poseidon2/m31.rs', lines 282:8-308:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 343:0-343:75 -/
+    Source: 'src/poseidon2/m31.rs', lines 281:8-307:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 342:0-342:75 -/
 def poseidon2.m31.k2_g2
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -8828,7 +8836,7 @@ def poseidon2.m31.k2_g2
   let i1 ← lift (Std.U64.wrapping_shl i 24#u32)
   let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
   let i3 ← lift (core.num.U64.wrapping_add i2 s0)
-  let i4 ← poseidon2.m31.P64
+  let i4 ← solmath_fields.m31.lanes.P64
   let v4 ← i3 % i4
   let s1 ← Array.update s 13#usize v4
   let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
@@ -8874,7 +8882,7 @@ def poseidon2.m31.k2_g2
   ok ((r, w), s5)
 
 /-- [solmath_hash::poseidon2::m31::k2_g1]:
-    Source: 'src/poseidon2/m31.rs', lines 319:8-337:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 344:0-344:60 -/
+    Source: 'src/poseidon2/m31.rs', lines 318:8-336:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 343:0-343:60 -/
 def poseidon2.m31.k2_g1
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -8883,7 +8891,7 @@ def poseidon2.m31.k2_g1
   let i1 ← lift (Std.U64.wrapping_shl i 14#u32)
   let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
   let i3 ← lift (core.num.U64.wrapping_add i2 s0)
-  let i4 ← poseidon2.m31.P64
+  let i4 ← solmath_fields.m31.lanes.P64
   let v3 ← i3 % i4
   let s1 ← Array.update s 8#usize v3
   let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
@@ -8919,7 +8927,7 @@ def poseidon2.m31.k2_g1
   ok ((r, w), s4)
 
 /-- [solmath_hash::poseidon2::m31::k2_g0]:
-    Source: 'src/poseidon2/m31.rs', lines 319:8-337:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 345:0-345:57 -/
+    Source: 'src/poseidon2/m31.rs', lines 318:8-336:9; this code is generated from a macro invocation at: 'src/poseidon2/m31.rs', lines 344:0-344:57 -/
 def poseidon2.m31.k2_g0
   (s : Array Std.U64 24#usize) (s0 : Std.U64) (sum1 : Std.U64) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -8928,7 +8936,7 @@ def poseidon2.m31.k2_g0
   let i1 ← lift (Std.U64.wrapping_shl i 6#u32)
   let i2 ← lift (core.num.U64.wrapping_add i1 sum1)
   let i3 ← lift (core.num.U64.wrapping_add i2 s0)
-  let i4 ← poseidon2.m31.P64
+  let i4 ← solmath_fields.m31.lanes.P64
   let v3 ← i3 % i4
   let s1 ← Array.update s 4#usize v3
   let s01 ← lift (Std.U64.wrapping_shr s0 1#u32)
@@ -8964,7 +8972,7 @@ def poseidon2.m31.k2_g0
   ok ((r, w), s4)
 
 /-- [solmath_hash::poseidon2::m31::partial_k2_lanes]:
-    Source: 'src/poseidon2/m31.rs', lines 351:0-367:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 350:0-366:1 -/
 def poseidon2.m31.partial_k2_lanes
   (s : Array Std.U64 24#usize) (sum0 : Std.U64) (sum1 : Std.U64) :
   Result ((Std.U64 × Std.U64) × (Array Std.U64 24#usize))
@@ -8994,7 +9002,7 @@ def poseidon2.m31.partial_k2_lanes
   ok ((rest, w), s5)
 
 /-- [solmath_hash::poseidon2::m31::partial_k2_last]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 375:4-384:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 374:4-383:5 -/
 @[rust_loop_body]
 def poseidon2.m31.partial_k2_last_loop0.body
   (sum1 : Std.U64) (s : Array Std.U64 24#usize) (s0_sh : Std.U64)
@@ -9009,7 +9017,7 @@ def poseidon2.m31.partial_k2_last_loop0.body
     let i3 ← lift (core.num.U64.wrapping_shl i1 i2)
     let i4 ← lift (core.num.U64.wrapping_add i3 sum1)
     let i5 ← lift (core.num.U64.wrapping_add i4 s0_sh)
-    let i6 ← poseidon2.m31.P64
+    let i6 ← solmath_fields.m31.lanes.P64
     let i7 ← i5 % i6
     let a ← Array.update s i i7
     let s0_sh1 ← lift (Std.U64.wrapping_shr s0_sh 1#u32)
@@ -9019,7 +9027,7 @@ def poseidon2.m31.partial_k2_last_loop0.body
   else ok (done (s, s0_sh))
 
 /-- [solmath_hash::poseidon2::m31::partial_k2_last]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 375:4-384:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 374:4-383:5 -/
 @[rust_loop]
 def poseidon2.m31.partial_k2_last_loop0
   (s : Array Std.U64 24#usize) (sum1 : Std.U64) (s0_sh : Std.U64)
@@ -9032,7 +9040,7 @@ def poseidon2.m31.partial_k2_last_loop0
     (s, s0_sh, i, sh2)
 
 /-- [solmath_hash::poseidon2::m31::partial_k2_last]: loop body 1:
-    Source: 'src/poseidon2/m31.rs', lines 387:4-396:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 386:4-395:5 -/
 @[rust_loop_body]
 def poseidon2.m31.partial_k2_last_loop1.body
   (sum1 : Std.U64) (s : Array Std.U64 24#usize) (s0_sh : Std.U64)
@@ -9047,7 +9055,7 @@ def poseidon2.m31.partial_k2_last_loop1.body
     let i3 ← lift (core.num.U64.wrapping_shl i1 i2)
     let i4 ← lift (core.num.U64.wrapping_add i3 sum1)
     let i5 ← lift (core.num.U64.wrapping_add i4 s0_sh)
-    let i6 ← poseidon2.m31.P64
+    let i6 ← solmath_fields.m31.lanes.P64
     let i7 ← i5 % i6
     let a ← Array.update s i i7
     let s0_sh1 ← lift (Std.U64.wrapping_shr s0_sh 1#u32)
@@ -9057,7 +9065,7 @@ def poseidon2.m31.partial_k2_last_loop1.body
   else ok (done s)
 
 /-- [solmath_hash::poseidon2::m31::partial_k2_last]: loop 1:
-    Source: 'src/poseidon2/m31.rs', lines 387:4-396:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 386:4-395:5 -/
 @[rust_loop]
 def poseidon2.m31.partial_k2_last_loop1
   (s : Array Std.U64 24#usize) (sum1 : Std.U64) (s0_sh : Std.U64)
@@ -9070,7 +9078,7 @@ def poseidon2.m31.partial_k2_last_loop1
     (s, s0_sh, i, sh2)
 
 /-- [solmath_hash::poseidon2::m31::partial_k2_last]:
-    Source: 'src/poseidon2/m31.rs', lines 371:0-397:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 370:0-396:1 -/
 def poseidon2.m31.partial_k2_last
   (s : Array Std.U64 24#usize) (sum0 : Std.U64) (sum1 : Std.U64) :
   Result (Array Std.U64 24#usize)
@@ -9081,7 +9089,7 @@ def poseidon2.m31.partial_k2_last
   poseidon2.m31.partial_k2_last_loop1 s1 sum1 s0_sh1 16#usize 30#u64
 
 /-- [solmath_hash::poseidon2::m31::partial_rounds_k2]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 405:4-419:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 404:4-418:5 -/
 @[rust_loop_body]
 def poseidon2.m31.partial_rounds_k2_loop.body
   (s : Array Std.U64 24#usize) (rest0 : Std.U64) (w0 : Std.U64) (s0 : Std.U64)
@@ -9097,7 +9105,7 @@ def poseidon2.m31.partial_rounds_k2_loop.body
     let i2 ← lift (core.num.U64.wrapping_add s0 i1)
     let x0 ← poseidon2.m31.sbox_small i2
     let i3 ← lift (core.num.U64.wrapping_add rest0 x0)
-    let i4 ← poseidon2.m31.P64
+    let i4 ← solmath_fields.m31.lanes.P64
     let sum0 ← i3 % i4
     let i5 ← lift (core.num.U64.wrapping_add rest0 i4)
     let i6 ← lift (core.num.U64.wrapping_sub i5 x0)
@@ -9120,7 +9128,7 @@ def poseidon2.m31.partial_rounds_k2_loop.body
   else ok (done (s, rest0, w0, s0))
 
 /-- [solmath_hash::poseidon2::m31::partial_rounds_k2]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 405:4-419:5 -/
+    Source: 'src/poseidon2/m31.rs', lines 404:4-418:5 -/
 @[rust_loop]
 def poseidon2.m31.partial_rounds_k2_loop
   (s : Array Std.U64 24#usize) (rest0 : Std.U64) (w0 : Std.U64) (s0 : Std.U64)
@@ -9133,7 +9141,7 @@ def poseidon2.m31.partial_rounds_k2_loop
     (s, rest0, w0, s0, r)
 
 /-- [solmath_hash::poseidon2::m31::partial_rounds_k2]:
-    Source: 'src/poseidon2/m31.rs', lines 402:0-429:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 401:0-428:1 -/
 def poseidon2.m31.partial_rounds_k2
   (s : Array Std.U64 24#usize) (rest0 : Std.U64) (w0 : Std.U64) :
   Result (Array Std.U64 24#usize)
@@ -9146,7 +9154,7 @@ def poseidon2.m31.partial_rounds_k2
   let i2 ← lift (core.num.U64.wrapping_add s01 i1)
   let x0 ← poseidon2.m31.sbox_small i2
   let i3 ← lift (core.num.U64.wrapping_add rest01 x0)
-  let i4 ← poseidon2.m31.P64
+  let i4 ← solmath_fields.m31.lanes.P64
   let sum0 ← i3 % i4
   let i5 ← lift (core.num.U64.wrapping_add rest01 i4)
   let i6 ← lift (core.num.U64.wrapping_sub i5 x0)
@@ -9166,7 +9174,7 @@ def poseidon2.m31.partial_rounds_k2
   poseidon2.m31.partial_k2_last s2 sum0 sum1
 
 /-- [solmath_hash::poseidon2::m31::permute]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 438:4-441:5
+    Source: 'src/poseidon2/m31.rs', lines 437:4-440:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.m31.permute_loop0.body
@@ -9183,7 +9191,7 @@ def poseidon2.m31.permute_loop0.body
   else ok (done (s, col))
 
 /-- [solmath_hash::poseidon2::m31::permute]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 438:4-441:5
+    Source: 'src/poseidon2/m31.rs', lines 437:4-440:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.m31.permute_loop0
@@ -9195,7 +9203,7 @@ def poseidon2.m31.permute_loop0
     (s, col, r)
 
 /-- [solmath_hash::poseidon2::m31::permute]: loop body 1:
-    Source: 'src/poseidon2/m31.rs', lines 446:4-449:5
+    Source: 'src/poseidon2/m31.rs', lines 445:4-448:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.m31.permute_loop1.body
@@ -9212,7 +9220,7 @@ def poseidon2.m31.permute_loop1.body
   else ok (done (s, col))
 
 /-- [solmath_hash::poseidon2::m31::permute]: loop 1:
-    Source: 'src/poseidon2/m31.rs', lines 446:4-449:5
+    Source: 'src/poseidon2/m31.rs', lines 445:4-448:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.m31.permute_loop1
@@ -9224,7 +9232,7 @@ def poseidon2.m31.permute_loop1
     (s, col, r)
 
 /-- [solmath_hash::poseidon2::m31::permute]:
-    Source: 'src/poseidon2/m31.rs', lines 433:0-451:1
+    Source: 'src/poseidon2/m31.rs', lines 432:0-450:1
     Visibility: public -/
 def poseidon2.m31.permute
   (state : Array solmath_fields.m31.M31 24#usize) :
@@ -9242,7 +9250,7 @@ def poseidon2.m31.permute
   poseidon2.m31.add_col_store s6 col4 state
 
 /-- [solmath_hash::poseidon2::m31::digest]:
-    Source: 'src/poseidon2/m31.rs', lines 453:0-457:1 -/
+    Source: 'src/poseidon2/m31.rs', lines 452:0-456:1 -/
 def poseidon2.m31.digest
   (st : Array solmath_fields.m31.M31 24#usize) :
   Result (Array solmath_fields.m31.M31 10#usize)
@@ -9260,7 +9268,7 @@ def poseidon2.m31.digest
   ok (Array.make 10#usize [ m, m1, m2, m3, m4, m5, m6, m7, m8, m9 ])
 
 /-- [solmath_hash::poseidon2::m31::compress]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 481:4-485:5
+    Source: 'src/poseidon2/m31.rs', lines 480:4-484:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.m31.compress_loop.body
@@ -9282,7 +9290,7 @@ def poseidon2.m31.compress_loop.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::m31::compress]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 481:4-485:5
+    Source: 'src/poseidon2/m31.rs', lines 480:4-484:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.m31.compress_loop
@@ -9296,7 +9304,7 @@ def poseidon2.m31.compress_loop
     (st, i)
 
 /-- [solmath_hash::poseidon2::m31::compress]:
-    Source: 'src/poseidon2/m31.rs', lines 478:0-489:1
+    Source: 'src/poseidon2/m31.rs', lines 477:0-488:1
     Visibility: public -/
 def poseidon2.m31.compress
   (domain : solmath_fields.m31.M31)
@@ -9311,7 +9319,7 @@ def poseidon2.m31.compress
   poseidon2.m31.digest st3
 
 /-- [solmath_hash::poseidon2::m31::hash]: loop body 1:
-    Source: 'src/poseidon2/m31.rs', lines 513:8-517:9
+    Source: 'src/poseidon2/m31.rs', lines 512:8-516:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.m31.hash_loop0_loop0.body
@@ -9337,7 +9345,7 @@ def poseidon2.m31.hash_loop0_loop0.body
   else ok (done (st, «at»))
 
 /-- [solmath_hash::poseidon2::m31::hash]: loop 1:
-    Source: 'src/poseidon2/m31.rs', lines 513:8-517:9
+    Source: 'src/poseidon2/m31.rs', lines 512:8-516:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.m31.hash_loop0_loop0
@@ -9352,7 +9360,7 @@ def poseidon2.m31.hash_loop0_loop0
     (st, «at», lane)
 
 /-- [solmath_hash::poseidon2::m31::hash]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 511:4-519:5
+    Source: 'src/poseidon2/m31.rs', lines 510:4-518:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.m31.hash_loop0.body
@@ -9370,7 +9378,7 @@ def poseidon2.m31.hash_loop0.body
   else ok (done st)
 
 /-- [solmath_hash::poseidon2::m31::hash]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 511:4-519:5
+    Source: 'src/poseidon2/m31.rs', lines 510:4-518:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.m31.hash_loop0
@@ -9383,7 +9391,7 @@ def poseidon2.m31.hash_loop0
     (st, «at»)
 
 /-- [solmath_hash::poseidon2::m31::hash]:
-    Source: 'src/poseidon2/m31.rs', lines 503:0-521:1
+    Source: 'src/poseidon2/m31.rs', lines 502:0-520:1
     Visibility: public -/
 def poseidon2.m31.hash
   (domain : solmath_fields.m31.M31) (input : Slice solmath_fields.m31.M31) :
@@ -9406,21 +9414,21 @@ def poseidon2.m31.hash
   poseidon2.m31.digest st3
 
 /-- [solmath_hash::poseidon2::m31::merkle::LEAF_DOMAIN]
-    Source: 'src/poseidon2/m31.rs', lines 532:4-532:42
+    Source: 'src/poseidon2/m31.rs', lines 531:4-531:42
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.m31.merkle.LEAF_DOMAIN : solmath_fields.m31.M31 :=
   solmath_fields.m31.M31.ONE
 
 /-- [solmath_hash::poseidon2::m31::merkle::NODE_DOMAIN]
-    Source: 'src/poseidon2/m31.rs', lines 534:4-534:48
+    Source: 'src/poseidon2/m31.rs', lines 533:4-533:48
     Visibility: public -/
 @[global_simps, irreducible]
 def poseidon2.m31.merkle.NODE_DOMAIN : Result solmath_fields.m31.M31 :=
   solmath_fields.m31.M31.reduce 2#u64
 
 /-- [solmath_hash::poseidon2::m31::merkle::leaf]:
-    Source: 'src/poseidon2/m31.rs', lines 541:4-543:5
+    Source: 'src/poseidon2/m31.rs', lines 540:4-542:5
     Visibility: public -/
 def poseidon2.m31.merkle.leaf
   (domain : solmath_fields.m31.M31) (input : Slice solmath_fields.m31.M31) :
@@ -9429,7 +9437,7 @@ def poseidon2.m31.merkle.leaf
   poseidon2.m31.hash domain input
 
 /-- [solmath_hash::poseidon2::m31::merkle::node]:
-    Source: 'src/poseidon2/m31.rs', lines 546:4-548:5
+    Source: 'src/poseidon2/m31.rs', lines 545:4-547:5
     Visibility: public -/
 def poseidon2.m31.merkle.node
   (left : Array solmath_fields.m31.M31 10#usize)
@@ -9440,7 +9448,7 @@ def poseidon2.m31.merkle.node
   poseidon2.m31.compress m left right
 
 /-- [solmath_hash::poseidon2::m31::merkle::root_from_path]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 557:8-565:9
+    Source: 'src/poseidon2/m31.rs', lines 556:8-564:9
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.m31.merkle.root_from_path_loop.body
@@ -9470,7 +9478,7 @@ def poseidon2.m31.merkle.root_from_path_loop.body
   else ok (done cur)
 
 /-- [solmath_hash::poseidon2::m31::merkle::root_from_path]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 557:8-565:9
+    Source: 'src/poseidon2/m31.rs', lines 556:8-564:9
     Visibility: public -/
 @[rust_loop]
 def poseidon2.m31.merkle.root_from_path_loop
@@ -9485,7 +9493,7 @@ def poseidon2.m31.merkle.root_from_path_loop
     (cur, idx, i)
 
 /-- [solmath_hash::poseidon2::m31::merkle::root_from_path]:
-    Source: 'src/poseidon2/m31.rs', lines 553:4-567:5
+    Source: 'src/poseidon2/m31.rs', lines 552:4-566:5
     Visibility: public -/
 @[reducible]
 def poseidon2.m31.merkle.root_from_path
@@ -9496,7 +9504,7 @@ def poseidon2.m31.merkle.root_from_path
   poseidon2.m31.merkle.root_from_path_loop path leaf_digest index 0#usize
 
 /-- [solmath_hash::poseidon2::m31::merkle::verify_path]: loop body 0:
-    Source: 'src/poseidon2/m31.rs', lines 589:8-596:5
+    Source: 'src/poseidon2/m31.rs', lines 588:8-595:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.m31.merkle.verify_path_loop0.body
@@ -9517,7 +9525,7 @@ def poseidon2.m31.merkle.verify_path_loop0.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::m31::merkle::verify_path]: loop 0:
-    Source: 'src/poseidon2/m31.rs', lines 589:8-596:5
+    Source: 'src/poseidon2/m31.rs', lines 588:8-595:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.m31.merkle.verify_path_loop0
@@ -9530,7 +9538,7 @@ def poseidon2.m31.merkle.verify_path_loop0
     i
 
 /-- [solmath_hash::poseidon2::m31::merkle::verify_path]: loop body 1:
-    Source: 'src/poseidon2/m31.rs', lines 589:8-596:5
+    Source: 'src/poseidon2/m31.rs', lines 588:8-595:5
     Visibility: public -/
 @[rust_loop_body]
 def poseidon2.m31.merkle.verify_path_loop1.body
@@ -9551,7 +9559,7 @@ def poseidon2.m31.merkle.verify_path_loop1.body
   else ok (done true)
 
 /-- [solmath_hash::poseidon2::m31::merkle::verify_path]: loop 1:
-    Source: 'src/poseidon2/m31.rs', lines 589:8-596:5
+    Source: 'src/poseidon2/m31.rs', lines 588:8-595:5
     Visibility: public -/
 @[rust_loop]
 def poseidon2.m31.merkle.verify_path_loop1
@@ -9564,7 +9572,7 @@ def poseidon2.m31.merkle.verify_path_loop1
     i
 
 /-- [solmath_hash::poseidon2::m31::merkle::verify_path]:
-    Source: 'src/poseidon2/m31.rs', lines 574:4-596:5
+    Source: 'src/poseidon2/m31.rs', lines 573:4-595:5
     Visibility: public -/
 def poseidon2.m31.merkle.verify_path
   (root : Array solmath_fields.m31.M31 10#usize)

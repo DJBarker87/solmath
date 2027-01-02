@@ -1,6 +1,24 @@
+//! Mersenne-31 prime field (`p = 2^31 - 1`).
+
 /// The Mersenne prime `2^31 - 1`.
 pub const P: u32 = 0x7fff_ffff;
-pub(crate) const P64: u64 = P as u64;
+
+/// Unreduced 64-bit lane constants for Mersenne-31 (`p = 2^31 - 1`).
+///
+/// Downstream hash functions and verifiers that keep M31 state in `u64` lanes
+/// can pair [`P64`] with [`M31::add_wide`](super::M31::add_wide),
+/// [`M31::sub_wide`](super::M31::sub_wide), [`M31::mul_wide`](super::M31::mul_wide),
+/// [`M31::reduce`](super::M31::reduce), and
+/// [`M31::from_canonical`](super::M31::from_canonical).
+pub mod lanes {
+    /// The Mersenne prime `2^31 - 1` (`0x7fff_ffff`).
+    pub use super::P;
+
+    /// The Mersenne prime `2^31 - 1` widened to `u64` for 64-bit lane arithmetic.
+    pub const P64: u64 = super::P as u64;
+}
+
+use lanes::P64;
 
 /// An element of the base field, always stored canonically in `[0, P)`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -23,6 +41,28 @@ impl M31 {
         } else {
             None
         }
+    }
+
+    /// Wrap an integer that the caller guarantees is already canonical (`x < P`).
+    ///
+    /// Accepts `x` in `[0, P)` and returns a canonical `M31` in `[0, P)` with
+    /// `self.get() == x` at zero runtime cost in release builds. Panics in debug
+    /// builds (`cfg(debug_assertions)`) if `x >= P`.
+    ///
+    /// This function is safe Rust: violating `x < P` in a release build can
+    /// produce wrong field results in subsequent operations, never memory
+    /// unsafety. Use [`M31::new`] to validate untrusted inputs or
+    /// [`M31::reduce`] to reduce an arbitrary `u64`.
+    ///
+    /// ```
+    /// use solmath_fields::{M31, P};
+    /// let x = M31::from_canonical(P - 1);
+    /// assert_eq!(x.get(), P - 1);
+    /// ```
+    #[inline(always)]
+    pub const fn from_canonical(x: u32) -> Self {
+        debug_assert!(x < P);
+        Self(x)
     }
 
     /// Reduce any `u64`. One `mod64` instruction on sBPF.

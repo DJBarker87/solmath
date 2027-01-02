@@ -36,7 +36,7 @@ theorem pGL_ne_zero : pGLU.val ≠ 0 := by decide
 
 theorem p_val : goldilocks.P.val = pGL := by unfold goldilocks.P; rfl
 theorem p_eq : goldilocks.P = pGLU := by unfold goldilocks.P; rfl
-theorem eps_val : goldilocks.EPS.val = epsGL := by unfold goldilocks.EPS; rfl
+theorem eps_val : goldilocks.lanes.EPS.val = epsGL := by unfold goldilocks.lanes.EPS; rfl
 theorem zeta_val : goldilocks.ZETA.val = 1041288259238279555 := by unfold goldilocks.ZETA; rfl
 theorem zeta2_val : goldilocks.ZETA2.val = 15820824984080659046 := by unfold goldilocks.ZETA2; rfl
 theorem zeta3_val : goldilocks.ZETA3.val = 211587555138949697 := by unfold goldilocks.ZETA3; rfl
@@ -299,9 +299,9 @@ private theorem powSteps_pos (e : ℕ) (he : 0 < e) : powSteps e = powSteps (e /
   | zero => omega
   | succ m => rw [powSteps]
 
-theorem and_eps_val (x : U64) : (x &&& goldilocks.EPS).val = x.val % 2 ^ 32 := by
-  have he : goldilocks.EPS.bv = BitVec.ofNat 64 (2 ^ 32 - 1) := by unfold goldilocks.EPS; rfl
-  change (x.bv &&& goldilocks.EPS.bv).toNat = x.bv.toNat % 2 ^ 32
+theorem and_eps_val (x : U64) : (x &&& goldilocks.lanes.EPS).val = x.val % 2 ^ 32 := by
+  have he : goldilocks.lanes.EPS.bv = BitVec.ofNat 64 (2 ^ 32 - 1) := by unfold goldilocks.lanes.EPS; rfl
+  change (x.bv &&& goldilocks.lanes.EPS.bv).toNat = x.bv.toNat % 2 ^ 32
   rw [he, BitVec.toNat_and, BitVec.toNat_ofNat]
   exact Nat.and_two_pow_sub_one_eq_mod x.bv.toNat 32
 
@@ -388,7 +388,7 @@ theorem reduce_lo_hi_correct (lo hi : U64) (hhi : hi.val < 2 ^ 32) :
   unfold goldilocks.reduce_lo_hi
   simp only [lift, bind_ok]
   have hlo := u64v lo
-  have ht1 : (core.num.U64.wrapping_mul hi goldilocks.EPS).val = hi.val * epsGL := by
+  have ht1 : (core.num.U64.wrapping_mul hi goldilocks.lanes.EPS).val = hi.val * epsGL := by
     rw [wmul, eps_val, Nat.mod_eq_of_lt]
     have h1 : hi.val * epsGL ≤ (2 ^ 32 - 1) * epsGL := Nat.mul_le_mul_right epsGL (by omega)
     have h2 : (2 ^ 32 - 1) * epsGL < 2 ^ 64 := by decide
@@ -397,7 +397,7 @@ theorem reduce_lo_hi_correct (lo hi : U64) (hhi : hi.val < 2 ^ 32) :
     have h1 : hi.val * epsGL ≤ (2 ^ 32 - 1) * epsGL := Nat.mul_le_mul_right epsGL (by omega)
     have h2 : (2 ^ 32 - 1) * epsGL = pGL - 2 ^ 32 := by decide
     exact h2 ▸ h1
-  have hc : (core.num.U64.wrapping_sub goldilocks.P (core.num.U64.wrapping_mul hi goldilocks.EPS)).val =
+  have hc : (core.num.U64.wrapping_sub goldilocks.P (core.num.U64.wrapping_mul hi goldilocks.lanes.EPS)).val =
       pGL - hi.val * epsGL := by
     rw [wsub, p_val, ht1]
     have h1 : pGL + (2 ^ 64 - hi.val * epsGL) = (pGL - hi.val * epsGL) + 2 ^ 64 := by omgGL
@@ -414,7 +414,7 @@ theorem reduce_lo_hi_correct (lo hi : U64) (hhi : hi.val < 2 ^ 32) :
     · have hge' : pGL - hi.val * epsGL ≤ lo.val := by
         change (core.num.U64.wrapping_sub goldilocks.P _).val ≤ lo.val at hge; omgGL
       have hval : (core.num.U64.wrapping_sub lo
-          (core.num.U64.wrapping_sub goldilocks.P (core.num.U64.wrapping_mul hi goldilocks.EPS))).val =
+          (core.num.U64.wrapping_sub goldilocks.P (core.num.U64.wrapping_mul hi goldilocks.lanes.EPS))).val =
           lo.val + hi.val * epsGL - pGL := by
         rw [wsub, hc]
         have h1 : lo.val + (2 ^ 64 - (pGL - hi.val * epsGL)) =
@@ -436,9 +436,9 @@ theorem reduce_lo_hi_correct (lo hi : U64) (hhi : hi.val < 2 ^ 32) :
       rw [wadd, ht1, Nat.mod_eq_of_lt (by omgGL)]; push_cast; ring
 
 theorem add_raw_correct (a b : U64) (ha : a.val < pGL) (hb : b.val < pGL) :
-    ∃ r : U64, goldilocks.add_raw a b = .ok r ∧ r.val < pGL ∧
+    ∃ r : U64, goldilocks.lanes.add_raw a b = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = (a.val : FGL) + (b.val : FGL) := by
-  unfold goldilocks.add_raw
+  unfold goldilocks.lanes.add_raw
   simp only [lift, bind_ok]
   have ht : (core.num.U64.wrapping_sub goldilocks.P b).val = pGL - b.val := by
     rw [wsub, p_val]
@@ -466,10 +466,10 @@ theorem add_raw_correct (a b : U64) (ha : a.val < pGL) (hb : b.val < pGL) :
     refine ⟨_, rfl, by omgGL, by rw [hv, Nat.cast_add]⟩
 
 theorem sub_raw_bounded (a b : U64) (ha : a.val ≤ pGL) (hb : b.val ≤ pGL) :
-    ∃ r : U64, goldilocks.sub_raw a b = .ok r ∧ r.val ≤ pGL ∧
+    ∃ r : U64, goldilocks.lanes.sub_raw a b = .ok r ∧ r.val ≤ pGL ∧
       (a.val < pGL → r.val < pGL) ∧
       (r.val : FGL) = (a.val : FGL) - (b.val : FGL) := by
-  unfold goldilocks.sub_raw
+  unfold goldilocks.lanes.sub_raw
   simp only [lift, bind_ok]
   split_ifs with hlt
   · have hlt' : a.val < b.val := hlt
@@ -500,13 +500,13 @@ theorem sub_raw_bounded (a b : U64) (ha : a.val ≤ pGL) (hb : b.val ≤ pGL) :
     linear_combination hc
 
 theorem sub_raw_right (a b : U64) (ha : a.val < pGL) (hb : b.val ≤ pGL) :
-    ∃ r : U64, goldilocks.sub_raw a b = .ok r ∧ r.val < pGL ∧
+    ∃ r : U64, goldilocks.lanes.sub_raw a b = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = (a.val : FGL) - (b.val : FGL) := by
   obtain ⟨r, e, _, c, v⟩ := sub_raw_bounded a b ha.le hb
   exact ⟨r, e, c ha, v⟩
 
 theorem sub_raw_correct (a b : U64) (ha : a.val < pGL) (hb : b.val < pGL) :
-    ∃ r : U64, goldilocks.sub_raw a b = .ok r ∧ r.val < pGL ∧
+    ∃ r : U64, goldilocks.lanes.sub_raw a b = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = (a.val : FGL) - (b.val : FGL) := by
   obtain ⟨r, e, c, v⟩ := sub_raw_right a b ha hb.le
   exact ⟨r, e, c, v⟩
@@ -559,9 +559,9 @@ theorem wide_split_sq (A B D : ℕ) :
 /-- `mul_wide a b` returns the exact 128-bit product as `(lo, hi)` with `lo + hi * 2^64 = a * b`,
 for all `a, b : U64`. -/
 theorem mul_wide_correct (a b : U64) :
-    ∃ lo hi : U64, goldilocks.mul_wide a b = .ok (lo, hi) ∧
+    ∃ lo hi : U64, goldilocks.lanes.mul_wide a b = .ok (lo, hi) ∧
       lo.val + hi.val * 2 ^ 64 = a.val * b.val := by
-  unfold goldilocks.mul_wide
+  unfold goldilocks.lanes.mul_wide
   simp only [lift, bind_ok]
   have ha := u64v a
   have hb := u64v b
@@ -583,9 +583,9 @@ theorem mul_wide_correct (a b : U64) :
   have hN : a.val * b.val = a0 * b0 + (a0 * b1 + a1 * b0) * 2 ^ 32 + a1 * b1 * 2 ^ 64 := by
     rw [ha_eq, hb_eq]; ring
   set loU := core.num.U64.wrapping_mul a b
-  set a0U := a &&& goldilocks.EPS
+  set a0U := a &&& goldilocks.lanes.EPS
   set a1U := Std.U64.wrapping_shr a 32#u32
-  set b0U := b &&& goldilocks.EPS
+  set b0U := b &&& goldilocks.lanes.EPS
   set b1U := Std.U64.wrapping_shr b 32#u32
   set p00U := core.num.U64.wrapping_mul a0U b0U
   set p01U := core.num.U64.wrapping_mul a0U b1U
@@ -635,9 +635,9 @@ theorem mul_wide_correct (a b : U64) :
 /-- `square_wide a` returns the exact 128-bit square as `(lo, hi)` with `lo + hi * 2^64 = a * a`,
 for all `a : U64`. -/
 theorem square_wide_correct (a : U64) :
-    ∃ lo hi : U64, goldilocks.square_wide a = .ok (lo, hi) ∧
+    ∃ lo hi : U64, goldilocks.lanes.square_wide a = .ok (lo, hi) ∧
       lo.val + hi.val * 2 ^ 64 = a.val * a.val := by
-  unfold goldilocks.square_wide
+  unfold goldilocks.lanes.square_wide
   simp only [lift, bind_ok]
   have ha := u64v a
   set a0 := a.val % 2 ^ 32
@@ -652,7 +652,7 @@ theorem square_wide_correct (a : U64) :
   have hN : a.val * a.val = a0 * a0 + a0 * a1 * 2 ^ 33 + a1 * a1 * 2 ^ 64 := by
     rw [ha_eq]; ring
   set loU := core.num.U64.wrapping_mul a a
-  set a0U := a &&& goldilocks.EPS
+  set a0U := a &&& goldilocks.lanes.EPS
   set a1U := Std.U64.wrapping_shr a 32#u32
   set p00U := core.num.U64.wrapping_mul a0U a0U
   set p01U := core.num.U64.wrapping_mul a0U a1U
@@ -703,7 +703,7 @@ theorem eps_fold (h0 h1 : ℕ) (hh0 : h0 < 2 ^ 32) (hh1 : h1 < 2 ^ 32) :
 `hi_lo * EPS - hi_hi` when that is non-negative, and `2^64 - hi_hi` otherwise (then `hi_lo = 0`). -/
 theorem reduce_wide_v (hi : U64) :
     let v := core.num.U64.wrapping_mul
-      (core.num.U64.wrapping_add hi (Std.U64.wrapping_shr hi 32#u32)) goldilocks.EPS
+      (core.num.U64.wrapping_add hi (Std.U64.wrapping_shr hi 32#u32)) goldilocks.lanes.EPS
     (hi.val / 2 ^ 32 ≤ hi.val % 2 ^ 32 * epsGL ∧
         v.val = hi.val % 2 ^ 32 * epsGL - hi.val / 2 ^ 32 ∧ v.val < pGL) ∨
       (hi.val % 2 ^ 32 = 0 ∧ 0 < hi.val / 2 ^ 32 ∧ v.val = 2 ^ 64 - hi.val / 2 ^ 32 ∧
@@ -712,7 +712,7 @@ theorem reduce_wide_v (hi : U64) :
   have hsum : hi.val + hi.val / 2 ^ 32 =
       hi.val % 2 ^ 32 + hi.val / 2 ^ 32 * 2 ^ 32 + hi.val / 2 ^ 32 := by omega
   have vv : (core.num.U64.wrapping_mul
-      (core.num.U64.wrapping_add hi (Std.U64.wrapping_shr hi 32#u32)) goldilocks.EPS).val =
+      (core.num.U64.wrapping_add hi (Std.U64.wrapping_shr hi 32#u32)) goldilocks.lanes.EPS).val =
       (hi.val % 2 ^ 32 + hi.val / 2 ^ 32 * 2 ^ 32 + hi.val / 2 ^ 32) * 4294967295 % 2 ^ 64 := by
     rw [wmul, wadd, wshr32_val, eps_val, Nat.mod_mul_mod, hsum]
   have h0lt : hi.val % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by positivity)
@@ -732,15 +732,15 @@ theorem reduce_wide_v (hi : U64) :
 /-- `reduce_wide lo hi` reduces `lo + hi * 2^64` modulo `pGL` to its canonical residue, for all
 `lo, hi : U64`. -/
 theorem reduce_wide_correct (lo hi : U64) :
-    ∃ r : U64, goldilocks.reduce_wide lo hi = .ok r ∧ r.val < pGL ∧
+    ∃ r : U64, goldilocks.lanes.reduce_wide lo hi = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = (lo.val : FGL) + (hi.val : FGL) * (epsGL : FGL) := by
-  unfold goldilocks.reduce_wide
+  unfold goldilocks.lanes.reduce_wide
   simp only [lift, bind_ok]
   have hlo := u64v lo
   have hhi := u64v hi
   have hv := reduce_wide_v hi
   set vU := core.num.U64.wrapping_mul
-    (core.num.U64.wrapping_add hi (Std.U64.wrapping_shr hi 32#u32)) goldilocks.EPS
+    (core.num.U64.wrapping_add hi (Std.U64.wrapping_shr hi 32#u32)) goldilocks.lanes.EPS
   set zU := core.num.U64.wrapping_add lo vU
   have vz : zU.val = (lo.val + vU.val) % 2 ^ 64 := wadd lo vU
   have hvb := u64v vU
@@ -751,9 +751,9 @@ theorem reduce_wide_correct (lo hi : U64) :
     simp only [hnv, ↓reduceIte]
     by_cases hz : zU < vU
     · have hz' : zU.val < vU.val := hz
-      have vz1 : (core.num.U64.wrapping_add zU goldilocks.EPS).val = lo.val + vU.val - pGL := by
+      have vz1 : (core.num.U64.wrapping_add zU goldilocks.lanes.EPS).val = lo.val + vU.val - pGL := by
         rw [wadd, eps_val, vz]; omgGL
-      have hn1 : ¬ (core.num.U64.wrapping_add zU goldilocks.EPS ≥ goldilocks.P) := by
+      have hn1 : ¬ (core.num.U64.wrapping_add zU goldilocks.lanes.EPS ≥ goldilocks.P) := by
         change ¬ (goldilocks.P.val ≤ _); rw [p_val, vz1]; omgGL
       simp only [hz, ↓reduceIte, bind_ok, hn1]
       refine ⟨_, rfl, by rw [vz1]; omgGL, ?_⟩
@@ -763,7 +763,7 @@ theorem reduce_wide_correct (lo hi : U64) :
       simp only [hz, ↓reduceIte, bind_ok]
       by_cases hp : zU ≥ goldilocks.P
       · have hp' : pGL ≤ zU.val := by rw [← p_val]; exact hp
-        have vz1 : (core.num.U64.wrapping_add zU goldilocks.EPS).val = lo.val + vU.val - pGL := by
+        have vz1 : (core.num.U64.wrapping_add zU goldilocks.lanes.EPS).val = lo.val + vU.val - pGL := by
           rw [wadd, eps_val, vz]; omgGL
         simp only [hp, ↓reduceIte]
         refine ⟨_, rfl, by rw [vz1]; omgGL, ?_⟩
@@ -782,7 +782,7 @@ theorem reduce_wide_correct (lo hi : U64) :
       simp only [hz, ↓reduceIte]
       by_cases hp : zU ≥ goldilocks.P
       · have hp' : pGL ≤ zU.val := by rw [← p_val]; exact hp
-        have vz1 : (core.num.U64.wrapping_add zU goldilocks.EPS).val =
+        have vz1 : (core.num.U64.wrapping_add zU goldilocks.lanes.EPS).val =
             lo.val - hi.val / 2 ^ 32 - pGL := by
           rw [wadd, eps_val, vz]; omgGL
         simp only [hp, ↓reduceIte]
@@ -794,7 +794,7 @@ theorem reduce_wide_correct (lo hi : U64) :
         refine ⟨_, rfl, hp', ?_⟩
         exact fgl_red (k := hi.val / 2 ^ 32) (by omgGL)
     · have hz' : vU.val ≤ zU.val := by change ¬ zU.val < vU.val at hz; omega
-      have vz1 : (core.num.U64.wrapping_sub zU goldilocks.EPS).val =
+      have vz1 : (core.num.U64.wrapping_sub zU goldilocks.lanes.EPS).val =
           lo.val + pGL - hi.val / 2 ^ 32 := by
         rw [wsub, eps_val, vz]; omgGL
       simp only [hz, ↓reduceIte]
@@ -805,15 +805,15 @@ theorem reduce_wide_correct (lo hi : U64) :
 /-- `reduce_wide_lazy lo hi` returns a `u64` congruent to `lo + hi * 2^64` modulo `pGL` (not
 necessarily below `pGL`), for all `lo, hi : U64`. -/
 theorem reduce_wide_lazy_correct (lo hi : U64) :
-    ∃ r : U64, goldilocks.reduce_wide_lazy lo hi = .ok r ∧
+    ∃ r : U64, goldilocks.lanes.reduce_wide_lazy lo hi = .ok r ∧
       (r.val : FGL) = (lo.val : FGL) + (hi.val : FGL) * (epsGL : FGL) := by
-  unfold goldilocks.reduce_wide_lazy
+  unfold goldilocks.lanes.reduce_wide_lazy
   simp only [lift, bind_ok]
   have hlo := u64v lo
   have hhi := u64v hi
   have hv := reduce_wide_v hi
   set vU := core.num.U64.wrapping_mul
-    (core.num.U64.wrapping_add hi (Std.U64.wrapping_shr hi 32#u32)) goldilocks.EPS
+    (core.num.U64.wrapping_add hi (Std.U64.wrapping_shr hi 32#u32)) goldilocks.lanes.EPS
   set zU := core.num.U64.wrapping_add lo vU
   have vz : zU.val = (lo.val + vU.val) % 2 ^ 64 := wadd lo vU
   have hvb := u64v vU
@@ -823,7 +823,7 @@ theorem reduce_wide_lazy_correct (lo hi : U64) :
     simp only [hnv, ↓reduceIte]
     by_cases hz : zU < vU
     · have hz' : zU.val < vU.val := hz
-      have vz1 : (core.num.U64.wrapping_add zU goldilocks.EPS).val = lo.val + vU.val - pGL := by
+      have vz1 : (core.num.U64.wrapping_add zU goldilocks.lanes.EPS).val = lo.val + vU.val - pGL := by
         rw [wadd, eps_val, vz]; omgGL
       simp only [hz, ↓reduceIte]
       refine ⟨_, rfl, ?_⟩
@@ -838,7 +838,7 @@ theorem reduce_wide_lazy_correct (lo hi : U64) :
     simp only [hpv, ↓reduceIte]
     by_cases hz : zU ≥ vU
     · have hz' : vU.val ≤ zU.val := hz
-      have vz1 : (core.num.U64.wrapping_sub zU goldilocks.EPS).val =
+      have vz1 : (core.num.U64.wrapping_sub zU goldilocks.lanes.EPS).val =
           lo.val + pGL - hi.val / 2 ^ 32 := by
         rw [wsub, eps_val, vz]; omgGL
       simp only [hz, ↓reduceIte]
@@ -857,9 +857,9 @@ theorem wide_zmod {lo hi n : ℕ} (h : lo + hi * 2 ^ 64 = n) :
 
 /-- `mul_raw a b` computes exact canonical `(a * b) mod pGL` for all `a, b : U64`. -/
 theorem mul_raw_correct (a b : U64) :
-    ∃ r : U64, goldilocks.mul_raw a b = .ok r ∧ r.val < pGL ∧
+    ∃ r : U64, goldilocks.lanes.mul_raw a b = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = (a.val : FGL) * (b.val : FGL) := by
-  unfold goldilocks.mul_raw
+  unfold goldilocks.lanes.mul_raw
   obtain ⟨lo, hi, hw, hval⟩ := mul_wide_correct a b
   obtain ⟨r, hr, hrc, hrv⟩ := reduce_wide_correct lo hi
   refine ⟨r, by simp only [hw, bind_ok]; exact hr, hrc, ?_⟩
@@ -867,9 +867,9 @@ theorem mul_raw_correct (a b : U64) :
 
 /-- `square_raw a` computes exact canonical `a^2 mod pGL` for all `a : U64`. -/
 theorem square_raw_correct (a : U64) :
-    ∃ r : U64, goldilocks.square_raw a = .ok r ∧ r.val < pGL ∧
+    ∃ r : U64, goldilocks.lanes.square_raw a = .ok r ∧ r.val < pGL ∧
       (r.val : FGL) = (a.val : FGL) * (a.val : FGL) := by
-  unfold goldilocks.square_raw
+  unfold goldilocks.lanes.square_raw
   obtain ⟨lo, hi, hw, hval⟩ := square_wide_correct a
   obtain ⟨r, hr, hrc, hrv⟩ := reduce_wide_correct lo hi
   refine ⟨r, by simp only [hw, bind_ok]; exact hr, hrc, ?_⟩
@@ -878,9 +878,9 @@ theorem square_raw_correct (a : U64) :
 /-- `mul_lazy a b` returns a `u64` congruent to `a * b` modulo `pGL` (not necessarily below
 `pGL`), for all `a, b : U64`. -/
 theorem mul_lazy_correct (a b : U64) :
-    ∃ r : U64, goldilocks.mul_lazy a b = .ok r ∧
+    ∃ r : U64, goldilocks.lanes.mul_lazy a b = .ok r ∧
       (r.val : FGL) = (a.val : FGL) * (b.val : FGL) := by
-  unfold goldilocks.mul_lazy
+  unfold goldilocks.lanes.mul_lazy
   obtain ⟨lo, hi, hw, hval⟩ := mul_wide_correct a b
   obtain ⟨r, hr, hrv⟩ := reduce_wide_lazy_correct lo hi
   refine ⟨r, by simp only [hw, bind_ok]; exact hr, ?_⟩
@@ -889,9 +889,9 @@ theorem mul_lazy_correct (a b : U64) :
 /-- `square_lazy a` returns a `u64` congruent to `a^2` modulo `pGL` (not necessarily below
 `pGL`), for all `a : U64`. -/
 theorem square_lazy_correct (a : U64) :
-    ∃ r : U64, goldilocks.square_lazy a = .ok r ∧
+    ∃ r : U64, goldilocks.lanes.square_lazy a = .ok r ∧
       (r.val : FGL) = (a.val : FGL) * (a.val : FGL) := by
-  unfold goldilocks.square_lazy
+  unfold goldilocks.lanes.square_lazy
   obtain ⟨lo, hi, hw, hval⟩ := square_wide_correct a
   obtain ⟨r, hr, hrv⟩ := reduce_wide_lazy_correct lo hi
   refine ⟨r, by simp only [hw, bind_ok]; exact hr, ?_⟩
@@ -1025,6 +1025,12 @@ theorem new_correct (x : U64) :
   · have h' : ¬ x.val < pGL := by rw [← p_val]; exact h
     simp [h, h']
 
+/-- **`Goldilocks::from_canonical`** wraps a caller-guaranteed canonical `x < pGL` at zero cost. -/
+theorem from_canonical_correct (x : U64) (hx : x.val < pGL) :
+    ∃ r : goldilocks.Goldilocks, goldilocks.Goldilocks.from_canonical x = .ok r ∧
+      r.val < pGL ∧ r.val = x.val :=
+  ⟨x, rfl, hx, rfl⟩
+
 /-- **`Goldilocks::reduce`** reduces any `u64` modulo `pGL`. -/
 theorem reduce_correct (x : U64) :
     ∃ r : goldilocks.Goldilocks, goldilocks.Goldilocks.reduce x = .ok r ∧
@@ -1109,7 +1115,7 @@ theorem pow_correct (a : goldilocks.Goldilocks) (exp : U64) :
     set bit := e &&& 1#u64
     have hbit : bit.val = e.val % 2 := and_one_val e
     have hacc1 : ∃ acc1 : U64,
-        (if bit != 0#u64 then goldilocks.mul_raw acc base else ok acc) = .ok acc1 ∧
+        (if bit != 0#u64 then goldilocks.lanes.mul_raw acc base else ok acc) = .ok acc1 ∧
         acc1.val < pGL ∧
         (acc1.val : FGL) * ((base.val : FGL) * (base.val : FGL)) ^ (e.val / 2) = (a.val : FGL) ^ exp.val := by
       by_cases hb : (bit != 0#u64) = true
@@ -1583,7 +1589,7 @@ theorem finish_borrow_correct (n0 k0 n1 k1 n2 k2 : U64) (S0 S1 S2 : ℕ)
   obtain ⟨neg, hneg, hnegc, hnegv⟩ := add_raw_correct w mid hwc hmc
   have vc : ∀ x : U64, (Std.U64.wrapping_shr x 1#u32).val = x.val / 2 := fun x => by
     rw [wshr_val x 1#u32 (by decide), val_1u32, pow_one]
-  have vpos : (core.num.U64.wrapping_mul (Std.U64.wrapping_shr k0 1#u32) goldilocks.EPS).val =
+  have vpos : (core.num.U64.wrapping_mul (Std.U64.wrapping_shr k0 1#u32) goldilocks.lanes.EPS).val =
       k0.val / 2 * epsGL := by
     rw [wmul, vc, eps_val]
     exact Nat.mod_eq_of_lt (by simp only [epsGL]; omega)
@@ -1594,7 +1600,7 @@ theorem finish_borrow_correct (n0 k0 n1 k1 n2 k2 : U64) (S0 S1 S2 : ℕ)
       k1.val / 2 + k2.val / 2 * 2 ^ 32 := by
     rw [wadd, vc, vi6]; exact Nat.mod_eq_of_lt (by omega)
   obtain ⟨corr, hcorr, hcc, hcv⟩ := sub_raw_correct
-    (core.num.U64.wrapping_mul (Std.U64.wrapping_shr k0 1#u32) goldilocks.EPS)
+    (core.num.U64.wrapping_mul (Std.U64.wrapping_shr k0 1#u32) goldilocks.lanes.EPS)
     (core.num.U64.wrapping_add (Std.U64.wrapping_shr k1 1#u32)
       (Std.U64.wrapping_shl (Std.U64.wrapping_shr k2 1#u32) 32#u32))
     (by rw [vpos]; simp only [pGL, epsGL]; omega) (by rw [vi7]; simp only [pGL]; omega)
@@ -2127,11 +2133,11 @@ three negated columns lowers `n0 + n1 * 2^32 + n2 * 2^64` by `x * y` in `FGL`. -
 theorem acc_cols_step (x y n0 n1 n2 : U64) :
     ∃ m0 m1' m1 m2 : U64,
       goldilocks.acc_sub n0
-        (core.num.U64.wrapping_mul (x &&& goldilocks.EPS) (y &&& goldilocks.EPS)) = .ok m0 ∧
+        (core.num.U64.wrapping_mul (x &&& goldilocks.lanes.EPS) (y &&& goldilocks.lanes.EPS)) = .ok m0 ∧
       goldilocks.acc_sub n1
-        (core.num.U64.wrapping_mul (x &&& goldilocks.EPS) (Std.U64.wrapping_shr y 32#u32)) = .ok m1' ∧
+        (core.num.U64.wrapping_mul (x &&& goldilocks.lanes.EPS) (Std.U64.wrapping_shr y 32#u32)) = .ok m1' ∧
       goldilocks.acc_sub m1'
-        (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32) (y &&& goldilocks.EPS)) = .ok m1 ∧
+        (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32) (y &&& goldilocks.lanes.EPS)) = .ok m1 ∧
       goldilocks.acc_sub n2
         (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32) (Std.U64.wrapping_shr y 32#u32)) =
           .ok m2 ∧
@@ -2158,20 +2164,20 @@ theorem acc_cols_step (x y n0 n1 n2 : U64) :
   have hx1 : x1 < 2 ^ 32 := by omega
   have hy0 : y0 < 2 ^ 32 := Nat.mod_lt _ (by positivity)
   have hy1 : y1 < 2 ^ 32 := by omega
-  have vx0 : (x &&& goldilocks.EPS).val = x0 := and_eps_val x
+  have vx0 : (x &&& goldilocks.lanes.EPS).val = x0 := and_eps_val x
   have vx1 : (Std.U64.wrapping_shr x 32#u32).val = x1 := wshr32_val x
-  have vy0 : (y &&& goldilocks.EPS).val = y0 := and_eps_val y
+  have vy0 : (y &&& goldilocks.lanes.EPS).val = y0 := and_eps_val y
   have vy1 : (Std.U64.wrapping_shr y 32#u32).val = y1 := wshr32_val y
   have hK : (2 ^ 32 - 1) * (2 ^ 32 - 1) = 18446744065119617025 := by norm_num
   have b00 : x0 * y0 ≤ 18446744065119617025 := hK ▸ Nat.mul_le_mul (by omega) (by omega)
   have b01 : x0 * y1 ≤ 18446744065119617025 := hK ▸ Nat.mul_le_mul (by omega) (by omega)
   have b10 : x1 * y0 ≤ 18446744065119617025 := hK ▸ Nat.mul_le_mul (by omega) (by omega)
   have b11 : x1 * y1 ≤ 18446744065119617025 := hK ▸ Nat.mul_le_mul (by omega) (by omega)
-  have v00 : (core.num.U64.wrapping_mul (x &&& goldilocks.EPS) (y &&& goldilocks.EPS)).val =
+  have v00 : (core.num.U64.wrapping_mul (x &&& goldilocks.lanes.EPS) (y &&& goldilocks.lanes.EPS)).val =
       x0 * y0 := by rw [wmul, vx0, vy0]; exact Nat.mod_eq_of_lt (by omega)
-  have v01 : (core.num.U64.wrapping_mul (x &&& goldilocks.EPS) (Std.U64.wrapping_shr y 32#u32)).val =
+  have v01 : (core.num.U64.wrapping_mul (x &&& goldilocks.lanes.EPS) (Std.U64.wrapping_shr y 32#u32)).val =
       x0 * y1 := by rw [wmul, vx0, vy1]; exact Nat.mod_eq_of_lt (by omega)
-  have v10 : (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32) (y &&& goldilocks.EPS)).val =
+  have v10 : (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32) (y &&& goldilocks.lanes.EPS)).val =
       x1 * y0 := by rw [wmul, vx1, vy0]; exact Nat.mod_eq_of_lt (by omega)
   have v11 : (core.num.U64.wrapping_mul (Std.U64.wrapping_shr x 32#u32)
       (Std.U64.wrapping_shr y 32#u32)).val = x1 * y1 := by
@@ -2575,12 +2581,12 @@ theorem sum_correct (xs : Slice goldilocks.Goldilocks) :
             exact ⟨_, _, rfl, borrow_step1 n k _ S _ rfl hk h⟩)
           (fun n k s' h0 => by unfold goldilocks.Goldilocks.sum_loop0_loop1.body; simp [h0])
           ch (by omega)
-        have vpos : (core.num.U64.wrapping_mul (Std.U64.wrapping_shr k1 1#u32) goldilocks.EPS).val =
+        have vpos : (core.num.U64.wrapping_mul (Std.U64.wrapping_shr k1 1#u32) goldilocks.lanes.EPS).val =
             k1.val / 2 * epsGL := by
           rw [wmul, vc, eps_val]
           exact Nat.mod_eq_of_lt (by simp only [epsGL]; omega)
         obtain ⟨part, hpart, hpart_c, hpart_v⟩ := sub_raw_correct
-          (core.num.U64.wrapping_mul (Std.U64.wrapping_shr k1 1#u32) goldilocks.EPS)
+          (core.num.U64.wrapping_mul (Std.U64.wrapping_shr k1 1#u32) goldilocks.lanes.EPS)
           (umod n1 goldilocks.P)
           (by rw [vpos]; simp only [pGL, epsGL]; omega)
           (by rw [umodP_val]; exact Nat.mod_lt _ pGL_pos)
@@ -3330,7 +3336,18 @@ theorem bytes_roundtrip (x : goldilocks.Goldilocks) (hx : x.val < pGL) :
   rw [from_le_bytes_correct, u64_bytes_roundtrip, ite_eq_left hx]
 
 #print axioms pGL_prime
+#print axioms add_raw_correct
+#print axioms sub_raw_bounded
+#print axioms mul_wide_correct
+#print axioms square_wide_correct
+#print axioms reduce_wide_correct
+#print axioms reduce_wide_lazy_correct
+#print axioms mul_raw_correct
+#print axioms square_raw_correct
+#print axioms mul_lazy_correct
+#print axioms square_lazy_correct
 #print axioms new_correct
+#print axioms from_canonical_correct
 #print axioms reduce_correct
 #print axioms get_correct
 #print axioms add_correct

@@ -13,6 +13,12 @@ theorem SolmathFieldsChecked.Correct.m31_new_correct :
 #print axioms SolmathFieldsChecked.Correct.m31_new_correct
 #covers SolmathFieldsChecked.m31.M31.new by SolmathFieldsChecked.Correct.m31_new_correct
 
+theorem SolmathFieldsChecked.Correct.from_canonical_correct :
+    checked_statement% SolmathFields.Correct.from_canonical_correct := by
+  transfer_from SolmathFields.Correct.from_canonical_correct
+#print axioms SolmathFieldsChecked.Correct.from_canonical_correct
+#covers SolmathFieldsChecked.m31.M31.from_canonical by SolmathFieldsChecked.Correct.from_canonical_correct
+
 theorem SolmathFieldsChecked.Correct.reduce_correct :
     checked_statement% SolmathFields.Correct.reduce_correct := by
   transfer_from SolmathFields.Correct.reduce_correct

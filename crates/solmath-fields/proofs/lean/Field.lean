@@ -10,6 +10,11 @@ set_option maxHeartbeats 1000000
 namespace SolmathFields.Correct
 open Aeneas Aeneas.Std Aeneas.Std.Result
 
+/-- `M31::from_canonical` wraps a caller-guaranteed canonical `x < p` at zero cost. -/
+theorem from_canonical_correct (x : U32) (hx : x.val < p) :
+    ∃ r : m31.M31, m31.M31.from_canonical x = .ok r ∧ r.val < p ∧ r.val = x.val :=
+  ⟨x, rfl, hx, rfl⟩
+
 /-- `M31::reduce` is the canonical remainder of any `u64`. -/
 theorem reduce_correct (x : U64) :
     ∃ r : m31.M31, m31.M31.reduce x = .ok r ∧ r.val < p ∧ (r.val : F) = x.val := by
@@ -1080,6 +1085,7 @@ theorem m31_eval_poly_correct (coeffs : Slice m31.M31) (x : m31.M31)
     · rw [cast32 (lt_trans hacc1_lt (by decide))]; exact hacc1_lt
     · rw [cast32 (lt_trans hacc1_lt (by decide))]; exact hacc1_F
 
+#print axioms from_canonical_correct
 #print axioms qm31_mul_correct
 #print axioms sub_correct
 #print axioms reduce_correct

@@ -14,9 +14,9 @@ theorem RefinementHash.solmath_fields.baby_bear.P :
   unfold SolmathHashChecked.solmath_fields.baby_bear.P SolmathHash.solmath_fields.baby_bear.P
   rfl
 
-theorem RefinementHash.solmath_fields.baby_bear.P64 :
-    SolmathHashChecked.solmath_fields.baby_bear.P64 = SolmathHash.solmath_fields.baby_bear.P64 := by
-  unfold SolmathHashChecked.solmath_fields.baby_bear.P64 SolmathHash.solmath_fields.baby_bear.P64
+theorem RefinementHash.solmath_fields.baby_bear.lanes.P64 :
+    SolmathHashChecked.solmath_fields.baby_bear.lanes.P64 = SolmathHash.solmath_fields.baby_bear.lanes.P64 := by
+  unfold SolmathHashChecked.solmath_fields.baby_bear.lanes.P64 SolmathHash.solmath_fields.baby_bear.lanes.P64
   simp only [RefinementHash.solmath_fields.baby_bear.P]
 
 theorem RefinementHash.solmath_fields.baby_bear.BabyBear.ZERO :
@@ -32,7 +32,7 @@ theorem RefinementHash.solmath_fields.baby_bear.BabyBear.ONE :
 theorem RefinementHash.solmath_fields.baby_bear.BabyBear.reduce :
     SolmathHashChecked.solmath_fields.baby_bear.BabyBear.reduce = SolmathHash.solmath_fields.baby_bear.BabyBear.reduce := by
   unfold SolmathHashChecked.solmath_fields.baby_bear.BabyBear.reduce SolmathHash.solmath_fields.baby_bear.BabyBear.reduce
-  simp only [RefinementHash.solmath_fields.baby_bear.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.solmath_fields.baby_bear.BabyBear.get :
     SolmathHashChecked.solmath_fields.baby_bear.BabyBear.get = SolmathHash.solmath_fields.baby_bear.BabyBear.get := by
@@ -42,17 +42,70 @@ theorem RefinementHash.solmath_fields.baby_bear.BabyBear.get :
 theorem RefinementHash.solmath_fields.baby_bear.BabyBear.add :
     SolmathHashChecked.solmath_fields.baby_bear.BabyBear.add = SolmathHash.solmath_fields.baby_bear.BabyBear.add := by
   unfold SolmathHashChecked.solmath_fields.baby_bear.BabyBear.add SolmathHash.solmath_fields.baby_bear.BabyBear.add
-  simp only [RefinementHash.solmath_fields.baby_bear.BabyBear.reduce, RefinementHash.solmath_fields.baby_bear.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.BabyBear.reduce, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.solmath_fields.goldilocks.P :
     SolmathHashChecked.solmath_fields.goldilocks.P = SolmathHash.solmath_fields.goldilocks.P := by
   unfold SolmathHashChecked.solmath_fields.goldilocks.P SolmathHash.solmath_fields.goldilocks.P
   rfl
 
-theorem RefinementHash.solmath_fields.goldilocks.add_raw :
-    SolmathHashChecked.solmath_fields.goldilocks.add_raw = SolmathHash.solmath_fields.goldilocks.add_raw := by
-  unfold SolmathHashChecked.solmath_fields.goldilocks.add_raw SolmathHash.solmath_fields.goldilocks.add_raw
+theorem RefinementHash.solmath_fields.goldilocks.lanes.EPS :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.EPS = SolmathHash.solmath_fields.goldilocks.lanes.EPS := by
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.EPS SolmathHash.solmath_fields.goldilocks.lanes.EPS
+  rfl
+
+theorem RefinementHash.solmath_fields.goldilocks.lanes.add_raw :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.add_raw = SolmathHash.solmath_fields.goldilocks.lanes.add_raw := by
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.add_raw SolmathHash.solmath_fields.goldilocks.lanes.add_raw
   simp only [RefinementHash.solmath_fields.goldilocks.P]
+
+theorem RefinementHash.solmath_fields.goldilocks.lanes.sub_raw :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.sub_raw = SolmathHash.solmath_fields.goldilocks.lanes.sub_raw := by
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.sub_raw SolmathHash.solmath_fields.goldilocks.lanes.sub_raw
+  simp only [RefinementHash.solmath_fields.goldilocks.P]
+
+theorem RefinementHash.solmath_fields.goldilocks.lanes.mul_wide :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.mul_wide = SolmathHash.solmath_fields.goldilocks.lanes.mul_wide := by
+  funext a b
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.mul_wide SolmathHash.solmath_fields.goldilocks.lanes.mul_wide
+  simp only [RefinementHash.solmath_fields.goldilocks.lanes.EPS]
+  simp (disch := decide) only [shiftL, shiftR]
+
+theorem RefinementHash.solmath_fields.goldilocks.lanes.square_wide :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.square_wide = SolmathHash.solmath_fields.goldilocks.lanes.square_wide := by
+  funext a
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.square_wide SolmathHash.solmath_fields.goldilocks.lanes.square_wide
+  simp only [RefinementHash.solmath_fields.goldilocks.lanes.EPS]
+  simp (disch := decide) only [shiftL, shiftR]
+
+theorem RefinementHash.solmath_fields.goldilocks.lanes.reduce_wide :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.reduce_wide = SolmathHash.solmath_fields.goldilocks.lanes.reduce_wide := by
+  funext lo hi
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.reduce_wide SolmathHash.solmath_fields.goldilocks.lanes.reduce_wide
+  simp only [RefinementHash.solmath_fields.goldilocks.P, RefinementHash.solmath_fields.goldilocks.lanes.EPS]
+  simp (disch := decide) only [shiftL, shiftR]
+
+theorem RefinementHash.solmath_fields.goldilocks.lanes.reduce_wide_lazy :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.reduce_wide_lazy = SolmathHash.solmath_fields.goldilocks.lanes.reduce_wide_lazy := by
+  funext lo hi
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.reduce_wide_lazy SolmathHash.solmath_fields.goldilocks.lanes.reduce_wide_lazy
+  simp only [RefinementHash.solmath_fields.goldilocks.P, RefinementHash.solmath_fields.goldilocks.lanes.EPS]
+  simp (disch := decide) only [shiftL, shiftR]
+
+theorem RefinementHash.solmath_fields.goldilocks.lanes.mul_raw :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.mul_raw = SolmathHash.solmath_fields.goldilocks.lanes.mul_raw := by
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.mul_raw SolmathHash.solmath_fields.goldilocks.lanes.mul_raw
+  simp only [RefinementHash.solmath_fields.goldilocks.lanes.mul_wide, RefinementHash.solmath_fields.goldilocks.lanes.reduce_wide]
+
+theorem RefinementHash.solmath_fields.goldilocks.lanes.mul_lazy :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.mul_lazy = SolmathHash.solmath_fields.goldilocks.lanes.mul_lazy := by
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.mul_lazy SolmathHash.solmath_fields.goldilocks.lanes.mul_lazy
+  simp only [RefinementHash.solmath_fields.goldilocks.lanes.mul_wide, RefinementHash.solmath_fields.goldilocks.lanes.reduce_wide_lazy]
+
+theorem RefinementHash.solmath_fields.goldilocks.lanes.square_lazy :
+    SolmathHashChecked.solmath_fields.goldilocks.lanes.square_lazy = SolmathHash.solmath_fields.goldilocks.lanes.square_lazy := by
+  unfold SolmathHashChecked.solmath_fields.goldilocks.lanes.square_lazy SolmathHash.solmath_fields.goldilocks.lanes.square_lazy
+  simp only [RefinementHash.solmath_fields.goldilocks.lanes.reduce_wide_lazy, RefinementHash.solmath_fields.goldilocks.lanes.square_wide]
 
 theorem RefinementHash.solmath_fields.goldilocks.Goldilocks.ZERO :
     SolmathHashChecked.solmath_fields.goldilocks.Goldilocks.ZERO = SolmathHash.solmath_fields.goldilocks.Goldilocks.ZERO := by
@@ -62,6 +115,11 @@ theorem RefinementHash.solmath_fields.goldilocks.Goldilocks.ZERO :
 theorem RefinementHash.solmath_fields.goldilocks.Goldilocks.ONE :
     SolmathHashChecked.solmath_fields.goldilocks.Goldilocks.ONE = SolmathHash.solmath_fields.goldilocks.Goldilocks.ONE := by
   unfold SolmathHashChecked.solmath_fields.goldilocks.Goldilocks.ONE SolmathHash.solmath_fields.goldilocks.Goldilocks.ONE
+  rfl
+
+theorem RefinementHash.solmath_fields.goldilocks.Goldilocks.from_canonical :
+    SolmathHashChecked.solmath_fields.goldilocks.Goldilocks.from_canonical = SolmathHash.solmath_fields.goldilocks.Goldilocks.from_canonical := by
+  unfold SolmathHashChecked.solmath_fields.goldilocks.Goldilocks.from_canonical SolmathHash.solmath_fields.goldilocks.Goldilocks.from_canonical
   rfl
 
 theorem RefinementHash.solmath_fields.goldilocks.Goldilocks.reduce :
@@ -77,16 +135,16 @@ theorem RefinementHash.solmath_fields.goldilocks.Goldilocks.get :
 theorem RefinementHash.solmath_fields.goldilocks.Goldilocks.add :
     SolmathHashChecked.solmath_fields.goldilocks.Goldilocks.add = SolmathHash.solmath_fields.goldilocks.Goldilocks.add := by
   unfold SolmathHashChecked.solmath_fields.goldilocks.Goldilocks.add SolmathHash.solmath_fields.goldilocks.Goldilocks.add
-  simp only [RefinementHash.solmath_fields.goldilocks.add_raw]
+  simp only [RefinementHash.solmath_fields.goldilocks.lanes.add_raw]
 
 theorem RefinementHash.solmath_fields.koala_bear.P :
     SolmathHashChecked.solmath_fields.koala_bear.P = SolmathHash.solmath_fields.koala_bear.P := by
   unfold SolmathHashChecked.solmath_fields.koala_bear.P SolmathHash.solmath_fields.koala_bear.P
   rfl
 
-theorem RefinementHash.solmath_fields.koala_bear.P64 :
-    SolmathHashChecked.solmath_fields.koala_bear.P64 = SolmathHash.solmath_fields.koala_bear.P64 := by
-  unfold SolmathHashChecked.solmath_fields.koala_bear.P64 SolmathHash.solmath_fields.koala_bear.P64
+theorem RefinementHash.solmath_fields.koala_bear.lanes.P64 :
+    SolmathHashChecked.solmath_fields.koala_bear.lanes.P64 = SolmathHash.solmath_fields.koala_bear.lanes.P64 := by
+  unfold SolmathHashChecked.solmath_fields.koala_bear.lanes.P64 SolmathHash.solmath_fields.koala_bear.lanes.P64
   simp only [RefinementHash.solmath_fields.koala_bear.P]
 
 theorem RefinementHash.solmath_fields.koala_bear.KoalaBear.ZERO :
@@ -102,7 +160,7 @@ theorem RefinementHash.solmath_fields.koala_bear.KoalaBear.ONE :
 theorem RefinementHash.solmath_fields.koala_bear.KoalaBear.reduce :
     SolmathHashChecked.solmath_fields.koala_bear.KoalaBear.reduce = SolmathHash.solmath_fields.koala_bear.KoalaBear.reduce := by
   unfold SolmathHashChecked.solmath_fields.koala_bear.KoalaBear.reduce SolmathHash.solmath_fields.koala_bear.KoalaBear.reduce
-  simp only [RefinementHash.solmath_fields.koala_bear.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.solmath_fields.koala_bear.KoalaBear.get :
     SolmathHashChecked.solmath_fields.koala_bear.KoalaBear.get = SolmathHash.solmath_fields.koala_bear.KoalaBear.get := by
@@ -112,16 +170,16 @@ theorem RefinementHash.solmath_fields.koala_bear.KoalaBear.get :
 theorem RefinementHash.solmath_fields.koala_bear.KoalaBear.add :
     SolmathHashChecked.solmath_fields.koala_bear.KoalaBear.add = SolmathHash.solmath_fields.koala_bear.KoalaBear.add := by
   unfold SolmathHashChecked.solmath_fields.koala_bear.KoalaBear.add SolmathHash.solmath_fields.koala_bear.KoalaBear.add
-  simp only [RefinementHash.solmath_fields.koala_bear.KoalaBear.reduce, RefinementHash.solmath_fields.koala_bear.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.KoalaBear.reduce, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.solmath_fields.m31.P :
     SolmathHashChecked.solmath_fields.m31.P = SolmathHash.solmath_fields.m31.P := by
   unfold SolmathHashChecked.solmath_fields.m31.P SolmathHash.solmath_fields.m31.P
   rfl
 
-theorem RefinementHash.solmath_fields.m31.P64 :
-    SolmathHashChecked.solmath_fields.m31.P64 = SolmathHash.solmath_fields.m31.P64 := by
-  unfold SolmathHashChecked.solmath_fields.m31.P64 SolmathHash.solmath_fields.m31.P64
+theorem RefinementHash.solmath_fields.m31.lanes.P64 :
+    SolmathHashChecked.solmath_fields.m31.lanes.P64 = SolmathHash.solmath_fields.m31.lanes.P64 := by
+  unfold SolmathHashChecked.solmath_fields.m31.lanes.P64 SolmathHash.solmath_fields.m31.lanes.P64
   simp only [RefinementHash.solmath_fields.m31.P]
 
 theorem RefinementHash.solmath_fields.m31.M31.ZERO :
@@ -137,7 +195,7 @@ theorem RefinementHash.solmath_fields.m31.M31.ONE :
 theorem RefinementHash.solmath_fields.m31.M31.reduce :
     SolmathHashChecked.solmath_fields.m31.M31.reduce = SolmathHash.solmath_fields.m31.M31.reduce := by
   unfold SolmathHashChecked.solmath_fields.m31.M31.reduce SolmathHash.solmath_fields.m31.M31.reduce
-  simp only [RefinementHash.solmath_fields.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
 
 theorem RefinementHash.solmath_fields.m31.M31.get :
     SolmathHashChecked.solmath_fields.m31.M31.get = SolmathHash.solmath_fields.m31.M31.get := by
@@ -147,12 +205,7 @@ theorem RefinementHash.solmath_fields.m31.M31.get :
 theorem RefinementHash.solmath_fields.m31.M31.add :
     SolmathHashChecked.solmath_fields.m31.M31.add = SolmathHash.solmath_fields.m31.M31.add := by
   unfold SolmathHashChecked.solmath_fields.m31.M31.add SolmathHash.solmath_fields.m31.M31.add
-  simp only [RefinementHash.solmath_fields.m31.M31.reduce, RefinementHash.solmath_fields.m31.P64]
-
-theorem RefinementHash.poseidon2.baby_bear.w16.P64 :
-    SolmathHashChecked.poseidon2.baby_bear.w16.P64 = SolmathHash.poseidon2.baby_bear.w16.P64 := by
-  unfold SolmathHashChecked.poseidon2.baby_bear.w16.P64 SolmathHash.poseidon2.baby_bear.w16.P64
-  simp only [RefinementHash.solmath_fields.baby_bear.P]
+  simp only [RefinementHash.solmath_fields.m31.M31.reduce, RefinementHash.solmath_fields.m31.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.WIDTH :
     SolmathHashChecked.poseidon2.baby_bear.w16.WIDTH = SolmathHash.poseidon2.baby_bear.w16.WIDTH := by
@@ -192,7 +245,7 @@ theorem RefinementHash.poseidon2.baby_bear.w16.DIAG :
 theorem RefinementHash.poseidon2.baby_bear.w16.sbox :
     SolmathHashChecked.poseidon2.baby_bear.w16.sbox = SolmathHash.poseidon2.baby_bear.w16.sbox := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.sbox SolmathHash.poseidon2.baby_bear.w16.sbox
-  simp only [RefinementHash.poseidon2.baby_bear.w16.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.block4_inline :
     SolmathHashChecked.poseidon2.baby_bear.w16.block4_inline = SolmathHash.poseidon2.baby_bear.w16.block4_inline := by
@@ -233,7 +286,7 @@ theorem RefinementHash.poseidon2.baby_bear.w16.mix_all_cols :
 theorem RefinementHash.poseidon2.baby_bear.w16.full_sbox_blocks :
     SolmathHashChecked.poseidon2.baby_bear.w16.full_sbox_blocks = SolmathHash.poseidon2.baby_bear.w16.full_sbox_blocks := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.full_sbox_blocks SolmathHash.poseidon2.baby_bear.w16.full_sbox_blocks
-  simp only [RefinementHash.poseidon2.baby_bear.w16.P64, RefinementHash.poseidon2.baby_bear.w16.block4_0, RefinementHash.poseidon2.baby_bear.w16.block4_12, RefinementHash.poseidon2.baby_bear.w16.block4_4, RefinementHash.poseidon2.baby_bear.w16.block4_8, RefinementHash.poseidon2.baby_bear.w16.sbox]
+  simp only [RefinementHash.poseidon2.baby_bear.w16.block4_0, RefinementHash.poseidon2.baby_bear.w16.block4_12, RefinementHash.poseidon2.baby_bear.w16.block4_4, RefinementHash.poseidon2.baby_bear.w16.block4_8, RefinementHash.poseidon2.baby_bear.w16.sbox, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.init_blocks :
     SolmathHashChecked.poseidon2.baby_bear.w16.init_blocks = SolmathHash.poseidon2.baby_bear.w16.init_blocks := by
@@ -243,42 +296,42 @@ theorem RefinementHash.poseidon2.baby_bear.w16.init_blocks :
 theorem RefinementHash.poseidon2.baby_bear.w16.col_to_partial_1 :
     SolmathHashChecked.poseidon2.baby_bear.w16.col_to_partial_1 = SolmathHash.poseidon2.baby_bear.w16.col_to_partial_1 := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.col_to_partial_1 SolmathHash.poseidon2.baby_bear.w16.col_to_partial_1
-  simp only [RefinementHash.poseidon2.baby_bear.w16.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.col_to_partial_2 :
     SolmathHashChecked.poseidon2.baby_bear.w16.col_to_partial_2 = SolmathHash.poseidon2.baby_bear.w16.col_to_partial_2 := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.col_to_partial_2 SolmathHash.poseidon2.baby_bear.w16.col_to_partial_2
-  simp only [RefinementHash.poseidon2.baby_bear.w16.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.col_to_partial_3 :
     SolmathHashChecked.poseidon2.baby_bear.w16.col_to_partial_3 = SolmathHash.poseidon2.baby_bear.w16.col_to_partial_3 := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.col_to_partial_3 SolmathHash.poseidon2.baby_bear.w16.col_to_partial_3
-  simp only [RefinementHash.poseidon2.baby_bear.w16.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.cols_to_partial :
     SolmathHashChecked.poseidon2.baby_bear.w16.cols_to_partial = SolmathHash.poseidon2.baby_bear.w16.cols_to_partial := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.cols_to_partial SolmathHash.poseidon2.baby_bear.w16.cols_to_partial
-  simp only [RefinementHash.poseidon2.baby_bear.w16.P64, RefinementHash.poseidon2.baby_bear.w16.col_to_partial_1, RefinementHash.poseidon2.baby_bear.w16.col_to_partial_2, RefinementHash.poseidon2.baby_bear.w16.col_to_partial_3]
+  simp only [RefinementHash.poseidon2.baby_bear.w16.col_to_partial_1, RefinementHash.poseidon2.baby_bear.w16.col_to_partial_2, RefinementHash.poseidon2.baby_bear.w16.col_to_partial_3, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.partial_lane :
     SolmathHashChecked.poseidon2.baby_bear.w16.partial_lane = SolmathHash.poseidon2.baby_bear.w16.partial_lane := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.partial_lane SolmathHash.poseidon2.baby_bear.w16.partial_lane
-  simp only [RefinementHash.poseidon2.baby_bear.w16.DIAG, RefinementHash.poseidon2.baby_bear.w16.P64]
+  simp only [RefinementHash.poseidon2.baby_bear.w16.DIAG, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.partial_step :
     SolmathHashChecked.poseidon2.baby_bear.w16.partial_step = SolmathHash.poseidon2.baby_bear.w16.partial_step := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.partial_step SolmathHash.poseidon2.baby_bear.w16.partial_step
-  simp only [RefinementHash.poseidon2.baby_bear.w16.P64, RefinementHash.poseidon2.baby_bear.w16.partial_lane, RefinementHash.poseidon2.baby_bear.w16.sbox]
+  simp only [RefinementHash.poseidon2.baby_bear.w16.partial_lane, RefinementHash.poseidon2.baby_bear.w16.sbox, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.last_partial_sbox :
     SolmathHashChecked.poseidon2.baby_bear.w16.last_partial_sbox = SolmathHash.poseidon2.baby_bear.w16.last_partial_sbox := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.last_partial_sbox SolmathHash.poseidon2.baby_bear.w16.last_partial_sbox
-  simp only [RefinementHash.poseidon2.baby_bear.w16.DIAG, RefinementHash.poseidon2.baby_bear.w16.FINAL, RefinementHash.poseidon2.baby_bear.w16.P64, RefinementHash.poseidon2.baby_bear.w16.sbox]
+  simp only [RefinementHash.poseidon2.baby_bear.w16.DIAG, RefinementHash.poseidon2.baby_bear.w16.FINAL, RefinementHash.poseidon2.baby_bear.w16.sbox, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.last_partial_and_final0_blocks :
     SolmathHashChecked.poseidon2.baby_bear.w16.last_partial_and_final0_blocks = SolmathHash.poseidon2.baby_bear.w16.last_partial_and_final0_blocks := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w16.last_partial_and_final0_blocks SolmathHash.poseidon2.baby_bear.w16.last_partial_and_final0_blocks
-  simp only [RefinementHash.poseidon2.baby_bear.w16.FINAL, RefinementHash.poseidon2.baby_bear.w16.INTERNAL, RefinementHash.poseidon2.baby_bear.w16.P64, RefinementHash.poseidon2.baby_bear.w16.block4_0, RefinementHash.poseidon2.baby_bear.w16.block4_12, RefinementHash.poseidon2.baby_bear.w16.block4_4, RefinementHash.poseidon2.baby_bear.w16.block4_8, RefinementHash.poseidon2.baby_bear.w16.last_partial_sbox, RefinementHash.poseidon2.baby_bear.w16.sbox]
+  simp only [RefinementHash.poseidon2.baby_bear.w16.FINAL, RefinementHash.poseidon2.baby_bear.w16.INTERNAL, RefinementHash.poseidon2.baby_bear.w16.block4_0, RefinementHash.poseidon2.baby_bear.w16.block4_12, RefinementHash.poseidon2.baby_bear.w16.block4_4, RefinementHash.poseidon2.baby_bear.w16.block4_8, RefinementHash.poseidon2.baby_bear.w16.last_partial_sbox, RefinementHash.poseidon2.baby_bear.w16.sbox, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w16.cols_to_state_loop.body :
     SolmathHashChecked.poseidon2.baby_bear.w16.cols_to_state_loop.body = SolmathHash.poseidon2.baby_bear.w16.cols_to_state_loop.body := by
@@ -423,11 +476,6 @@ theorem RefinementHash.poseidon2.baby_bear.w16.merkle.verify_path :
     simp only [ite_eq_left h, lift, bind_ok, e]
   · simp only [ite_eq_right h]
 
-theorem RefinementHash.poseidon2.baby_bear.w24.P64 :
-    SolmathHashChecked.poseidon2.baby_bear.w24.P64 = SolmathHash.poseidon2.baby_bear.w24.P64 := by
-  unfold SolmathHashChecked.poseidon2.baby_bear.w24.P64 SolmathHash.poseidon2.baby_bear.w24.P64
-  simp only [RefinementHash.solmath_fields.baby_bear.P]
-
 theorem RefinementHash.poseidon2.baby_bear.w24.WIDTH :
     SolmathHashChecked.poseidon2.baby_bear.w24.WIDTH = SolmathHash.poseidon2.baby_bear.w24.WIDTH := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.WIDTH SolmathHash.poseidon2.baby_bear.w24.WIDTH
@@ -466,7 +514,7 @@ theorem RefinementHash.poseidon2.baby_bear.w24.DIAG :
 theorem RefinementHash.poseidon2.baby_bear.w24.sbox :
     SolmathHashChecked.poseidon2.baby_bear.w24.sbox = SolmathHash.poseidon2.baby_bear.w24.sbox := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.sbox SolmathHash.poseidon2.baby_bear.w24.sbox
-  simp only [RefinementHash.poseidon2.baby_bear.w24.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.block4_inline :
     SolmathHashChecked.poseidon2.baby_bear.w24.block4_inline = SolmathHash.poseidon2.baby_bear.w24.block4_inline := by
@@ -517,7 +565,7 @@ theorem RefinementHash.poseidon2.baby_bear.w24.mix_all_cols :
 theorem RefinementHash.poseidon2.baby_bear.w24.full_sbox_blocks :
     SolmathHashChecked.poseidon2.baby_bear.w24.full_sbox_blocks = SolmathHash.poseidon2.baby_bear.w24.full_sbox_blocks := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.full_sbox_blocks SolmathHash.poseidon2.baby_bear.w24.full_sbox_blocks
-  simp only [RefinementHash.poseidon2.baby_bear.w24.P64, RefinementHash.poseidon2.baby_bear.w24.block4_0, RefinementHash.poseidon2.baby_bear.w24.block4_12, RefinementHash.poseidon2.baby_bear.w24.block4_16, RefinementHash.poseidon2.baby_bear.w24.block4_20, RefinementHash.poseidon2.baby_bear.w24.block4_4, RefinementHash.poseidon2.baby_bear.w24.block4_8, RefinementHash.poseidon2.baby_bear.w24.sbox]
+  simp only [RefinementHash.poseidon2.baby_bear.w24.block4_0, RefinementHash.poseidon2.baby_bear.w24.block4_12, RefinementHash.poseidon2.baby_bear.w24.block4_16, RefinementHash.poseidon2.baby_bear.w24.block4_20, RefinementHash.poseidon2.baby_bear.w24.block4_4, RefinementHash.poseidon2.baby_bear.w24.block4_8, RefinementHash.poseidon2.baby_bear.w24.sbox, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.init_blocks :
     SolmathHashChecked.poseidon2.baby_bear.w24.init_blocks = SolmathHash.poseidon2.baby_bear.w24.init_blocks := by
@@ -527,27 +575,27 @@ theorem RefinementHash.poseidon2.baby_bear.w24.init_blocks :
 theorem RefinementHash.poseidon2.baby_bear.w24.col_to_partial_1 :
     SolmathHashChecked.poseidon2.baby_bear.w24.col_to_partial_1 = SolmathHash.poseidon2.baby_bear.w24.col_to_partial_1 := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.col_to_partial_1 SolmathHash.poseidon2.baby_bear.w24.col_to_partial_1
-  simp only [RefinementHash.poseidon2.baby_bear.w24.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.col_to_partial_2 :
     SolmathHashChecked.poseidon2.baby_bear.w24.col_to_partial_2 = SolmathHash.poseidon2.baby_bear.w24.col_to_partial_2 := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.col_to_partial_2 SolmathHash.poseidon2.baby_bear.w24.col_to_partial_2
-  simp only [RefinementHash.poseidon2.baby_bear.w24.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.col_to_partial_3 :
     SolmathHashChecked.poseidon2.baby_bear.w24.col_to_partial_3 = SolmathHash.poseidon2.baby_bear.w24.col_to_partial_3 := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.col_to_partial_3 SolmathHash.poseidon2.baby_bear.w24.col_to_partial_3
-  simp only [RefinementHash.poseidon2.baby_bear.w24.P64]
+  simp only [RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.cols_to_partial :
     SolmathHashChecked.poseidon2.baby_bear.w24.cols_to_partial = SolmathHash.poseidon2.baby_bear.w24.cols_to_partial := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.cols_to_partial SolmathHash.poseidon2.baby_bear.w24.cols_to_partial
-  simp only [RefinementHash.poseidon2.baby_bear.w24.P64, RefinementHash.poseidon2.baby_bear.w24.col_to_partial_1, RefinementHash.poseidon2.baby_bear.w24.col_to_partial_2, RefinementHash.poseidon2.baby_bear.w24.col_to_partial_3]
+  simp only [RefinementHash.poseidon2.baby_bear.w24.col_to_partial_1, RefinementHash.poseidon2.baby_bear.w24.col_to_partial_2, RefinementHash.poseidon2.baby_bear.w24.col_to_partial_3, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.partial_lane :
     SolmathHashChecked.poseidon2.baby_bear.w24.partial_lane = SolmathHash.poseidon2.baby_bear.w24.partial_lane := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.partial_lane SolmathHash.poseidon2.baby_bear.w24.partial_lane
-  simp only [RefinementHash.poseidon2.baby_bear.w24.DIAG, RefinementHash.poseidon2.baby_bear.w24.P64]
+  simp only [RefinementHash.poseidon2.baby_bear.w24.DIAG, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.partial_lanes_lo :
     SolmathHashChecked.poseidon2.baby_bear.w24.partial_lanes_lo = SolmathHash.poseidon2.baby_bear.w24.partial_lanes_lo := by
@@ -567,17 +615,17 @@ theorem RefinementHash.poseidon2.baby_bear.w24.partial_lanes_hi :
 theorem RefinementHash.poseidon2.baby_bear.w24.partial_step :
     SolmathHashChecked.poseidon2.baby_bear.w24.partial_step = SolmathHash.poseidon2.baby_bear.w24.partial_step := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.partial_step SolmathHash.poseidon2.baby_bear.w24.partial_step
-  simp only [RefinementHash.poseidon2.baby_bear.w24.P64, RefinementHash.poseidon2.baby_bear.w24.partial_lanes_hi, RefinementHash.poseidon2.baby_bear.w24.partial_lanes_lo, RefinementHash.poseidon2.baby_bear.w24.partial_lanes_mid, RefinementHash.poseidon2.baby_bear.w24.sbox]
+  simp only [RefinementHash.poseidon2.baby_bear.w24.partial_lanes_hi, RefinementHash.poseidon2.baby_bear.w24.partial_lanes_lo, RefinementHash.poseidon2.baby_bear.w24.partial_lanes_mid, RefinementHash.poseidon2.baby_bear.w24.sbox, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.last_partial_sbox :
     SolmathHashChecked.poseidon2.baby_bear.w24.last_partial_sbox = SolmathHash.poseidon2.baby_bear.w24.last_partial_sbox := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.last_partial_sbox SolmathHash.poseidon2.baby_bear.w24.last_partial_sbox
-  simp only [RefinementHash.poseidon2.baby_bear.w24.DIAG, RefinementHash.poseidon2.baby_bear.w24.FINAL, RefinementHash.poseidon2.baby_bear.w24.P64, RefinementHash.poseidon2.baby_bear.w24.sbox]
+  simp only [RefinementHash.poseidon2.baby_bear.w24.DIAG, RefinementHash.poseidon2.baby_bear.w24.FINAL, RefinementHash.poseidon2.baby_bear.w24.sbox, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.last_partial_and_final0_blocks :
     SolmathHashChecked.poseidon2.baby_bear.w24.last_partial_and_final0_blocks = SolmathHash.poseidon2.baby_bear.w24.last_partial_and_final0_blocks := by
   unfold SolmathHashChecked.poseidon2.baby_bear.w24.last_partial_and_final0_blocks SolmathHash.poseidon2.baby_bear.w24.last_partial_and_final0_blocks
-  simp only [RefinementHash.poseidon2.baby_bear.w24.FINAL, RefinementHash.poseidon2.baby_bear.w24.INTERNAL, RefinementHash.poseidon2.baby_bear.w24.P64, RefinementHash.poseidon2.baby_bear.w24.block4_0, RefinementHash.poseidon2.baby_bear.w24.block4_12, RefinementHash.poseidon2.baby_bear.w24.block4_16, RefinementHash.poseidon2.baby_bear.w24.block4_20, RefinementHash.poseidon2.baby_bear.w24.block4_4, RefinementHash.poseidon2.baby_bear.w24.block4_8, RefinementHash.poseidon2.baby_bear.w24.last_partial_sbox, RefinementHash.poseidon2.baby_bear.w24.sbox]
+  simp only [RefinementHash.poseidon2.baby_bear.w24.FINAL, RefinementHash.poseidon2.baby_bear.w24.INTERNAL, RefinementHash.poseidon2.baby_bear.w24.block4_0, RefinementHash.poseidon2.baby_bear.w24.block4_12, RefinementHash.poseidon2.baby_bear.w24.block4_16, RefinementHash.poseidon2.baby_bear.w24.block4_20, RefinementHash.poseidon2.baby_bear.w24.block4_4, RefinementHash.poseidon2.baby_bear.w24.block4_8, RefinementHash.poseidon2.baby_bear.w24.last_partial_sbox, RefinementHash.poseidon2.baby_bear.w24.sbox, RefinementHash.solmath_fields.baby_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.baby_bear.w24.cols_to_state_loop.body :
     SolmathHashChecked.poseidon2.baby_bear.w24.cols_to_state_loop.body = SolmathHash.poseidon2.baby_bear.w24.cols_to_state_loop.body := by
@@ -722,64 +770,6 @@ theorem RefinementHash.poseidon2.baby_bear.w24.merkle.verify_path :
     simp only [ite_eq_left h, lift, bind_ok, e]
   · simp only [ite_eq_right h]
 
-theorem RefinementHash.poseidon2.goldilocks.EPS :
-    SolmathHashChecked.poseidon2.goldilocks.EPS = SolmathHash.poseidon2.goldilocks.EPS := by
-  unfold SolmathHashChecked.poseidon2.goldilocks.EPS SolmathHash.poseidon2.goldilocks.EPS
-  rfl
-
-theorem RefinementHash.poseidon2.goldilocks.add_raw :
-    SolmathHashChecked.poseidon2.goldilocks.add_raw = SolmathHash.poseidon2.goldilocks.add_raw := by
-  unfold SolmathHashChecked.poseidon2.goldilocks.add_raw SolmathHash.poseidon2.goldilocks.add_raw
-  simp only [RefinementHash.solmath_fields.goldilocks.P]
-
-theorem RefinementHash.poseidon2.goldilocks.sub_raw :
-    SolmathHashChecked.poseidon2.goldilocks.sub_raw = SolmathHash.poseidon2.goldilocks.sub_raw := by
-  unfold SolmathHashChecked.poseidon2.goldilocks.sub_raw SolmathHash.poseidon2.goldilocks.sub_raw
-  simp only [RefinementHash.solmath_fields.goldilocks.P]
-
-theorem RefinementHash.poseidon2.goldilocks.mul_wide :
-    SolmathHashChecked.poseidon2.goldilocks.mul_wide = SolmathHash.poseidon2.goldilocks.mul_wide := by
-  funext a b
-  unfold SolmathHashChecked.poseidon2.goldilocks.mul_wide SolmathHash.poseidon2.goldilocks.mul_wide
-  simp only [RefinementHash.poseidon2.goldilocks.EPS]
-  simp (disch := decide) only [shiftL, shiftR]
-
-theorem RefinementHash.poseidon2.goldilocks.square_wide :
-    SolmathHashChecked.poseidon2.goldilocks.square_wide = SolmathHash.poseidon2.goldilocks.square_wide := by
-  funext a
-  unfold SolmathHashChecked.poseidon2.goldilocks.square_wide SolmathHash.poseidon2.goldilocks.square_wide
-  simp only [RefinementHash.poseidon2.goldilocks.EPS]
-  simp (disch := decide) only [shiftL, shiftR]
-
-theorem RefinementHash.poseidon2.goldilocks.reduce_wide :
-    SolmathHashChecked.poseidon2.goldilocks.reduce_wide = SolmathHash.poseidon2.goldilocks.reduce_wide := by
-  funext lo hi
-  unfold SolmathHashChecked.poseidon2.goldilocks.reduce_wide SolmathHash.poseidon2.goldilocks.reduce_wide
-  simp only [RefinementHash.poseidon2.goldilocks.EPS, RefinementHash.solmath_fields.goldilocks.P]
-  simp (disch := decide) only [shiftL, shiftR]
-
-theorem RefinementHash.poseidon2.goldilocks.reduce_wide_lazy :
-    SolmathHashChecked.poseidon2.goldilocks.reduce_wide_lazy = SolmathHash.poseidon2.goldilocks.reduce_wide_lazy := by
-  funext lo hi
-  unfold SolmathHashChecked.poseidon2.goldilocks.reduce_wide_lazy SolmathHash.poseidon2.goldilocks.reduce_wide_lazy
-  simp only [RefinementHash.poseidon2.goldilocks.EPS, RefinementHash.solmath_fields.goldilocks.P]
-  simp (disch := decide) only [shiftL, shiftR]
-
-theorem RefinementHash.poseidon2.goldilocks.mul_raw :
-    SolmathHashChecked.poseidon2.goldilocks.mul_raw = SolmathHash.poseidon2.goldilocks.mul_raw := by
-  unfold SolmathHashChecked.poseidon2.goldilocks.mul_raw SolmathHash.poseidon2.goldilocks.mul_raw
-  simp only [RefinementHash.poseidon2.goldilocks.mul_wide, RefinementHash.poseidon2.goldilocks.reduce_wide]
-
-theorem RefinementHash.poseidon2.goldilocks.mul_lazy :
-    SolmathHashChecked.poseidon2.goldilocks.mul_lazy = SolmathHash.poseidon2.goldilocks.mul_lazy := by
-  unfold SolmathHashChecked.poseidon2.goldilocks.mul_lazy SolmathHash.poseidon2.goldilocks.mul_lazy
-  simp only [RefinementHash.poseidon2.goldilocks.mul_wide, RefinementHash.poseidon2.goldilocks.reduce_wide_lazy]
-
-theorem RefinementHash.poseidon2.goldilocks.square_lazy :
-    SolmathHashChecked.poseidon2.goldilocks.square_lazy = SolmathHash.poseidon2.goldilocks.square_lazy := by
-  unfold SolmathHashChecked.poseidon2.goldilocks.square_lazy SolmathHash.poseidon2.goldilocks.square_lazy
-  simp only [RefinementHash.poseidon2.goldilocks.reduce_wide_lazy, RefinementHash.poseidon2.goldilocks.square_wide]
-
 theorem RefinementHash.poseidon2.goldilocks.HALF_P_PLUS_1 :
     SolmathHashChecked.poseidon2.goldilocks.HALF_P_PLUS_1 = SolmathHash.poseidon2.goldilocks.HALF_P_PLUS_1 := by
   unfold SolmathHashChecked.poseidon2.goldilocks.HALF_P_PLUS_1 SolmathHash.poseidon2.goldilocks.HALF_P_PLUS_1
@@ -808,7 +798,7 @@ theorem RefinementHash.poseidon2.goldilocks.PM1_SHR5 :
 theorem RefinementHash.poseidon2.goldilocks.sbox :
     SolmathHashChecked.poseidon2.goldilocks.sbox = SolmathHash.poseidon2.goldilocks.sbox := by
   unfold SolmathHashChecked.poseidon2.goldilocks.sbox SolmathHash.poseidon2.goldilocks.sbox
-  simp only [RefinementHash.poseidon2.goldilocks.mul_lazy, RefinementHash.poseidon2.goldilocks.mul_raw, RefinementHash.poseidon2.goldilocks.square_lazy]
+  simp only [RefinementHash.solmath_fields.goldilocks.lanes.mul_lazy, RefinementHash.solmath_fields.goldilocks.lanes.mul_raw, RefinementHash.solmath_fields.goldilocks.lanes.square_lazy]
 
 theorem RefinementHash.poseidon2.goldilocks.div2 :
     SolmathHashChecked.poseidon2.goldilocks.div2 = SolmathHash.poseidon2.goldilocks.div2 := by
@@ -849,7 +839,7 @@ theorem RefinementHash.poseidon2.goldilocks.div2_32 :
     SolmathHashChecked.poseidon2.goldilocks.div2_32 = SolmathHash.poseidon2.goldilocks.div2_32 := by
   funext x
   unfold SolmathHashChecked.poseidon2.goldilocks.div2_32 SolmathHash.poseidon2.goldilocks.div2_32
-  simp only [RefinementHash.poseidon2.goldilocks.EPS]
+  simp only [RefinementHash.solmath_fields.goldilocks.lanes.EPS]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.goldilocks.neg_weak :
@@ -860,7 +850,7 @@ theorem RefinementHash.poseidon2.goldilocks.neg_weak :
 theorem RefinementHash.poseidon2.goldilocks.block4 :
     SolmathHashChecked.poseidon2.goldilocks.block4 = SolmathHash.poseidon2.goldilocks.block4 := by
   unfold SolmathHashChecked.poseidon2.goldilocks.block4 SolmathHash.poseidon2.goldilocks.block4
-  simp only [RefinementHash.poseidon2.goldilocks.neg_weak, RefinementHash.poseidon2.goldilocks.sub_raw]
+  simp only [RefinementHash.poseidon2.goldilocks.neg_weak, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w8.WIDTH :
     SolmathHashChecked.poseidon2.goldilocks.w8.WIDTH = SolmathHash.poseidon2.goldilocks.w8.WIDTH := by
@@ -895,12 +885,12 @@ theorem RefinementHash.poseidon2.goldilocks.w8.INTERNAL :
 theorem RefinementHash.poseidon2.goldilocks.w8.ext_linear :
     SolmathHashChecked.poseidon2.goldilocks.w8.ext_linear = SolmathHash.poseidon2.goldilocks.w8.ext_linear := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w8.ext_linear SolmathHash.poseidon2.goldilocks.w8.ext_linear
-  simp only [RefinementHash.poseidon2.goldilocks.block4, RefinementHash.poseidon2.goldilocks.neg_weak, RefinementHash.poseidon2.goldilocks.sub_raw]
+  simp only [RefinementHash.poseidon2.goldilocks.block4, RefinementHash.poseidon2.goldilocks.neg_weak, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w8.full_round_loop.body :
     SolmathHashChecked.poseidon2.goldilocks.w8.full_round_loop.body = SolmathHash.poseidon2.goldilocks.w8.full_round_loop.body := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w8.full_round_loop.body SolmathHash.poseidon2.goldilocks.w8.full_round_loop.body
-  simp only [RefinementHash.poseidon2.goldilocks.add_raw, RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.poseidon2.goldilocks.w8.WIDTH]
+  simp only [RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.poseidon2.goldilocks.w8.WIDTH, RefinementHash.solmath_fields.goldilocks.lanes.add_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w8.full_round_loop :
     SolmathHashChecked.poseidon2.goldilocks.w8.full_round_loop = SolmathHash.poseidon2.goldilocks.w8.full_round_loop := by
@@ -915,12 +905,12 @@ theorem RefinementHash.poseidon2.goldilocks.w8.full_round :
 theorem RefinementHash.poseidon2.goldilocks.w8.partial_step :
     SolmathHashChecked.poseidon2.goldilocks.w8.partial_step = SolmathHash.poseidon2.goldilocks.w8.partial_step := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w8.partial_step SolmathHash.poseidon2.goldilocks.w8.partial_step
-  simp only [RefinementHash.poseidon2.goldilocks.add_raw, RefinementHash.poseidon2.goldilocks.div2, RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.poseidon2.goldilocks.sub_raw]
+  simp only [RefinementHash.poseidon2.goldilocks.div2, RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.solmath_fields.goldilocks.lanes.add_raw, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w8.neg_sum_rest_loop.body :
     SolmathHashChecked.poseidon2.goldilocks.w8.neg_sum_rest_loop.body = SolmathHash.poseidon2.goldilocks.w8.neg_sum_rest_loop.body := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w8.neg_sum_rest_loop.body SolmathHash.poseidon2.goldilocks.w8.neg_sum_rest_loop.body
-  simp only [RefinementHash.poseidon2.goldilocks.sub_raw, RefinementHash.poseidon2.goldilocks.w8.WIDTH]
+  simp only [RefinementHash.poseidon2.goldilocks.w8.WIDTH, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w8.neg_sum_rest_loop :
     SolmathHashChecked.poseidon2.goldilocks.w8.neg_sum_rest_loop = SolmathHash.poseidon2.goldilocks.w8.neg_sum_rest_loop := by
@@ -955,7 +945,7 @@ theorem RefinementHash.poseidon2.goldilocks.w8.permute_loop1 :
 theorem RefinementHash.poseidon2.goldilocks.w8.permute_loop2.body :
     SolmathHashChecked.poseidon2.goldilocks.w8.permute_loop2.body = SolmathHash.poseidon2.goldilocks.w8.permute_loop2.body := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w8.permute_loop2.body SolmathHash.poseidon2.goldilocks.w8.permute_loop2.body
-  simp only [RefinementHash.poseidon2.goldilocks.w8.WIDTH, RefinementHash.solmath_fields.goldilocks.Goldilocks.reduce]
+  simp only [RefinementHash.poseidon2.goldilocks.w8.WIDTH, RefinementHash.solmath_fields.goldilocks.Goldilocks.from_canonical]
 
 theorem RefinementHash.poseidon2.goldilocks.w8.permute_loop2 :
     SolmathHashChecked.poseidon2.goldilocks.w8.permute_loop2 = SolmathHash.poseidon2.goldilocks.w8.permute_loop2 := by
@@ -1108,12 +1098,12 @@ theorem RefinementHash.poseidon2.goldilocks.w12.INTERNAL :
 theorem RefinementHash.poseidon2.goldilocks.w12.ext_linear :
     SolmathHashChecked.poseidon2.goldilocks.w12.ext_linear = SolmathHash.poseidon2.goldilocks.w12.ext_linear := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w12.ext_linear SolmathHash.poseidon2.goldilocks.w12.ext_linear
-  simp only [RefinementHash.poseidon2.goldilocks.block4, RefinementHash.poseidon2.goldilocks.neg_weak, RefinementHash.poseidon2.goldilocks.sub_raw]
+  simp only [RefinementHash.poseidon2.goldilocks.block4, RefinementHash.poseidon2.goldilocks.neg_weak, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w12.full_round_loop.body :
     SolmathHashChecked.poseidon2.goldilocks.w12.full_round_loop.body = SolmathHash.poseidon2.goldilocks.w12.full_round_loop.body := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w12.full_round_loop.body SolmathHash.poseidon2.goldilocks.w12.full_round_loop.body
-  simp only [RefinementHash.poseidon2.goldilocks.add_raw, RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.poseidon2.goldilocks.w12.WIDTH]
+  simp only [RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.poseidon2.goldilocks.w12.WIDTH, RefinementHash.solmath_fields.goldilocks.lanes.add_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w12.full_round_loop :
     SolmathHashChecked.poseidon2.goldilocks.w12.full_round_loop = SolmathHash.poseidon2.goldilocks.w12.full_round_loop := by
@@ -1128,12 +1118,12 @@ theorem RefinementHash.poseidon2.goldilocks.w12.full_round :
 theorem RefinementHash.poseidon2.goldilocks.w12.partial_step :
     SolmathHashChecked.poseidon2.goldilocks.w12.partial_step = SolmathHash.poseidon2.goldilocks.w12.partial_step := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w12.partial_step SolmathHash.poseidon2.goldilocks.w12.partial_step
-  simp only [RefinementHash.poseidon2.goldilocks.add_raw, RefinementHash.poseidon2.goldilocks.div2, RefinementHash.poseidon2.goldilocks.div4, RefinementHash.poseidon2.goldilocks.div8, RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.poseidon2.goldilocks.sub_raw]
+  simp only [RefinementHash.poseidon2.goldilocks.div2, RefinementHash.poseidon2.goldilocks.div4, RefinementHash.poseidon2.goldilocks.div8, RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.solmath_fields.goldilocks.lanes.add_raw, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w12.neg_sum_rest_loop.body :
     SolmathHashChecked.poseidon2.goldilocks.w12.neg_sum_rest_loop.body = SolmathHash.poseidon2.goldilocks.w12.neg_sum_rest_loop.body := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w12.neg_sum_rest_loop.body SolmathHash.poseidon2.goldilocks.w12.neg_sum_rest_loop.body
-  simp only [RefinementHash.poseidon2.goldilocks.sub_raw, RefinementHash.poseidon2.goldilocks.w12.WIDTH]
+  simp only [RefinementHash.poseidon2.goldilocks.w12.WIDTH, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w12.neg_sum_rest_loop :
     SolmathHashChecked.poseidon2.goldilocks.w12.neg_sum_rest_loop = SolmathHash.poseidon2.goldilocks.w12.neg_sum_rest_loop := by
@@ -1168,7 +1158,7 @@ theorem RefinementHash.poseidon2.goldilocks.w12.permute_loop1 :
 theorem RefinementHash.poseidon2.goldilocks.w12.permute_loop2.body :
     SolmathHashChecked.poseidon2.goldilocks.w12.permute_loop2.body = SolmathHash.poseidon2.goldilocks.w12.permute_loop2.body := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w12.permute_loop2.body SolmathHash.poseidon2.goldilocks.w12.permute_loop2.body
-  simp only [RefinementHash.poseidon2.goldilocks.w12.WIDTH, RefinementHash.solmath_fields.goldilocks.Goldilocks.reduce]
+  simp only [RefinementHash.poseidon2.goldilocks.w12.WIDTH, RefinementHash.solmath_fields.goldilocks.Goldilocks.from_canonical]
 
 theorem RefinementHash.poseidon2.goldilocks.w12.permute_loop2 :
     SolmathHashChecked.poseidon2.goldilocks.w12.permute_loop2 = SolmathHash.poseidon2.goldilocks.w12.permute_loop2 := by
@@ -1331,12 +1321,12 @@ theorem RefinementHash.poseidon2.goldilocks.w16.INTERNAL :
 theorem RefinementHash.poseidon2.goldilocks.w16.ext_linear :
     SolmathHashChecked.poseidon2.goldilocks.w16.ext_linear = SolmathHash.poseidon2.goldilocks.w16.ext_linear := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w16.ext_linear SolmathHash.poseidon2.goldilocks.w16.ext_linear
-  simp only [RefinementHash.poseidon2.goldilocks.block4, RefinementHash.poseidon2.goldilocks.neg_weak, RefinementHash.poseidon2.goldilocks.sub_raw]
+  simp only [RefinementHash.poseidon2.goldilocks.block4, RefinementHash.poseidon2.goldilocks.neg_weak, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w16.full_round_loop.body :
     SolmathHashChecked.poseidon2.goldilocks.w16.full_round_loop.body = SolmathHash.poseidon2.goldilocks.w16.full_round_loop.body := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w16.full_round_loop.body SolmathHash.poseidon2.goldilocks.w16.full_round_loop.body
-  simp only [RefinementHash.poseidon2.goldilocks.add_raw, RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.poseidon2.goldilocks.w16.WIDTH]
+  simp only [RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.poseidon2.goldilocks.w16.WIDTH, RefinementHash.solmath_fields.goldilocks.lanes.add_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w16.full_round_loop :
     SolmathHashChecked.poseidon2.goldilocks.w16.full_round_loop = SolmathHash.poseidon2.goldilocks.w16.full_round_loop := by
@@ -1351,12 +1341,12 @@ theorem RefinementHash.poseidon2.goldilocks.w16.full_round :
 theorem RefinementHash.poseidon2.goldilocks.w16.partial_step :
     SolmathHashChecked.poseidon2.goldilocks.w16.partial_step = SolmathHash.poseidon2.goldilocks.w16.partial_step := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w16.partial_step SolmathHash.poseidon2.goldilocks.w16.partial_step
-  simp only [RefinementHash.poseidon2.goldilocks.add_raw, RefinementHash.poseidon2.goldilocks.div16, RefinementHash.poseidon2.goldilocks.div2, RefinementHash.poseidon2.goldilocks.div2_32, RefinementHash.poseidon2.goldilocks.div32, RefinementHash.poseidon2.goldilocks.div8, RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.poseidon2.goldilocks.sub_raw]
+  simp only [RefinementHash.poseidon2.goldilocks.div16, RefinementHash.poseidon2.goldilocks.div2, RefinementHash.poseidon2.goldilocks.div2_32, RefinementHash.poseidon2.goldilocks.div32, RefinementHash.poseidon2.goldilocks.div8, RefinementHash.poseidon2.goldilocks.sbox, RefinementHash.solmath_fields.goldilocks.lanes.add_raw, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w16.neg_sum_rest_loop.body :
     SolmathHashChecked.poseidon2.goldilocks.w16.neg_sum_rest_loop.body = SolmathHash.poseidon2.goldilocks.w16.neg_sum_rest_loop.body := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w16.neg_sum_rest_loop.body SolmathHash.poseidon2.goldilocks.w16.neg_sum_rest_loop.body
-  simp only [RefinementHash.poseidon2.goldilocks.sub_raw, RefinementHash.poseidon2.goldilocks.w16.WIDTH]
+  simp only [RefinementHash.poseidon2.goldilocks.w16.WIDTH, RefinementHash.solmath_fields.goldilocks.lanes.sub_raw]
 
 theorem RefinementHash.poseidon2.goldilocks.w16.neg_sum_rest_loop :
     SolmathHashChecked.poseidon2.goldilocks.w16.neg_sum_rest_loop = SolmathHash.poseidon2.goldilocks.w16.neg_sum_rest_loop := by
@@ -1391,7 +1381,7 @@ theorem RefinementHash.poseidon2.goldilocks.w16.permute_loop1 :
 theorem RefinementHash.poseidon2.goldilocks.w16.permute_loop2.body :
     SolmathHashChecked.poseidon2.goldilocks.w16.permute_loop2.body = SolmathHash.poseidon2.goldilocks.w16.permute_loop2.body := by
   unfold SolmathHashChecked.poseidon2.goldilocks.w16.permute_loop2.body SolmathHash.poseidon2.goldilocks.w16.permute_loop2.body
-  simp only [RefinementHash.poseidon2.goldilocks.w16.WIDTH, RefinementHash.solmath_fields.goldilocks.Goldilocks.reduce]
+  simp only [RefinementHash.poseidon2.goldilocks.w16.WIDTH, RefinementHash.solmath_fields.goldilocks.Goldilocks.from_canonical]
 
 theorem RefinementHash.poseidon2.goldilocks.w16.permute_loop2 :
     SolmathHashChecked.poseidon2.goldilocks.w16.permute_loop2 = SolmathHash.poseidon2.goldilocks.w16.permute_loop2 := by
@@ -1521,11 +1511,6 @@ theorem RefinementHash.poseidon2.goldilocks.w16.merkle.verify_path :
     simp only [ite_eq_left h, lift, bind_ok, e]
   · simp only [ite_eq_right h]
 
-theorem RefinementHash.poseidon2.koala_bear.w16.P64 :
-    SolmathHashChecked.poseidon2.koala_bear.w16.P64 = SolmathHash.poseidon2.koala_bear.w16.P64 := by
-  unfold SolmathHashChecked.poseidon2.koala_bear.w16.P64 SolmathHash.poseidon2.koala_bear.w16.P64
-  simp only [RefinementHash.solmath_fields.koala_bear.P]
-
 theorem RefinementHash.poseidon2.koala_bear.w16.WIDTH :
     SolmathHashChecked.poseidon2.koala_bear.w16.WIDTH = SolmathHash.poseidon2.koala_bear.w16.WIDTH := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.WIDTH SolmathHash.poseidon2.koala_bear.w16.WIDTH
@@ -1564,7 +1549,7 @@ theorem RefinementHash.poseidon2.koala_bear.w16.DIAG :
 theorem RefinementHash.poseidon2.koala_bear.w16.sbox :
     SolmathHashChecked.poseidon2.koala_bear.w16.sbox = SolmathHash.poseidon2.koala_bear.w16.sbox := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.sbox SolmathHash.poseidon2.koala_bear.w16.sbox
-  simp only [RefinementHash.poseidon2.koala_bear.w16.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.block4_inline :
     SolmathHashChecked.poseidon2.koala_bear.w16.block4_inline = SolmathHash.poseidon2.koala_bear.w16.block4_inline := by
@@ -1605,7 +1590,7 @@ theorem RefinementHash.poseidon2.koala_bear.w16.mix_all_cols :
 theorem RefinementHash.poseidon2.koala_bear.w16.full_sbox_blocks :
     SolmathHashChecked.poseidon2.koala_bear.w16.full_sbox_blocks = SolmathHash.poseidon2.koala_bear.w16.full_sbox_blocks := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.full_sbox_blocks SolmathHash.poseidon2.koala_bear.w16.full_sbox_blocks
-  simp only [RefinementHash.poseidon2.koala_bear.w16.P64, RefinementHash.poseidon2.koala_bear.w16.block4_0, RefinementHash.poseidon2.koala_bear.w16.block4_12, RefinementHash.poseidon2.koala_bear.w16.block4_4, RefinementHash.poseidon2.koala_bear.w16.block4_8, RefinementHash.poseidon2.koala_bear.w16.sbox]
+  simp only [RefinementHash.poseidon2.koala_bear.w16.block4_0, RefinementHash.poseidon2.koala_bear.w16.block4_12, RefinementHash.poseidon2.koala_bear.w16.block4_4, RefinementHash.poseidon2.koala_bear.w16.block4_8, RefinementHash.poseidon2.koala_bear.w16.sbox, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.init_blocks :
     SolmathHashChecked.poseidon2.koala_bear.w16.init_blocks = SolmathHash.poseidon2.koala_bear.w16.init_blocks := by
@@ -1615,42 +1600,42 @@ theorem RefinementHash.poseidon2.koala_bear.w16.init_blocks :
 theorem RefinementHash.poseidon2.koala_bear.w16.col_to_partial_1 :
     SolmathHashChecked.poseidon2.koala_bear.w16.col_to_partial_1 = SolmathHash.poseidon2.koala_bear.w16.col_to_partial_1 := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.col_to_partial_1 SolmathHash.poseidon2.koala_bear.w16.col_to_partial_1
-  simp only [RefinementHash.poseidon2.koala_bear.w16.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.col_to_partial_2 :
     SolmathHashChecked.poseidon2.koala_bear.w16.col_to_partial_2 = SolmathHash.poseidon2.koala_bear.w16.col_to_partial_2 := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.col_to_partial_2 SolmathHash.poseidon2.koala_bear.w16.col_to_partial_2
-  simp only [RefinementHash.poseidon2.koala_bear.w16.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.col_to_partial_3 :
     SolmathHashChecked.poseidon2.koala_bear.w16.col_to_partial_3 = SolmathHash.poseidon2.koala_bear.w16.col_to_partial_3 := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.col_to_partial_3 SolmathHash.poseidon2.koala_bear.w16.col_to_partial_3
-  simp only [RefinementHash.poseidon2.koala_bear.w16.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.cols_to_partial :
     SolmathHashChecked.poseidon2.koala_bear.w16.cols_to_partial = SolmathHash.poseidon2.koala_bear.w16.cols_to_partial := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.cols_to_partial SolmathHash.poseidon2.koala_bear.w16.cols_to_partial
-  simp only [RefinementHash.poseidon2.koala_bear.w16.P64, RefinementHash.poseidon2.koala_bear.w16.col_to_partial_1, RefinementHash.poseidon2.koala_bear.w16.col_to_partial_2, RefinementHash.poseidon2.koala_bear.w16.col_to_partial_3]
+  simp only [RefinementHash.poseidon2.koala_bear.w16.col_to_partial_1, RefinementHash.poseidon2.koala_bear.w16.col_to_partial_2, RefinementHash.poseidon2.koala_bear.w16.col_to_partial_3, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.partial_lane :
     SolmathHashChecked.poseidon2.koala_bear.w16.partial_lane = SolmathHash.poseidon2.koala_bear.w16.partial_lane := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.partial_lane SolmathHash.poseidon2.koala_bear.w16.partial_lane
-  simp only [RefinementHash.poseidon2.koala_bear.w16.DIAG, RefinementHash.poseidon2.koala_bear.w16.P64]
+  simp only [RefinementHash.poseidon2.koala_bear.w16.DIAG, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.partial_step :
     SolmathHashChecked.poseidon2.koala_bear.w16.partial_step = SolmathHash.poseidon2.koala_bear.w16.partial_step := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.partial_step SolmathHash.poseidon2.koala_bear.w16.partial_step
-  simp only [RefinementHash.poseidon2.koala_bear.w16.P64, RefinementHash.poseidon2.koala_bear.w16.partial_lane, RefinementHash.poseidon2.koala_bear.w16.sbox]
+  simp only [RefinementHash.poseidon2.koala_bear.w16.partial_lane, RefinementHash.poseidon2.koala_bear.w16.sbox, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.last_partial_sbox :
     SolmathHashChecked.poseidon2.koala_bear.w16.last_partial_sbox = SolmathHash.poseidon2.koala_bear.w16.last_partial_sbox := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.last_partial_sbox SolmathHash.poseidon2.koala_bear.w16.last_partial_sbox
-  simp only [RefinementHash.poseidon2.koala_bear.w16.DIAG, RefinementHash.poseidon2.koala_bear.w16.FINAL, RefinementHash.poseidon2.koala_bear.w16.P64, RefinementHash.poseidon2.koala_bear.w16.sbox]
+  simp only [RefinementHash.poseidon2.koala_bear.w16.DIAG, RefinementHash.poseidon2.koala_bear.w16.FINAL, RefinementHash.poseidon2.koala_bear.w16.sbox, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.last_partial_and_final0_blocks :
     SolmathHashChecked.poseidon2.koala_bear.w16.last_partial_and_final0_blocks = SolmathHash.poseidon2.koala_bear.w16.last_partial_and_final0_blocks := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w16.last_partial_and_final0_blocks SolmathHash.poseidon2.koala_bear.w16.last_partial_and_final0_blocks
-  simp only [RefinementHash.poseidon2.koala_bear.w16.FINAL, RefinementHash.poseidon2.koala_bear.w16.INTERNAL, RefinementHash.poseidon2.koala_bear.w16.P64, RefinementHash.poseidon2.koala_bear.w16.block4_0, RefinementHash.poseidon2.koala_bear.w16.block4_12, RefinementHash.poseidon2.koala_bear.w16.block4_4, RefinementHash.poseidon2.koala_bear.w16.block4_8, RefinementHash.poseidon2.koala_bear.w16.last_partial_sbox, RefinementHash.poseidon2.koala_bear.w16.sbox]
+  simp only [RefinementHash.poseidon2.koala_bear.w16.FINAL, RefinementHash.poseidon2.koala_bear.w16.INTERNAL, RefinementHash.poseidon2.koala_bear.w16.block4_0, RefinementHash.poseidon2.koala_bear.w16.block4_12, RefinementHash.poseidon2.koala_bear.w16.block4_4, RefinementHash.poseidon2.koala_bear.w16.block4_8, RefinementHash.poseidon2.koala_bear.w16.last_partial_sbox, RefinementHash.poseidon2.koala_bear.w16.sbox, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w16.cols_to_state_loop.body :
     SolmathHashChecked.poseidon2.koala_bear.w16.cols_to_state_loop.body = SolmathHash.poseidon2.koala_bear.w16.cols_to_state_loop.body := by
@@ -1795,11 +1780,6 @@ theorem RefinementHash.poseidon2.koala_bear.w16.merkle.verify_path :
     simp only [ite_eq_left h, lift, bind_ok, e]
   · simp only [ite_eq_right h]
 
-theorem RefinementHash.poseidon2.koala_bear.w24.P64 :
-    SolmathHashChecked.poseidon2.koala_bear.w24.P64 = SolmathHash.poseidon2.koala_bear.w24.P64 := by
-  unfold SolmathHashChecked.poseidon2.koala_bear.w24.P64 SolmathHash.poseidon2.koala_bear.w24.P64
-  simp only [RefinementHash.solmath_fields.koala_bear.P]
-
 theorem RefinementHash.poseidon2.koala_bear.w24.WIDTH :
     SolmathHashChecked.poseidon2.koala_bear.w24.WIDTH = SolmathHash.poseidon2.koala_bear.w24.WIDTH := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.WIDTH SolmathHash.poseidon2.koala_bear.w24.WIDTH
@@ -1838,7 +1818,7 @@ theorem RefinementHash.poseidon2.koala_bear.w24.DIAG :
 theorem RefinementHash.poseidon2.koala_bear.w24.sbox :
     SolmathHashChecked.poseidon2.koala_bear.w24.sbox = SolmathHash.poseidon2.koala_bear.w24.sbox := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.sbox SolmathHash.poseidon2.koala_bear.w24.sbox
-  simp only [RefinementHash.poseidon2.koala_bear.w24.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.block4_inline :
     SolmathHashChecked.poseidon2.koala_bear.w24.block4_inline = SolmathHash.poseidon2.koala_bear.w24.block4_inline := by
@@ -1889,7 +1869,7 @@ theorem RefinementHash.poseidon2.koala_bear.w24.mix_all_cols :
 theorem RefinementHash.poseidon2.koala_bear.w24.full_sbox_blocks :
     SolmathHashChecked.poseidon2.koala_bear.w24.full_sbox_blocks = SolmathHash.poseidon2.koala_bear.w24.full_sbox_blocks := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.full_sbox_blocks SolmathHash.poseidon2.koala_bear.w24.full_sbox_blocks
-  simp only [RefinementHash.poseidon2.koala_bear.w24.P64, RefinementHash.poseidon2.koala_bear.w24.block4_0, RefinementHash.poseidon2.koala_bear.w24.block4_12, RefinementHash.poseidon2.koala_bear.w24.block4_16, RefinementHash.poseidon2.koala_bear.w24.block4_20, RefinementHash.poseidon2.koala_bear.w24.block4_4, RefinementHash.poseidon2.koala_bear.w24.block4_8, RefinementHash.poseidon2.koala_bear.w24.sbox]
+  simp only [RefinementHash.poseidon2.koala_bear.w24.block4_0, RefinementHash.poseidon2.koala_bear.w24.block4_12, RefinementHash.poseidon2.koala_bear.w24.block4_16, RefinementHash.poseidon2.koala_bear.w24.block4_20, RefinementHash.poseidon2.koala_bear.w24.block4_4, RefinementHash.poseidon2.koala_bear.w24.block4_8, RefinementHash.poseidon2.koala_bear.w24.sbox, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.init_blocks :
     SolmathHashChecked.poseidon2.koala_bear.w24.init_blocks = SolmathHash.poseidon2.koala_bear.w24.init_blocks := by
@@ -1899,27 +1879,27 @@ theorem RefinementHash.poseidon2.koala_bear.w24.init_blocks :
 theorem RefinementHash.poseidon2.koala_bear.w24.col_to_partial_1 :
     SolmathHashChecked.poseidon2.koala_bear.w24.col_to_partial_1 = SolmathHash.poseidon2.koala_bear.w24.col_to_partial_1 := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.col_to_partial_1 SolmathHash.poseidon2.koala_bear.w24.col_to_partial_1
-  simp only [RefinementHash.poseidon2.koala_bear.w24.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.col_to_partial_2 :
     SolmathHashChecked.poseidon2.koala_bear.w24.col_to_partial_2 = SolmathHash.poseidon2.koala_bear.w24.col_to_partial_2 := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.col_to_partial_2 SolmathHash.poseidon2.koala_bear.w24.col_to_partial_2
-  simp only [RefinementHash.poseidon2.koala_bear.w24.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.col_to_partial_3 :
     SolmathHashChecked.poseidon2.koala_bear.w24.col_to_partial_3 = SolmathHash.poseidon2.koala_bear.w24.col_to_partial_3 := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.col_to_partial_3 SolmathHash.poseidon2.koala_bear.w24.col_to_partial_3
-  simp only [RefinementHash.poseidon2.koala_bear.w24.P64]
+  simp only [RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.cols_to_partial :
     SolmathHashChecked.poseidon2.koala_bear.w24.cols_to_partial = SolmathHash.poseidon2.koala_bear.w24.cols_to_partial := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.cols_to_partial SolmathHash.poseidon2.koala_bear.w24.cols_to_partial
-  simp only [RefinementHash.poseidon2.koala_bear.w24.P64, RefinementHash.poseidon2.koala_bear.w24.col_to_partial_1, RefinementHash.poseidon2.koala_bear.w24.col_to_partial_2, RefinementHash.poseidon2.koala_bear.w24.col_to_partial_3]
+  simp only [RefinementHash.poseidon2.koala_bear.w24.col_to_partial_1, RefinementHash.poseidon2.koala_bear.w24.col_to_partial_2, RefinementHash.poseidon2.koala_bear.w24.col_to_partial_3, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.partial_lane :
     SolmathHashChecked.poseidon2.koala_bear.w24.partial_lane = SolmathHash.poseidon2.koala_bear.w24.partial_lane := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.partial_lane SolmathHash.poseidon2.koala_bear.w24.partial_lane
-  simp only [RefinementHash.poseidon2.koala_bear.w24.DIAG, RefinementHash.poseidon2.koala_bear.w24.P64]
+  simp only [RefinementHash.poseidon2.koala_bear.w24.DIAG, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.partial_lanes_lo :
     SolmathHashChecked.poseidon2.koala_bear.w24.partial_lanes_lo = SolmathHash.poseidon2.koala_bear.w24.partial_lanes_lo := by
@@ -1939,17 +1919,17 @@ theorem RefinementHash.poseidon2.koala_bear.w24.partial_lanes_hi :
 theorem RefinementHash.poseidon2.koala_bear.w24.partial_step :
     SolmathHashChecked.poseidon2.koala_bear.w24.partial_step = SolmathHash.poseidon2.koala_bear.w24.partial_step := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.partial_step SolmathHash.poseidon2.koala_bear.w24.partial_step
-  simp only [RefinementHash.poseidon2.koala_bear.w24.P64, RefinementHash.poseidon2.koala_bear.w24.partial_lanes_hi, RefinementHash.poseidon2.koala_bear.w24.partial_lanes_lo, RefinementHash.poseidon2.koala_bear.w24.partial_lanes_mid, RefinementHash.poseidon2.koala_bear.w24.sbox]
+  simp only [RefinementHash.poseidon2.koala_bear.w24.partial_lanes_hi, RefinementHash.poseidon2.koala_bear.w24.partial_lanes_lo, RefinementHash.poseidon2.koala_bear.w24.partial_lanes_mid, RefinementHash.poseidon2.koala_bear.w24.sbox, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.last_partial_sbox :
     SolmathHashChecked.poseidon2.koala_bear.w24.last_partial_sbox = SolmathHash.poseidon2.koala_bear.w24.last_partial_sbox := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.last_partial_sbox SolmathHash.poseidon2.koala_bear.w24.last_partial_sbox
-  simp only [RefinementHash.poseidon2.koala_bear.w24.DIAG, RefinementHash.poseidon2.koala_bear.w24.FINAL, RefinementHash.poseidon2.koala_bear.w24.P64, RefinementHash.poseidon2.koala_bear.w24.sbox]
+  simp only [RefinementHash.poseidon2.koala_bear.w24.DIAG, RefinementHash.poseidon2.koala_bear.w24.FINAL, RefinementHash.poseidon2.koala_bear.w24.sbox, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.last_partial_and_final0_blocks :
     SolmathHashChecked.poseidon2.koala_bear.w24.last_partial_and_final0_blocks = SolmathHash.poseidon2.koala_bear.w24.last_partial_and_final0_blocks := by
   unfold SolmathHashChecked.poseidon2.koala_bear.w24.last_partial_and_final0_blocks SolmathHash.poseidon2.koala_bear.w24.last_partial_and_final0_blocks
-  simp only [RefinementHash.poseidon2.koala_bear.w24.FINAL, RefinementHash.poseidon2.koala_bear.w24.INTERNAL, RefinementHash.poseidon2.koala_bear.w24.P64, RefinementHash.poseidon2.koala_bear.w24.block4_0, RefinementHash.poseidon2.koala_bear.w24.block4_12, RefinementHash.poseidon2.koala_bear.w24.block4_16, RefinementHash.poseidon2.koala_bear.w24.block4_20, RefinementHash.poseidon2.koala_bear.w24.block4_4, RefinementHash.poseidon2.koala_bear.w24.block4_8, RefinementHash.poseidon2.koala_bear.w24.last_partial_sbox, RefinementHash.poseidon2.koala_bear.w24.sbox]
+  simp only [RefinementHash.poseidon2.koala_bear.w24.FINAL, RefinementHash.poseidon2.koala_bear.w24.INTERNAL, RefinementHash.poseidon2.koala_bear.w24.block4_0, RefinementHash.poseidon2.koala_bear.w24.block4_12, RefinementHash.poseidon2.koala_bear.w24.block4_16, RefinementHash.poseidon2.koala_bear.w24.block4_20, RefinementHash.poseidon2.koala_bear.w24.block4_4, RefinementHash.poseidon2.koala_bear.w24.block4_8, RefinementHash.poseidon2.koala_bear.w24.last_partial_sbox, RefinementHash.poseidon2.koala_bear.w24.sbox, RefinementHash.solmath_fields.koala_bear.lanes.P64]
 
 theorem RefinementHash.poseidon2.koala_bear.w24.cols_to_state_loop.body :
     SolmathHashChecked.poseidon2.koala_bear.w24.cols_to_state_loop.body = SolmathHash.poseidon2.koala_bear.w24.cols_to_state_loop.body := by
@@ -2094,11 +2074,6 @@ theorem RefinementHash.poseidon2.koala_bear.w24.merkle.verify_path :
     simp only [ite_eq_left h, lift, bind_ok, e]
   · simp only [ite_eq_right h]
 
-theorem RefinementHash.poseidon2.m31.P64 :
-    SolmathHashChecked.poseidon2.m31.P64 = SolmathHash.poseidon2.m31.P64 := by
-  unfold SolmathHashChecked.poseidon2.m31.P64 SolmathHash.poseidon2.m31.P64
-  simp only [RefinementHash.solmath_fields.m31.P]
-
 theorem RefinementHash.poseidon2.m31.WIDTH :
     SolmathHashChecked.poseidon2.m31.WIDTH = SolmathHash.poseidon2.m31.WIDTH := by
   unfold SolmathHashChecked.poseidon2.m31.WIDTH SolmathHash.poseidon2.m31.WIDTH
@@ -2138,12 +2113,12 @@ theorem RefinementHash.poseidon2.m31.block4 :
 theorem RefinementHash.poseidon2.m31.sbox_small :
     SolmathHashChecked.poseidon2.m31.sbox_small = SolmathHash.poseidon2.m31.sbox_small := by
   unfold SolmathHashChecked.poseidon2.m31.sbox_small SolmathHash.poseidon2.m31.sbox_small
-  simp only [RefinementHash.poseidon2.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
 
 theorem RefinementHash.poseidon2.m31.sbox :
     SolmathHashChecked.poseidon2.m31.sbox = SolmathHash.poseidon2.m31.sbox := by
   unfold SolmathHashChecked.poseidon2.m31.sbox SolmathHash.poseidon2.m31.sbox
-  simp only [RefinementHash.poseidon2.m31.P64, RefinementHash.poseidon2.m31.sbox_small]
+  simp only [RefinementHash.poseidon2.m31.sbox_small, RefinementHash.solmath_fields.m31.lanes.P64]
 
 theorem RefinementHash.poseidon2.m31.sum_cols_loop.body :
     SolmathHashChecked.poseidon2.m31.sum_cols_loop.body = SolmathHash.poseidon2.m31.sum_cols_loop.body := by
@@ -2209,7 +2184,7 @@ theorem RefinementHash.poseidon2.m31.add_col_reduce_init_partial_loop.body :
     SolmathHashChecked.poseidon2.m31.add_col_reduce_init_partial_loop.body = SolmathHash.poseidon2.m31.add_col_reduce_init_partial_loop.body := by
   funext c0 c1 c2 c3 s rest w k
   unfold SolmathHashChecked.poseidon2.m31.add_col_reduce_init_partial_loop.body SolmathHash.poseidon2.m31.add_col_reduce_init_partial_loop.body
-  simp only [RefinementHash.poseidon2.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.m31.add_col_reduce_init_partial_loop :
@@ -2221,7 +2196,7 @@ theorem RefinementHash.poseidon2.m31.add_col_reduce_init_partial :
     SolmathHashChecked.poseidon2.m31.add_col_reduce_init_partial = SolmathHash.poseidon2.m31.add_col_reduce_init_partial := by
   funext s col
   unfold SolmathHashChecked.poseidon2.m31.add_col_reduce_init_partial SolmathHash.poseidon2.m31.add_col_reduce_init_partial
-  simp only [RefinementHash.poseidon2.m31.P64, RefinementHash.poseidon2.m31.add_col_reduce_init_partial_loop]
+  simp only [RefinementHash.poseidon2.m31.add_col_reduce_init_partial_loop, RefinementHash.solmath_fields.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.m31.add_col_store_loop.body :
@@ -2243,35 +2218,35 @@ theorem RefinementHash.poseidon2.m31.k2_g4 :
     SolmathHashChecked.poseidon2.m31.k2_g4 = SolmathHash.poseidon2.m31.k2_g4 := by
   funext s s0 sum1
   unfold SolmathHashChecked.poseidon2.m31.k2_g4 SolmathHash.poseidon2.m31.k2_g4
-  simp only [RefinementHash.poseidon2.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.m31.k2_g3 :
     SolmathHashChecked.poseidon2.m31.k2_g3 = SolmathHash.poseidon2.m31.k2_g3 := by
   funext s s0 sum1
   unfold SolmathHashChecked.poseidon2.m31.k2_g3 SolmathHash.poseidon2.m31.k2_g3
-  simp only [RefinementHash.poseidon2.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.m31.k2_g2 :
     SolmathHashChecked.poseidon2.m31.k2_g2 = SolmathHash.poseidon2.m31.k2_g2 := by
   funext s s0 sum1
   unfold SolmathHashChecked.poseidon2.m31.k2_g2 SolmathHash.poseidon2.m31.k2_g2
-  simp only [RefinementHash.poseidon2.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.m31.k2_g1 :
     SolmathHashChecked.poseidon2.m31.k2_g1 = SolmathHash.poseidon2.m31.k2_g1 := by
   funext s s0 sum1
   unfold SolmathHashChecked.poseidon2.m31.k2_g1 SolmathHash.poseidon2.m31.k2_g1
-  simp only [RefinementHash.poseidon2.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.m31.k2_g0 :
     SolmathHashChecked.poseidon2.m31.k2_g0 = SolmathHash.poseidon2.m31.k2_g0 := by
   funext s s0 sum1
   unfold SolmathHashChecked.poseidon2.m31.k2_g0 SolmathHash.poseidon2.m31.k2_g0
-  simp only [RefinementHash.poseidon2.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.m31.partial_k2_lanes :
@@ -2285,7 +2260,7 @@ theorem RefinementHash.poseidon2.m31.partial_k2_last_loop0.body :
     SolmathHashChecked.poseidon2.m31.partial_k2_last_loop0.body = SolmathHash.poseidon2.m31.partial_k2_last_loop0.body := by
   funext sum1 s s0_sh i sh2
   unfold SolmathHashChecked.poseidon2.m31.partial_k2_last_loop0.body SolmathHash.poseidon2.m31.partial_k2_last_loop0.body
-  simp only [RefinementHash.poseidon2.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.m31.partial_k2_last_loop0 :
@@ -2297,7 +2272,7 @@ theorem RefinementHash.poseidon2.m31.partial_k2_last_loop1.body :
     SolmathHashChecked.poseidon2.m31.partial_k2_last_loop1.body = SolmathHash.poseidon2.m31.partial_k2_last_loop1.body := by
   funext sum1 s s0_sh i sh2
   unfold SolmathHashChecked.poseidon2.m31.partial_k2_last_loop1.body SolmathHash.poseidon2.m31.partial_k2_last_loop1.body
-  simp only [RefinementHash.poseidon2.m31.P64]
+  simp only [RefinementHash.solmath_fields.m31.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem RefinementHash.poseidon2.m31.partial_k2_last_loop1 :
@@ -2315,7 +2290,7 @@ theorem RefinementHash.poseidon2.m31.partial_k2_last :
 theorem RefinementHash.poseidon2.m31.partial_rounds_k2_loop.body :
     SolmathHashChecked.poseidon2.m31.partial_rounds_k2_loop.body = SolmathHash.poseidon2.m31.partial_rounds_k2_loop.body := by
   unfold SolmathHashChecked.poseidon2.m31.partial_rounds_k2_loop.body SolmathHash.poseidon2.m31.partial_rounds_k2_loop.body
-  simp only [RefinementHash.poseidon2.m31.INTERNAL, RefinementHash.poseidon2.m31.P64, RefinementHash.poseidon2.m31.partial_k2_lanes, RefinementHash.poseidon2.m31.sbox_small]
+  simp only [RefinementHash.poseidon2.m31.INTERNAL, RefinementHash.poseidon2.m31.partial_k2_lanes, RefinementHash.poseidon2.m31.sbox_small, RefinementHash.solmath_fields.m31.lanes.P64]
 
 theorem RefinementHash.poseidon2.m31.partial_rounds_k2_loop :
     SolmathHashChecked.poseidon2.m31.partial_rounds_k2_loop = SolmathHash.poseidon2.m31.partial_rounds_k2_loop := by
@@ -2325,7 +2300,7 @@ theorem RefinementHash.poseidon2.m31.partial_rounds_k2_loop :
 theorem RefinementHash.poseidon2.m31.partial_rounds_k2 :
     SolmathHashChecked.poseidon2.m31.partial_rounds_k2 = SolmathHash.poseidon2.m31.partial_rounds_k2 := by
   unfold SolmathHashChecked.poseidon2.m31.partial_rounds_k2 SolmathHash.poseidon2.m31.partial_rounds_k2
-  simp only [RefinementHash.poseidon2.m31.INTERNAL, RefinementHash.poseidon2.m31.P64, RefinementHash.poseidon2.m31.partial_k2_last, RefinementHash.poseidon2.m31.partial_rounds_k2_loop, RefinementHash.poseidon2.m31.sbox_small]
+  simp only [RefinementHash.poseidon2.m31.INTERNAL, RefinementHash.poseidon2.m31.partial_k2_last, RefinementHash.poseidon2.m31.partial_rounds_k2_loop, RefinementHash.poseidon2.m31.sbox_small, RefinementHash.solmath_fields.m31.lanes.P64]
 
 theorem RefinementHash.poseidon2.m31.permute_loop0.body :
     SolmathHashChecked.poseidon2.m31.permute_loop0.body = SolmathHash.poseidon2.m31.permute_loop0.body := by
@@ -2471,34 +2446,43 @@ theorem RefinementHash.poseidon2.m31.merkle.verify_path :
   · simp only [ite_eq_right h]
 
 #print axioms RefinementHash.solmath_fields.baby_bear.P
-#print axioms RefinementHash.solmath_fields.baby_bear.P64
+#print axioms RefinementHash.solmath_fields.baby_bear.lanes.P64
 #print axioms RefinementHash.solmath_fields.baby_bear.BabyBear.ZERO
 #print axioms RefinementHash.solmath_fields.baby_bear.BabyBear.ONE
 #print axioms RefinementHash.solmath_fields.baby_bear.BabyBear.reduce
 #print axioms RefinementHash.solmath_fields.baby_bear.BabyBear.get
 #print axioms RefinementHash.solmath_fields.baby_bear.BabyBear.add
 #print axioms RefinementHash.solmath_fields.goldilocks.P
-#print axioms RefinementHash.solmath_fields.goldilocks.add_raw
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.EPS
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.add_raw
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.sub_raw
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.mul_wide
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.square_wide
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.reduce_wide
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.reduce_wide_lazy
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.mul_raw
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.mul_lazy
+#print axioms RefinementHash.solmath_fields.goldilocks.lanes.square_lazy
 #print axioms RefinementHash.solmath_fields.goldilocks.Goldilocks.ZERO
 #print axioms RefinementHash.solmath_fields.goldilocks.Goldilocks.ONE
+#print axioms RefinementHash.solmath_fields.goldilocks.Goldilocks.from_canonical
 #print axioms RefinementHash.solmath_fields.goldilocks.Goldilocks.reduce
 #print axioms RefinementHash.solmath_fields.goldilocks.Goldilocks.get
 #print axioms RefinementHash.solmath_fields.goldilocks.Goldilocks.add
 #print axioms RefinementHash.solmath_fields.koala_bear.P
-#print axioms RefinementHash.solmath_fields.koala_bear.P64
+#print axioms RefinementHash.solmath_fields.koala_bear.lanes.P64
 #print axioms RefinementHash.solmath_fields.koala_bear.KoalaBear.ZERO
 #print axioms RefinementHash.solmath_fields.koala_bear.KoalaBear.ONE
 #print axioms RefinementHash.solmath_fields.koala_bear.KoalaBear.reduce
 #print axioms RefinementHash.solmath_fields.koala_bear.KoalaBear.get
 #print axioms RefinementHash.solmath_fields.koala_bear.KoalaBear.add
 #print axioms RefinementHash.solmath_fields.m31.P
-#print axioms RefinementHash.solmath_fields.m31.P64
+#print axioms RefinementHash.solmath_fields.m31.lanes.P64
 #print axioms RefinementHash.solmath_fields.m31.M31.ZERO
 #print axioms RefinementHash.solmath_fields.m31.M31.ONE
 #print axioms RefinementHash.solmath_fields.m31.M31.reduce
 #print axioms RefinementHash.solmath_fields.m31.M31.get
 #print axioms RefinementHash.solmath_fields.m31.M31.add
-#print axioms RefinementHash.poseidon2.baby_bear.w16.P64
 #print axioms RefinementHash.poseidon2.baby_bear.w16.WIDTH
 #print axioms RefinementHash.poseidon2.baby_bear.w16.RATE
 #print axioms RefinementHash.poseidon2.baby_bear.w16.DIGEST
@@ -2550,7 +2534,6 @@ theorem RefinementHash.poseidon2.m31.merkle.verify_path :
 #print axioms RefinementHash.poseidon2.baby_bear.w16.merkle.verify_path_loop1.body
 #print axioms RefinementHash.poseidon2.baby_bear.w16.merkle.verify_path_loop1
 #print axioms RefinementHash.poseidon2.baby_bear.w16.merkle.verify_path
-#print axioms RefinementHash.poseidon2.baby_bear.w24.P64
 #print axioms RefinementHash.poseidon2.baby_bear.w24.WIDTH
 #print axioms RefinementHash.poseidon2.baby_bear.w24.RATE
 #print axioms RefinementHash.poseidon2.baby_bear.w24.DIGEST
@@ -2607,16 +2590,6 @@ theorem RefinementHash.poseidon2.m31.merkle.verify_path :
 #print axioms RefinementHash.poseidon2.baby_bear.w24.merkle.verify_path_loop1.body
 #print axioms RefinementHash.poseidon2.baby_bear.w24.merkle.verify_path_loop1
 #print axioms RefinementHash.poseidon2.baby_bear.w24.merkle.verify_path
-#print axioms RefinementHash.poseidon2.goldilocks.EPS
-#print axioms RefinementHash.poseidon2.goldilocks.add_raw
-#print axioms RefinementHash.poseidon2.goldilocks.sub_raw
-#print axioms RefinementHash.poseidon2.goldilocks.mul_wide
-#print axioms RefinementHash.poseidon2.goldilocks.square_wide
-#print axioms RefinementHash.poseidon2.goldilocks.reduce_wide
-#print axioms RefinementHash.poseidon2.goldilocks.reduce_wide_lazy
-#print axioms RefinementHash.poseidon2.goldilocks.mul_raw
-#print axioms RefinementHash.poseidon2.goldilocks.mul_lazy
-#print axioms RefinementHash.poseidon2.goldilocks.square_lazy
 #print axioms RefinementHash.poseidon2.goldilocks.HALF_P_PLUS_1
 #print axioms RefinementHash.poseidon2.goldilocks.PM1_SHR2
 #print axioms RefinementHash.poseidon2.goldilocks.PM1_SHR3
@@ -2755,7 +2728,6 @@ theorem RefinementHash.poseidon2.m31.merkle.verify_path :
 #print axioms RefinementHash.poseidon2.goldilocks.w16.merkle.verify_path_loop1.body
 #print axioms RefinementHash.poseidon2.goldilocks.w16.merkle.verify_path_loop1
 #print axioms RefinementHash.poseidon2.goldilocks.w16.merkle.verify_path
-#print axioms RefinementHash.poseidon2.koala_bear.w16.P64
 #print axioms RefinementHash.poseidon2.koala_bear.w16.WIDTH
 #print axioms RefinementHash.poseidon2.koala_bear.w16.RATE
 #print axioms RefinementHash.poseidon2.koala_bear.w16.DIGEST
@@ -2807,7 +2779,6 @@ theorem RefinementHash.poseidon2.m31.merkle.verify_path :
 #print axioms RefinementHash.poseidon2.koala_bear.w16.merkle.verify_path_loop1.body
 #print axioms RefinementHash.poseidon2.koala_bear.w16.merkle.verify_path_loop1
 #print axioms RefinementHash.poseidon2.koala_bear.w16.merkle.verify_path
-#print axioms RefinementHash.poseidon2.koala_bear.w24.P64
 #print axioms RefinementHash.poseidon2.koala_bear.w24.WIDTH
 #print axioms RefinementHash.poseidon2.koala_bear.w24.RATE
 #print axioms RefinementHash.poseidon2.koala_bear.w24.DIGEST
@@ -2864,7 +2835,6 @@ theorem RefinementHash.poseidon2.m31.merkle.verify_path :
 #print axioms RefinementHash.poseidon2.koala_bear.w24.merkle.verify_path_loop1.body
 #print axioms RefinementHash.poseidon2.koala_bear.w24.merkle.verify_path_loop1
 #print axioms RefinementHash.poseidon2.koala_bear.w24.merkle.verify_path
-#print axioms RefinementHash.poseidon2.m31.P64
 #print axioms RefinementHash.poseidon2.m31.WIDTH
 #print axioms RefinementHash.poseidon2.m31.RATE
 #print axioms RefinementHash.poseidon2.m31.DIGEST

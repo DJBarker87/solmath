@@ -253,15 +253,15 @@ theorem Refinement.koala_bear.P :
   unfold SolmathFieldsChecked.koala_bear.P SolmathFields.koala_bear.P
   rfl
 
-theorem Refinement.koala_bear.P64 :
-    SolmathFieldsChecked.koala_bear.P64 = SolmathFields.koala_bear.P64 := by
-  unfold SolmathFieldsChecked.koala_bear.P64 SolmathFields.koala_bear.P64
+theorem Refinement.koala_bear.lanes.P64 :
+    SolmathFieldsChecked.koala_bear.lanes.P64 = SolmathFields.koala_bear.lanes.P64 := by
+  unfold SolmathFieldsChecked.koala_bear.lanes.P64 SolmathFields.koala_bear.lanes.P64
   simp only [Refinement.koala_bear.P]
 
 theorem Refinement.koala_bear.KoalaBear.reduce :
     SolmathFieldsChecked.koala_bear.KoalaBear.reduce = SolmathFields.koala_bear.KoalaBear.reduce := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.reduce SolmathFields.koala_bear.KoalaBear.reduce
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBear.mul :
     SolmathFieldsChecked.koala_bear.KoalaBear.mul = SolmathFields.koala_bear.KoalaBear.mul := by
@@ -599,6 +599,11 @@ theorem Refinement.koala_bear.KoalaBear.new :
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.new SolmathFields.koala_bear.KoalaBear.new
   simp only [Refinement.koala_bear.P]
 
+theorem Refinement.koala_bear.KoalaBear.from_canonical :
+    SolmathFieldsChecked.koala_bear.KoalaBear.from_canonical = SolmathFields.koala_bear.KoalaBear.from_canonical := by
+  unfold SolmathFieldsChecked.koala_bear.KoalaBear.from_canonical SolmathFields.koala_bear.KoalaBear.from_canonical
+  rfl
+
 theorem Refinement.koala_bear.KoalaBear.get :
     SolmathFieldsChecked.koala_bear.KoalaBear.get = SolmathFields.koala_bear.KoalaBear.get := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.get SolmathFields.koala_bear.KoalaBear.get
@@ -607,43 +612,43 @@ theorem Refinement.koala_bear.KoalaBear.get :
 theorem Refinement.koala_bear.KoalaBear.add :
     SolmathFieldsChecked.koala_bear.KoalaBear.add = SolmathFields.koala_bear.KoalaBear.add := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.add SolmathFields.koala_bear.KoalaBear.add
-  simp only [Refinement.koala_bear.KoalaBear.reduce, Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.KoalaBear.reduce, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBear.sub :
     SolmathFieldsChecked.koala_bear.KoalaBear.sub = SolmathFields.koala_bear.KoalaBear.sub := by
   funext self rhs
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.sub SolmathFields.koala_bear.KoalaBear.sub
-  simp only [Refinement.koala_bear.KoalaBear.reduce, Refinement.koala_bear.P64]
-  simp only [SolmathFields.koala_bear.P64, SolmathFields.koala_bear.P, lift, bind_ok,
+  simp only [Refinement.koala_bear.KoalaBear.reduce, Refinement.koala_bear.lanes.P64]
+  simp only [SolmathFields.koala_bear.lanes.P64, SolmathFields.koala_bear.P, lift, bind_ok,
     checkedMul 2#u64 (UScalar.cast .U64 2130706433#u32) (by decide)]
 
 theorem Refinement.koala_bear.KoalaBear.neg :
     SolmathFieldsChecked.koala_bear.KoalaBear.neg = SolmathFields.koala_bear.KoalaBear.neg := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.neg SolmathFields.koala_bear.KoalaBear.neg
-  simp only [Refinement.koala_bear.KoalaBear.reduce, Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.KoalaBear.reduce, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBear.add_wide :
     SolmathFieldsChecked.koala_bear.KoalaBear.add_wide = SolmathFields.koala_bear.KoalaBear.add_wide := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.add_wide SolmathFields.koala_bear.KoalaBear.add_wide
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBear.sub_wide :
     SolmathFieldsChecked.koala_bear.KoalaBear.sub_wide = SolmathFields.koala_bear.KoalaBear.sub_wide := by
   funext a b
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.sub_wide SolmathFields.koala_bear.KoalaBear.sub_wide
-  simp only [Refinement.koala_bear.P64]
-  simp only [SolmathFields.koala_bear.P64, SolmathFields.koala_bear.P, lift, bind_ok,
+  simp only [Refinement.koala_bear.lanes.P64]
+  simp only [SolmathFields.koala_bear.lanes.P64, SolmathFields.koala_bear.P, lift, bind_ok,
     checkedMul 2#u64 (UScalar.cast .U64 2130706433#u32) (by decide)]
 
 theorem Refinement.koala_bear.KoalaBear.mul_wide :
     SolmathFieldsChecked.koala_bear.KoalaBear.mul_wide = SolmathFields.koala_bear.KoalaBear.mul_wide := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.mul_wide SolmathFields.koala_bear.KoalaBear.mul_wide
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBear.dot_product_loop0.body :
     SolmathFieldsChecked.koala_bear.KoalaBear.dot_product_loop0.body = SolmathFields.koala_bear.KoalaBear.dot_product_loop0.body := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.dot_product_loop0.body SolmathFields.koala_bear.KoalaBear.dot_product_loop0.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBear.dot_product_loop0 :
     SolmathFieldsChecked.koala_bear.KoalaBear.dot_product_loop0 = SolmathFields.koala_bear.KoalaBear.dot_product_loop0 := by
@@ -653,7 +658,7 @@ theorem Refinement.koala_bear.KoalaBear.dot_product_loop0 :
 theorem Refinement.koala_bear.KoalaBear.dot_product_loop1.body :
     SolmathFieldsChecked.koala_bear.KoalaBear.dot_product_loop1.body = SolmathFields.koala_bear.KoalaBear.dot_product_loop1.body := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.dot_product_loop1.body SolmathFields.koala_bear.KoalaBear.dot_product_loop1.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBear.dot_product_loop1 :
     SolmathFieldsChecked.koala_bear.KoalaBear.dot_product_loop1 = SolmathFields.koala_bear.KoalaBear.dot_product_loop1 := by
@@ -669,7 +674,7 @@ theorem Refinement.koala_bear.batch_inv_finish_in_place_loop0.body :
     SolmathFieldsChecked.koala_bear.batch_inv_finish_in_place_loop0.body = SolmathFields.koala_bear.batch_inv_finish_in_place_loop0.body := by
   funext prefixes n xs inv_acc j
   unfold SolmathFieldsChecked.koala_bear.batch_inv_finish_in_place_loop0.body SolmathFields.koala_bear.batch_inv_finish_in_place_loop0.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
   by_cases hj : j ≥ 5#usize
   · have hv : 5 ≤ j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -688,7 +693,7 @@ theorem Refinement.koala_bear.batch_inv_finish_in_place_loop1.body :
     SolmathFieldsChecked.koala_bear.batch_inv_finish_in_place_loop1.body = SolmathFields.koala_bear.batch_inv_finish_in_place_loop1.body := by
   funext prefixes n xs inv_acc j
   unfold SolmathFieldsChecked.koala_bear.batch_inv_finish_in_place_loop1.body SolmathFields.koala_bear.batch_inv_finish_in_place_loop1.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
   by_cases hj : j > 1#usize
   · have hv : 1 < j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -709,7 +714,7 @@ theorem Refinement.koala_bear.batch_inv_prefixes_loop0.body (limit : Usize) (h :
     SolmathFieldsChecked.koala_bear.batch_inv_prefixes_loop0.body xs limit = SolmathFields.koala_bear.batch_inv_prefixes_loop0.body xs limit := by
   funext prefixes acc i
   unfold SolmathFieldsChecked.koala_bear.batch_inv_prefixes_loop0.body SolmathFields.koala_bear.batch_inv_prefixes_loop0.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
   by_cases hi : i < limit
   · have hv : i.val < limit.val := hi
     have e1 := indexAdd i 1#usize (by change i.val + 1 < _; omega)
@@ -728,7 +733,7 @@ theorem Refinement.koala_bear.batch_inv_prefixes_loop1.body :
     SolmathFieldsChecked.koala_bear.batch_inv_prefixes_loop1.body = SolmathFields.koala_bear.batch_inv_prefixes_loop1.body := by
   funext xs n prefixes acc i
   unfold SolmathFieldsChecked.koala_bear.batch_inv_prefixes_loop1.body SolmathFields.koala_bear.batch_inv_prefixes_loop1.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
   by_cases hi : i < n
   · have hv : i.val < n.val := hi
     have hn := indexLt n
@@ -745,7 +750,7 @@ theorem Refinement.koala_bear.batch_inv_prefixes_loop2.body :
     SolmathFieldsChecked.koala_bear.batch_inv_prefixes_loop2.body = SolmathFields.koala_bear.batch_inv_prefixes_loop2.body := by
   funext xs n prefixes acc i
   unfold SolmathFieldsChecked.koala_bear.batch_inv_prefixes_loop2.body SolmathFields.koala_bear.batch_inv_prefixes_loop2.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
   by_cases hi : i < n
   · have hv : i.val < n.val := hi
     have hn := indexLt n
@@ -780,7 +785,7 @@ theorem Refinement.koala_bear.KoalaBear.batch_inv_into_loop0.body :
     SolmathFieldsChecked.koala_bear.KoalaBear.batch_inv_into_loop0.body = SolmathFields.koala_bear.KoalaBear.batch_inv_into_loop0.body := by
   funext xs n out inv_acc j
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.batch_inv_into_loop0.body SolmathFields.koala_bear.KoalaBear.batch_inv_into_loop0.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
   by_cases hj : j ≥ 5#usize
   · have hv : 5 ≤ j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -799,7 +804,7 @@ theorem Refinement.koala_bear.KoalaBear.batch_inv_into_loop1.body :
     SolmathFieldsChecked.koala_bear.KoalaBear.batch_inv_into_loop1.body = SolmathFields.koala_bear.KoalaBear.batch_inv_into_loop1.body := by
   funext xs n out inv_acc j
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.batch_inv_into_loop1.body SolmathFields.koala_bear.KoalaBear.batch_inv_into_loop1.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
   by_cases hj : j > 1#usize
   · have hv : 1 < j.val := hj
     have e1 := indexSub j 1#usize (by change 1 ≤ _; omega)
@@ -840,7 +845,7 @@ theorem Refinement.koala_bear.KoalaBear.eval_poly_loop1 :
 theorem Refinement.koala_bear.KoalaBear.eval_poly_loop2.body :
     SolmathFieldsChecked.koala_bear.KoalaBear.eval_poly_loop2.body = SolmathFields.koala_bear.KoalaBear.eval_poly_loop2.body := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.eval_poly_loop2.body SolmathFields.koala_bear.KoalaBear.eval_poly_loop2.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBear.eval_poly_loop2 :
     SolmathFieldsChecked.koala_bear.KoalaBear.eval_poly_loop2 = SolmathFields.koala_bear.KoalaBear.eval_poly_loop2 := by
@@ -850,7 +855,7 @@ theorem Refinement.koala_bear.KoalaBear.eval_poly_loop2 :
 theorem Refinement.koala_bear.KoalaBear.eval_poly :
     SolmathFieldsChecked.koala_bear.KoalaBear.eval_poly = SolmathFields.koala_bear.KoalaBear.eval_poly := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.eval_poly SolmathFields.koala_bear.KoalaBear.eval_poly
-  simp only [Refinement.koala_bear.KoalaBear.eval_poly_loop0, Refinement.koala_bear.KoalaBear.eval_poly_loop1, Refinement.koala_bear.KoalaBear.eval_poly_loop2, Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.KoalaBear.eval_poly_loop0, Refinement.koala_bear.KoalaBear.eval_poly_loop1, Refinement.koala_bear.KoalaBear.eval_poly_loop2, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBear.from_le_bytes :
     SolmathFieldsChecked.koala_bear.KoalaBear.from_le_bytes = SolmathFields.koala_bear.KoalaBear.from_le_bytes := by
@@ -866,7 +871,7 @@ theorem Refinement.koala_bear.KoalaBear.to_monty :
     SolmathFieldsChecked.koala_bear.KoalaBear.to_monty = SolmathFields.koala_bear.KoalaBear.to_monty := by
   funext self
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.to_monty SolmathFields.koala_bear.KoalaBear.to_monty
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.koala_bear.R_INV :
@@ -877,7 +882,7 @@ theorem Refinement.koala_bear.R_INV :
 theorem Refinement.koala_bear.KoalaBear.from_monty :
     SolmathFieldsChecked.koala_bear.KoalaBear.from_monty = SolmathFields.koala_bear.KoalaBear.from_monty := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBear.from_monty SolmathFields.koala_bear.KoalaBear.from_monty
-  simp only [Refinement.koala_bear.P, Refinement.koala_bear.P64, Refinement.koala_bear.R_INV]
+  simp only [Refinement.koala_bear.P, Refinement.koala_bear.R_INV, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.ZERO :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.ZERO = SolmathFields.koala_bear.KoalaBearExt4.ZERO := by
@@ -922,12 +927,12 @@ theorem Refinement.koala_bear.KoalaBearExt4.neg :
 theorem Refinement.koala_bear.KoalaBearExt4.mul :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.mul = SolmathFields.koala_bear.KoalaBearExt4.mul := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.mul SolmathFields.koala_bear.KoalaBearExt4.mul
-  simp only [Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.square :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.square = SolmathFields.koala_bear.KoalaBearExt4.square := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.square SolmathFields.koala_bear.KoalaBearExt4.square
-  simp only [Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.mul_base :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.mul_base = SolmathFields.koala_bear.KoalaBearExt4.mul_base := by
@@ -938,14 +943,14 @@ theorem Refinement.koala_bear.KoalaBearExt4.try_inv :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.try_inv = SolmathFields.koala_bear.KoalaBearExt4.try_inv := by
   funext self
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.try_inv SolmathFields.koala_bear.KoalaBearExt4.try_inv
-  simp only [Refinement.koala_bear.KoalaBear.try_inv, Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.KoalaBear.try_inv, Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
   rfl
 
 theorem Refinement.koala_bear.KoalaBearExt4.dot_base_loop0.body :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_base_loop0.body = SolmathFields.koala_bear.KoalaBearExt4.dot_base_loop0.body := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_base_loop0.body SolmathFields.koala_bear.KoalaBearExt4.dot_base_loop0.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.dot_base_loop0 :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_base_loop0 = SolmathFields.koala_bear.KoalaBearExt4.dot_base_loop0 := by
@@ -955,7 +960,7 @@ theorem Refinement.koala_bear.KoalaBearExt4.dot_base_loop0 :
 theorem Refinement.koala_bear.KoalaBearExt4.dot_base_loop1.body :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_base_loop1.body = SolmathFields.koala_bear.KoalaBearExt4.dot_base_loop1.body := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_base_loop1.body SolmathFields.koala_bear.KoalaBearExt4.dot_base_loop1.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.dot_base_loop1 :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_base_loop1 = SolmathFields.koala_bear.KoalaBearExt4.dot_base_loop1 := by
@@ -970,7 +975,7 @@ theorem Refinement.koala_bear.KoalaBearExt4.dot_base :
 theorem Refinement.koala_bear.KoalaBearExt4.dot_product_loop0.body :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_product_loop0.body = SolmathFields.koala_bear.KoalaBearExt4.dot_product_loop0.body := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_product_loop0.body SolmathFields.koala_bear.KoalaBearExt4.dot_product_loop0.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.dot_product_loop0 :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_product_loop0 = SolmathFields.koala_bear.KoalaBearExt4.dot_product_loop0 := by
@@ -980,7 +985,7 @@ theorem Refinement.koala_bear.KoalaBearExt4.dot_product_loop0 :
 theorem Refinement.koala_bear.KoalaBearExt4.dot_product_loop1.body :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_product_loop1.body = SolmathFields.koala_bear.KoalaBearExt4.dot_product_loop1.body := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_product_loop1.body SolmathFields.koala_bear.KoalaBearExt4.dot_product_loop1.body
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.dot_product_loop1 :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_product_loop1 = SolmathFields.koala_bear.KoalaBearExt4.dot_product_loop1 := by
@@ -990,13 +995,13 @@ theorem Refinement.koala_bear.KoalaBearExt4.dot_product_loop1 :
 theorem Refinement.koala_bear.KoalaBearExt4.dot_product :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_product = SolmathFields.koala_bear.KoalaBearExt4.dot_product := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.dot_product SolmathFields.koala_bear.KoalaBearExt4.dot_product
-  simp only [Refinement.koala_bear.KoalaBearExt4.dot_product_loop0, Refinement.koala_bear.KoalaBearExt4.dot_product_loop1, Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.KoalaBearExt4.dot_product_loop0, Refinement.koala_bear.KoalaBearExt4.dot_product_loop1, Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_loop0.body :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_loop0.body = SolmathFields.koala_bear.KoalaBearExt4.batch_inv_loop0.body := by
   funext vals n scratch acc i
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_loop0.body SolmathFields.koala_bear.KoalaBearExt4.batch_inv_loop0.body
-  simp only [Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_loop0 :
@@ -1007,7 +1012,7 @@ theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_loop0 :
 theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_loop1.body :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_loop1.body = SolmathFields.koala_bear.KoalaBearExt4.batch_inv_loop1.body := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_loop1.body SolmathFields.koala_bear.KoalaBearExt4.batch_inv_loop1.body
-  simp only [Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_loop1 :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_loop1 = SolmathFields.koala_bear.KoalaBearExt4.batch_inv_loop1 := by
@@ -1024,7 +1029,7 @@ theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_into_loop0.body :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_into_loop0.body = SolmathFields.koala_bear.KoalaBearExt4.batch_inv_into_loop0.body := by
   funext xs n out acc i
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_into_loop0.body SolmathFields.koala_bear.KoalaBearExt4.batch_inv_into_loop0.body
-  simp only [Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_into_loop0 :
@@ -1035,7 +1040,7 @@ theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_into_loop0 :
 theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_into_loop1.body :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_into_loop1.body = SolmathFields.koala_bear.KoalaBearExt4.batch_inv_into_loop1.body := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_into_loop1.body SolmathFields.koala_bear.KoalaBearExt4.batch_inv_into_loop1.body
-  simp only [Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.batch_inv_into_loop1 :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.batch_inv_into_loop1 = SolmathFields.koala_bear.KoalaBearExt4.batch_inv_into_loop1 := by
@@ -1061,7 +1066,7 @@ theorem Refinement.koala_bear.KoalaBearExt4.eval_poly_loop :
 theorem Refinement.koala_bear.KoalaBearExt4.eval_poly :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.eval_poly = SolmathFields.koala_bear.KoalaBearExt4.eval_poly := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4.eval_poly SolmathFields.koala_bear.KoalaBearExt4.eval_poly
-  simp only [Refinement.koala_bear.KoalaBearExt4.eval_poly_loop, Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.KoalaBearExt4.eval_poly_loop, Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4.from_le_bytes :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4.from_le_bytes = SolmathFields.koala_bear.KoalaBearExt4.from_le_bytes := by
@@ -1086,7 +1091,7 @@ theorem Refinement.koala_bear.KoalaBearExt4Wide.ONE :
 theorem Refinement.koala_bear.KoalaBearExt4Wide.new :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.new = SolmathFields.koala_bear.KoalaBearExt4Wide.new := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.new SolmathFields.koala_bear.KoalaBearExt4Wide.new
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4Wide.coords :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.coords = SolmathFields.koala_bear.KoalaBearExt4Wide.coords := by
@@ -1111,35 +1116,35 @@ theorem Refinement.koala_bear.KoalaBearExt4Wide.from_base :
 theorem Refinement.koala_bear.KoalaBearExt4Wide.add :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.add = SolmathFields.koala_bear.KoalaBearExt4Wide.add := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.add SolmathFields.koala_bear.KoalaBearExt4Wide.add
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4Wide.sub :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.sub = SolmathFields.koala_bear.KoalaBearExt4Wide.sub := by
   funext self r
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.sub SolmathFields.koala_bear.KoalaBearExt4Wide.sub
-  simp only [Refinement.koala_bear.P64]
-  simp only [SolmathFields.koala_bear.P64, SolmathFields.koala_bear.P, lift, bind_ok,
+  simp only [Refinement.koala_bear.lanes.P64]
+  simp only [SolmathFields.koala_bear.lanes.P64, SolmathFields.koala_bear.P, lift, bind_ok,
     checkedMul 2#u64 (UScalar.cast .U64 2130706433#u32) (by decide)]
 
 theorem Refinement.koala_bear.KoalaBearExt4Wide.neg :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.neg = SolmathFields.koala_bear.KoalaBearExt4Wide.neg := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.neg SolmathFields.koala_bear.KoalaBearExt4Wide.neg
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4Wide.mul :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.mul = SolmathFields.koala_bear.KoalaBearExt4Wide.mul := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.mul SolmathFields.koala_bear.KoalaBearExt4Wide.mul
-  simp only [Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4Wide.square :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.square = SolmathFields.koala_bear.KoalaBearExt4Wide.square := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.square SolmathFields.koala_bear.KoalaBearExt4Wide.square
-  simp only [Refinement.koala_bear.P64, Refinement.koala_bear.W64]
+  simp only [Refinement.koala_bear.W64, Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.KoalaBearExt4Wide.mul_base :
     SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.mul_base = SolmathFields.koala_bear.KoalaBearExt4Wide.mul_base := by
   unfold SolmathFieldsChecked.koala_bear.KoalaBearExt4Wide.mul_base SolmathFields.koala_bear.KoalaBearExt4Wide.mul_base
-  simp only [Refinement.koala_bear.P64]
+  simp only [Refinement.koala_bear.lanes.P64]
 
 theorem Refinement.koala_bear.quintic.Quintic.X :
     SolmathFieldsChecked.koala_bear.quintic.Quintic.X = SolmathFields.koala_bear.quintic.Quintic.X := by
@@ -1428,7 +1433,7 @@ theorem Refinement.koala_bear.quintic.sum_products4 :
 #print axioms Refinement.koala_bear.quintic.FROB2
 #print axioms Refinement.koala_bear.quintic.FROB1
 #print axioms Refinement.koala_bear.P
-#print axioms Refinement.koala_bear.P64
+#print axioms Refinement.koala_bear.lanes.P64
 #print axioms Refinement.koala_bear.KoalaBear.reduce
 #print axioms Refinement.koala_bear.KoalaBear.mul
 #print axioms Refinement.koala_bear.KoalaBear.square
@@ -1496,6 +1501,7 @@ theorem Refinement.koala_bear.quintic.sum_products4 :
 #print axioms Refinement.koala_bear.KoalaBear.ZERO
 #print axioms Refinement.koala_bear.KoalaBear.ONE
 #print axioms Refinement.koala_bear.KoalaBear.new
+#print axioms Refinement.koala_bear.KoalaBear.from_canonical
 #print axioms Refinement.koala_bear.KoalaBear.get
 #print axioms Refinement.koala_bear.KoalaBear.add
 #print axioms Refinement.koala_bear.KoalaBear.sub

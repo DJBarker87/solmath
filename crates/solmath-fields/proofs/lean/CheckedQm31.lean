@@ -75,7 +75,7 @@ theorem Refinement.qm31.Qm31.mul (a b : qm31.Qm31) (ha : Canon a) (hb : Canon b)
   obtain ⟨e51, h51⟩ := times A3 B0 (by decide)
   have e52 := (plus h50 h51 (by decide)).1
   unfold SolmathFieldsChecked.qm31.Qm31.mul SolmathFields.qm31.Qm31.mul
-  simp only [Refinement.m31.P64, Refinement.qm31.BIAS, p64_ok, bias_ok,
+  simp only [Refinement.m31.lanes.P64, Refinement.qm31.BIAS, p64_ok, bias_ok,
     ea0, ea1, ea2, ea3, eb0, eb1, eb2, eb3, lift, bind_ok,
     rem_eq _ pU (by decide), e8, e10, e11, e12, e14, e15, e16,
     e17, e18, e19, e20, e21, e22, e23, e24, e27, e28, e29, e30, e31, e32,

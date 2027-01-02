@@ -967,3 +967,92 @@ fn sound_batch_inv_failure_contract_on_all_twelve_types() {
     assert!(Goldilocks::batch_inv_vartime(&mut b, &mut s));
     assert_eq!(a, b);
 }
+
+#[test]
+fn sound_public_lane_tier_and_from_canonical() {
+    use solmath_fields::goldilocks::lanes as gl_lanes;
+
+    assert_eq!(solmath_fields::m31::lanes::P, P);
+    assert_eq!(solmath_fields::m31::lanes::P64, P as u64);
+    assert_eq!(baby_bear::lanes::P, BB_P);
+    assert_eq!(baby_bear::lanes::P64, BB_P as u64);
+    assert_eq!(koala_bear::lanes::P, KB_P);
+    assert_eq!(koala_bear::lanes::P64, KB_P as u64);
+    assert_eq!(gl_lanes::P, GL_P);
+    assert_eq!(gl_lanes::EPS, 0xFFFF_FFFF);
+
+    assert_eq!(M31::from_canonical(0), M31::ZERO);
+    assert_eq!(M31::from_canonical(P - 1).get(), P - 1);
+    assert_eq!(BabyBear::from_canonical(0), BabyBear::ZERO);
+    assert_eq!(BabyBear::from_canonical(BB_P - 1).get(), BB_P - 1);
+    assert_eq!(KoalaBear::from_canonical(0), KoalaBear::ZERO);
+    assert_eq!(KoalaBear::from_canonical(KB_P - 1).get(), KB_P - 1);
+    assert_eq!(Goldilocks::from_canonical(0), Goldilocks::ZERO);
+    assert_eq!(Goldilocks::from_canonical(GL_P - 1).get(), GL_P - 1);
+
+    let vals = [0u64, 1, 2, gl_lanes::EPS, GL_P - 2, GL_P - 1, GL_P, u64::MAX];
+    for &a in &vals {
+        let (sq_lo, sq_hi) = gl_lanes::square_wide(a);
+        let exact_sq = (a as u128) * (a as u128);
+        assert_eq!((sq_lo as u128) + ((sq_hi as u128) << 64), exact_sq);
+        let sr = gl_lanes::square_raw(a);
+        assert!(sr < GL_P);
+        assert_eq!(sr as u128, exact_sq % (GL_P as u128));
+        assert_eq!(gl_lanes::square_lazy(a) % GL_P, sr);
+        for &b in &vals {
+            let (lo, hi) = gl_lanes::mul_wide(a, b);
+            let exact = (a as u128) * (b as u128);
+            assert_eq!((lo as u128) + ((hi as u128) << 64), exact);
+            let rw = gl_lanes::reduce_wide(lo, hi);
+            assert!(rw < GL_P);
+            assert_eq!(rw as u128, exact % (GL_P as u128));
+            assert_eq!(gl_lanes::reduce_wide_lazy(lo, hi) % GL_P, rw);
+            assert_eq!(gl_lanes::mul_raw(a, b), rw);
+            assert_eq!(gl_lanes::mul_lazy(a, b) % GL_P, rw);
+            if a < GL_P && b < GL_P {
+                let ar = gl_lanes::add_raw(a, b);
+                assert!(ar < GL_P);
+                assert_eq!(ar as u128, ((a as u128) + (b as u128)) % (GL_P as u128));
+            }
+            if a <= GL_P && b <= GL_P {
+                let sb = gl_lanes::sub_raw(a, b);
+                assert!(sb <= GL_P);
+                if a < GL_P {
+                    assert!(sb < GL_P);
+                }
+                assert_eq!(
+                    (sb % GL_P) as u128,
+                    ((a as u128) + (GL_P as u128) - (b as u128)) % (GL_P as u128)
+                );
+            }
+        }
+    }
+}
+
+#[cfg(debug_assertions)]
+#[test]
+#[should_panic]
+fn debug_from_canonical_m31_rejects_p() {
+    let _ = M31::from_canonical(P);
+}
+
+#[cfg(debug_assertions)]
+#[test]
+#[should_panic]
+fn debug_from_canonical_baby_bear_rejects_p() {
+    let _ = BabyBear::from_canonical(BB_P);
+}
+
+#[cfg(debug_assertions)]
+#[test]
+#[should_panic]
+fn debug_from_canonical_koala_bear_rejects_p() {
+    let _ = KoalaBear::from_canonical(KB_P);
+}
+
+#[cfg(debug_assertions)]
+#[test]
+#[should_panic]
+fn debug_from_canonical_goldilocks_rejects_p() {
+    let _ = Goldilocks::from_canonical(GL_P);
+}

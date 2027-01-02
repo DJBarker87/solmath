@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 
 #[cfg(feature = "m31")]
-mod m31;
+pub mod m31;
 #[cfg(feature = "m31")]
 mod qm31;
 

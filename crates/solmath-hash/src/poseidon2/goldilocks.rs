@@ -3,126 +3,9 @@
 //! Constants and matrices match Plonky3 0.8.0 (`default_goldilocks_poseidon2_8`,
 //! `default_goldilocks_poseidon2_12`, and `default_goldilocks_poseidon2_16`).
 
-use solmath_fields::goldilocks::P;
-
-/// `2^64 - P = 2^32 - 1 = 0xFFFF_FFFF`.
-const EPS: u64 = 0xFFFF_FFFF;
-
-/// Canonical `(a + b) mod P` for `a, b < P`.
-#[inline(always)]
-const fn add_raw(a: u64, b: u64) -> u64 {
-    let t = P.wrapping_sub(b);
-    if a >= t {
-        a.wrapping_sub(t)
-    } else {
-        a.wrapping_add(b)
-    }
-}
-
-/// Canonical `(a - b) mod P` for `a, b < P` (also accepts `b = P`).
-#[inline(always)]
-const fn sub_raw(a: u64, b: u64) -> u64 {
-    let d = a.wrapping_sub(b);
-    if a < b {
-        d.wrapping_add(P)
-    } else {
-        d
-    }
-}
-
-/// The full product `a * b = lo + hi * 2^64`, for every `a` and `b`.
-#[inline(always)]
-const fn mul_wide(a: u64, b: u64) -> (u64, u64) {
-    let lo = a.wrapping_mul(b);
-    let a0 = a & EPS;
-    let a1 = a >> 32u32;
-    let b0 = b & EPS;
-    let b1 = b >> 32u32;
-    let p00 = a0.wrapping_mul(b0);
-    let p01 = a0.wrapping_mul(b1);
-    let p10 = a1.wrapping_mul(b0);
-    let p11 = a1.wrapping_mul(b1);
-    let t = p01.wrapping_add(p00 >> 32u32);
-    let m = t.wrapping_add(p10);
-    let mut hi = p11.wrapping_add(m >> 32u32);
-    if m < p10 {
-        hi = hi.wrapping_add(0x1_0000_0000);
-    }
-    (lo, hi)
-}
-
-/// The full square `a^2 = lo + hi * 2^64`, for every `a`.
-#[inline(always)]
-const fn square_wide(a: u64) -> (u64, u64) {
-    let lo = a.wrapping_mul(a);
-    let a0 = a & EPS;
-    let a1 = a >> 32u32;
-    let p00 = a0.wrapping_mul(a0);
-    let p01 = a0.wrapping_mul(a1);
-    let p11 = a1.wrapping_mul(a1);
-    let hi = p11.wrapping_add(p01.wrapping_add(p00 >> 33u32) >> 31u32);
-    (lo, hi)
-}
-
-/// Canonical `(lo + hi * 2^64) mod P`, for every `lo` and `hi`.
-#[inline(always)]
-const fn reduce_wide(lo: u64, hi: u64) -> u64 {
-    let v = hi.wrapping_add(hi >> 32u32).wrapping_mul(EPS);
-    let mut z = lo.wrapping_add(v);
-    if v >= P {
-        if z < v {
-            if z >= P {
-                z = z.wrapping_add(EPS);
-            }
-        } else {
-            z = z.wrapping_sub(EPS);
-        }
-    } else {
-        if z < v {
-            z = z.wrapping_add(EPS);
-        }
-        if z >= P {
-            z = z.wrapping_add(EPS);
-        }
-    }
-    z
-}
-
-/// A representative of `(lo + hi * 2^64) mod P` in `[0, 2^64)`.
-#[inline(always)]
-const fn reduce_wide_lazy(lo: u64, hi: u64) -> u64 {
-    let v = hi.wrapping_add(hi >> 32u32).wrapping_mul(EPS);
-    let mut z = lo.wrapping_add(v);
-    if v >= P {
-        if z >= v {
-            z = z.wrapping_sub(EPS);
-        }
-    } else if z < v {
-        z = z.wrapping_add(EPS);
-    }
-    z
-}
-
-/// Canonical `(a * b) mod P`, for every `a` and `b`.
-#[inline(always)]
-const fn mul_raw(a: u64, b: u64) -> u64 {
-    let (lo, hi) = mul_wide(a, b);
-    reduce_wide(lo, hi)
-}
-
-/// `(a * b) mod P` up to a multiple of `P`: any `u64` in, any `u64` out.
-#[inline(always)]
-const fn mul_lazy(a: u64, b: u64) -> u64 {
-    let (lo, hi) = mul_wide(a, b);
-    reduce_wide_lazy(lo, hi)
-}
-
-/// `a^2 mod P` up to a multiple of `P`: any `u64` in, any `u64` out.
-#[inline(always)]
-const fn square_lazy(a: u64) -> u64 {
-    let (lo, hi) = square_wide(a);
-    reduce_wide_lazy(lo, hi)
-}
+use solmath_fields::goldilocks::lanes::{
+    add_raw, mul_lazy, mul_raw, square_lazy, sub_raw, EPS, P,
+};
 
 pub use w12::permute as permute_12;
 pub use w16::permute as permute_16;
@@ -473,7 +356,7 @@ pub mod w8 {
         full_round(&mut s, &FINAL[3]);
         let mut i = 0usize;
         while i < WIDTH {
-            state[i] = Goldilocks::reduce(s[i]);
+            state[i] = Goldilocks::from_canonical(s[i]);
             i = i.wrapping_add(1);
         }
     }
@@ -915,7 +798,7 @@ pub mod w12 {
         full_round(&mut s, &FINAL[3]);
         let mut i = 0usize;
         while i < WIDTH {
-            state[i] = Goldilocks::reduce(s[i]);
+            state[i] = Goldilocks::from_canonical(s[i]);
             i = i.wrapping_add(1);
         }
     }
@@ -1403,7 +1286,7 @@ pub mod w16 {
         full_round(&mut s, &FINAL[3]);
         let mut i = 0usize;
         while i < WIDTH {
-            state[i] = Goldilocks::reduce(s[i]);
+            state[i] = Goldilocks::from_canonical(s[i]);
             i = i.wrapping_add(1);
         }
     }

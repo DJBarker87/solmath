@@ -13,10 +13,68 @@ theorem Refinement.goldilocks.P :
   unfold SolmathFieldsChecked.goldilocks.P SolmathFields.goldilocks.P
   rfl
 
-theorem Refinement.goldilocks.EPS :
-    SolmathFieldsChecked.goldilocks.EPS = SolmathFields.goldilocks.EPS := by
-  unfold SolmathFieldsChecked.goldilocks.EPS SolmathFields.goldilocks.EPS
+theorem Refinement.goldilocks.lanes.EPS :
+    SolmathFieldsChecked.goldilocks.lanes.EPS = SolmathFields.goldilocks.lanes.EPS := by
+  unfold SolmathFieldsChecked.goldilocks.lanes.EPS SolmathFields.goldilocks.lanes.EPS
   rfl
+
+theorem Refinement.goldilocks.lanes.add_raw :
+    SolmathFieldsChecked.goldilocks.lanes.add_raw = SolmathFields.goldilocks.lanes.add_raw := by
+  unfold SolmathFieldsChecked.goldilocks.lanes.add_raw SolmathFields.goldilocks.lanes.add_raw
+  simp only [Refinement.goldilocks.P]
+
+theorem Refinement.goldilocks.lanes.sub_raw :
+    SolmathFieldsChecked.goldilocks.lanes.sub_raw = SolmathFields.goldilocks.lanes.sub_raw := by
+  unfold SolmathFieldsChecked.goldilocks.lanes.sub_raw SolmathFields.goldilocks.lanes.sub_raw
+  simp only [Refinement.goldilocks.P]
+
+theorem Refinement.goldilocks.lanes.mul_wide :
+    SolmathFieldsChecked.goldilocks.lanes.mul_wide = SolmathFields.goldilocks.lanes.mul_wide := by
+  funext a b
+  unfold SolmathFieldsChecked.goldilocks.lanes.mul_wide SolmathFields.goldilocks.lanes.mul_wide
+  simp only [Refinement.goldilocks.lanes.EPS]
+  simp (disch := decide) only [shiftL, shiftR]
+
+theorem Refinement.goldilocks.lanes.square_wide :
+    SolmathFieldsChecked.goldilocks.lanes.square_wide = SolmathFields.goldilocks.lanes.square_wide := by
+  funext a
+  unfold SolmathFieldsChecked.goldilocks.lanes.square_wide SolmathFields.goldilocks.lanes.square_wide
+  simp only [Refinement.goldilocks.lanes.EPS]
+  simp (disch := decide) only [shiftL, shiftR]
+
+theorem Refinement.goldilocks.lanes.reduce_wide :
+    SolmathFieldsChecked.goldilocks.lanes.reduce_wide = SolmathFields.goldilocks.lanes.reduce_wide := by
+  funext lo hi
+  unfold SolmathFieldsChecked.goldilocks.lanes.reduce_wide SolmathFields.goldilocks.lanes.reduce_wide
+  simp only [Refinement.goldilocks.P, Refinement.goldilocks.lanes.EPS]
+  simp (disch := decide) only [shiftL, shiftR]
+
+theorem Refinement.goldilocks.lanes.reduce_wide_lazy :
+    SolmathFieldsChecked.goldilocks.lanes.reduce_wide_lazy = SolmathFields.goldilocks.lanes.reduce_wide_lazy := by
+  funext lo hi
+  unfold SolmathFieldsChecked.goldilocks.lanes.reduce_wide_lazy SolmathFields.goldilocks.lanes.reduce_wide_lazy
+  simp only [Refinement.goldilocks.P, Refinement.goldilocks.lanes.EPS]
+  simp (disch := decide) only [shiftL, shiftR]
+
+theorem Refinement.goldilocks.lanes.mul_raw :
+    SolmathFieldsChecked.goldilocks.lanes.mul_raw = SolmathFields.goldilocks.lanes.mul_raw := by
+  unfold SolmathFieldsChecked.goldilocks.lanes.mul_raw SolmathFields.goldilocks.lanes.mul_raw
+  simp only [Refinement.goldilocks.lanes.mul_wide, Refinement.goldilocks.lanes.reduce_wide]
+
+theorem Refinement.goldilocks.lanes.square_raw :
+    SolmathFieldsChecked.goldilocks.lanes.square_raw = SolmathFields.goldilocks.lanes.square_raw := by
+  unfold SolmathFieldsChecked.goldilocks.lanes.square_raw SolmathFields.goldilocks.lanes.square_raw
+  simp only [Refinement.goldilocks.lanes.reduce_wide, Refinement.goldilocks.lanes.square_wide]
+
+theorem Refinement.goldilocks.lanes.mul_lazy :
+    SolmathFieldsChecked.goldilocks.lanes.mul_lazy = SolmathFields.goldilocks.lanes.mul_lazy := by
+  unfold SolmathFieldsChecked.goldilocks.lanes.mul_lazy SolmathFields.goldilocks.lanes.mul_lazy
+  simp only [Refinement.goldilocks.lanes.mul_wide, Refinement.goldilocks.lanes.reduce_wide_lazy]
+
+theorem Refinement.goldilocks.lanes.square_lazy :
+    SolmathFieldsChecked.goldilocks.lanes.square_lazy = SolmathFields.goldilocks.lanes.square_lazy := by
+  unfold SolmathFieldsChecked.goldilocks.lanes.square_lazy SolmathFields.goldilocks.lanes.square_lazy
+  simp only [Refinement.goldilocks.lanes.reduce_wide_lazy, Refinement.goldilocks.lanes.square_wide]
 
 theorem Refinement.goldilocks.W2 :
     SolmathFieldsChecked.goldilocks.W2 = SolmathFields.goldilocks.W2 := by
@@ -51,70 +109,12 @@ theorem Refinement.goldilocks.ZETA4 :
 theorem Refinement.goldilocks.reduce_lo_hi :
     SolmathFieldsChecked.goldilocks.reduce_lo_hi = SolmathFields.goldilocks.reduce_lo_hi := by
   unfold SolmathFieldsChecked.goldilocks.reduce_lo_hi SolmathFields.goldilocks.reduce_lo_hi
-  simp only [Refinement.goldilocks.EPS, Refinement.goldilocks.P]
-
-theorem Refinement.goldilocks.add_raw :
-    SolmathFieldsChecked.goldilocks.add_raw = SolmathFields.goldilocks.add_raw := by
-  unfold SolmathFieldsChecked.goldilocks.add_raw SolmathFields.goldilocks.add_raw
-  simp only [Refinement.goldilocks.P]
-
-theorem Refinement.goldilocks.sub_raw :
-    SolmathFieldsChecked.goldilocks.sub_raw = SolmathFields.goldilocks.sub_raw := by
-  unfold SolmathFieldsChecked.goldilocks.sub_raw SolmathFields.goldilocks.sub_raw
-  simp only [Refinement.goldilocks.P]
+  simp only [Refinement.goldilocks.P, Refinement.goldilocks.lanes.EPS]
 
 theorem Refinement.goldilocks.neg_raw :
     SolmathFieldsChecked.goldilocks.neg_raw = SolmathFields.goldilocks.neg_raw := by
   unfold SolmathFieldsChecked.goldilocks.neg_raw SolmathFields.goldilocks.neg_raw
   simp only [Refinement.goldilocks.P]
-
-theorem Refinement.goldilocks.mul_wide :
-    SolmathFieldsChecked.goldilocks.mul_wide = SolmathFields.goldilocks.mul_wide := by
-  funext a b
-  unfold SolmathFieldsChecked.goldilocks.mul_wide SolmathFields.goldilocks.mul_wide
-  simp only [Refinement.goldilocks.EPS]
-  simp (disch := decide) only [shiftL, shiftR]
-
-theorem Refinement.goldilocks.square_wide :
-    SolmathFieldsChecked.goldilocks.square_wide = SolmathFields.goldilocks.square_wide := by
-  funext a
-  unfold SolmathFieldsChecked.goldilocks.square_wide SolmathFields.goldilocks.square_wide
-  simp only [Refinement.goldilocks.EPS]
-  simp (disch := decide) only [shiftL, shiftR]
-
-theorem Refinement.goldilocks.reduce_wide :
-    SolmathFieldsChecked.goldilocks.reduce_wide = SolmathFields.goldilocks.reduce_wide := by
-  funext lo hi
-  unfold SolmathFieldsChecked.goldilocks.reduce_wide SolmathFields.goldilocks.reduce_wide
-  simp only [Refinement.goldilocks.EPS, Refinement.goldilocks.P]
-  simp (disch := decide) only [shiftL, shiftR]
-
-theorem Refinement.goldilocks.reduce_wide_lazy :
-    SolmathFieldsChecked.goldilocks.reduce_wide_lazy = SolmathFields.goldilocks.reduce_wide_lazy := by
-  funext lo hi
-  unfold SolmathFieldsChecked.goldilocks.reduce_wide_lazy SolmathFields.goldilocks.reduce_wide_lazy
-  simp only [Refinement.goldilocks.EPS, Refinement.goldilocks.P]
-  simp (disch := decide) only [shiftL, shiftR]
-
-theorem Refinement.goldilocks.mul_raw :
-    SolmathFieldsChecked.goldilocks.mul_raw = SolmathFields.goldilocks.mul_raw := by
-  unfold SolmathFieldsChecked.goldilocks.mul_raw SolmathFields.goldilocks.mul_raw
-  simp only [Refinement.goldilocks.mul_wide, Refinement.goldilocks.reduce_wide]
-
-theorem Refinement.goldilocks.square_raw :
-    SolmathFieldsChecked.goldilocks.square_raw = SolmathFields.goldilocks.square_raw := by
-  unfold SolmathFieldsChecked.goldilocks.square_raw SolmathFields.goldilocks.square_raw
-  simp only [Refinement.goldilocks.reduce_wide, Refinement.goldilocks.square_wide]
-
-theorem Refinement.goldilocks.mul_lazy :
-    SolmathFieldsChecked.goldilocks.mul_lazy = SolmathFields.goldilocks.mul_lazy := by
-  unfold SolmathFieldsChecked.goldilocks.mul_lazy SolmathFields.goldilocks.mul_lazy
-  simp only [Refinement.goldilocks.mul_wide, Refinement.goldilocks.reduce_wide_lazy]
-
-theorem Refinement.goldilocks.square_lazy :
-    SolmathFieldsChecked.goldilocks.square_lazy = SolmathFields.goldilocks.square_lazy := by
-  unfold SolmathFieldsChecked.goldilocks.square_lazy SolmathFields.goldilocks.square_lazy
-  simp only [Refinement.goldilocks.reduce_wide_lazy, Refinement.goldilocks.square_wide]
 
 theorem Refinement.goldilocks.mul3_raw :
     SolmathFieldsChecked.goldilocks.mul3_raw = SolmathFields.goldilocks.mul3_raw := by
@@ -134,7 +134,7 @@ theorem Refinement.goldilocks.finish_borrow :
     SolmathFieldsChecked.goldilocks.finish_borrow = SolmathFields.goldilocks.finish_borrow := by
   funext n0 k0 n1 k1 n2 k2
   unfold SolmathFieldsChecked.goldilocks.finish_borrow SolmathFields.goldilocks.finish_borrow
-  simp only [Refinement.goldilocks.EPS, Refinement.goldilocks.add_raw, Refinement.goldilocks.reduce_lo_hi, Refinement.goldilocks.reduce_wide, Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.lanes.EPS, Refinement.goldilocks.lanes.add_raw, Refinement.goldilocks.lanes.reduce_wide, Refinement.goldilocks.lanes.sub_raw, Refinement.goldilocks.reduce_lo_hi]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.goldilocks.dot_chunk_loop0.body :
@@ -237,14 +237,14 @@ theorem Refinement.goldilocks.finish_neg_cols :
     SolmathFieldsChecked.goldilocks.finish_neg_cols = SolmathFields.goldilocks.finish_neg_cols := by
   funext n0 n1 n2
   unfold SolmathFieldsChecked.goldilocks.finish_neg_cols SolmathFields.goldilocks.finish_neg_cols
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.neg_raw, Refinement.goldilocks.reduce_lo_hi, Refinement.goldilocks.reduce_wide]
+  simp only [Refinement.goldilocks.lanes.add_raw, Refinement.goldilocks.lanes.reduce_wide, Refinement.goldilocks.neg_raw, Refinement.goldilocks.reduce_lo_hi]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.goldilocks.dot3_raw_loop.body :
     SolmathFieldsChecked.goldilocks.dot3_raw_loop.body = SolmathFields.goldilocks.dot3_raw_loop.body := by
   funext a b n0 n1 n2 i
   unfold SolmathFieldsChecked.goldilocks.dot3_raw_loop.body SolmathFields.goldilocks.dot3_raw_loop.body
-  simp only [Refinement.goldilocks.EPS, Refinement.goldilocks.acc_sub]
+  simp only [Refinement.goldilocks.acc_sub, Refinement.goldilocks.lanes.EPS]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.goldilocks.dot3_raw_loop :
@@ -261,7 +261,7 @@ theorem Refinement.goldilocks.dot5_raw_loop.body :
     SolmathFieldsChecked.goldilocks.dot5_raw_loop.body = SolmathFields.goldilocks.dot5_raw_loop.body := by
   funext a b n0 n1 n2 i
   unfold SolmathFieldsChecked.goldilocks.dot5_raw_loop.body SolmathFields.goldilocks.dot5_raw_loop.body
-  simp only [Refinement.goldilocks.EPS, Refinement.goldilocks.acc_sub]
+  simp only [Refinement.goldilocks.acc_sub, Refinement.goldilocks.lanes.EPS]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.goldilocks.dot5_raw_loop :
@@ -278,7 +278,7 @@ theorem Refinement.goldilocks.dot4_add_raw_loop.body :
     SolmathFieldsChecked.goldilocks.dot4_add_raw_loop.body = SolmathFields.goldilocks.dot4_add_raw_loop.body := by
   funext a b n0 n1 n2 i
   unfold SolmathFieldsChecked.goldilocks.dot4_add_raw_loop.body SolmathFields.goldilocks.dot4_add_raw_loop.body
-  simp only [Refinement.goldilocks.EPS, Refinement.goldilocks.acc_sub]
+  simp only [Refinement.goldilocks.acc_sub, Refinement.goldilocks.lanes.EPS]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.goldilocks.dot4_add_raw_loop :
@@ -306,6 +306,11 @@ theorem Refinement.goldilocks.Goldilocks.new :
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.new SolmathFields.goldilocks.Goldilocks.new
   simp only [Refinement.goldilocks.P]
 
+theorem Refinement.goldilocks.Goldilocks.from_canonical :
+    SolmathFieldsChecked.goldilocks.Goldilocks.from_canonical = SolmathFields.goldilocks.Goldilocks.from_canonical := by
+  unfold SolmathFieldsChecked.goldilocks.Goldilocks.from_canonical SolmathFields.goldilocks.Goldilocks.from_canonical
+  rfl
+
 theorem Refinement.goldilocks.Goldilocks.reduce :
     SolmathFieldsChecked.goldilocks.Goldilocks.reduce = SolmathFields.goldilocks.Goldilocks.reduce := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.reduce SolmathFields.goldilocks.Goldilocks.reduce
@@ -319,12 +324,12 @@ theorem Refinement.goldilocks.Goldilocks.get :
 theorem Refinement.goldilocks.Goldilocks.add :
     SolmathFieldsChecked.goldilocks.Goldilocks.add = SolmathFields.goldilocks.Goldilocks.add := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.add SolmathFields.goldilocks.Goldilocks.add
-  simp only [Refinement.goldilocks.add_raw]
+  simp only [Refinement.goldilocks.lanes.add_raw]
 
 theorem Refinement.goldilocks.Goldilocks.sub :
     SolmathFieldsChecked.goldilocks.Goldilocks.sub = SolmathFields.goldilocks.Goldilocks.sub := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.sub SolmathFields.goldilocks.Goldilocks.sub
-  simp only [Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.lanes.sub_raw]
 
 theorem Refinement.goldilocks.Goldilocks.neg :
     SolmathFieldsChecked.goldilocks.Goldilocks.neg = SolmathFields.goldilocks.Goldilocks.neg := by
@@ -334,18 +339,18 @@ theorem Refinement.goldilocks.Goldilocks.neg :
 theorem Refinement.goldilocks.Goldilocks.mul :
     SolmathFieldsChecked.goldilocks.Goldilocks.mul = SolmathFields.goldilocks.Goldilocks.mul := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.mul SolmathFields.goldilocks.Goldilocks.mul
-  simp only [Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.Goldilocks.square :
     SolmathFieldsChecked.goldilocks.Goldilocks.square = SolmathFields.goldilocks.Goldilocks.square := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.square SolmathFields.goldilocks.Goldilocks.square
-  simp only [Refinement.goldilocks.square_raw]
+  simp only [Refinement.goldilocks.lanes.square_raw]
 
 theorem Refinement.goldilocks.Goldilocks.pow_loop.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.pow_loop.body = SolmathFields.goldilocks.Goldilocks.pow_loop.body := by
   funext exp acc base
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.pow_loop.body SolmathFields.goldilocks.Goldilocks.pow_loop.body
-  simp only [Refinement.goldilocks.mul_raw, Refinement.goldilocks.square_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.square_raw]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.goldilocks.Goldilocks.pow_loop :
@@ -361,7 +366,7 @@ theorem Refinement.goldilocks.Goldilocks.pow :
 theorem Refinement.goldilocks.pow2_raw_loop.body :
     SolmathFieldsChecked.goldilocks.pow2_raw_loop.body = SolmathFields.goldilocks.pow2_raw_loop.body := by
   unfold SolmathFieldsChecked.goldilocks.pow2_raw_loop.body SolmathFields.goldilocks.pow2_raw_loop.body
-  simp only [Refinement.goldilocks.square_lazy]
+  simp only [Refinement.goldilocks.lanes.square_lazy]
 
 theorem Refinement.goldilocks.pow2_raw_loop :
     SolmathFieldsChecked.goldilocks.pow2_raw_loop = SolmathFields.goldilocks.pow2_raw_loop := by
@@ -371,12 +376,12 @@ theorem Refinement.goldilocks.pow2_raw_loop :
 theorem Refinement.goldilocks.pow2_raw :
     SolmathFieldsChecked.goldilocks.pow2_raw = SolmathFields.goldilocks.pow2_raw := by
   unfold SolmathFieldsChecked.goldilocks.pow2_raw SolmathFields.goldilocks.pow2_raw
-  simp only [Refinement.goldilocks.pow2_raw_loop, Refinement.goldilocks.square_lazy]
+  simp only [Refinement.goldilocks.lanes.square_lazy, Refinement.goldilocks.pow2_raw_loop]
 
 theorem Refinement.goldilocks.Goldilocks.try_inv :
     SolmathFieldsChecked.goldilocks.Goldilocks.try_inv = SolmathFields.goldilocks.Goldilocks.try_inv := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.try_inv SolmathFields.goldilocks.Goldilocks.try_inv
-  simp only [Refinement.goldilocks.mul_lazy, Refinement.goldilocks.mul_raw, Refinement.goldilocks.pow2_raw, Refinement.goldilocks.square_lazy]
+  simp only [Refinement.goldilocks.lanes.mul_lazy, Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.square_lazy, Refinement.goldilocks.pow2_raw]
 
 theorem Refinement.goldilocks.inv_vartime_raw_loop.body :
     SolmathFieldsChecked.goldilocks.inv_vartime_raw_loop.body = SolmathFields.goldilocks.inv_vartime_raw_loop.body := by
@@ -401,7 +406,7 @@ theorem Refinement.goldilocks.Goldilocks.try_inv_vartime :
 theorem Refinement.goldilocks.Goldilocks.dot_product_loop.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.dot_product_loop.body = SolmathFields.goldilocks.Goldilocks.dot_product_loop.body := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.dot_product_loop.body SolmathFields.goldilocks.Goldilocks.dot_product_loop.body
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.dot_chunk]
+  simp only [Refinement.goldilocks.dot_chunk, Refinement.goldilocks.lanes.add_raw]
 
 theorem Refinement.goldilocks.Goldilocks.dot_product_loop :
     SolmathFieldsChecked.goldilocks.Goldilocks.dot_product_loop = SolmathFields.goldilocks.Goldilocks.dot_product_loop := by
@@ -437,7 +442,7 @@ theorem Refinement.goldilocks.Goldilocks.sum_loop0.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.sum_loop0.body = SolmathFields.goldilocks.Goldilocks.sum_loop0.body := by
   funext xs acc
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.sum_loop0.body SolmathFields.goldilocks.Goldilocks.sum_loop0.body
-  simp only [Refinement.goldilocks.EPS, Refinement.goldilocks.Goldilocks.sum_loop0_loop0, Refinement.goldilocks.Goldilocks.sum_loop0_loop1, Refinement.goldilocks.P, Refinement.goldilocks.add_raw, Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.Goldilocks.sum_loop0_loop0, Refinement.goldilocks.Goldilocks.sum_loop0_loop1, Refinement.goldilocks.P, Refinement.goldilocks.lanes.EPS, Refinement.goldilocks.lanes.add_raw, Refinement.goldilocks.lanes.sub_raw]
   simp (disch := decide) only [shiftL, shiftR]
 
 theorem Refinement.goldilocks.Goldilocks.sum_loop0 :
@@ -463,7 +468,7 @@ theorem Refinement.goldilocks.Goldilocks.eval_poly_loop0 :
 theorem Refinement.goldilocks.Goldilocks.eval_poly_loop1.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.eval_poly_loop1.body = SolmathFields.goldilocks.Goldilocks.eval_poly_loop1.body := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.eval_poly_loop1.body SolmathFields.goldilocks.Goldilocks.eval_poly_loop1.body
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.add_raw, Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.Goldilocks.eval_poly_loop1 :
     SolmathFieldsChecked.goldilocks.Goldilocks.eval_poly_loop1 = SolmathFields.goldilocks.Goldilocks.eval_poly_loop1 := by
@@ -473,12 +478,12 @@ theorem Refinement.goldilocks.Goldilocks.eval_poly_loop1 :
 theorem Refinement.goldilocks.Goldilocks.eval_poly :
     SolmathFieldsChecked.goldilocks.Goldilocks.eval_poly = SolmathFields.goldilocks.Goldilocks.eval_poly := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.eval_poly SolmathFields.goldilocks.Goldilocks.eval_poly
-  simp only [Refinement.goldilocks.Goldilocks.eval_poly_loop0, Refinement.goldilocks.Goldilocks.eval_poly_loop1, Refinement.goldilocks.mul_raw, Refinement.goldilocks.square_raw]
+  simp only [Refinement.goldilocks.Goldilocks.eval_poly_loop0, Refinement.goldilocks.Goldilocks.eval_poly_loop1, Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.square_raw]
 
 theorem Refinement.goldilocks.Goldilocks.batch_inv_loop0.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_loop0.body = SolmathFields.goldilocks.Goldilocks.batch_inv_loop0.body := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_loop0.body SolmathFields.goldilocks.Goldilocks.batch_inv_loop0.body
-  simp only [Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.Goldilocks.batch_inv_loop0 :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_loop0 = SolmathFields.goldilocks.Goldilocks.batch_inv_loop0 := by
@@ -488,7 +493,7 @@ theorem Refinement.goldilocks.Goldilocks.batch_inv_loop0 :
 theorem Refinement.goldilocks.Goldilocks.batch_inv_loop1.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_loop1.body = SolmathFields.goldilocks.Goldilocks.batch_inv_loop1.body := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_loop1.body SolmathFields.goldilocks.Goldilocks.batch_inv_loop1.body
-  simp only [Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.Goldilocks.batch_inv_loop1 :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_loop1 = SolmathFields.goldilocks.Goldilocks.batch_inv_loop1 := by
@@ -504,7 +509,7 @@ theorem Refinement.goldilocks.Goldilocks.batch_inv :
 theorem Refinement.goldilocks.Goldilocks.batch_inv_vartime_loop0.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_vartime_loop0.body = SolmathFields.goldilocks.Goldilocks.batch_inv_vartime_loop0.body := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_vartime_loop0.body SolmathFields.goldilocks.Goldilocks.batch_inv_vartime_loop0.body
-  simp only [Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.Goldilocks.batch_inv_vartime_loop0 :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_vartime_loop0 = SolmathFields.goldilocks.Goldilocks.batch_inv_vartime_loop0 := by
@@ -514,7 +519,7 @@ theorem Refinement.goldilocks.Goldilocks.batch_inv_vartime_loop0 :
 theorem Refinement.goldilocks.Goldilocks.batch_inv_vartime_loop1.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_vartime_loop1.body = SolmathFields.goldilocks.Goldilocks.batch_inv_vartime_loop1.body := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_vartime_loop1.body SolmathFields.goldilocks.Goldilocks.batch_inv_vartime_loop1.body
-  simp only [Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.Goldilocks.batch_inv_vartime_loop1 :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_vartime_loop1 = SolmathFields.goldilocks.Goldilocks.batch_inv_vartime_loop1 := by
@@ -540,7 +545,7 @@ theorem Refinement.goldilocks.Goldilocks.to_le_bytes :
 theorem Refinement.goldilocks.Goldilocks.batch_inv_into_loop0.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_into_loop0.body = SolmathFields.goldilocks.Goldilocks.batch_inv_into_loop0.body := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_into_loop0.body SolmathFields.goldilocks.Goldilocks.batch_inv_into_loop0.body
-  simp only [Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.Goldilocks.batch_inv_into_loop0 :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_into_loop0 = SolmathFields.goldilocks.Goldilocks.batch_inv_into_loop0 := by
@@ -550,7 +555,7 @@ theorem Refinement.goldilocks.Goldilocks.batch_inv_into_loop0 :
 theorem Refinement.goldilocks.Goldilocks.batch_inv_into_loop1.body :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_into_loop1.body = SolmathFields.goldilocks.Goldilocks.batch_inv_into_loop1.body := by
   unfold SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_into_loop1.body SolmathFields.goldilocks.Goldilocks.batch_inv_into_loop1.body
-  simp only [Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.Goldilocks.batch_inv_into_loop1 :
     SolmathFieldsChecked.goldilocks.Goldilocks.batch_inv_into_loop1 = SolmathFields.goldilocks.Goldilocks.batch_inv_into_loop1 := by
@@ -591,12 +596,12 @@ theorem Refinement.goldilocks.GoldilocksExt2.from_base :
 theorem Refinement.goldilocks.GoldilocksExt2.add :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.add = SolmathFields.goldilocks.GoldilocksExt2.add := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.add SolmathFields.goldilocks.GoldilocksExt2.add
-  simp only [Refinement.goldilocks.add_raw]
+  simp only [Refinement.goldilocks.lanes.add_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.sub :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.sub = SolmathFields.goldilocks.GoldilocksExt2.sub := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.sub SolmathFields.goldilocks.GoldilocksExt2.sub
-  simp only [Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.lanes.sub_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.neg :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.neg = SolmathFields.goldilocks.GoldilocksExt2.neg := by
@@ -606,28 +611,28 @@ theorem Refinement.goldilocks.GoldilocksExt2.neg :
 theorem Refinement.goldilocks.GoldilocksExt2.mul :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.mul = SolmathFields.goldilocks.GoldilocksExt2.mul := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.mul SolmathFields.goldilocks.GoldilocksExt2.mul
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.mul7_raw, Refinement.goldilocks.mul_raw, Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.lanes.add_raw, Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.sub_raw, Refinement.goldilocks.mul7_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.square :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.square = SolmathFields.goldilocks.GoldilocksExt2.square := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.square SolmathFields.goldilocks.GoldilocksExt2.square
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.mul7_raw, Refinement.goldilocks.mul_raw, Refinement.goldilocks.square_raw]
+  simp only [Refinement.goldilocks.lanes.add_raw, Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.square_raw, Refinement.goldilocks.mul7_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.mul_base :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.mul_base = SolmathFields.goldilocks.GoldilocksExt2.mul_base := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.mul_base SolmathFields.goldilocks.GoldilocksExt2.mul_base
-  simp only [Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.try_inv :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.try_inv = SolmathFields.goldilocks.GoldilocksExt2.try_inv := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.try_inv SolmathFields.goldilocks.GoldilocksExt2.try_inv
-  simp only [Refinement.goldilocks.Goldilocks.try_inv, Refinement.goldilocks.mul7_raw, Refinement.goldilocks.mul_raw, Refinement.goldilocks.neg_raw, Refinement.goldilocks.square_raw, Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.Goldilocks.try_inv, Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.square_raw, Refinement.goldilocks.lanes.sub_raw, Refinement.goldilocks.mul7_raw, Refinement.goldilocks.neg_raw]
   rfl
 
 theorem Refinement.goldilocks.GoldilocksExt2.try_inv_vartime :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.try_inv_vartime = SolmathFields.goldilocks.GoldilocksExt2.try_inv_vartime := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.try_inv_vartime SolmathFields.goldilocks.GoldilocksExt2.try_inv_vartime
-  simp only [Refinement.goldilocks.Goldilocks.try_inv_vartime, Refinement.goldilocks.mul7_raw, Refinement.goldilocks.mul_raw, Refinement.goldilocks.neg_raw, Refinement.goldilocks.square_raw, Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.Goldilocks.try_inv_vartime, Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.square_raw, Refinement.goldilocks.lanes.sub_raw, Refinement.goldilocks.mul7_raw, Refinement.goldilocks.neg_raw]
   rfl
 
 theorem Refinement.goldilocks.ext2_dot_coord_base_loop0.body :
@@ -729,7 +734,7 @@ theorem Refinement.goldilocks.ext2_dot_base_chunk :
 theorem Refinement.goldilocks.GoldilocksExt2.dot_base_loop.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.dot_base_loop.body = SolmathFields.goldilocks.GoldilocksExt2.dot_base_loop.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.dot_base_loop.body SolmathFields.goldilocks.GoldilocksExt2.dot_base_loop.body
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.ext2_dot_base_chunk]
+  simp only [Refinement.goldilocks.ext2_dot_base_chunk, Refinement.goldilocks.lanes.add_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.dot_base_loop :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.dot_base_loop = SolmathFields.goldilocks.GoldilocksExt2.dot_base_loop := by
@@ -835,12 +840,12 @@ theorem Refinement.goldilocks.ext2_dot_pair :
 theorem Refinement.goldilocks.ext2_dot_chunk :
     SolmathFieldsChecked.goldilocks.ext2_dot_chunk = SolmathFields.goldilocks.ext2_dot_chunk := by
   unfold SolmathFieldsChecked.goldilocks.ext2_dot_chunk SolmathFields.goldilocks.ext2_dot_chunk
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.ext2_dot_pair, Refinement.goldilocks.mul7_raw]
+  simp only [Refinement.goldilocks.ext2_dot_pair, Refinement.goldilocks.lanes.add_raw, Refinement.goldilocks.mul7_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.dot_product_loop.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.dot_product_loop.body = SolmathFields.goldilocks.GoldilocksExt2.dot_product_loop.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.dot_product_loop.body SolmathFields.goldilocks.GoldilocksExt2.dot_product_loop.body
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.ext2_dot_chunk]
+  simp only [Refinement.goldilocks.ext2_dot_chunk, Refinement.goldilocks.lanes.add_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.dot_product_loop :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.dot_product_loop = SolmathFields.goldilocks.GoldilocksExt2.dot_product_loop := by
@@ -855,7 +860,7 @@ theorem Refinement.goldilocks.GoldilocksExt2.dot_product :
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_loop0.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_loop0.body = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_loop0.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_loop0.body SolmathFields.goldilocks.GoldilocksExt2.batch_inv_loop0.body
-  simp only [Refinement.goldilocks.mul7_raw, Refinement.goldilocks.mul_raw, Refinement.goldilocks.square_raw, Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.square_raw, Refinement.goldilocks.lanes.sub_raw, Refinement.goldilocks.mul7_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_loop0 :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_loop0 = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_loop0 := by
@@ -865,7 +870,7 @@ theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_loop0 :
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_loop1.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_loop1.body = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_loop1.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_loop1.body SolmathFields.goldilocks.GoldilocksExt2.batch_inv_loop1.body
-  simp only [Refinement.goldilocks.mul_raw, Refinement.goldilocks.neg_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.neg_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_loop1 :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_loop1 = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_loop1 := by
@@ -881,7 +886,7 @@ theorem Refinement.goldilocks.GoldilocksExt2.batch_inv :
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body SolmathFields.goldilocks.GoldilocksExt2.batch_inv_vartime_loop0.body
-  simp only [Refinement.goldilocks.mul7_raw, Refinement.goldilocks.mul_raw, Refinement.goldilocks.square_raw, Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.square_raw, Refinement.goldilocks.lanes.sub_raw, Refinement.goldilocks.mul7_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_vartime_loop0 :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_vartime_loop0 = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_vartime_loop0 := by
@@ -891,7 +896,7 @@ theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_vartime_loop0 :
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body SolmathFields.goldilocks.GoldilocksExt2.batch_inv_vartime_loop1.body
-  simp only [Refinement.goldilocks.mul_raw, Refinement.goldilocks.neg_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.neg_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_vartime_loop1 :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_vartime_loop1 = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_vartime_loop1 := by
@@ -932,7 +937,7 @@ theorem Refinement.goldilocks.GoldilocksExt2.to_le_bytes :
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_into_loop0.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_into_loop0.body = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_into_loop0.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_into_loop0.body SolmathFields.goldilocks.GoldilocksExt2.batch_inv_into_loop0.body
-  simp only [Refinement.goldilocks.mul7_raw, Refinement.goldilocks.mul_raw, Refinement.goldilocks.square_raw, Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.lanes.square_raw, Refinement.goldilocks.lanes.sub_raw, Refinement.goldilocks.mul7_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_into_loop0 :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_into_loop0 = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_into_loop0 := by
@@ -942,7 +947,7 @@ theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_into_loop0 :
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_into_loop1.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_into_loop1.body = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_into_loop1.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_into_loop1.body SolmathFields.goldilocks.GoldilocksExt2.batch_inv_into_loop1.body
-  simp only [Refinement.goldilocks.mul_raw, Refinement.goldilocks.neg_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw, Refinement.goldilocks.neg_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt2.batch_inv_into_loop1 :
     SolmathFieldsChecked.goldilocks.GoldilocksExt2.batch_inv_into_loop1 = SolmathFields.goldilocks.GoldilocksExt2.batch_inv_into_loop1 := by
@@ -983,12 +988,12 @@ theorem Refinement.goldilocks.GoldilocksExt5.from_base :
 theorem Refinement.goldilocks.GoldilocksExt5.add :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.add = SolmathFields.goldilocks.GoldilocksExt5.add := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt5.add SolmathFields.goldilocks.GoldilocksExt5.add
-  simp only [Refinement.goldilocks.add_raw]
+  simp only [Refinement.goldilocks.lanes.add_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt5.sub :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.sub = SolmathFields.goldilocks.GoldilocksExt5.sub := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt5.sub SolmathFields.goldilocks.GoldilocksExt5.sub
-  simp only [Refinement.goldilocks.sub_raw]
+  simp only [Refinement.goldilocks.lanes.sub_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt5.neg :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.neg = SolmathFields.goldilocks.GoldilocksExt5.neg := by
@@ -1003,22 +1008,22 @@ theorem Refinement.goldilocks.GoldilocksExt5.mul :
 theorem Refinement.goldilocks.GoldilocksExt5.square :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.square = SolmathFields.goldilocks.GoldilocksExt5.square := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt5.square SolmathFields.goldilocks.GoldilocksExt5.square
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.dot3_raw, Refinement.goldilocks.mul3_raw]
+  simp only [Refinement.goldilocks.dot3_raw, Refinement.goldilocks.lanes.add_raw, Refinement.goldilocks.mul3_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt5.mul_base :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.mul_base = SolmathFields.goldilocks.GoldilocksExt5.mul_base := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt5.mul_base SolmathFields.goldilocks.GoldilocksExt5.mul_base
-  simp only [Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.frob2 :
     SolmathFieldsChecked.goldilocks.frob2 = SolmathFields.goldilocks.frob2 := by
   unfold SolmathFieldsChecked.goldilocks.frob2 SolmathFields.goldilocks.frob2
-  simp only [Refinement.goldilocks.ZETA, Refinement.goldilocks.ZETA2, Refinement.goldilocks.ZETA3, Refinement.goldilocks.ZETA4, Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.ZETA, Refinement.goldilocks.ZETA2, Refinement.goldilocks.ZETA3, Refinement.goldilocks.ZETA4, Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.frob1 :
     SolmathFieldsChecked.goldilocks.frob1 = SolmathFields.goldilocks.frob1 := by
   unfold SolmathFieldsChecked.goldilocks.frob1 SolmathFields.goldilocks.frob1
-  simp only [Refinement.goldilocks.ZETA, Refinement.goldilocks.ZETA2, Refinement.goldilocks.ZETA3, Refinement.goldilocks.ZETA4, Refinement.goldilocks.mul_raw]
+  simp only [Refinement.goldilocks.ZETA, Refinement.goldilocks.ZETA2, Refinement.goldilocks.ZETA3, Refinement.goldilocks.ZETA4, Refinement.goldilocks.lanes.mul_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt5.try_inv :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.try_inv = SolmathFields.goldilocks.GoldilocksExt5.try_inv := by
@@ -1126,7 +1131,7 @@ theorem Refinement.goldilocks.ext5_dot_coord_base :
 theorem Refinement.goldilocks.GoldilocksExt5.dot_base_loop0_loop0.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.dot_base_loop0_loop0.body = SolmathFields.goldilocks.GoldilocksExt5.dot_base_loop0_loop0.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt5.dot_base_loop0_loop0.body SolmathFields.goldilocks.GoldilocksExt5.dot_base_loop0_loop0.body
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.ext5_dot_coord_base]
+  simp only [Refinement.goldilocks.ext5_dot_coord_base, Refinement.goldilocks.lanes.add_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt5.dot_base_loop0_loop0 :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.dot_base_loop0_loop0 = SolmathFields.goldilocks.GoldilocksExt5.dot_base_loop0_loop0 := by
@@ -1242,7 +1247,7 @@ theorem Refinement.goldilocks.ext5_dot_pair :
 theorem Refinement.goldilocks.ext5_dot_chunk :
     SolmathFieldsChecked.goldilocks.ext5_dot_chunk = SolmathFields.goldilocks.ext5_dot_chunk := by
   unfold SolmathFieldsChecked.goldilocks.ext5_dot_chunk SolmathFields.goldilocks.ext5_dot_chunk
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.ext5_dot_pair, Refinement.goldilocks.mul3_raw]
+  simp only [Refinement.goldilocks.ext5_dot_pair, Refinement.goldilocks.lanes.add_raw, Refinement.goldilocks.mul3_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt5.dot_product_loop.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.dot_product_loop.body = SolmathFields.goldilocks.GoldilocksExt5.dot_product_loop.body := by
@@ -1314,7 +1319,7 @@ theorem Refinement.goldilocks.GoldilocksExt5.batch_inv_vartime :
 theorem Refinement.goldilocks.GoldilocksExt5.eval_poly_loop.body :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.eval_poly_loop.body = SolmathFields.goldilocks.GoldilocksExt5.eval_poly_loop.body := by
   unfold SolmathFieldsChecked.goldilocks.GoldilocksExt5.eval_poly_loop.body SolmathFields.goldilocks.GoldilocksExt5.eval_poly_loop.body
-  simp only [Refinement.goldilocks.add_raw, Refinement.goldilocks.dot5_raw]
+  simp only [Refinement.goldilocks.dot5_raw, Refinement.goldilocks.lanes.add_raw]
 
 theorem Refinement.goldilocks.GoldilocksExt5.eval_poly_loop :
     SolmathFieldsChecked.goldilocks.GoldilocksExt5.eval_poly_loop = SolmathFields.goldilocks.GoldilocksExt5.eval_poly_loop := by
@@ -1363,7 +1368,17 @@ theorem Refinement.goldilocks.GoldilocksExt5.batch_inv_into :
   rfl
 
 #print axioms Refinement.goldilocks.P
-#print axioms Refinement.goldilocks.EPS
+#print axioms Refinement.goldilocks.lanes.EPS
+#print axioms Refinement.goldilocks.lanes.add_raw
+#print axioms Refinement.goldilocks.lanes.sub_raw
+#print axioms Refinement.goldilocks.lanes.mul_wide
+#print axioms Refinement.goldilocks.lanes.square_wide
+#print axioms Refinement.goldilocks.lanes.reduce_wide
+#print axioms Refinement.goldilocks.lanes.reduce_wide_lazy
+#print axioms Refinement.goldilocks.lanes.mul_raw
+#print axioms Refinement.goldilocks.lanes.square_raw
+#print axioms Refinement.goldilocks.lanes.mul_lazy
+#print axioms Refinement.goldilocks.lanes.square_lazy
 #print axioms Refinement.goldilocks.W2
 #print axioms Refinement.goldilocks.W5
 #print axioms Refinement.goldilocks.ZETA
@@ -1371,17 +1386,7 @@ theorem Refinement.goldilocks.GoldilocksExt5.batch_inv_into :
 #print axioms Refinement.goldilocks.ZETA3
 #print axioms Refinement.goldilocks.ZETA4
 #print axioms Refinement.goldilocks.reduce_lo_hi
-#print axioms Refinement.goldilocks.add_raw
-#print axioms Refinement.goldilocks.sub_raw
 #print axioms Refinement.goldilocks.neg_raw
-#print axioms Refinement.goldilocks.mul_wide
-#print axioms Refinement.goldilocks.square_wide
-#print axioms Refinement.goldilocks.reduce_wide
-#print axioms Refinement.goldilocks.reduce_wide_lazy
-#print axioms Refinement.goldilocks.mul_raw
-#print axioms Refinement.goldilocks.square_raw
-#print axioms Refinement.goldilocks.mul_lazy
-#print axioms Refinement.goldilocks.square_lazy
 #print axioms Refinement.goldilocks.mul3_raw
 #print axioms Refinement.goldilocks.mul7_raw
 #print axioms Refinement.goldilocks.finish_borrow
@@ -1416,6 +1421,7 @@ theorem Refinement.goldilocks.GoldilocksExt5.batch_inv_into :
 #print axioms Refinement.goldilocks.Goldilocks.ZERO
 #print axioms Refinement.goldilocks.Goldilocks.ONE
 #print axioms Refinement.goldilocks.Goldilocks.new
+#print axioms Refinement.goldilocks.Goldilocks.from_canonical
 #print axioms Refinement.goldilocks.Goldilocks.reduce
 #print axioms Refinement.goldilocks.Goldilocks.get
 #print axioms Refinement.goldilocks.Goldilocks.add

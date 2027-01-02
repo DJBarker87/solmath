@@ -2180,6 +2180,7 @@ dependencies = [
  "solana-instruction 3.5.1",
  "solana-pubkey 4.4.0",
  "solmath-fields",
+ "solmath-hash",
  "zk9-field-third-party",
  "zqash-core",
 ]
@@ -3516,6 +3517,13 @@ dependencies = [
 [[package]]
 name = "solmath-fields"
 version = "0.2.0"
+
+[[package]]
+name = "solmath-hash"
+version = "0.1.0"
+dependencies = [
+ "solmath-fields",
+]
 
 [[package]]
 name = "spin"

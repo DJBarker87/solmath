@@ -923,7 +923,7 @@ open Aeneas Aeneas.Std Aeneas.Std.Result
 
 abbrev pU : U64 := UScalar.cast .U64 SolmathFields.koala_bear.P
 
-theorem p64_ok : poseidon2.koala_bear.w16.P64 = .ok pU := by rw [p2_kb16_P64]; exact P64_ok
+theorem p64_ok : solmath_fields.koala_bear.lanes.P64 = .ok pU := by rw [koala_bear_P64]; exact P64_ok
 
 theorem p64_val : pU.val = pKB := P64_val
 
@@ -2654,7 +2654,7 @@ open Aeneas Aeneas.Std Aeneas.Std.Result
 
 abbrev pU : U64 := UScalar.cast .U64 SolmathFields.koala_bear.P
 
-theorem p64_ok : poseidon2.koala_bear.w24.P64 = .ok pU := by rw [p2_kb24_P64]; exact P64_ok
+theorem p64_ok : solmath_fields.koala_bear.lanes.P64 = .ok pU := by rw [koala_bear_P64]; exact P64_ok
 
 theorem p64_val : pU.val = pKB := P64_val
 

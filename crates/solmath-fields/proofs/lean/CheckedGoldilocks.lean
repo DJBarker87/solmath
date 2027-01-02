@@ -4,11 +4,77 @@ import RefineGoldilocks
 import Goldilocks
 import GoldilocksExt
 
+theorem SolmathFieldsChecked.Correct.Goldilocks.add_raw_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.add_raw_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.add_raw_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.add_raw_correct
+#covers SolmathFieldsChecked.goldilocks.lanes.add_raw by SolmathFieldsChecked.Correct.Goldilocks.add_raw_correct
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.sub_raw_bounded :
+    checked_statement% SolmathFields.Correct.Goldilocks.sub_raw_bounded := by
+  transfer_from SolmathFields.Correct.Goldilocks.sub_raw_bounded
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.sub_raw_bounded
+#covers SolmathFieldsChecked.goldilocks.lanes.sub_raw by SolmathFieldsChecked.Correct.Goldilocks.sub_raw_bounded
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.mul_wide_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.mul_wide_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.mul_wide_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.mul_wide_correct
+#covers SolmathFieldsChecked.goldilocks.lanes.mul_wide by SolmathFieldsChecked.Correct.Goldilocks.mul_wide_correct
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.square_wide_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.square_wide_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.square_wide_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.square_wide_correct
+#covers SolmathFieldsChecked.goldilocks.lanes.square_wide by SolmathFieldsChecked.Correct.Goldilocks.square_wide_correct
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.reduce_wide_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.reduce_wide_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.reduce_wide_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.reduce_wide_correct
+#covers SolmathFieldsChecked.goldilocks.lanes.reduce_wide by SolmathFieldsChecked.Correct.Goldilocks.reduce_wide_correct
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.reduce_wide_lazy_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.reduce_wide_lazy_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.reduce_wide_lazy_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.reduce_wide_lazy_correct
+#covers SolmathFieldsChecked.goldilocks.lanes.reduce_wide_lazy by SolmathFieldsChecked.Correct.Goldilocks.reduce_wide_lazy_correct
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.mul_raw_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.mul_raw_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.mul_raw_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.mul_raw_correct
+#covers SolmathFieldsChecked.goldilocks.lanes.mul_raw by SolmathFieldsChecked.Correct.Goldilocks.mul_raw_correct
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.square_raw_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.square_raw_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.square_raw_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.square_raw_correct
+#covers SolmathFieldsChecked.goldilocks.lanes.square_raw by SolmathFieldsChecked.Correct.Goldilocks.square_raw_correct
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.mul_lazy_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.mul_lazy_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.mul_lazy_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.mul_lazy_correct
+#covers SolmathFieldsChecked.goldilocks.lanes.mul_lazy by SolmathFieldsChecked.Correct.Goldilocks.mul_lazy_correct
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.square_lazy_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.square_lazy_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.square_lazy_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.square_lazy_correct
+#covers SolmathFieldsChecked.goldilocks.lanes.square_lazy by SolmathFieldsChecked.Correct.Goldilocks.square_lazy_correct
+
 theorem SolmathFieldsChecked.Correct.Goldilocks.new_correct :
     checked_statement% SolmathFields.Correct.Goldilocks.new_correct := by
   transfer_from SolmathFields.Correct.Goldilocks.new_correct
 #print axioms SolmathFieldsChecked.Correct.Goldilocks.new_correct
 #covers SolmathFieldsChecked.goldilocks.Goldilocks.new by SolmathFieldsChecked.Correct.Goldilocks.new_correct
+
+theorem SolmathFieldsChecked.Correct.Goldilocks.from_canonical_correct :
+    checked_statement% SolmathFields.Correct.Goldilocks.from_canonical_correct := by
+  transfer_from SolmathFields.Correct.Goldilocks.from_canonical_correct
+#print axioms SolmathFieldsChecked.Correct.Goldilocks.from_canonical_correct
+#covers SolmathFieldsChecked.goldilocks.Goldilocks.from_canonical by SolmathFieldsChecked.Correct.Goldilocks.from_canonical_correct
 
 theorem SolmathFieldsChecked.Correct.Goldilocks.reduce_correct :
     checked_statement% SolmathFields.Correct.Goldilocks.reduce_correct := by
