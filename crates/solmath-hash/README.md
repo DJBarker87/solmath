@@ -226,7 +226,7 @@ proofs/coverage.sh
 
 ## In use
 
-[Aspis](https://github.com/DJBarker87/aspisZK), a Circle STARK privacy pool on Solana, uses Mersenne-31 Poseidon2 at width 24 from `solmath-hash` on chain for the note tree.
+The [`solmath-stark`](https://github.com/DJBarker87/solmath-stark) STARK circuit library and prover, and the [Aspis](https://github.com/DJBarker87/aspisZK) Circle STARK privacy pool on Solana, use Mersenne-31 Poseidon2 at width 24 from `solmath-hash`.
 
 ## Licence
 

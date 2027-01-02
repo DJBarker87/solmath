@@ -251,7 +251,7 @@ The table below measures dependent chains including loads, stores and loop overh
 
 ## In use
 
-[Aspis](https://github.com/DJBarker87/aspisZK), a Circle STARK privacy pool on Solana, uses `solmath-fields` on chain for field arithmetic in the pool program and STARK verifier.
+The [`solmath-stark`](https://github.com/DJBarker87/solmath-stark) STARK verifier and prover, and the [Aspis](https://github.com/DJBarker87/aspisZK) Circle STARK privacy pool on Solana, use `solmath-fields` for Mersenne-31 field arithmetic.
 
 ## Licence
 
