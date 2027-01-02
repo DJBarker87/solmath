@@ -32,7 +32,7 @@ assert_eq!(z.mul(inv), Qm31::ONE);
 # }
 ```
 
-Cargo enables all four field features by default, while single-field builds set `default-features = false`. The feature flags are `m31` and `baby-bear` for Mersenne-31 and BabyBear. The other two flags are `koala-bear` and `goldilocks`. Poseidon2 hashing moved to [`solmath-hash`](https://github.com/DJBarker87/solmath/tree/main/crates/solmath-hash) in 0.2.0, and the [0.2.0 migration table](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/CHANGELOG.md#poseidon2-moved-to-solmath-hash) lists the new import paths.
+Cargo enables all four field features by default, while single-field builds set `default-features = false`. The feature flags are `m31`, `baby-bear`, `koala-bear` and `goldilocks`. Poseidon2 hashing moved to [`solmath-hash`](https://github.com/DJBarker87/solmath/tree/main/crates/solmath-hash) in 0.2.0, and the [0.2.0 migration table](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/CHANGELOG.md#poseidon2-moved-to-solmath-hash) lists the new import paths.
 
 ## Goldilocks
 
@@ -141,7 +141,7 @@ The prime and extension fields compute inner products, polynomial evaluations an
 
 ## What is proved
 
-[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate the release build twice, with overflow checks off and with overflow checks on. Lean 4 proves the field or range specification for all 435 public functions in both builds; see [`proofs/CHECKS-ON.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/CHECKS-ON.md). Eight of the 11 extensions have polynomial irreducibility theorems, and the three quartic extensions have proved nonzero multiplicative inverses.
+[Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate the release build twice, with overflow checks off and with overflow checks on. Lean 4 proves the field or range specification for all 435 public functions in both builds; see [`proofs/CHECKS-ON.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/CHECKS-ON.md). Eight of the 11 extensions have polynomial irreducibility theorems. For the three quartic extensions, Lean proves that every nonzero element has a multiplicative inverse.
 
 - [`proofs/coverage.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/coverage.tsv) maps the 435 functions to 459 theorem references per build. The 46-module suite checks 491 functions and 515 references combined.
 - [`proofs/AXIOMS.txt`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/AXIOMS.txt) records 2,512 `#print axioms` checks for both crates and both builds. Every theorem depends only on Lean's three standard axioms, `propext`, `Classical.choice` and `Quot.sound`.
@@ -168,7 +168,7 @@ proofs/coverage.sh
 
 ## Compatibility
 
-The crate matches Plonky3 0.8.0 on all four prime fields and on the quadratic, quartic and quintic Plonky3 extensions. BabyBear and KoalaBear also provide `R = 2^32` Montgomery conversions matching Plonky3 0.8.0. The published crate passes 68 doctests, while 70 integration tests stay in the repository to keep the download small. Full test counts and reproduction records are in [`bench/out/facts-0.2.0.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/facts-0.2.0.md).
+The crate matches Plonky3 0.8.0 on all four prime fields and on the quadratic, quartic and quintic Plonky3 extensions. BabyBear and KoalaBear also provide `R = 2^32` Montgomery conversions matching Plonky3 0.8.0. The published crate passes 68 doctests, while 70 integration tests stay in the repository to keep the download small. The test suite checks 100,000 inputs per field against Plonky3 0.8.0. Full test counts and reproduction records are in [`bench/out/facts-0.2.0.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/facts-0.2.0.md).
 
 ## Full benchmark table
 
@@ -244,7 +244,7 @@ The table below measures dependent chains including loads, stores and loop overh
 | QM31 inverse (fixed chain; Plonky3 is variable-time) | 190 | 1,386 / 1,856 | | |
 | Quintic add | 18.8 / 18.9 | | | |
 | Quintic sub | 23.8 | | | |
-| Quintic mul | 126 / 126 | | | |
+| Quintic mul | 126 | | | |
 | Quintic square | 66.1 / 66.6 | | | |
 | Quintic inverse | 587 | | | |
 | Decic add | 40.0 | | | |

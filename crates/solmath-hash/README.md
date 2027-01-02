@@ -17,6 +17,14 @@ Cells report sBPF v3 compute units with `overflow-checks` off; all eight `solmat
 
 ## Quick start
 
+Add both crates to `Cargo.toml`.
+
+```toml
+[dependencies]
+solmath-fields = "0.2"
+solmath-hash = "0.1"
+```
+
 ```rust
 # #[cfg(feature = "m31")] {
 use solmath_fields::M31;
@@ -92,7 +100,7 @@ Each of the eight width modules provides `permute` and `compress`, plus sponge a
 
 ## Why solmath-hash is fast
 
-On Solana sBPF every ordinary instruction costs one compute unit, including a 64-bit remainder, with no vector registers. Each Poseidon2 kernel fuses consecutive round steps to hold the permutation state in registers instead of stack memory.
+On Solana sBPF every ordinary instruction costs one compute unit, including a 64-bit remainder, with no vector registers. Each Poseidon2 kernel fuses consecutive round steps, so the permutation state moves to and from stack memory less often.
 
 - The kernels import 64-bit constants and Goldilocks helpers directly from the `lanes` modules in `solmath-fields`.
 - On the 31-bit fields, final column sums reduce with a single `mod64` remainder instruction.
@@ -102,7 +110,7 @@ The largest Poseidon2 stack frame is 648 bytes in `p2_goldilocks_w16_hash64`. In
 
 ## Program size
 
-Linked binaries include only called functions, in all 7 measured profiles and both overflow-check settings. Linking `solmath-hash` and `solmath-fields` with all features adds 0 stripped ELF bytes when unused. Calling one Mersenne-31 multiply adds 56 bytes, while Poseidon2 kernels write out every round to save compute units. Cells report Anchor-profile added stripped ELF bytes for `compress` and Merkle verification, plus sBPF v3 `permute` CU.
+Linked binaries include only called functions, in all 7 measured profiles and both overflow-check settings. Linking `solmath-hash` and `solmath-fields` with all features adds 0 stripped ELF bytes when unused. Calling one Mersenne-31 multiply adds 56 bytes. The hash functions are larger because each kernel writes out every round to save compute units on each call. Cells report Anchor-profile added stripped ELF bytes for `compress` and Merkle verification, plus sBPF v3 `permute` CU.
 
 | Field and width | `compress` bytes | Merkle path bytes | `permute` CU |
 |:--|--:|--:|--:|
@@ -112,8 +120,8 @@ Linked binaries include only called functions, in all 7 measured profiles and bo
 | KoalaBear width 16 | 15,376 | 16,520 | 4,823 |
 | KoalaBear width 24 | 26,120 | 27,448 | 7,680 |
 | Goldilocks width 8 | 9,008 | 9,648 | 15,838 |
-| Goldilocks width 12 | 11,064 | 11,800 | 22,676.75 |
-| Goldilocks width 16 | 12,856 | 13,688 | 29,046.62 |
+| Goldilocks width 12 | 11,064 | 11,800 | 22,677 |
+| Goldilocks width 16 | 12,856 | 13,688 | 29,047 |
 
 Full tables are in `solmath-fields`'s [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md#program-size).
 
@@ -132,7 +140,7 @@ The [Aspis](https://github.com/DJBarker87/aspisZK) privacy pool on Solana runs t
 
 [Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate `solmath-hash` with `solmath-fields` twice, with overflow checks off and on, producing zero opaque external declarations. Lean 4 proves 46 cross-crate equalities in `DepBridge.lean` and proves all 56 public functions in both builds; see [`proofs/CHECKS-ON.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/CHECKS-ON.md). On all eight widths, Lean proves `permute` matches the Lean Poseidon2 specification and proves `compress`, sponge hashing and Merkle helpers.
 
-- The Lean specifications read round constants from the translated Rust, with explicit internal diagonals on Mersenne-31 and Goldilocks. BabyBear and KoalaBear read `DIAG` from the translated Rust, and differential tests verify permutations and compression against Plonky3 0.8.0.
+- The Lean specifications read round constants from the translated Rust, with explicit internal diagonals on Mersenne-31 and Goldilocks. BabyBear and KoalaBear read `DIAG` from the translated Rust, and differential tests verify permutations and compression against Plonky3 0.8.0. Each permutation is tested against Plonky3 0.8.0 on 20,000 states per width.
 - [`proofs/coverage.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/coverage.tsv) maps all 56 public functions and the 435 in `solmath-fields`. The 46 Lean modules check 491 functions and 515 theorem references per build.
 - [`proofs/AXIOMS.txt`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/AXIOMS.txt) records 2,512 `#print axioms` checks. Every theorem depends only on Lean's three standard axioms, `propext`, `Classical.choice` and `Quot.sound`.
 - The proofs trust the Rust compiler, the Lean 4.36.0-rc2 kernel, and the Charon and Aeneas translation and core model. The proof chain also trusts two hand-written definitions for `?` on Option in `FunsExternal.lean`.
