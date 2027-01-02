@@ -37,13 +37,13 @@ tuned for Solana, for checking zero-knowledge proofs on-chain. The crate
 provides `no_std`, zero-dependency Mersenne-31, BabyBear, KoalaBear and
 Goldilocks prime and extension fields together with eight Poseidon2
 permutations, sponge hashing and Merkle-tree helpers on Solana sBPF. Counting
-the wide forms, `solmath-fields` is ahead or level on all 141 shared operations
-measured with overflow checks on (131 ahead and 10 level), and has a
-machine-checked Lean 4 theorem for each of the 477 public functions proved
-against the Rust translated by Charon and Aeneas. The proofs describe the build
-with overflow checks off. Both settings pass the full test suite. `solmath`
-does not depend on `solmath-fields`, so finance programs compile and link none
-of the field code or Poseidon2 round constants.
+the wide forms, `solmath-fields` is ahead on 129 and level on 9 of the 142
+shared operations measured with overflow checks off (and ahead on 132 and level
+on 10 with overflow checks on). Charon and Aeneas translate the release build
+both with overflow checks off and with overflow checks on, and Lean 4 proves
+the same specification theorem for all 477 public functions in both settings.
+`solmath` does not depend on `solmath-fields`, so finance programs compile and
+link none of the field code or Poseidon2 round constants.
 
 ## Quick start
 
