@@ -1,3 +1,7 @@
+//! Small-field arithmetic for Solana programs over Mersenne-31, BabyBear,
+//! KoalaBear and Goldilocks, compatible with Plonky3's fields; see
+//! [`solmath-hash`](https://docs.rs/solmath-hash) for Poseidon2 hashing.
+//!
 #![no_std]
 #![doc = include_str!("../README.md")]
 #![forbid(unsafe_code)]

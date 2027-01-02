@@ -29,21 +29,28 @@ pricing engines:
 
 `no_std` · zero dependencies · pure integer runtime · `SCALE = 1e12`
 
-## Companion crate
+## Companion crates
 
-[`solmath-fields`](crates/solmath-fields), a separate companion crate in this
-repository, implements Plonky3-compatible small-field arithmetic and Poseidon2,
-tuned for Solana, for checking zero-knowledge proofs on-chain. The crate
-provides `no_std`, zero-dependency Mersenne-31, BabyBear, KoalaBear and
-Goldilocks prime and extension fields together with eight Poseidon2
-permutations, sponge hashing and Merkle-tree helpers on Solana sBPF. Counting
-the wide forms, `solmath-fields` is ahead on 129 and level on 9 of the 142
-shared operations measured with overflow checks off (and ahead on 132 and level
-on 10 with overflow checks on). Charon and Aeneas translate the release build
-both with overflow checks off and with overflow checks on, and Lean 4 proves
-the same specification theorem for all 477 public functions in both settings.
-`solmath` does not depend on `solmath-fields`, so finance programs compile and
-link none of the field code or Poseidon2 round constants.
+Two separate companion crates in this repository provide small-field arithmetic
+and Poseidon2 hashing for Solana programs:
+
+- [`solmath-fields`](crates/solmath-fields) (`0.2.0`) implements `no_std`,
+  zero-dependency Mersenne-31, BabyBear, KoalaBear and Goldilocks prime and
+  extension field arithmetic compatible with Plonky3's fields, with Lean 4
+  proofs across all 435 public functions in both overflow-check settings.
+- [`solmath-hash`](crates/solmath-hash) (`0.1.0`) implements eight Poseidon2
+  permutations matching Plonky3 0.8.0 alongside two-to-one compression,
+  capacity-tagged sponge hashing and fixed-depth Merkle path helpers over those
+  four fields, depending only on `solmath-fields`, with Lean 4 proofs across
+  all 56 public functions in both overflow-check settings.
+
+Counting the wide forms across the 142 operations shared with external
+libraries, the two crates are ahead on 129 and level on 9 with overflow checks
+off (and ahead on 132 and level on 10 with overflow checks on). Charon and
+Aeneas translate both release builds with overflow checks off and on, and Lean
+4 proves all 491 public functions across the two crates using only Lean's three
+standard axioms. `solmath` depends on neither crate, so quantitative finance
+programs compile and link none of the field code or Poseidon2 round constants.
 
 ## Quick start
 
