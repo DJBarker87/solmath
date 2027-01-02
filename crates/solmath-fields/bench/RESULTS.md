@@ -66,6 +66,7 @@ An inner product (`ip.*`) iterates over pairs of inputs and adds their products.
 | item | revision |
 |:--|:--|
 | solmath-fields `src/` | `0.2.0` at `464781d` (translation `Funs.lean` sha256 `6b2d7a2c1067`, `SolmathFieldsChecked/Funs.lean` `2f37939db5cb`, `Types.lean` `1f2cb8df982b`) |
+| re-measurement | both crates after the split, at `528cf3a`: all 517 rows per overflow setting, 0.00 CU difference from the run above ([out/facts-0.2.0.md](out/facts-0.2.0.md)) |
 | Plonky3 | `p3-baby-bear`, `p3-goldilocks`, `p3-koala-bear`, `p3-mersenne-31`, `p3-field`, `p3-poseidon2`, `p3-symmetric` 0.8.0 (crates.io; `bench/program/Cargo.lock`) |
 | Starkraft | `stark-field` from github.com/blueshift-gg/starkraft rev `447769e3bcf8faa72374bd6f17f6032a1df48454`, MIT licence; dependency of the bench program only, nothing copied into the crate |
 | sbpf-stark-preview | `sbpf-stark-preview` from github.com/Impius-Lab/sbpf-zk-bilinear rev `8a8839bb91c61b7afa2a813e6a27468b867ce688`, MIT OR Apache-2.0 licence; dependency of the bench program and runner only, nothing copied into the crate |
