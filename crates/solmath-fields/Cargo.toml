@@ -12,9 +12,6 @@ keywords = ["solana", "zk", "stark", "finite-fields", "plonky3"]
 categories = ["cryptography", "no-std::no-alloc", "mathematics"]
 include = [
     "src/**",
-    "tests/**",
-    "!tests/oracle_ed968ae/**",
-    "!tests/goldilocks_opt.rs",
     "README.md",
     "CHANGELOG.md",
     "LICENSE-*",

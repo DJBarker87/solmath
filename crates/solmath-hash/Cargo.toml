@@ -12,9 +12,6 @@ keywords = ["solana", "zk", "stark", "poseidon2", "merkle"]
 categories = ["cryptography", "no-std::no-alloc"]
 include = [
     "src/**",
-    "tests/**",
-    "!tests/oracle_ed968ae/**",
-    "!tests/goldilocks_opt.rs",
     "README.md",
     "CHANGELOG.md",
     "LICENSE-*",
