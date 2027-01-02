@@ -1,6 +1,6 @@
 # solmath-fields
 
-`solmath-fields` implements prime and extension field arithmetic engineered for low compute-unit cost on Solana. On sBPF v3, a 31-bit field multiplication costs 2.88 compute units against 12.8 to 13.9 in [Plonky3](https://github.com/Plonky3/Plonky3) 0.8.0. The library matches Plonky3's field values exactly over Mersenne-31, BabyBear, KoalaBear and Goldilocks. Every one of the 435 public functions is proved correct in Lean 4 against the compiled Rust, with overflow checks off and with overflow checks on. The crate compiles under `#![no_std]` with no unsafe code, no heap allocation and zero dependencies; [`solmath-hash`](https://github.com/DJBarker87/solmath/tree/main/crates/solmath-hash) implements Poseidon2 hashing.
+`solmath-fields` is field arithmetic for zero-knowledge proofs on Solana, engineered for low compute-unit cost. On sBPF v3, a 31-bit field multiplication costs 2.88 compute units against 12.8 to 13.9 in [Plonky3](https://github.com/Plonky3/Plonky3) 0.8.0. The library matches Plonky3's field values exactly over Mersenne-31, BabyBear, KoalaBear and Goldilocks. Every one of the 435 public functions is proved correct in Lean 4 against the compiled Rust, with overflow checks off and with overflow checks on. The crate compiles under `#![no_std]` with no unsafe code, no heap allocation and zero dependencies; [`solmath-hash`](https://github.com/DJBarker87/solmath/tree/main/crates/solmath-hash) implements Poseidon2 hashing.
 
 | Operation | solmath-fields | Plonky3 0.8.0 | Starkraft | sbpf-stark-preview |
 |:--|--:|--:|--:|--:|
