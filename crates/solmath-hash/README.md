@@ -125,17 +125,6 @@ Linked binaries include only called functions, in all 7 measured profiles and bo
 
 Full tables are in `solmath-fields`'s [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md#program-size).
 
-## Aspis privacy pool
-
-The [Aspis](https://github.com/DJBarker87/aspisZK) privacy pool on Solana runs this width-24 Mersenne-31 Poseidon2 code on chain. The deployed pool builds against `solmath-fields` 0.1.0, where the permutation lived before moving into `solmath-hash`. In [`bench/out/cu-overflow-off.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/cu-overflow-off.tsv), the permutation costs 8,575 CU against 29,826 CU for the earlier vendored Aspis permutation with checks off. On-chain runs on 1 January 2027 are recorded for [devnet](https://github.com/DJBarker87/aspisZK/blob/main/proofs/v2/DEVNET10.md) and [Edgenet](https://github.com/DJBarker87/aspisZK/blob/main/proofs/v2/EDGENET10.md).
-
-| Operation | Network | Compute units | Transaction |
-|:--|:--|--:|:--|
-| Browser SOL deposit | Solana devnet | 240,980 | [`2Mzczemi…`](https://explorer.solana.com/tx/2MzczemiygXHvbDrbtWJweMwxMKfquuowzoCSd4P4nDrbBJ9wcHfkwaUKTFCsQT3Jkk1asYnVHpDTAn88heqQFkX?cluster=devnet) |
-| Browser SOL deposit | Solana Edgenet | 242,285 | [`7fcd05c7…`](https://explorer.solana.com/tx/7fcd05c7b40652c307f54baed44ada68578d2ade199049a6716c2768a633be39?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
-| Keeper checkpoint | Solana devnet | 115,270 | [`55CHWmKV…`](https://explorer.solana.com/tx/55CHWmKVJaoyDZScnBuPxpnH4DsWYYwJkCj3uxCci9XjM7Tn9s29mLs6SxrT1FpWu5xmF1CkHKm26jLiboUh58RS?cluster=devnet) |
-| Keeper checkpoint | Solana Edgenet | 114,691 | [`9d575ba1…`](https://explorer.solana.com/tx/9d575ba157f8d081396d512e06fd7e67529faa5a15c1360bcb3b11a0cf4ed323?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
-
 ## What is proved
 
 [Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate `solmath-hash` with `solmath-fields` twice, with overflow checks off and on, producing zero opaque external declarations. Lean 4 proves 46 cross-crate equalities in `DepBridge.lean` and proves all 56 public functions in both builds; see [`proofs/CHECKS-ON.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/CHECKS-ON.md). On all eight widths, Lean proves `permute` matches the Lean Poseidon2 specification and proves `compress`, sponge hashing and Merkle helpers.
@@ -234,6 +223,10 @@ proofs/coverage.sh
 | Goldilocks width-16 hash of two 32-byte values | 29,393 | 63,510 / 68,050 |
 | Goldilocks width-16 depth-20 Merkle path | 581,878 | 1,266,266 / 1,356,828 |
 | Goldilocks width-16 `merkle::verify_path`, depth 20 | 581,785 | |
+
+## In use
+
+[Aspis](https://github.com/DJBarker87/aspisZK), a Circle STARK privacy pool on Solana, uses Mersenne-31 Poseidon2 at width 24 from `solmath-hash` on chain for the note tree.
 
 ## Licence
 

@@ -135,10 +135,6 @@ The prime and extension fields compute inner products, polynomial evaluations an
 | `BabyBearExt4::batch_inv` | 64 | 7,352 | 115 |
 | `KoalaBearExt4::batch_inv` | 64 | 7,289 | 114 |
 
-## Aspis privacy pool
-
-`solmath-fields` was extracted from [Aspis](https://github.com/DJBarker87/aspisZK), a Circle STARK privacy pool on Solana, and the `quintic` and `decic` modules are derived from the Aspis verifier.
-
 ## What is proved
 
 [Charon and Aeneas](https://github.com/AeneasVerif/aeneas) translate the release build twice, with overflow checks off and with overflow checks on. Lean 4 proves the field or range specification for all 435 public functions in both builds; see [`proofs/CHECKS-ON.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/proofs/CHECKS-ON.md). Eight of the 11 extensions have polynomial irreducibility theorems. For the three quartic extensions, Lean proves that every nonzero element has a multiplicative inverse.
@@ -252,6 +248,10 @@ The table below measures dependent chains including loads, stores and loop overh
 | Decic mul | 510 | | | |
 | Decic square | 326 / 341 | | | |
 | Decic inverse | 1,044 | | | |
+
+## In use
+
+[Aspis](https://github.com/DJBarker87/aspisZK), a Circle STARK privacy pool on Solana, uses `solmath-fields` on chain for field arithmetic in the pool program and STARK verifier.
 
 ## Licence
 
