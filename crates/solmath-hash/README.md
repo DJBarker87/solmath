@@ -1,6 +1,6 @@
 # solmath-hash
 
-`solmath-hash` implements Poseidon2 permutations matching [Plonky3](https://github.com/Plonky3/Plonky3) 0.8.0, plus two-to-one compression, sponge hashing and Merkle paths for Solana programs over Mersenne-31, BabyBear, KoalaBear and Goldilocks. On sBPF v3, a Poseidon2 permutation costs about a quarter of Plonky3 0.8.0's compute units on the 31-bit fields and under half on Goldilocks. Every one of the 56 public functions is proved correct in Lean 4 against the compiled Rust, with overflow checks off and with overflow checks on. The crate compiles under `#![no_std]` and `#![forbid(unsafe_code)]` with no heap allocation and depends only on [`solmath-fields`](https://github.com/DJBarker87/solmath/tree/main/crates/solmath-fields).
+`solmath-hash` implements Poseidon2 hashing and Merkle paths engineered for low compute-unit cost on Solana. A Poseidon2 permutation costs about a quarter of [Plonky3](https://github.com/Plonky3/Plonky3) 0.8.0's compute units on 31-bit fields and under half on Goldilocks. The library matches Plonky3's field values and Poseidon2 permutations exactly over Mersenne-31, BabyBear, KoalaBear and Goldilocks. Every one of the 56 public functions is proved correct in Lean 4 against the compiled Rust, with overflow checks off and with overflow checks on. The crate compiles under `#![no_std]` with no unsafe code or heap allocation and depends only on [`solmath-fields`](https://github.com/DJBarker87/solmath/tree/main/crates/solmath-fields).
 
 | Operation | solmath-hash | Plonky3 0.8.0 |
 |:--|--:|--:|
