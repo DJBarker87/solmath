@@ -87,7 +87,13 @@ fn regression_w16_multi_block_leaf_overlap_and_fixed_depth_remedy() {
         let root = w16::merkle::root_from_path(&leaf, 0b10, &[s0, s1]);
         assert!(w16::merkle::verify_path(&root, &leaf, 0b10, &[s0, s1], 2));
         // Program-fixed depth 2 rejects the depth-3 opening of `left`.
-        assert!(!w16::merkle::verify_path(&root, &left, 0b100, &[right, s0, s1], 2));
+        assert!(!w16::merkle::verify_path(
+            &root,
+            &left,
+            0b100,
+            &[right, s0, s1],
+            2
+        ));
     }
 }
 
@@ -145,8 +151,7 @@ fn regression_hash_differs_from_p3_sponge_while_compress_matches() {
     for len in [0usize, 1, 7, 8, 9, 16, 21] {
         let raw: Vec<u32> = (0..len).map(|_| (r.next() % BB_P as u64) as u32).collect();
         let ours_in: Vec<BabyBear> = raw.iter().map(|&v| bb(v)).collect();
-        let want: [P3BabyBear; 8] =
-            sponge.hash_iter(raw.iter().map(|&v| P3BabyBear::from_u32(v)));
+        let want: [P3BabyBear; 8] = sponge.hash_iter(raw.iter().map(|&v| P3BabyBear::from_u32(v)));
         let want = want.map(|v| v.as_canonical_u32());
         for d in [0u32, 1, 2, len as u32, BB_P - 1] {
             assert_ne!(w16::hash(bb(d), &ours_in).map(BabyBear::get), want);
@@ -157,7 +162,10 @@ fn regression_hash_differs_from_p3_sponge_while_compress_matches() {
     let want = compress
         .compress([l.map(P3BabyBear::from_u32), rr.map(P3BabyBear::from_u32)])
         .map(|v| v.as_canonical_u32());
-    assert_eq!(w16::compress(&l.map(bb), &rr.map(bb)).map(BabyBear::get), want);
+    assert_eq!(
+        w16::compress(&l.map(bb), &rr.map(bb)).map(BabyBear::get),
+        want
+    );
 }
 
 #[test]
@@ -166,7 +174,10 @@ fn regression_merkle_domains_match_hash_and_compress() {
     let y = [m(30)];
     let left = hash_p2::m31::hash(hash_p2::m31::merkle::LEAF_DOMAIN, &x);
     let right = hash_p2::m31::hash(hash_p2::m31::merkle::LEAF_DOMAIN, &y);
-    assert_eq!(left, hash_p2::m31::merkle::leaf(hash_p2::m31::merkle::LEAF_DOMAIN, &x));
+    assert_eq!(
+        left,
+        hash_p2::m31::merkle::leaf(hash_p2::m31::merkle::LEAF_DOMAIN, &x)
+    );
     assert_eq!(
         hash_p2::m31::compress(hash_p2::m31::merkle::NODE_DOMAIN, &left, &right),
         hash_p2::m31::merkle::node(&left, &right)
@@ -215,7 +226,10 @@ fn sound_sponge_matches_model_for_all_layouts_and_lengths() {
                 let want = model_sponge::<24>(P as u64, hash_p2::m31::RATE, dom, &inp, &perm);
                 let ours: Vec<M31> = inp.iter().map(|&v| m(v as u32)).collect();
                 let got = hash_p2::m31::hash(m(dom as u32), &ours);
-                assert_eq!(got.map(|v| v.get() as u64)[..], want[..hash_p2::m31::DIGEST]);
+                assert_eq!(
+                    got.map(|v| v.get() as u64)[..],
+                    want[..hash_p2::m31::DIGEST]
+                );
             }
         }
     }
@@ -239,19 +253,56 @@ fn sound_sponge_matches_model_for_all_layouts_and_lengths() {
             }
         }};
     }
-    check32!(BB_P, 16, hash_p2::baby_bear::w16, default_babybear_poseidon2_16(), P3BabyBear, bb);
-    check32!(BB_P, 24, hash_p2::baby_bear::w24, default_babybear_poseidon2_24(), P3BabyBear, bb);
-    check32!(KB_P, 16, hash_p2::koala_bear::w16, default_koalabear_poseidon2_16(), P3KoalaBear, kb);
-    check32!(KB_P, 24, hash_p2::koala_bear::w24, default_koalabear_poseidon2_24(), P3KoalaBear, kb);
+    check32!(
+        BB_P,
+        16,
+        hash_p2::baby_bear::w16,
+        default_babybear_poseidon2_16(),
+        P3BabyBear,
+        bb
+    );
+    check32!(
+        BB_P,
+        24,
+        hash_p2::baby_bear::w24,
+        default_babybear_poseidon2_24(),
+        P3BabyBear,
+        bb
+    );
+    check32!(
+        KB_P,
+        16,
+        hash_p2::koala_bear::w16,
+        default_koalabear_poseidon2_16(),
+        P3KoalaBear,
+        kb
+    );
+    check32!(
+        KB_P,
+        24,
+        hash_p2::koala_bear::w24,
+        default_koalabear_poseidon2_24(),
+        P3KoalaBear,
+        kb
+    );
     macro_rules! check64 {
         ($w:literal, $module:path, $p3perm:expr) => {{
             use $module as lay;
             let p3 = $p3perm;
-            let perm = |s: [u64; $w]| p3.permute(s.map(P3Goldilocks::new)).map(|v| v.as_canonical_u64());
+            let perm = |s: [u64; $w]| {
+                p3.permute(s.map(P3Goldilocks::new))
+                    .map(|v| v.as_canonical_u64())
+            };
             for len in 0..=(3 * lay::RATE + 2) {
                 for dom in [0u64, 1, 2, GL_P - 1] {
                     let inp: Vec<u64> = (0..len)
-                        .map(|i| if i % 5 == 4 { GL_P - 1 } else { r.next() % GL_P })
+                        .map(|i| {
+                            if i % 5 == 4 {
+                                GL_P - 1
+                            } else {
+                                r.next() % GL_P
+                            }
+                        })
                         .collect();
                     let want = model_sponge::<$w>(GL_P, lay::RATE, dom, &inp, &perm);
                     let ours: Vec<_> = inp.iter().map(|&v| gl(v)).collect();
@@ -262,8 +313,16 @@ fn sound_sponge_matches_model_for_all_layouts_and_lengths() {
         }};
     }
     check64!(8, hash_p2::goldilocks::w8, default_goldilocks_poseidon2_8());
-    check64!(12, hash_p2::goldilocks::w12, default_goldilocks_poseidon2_12());
-    check64!(16, hash_p2::goldilocks::w16, default_goldilocks_poseidon2_16());
+    check64!(
+        12,
+        hash_p2::goldilocks::w12,
+        default_goldilocks_poseidon2_12()
+    );
+    check64!(
+        16,
+        hash_p2::goldilocks::w16,
+        default_goldilocks_poseidon2_16()
+    );
 }
 
 fn structured_states<const W: usize>(p: u64) -> Vec<[u64; W]> {
@@ -346,27 +405,80 @@ fn sound_permutations_match_plonky3_on_structured_states() {
     }
 }
 
-
 #[test]
 fn sound_merkle_verify_path_index_and_depth_checks() {
     use hash_p2::m31::merkle;
     let leaves: Vec<hash_p2::m31::Digest> = (0..8u32)
         .map(|i| merkle::leaf(merkle::LEAF_DOMAIN, &[m(i), m(i + 100)]))
         .collect();
-    let l1: Vec<_> = leaves.chunks(2).map(|c| merkle::node(&c[0], &c[1])).collect();
+    let l1: Vec<_> = leaves
+        .chunks(2)
+        .map(|c| merkle::node(&c[0], &c[1]))
+        .collect();
     let l2: Vec<_> = l1.chunks(2).map(|c| merkle::node(&c[0], &c[1])).collect();
     let root = merkle::node(&l2[0], &l2[1]);
     for idx in 0..8usize {
         let path = [leaves[idx ^ 1], l1[(idx >> 1) ^ 1], l2[(idx >> 2) ^ 1]];
-        assert!(merkle::verify_path(&root, &leaves[idx], idx as u64, &path, 3));
-        assert!(!merkle::verify_path(&root, &leaves[idx], idx as u64 + 8, &path, 3));
-        assert!(!merkle::verify_path(&root, &leaves[idx], idx as u64 | (1 << 63), &path, 3));
-        assert_eq!(merkle::root_from_path(&leaves[idx], idx as u64 + 8, &path), root);
-        assert!(!merkle::verify_path(&root, &leaves[idx], idx as u64, &path, 2));
-        assert!(!merkle::verify_path(&root, &leaves[idx], idx as u64, &path[..2], 3));
-        assert!(!merkle::verify_path(&root, &leaves[idx], idx as u64, &path, 4));
-        assert!(!merkle::verify_path(&root, &l1[idx >> 1], (idx >> 1) as u64, &path[1..], 3));
-        assert!(!merkle::verify_path(&root, &leaves[idx], (idx ^ 1) as u64, &path, 3));
+        assert!(merkle::verify_path(
+            &root,
+            &leaves[idx],
+            idx as u64,
+            &path,
+            3
+        ));
+        assert!(!merkle::verify_path(
+            &root,
+            &leaves[idx],
+            idx as u64 + 8,
+            &path,
+            3
+        ));
+        assert!(!merkle::verify_path(
+            &root,
+            &leaves[idx],
+            idx as u64 | (1 << 63),
+            &path,
+            3
+        ));
+        assert_eq!(
+            merkle::root_from_path(&leaves[idx], idx as u64 + 8, &path),
+            root
+        );
+        assert!(!merkle::verify_path(
+            &root,
+            &leaves[idx],
+            idx as u64,
+            &path,
+            2
+        ));
+        assert!(!merkle::verify_path(
+            &root,
+            &leaves[idx],
+            idx as u64,
+            &path[..2],
+            3
+        ));
+        assert!(!merkle::verify_path(
+            &root,
+            &leaves[idx],
+            idx as u64,
+            &path,
+            4
+        ));
+        assert!(!merkle::verify_path(
+            &root,
+            &l1[idx >> 1],
+            (idx >> 1) as u64,
+            &path[1..],
+            3
+        ));
+        assert!(!merkle::verify_path(
+            &root,
+            &leaves[idx],
+            (idx ^ 1) as u64,
+            &path,
+            3
+        ));
     }
     assert!(merkle::verify_path(&leaves[0], &leaves[0], 0, &[], 0));
     assert!(!merkle::verify_path(&leaves[0], &leaves[0], 1, &[], 0));
@@ -374,4 +486,3 @@ fn sound_merkle_verify_path_index_and_depth_checks() {
     let r = merkle::root_from_path(&leaves[0], u64::MAX, &long);
     assert!(merkle::verify_path(&r, &leaves[0], u64::MAX, &long, 70));
 }
-

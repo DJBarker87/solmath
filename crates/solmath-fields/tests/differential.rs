@@ -18,8 +18,8 @@ use p3_goldilocks::Goldilocks as P3Goldilocks;
 use p3_koala_bear::KoalaBear as P3KoalaBear;
 use p3_mersenne_31::{Mersenne31, QM31 as P3Qm31};
 use solmath_fields::{
-    baby_bear, goldilocks, koala_bear, quintic, BabyBear, BabyBearExt4, Decic,
-    Goldilocks, GoldilocksExt2, GoldilocksExt5, KoalaBear, KoalaBearExt4, Qm31, Quintic, M31, P,
+    baby_bear, goldilocks, koala_bear, quintic, BabyBear, BabyBearExt4, Decic, Goldilocks,
+    GoldilocksExt2, GoldilocksExt5, KoalaBear, KoalaBearExt4, Qm31, Quintic, M31, P,
 };
 
 const N: usize = 100_000;
@@ -221,7 +221,10 @@ fn quintic_matches_schoolbook() {
     for _ in 0..N {
         let (a, b, c): ([u32; 5], [u32; 5], [u32; 5]) = (r.limbs(), r.limbs(), r.limbs());
         let want = naive_quintic(a, b);
-        let (x, y) = (Quintic::from_limbs(a).unwrap(), Quintic::from_limbs(b).unwrap());
+        let (x, y) = (
+            Quintic::from_limbs(a).unwrap(),
+            Quintic::from_limbs(b).unwrap(),
+        );
         let c_q = Quintic::from_limbs(c).unwrap();
         let want_q = Quintic::from_limbs(want).unwrap();
         assert_eq!(x.mul(y).to_limbs(), want);
@@ -246,8 +249,14 @@ fn decic_matches_naive_tower() {
     let mut r = Rng(4);
     for _ in 0..N {
         let (a, b, c, d) = (r.limbs(), r.limbs(), r.limbs(), r.limbs());
-        let got = Decic::new(Quintic::from_limbs(a).unwrap(), Quintic::from_limbs(b).unwrap())
-            .mul(Decic::new(Quintic::from_limbs(c).unwrap(), Quintic::from_limbs(d).unwrap()));
+        let got = Decic::new(
+            Quintic::from_limbs(a).unwrap(),
+            Quintic::from_limbs(b).unwrap(),
+        )
+        .mul(Decic::new(
+            Quintic::from_limbs(c).unwrap(),
+            Quintic::from_limbs(d).unwrap(),
+        ));
         let f = |x, y| Quintic::from_limbs(naive_quintic(x, y)).unwrap();
         assert_eq!(got.lo(), f(a, c).sub(f(b, d)));
         assert_eq!(got.hi(), f(a, d).add(f(b, c)));
@@ -2128,4 +2137,3 @@ fn goldilocks_batch_inv_into_matches_batch_inv() {
         assert!(!GoldilocksExt5::batch_inv_into(&with_zero, &mut out));
     }
 }
-

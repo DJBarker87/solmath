@@ -1,167 +1,116 @@
-# solmath-fields 0.2.0 facts
+# solmath-fields 0.2.0 and solmath-hash 0.1.0 facts
 
-The crate version in `Cargo.toml` is `0.2.0`. I measured source revision `464781d906e0bcf6cc6d63fa3459b8907ce9a823` (with `src/` and `proofs/` unchanged from the Lean replay revision `d54d38e`) using Anza platform-tools v1.57, sBPF v3, release optimisation level 3, fat LTO and one code generation unit. Mollusk 0.17.1 ran the two builds. The [measurement method and comparator versions](../RESULTS.md) and [raw CU totals](../results.json) accompany the tables.
+The crate versions in `Cargo.toml` are `solmath-fields` `0.2.0` and `solmath-hash` `0.1.0`. The sBPF v3 measurements used Anza platform-tools v1.57, sBPF v3, release optimisation level 3, fat LTO and one code generation unit, run in Mollusk 0.17.1. Re-measuring the split crates at revision `528cf3a` reproduced all 517 rows in `cu-overflow-off.tsv` and `cu-overflow-on.tsv` with `0.00` CU delta and reproduced `.text` and `.rodata` byte for byte across all nine feature sets in `size.tsv`. The [measurement method and comparator versions](../RESULTS.md) and [raw CU totals](../results.json) accompany the tables.
 
 ## Translation and proof coverage
 
-Charon and Aeneas `nightly-2026.11.10-0d21a9e` translated the Rust release build twice under `nightly-2026-09-17`, once with `overflow-checks = false` (`SolmathFields/Funs.lean`) and once with `overflow-checks = true` (`SolmathFieldsChecked/Funs.lean`). The two translations agree byte for byte on `Types.lean` and `FunsExternal_Template.lean`, and differ in 153 of 1,629 function definitions (`proofs/CHECKS-ON.md`). Lean 4.36.0-rc2 checked all 41 modules (3 generated files for checks off, 21 original proof files, 1 generated file for checks on, 3 helper modules, 6 refinement modules and 7 checked-statement modules). The coverage index contains 477 public functions and 501 theorem references per overflow-check setting. The axiom audit covers every reference across both settings and all 1,381 refinement equalities. Among 2,442 printed results in `proofs/AXIOMS.txt`, the only dependencies are `propext`, `Classical.choice` and `Quot.sound`. The proof chain relies on the Charon and Aeneas translation and core model, the Lean 4.36.0-rc2 kernel, the Rust compiler, and the two hand-written definitions for `?` on `Option` in `FunsExternal.lean`.
+Charon and Aeneas `nightly-2026.11.10-0d21a9e` translated both crates' release builds twice under `nightly-2026-09-17`, once with `overflow-checks = false` (`SolmathFields/Funs.lean`, `SolmathHash/Funs.lean`) and once with `overflow-checks = true` (`SolmathFieldsChecked/Funs.lean`, `SolmathHashChecked/Funs.lean`). For `solmath-fields`, the two translations agree byte for byte on `SolmathFields/Types.lean` and `SolmathFields/FunsExternal_Template.lean`, and differ in 107 of 1,214 function definitions. For `solmath-hash`, Charon translates the crate together with its `solmath-fields` dependency (`--include solmath_fields`), producing zero opaque external declarations, agreeing byte for byte on `SolmathHash/Types.lean`, and differing in 50 of 465 function definitions (`157` of `1,679` combined; see `proofs/CHECKS-ON.md`). `DepBridge.lean` proves 46 definitional equalities linking the shared `solmath-fields` symbols inside `SolmathHash` back to `SolmathFields`. Lean 4.36.0-rc2 checked all 46 modules (3 generated checks-off files for `solmath-fields`, 2 generated checks-off files for `solmath-hash`, 1 cross-crate bridge module, 22 original proof files, 2 generated checks-on files, 3 helper modules, 6 refinement modules and 7 checked-statement modules). The coverage index (`proofs/coverage.tsv`) contains 491 public functions (435 in `solmath-fields` and 56 in `solmath-hash`) and 515 theorem references per overflow-check setting (459 in `solmath-fields` and 56 in `solmath-hash`). The axiom check covers every reference across both settings and all 1,423 refinement equalities (966 under `Refinement` and 457 under `RefinementHash`). Among 2,512 printed results in `proofs/AXIOMS.txt`, the only dependencies are `propext`, `Classical.choice` and `Quot.sound`. The proof chain relies on the Charon and Aeneas translation and core model, the Lean 4.36.0-rc2 kernel, the Rust compiler, and the two hand-written definitions for `?` on `Option` in `FunsExternal.lean`.
 
 | Source | Functions |
 | :-- | --: |
-| `baby_bear` | 48 |
-| `baby_bear::decic` | 30 |
-| `baby_bear::poseidon2::w16` | 3 |
-| `baby_bear::poseidon2::w16::merkle` | 4 |
-| `baby_bear::poseidon2::w24` | 3 |
-| `baby_bear::poseidon2::w24::merkle` | 4 |
-| `baby_bear::quintic` | 51 |
-| `decic` | 25 |
-| `goldilocks` | 57 |
-| `goldilocks::poseidon2::w12` | 3 |
-| `goldilocks::poseidon2::w12::merkle` | 4 |
-| `goldilocks::poseidon2::w16` | 3 |
-| `goldilocks::poseidon2::w16::merkle` | 4 |
-| `goldilocks::poseidon2::w8` | 3 |
-| `goldilocks::poseidon2::w8::merkle` | 4 |
-| `koala_bear` | 48 |
-| `koala_bear::decic` | 30 |
-| `koala_bear::poseidon2::w16` | 3 |
-| `koala_bear::poseidon2::w16::merkle` | 4 |
-| `koala_bear::poseidon2::w24` | 3 |
-| `koala_bear::poseidon2::w24::merkle` | 4 |
-| `koala_bear::quintic` | 51 |
-| `m31` | 20 |
-| `poseidon2` | 3 |
-| `poseidon2::merkle` | 4 |
-| `qm31` | 12 |
-| `quintic` | 49 |
-| Total | 477 |
+| `solmath_fields::baby_bear` | 49 |
+| `solmath_fields::baby_bear::decic` | 30 |
+| `solmath_fields::baby_bear::quintic` | 51 |
+| `solmath_fields::decic` | 25 |
+| `solmath_fields::goldilocks` | 58 |
+| `solmath_fields::goldilocks::lanes` | 10 |
+| `solmath_fields::koala_bear` | 49 |
+| `solmath_fields::koala_bear::decic` | 30 |
+| `solmath_fields::koala_bear::quintic` | 51 |
+| `solmath_fields::m31` | 21 |
+| `solmath_fields::qm31` | 12 |
+| `solmath_fields::quintic` | 49 |
+| `solmath_hash::poseidon2::baby_bear::w16` | 3 |
+| `solmath_hash::poseidon2::baby_bear::w16::merkle` | 4 |
+| `solmath_hash::poseidon2::baby_bear::w24` | 3 |
+| `solmath_hash::poseidon2::baby_bear::w24::merkle` | 4 |
+| `solmath_hash::poseidon2::goldilocks::w12` | 3 |
+| `solmath_hash::poseidon2::goldilocks::w12::merkle` | 4 |
+| `solmath_hash::poseidon2::goldilocks::w16` | 3 |
+| `solmath_hash::poseidon2::goldilocks::w16::merkle` | 4 |
+| `solmath_hash::poseidon2::goldilocks::w8` | 3 |
+| `solmath_hash::poseidon2::goldilocks::w8::merkle` | 4 |
+| `solmath_hash::poseidon2::koala_bear::w16` | 3 |
+| `solmath_hash::poseidon2::koala_bear::w16::merkle` | 4 |
+| `solmath_hash::poseidon2::koala_bear::w24` | 3 |
+| `solmath_hash::poseidon2::koala_bear::w24::merkle` | 4 |
+| `solmath_hash::poseidon2::m31` | 3 |
+| `solmath_hash::poseidon2::m31::merkle` | 4 |
+| `solmath_fields` subtotal | 435 |
+| `solmath_hash` subtotal | 56 |
+| Total | 491 |
 
 | Proof file | Theorems and lemmas | Non-private | All declarations |
 | :-- | --: | --: | --: |
-| `BabyBear.lean` | 107 | 78 | 121 |
+| `Arith.lean` | 29 | 29 | 36 |
+| `BabyBear.lean` | 108 | 79 | 122 |
 | `BabyBearDecic.lean` | 77 | 42 | 90 |
 | `BabyBearPoseidon2.lean` | 191 | 177 | 252 |
 | `BabyBearQuintic.lean` | 198 | 133 | 233 |
 | `Bytes.lean` | 21 | 21 | 25 |
 | `Common.lean` | 23 | 23 | 25 |
 | `Decic.lean` | 50 | 34 | 57 |
-| `Field.lean` | 32 | 17 | 34 |
-| `Goldilocks.lean` | 149 | 135 | 161 |
+| `DepBridge.lean` | 46 | 46 | 46 |
+| `Field.lean` | 33 | 18 | 35 |
+| `Goldilocks.lean` | 150 | 136 | 162 |
 | `GoldilocksExt.lean` | 120 | 78 | 141 |
-| `GoldilocksPoseidon2.lean` | 100 | 48 | 132 |
+| `GoldilocksPoseidon2.lean` | 101 | 48 | 133 |
 | `Inv.lean` | 24 | 8 | 27 |
-| `KoalaBear.lean` | 73 | 59 | 84 |
+| `KoalaBear.lean` | 74 | 60 | 85 |
 | `KoalaBearDecic.lean` | 65 | 41 | 75 |
 | `KoalaBearExt.lean` | 61 | 41 | 74 |
 | `KoalaBearPoseidon.lean` | 188 | 165 | 255 |
 | `KoalaBearQuintic.lean` | 190 | 116 | 225 |
-| `Poseidon.lean` | 79 | 61 | 106 |
+| `Poseidon.lean` | 51 | 32 | 71 |
 | `Qm31.lean` | 22 | 22 | 29 |
 | `Quintic.lean` | 209 | 128 | 263 |
 | `Sponge.lean` | 36 | 31 | 44 |
-| `CheckedBabyBear.lean` | 136 | 136 | 136 |
+| `CheckedBabyBear.lean` | 137 | 137 | 137 |
 | `CheckedBounds.lean` | 3 | 3 | 4 |
-| `CheckedGoldilocks.lean` | 60 | 60 | 60 |
-| `CheckedKoalaBear.lean` | 136 | 136 | 136 |
-| `CheckedM31.lean` | 34 | 34 | 34 |
+| `CheckedGoldilocks.lean` | 71 | 71 | 71 |
+| `CheckedKoalaBear.lean` | 137 | 137 | 137 |
+| `CheckedM31.lean` | 35 | 35 | 35 |
 | `CheckedOps.lean` | 9 | 9 | 9 |
 | `CheckedPoseidon.lean` | 56 | 56 | 56 |
 | `CheckedQm31.lean` | 3 | 1 | 3 |
 | `CheckedTower.lean` | 79 | 79 | 79 |
-| `RefineBabyBear.lean` | 267 | 267 | 267 |
-| `RefineGoldilocks.lean` | 257 | 257 | 257 |
-| `RefineKoalaBear.lean` | 255 | 255 | 255 |
-| `RefineM31.lean` | 72 | 72 | 72 |
-| `RefinePoseidon.lean` | 419 | 419 | 419 |
+| `RefineBabyBear.lean` | 268 | 268 | 268 |
+| `RefineGoldilocks.lean` | 258 | 258 | 258 |
+| `RefineKoalaBear.lean` | 256 | 256 | 256 |
+| `RefineM31.lean` | 73 | 73 | 73 |
+| `RefinePoseidon.lean` | 457 | 457 | 457 |
 | `RefineTower.lean` | 110 | 110 | 110 |
 | `Transfer.lean` | 0 | 0 | 1 |
-| Total (37 files) | 3911 | 3352 | 4351 |
+| Total (39 files) | 4019 | 3458 | 4459 |
 
 ## Reproduction records
 
-Release tests, the 12-set feature matrix, rustdoc, Clippy, `cargo package` and `cargo fmt --check` ran under Rust `1.94.1`. The MSRV check ran under Rust `1.79.0`. The benchmark runner used `rustc 1.102.0-nightly (137d1d494 2026-11-22)`. Every build-host run executed in a systemd scope capped at `MemoryHigh=6G`, `MemoryMax=8G` and `MemorySwapMax=0`, with Lean single-threaded (`-j1`, 900-second timeout per module) and Rust builds at `-j2`. Peak RSS is the maximum reported by GNU time in KiB. Each release test run passed 100 integration tests (plus 1 `#[ignore]` capacity-boundary stress test) across 7 test files and 54 doctests (including 100,000 random inputs per field, 20,000 permutation comparisons per width against Plonky3 0.8.0 and `TruncatedPermutation` `compress` comparisons across all eight widths). The benchmark runner passed all six comparator differential suites. `cargo package --allow-dirty --list` listed 28 files (`972.2 KiB` / 995,483 bytes uncompressed, `173.5 KiB` / 177,686 bytes compressed `.crate`).
+Release tests, the 7-set feature matrix per crate, rustdoc, Clippy, `no_std` target check (`thumbv7em-none-eabihf`), `cargo package` and `cargo fmt --check` ran under Rust `1.93.0`. The MSRV check ran under Rust `1.79.0` for `solmath`, `solmath-fields` and `solmath-hash`. Build-host Lean and sBPF runs executed in a systemd scope capped at `MemoryHigh=6G`, `MemoryMax=8G` and `MemorySwapMax=0`, with Lean single-threaded (`-j1`, 900-second timeout per module) and Rust builds at `-j2`. Peak RSS is the maximum reported by GNU time in KiB. In both overflow-check settings, `solmath-fields` passes 70 integration tests (plus 1 `#[ignore]` accumulator-capacity stress test) across 6 test files and 68 doctests in the repository (62 integration tests plus 1 ignored and 68 doctests in the published `.crate`, which excludes `tests/goldilocks_opt.rs` and `tests/oracle_ed968ae/`), alongside 5 debug `from_canonical` contract tests. In both overflow-check settings, `solmath-hash` passes 32 integration tests across 6 test files and 4 doctests in the repository (29 integration tests and 4 doctests in the published `.crate`, which excludes `tests/goldilocks_opt.rs`). The benchmark runner passed all six comparator differential suites.
 
-| Run | Exit | Wall time (s) | Peak RSS (KiB) | Swap events |
-|:--|--:|--:|--:|--:|
-| `proofs/translate.sh` (both overflow settings) | 0 | 546.76 | 2,119,856 | 0 |
-| `proofs/check.sh` (translation check, 41 modules `-j1`, coverage, axioms) | 0 | 1,644.44 | 6,999,440 | 0 |
-| `cargo test --release --all-features`, checks off | 0 | 47.47 | 363,436 | 0 |
-| `cargo test --release --all-features`, checks on | 0 | 47.41 | 373,520 | 0 |
-| `scripts/feature-matrix.sh` (12 feature sets, check + release doctests) | 0 | 36.42 | 340,528 | 0 |
-| Benchmark runner comparator tests (`runner diff`) | 0 | 0.29 | 3,168 | 0 |
-| `cargo clippy --lib --all-features` (CI lint flags) | 0 | 1.15 | 177,900 | 0 |
-| `cargo clippy --release --all-targets --all-features -- -D warnings` | 0 | 5.53 | 221,716 | 0 |
-| `cargo doc --release --all-features --no-deps` with `-D warnings` | 0 | 0.34 | 191,800 | 0 |
-| `cargo +1.79.0 check --release --lib --all-features` | 0 | 3.03 | 146,432 | 0 |
-| `proofs/coverage.sh` | 0 | 0.79 | 23,092 | 0 |
-| `cargo package --allow-dirty --list` | 0 | 0.04 | 26,908 | 0 |
-| `cargo package --allow-dirty --no-verify` | 0 | 0.15 | 29,872 | 0 |
-| `bench/run.sh`, both settings, sizes, stack and traces | 0 | 163.46 | 383,168 | 0 |
+| Run | Revision | Exit | Wall time (s) | Peak RSS (KiB) | Swap events |
+|:--|:--|--:|--:|--:|--:|
+| `proofs/check.sh` (all four translations, 46 modules `-j1`, coverage, 2,512 axioms) | `528cf3a` | 0 | 2,289.47 | 5,636,204 | 0 |
+| `bench/cu.sh` (`overflow-checks=false`, 517 rows, 0.00 CU delta vs baseline) | `528cf3a` | 0 | 74.22 | 380,732 | 0 |
+| `bench/cu.sh` (`overflow-checks=true`, 517 rows, 0.00 CU delta vs baseline) | `528cf3a` | 0 | 56.84 | 381,988 | 0 |
+| `bench/stack` (`sbpfv3-solana-solana`, `-Z emit-stack-sizes`, 800 B max frame) | `528cf3a` | 0 | 4.03 | 202,868 | 0 |
+| Benchmark runner comparator tests (`runner diff`, 6 suites) | `528cf3a` | 0 | 0.29 | 3,168 | 0 |
 
 | File | SHA-256 |
 | :-- | --: |
-| `proofs/lean/SolmathFields/Types.lean` | `1f2cb8df982b2a377715691486c8ead6b583e61590e27481be5cdcdf8ff1910d` |
-| `proofs/lean/SolmathFields/Funs.lean` | `6b2d7a2c1067b72a757ff39cd75b99ee1bfec9783c20459620f14bbbc06b9a4b` |
+| `proofs/lean/SolmathFields/Types.lean` | `aea6e33bc29c6c5d8d690fe4f49390ef5e277c1b50e59144cd4610e56f6cd04d` |
+| `proofs/lean/SolmathFields/Funs.lean` | `ebe17d1c9c1a29274e2bafcb9f9561cc34f07d39ffbf373796066378e4d39822` |
 | `proofs/lean/SolmathFields/FunsExternal.lean` | `df057687415ebcab088479eb4fb4e51ae348ffb6d4e8f5ac268910e811604889` |
-| `proofs/lean/SolmathFieldsChecked/Funs.lean` | `2f37939db5cb36ec38ec5423ae4410406c3d32727653980c8777992d7c9f78ba` |
-| `proofs/AXIOMS.txt` | `658ea8f725e5bd74c227704e285e28db472fc1f4211870a2f862ac586c9d754f` |
+| `proofs/lean/SolmathFieldsChecked/Funs.lean` | `aea73d78d90813e78d888f855f6f31256c294db94becd72682de557a5a9d8e72` |
+| `proofs/lean/SolmathHash/Types.lean` | `399a5295991b87a065b0a93f0b798152ceb9c8ba5503582ae6dea1db22b5f66c` |
+| `proofs/lean/SolmathHash/Funs.lean` | `5231bb38e165852f011266beda8c7aee8a29599691f68c11ee059e4477d80471` |
+| `proofs/lean/SolmathHashChecked/Funs.lean` | `27428436411c4880be463cf54aaccb8c31d2864ef23fded044222f9ae79d5bf7` |
+| `proofs/AXIOMS.txt` | `700b6da8fc0c44390f945fbc71ae3373dbf916aff15bd3960817f0cb1a547864` |
 | `bench/results.json` | `d2df3f90183258e7bf8cba7c24872ddf3be04a40110fbc8f6dd8ab450e3fd0af` |
 | `bench/out/cu-overflow-off.tsv` | `26e5e1ba157e03081b9358748448074495d45c164f83948a211d25829b920b08` |
 | `bench/out/cu-overflow-on.tsv` | `2c10fd82a72c9dffcb2fc54c5c2efa2af354fcdd4ee2e0497cf4cf09c1b490d9` |
 | `bench/out/size.tsv` | `c72e32fa6c51c1096cca90817b0f5f34d207030d0f044738b34673b2486b2e70` |
 | `bench/out/stack.tsv` | `141b3cd94d43e5a2d38b9500816c3556893b1406b9353b0b96e5c6db541f1dd1` |
 | `bench/out/TABLES.md` | `55b5643f986feb7a9a06d2b34fe93a5c439c6d268c500c1a12bf4aaef4d580a0` |
-| Benchmark ELF, overflow checks off | `5d9dcdb3e6c52a729e6ba100d303bc1a94cbd715bf2cb8c9b07a8cc8ff3082e9` |
-| Benchmark ELF, overflow checks on | `aa31168bbe8f22e445e11a89c8be848dfd29ab8731730b673675f5620f1f622e` |
-
-### Lean replay by module
-
-Each module compiled with one thread and a 900-second timeout in a fresh build directory during the `proofs/check.sh` replay at revision `d54d38e`.
-
-| Module | Exit | Wall time (s) | Peak RSS (KiB) | Swap events |
-|:--|--:|--:|--:|--:|
-| `SolmathFields/Types.lean` | 0 | 0.96 | 1,542,056 | 0 |
-| `SolmathFields/FunsExternal.lean` | 0 | 0.79 | 1,514,328 | 0 |
-| `SolmathFields/Funs.lean` | 0 | 38.38 | 3,000,120 | 0 |
-| `Poseidon.lean` | 0 | 46.93 | 4,474,704 | 0 |
-| `Field.lean` | 0 | 15.20 | 3,301,084 | 0 |
-| `Common.lean` | 0 | 1.21 | 2,786,164 | 0 |
-| `Qm31.lean` | 0 | 5.92 | 3,267,884 | 0 |
-| `Sponge.lean` | 0 | 4.92 | 2,905,700 | 0 |
-| `Inv.lean` | 0 | 31.38 | 5,521,016 | 0 |
-| `Bytes.lean` | 0 | 3.46 | 3,131,776 | 0 |
-| `Quintic.lean` | 0 | 42.73 | 4,791,272 | 0 |
-| `Decic.lean` | 0 | 7.88 | 3,943,372 | 0 |
-| `BabyBear.lean` | 0 | 84.59 | 5,657,644 | 0 |
-| `BabyBearQuintic.lean` | 0 | 68.46 | 4,544,848 | 0 |
-| `BabyBearDecic.lean` | 0 | 20.11 | 4,086,860 | 0 |
-| `BabyBearPoseidon2.lean` | 0 | 108.94 | 6,999,440 | 0 |
-| `KoalaBear.lean` | 0 | 35.29 | 4,084,728 | 0 |
-| `KoalaBearExt.lean` | 0 | 57.74 | 4,336,452 | 0 |
-| `KoalaBearQuintic.lean` | 0 | 64.92 | 3,894,016 | 0 |
-| `KoalaBearDecic.lean` | 0 | 19.40 | 3,424,888 | 0 |
-| `KoalaBearPoseidon.lean` | 0 | 116.00 | 6,277,184 | 0 |
-| `Goldilocks.lean` | 0 | 31.13 | 3,849,748 | 0 |
-| `GoldilocksExt.lean` | 0 | 38.47 | 3,969,836 | 0 |
-| `GoldilocksPoseidon2.lean` | 0 | 97.72 | 3,795,504 | 0 |
-| `SolmathFieldsChecked/Funs.lean` | 0 | 48.94 | 3,012,584 | 0 |
-| `CheckedOps.lean` | 0 | 1.57 | 2,751,528 | 0 |
-| `CheckedBounds.lean` | 0 | 1.31 | 2,756,804 | 0 |
-| `Transfer.lean` | 0 | 0.62 | 1,626,780 | 0 |
-| `RefineM31.lean` | 0 | 3.25 | 2,816,768 | 0 |
-| `CheckedQm31.lean` | 0 | 2.74 | 3,143,056 | 0 |
-| `CheckedM31.lean` | 0 | 2.18 | 3,819,960 | 0 |
-| `RefineGoldilocks.lean` | 0 | 8.23 | 2,894,036 | 0 |
-| `CheckedGoldilocks.lean` | 0 | 1.90 | 3,204,880 | 0 |
-| `RefineBabyBear.lean` | 0 | 10.87 | 2,951,348 | 0 |
-| `CheckedBabyBear.lean` | 0 | 3.83 | 3,899,188 | 0 |
-| `RefineKoalaBear.lean` | 0 | 10.84 | 2,945,708 | 0 |
-| `CheckedKoalaBear.lean` | 0 | 3.20 | 3,238,868 | 0 |
-| `RefinePoseidon.lean` | 0 | 10.47 | 3,036,832 | 0 |
-| `CheckedPoseidon.lean` | 0 | 3.20 | 3,941,672 | 0 |
-| `RefineTower.lean` | 0 | 9.81 | 2,873,016 | 0 |
-| `CheckedTower.lean` | 0 | 2.08 | 3,857,888 | 0 |
 
 ## Standings against the fastest comparator
 

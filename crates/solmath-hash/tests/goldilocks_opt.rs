@@ -366,4 +366,3 @@ fn poseidon2_matches_previous() {
         );
     }
 }
-

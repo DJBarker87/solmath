@@ -1,4 +1,4 @@
-//! Pre-publication review regression suite for solmath-hash.
+//! Regression and boundary-value test suite for `solmath-hash`.
 #![cfg(all(
     feature = "m31",
     feature = "baby-bear",
@@ -66,15 +66,36 @@ fn gl(x: u64) -> Goldilocks {
 }
 
 #[test]
-fn fixed_failure_returns_are_must_use_and_checked() {
+fn failure_returns_are_must_use_and_checked() {
     let leaf = hash_p2::m31::merkle::leaf(hash_p2::m31::merkle::LEAF_DOMAIN, &[m(1)]);
     let wrong_root = [m(9); hash_p2::m31::DIGEST];
-    assert!(!hash_p2::m31::merkle::verify_path(&wrong_root, &leaf, 0, &[leaf], 1));
+    assert!(!hash_p2::m31::merkle::verify_path(
+        &wrong_root,
+        &leaf,
+        0,
+        &[leaf],
+        1
+    ));
     let gleaf = hash_p2::goldilocks::w8::merkle::leaf(gl(1), &[gl(1)]);
-    assert!(!hash_p2::goldilocks::w8::merkle::verify_path(&[gl(9); 4], &gleaf, 0, &[gleaf], 1));
+    assert!(!hash_p2::goldilocks::w8::merkle::verify_path(
+        &[gl(9); 4],
+        &gleaf,
+        0,
+        &[gleaf],
+        1
+    ));
     let bleaf = hash_p2::baby_bear::w16::merkle::leaf(bb(1), &[bb(1)]);
-    assert!(!hash_p2::baby_bear::w16::merkle::verify_path(&[bb(9); 8], &bleaf, 0, &[bleaf], 1));
-    assert_eq!(hash_p2::m31::hash(m(0), &[m(1)]).len(), hash_p2::m31::DIGEST);
+    assert!(!hash_p2::baby_bear::w16::merkle::verify_path(
+        &[bb(9); 8],
+        &bleaf,
+        0,
+        &[bleaf],
+        1
+    ));
+    assert_eq!(
+        hash_p2::m31::hash(m(0), &[m(1)]).len(),
+        hash_p2::m31::DIGEST
+    );
 
     fn collect_rs(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
         for entry in std::fs::read_dir(dir).unwrap() {
@@ -87,7 +108,10 @@ fn fixed_failure_returns_are_must_use_and_checked() {
         }
     }
     let mut files = Vec::new();
-    collect_rs(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
+    collect_rs(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut files,
+    );
     files.sort();
     let mut checked = 0usize;
     for path in files {
@@ -95,11 +119,17 @@ fn fixed_failure_returns_are_must_use_and_checked() {
         let lines: Vec<&str> = src.lines().collect();
         for (i, line) in lines.iter().enumerate() {
             let t = line.trim();
-            let rest = match t.strip_prefix("pub fn ").or_else(|| t.strip_prefix("pub const fn ")) {
+            let rest = match t
+                .strip_prefix("pub fn ")
+                .or_else(|| t.strip_prefix("pub const fn "))
+            {
                 Some(r) => r,
                 None => continue,
             };
-            let name = rest.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').next().unwrap();
+            let name = rest
+                .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                .next()
+                .unwrap();
             let mut sig = String::from(t);
             let mut j = i + 1;
             while !sig.contains('{') && j < lines.len() {
@@ -125,7 +155,12 @@ fn fixed_failure_returns_are_must_use_and_checked() {
                         break;
                     }
                 }
-                assert!(found, "missing #[must_use] on {name} at {}:{}: {t}", path.display(), i + 1);
+                assert!(
+                    found,
+                    "missing #[must_use] on {name} at {}:{}: {t}",
+                    path.display(),
+                    i + 1
+                );
                 checked += 1;
             }
         }
@@ -133,11 +168,11 @@ fn fixed_failure_returns_are_must_use_and_checked() {
     assert_eq!(checked, 32, "expected 32 #[must_use] public functions");
 }
 
-/// Regression test (`src/poseidon2.rs`, `compress`): for every single-block
+/// Regression test (`src/poseidon2/m31.rs`, `compress`): for every single-block
 /// input `x` of length `0..=14`, with `pad` equal to `x` zero-padded to 14
 /// elements, `hash(d, &x)` equals `compress(M31::ZERO, &pad[..10], &[pad[10], pad[11], pad[12], pad[13], d, M31::reduce(x.len() as u64), 0, 0, 0, 0])`.
 #[test]
-fn fixed_m31_compress_doc_formula_for_lengths_0_to_14() {
+fn m31_compress_doc_formula_for_lengths_0_to_14() {
     let mut r = Rng(0x14);
     for len in 0..=14usize {
         let x: Vec<M31> = (0..len).map(|_| m(r.lim(MP))).collect();
@@ -161,7 +196,11 @@ fn fixed_m31_compress_doc_formula_for_lengths_0_to_14() {
         };
         let h = hash_p2::m31::hash(d, &x);
         // Documented formula: lane 15 carries `x.len()`.
-        assert_eq!(h, hash_p2::m31::compress(M31::ZERO, &left, &right(len as u64)), "len={len}");
+        assert_eq!(
+            h,
+            hash_p2::m31::compress(M31::ZERO, &left, &right(len as u64)),
+            "len={len}"
+        );
         // Literal 14 in lane 15 matches only at length 14.
         let with_14 = hash_p2::m31::compress(M31::ZERO, &left, &right(14));
         assert_eq!(h == with_14, len == 14, "len={len}");
@@ -172,7 +211,7 @@ fn fixed_m31_compress_doc_formula_for_lengths_0_to_14() {
 /// `path.len()` bits of `index`, so on its own it accepts any index that
 /// agrees in those bits. Only `verify_path` rejects an out-of-range index.
 #[test]
-fn behaviour_root_from_path_ignores_high_index_bits() {
+fn root_from_path_ignores_high_index_bits() {
     use hash_p2::m31::merkle;
     let l0 = merkle::leaf(merkle::LEAF_DOMAIN, &[m(1)]);
     let l1 = merkle::leaf(merkle::LEAF_DOMAIN, &[m(2)]);
@@ -185,9 +224,8 @@ fn behaviour_root_from_path_ignores_high_index_bits() {
     assert!(!merkle::verify_path(&root, &l1, u64::MAX, &[l0], 1));
 }
 
-
 // ---------------------------------------------------------------------------
-// Sound: Poseidon2 against Plonky3 0.8.0 on states the existing tests omit
+// Poseidon2 against Plonky3 0.8.0 on edge states
 // (all zero, all P - 1, zero-sum blocks), sponge with every input at P - 1,
 // compression against `TruncatedPermutation`, and Merkle edge cases.
 // ---------------------------------------------------------------------------
@@ -197,8 +235,22 @@ fn hard_states<const W: usize>(p: u64, r: &mut Rng) -> Vec<[u64; W]> {
     // Every 4-lane block sums to zero modulo p; every column sums to zero.
     v.push(core::array::from_fn(|i| if i % 2 == 0 { 1 } else { p - 1 }));
     v.push(core::array::from_fn(|i| if i % 4 < 2 { p - 1 } else { 1 }));
-    v.push(core::array::from_fn(|i| if (i / 4) % 2 == 0 { 5 } else { p - 5 }));
-    v.push(core::array::from_fn(|i| if i == 0 { 1 } else if i == W - 1 { p - 1 } else { 0 }));
+    v.push(core::array::from_fn(|i| {
+        if (i / 4) % 2 == 0 {
+            5
+        } else {
+            p - 5
+        }
+    }));
+    v.push(core::array::from_fn(|i| {
+        if i == 0 {
+            1
+        } else if i == W - 1 {
+            p - 1
+        } else {
+            0
+        }
+    }));
     v.push(core::array::from_fn(|i| if i == 0 { 0 } else { p - 1 }));
     v.push(core::array::from_fn(|i| if i == 0 { p - 1 } else { 0 }));
     for _ in 0..3_000 {
@@ -208,14 +260,18 @@ fn hard_states<const W: usize>(p: u64, r: &mut Rng) -> Vec<[u64; W]> {
 }
 
 #[test]
-fn sound_permutations_match_plonky3_on_zero_max_and_zero_sum_states() {
+fn permutations_match_plonky3_on_zero_max_and_zero_sum_states() {
     let mut r = Rng(0x9e2);
     let p3 = default_mersenne31_poseidon2_24();
     for s in hard_states::<24>(MP, &mut r) {
         let mut got = s.map(m);
         hash_p2::m31::permute(&mut got);
         let want = p3.permute(s.map(|v| Mersenne31::from_u32(v as u32)));
-        assert_eq!(got.map(|v| v.get()), want.map(|v| v.as_canonical_u32()), "m31 {s:?}");
+        assert_eq!(
+            got.map(|v| v.get()),
+            want.map(|v| v.as_canonical_u32()),
+            "m31 {s:?}"
+        );
     }
     macro_rules! p32 {
         ($w:literal, $p:expr, $f:ident, $perm:path, $p3:expr, $p3ty:ty) => {{
@@ -224,14 +280,46 @@ fn sound_permutations_match_plonky3_on_zero_max_and_zero_sum_states() {
                 let mut got = s.map($f);
                 $perm(&mut got);
                 let want = p3.permute(s.map(|v| <$p3ty>::from_u32(v as u32)));
-                assert_eq!(got.map(|v| v.get()), want.map(|v| v.as_canonical_u32()), "{s:?}");
+                assert_eq!(
+                    got.map(|v| v.get()),
+                    want.map(|v| v.as_canonical_u32()),
+                    "{s:?}"
+                );
             }
         }};
     }
-    p32!(16, BP, bb, hash_p2::baby_bear::permute_16, default_babybear_poseidon2_16(), P3BabyBear);
-    p32!(24, BP, bb, hash_p2::baby_bear::permute_24, default_babybear_poseidon2_24(), P3BabyBear);
-    p32!(16, KP, kb, hash_p2::koala_bear::permute_16, default_koalabear_poseidon2_16(), P3KoalaBear);
-    p32!(24, KP, kb, hash_p2::koala_bear::permute_24, default_koalabear_poseidon2_24(), P3KoalaBear);
+    p32!(
+        16,
+        BP,
+        bb,
+        hash_p2::baby_bear::permute_16,
+        default_babybear_poseidon2_16(),
+        P3BabyBear
+    );
+    p32!(
+        24,
+        BP,
+        bb,
+        hash_p2::baby_bear::permute_24,
+        default_babybear_poseidon2_24(),
+        P3BabyBear
+    );
+    p32!(
+        16,
+        KP,
+        kb,
+        hash_p2::koala_bear::permute_16,
+        default_koalabear_poseidon2_16(),
+        P3KoalaBear
+    );
+    p32!(
+        24,
+        KP,
+        kb,
+        hash_p2::koala_bear::permute_24,
+        default_koalabear_poseidon2_24(),
+        P3KoalaBear
+    );
     macro_rules! p64 {
         ($w:literal, $perm:path, $p3:expr) => {{
             let p3 = $p3;
@@ -239,13 +327,29 @@ fn sound_permutations_match_plonky3_on_zero_max_and_zero_sum_states() {
                 let mut got = s.map(gl);
                 $perm(&mut got);
                 let want = p3.permute(s.map(P3Goldilocks::new));
-                assert_eq!(got.map(|v| v.get()), want.map(|v| v.as_canonical_u64()), "{s:?}");
+                assert_eq!(
+                    got.map(|v| v.get()),
+                    want.map(|v| v.as_canonical_u64()),
+                    "{s:?}"
+                );
             }
         }};
     }
-    p64!(8, hash_p2::goldilocks::permute_8, default_goldilocks_poseidon2_8());
-    p64!(12, hash_p2::goldilocks::permute_12, default_goldilocks_poseidon2_12());
-    p64!(16, hash_p2::goldilocks::permute_16, default_goldilocks_poseidon2_16());
+    p64!(
+        8,
+        hash_p2::goldilocks::permute_8,
+        default_goldilocks_poseidon2_8()
+    );
+    p64!(
+        12,
+        hash_p2::goldilocks::permute_12,
+        default_goldilocks_poseidon2_12()
+    );
+    p64!(
+        16,
+        hash_p2::goldilocks::permute_16,
+        default_goldilocks_poseidon2_16()
+    );
     // The re-exported names are the same functions as the module ones.
     let mut a = [bb(3); 16];
     let mut b = a;
@@ -282,7 +386,7 @@ fn model<const W: usize>(
 }
 
 #[test]
-fn sound_sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
+fn sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
     let mut r = Rng(0x5b0);
     macro_rules! layout {
         (
@@ -301,13 +405,23 @@ fn sound_sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
                             .map(|i| match pat {
                                 0 => p - 1,
                                 1 => r.lim(p),
-                                _ => if i % lay::RATE == lay::RATE - 1 { p - 1 } else { 0 },
+                                _ => {
+                                    if i % lay::RATE == lay::RATE - 1 {
+                                        p - 1
+                                    } else {
+                                        0
+                                    }
+                                }
                             })
                             .collect();
                         let (before, after) = model::<$w>(p, lay::RATE, dom, &inp, &perm);
                         let ours: Vec<_> = inp.iter().map(|&v| $f(v)).collect();
                         let got = lay::hash($f(dom), &ours);
-                        assert_eq!(got.map(|v| v.get() as u64)[..], after[..lay::DIGEST], "hash len={len}");
+                        assert_eq!(
+                            got.map(|v| v.get() as u64)[..],
+                            after[..lay::DIGEST],
+                            "hash len={len}"
+                        );
                         assert_eq!(lay::merkle::leaf($f(dom), &ours), got);
                         // The digest is a prefix of one permutation output, so it
                         // is the permutation of the state just before the last call.
@@ -356,41 +470,100 @@ fn sound_sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
                     st[lay::DIGEST..2 * lay::DIGEST].copy_from_slice(&rt);
                     core::array::from_fn(|i| perm(st)[i])
                 };
-                assert_eq!(p3want, zero_dom, "TruncatedPermutation is the zero-domain compression");
+                assert_eq!(
+                    p3want, zero_dom,
+                    "TruncatedPermutation is the zero-domain compression"
+                );
             }
             // Merkle: depth 0, an 8-leaf tree, out-of-range indices, wrong
             // lengths, and the depths at which the index check changes (63, 64, 65).
-            let leaves: Vec<lay::Digest> =
-                (0..8u64).map(|i| lay::merkle::leaf($f(1), &[$f(i), $f(p - 1 - i)])).collect();
-            let l1: Vec<lay::Digest> = leaves.chunks(2).map(|c| lay::merkle::node(&c[0], &c[1])).collect();
-            let l2: Vec<lay::Digest> = l1.chunks(2).map(|c| lay::merkle::node(&c[0], &c[1])).collect();
+            let leaves: Vec<lay::Digest> = (0..8u64)
+                .map(|i| lay::merkle::leaf($f(1), &[$f(i), $f(p - 1 - i)]))
+                .collect();
+            let l1: Vec<lay::Digest> = leaves
+                .chunks(2)
+                .map(|c| lay::merkle::node(&c[0], &c[1]))
+                .collect();
+            let l2: Vec<lay::Digest> = l1
+                .chunks(2)
+                .map(|c| lay::merkle::node(&c[0], &c[1]))
+                .collect();
             let root = lay::merkle::node(&l2[0], &l2[1]);
             assert!(lay::merkle::verify_path(&leaves[0], &leaves[0], 0, &[], 0));
             assert!(!lay::merkle::verify_path(&leaves[0], &leaves[0], 1, &[], 0));
-            assert!(!lay::merkle::verify_path(&leaves[0], &leaves[0], u64::MAX, &[], 0));
+            assert!(!lay::merkle::verify_path(
+                &leaves[0],
+                &leaves[0],
+                u64::MAX,
+                &[],
+                0
+            ));
             assert!(!lay::merkle::verify_path(&leaves[1], &leaves[0], 0, &[], 0));
             assert_eq!(lay::merkle::root_from_path(&leaves[3], 99, &[]), leaves[3]);
             for i in 0..8usize {
                 let path = [leaves[i ^ 1], l1[(i >> 1) ^ 1], l2[(i >> 2) ^ 1]];
-                assert!(lay::merkle::verify_path(&root, &leaves[i], i as u64, &path, 3));
-                assert_eq!(lay::merkle::root_from_path(&leaves[i], i as u64, &path), root);
+                assert!(lay::merkle::verify_path(
+                    &root, &leaves[i], i as u64, &path, 3
+                ));
+                assert_eq!(
+                    lay::merkle::root_from_path(&leaves[i], i as u64, &path),
+                    root
+                );
                 for wrong in (0..8u64).filter(|&j| j != i as u64) {
-                    assert!(!lay::merkle::verify_path(&root, &leaves[i], wrong, &path, 3));
+                    assert!(!lay::merkle::verify_path(
+                        &root, &leaves[i], wrong, &path, 3
+                    ));
                 }
                 for high in [8u64, 16, 1 << 40, 1 << 63] {
-                    assert!(!lay::merkle::verify_path(&root, &leaves[i], i as u64 | high, &path, 3));
+                    assert!(!lay::merkle::verify_path(
+                        &root,
+                        &leaves[i],
+                        i as u64 | high,
+                        &path,
+                        3
+                    ));
                 }
-                assert!(!lay::merkle::verify_path(&root, &leaves[i], i as u64, &path, 2));
-                assert!(!lay::merkle::verify_path(&root, &leaves[i], i as u64, &path, 4));
-                assert!(!lay::merkle::verify_path(&root, &leaves[i], i as u64, &path[..2], 3));
-                assert!(!lay::merkle::verify_path(&root, &leaves[i], i as u64, &path[..2], 2));
+                assert!(!lay::merkle::verify_path(
+                    &root, &leaves[i], i as u64, &path, 2
+                ));
+                assert!(!lay::merkle::verify_path(
+                    &root, &leaves[i], i as u64, &path, 4
+                ));
+                assert!(!lay::merkle::verify_path(
+                    &root,
+                    &leaves[i],
+                    i as u64,
+                    &path[..2],
+                    3
+                ));
+                assert!(!lay::merkle::verify_path(
+                    &root,
+                    &leaves[i],
+                    i as u64,
+                    &path[..2],
+                    2
+                ));
                 // An internal node offered as a leaf one level up is accepted only
                 // at the shorter depth: the depth is what tells the two apart.
-                assert!(lay::merkle::verify_path(&root, &l1[i >> 1], (i >> 1) as u64, &path[1..], 2));
-                assert!(!lay::merkle::verify_path(&root, &l1[i >> 1], (i >> 1) as u64, &path[1..], 3));
+                assert!(lay::merkle::verify_path(
+                    &root,
+                    &l1[i >> 1],
+                    (i >> 1) as u64,
+                    &path[1..],
+                    2
+                ));
+                assert!(!lay::merkle::verify_path(
+                    &root,
+                    &l1[i >> 1],
+                    (i >> 1) as u64,
+                    &path[1..],
+                    3
+                ));
                 let mut bad = path;
                 bad[1][0] = bad[1][0].add($f(1));
-                assert!(!lay::merkle::verify_path(&root, &leaves[i], i as u64, &bad, 3));
+                assert!(!lay::merkle::verify_path(
+                    &root, &leaves[i], i as u64, &bad, 3
+                ));
             }
             for depth in [63usize, 64, 65, 70] {
                 let path = vec![leaves[5]; depth];
@@ -402,8 +575,20 @@ fn sound_sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
                         in_range,
                         "depth {depth} index {index:x}"
                     );
-                    assert!(!lay::merkle::verify_path(&top, &leaves[2], index, &path, depth + 1));
-                    assert!(!lay::merkle::verify_path(&top, &leaves[2], index, &path[1..], depth));
+                    assert!(!lay::merkle::verify_path(
+                        &top,
+                        &leaves[2],
+                        index,
+                        &path,
+                        depth + 1
+                    ));
+                    assert!(!lay::merkle::verify_path(
+                        &top,
+                        &leaves[2],
+                        index,
+                        &path[1..],
+                        depth
+                    ));
                 }
             }
         }};
@@ -412,12 +597,24 @@ fn sound_sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
     let p3m = default_mersenne31_poseidon2_24();
     let tm = TruncatedPermutation::<_, 2, 10, 24>::new(default_mersenne31_poseidon2_24());
     layout!(
-        solmath_hash::poseidon2::m31, 24, MP, m,
-        |s: [u64; 24]| p3m.permute(s.map(|v| Mersenne31::from_u32(v as u32))).map(|v| v.as_canonical_u32() as u64),
-        compress = |l: &hash_p2::m31::Digest, rt: &hash_p2::m31::Digest| hash_p2::m31::compress(hash_p2::m31::merkle::NODE_DOMAIN, l, rt),
+        solmath_hash::poseidon2::m31,
+        24,
+        MP,
+        m,
+        |s: [u64; 24]| p3m
+            .permute(s.map(|v| Mersenne31::from_u32(v as u32)))
+            .map(|v| v.as_canonical_u32() as u64),
+        compress = |l: &hash_p2::m31::Digest, rt: &hash_p2::m31::Digest| hash_p2::m31::compress(
+            hash_p2::m31::merkle::NODE_DOMAIN,
+            l,
+            rt
+        ),
         node_domain = Some(2u64),
         p3compress = |l: [u64; 10], rt: [u64; 10]| tm
-            .compress([l.map(|v| Mersenne31::from_u32(v as u32)), rt.map(|v| Mersenne31::from_u32(v as u32))])
+            .compress([
+                l.map(|v| Mersenne31::from_u32(v as u32)),
+                rt.map(|v| Mersenne31::from_u32(v as u32))
+            ])
             .map(|v| v.as_canonical_u32() as u64)
     );
     macro_rules! layout32 {
@@ -425,33 +622,65 @@ fn sound_sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
             let p3 = $p3;
             let t = TruncatedPermutation::<_, 2, $d, $w>::new($p3);
             layout!(
-                $module, $w, $p, $f,
-                |s: [u64; $w]| p3.permute(s.map(|v| <$p3ty>::from_u32(v as u32))).map(|v| v.as_canonical_u32() as u64),
+                $module,
+                $w,
+                $p,
+                $f,
+                |s: [u64; $w]| p3
+                    .permute(s.map(|v| <$p3ty>::from_u32(v as u32)))
+                    .map(|v| v.as_canonical_u32() as u64),
                 compress = $compress,
                 node_domain = $nd,
                 p3compress = |l: [u64; $d], rt: [u64; $d]| t
-                    .compress([l.map(|v| <$p3ty>::from_u32(v as u32)), rt.map(|v| <$p3ty>::from_u32(v as u32))])
+                    .compress([
+                        l.map(|v| <$p3ty>::from_u32(v as u32)),
+                        rt.map(|v| <$p3ty>::from_u32(v as u32))
+                    ])
                     .map(|v| v.as_canonical_u32() as u64)
             );
         }};
     }
     layout32!(
-        solmath_hash::poseidon2::baby_bear::w16, 16, 8, BP, bb, default_babybear_poseidon2_16(), P3BabyBear,
+        solmath_hash::poseidon2::baby_bear::w16,
+        16,
+        8,
+        BP,
+        bb,
+        default_babybear_poseidon2_16(),
+        P3BabyBear,
         None::<u64>,
         |l: &[BabyBear; 8], rt: &[BabyBear; 8]| hash_p2::baby_bear::w16::compress(l, rt)
     );
     layout32!(
-        solmath_hash::poseidon2::baby_bear::w24, 24, 8, BP, bb, default_babybear_poseidon2_24(), P3BabyBear,
+        solmath_hash::poseidon2::baby_bear::w24,
+        24,
+        8,
+        BP,
+        bb,
+        default_babybear_poseidon2_24(),
+        P3BabyBear,
         Some(2u64),
         |l: &[BabyBear; 8], rt: &[BabyBear; 8]| hash_p2::baby_bear::w24::compress(bb(2), l, rt)
     );
     layout32!(
-        solmath_hash::poseidon2::koala_bear::w16, 16, 8, KP, kb, default_koalabear_poseidon2_16(), P3KoalaBear,
+        solmath_hash::poseidon2::koala_bear::w16,
+        16,
+        8,
+        KP,
+        kb,
+        default_koalabear_poseidon2_16(),
+        P3KoalaBear,
         None::<u64>,
         |l: &[KoalaBear; 8], rt: &[KoalaBear; 8]| hash_p2::koala_bear::w16::compress(l, rt)
     );
     layout32!(
-        solmath_hash::poseidon2::koala_bear::w24, 24, 8, KP, kb, default_koalabear_poseidon2_24(), P3KoalaBear,
+        solmath_hash::poseidon2::koala_bear::w24,
+        24,
+        8,
+        KP,
+        kb,
+        default_koalabear_poseidon2_24(),
+        P3KoalaBear,
         Some(2u64),
         |l: &[KoalaBear; 8], rt: &[KoalaBear; 8]| hash_p2::koala_bear::w24::compress(kb(2), l, rt)
     );
@@ -460,8 +689,13 @@ fn sound_sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
             let p3 = $p3;
             let t = TruncatedPermutation::<_, 2, 4, $w>::new($p3);
             layout!(
-                $module, $w, GP, gl,
-                |s: [u64; $w]| p3.permute(s.map(P3Goldilocks::new)).map(|v| v.as_canonical_u64()),
+                $module,
+                $w,
+                GP,
+                gl,
+                |s: [u64; $w]| p3
+                    .permute(s.map(P3Goldilocks::new))
+                    .map(|v| v.as_canonical_u64()),
                 compress = $compress,
                 node_domain = $nd,
                 p3compress = |l: [u64; 4], rt: [u64; 4]| t
@@ -471,16 +705,33 @@ fn sound_sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
         }};
     }
     layout64!(
-        solmath_hash::poseidon2::goldilocks::w8, 8, default_goldilocks_poseidon2_8(), None::<u64>,
+        solmath_hash::poseidon2::goldilocks::w8,
+        8,
+        default_goldilocks_poseidon2_8(),
+        None::<u64>,
         |l: &[Goldilocks; 4], rt: &[Goldilocks; 4]| hash_p2::goldilocks::w8::compress(l, rt)
     );
     layout64!(
-        solmath_hash::poseidon2::goldilocks::w12, 12, default_goldilocks_poseidon2_12(), Some(2u64),
-        |l: &[Goldilocks; 4], rt: &[Goldilocks; 4]| hash_p2::goldilocks::w12::compress(gl(2), l, rt)
+        solmath_hash::poseidon2::goldilocks::w12,
+        12,
+        default_goldilocks_poseidon2_12(),
+        Some(2u64),
+        |l: &[Goldilocks; 4], rt: &[Goldilocks; 4]| hash_p2::goldilocks::w12::compress(
+            gl(2),
+            l,
+            rt
+        )
     );
     layout64!(
-        solmath_hash::poseidon2::goldilocks::w16, 16, default_goldilocks_poseidon2_16(), Some(2u64),
-        |l: &[Goldilocks; 4], rt: &[Goldilocks; 4]| hash_p2::goldilocks::w16::compress(gl(2), l, rt)
+        solmath_hash::poseidon2::goldilocks::w16,
+        16,
+        default_goldilocks_poseidon2_16(),
+        Some(2u64),
+        |l: &[Goldilocks; 4], rt: &[Goldilocks; 4]| hash_p2::goldilocks::w16::compress(
+            gl(2),
+            l,
+            rt
+        )
     );
 }
 
@@ -488,7 +739,7 @@ fn sound_sponge_compress_and_merkle_against_plonky3_for_all_eight_layouts() {
 /// construction, each checked in both directions (the stated overlap exists;
 /// the stated separation holds on every single-block state).
 #[test]
-fn sound_documented_overlaps_are_exact() {
+fn documented_overlaps_are_exact() {
     let mut r = Rng(0x0e1);
     // Width 24 over BabyBear and KoalaBear, widths 12 and 16 over Goldilocks:
     // the only single-block overlap with a zero-domain compression is the
@@ -513,7 +764,11 @@ fn sound_documented_overlaps_are_exact() {
                 st[..len].copy_from_slice(&x);
                 st[lay::RATE] = d;
                 st[lay::RATE + 1] = $f(len as u64);
-                assert_eq!(st[lay::WIDTH - 1], $f(0), "last lane of a single-block state");
+                assert_eq!(
+                    st[lay::WIDTH - 1],
+                    $f(0),
+                    "last lane of a single-block state"
+                );
                 let mut after = st;
                 lay::permute(&mut after);
                 assert_eq!(lay::hash(d, &x)[..], after[..lay::DIGEST]);
@@ -537,4 +792,3 @@ fn sound_documented_overlaps_are_exact() {
     only_zero_overlap!(solmath_hash::poseidon2::goldilocks::w16, gl, GP);
     only_zero_overlap!(solmath_hash::poseidon2::m31, m, MP);
 }
-

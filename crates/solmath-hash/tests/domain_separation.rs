@@ -450,14 +450,8 @@ fn merkle_all_five_layouts_valid_and_rejections() {
         BabyBear::ONE
     );
 
-    assert_ne!(
-        hash_p2::baby_bear::w24::merkle::LEAF_DOMAIN,
-        BabyBear::ZERO
-    );
-    assert_ne!(
-        hash_p2::baby_bear::w24::merkle::NODE_DOMAIN,
-        BabyBear::ZERO
-    );
+    assert_ne!(hash_p2::baby_bear::w24::merkle::LEAF_DOMAIN, BabyBear::ZERO);
+    assert_ne!(hash_p2::baby_bear::w24::merkle::NODE_DOMAIN, BabyBear::ZERO);
     assert_ne!(
         hash_p2::baby_bear::w24::merkle::LEAF_DOMAIN,
         hash_p2::baby_bear::w24::merkle::NODE_DOMAIN

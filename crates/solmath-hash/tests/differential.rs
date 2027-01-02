@@ -90,7 +90,6 @@ fn poseidon2_matches_plonky3() {
     }
 }
 
-
 #[test]
 fn baby_bear_poseidon2_matches_plonky3() {
     let p = baby_bear::P;
@@ -121,7 +120,6 @@ fn baby_bear_poseidon2_matches_plonky3() {
         assert_eq!(got.map(|x| x.get()), want.map(|x| x.as_canonical_u32()));
     }
 }
-
 
 #[test]
 fn koala_bear_poseidon2_matches_plonky3() {
@@ -154,7 +152,6 @@ fn koala_bear_poseidon2_matches_plonky3() {
     }
 }
 
-
 #[test]
 fn sponge_and_compress_smoke() {
     let d1 = BabyBear::reduce(1);
@@ -179,7 +176,6 @@ fn sponge_and_compress_smoke() {
     let kc24 = hash_p2::koala_bear::w24::compress(kd2, &kh24, &kh0);
     assert_ne!(kc24, kh24);
 }
-
 
 #[test]
 fn goldilocks_poseidon2_matches_plonky3() {
@@ -342,7 +338,6 @@ fn goldilocks_poseidon2_matches_plonky3() {
     }
 }
 
-
 #[test]
 fn poseidon2_compress_matches_plonky3_all_widths() {
     let mut r = Rng(0xc0de_0800);
@@ -355,8 +350,7 @@ fn poseidon2_compress_matches_plonky3_all_widths() {
             let want = p3_bb16
                 .compress([l.map(P3BabyBear::from_u32), ri.map(P3BabyBear::from_u32)])
                 .map(|x| x.as_canonical_u32());
-            let got = hash_p2::baby_bear::w16::compress(&l.map(bb), &ri.map(bb))
-                .map(BabyBear::get);
+            let got = hash_p2::baby_bear::w16::compress(&l.map(bb), &ri.map(bb)).map(BabyBear::get);
             assert_eq!(got, want);
         }
     }
@@ -368,8 +362,8 @@ fn poseidon2_compress_matches_plonky3_all_widths() {
             let want = p3_kb16
                 .compress([l.map(P3KoalaBear::from_u32), ri.map(P3KoalaBear::from_u32)])
                 .map(|x| x.as_canonical_u32());
-            let got = hash_p2::koala_bear::w16::compress(&l.map(kb), &ri.map(kb))
-                .map(KoalaBear::get);
+            let got =
+                hash_p2::koala_bear::w16::compress(&l.map(kb), &ri.map(kb)).map(KoalaBear::get);
             assert_eq!(got, want);
         }
     }
@@ -381,8 +375,8 @@ fn poseidon2_compress_matches_plonky3_all_widths() {
             let want = p3_gl8
                 .compress([l.map(P3Goldilocks::new), ri.map(P3Goldilocks::new)])
                 .map(|x| x.as_canonical_u64());
-            let got = hash_p2::goldilocks::w8::compress(&l.map(gl), &ri.map(gl))
-                .map(Goldilocks::get);
+            let got =
+                hash_p2::goldilocks::w8::compress(&l.map(gl), &ri.map(gl)).map(Goldilocks::get);
             assert_eq!(got, want);
         }
     }
@@ -420,9 +414,8 @@ fn poseidon2_compress_matches_plonky3_all_widths() {
             let want = p3_kb24
                 .compress([l.map(P3KoalaBear::from_u32), ri.map(P3KoalaBear::from_u32)])
                 .map(|x| x.as_canonical_u32());
-            let got =
-                hash_p2::koala_bear::w24::compress(KoalaBear::ZERO, &l.map(kb), &ri.map(kb))
-                    .map(KoalaBear::get);
+            let got = hash_p2::koala_bear::w24::compress(KoalaBear::ZERO, &l.map(kb), &ri.map(kb))
+                .map(KoalaBear::get);
             assert_eq!(got, want);
         }
     }
@@ -434,9 +427,8 @@ fn poseidon2_compress_matches_plonky3_all_widths() {
             let want = p3_gl12
                 .compress([l.map(P3Goldilocks::new), ri.map(P3Goldilocks::new)])
                 .map(|x| x.as_canonical_u64());
-            let got =
-                hash_p2::goldilocks::w12::compress(Goldilocks::ZERO, &l.map(gl), &ri.map(gl))
-                    .map(Goldilocks::get);
+            let got = hash_p2::goldilocks::w12::compress(Goldilocks::ZERO, &l.map(gl), &ri.map(gl))
+                .map(Goldilocks::get);
             assert_eq!(got, want);
         }
     }
@@ -448,9 +440,8 @@ fn poseidon2_compress_matches_plonky3_all_widths() {
             let want = p3_gl16
                 .compress([l.map(P3Goldilocks::new), ri.map(P3Goldilocks::new)])
                 .map(|x| x.as_canonical_u64());
-            let got =
-                hash_p2::goldilocks::w16::compress(Goldilocks::ZERO, &l.map(gl), &ri.map(gl))
-                    .map(Goldilocks::get);
+            let got = hash_p2::goldilocks::w16::compress(Goldilocks::ZERO, &l.map(gl), &ri.map(gl))
+                .map(Goldilocks::get);
             assert_eq!(got, want);
         }
     }

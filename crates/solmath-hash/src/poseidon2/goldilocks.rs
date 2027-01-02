@@ -3,9 +3,9 @@
 //! Constants and matrices match Plonky3 0.8.0 (`default_goldilocks_poseidon2_8`,
 //! `default_goldilocks_poseidon2_12`, and `default_goldilocks_poseidon2_16`).
 
-use solmath_fields::goldilocks::lanes::{
-    add_raw, mul_lazy, mul_raw, square_lazy, sub_raw, EPS, P,
-};
+use solmath_fields::goldilocks::lanes::{add_raw, mul_lazy, mul_raw};
+use solmath_fields::goldilocks::lanes::{square_lazy, sub_raw};
+use solmath_fields::goldilocks::lanes::{EPS, P};
 
 pub use w12::permute as permute_12;
 pub use w16::permute as permute_16;
@@ -118,8 +118,8 @@ pub(crate) fn block4(a: u64, b: u64, c: u64, d: u64) -> [u64; 4] {
 /// [`w12::merkle`] for domain-separated internal nodes.
 pub mod w8 {
     use super::{add_raw, sub_raw};
-    use solmath_fields::Goldilocks;
     use super::{block4, div2, neg_weak, sbox};
+    use solmath_fields::Goldilocks;
 
     /// Permutation state width in `Goldilocks` elements.
     pub const WIDTH: usize = 8;
@@ -506,8 +506,8 @@ pub mod w8 {
 /// Matches Plonky3's `default_goldilocks_poseidon2_12`.
 pub mod w12 {
     use super::{add_raw, sub_raw};
-    use solmath_fields::Goldilocks;
     use super::{block4, div2, div4, div8, neg_weak, sbox};
+    use solmath_fields::Goldilocks;
 
     /// Permutation state width in `Goldilocks` elements.
     pub const WIDTH: usize = 12;
@@ -941,8 +941,8 @@ pub mod w12 {
 /// Matches Plonky3's `default_goldilocks_poseidon2_16`.
 pub mod w16 {
     use super::{add_raw, sub_raw};
-    use solmath_fields::Goldilocks;
     use super::{block4, div16, div2, div2_32, div32, div8, neg_weak, sbox};
+    use solmath_fields::Goldilocks;
 
     /// Permutation state width in `Goldilocks` elements.
     pub const WIDTH: usize = 16;

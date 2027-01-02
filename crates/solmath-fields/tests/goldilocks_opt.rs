@@ -150,14 +150,22 @@ fn wide_reductions() {
 fn mul_and_square_match_previous_and_u128() {
     let check = |a: u64, b: u64| {
         // Unreduced inputs against u128.
-        assert_eq!(src::lanes::mul_raw(a, b), mulmod(a, b), "mul_raw {a:#x} {b:#x}");
+        assert_eq!(
+            src::lanes::mul_raw(a, b),
+            mulmod(a, b),
+            "mul_raw {a:#x} {b:#x}"
+        );
         assert_eq!(src::lanes::square_raw(a), mulmod(a, a), "square_raw {a:#x}");
         assert_eq!(
             src::lanes::mul_lazy(a, b) % P,
             mulmod(a, b),
             "mul_lazy {a:#x} {b:#x}"
         );
-        assert_eq!(src::lanes::square_lazy(a) % P, mulmod(a, a), "square_lazy {a:#x}");
+        assert_eq!(
+            src::lanes::square_lazy(a) % P,
+            mulmod(a, a),
+            "square_lazy {a:#x}"
+        );
         // Canonical inputs against the previous kernels and through the public API.
         let (x, y) = (a % P, b % P);
         assert_eq!(src::lanes::mul_raw(x, y), old::mul_raw(x, y));

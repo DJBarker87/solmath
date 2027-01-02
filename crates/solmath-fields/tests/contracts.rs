@@ -84,12 +84,24 @@ fn regression_noncanonical_limbs_rejected_and_circle_point_checked() {
     assert_eq!(def.x(), Quintic::ONE);
     assert_eq!(def.y(), Quintic::ZERO);
     assert_eq!(def.x().square().add(def.y().square()), Quintic::ONE);
-    assert_eq!(quintic::QuinticCirclePoint::new(Quintic::ONE, Quintic::ZERO), Some(def));
-    assert_eq!(quintic::QuinticCirclePoint::new(Quintic::ZERO, Quintic::ZERO), None);
-    assert_eq!(quintic::QuinticCirclePoint::new(Quintic::ONE, Quintic::ONE), None);
+    assert_eq!(
+        quintic::QuinticCirclePoint::new(Quintic::ONE, Quintic::ZERO),
+        Some(def)
+    );
+    assert_eq!(
+        quintic::QuinticCirclePoint::new(Quintic::ZERO, Quintic::ZERO),
+        None
+    );
+    assert_eq!(
+        quintic::QuinticCirclePoint::new(Quintic::ONE, Quintic::ONE),
+        None
+    );
     let pt = quintic::circle_point_from_param_f(Quintic::X).unwrap();
     assert_eq!(quintic::QuinticCirclePoint::new(pt.x(), pt.y()), Some(pt));
-    assert_eq!(quintic::QuinticCirclePoint::new(pt.x(), pt.y().add(Quintic::ONE)), None);
+    assert_eq!(
+        quintic::QuinticCirclePoint::new(pt.x(), pt.y().add(Quintic::ONE)),
+        None
+    );
 
     // Decic accessors on all three fields.
     let d_m = Decic::new(q5([1, 2, 3, 4, 5]), q5([6, 7, 8, 9, 10]));
@@ -170,7 +182,10 @@ fn regression_m31_dot_truncates_when_weights_are_shorter() {
                 .collect();
             let w: Vec<M31> = (0..nw as u32).map(|i| m(i + 7)).collect();
             let common = nx.min(nw);
-            assert_eq!(quintic::m31_dot(&x, &w), quintic::m31_dot(&x[..common], &w[..common]));
+            assert_eq!(
+                quintic::m31_dot(&x, &w),
+                quintic::m31_dot(&x[..common], &w[..common])
+            );
         }
     }
 }
@@ -181,7 +196,10 @@ fn regression_m31_dot_and_siblings_truncate_both_ways() {
     let w = [m(7); 4];
     assert_eq!(quintic::m31_dot(&x, &w), quintic::m31_dot(&x[..4], &w));
     let w_long = [m(7); 9];
-    assert_eq!(quintic::m31_dot(&x[..4], &w_long), quintic::m31_dot(&x[..4], &w_long[..4]));
+    assert_eq!(
+        quintic::m31_dot(&x[..4], &w_long),
+        quintic::m31_dot(&x[..4], &w_long[..4])
+    );
 
     let bx = [bb5([1, 2, 3, 4, 5]); 5];
     let bw = [bb(7); 4];
@@ -228,7 +246,10 @@ fn regression_pack_base4_fixed_arity_and_injectivity_domain() {
         BabyBearExt5::from_base(bb(7)),
         BabyBearExt5::from_base(bb(11)),
     ];
-    assert_eq!(baby_bear::quintic::pack_base4(&base_b).to_limbs(), [3, 5, 7, 11, 0]);
+    assert_eq!(
+        baby_bear::quintic::pack_base4(&base_b).to_limbs(),
+        [3, 5, 7, 11, 0]
+    );
     let bz = BabyBearExt5::ZERO;
     assert_eq!(
         baby_bear::quintic::pack_base4(&[BabyBearExt5::X, bz, bz, bz]),
@@ -241,7 +262,10 @@ fn regression_pack_base4_fixed_arity_and_injectivity_domain() {
         KoalaBearExt5::from_base(kb(7)),
         KoalaBearExt5::from_base(kb(11)),
     ];
-    assert_eq!(koala_bear::quintic::pack_base4(&base_k).to_limbs(), [3, 5, 7, 11, 0]);
+    assert_eq!(
+        koala_bear::quintic::pack_base4(&base_k).to_limbs(),
+        [3, 5, 7, 11, 0]
+    );
     let kz = KoalaBearExt5::ZERO;
     assert_eq!(
         koala_bear::quintic::pack_base4(&[KoalaBearExt5::X, kz, kz, kz]),
@@ -273,7 +297,10 @@ fn regression_batch_inv_into_zero_and_length_contract() {
 
     let e = BabyBearExt4::new(bb(1), bb(2), bb(3), bb(4));
     let mut out = [e; 2];
-    assert!(!BabyBearExt4::batch_inv_into(&[e, BabyBearExt4::ZERO], &mut out));
+    assert!(!BabyBearExt4::batch_inv_into(
+        &[e, BabyBearExt4::ZERO],
+        &mut out
+    ));
 
     let x = bb5([1, 2, 3, 4, 5]);
     let mut xs = [x; 65];
@@ -385,7 +412,13 @@ fn sound_goldilocks_edge_cross_product() {
             }
         }
     }
-    for x in [GL_P, GL_P + 1, u64::MAX, u64::MAX - 1, 0xFFFF_FFFF_0000_0002] {
+    for x in [
+        GL_P,
+        GL_P + 1,
+        u64::MAX,
+        u64::MAX - 1,
+        0xFFFF_FFFF_0000_0002,
+    ] {
         assert_eq!(Goldilocks::reduce(x).get(), x % GL_P);
         assert_eq!(Goldilocks::new(x), None);
         assert_eq!(Goldilocks::from_le_bytes(x.to_le_bytes()), None);
@@ -426,7 +459,10 @@ fn sound_goldilocks_ext5_edges_and_slices() {
         let x = GoldilocksExt5::new(a0, a1, a2, a3, a4);
         let y = GoldilocksExt5::new(b0, b1, b2, b3, b4);
         assert_eq!(x.mul(y).coords().map(Goldilocks::get), naive_gl5_mul(a, b));
-        assert_eq!(x.square().coords().map(Goldilocks::get), naive_gl5_mul(a, a));
+        assert_eq!(
+            x.square().coords().map(Goldilocks::get),
+            naive_gl5_mul(a, a)
+        );
         match x.try_inv() {
             None => assert_eq!(a, [0; 5]),
             Some(i) => {
@@ -434,18 +470,26 @@ fn sound_goldilocks_ext5_edges_and_slices() {
                 assert_eq!(x.try_inv_vartime(), Some(i));
             }
         }
-        assert_eq!(GoldilocksExt5::dot_product(&[x, y], &[y, x]), x.mul(y).add(x.mul(y)));
+        assert_eq!(
+            GoldilocksExt5::dot_product(&[x, y], &[y, x]),
+            x.mul(y).add(x.mul(y))
+        );
     }
 }
 
 #[test]
 fn sound_goldilocks_slices_at_maximal_values_and_chunk_boundaries() {
-    for n in [0usize, 1, 3, 4, 5, 7, 8, 9, 1_048_575, 1_048_576, 1_048_577, 2_097_153] {
+    for n in [
+        0usize, 1, 3, 4, 5, 7, 8, 9, 1_048_575, 1_048_576, 1_048_577, 2_097_153,
+    ] {
         let a = vec![gl(GL_P - 1); n];
         assert_eq!(Goldilocks::dot_product(&a, &a).get(), (n as u64) % GL_P);
         assert_eq!(Goldilocks::sum(&a).get(), subm(0, n as u64));
         if n > 2 {
-            assert_eq!(Goldilocks::dot_product(&a, &a[..n - 2]).get(), (n as u64 - 2) % GL_P);
+            assert_eq!(
+                Goldilocks::dot_product(&a, &a[..n - 2]).get(),
+                (n as u64 - 2) % GL_P
+            );
         }
     }
     for n in [0usize, 1, 2, 3, 4, 5, 8, 9, 1001] {
@@ -460,12 +504,21 @@ fn sound_goldilocks_slices_at_maximal_values_and_chunk_boundaries() {
     let want = term.mul_base(gl(n as u64));
     assert_eq!(GoldilocksExt2::dot_product(&a2, &a2), want);
     let b = vec![gl(GL_P - 1); n];
-    assert_eq!(GoldilocksExt2::dot_base(&a2, &b), e2.mul_base(gl(GL_P - 1)).mul_base(gl(n as u64)));
+    assert_eq!(
+        GoldilocksExt2::dot_base(&a2, &b),
+        e2.mul_base(gl(GL_P - 1)).mul_base(gl(n as u64))
+    );
     let m1 = gl(GL_P - 1);
     let e5 = GoldilocksExt5::new(m1, m1, m1, m1, m1);
     let a5 = vec![e5; n];
-    assert_eq!(GoldilocksExt5::dot_product(&a5, &a5), e5.mul(e5).mul_base(gl(n as u64)));
-    assert_eq!(GoldilocksExt5::dot_base(&a5, &b), e5.mul_base(m1).mul_base(gl(n as u64)));
+    assert_eq!(
+        GoldilocksExt5::dot_product(&a5, &a5),
+        e5.mul(e5).mul_base(gl(n as u64))
+    );
+    assert_eq!(
+        GoldilocksExt5::dot_base(&a5, &b),
+        e5.mul_base(m1).mul_base(gl(n as u64))
+    );
 }
 
 #[test]
@@ -504,7 +557,10 @@ fn sound_31_bit_fields_edge_cross_product_and_max_slices() {
                 let want = if n % 2 == 1 { p - 1 } else { 0 };
                 assert_eq!($ty::eval_poly(&a, $ctor((p - 1) as u32)).get() as u64, want);
                 if n > 0 {
-                    assert_eq!($ty::dot_product(&a, &a[..n - 1]).get() as u64, (n as u64 - 1) % p);
+                    assert_eq!(
+                        $ty::dot_product(&a, &a[..n - 1]).get() as u64,
+                        (n as u64 - 1) % p
+                    );
                     let mut v = a.clone();
                     let mut s = vec![$ty::ZERO; n];
                     assert!($ty::batch_inv(&mut v, &mut s));
@@ -535,7 +591,9 @@ fn sound_31_bit_fields_edge_cross_product_and_max_slices() {
     field!(M31, P, m);
     field!(BabyBear, BB_P, bb);
     field!(KoalaBear, KB_P, kb);
-    for n in [0usize, 31, 32, 33, 1_048_575, 1_048_576, 1_048_577, 2_097_200] {
+    for n in [
+        0usize, 31, 32, 33, 1_048_575, 1_048_576, 1_048_577, 2_097_200,
+    ] {
         let a = vec![m(P - 1); n];
         let want = (P as u64 - (n as u64 % P as u64)) % P as u64;
         assert_eq!(M31::sum(&a).get() as u64, want);
@@ -552,8 +610,14 @@ fn sound_quartic_extensions_at_maximal_coordinates() {
     for n in [1usize, 2, 3, 4, 5, 64, 255, 256, 257] {
         let v = vec![e; n];
         let base = vec![bb(p); n];
-        assert_eq!(BabyBearExt4::dot_product(&v, &v), e.mul(e).mul_base(bb(n as u32)));
-        assert_eq!(BabyBearExt4::dot_base(&v, &base), e.mul_base(bb(p)).mul_base(bb(n as u32)));
+        assert_eq!(
+            BabyBearExt4::dot_product(&v, &v),
+            e.mul(e).mul_base(bb(n as u32))
+        );
+        assert_eq!(
+            BabyBearExt4::dot_base(&v, &base),
+            e.mul_base(bb(p)).mul_base(bb(n as u32))
+        );
         let mut w = v.clone();
         let mut s = vec![BabyBearExt4::ZERO; n];
         assert!(BabyBearExt4::batch_inv(&mut w, &mut s));
@@ -567,8 +631,14 @@ fn sound_quartic_extensions_at_maximal_coordinates() {
     for n in [1usize, 2, 3, 4, 5, 64, 255, 256, 257] {
         let v = vec![e; n];
         let base = vec![kb(p); n];
-        assert_eq!(KoalaBearExt4::dot_product(&v, &v), e.mul(e).mul_base(kb(n as u32)));
-        assert_eq!(KoalaBearExt4::dot_base(&v, &base), e.mul_base(kb(p)).mul_base(kb(n as u32)));
+        assert_eq!(
+            KoalaBearExt4::dot_product(&v, &v),
+            e.mul(e).mul_base(kb(n as u32))
+        );
+        assert_eq!(
+            KoalaBearExt4::dot_base(&v, &base),
+            e.mul_base(kb(p)).mul_base(kb(n as u32))
+        );
         let mut w = v.clone();
         let mut s = vec![KoalaBearExt4::ZERO; n];
         assert!(KoalaBearExt4::batch_inv(&mut w, &mut s));
@@ -679,7 +749,10 @@ fn sound_m31_quintic_samplers_match_long_division() {
     for b in &blocks {
         let d = ref_digits(b, p);
         let ord = quintic::ordinary_sample_f(b);
-        assert_eq!(ord.to_limbs().map(|x| x as u64), [d[0], d[1], d[2], d[3], d[4]]);
+        assert_eq!(
+            ord.to_limbs().map(|x| x as u64),
+            [d[0], d[1], d[2], d[3], d[4]]
+        );
         let gam = quintic::gamma_sample_f(b);
         assert_eq!(gam.to_limbs(), ref_gamma(b, p));
         assert_ne!(gam, Quintic::ZERO);
@@ -766,15 +839,25 @@ fn sound_m31_quintic_and_decic_helpers_match_schoolbook() {
             nq_add(nq_add(a, x1), nq_add(x2, x3))
         );
         let cd = nq_mul(c, d);
-        assert_eq!(quintic::sum_products2([x, z], [y, w]).to_limbs(), nq_add(ab, cd));
+        assert_eq!(
+            quintic::sum_products2([x, z], [y, w]).to_limbs(),
+            nq_add(ab, cd)
+        );
         let aa = nq_mul(a, a);
-        assert_eq!(quintic::sum_products3([x, z, x], [y, w, x]).to_limbs(), nq_add(nq_add(ab, cd), aa));
+        assert_eq!(
+            quintic::sum_products3([x, z, x], [y, w, x]).to_limbs(),
+            nq_add(nq_add(ab, cd), aa)
+        );
         let bd = nq_mul(b, d);
         assert_eq!(
             quintic::sum_products4([x, z, x, y], [y, w, x, w]).to_limbs(),
             nq_add(nq_add(ab, cd), nq_add(aa, bd))
         );
-        let pr = [quintic::Prepared::new(x), quintic::Prepared::new(z), quintic::Prepared::new(x)];
+        let pr = [
+            quintic::Prepared::new(x),
+            quintic::Prepared::new(z),
+            quintic::Prepared::new(x),
+        ];
         assert_eq!(
             quintic::sum_products3_prepared(&pr, &[y, w, x]).to_limbs(),
             nq_add(nq_add(ab, cd), aa)
@@ -791,11 +874,20 @@ fn sound_m31_quintic_and_decic_helpers_match_schoolbook() {
             (nq_sub(nq_mul(a, a), nq_mul(b, b)), nq_add(ab, ab))
         );
         let ma = g.mul_add(h, g);
-        assert_eq!((ma.lo().to_limbs(), ma.hi().to_limbs()), (nq_add(lo, a), nq_add(hi, b)));
+        assert_eq!(
+            (ma.lo().to_limbs(), ma.hi().to_limbs()),
+            (nq_add(lo, a), nq_add(hi, b))
+        );
         let mf = g.mul_f(z);
-        assert_eq!((mf.lo().to_limbs(), mf.hi().to_limbs()), (nq_mul(a, c), nq_mul(b, c)));
+        assert_eq!(
+            (mf.lo().to_limbs(), mf.hi().to_limbs()),
+            (nq_mul(a, c), nq_mul(b, c))
+        );
         let mfa = g.mul_f_add(z, h);
-        assert_eq!((mfa.lo().to_limbs(), mfa.hi().to_limbs()), (nq_add(nq_mul(a, c), c), nq_add(nq_mul(b, c), d)));
+        assert_eq!(
+            (mfa.lo().to_limbs(), mfa.hi().to_limbs()),
+            (nq_add(nq_mul(a, c), c), nq_add(nq_mul(b, c), d))
+        );
         assert_eq!(g.add_f(z).lo().to_limbs(), nq_add(a, c));
         assert_eq!(g.sub_f(z).lo().to_limbs(), nq_sub(a, c));
         assert_eq!(g.mul_m31(m(s)).hi().to_limbs(), nq_scale(b, s));
@@ -805,7 +897,10 @@ fn sound_m31_quintic_and_decic_helpers_match_schoolbook() {
                 Some(i) => assert_eq!(g.mul(i), Decic::ONE),
             }
             assert_eq!(quintic::inv_f(x), x.try_inv());
-            assert_eq!(quintic::frob_apply(x, &quintic::FROB1).to_limbs(), nq_pow(a, P as u64));
+            assert_eq!(
+                quintic::frob_apply(x, &quintic::FROB1).to_limbs(),
+                nq_pow(a, P as u64)
+            );
             assert_eq!(
                 quintic::frob_apply(x, &quintic::FROB2),
                 quintic::frob_apply(quintic::frob_apply(x, &quintic::FROB1), &quintic::FROB1)
@@ -827,9 +922,27 @@ fn sound_m31_quintic_and_decic_helpers_match_schoolbook() {
         }
     }
     for n in 0..40usize {
-        let xs: Vec<[u32; 5]> = (0..n).map(|i| if i % 3 == 0 { [P - 1; 5] } else { rand5(&mut r) }).collect();
-        let ys: Vec<[u32; 5]> = (0..n).map(|i| if i % 3 == 0 { [P - 1; 5] } else { rand5(&mut r) }).collect();
-        let ws: Vec<u32> = (0..n).map(|i| if i % 2 == 0 { P - 1 } else { limb(&mut r) }).collect();
+        let xs: Vec<[u32; 5]> = (0..n)
+            .map(|i| {
+                if i % 3 == 0 {
+                    [P - 1; 5]
+                } else {
+                    rand5(&mut r)
+                }
+            })
+            .collect();
+        let ys: Vec<[u32; 5]> = (0..n)
+            .map(|i| {
+                if i % 3 == 0 {
+                    [P - 1; 5]
+                } else {
+                    rand5(&mut r)
+                }
+            })
+            .collect();
+        let ws: Vec<u32> = (0..n)
+            .map(|i| if i % 2 == 0 { P - 1 } else { limb(&mut r) })
+            .collect();
         let mut dd = quintic::DenseDot::new();
         let mut sd = quintic::ScalarDot::new();
         let mut gf = solmath_fields::decic::DenseDotGF::new();
@@ -855,13 +968,28 @@ fn sound_m31_quintic_and_decic_helpers_match_schoolbook() {
     for _ in 0..4096 {
         dd.push(mx, mx);
     }
-    assert_eq!(dd.finish().to_limbs(), nq_scale(nq_mul([P - 1; 5], [P - 1; 5]), 4096));
+    assert_eq!(
+        dd.finish().to_limbs(),
+        nq_scale(nq_mul([P - 1; 5], [P - 1; 5]), 4096)
+    );
     let b0 = [0xa5u8; 32];
     let b1 = [0x3cu8; 32];
     let o = solmath_fields::decic::ordinary_sample_g(&b0, &b1);
-    assert_eq!((o.lo(), o.hi()), (quintic::ordinary_sample_f(&b0), quintic::ordinary_sample_f(&b1)));
+    assert_eq!(
+        (o.lo(), o.hi()),
+        (
+            quintic::ordinary_sample_f(&b0),
+            quintic::ordinary_sample_f(&b1)
+        )
+    );
     let g = solmath_fields::decic::gamma_sample_g(&b0, &b1);
-    assert_eq!((g.lo(), g.hi()), (quintic::gamma_sample_f(&b0), quintic::ordinary_sample_f(&b1)));
+    assert_eq!(
+        (g.lo(), g.hi()),
+        (
+            quintic::gamma_sample_f(&b0),
+            quintic::ordinary_sample_f(&b1)
+        )
+    );
 }
 
 #[test]
@@ -925,7 +1053,11 @@ fn sound_batch_inv_failure_contract_on_all_twelve_types() {
         none
     );
     contract!(BabyBearExt5, |i: u32| bb5([i, BB_P - i, 0, i * 3, 1]), none);
-    contract!(KoalaBearExt5, |i: u32| kb5([i, KB_P - i, 0, i * 3, 1]), none);
+    contract!(
+        KoalaBearExt5,
+        |i: u32| kb5([i, KB_P - i, 0, i * 3, 1]),
+        none
+    );
     contract!(
         BabyBearExt10,
         |i: u32| BabyBearExt10::new(bb5([i, 0, 0, 0, 0]), bb5([0, i, BB_P - 1, 0, 0])),
@@ -936,11 +1068,15 @@ fn sound_batch_inv_failure_contract_on_all_twelve_types() {
         |i: u32| KoalaBearExt10::new(kb5([i, 0, 0, 0, 0]), kb5([0, i, KB_P - 1, 0, 0])),
         none
     );
-    contract!(Goldilocks, |i: u32| gl(GL_P - i as u64), |v: &[Goldilocks], s: &mut [Goldilocks]| {
-        let mut w = v.to_vec();
-        assert!(!Goldilocks::batch_inv_vartime(&mut w, s));
-        assert_eq!(w, v);
-    });
+    contract!(
+        Goldilocks,
+        |i: u32| gl(GL_P - i as u64),
+        |v: &[Goldilocks], s: &mut [Goldilocks]| {
+            let mut w = v.to_vec();
+            assert!(!Goldilocks::batch_inv_vartime(&mut w, s));
+            assert_eq!(w, v);
+        }
+    );
     contract!(
         GoldilocksExt2,
         |i: u32| GoldilocksExt2::new(gl(i as u64), gl(GL_P - i as u64)),
@@ -990,7 +1126,16 @@ fn sound_public_lane_tier_and_from_canonical() {
     assert_eq!(Goldilocks::from_canonical(0), Goldilocks::ZERO);
     assert_eq!(Goldilocks::from_canonical(GL_P - 1).get(), GL_P - 1);
 
-    let vals = [0u64, 1, 2, gl_lanes::EPS, GL_P - 2, GL_P - 1, GL_P, u64::MAX];
+    let vals = [
+        0u64,
+        1,
+        2,
+        gl_lanes::EPS,
+        GL_P - 2,
+        GL_P - 1,
+        GL_P,
+        u64::MAX,
+    ];
     for &a in &vals {
         let (sq_lo, sq_hi) = gl_lanes::square_wide(a);
         let exact_sq = (a as u128) * (a as u128);

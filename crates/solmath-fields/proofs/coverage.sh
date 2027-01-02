@@ -3,7 +3,7 @@
 # has a row in proofs/coverage.tsv, every named theorem exists in its Lean
 # file, and no Lean file in proofs/lean (including SolmathFields/ and
 # SolmathHash/, excluding only the unimported template) contains sorry, axiom,
-# native_decide, or admit.
+# native_decide, admit, unsafe, opaque, or implemented_by.
 set -euo pipefail
 
 proofs_dir=$(cd "$(dirname "$0")" && pwd)
@@ -177,8 +177,51 @@ for lineno, crate, mod, item, thm_field, _ in rows:
         if checked not in checked_theorems:
             errors.append(f"coverage.tsv:{lineno}: missing checked theorem {checked}")
 
-forbidden_re = re.compile(r"\b(sorry|axiom|native_decide|admit)\b")
+forbidden_re = re.compile(r"\b(sorry|axiom|native_decide|admit|unsafe|opaque|implemented_by)\b")
 import_template_re = re.compile(r"^\s*(?:public\s+)?import\b.*\bFunsExternal_Template\b")
+
+def strip_lean_comments(lines):
+    block_depth = 0
+    for lineno, line in enumerate(lines, 1):
+        out = []
+        i = 0
+        n = len(line)
+        in_str = False
+        while i < n:
+            if block_depth > 0:
+                if line[i:i+2] == "/-":
+                    block_depth += 1
+                    i += 2
+                elif line[i:i+2] == "-/":
+                    block_depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            elif in_str:
+                out.append(line[i])
+                if line[i] == "\\" and i + 1 < n:
+                    out.append(line[i + 1])
+                    i += 2
+                elif line[i] == '"':
+                    in_str = False
+                    i += 1
+                else:
+                    i += 1
+            else:
+                if line[i:i+2] == "/-":
+                    block_depth += 1
+                    i += 2
+                elif line[i:i+2] == "--":
+                    break
+                elif line[i] == '"':
+                    in_str = True
+                    out.append(line[i])
+                    i += 1
+                else:
+                    out.append(line[i])
+                    i += 1
+        yield lineno, "".join(out)
+
 checked_lean_files = 0
 for dirpath, dirnames, filenames in sorted(os.walk(lean_dir)):
     for fn in sorted(filenames):
@@ -190,11 +233,11 @@ for dirpath, dirnames, filenames in sorted(os.walk(lean_dir)):
             continue
         checked_lean_files += 1
         with open(fpath, encoding="utf-8") as f:
-            for lineno, line in enumerate(f, 1):
-                m = forbidden_re.search(line)
+            for lineno, code_line in strip_lean_comments(f):
+                m = forbidden_re.search(code_line)
                 if m:
                     errors.append(f"{rel_p}:{lineno}: forbidden token '{m.group(1)}'")
-                if import_template_re.search(line):
+                if import_template_re.search(code_line):
                     errors.append(f"{rel_p}:{lineno}: forbidden reference to FunsExternal_Template")
 
 if errors:
@@ -208,6 +251,6 @@ print(
     f"solmath-fields: {f_rows}/{len(fields_items)} public functions (both overflow settings); "
     f"solmath-hash: {h_rows}/{len(hash_items)} public functions (both overflow settings); "
     f"total: {len(rows)}/{len(rust_items)}, {len(checked_theorems)} checked theorems, "
-    f"{checked_lean_files} Lean proof files free of sorry/axiom/native_decide/admit"
+    f"{checked_lean_files} Lean proof files free of sorry/axiom/native_decide/admit/unsafe/opaque/implemented_by"
 )
 PY

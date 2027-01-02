@@ -1,4 +1,4 @@
-# Lean theorem statement audit (`0.1.0` / `4a47fbe` to `0.2.0`)
+# Lean theorem statement comparison (`0.1.0` / `4a47fbe` to `0.2.0`)
 
 This section compares every `theorem` and `lemma` statement across the 14 proof files in `proofs/lean/` (excluding generated files under `SolmathFields/`) between `0.1.0` (`4a47fbe`, 986 declarations) and `0.2.0` (1,081 declarations). Every theorem listed in `proofs/coverage.tsv` at `0.1.0` for unchanged functions retains a byte-identical statement, including `SolmathFields.Correct.neg_correct` (`M31::neg`) and all five Poseidon2 `permute`/`compress`/`hash` theorems.
 
@@ -25,7 +25,7 @@ Under the 0.2.0 `batch_inv` unification (`M31::batch_inv(xs, out)` renamed to `M
 
 ---
 
-# Lean theorem statement audit (`ff2d420` to `solmath-fields-final`)
+# Lean theorem statement comparison (`ff2d420` to `solmath-fields-final`)
 
 This file compares every `theorem` and `lemma` statement across the 14 proof files in `proofs/lean/` (excluding generated files under `SolmathFields/`) between commit `ff2d420` (679 declarations) and the merged release tree (983 declarations). Across the common declarations, 9 internal helper statements changed, 77 declarations were removed, and 381 declarations were added. Every theorem listed in `proofs/coverage.tsv` at `ff2d420` for functions that remain in the crate remains present with a byte-identical statement; `SolmathFields.Correct.m31_inv_correct` (together with `SolmathFields.Correct.m31_inv_pow`) was removed with the dead `quintic::m31_inv` helper, which `quintic::m31_inv_chain` (`SolmathFields.Correct.m31_inv_chain_correct`) replaced.
 

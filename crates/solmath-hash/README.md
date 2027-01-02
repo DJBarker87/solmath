@@ -196,4 +196,4 @@ proofs/coverage.sh
 
 ## Licence
 
-`solmath-hash` is a companion crate in [SolMath](https://github.com/DJBarker87/solmath), licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), with [Plonky3](https://github.com/Plonky3/Plonky3) Poseidon2 constants.
+`solmath-hash` is a companion crate in [SolMath](https://github.com/DJBarker87/solmath), licensed under [MIT](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-hash/LICENSE-MIT) or [Apache-2.0](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-hash/LICENSE-APACHE), with [Plonky3](https://github.com/Plonky3/Plonky3) Poseidon2 constants.
