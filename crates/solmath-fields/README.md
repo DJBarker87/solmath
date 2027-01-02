@@ -32,7 +32,7 @@ assert_eq!(z.mul(inv), Qm31::ONE);
 # }
 ```
 
-Cargo enables Mersenne-31 (`m31`), BabyBear (`baby-bear`) and KoalaBear (`koala-bear`) by default. The default feature set also includes `goldilocks`, and a single-field build sets `default-features = false` to compile only the selected field.
+Cargo enables Mersenne-31 (`m31`), BabyBear (`baby-bear`) and KoalaBear (`koala-bear`) by default. The default feature set also includes `goldilocks`, and a single-field build sets `default-features = false` to compile only the selected field. The Poseidon2 code that `solmath-fields` 0.1.0 exposed as `solmath_fields::poseidon2` (alongside `baby_bear::poseidon2` and `koala_bear::poseidon2`) now lives in [`solmath-hash`](https://github.com/DJBarker87/solmath/tree/main/crates/solmath-hash), with import-path replacements in the [0.2.0 migration table](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/CHANGELOG.md#poseidon2-moved-to-solmath-hash).
 
 ## Goldilocks
 
@@ -54,7 +54,7 @@ Cells below report sBPF v3 compute units with overflow checks off / on, or a sin
 
 ## Lane primitives and canonical constructors
 
-Hash functions and verifiers built on top of `solmath-fields` can keep intermediate state in 64-bit sBPF registers using each field's `lanes` submodule and wrap already-reduced outputs with `from_canonical` without re-implementing field constants or Goldilocks reduction internals. On Mersenne-31, BabyBear and KoalaBear, the `lanes` submodule exports the prime `P` and its 64-bit widening `P64` for use alongside the base-field wide helpers. On Goldilocks, the lane module exports `P` and `EPS` (`2^64 - P = 2^32 - 1`) alongside ten raw and lazy 64-bit arithmetic primitives. On all four prime fields, `from_canonical(x)` wraps an integer `x < P` at zero runtime cost in release builds, panics in debug builds if `x >= P`, and is safe Rust where violating that precondition in a release build can produce wrong field results in subsequent operations, never memory unsafety.
+Hash functions and verifiers built on top of `solmath-fields` can keep intermediate state in 64-bit sBPF registers using each field's `lanes` submodule and wrap already-reduced outputs with `from_canonical` without re-implementing field constants or Goldilocks reduction internals. On Mersenne-31, BabyBear and KoalaBear, the `lanes` submodule exports the prime `P` and its 64-bit widening `P64` for use alongside the base-field wide helpers. On Goldilocks, the lane module exports `P` and `EPS` (`2^64 - P = 2^32 - 1`) alongside ten raw and lazy 64-bit arithmetic primitives. On all four prime fields, `from_canonical(x)` wraps an integer `x < P` at zero runtime cost in release builds and panics in debug builds when `x >= P`. Passing a value that is not below `P` is a contract violation; results computed from the returned value can be wrong, some functions can panic when overflow checks are on, and other functions' documented guarantees no longer hold. Passing `x >= P` can never cause memory unsafety.
 
 | Public function | Input range | Output range and congruence |
 |:--|:--|:--|
@@ -138,7 +138,7 @@ proofs/coverage.sh
 
 ## Compatibility
 
-The crate matches Plonky3 0.8.0 across all four prime fields, their quadratic, quartic and quintic Plonky3 extensions, and `R = 2^32` Montgomery conversions on BabyBear and KoalaBear. Under both overflow-check settings, `cargo test --release --all-features` passes 70 integration tests (plus 1 ignored accumulator-capacity stress test) and 68 doctests, and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. In debug builds, five contract tests (including four `#[should_panic]` checks at `x == P`) verify the `from_canonical` canonicality precondition. The test suite checks 100,000 random inputs per field against Plonky3 0.8.0 alongside schoolbook polynomial checks for `Quintic`, `Decic` and the degree-10 BabyBear and KoalaBear extensions. The published crate packages 24 source, licence, manifest and test files (744.8 KiB uncompressed, 129.9 KiB compressed `.crate`).
+The crate matches Plonky3 0.8.0 across all four prime fields, their quadratic, quartic and quintic Plonky3 extensions, and `R = 2^32` Montgomery conversions on BabyBear and KoalaBear. Under both overflow-check settings, `cargo test --release --all-features` on the published crate passes 62 integration tests (plus 1 ignored accumulator-capacity stress test) and 68 doctests; a repository checkout runs 70 integration tests (plus 1 ignored, including an extra test file against an unpackaged historical snapshot), and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. In debug builds, five contract tests (including four `#[should_panic]` checks at `x == P`) verify the `from_canonical` canonicality precondition. The test suite checks 100,000 inputs per field against Plonky3 0.8.0 alongside schoolbook polynomial checks for `Quintic`, `Decic` and the degree-10 BabyBear and KoalaBear extensions. The published crate packages 24 files (761.8 KiB uncompressed, 129.9 KiB compressed `.crate`).
 
 ## Full benchmark table
 

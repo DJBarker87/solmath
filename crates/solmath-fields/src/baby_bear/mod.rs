@@ -70,10 +70,10 @@ impl BabyBear {
     /// with `self.get() == x` at zero runtime cost in release builds. Panics in
     /// debug builds (`cfg(debug_assertions)`) if `x >= P`.
     ///
-    /// This function is safe Rust: violating `x < P` in a release build can
-    /// produce wrong field results in subsequent operations, never memory
-    /// unsafety. Use [`BabyBear::new`] to validate untrusted inputs or
-    /// [`BabyBear::reduce`] to reduce an arbitrary `u64`.
+    /// Passing `x >= P` is a contract violation; results computed from the
+    /// returned value can be wrong, some functions can panic when overflow
+    /// checks are on, and other functions' documented guarantees no longer
+    /// hold. Passing `x >= P` can never cause memory unsafety.
     ///
     /// ```
     /// use solmath_fields::baby_bear::{BabyBear, P};

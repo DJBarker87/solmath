@@ -16,6 +16,7 @@ include = [
     "!tests/oracle_ed968ae/**",
     "!tests/goldilocks_opt.rs",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE-*",
 ]
 
