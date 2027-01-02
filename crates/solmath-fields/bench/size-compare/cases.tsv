@@ -1,0 +1,177 @@
+bare				
+ours_m31_reduce	ours	m31.reduce	m31.reduce|solmath-fields	m31_reduce
+preview_m31_reduce	preview	m31.reduce	m31.reduce|sbpf-stark-preview (8a8839bb)	m31_reduce64
+ours_m31_add	ours	m31.add	m31.add|solmath-fields	m31_add
+p3_m31_add	p3	m31.add	m31.add|Plonky3 0.8.0	Mersenne31::add
+ours_m31_sub	ours	m31.sub	m31.sub|solmath-fields	m31_sub
+p3_m31_sub	p3	m31.sub	m31.sub|Plonky3 0.8.0	Mersenne31::sub
+ours_m31_mul	ours	m31.mul	m31.mul|solmath-fields	m31_mul
+p3_m31_mul	p3	m31.mul	m31.mul|Plonky3 0.8.0	Mersenne31::mul
+ours_m31_square	ours	m31.square	m31.square|solmath-fields	m31_square
+p3_m31_square	p3	m31.square	m31.square|Plonky3 0.8.0	Mersenne31::square
+ours_m31_inv	ours	m31.inv	m31.inv|solmath-fields	m31_try_inv
+p3_m31_inv	p3	m31.inv	m31.inv|Plonky3 0.8.0	Mersenne31::try_inverse
+ours_qm31_add	ours	qm31.add	qm31.add|solmath-fields	qm31_add
+preview_qm31_add	preview	qm31.add	qm31.add|sbpf-stark-preview (8a8839bb)	Qm31::add
+p3_qm31_add	p3	qm31.add	qm31.add|Plonky3 0.8.0	QM31::add
+ours_qm31_sub	ours	qm31.sub	qm31.sub|solmath-fields	qm31_sub
+p3_qm31_sub	p3	qm31.sub	qm31.sub|Plonky3 0.8.0	QM31::sub
+ours_qm31_mul	ours	qm31.mul	qm31.mul|solmath-fields	qm31_mul
+preview_qm31_mul	preview	qm31.mul	qm31.mul|sbpf-stark-preview (8a8839bb)	Qm31::mul_rank7
+p3_qm31_mul	p3	qm31.mul	qm31.mul|Plonky3 0.8.0	QM31::mul
+ours_qm31_square	ours	qm31.square	qm31.square|solmath-fields	qm31_square
+p3_qm31_square	p3	qm31.square	qm31.square|Plonky3 0.8.0	QM31::square
+ours_qm31_inv	ours	qm31.inv	qm31.inv|solmath-fields	qm31_try_inv
+p3_qm31_inv	p3	qm31.inv	qm31.inv|Plonky3 0.8.0	QM31::try_inverse
+ours_bb_add	ours	bb.add	bb.add|solmath-fields	babybear_add
+starkraft_bb_add	starkraft	bb.add	bb.add|Starkraft stark-field	Fp::add
+p3_bb_add	p3	bb.add	bb.add|Plonky3 0.8.0	BabyBear::add
+ours_bb_sub	ours	bb.sub	bb.sub|solmath-fields	babybear_sub
+starkraft_bb_sub	starkraft	bb.sub	bb.sub|Starkraft stark-field	Fp::sub
+p3_bb_sub	p3	bb.sub	bb.sub|Plonky3 0.8.0	BabyBear::sub
+ours_bb_mul	ours	bb.mul	bb.mul|solmath-fields	babybear_mul
+starkraft_bb_mul	starkraft	bb.mul	bb.mul|Starkraft stark-field	Fp::mul
+p3_bb_mul	p3	bb.mul	bb.mul|Plonky3 0.8.0	BabyBear::mul
+ours_bb_square	ours	bb.square	bb.square|solmath-fields	babybear_square
+starkraft_bb_square	starkraft	bb.square	bb.square|Starkraft stark-field	Fp::square
+p3_bb_square	p3	bb.square	bb.square|Plonky3 0.8.0	BabyBear::square
+ours_bb_inv	ours	bb.inv	bb.inv|solmath-fields	babybear_try_inv
+starkraft_bb_inv	starkraft	bb.inv	bb.inv|Starkraft stark-field	Fp::inverse
+p3_bb_inv	p3	bb.inv	bb.inv|Plonky3 0.8.0	BabyBear::try_inverse
+ours_bb4_add	ours	bb4.add	bb4.add|solmath-fields	babybearext4_add
+starkraft_bb4_add	starkraft	bb4.add	bb4.add|Starkraft stark-field	Ext::add
+preview_bb4_add	preview	bb4.add	bb4.add|sbpf-stark-preview (8a8839bb)	BabyBear4::add
+p3_bb4_add	p3	bb4.add	bb4.add|Plonky3 0.8.0	BinomialExtensionField<BabyBear,4>::add
+ours_bb4_sub	ours	bb4.sub	bb4.sub|solmath-fields	babybearext4_sub
+starkraft_bb4_sub	starkraft	bb4.sub	bb4.sub|Starkraft stark-field	Ext::sub
+p3_bb4_sub	p3	bb4.sub	bb4.sub|Plonky3 0.8.0	BinomialExtensionField<BabyBear,4>::sub
+ours_bb4_mul	ours	bb4.mul	bb4.mul|solmath-fields	babybearext4_mul
+starkraft_bb4_mul	starkraft	bb4.mul	bb4.mul|Starkraft stark-field	Ext::mul
+preview_bb4_mul	preview	bb4.mul	bb4.mul|sbpf-stark-preview (8a8839bb)	BabyBear4::mul_rank7
+p3_bb4_mul	p3	bb4.mul	bb4.mul|Plonky3 0.8.0	BinomialExtensionField<BabyBear,4>::mul
+ours_bb4_square	ours	bb4.square	bb4.square|solmath-fields	babybearext4_square
+starkraft_bb4_square	starkraft	bb4.square	bb4.square|Starkraft stark-field	Ext::square
+p3_bb4_square	p3	bb4.square	bb4.square|Plonky3 0.8.0	BinomialExtensionField<BabyBear,4>::square
+ours_bb4_inv	ours	bb4.inv	bb4.inv|solmath-fields	babybearext4_try_inv
+starkraft_bb4_inv	starkraft	bb4.inv	bb4.inv|Starkraft stark-field	Ext::inverse
+p3_bb4_inv	p3	bb4.inv	bb4.inv|Plonky3 0.8.0	BinomialExtensionField<BabyBear,4>::try_inverse
+ours_kb_add	ours	kb.add	kb.add|solmath-fields	koalabear_add
+p3_kb_add	p3	kb.add	kb.add|Plonky3 0.8.0	KoalaBear::add
+ours_kb_sub	ours	kb.sub	kb.sub|solmath-fields	koalabear_sub
+p3_kb_sub	p3	kb.sub	kb.sub|Plonky3 0.8.0	KoalaBear::sub
+ours_kb_mul	ours	kb.mul	kb.mul|solmath-fields	koalabear_mul
+p3_kb_mul	p3	kb.mul	kb.mul|Plonky3 0.8.0	KoalaBear::mul
+ours_kb_square	ours	kb.square	kb.square|solmath-fields	koalabear_square
+p3_kb_square	p3	kb.square	kb.square|Plonky3 0.8.0	KoalaBear::square
+ours_kb_inv	ours	kb.inv	kb.inv|solmath-fields	koalabear_try_inv
+p3_kb_inv	p3	kb.inv	kb.inv|Plonky3 0.8.0	KoalaBear::try_inverse
+ours_kb4_add	ours	kb4.add	kb4.add|solmath-fields	koalabearext4_add
+p3_kb4_add	p3	kb4.add	kb4.add|Plonky3 0.8.0	BinomialExtensionField<KoalaBear,4>::add
+ours_kb4_sub	ours	kb4.sub	kb4.sub|solmath-fields	koalabearext4_sub
+p3_kb4_sub	p3	kb4.sub	kb4.sub|Plonky3 0.8.0	BinomialExtensionField<KoalaBear,4>::sub
+ours_kb4_mul	ours	kb4.mul	kb4.mul|solmath-fields	koalabearext4_mul
+p3_kb4_mul	p3	kb4.mul	kb4.mul|Plonky3 0.8.0	BinomialExtensionField<KoalaBear,4>::mul
+ours_kb4_square	ours	kb4.square	kb4.square|solmath-fields	koalabearext4_square
+p3_kb4_square	p3	kb4.square	kb4.square|Plonky3 0.8.0	BinomialExtensionField<KoalaBear,4>::square
+ours_kb4_inv	ours	kb4.inv	kb4.inv|solmath-fields	koalabearext4_try_inv
+p3_kb4_inv	p3	kb4.inv	kb4.inv|Plonky3 0.8.0	BinomialExtensionField<KoalaBear,4>::try_inverse
+ours_gl_mul	ours	gl.mul	gl.mul|solmath-fields	goldilocks_mul
+p3_gl_mul	p3	gl.mul	gl.mul|Plonky3 0.8.0	Goldilocks::mul
+ours_gl_inv	ours	gl.inv	gl.inv|solmath-fields	goldilocks_try_inv
+p3_gl_inv	p3	gl.inv	gl.inv|Plonky3 0.8.0	Goldilocks::try_inverse
+ours_gl_inv_vartime	ours	gl.inv_vartime	gl.inv_vartime|solmath-fields	goldilocks_try_inv_vartime
+p3_gl_inv_vartime	p3	gl.inv_vartime	gl.inv_vartime|Plonky3 0.8.0	Goldilocks::try_inverse
+ours_gl5_mul	ours	gl5.mul	gl5.mul|solmath-fields	goldilocksext5_mul
+p3_gl5_mul	p3	gl5.mul	gl5.mul|Plonky3 0.8.0	BinomialExtensionField<Goldilocks,5>::mul
+ours_gl5_inv	ours	gl5.inv	gl5.inv|solmath-fields	goldilocksext5_try_inv
+p3_gl5_inv	p3	gl5.inv	gl5.inv|Plonky3 0.8.0	BinomialExtensionField<Goldilocks,5>::try_inverse
+ours_gl5_inv_vartime	ours	gl5.inv_vartime	gl5.inv_vartime|solmath-fields	goldilocksext5_try_inv_vartime
+p3_gl5_inv_vartime	p3	gl5.inv_vartime	gl5.inv_vartime|Plonky3 0.8.0	BinomialExtensionField<Goldilocks,5>::try_inverse
+ours_p2_m31w24_perm	ours	p2.m31w24.perm	p2.m31w24.perm|solmath-fields	p2_m31_w24_permute
+p3_p2_m31w24_perm	p3	p2.m31w24.perm	p2.m31w24.perm|Plonky3 0.8.0	permute_mut
+ours_p2_m31w24_compress	ours	p2.m31w24.compress	p2.m31w24.compress|solmath-fields	p2_m31_w24_compress
+p3_p2_m31w24_compress	p3	p2.m31w24.compress	p2.m31w24.compress|Plonky3 0.8.0	TruncatedPermutation::compress
+ours_p2_m31w24_hash64	ours	p2.m31w24.hash64	p2.m31w24.hash64|solmath-fields	p2_m31_w24_hash64
+p3_p2_m31w24_hash64	p3	p2.m31w24.hash64	p2.m31w24.hash64|Plonky3 0.8.0	PaddingFreeSponge::hash_slice
+ours_p2_m31w24_merkle	ours	p2.m31w24.merkle	p2.m31w24.merkle20_verify|solmath-fields	p2_m31_w24_merkle_verify
+p3_p2_m31w24_merkle	p3	p2.m31w24.merkle	p2.m31w24.merkle20|Plonky3 0.8.0	TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_p2_bbw16_perm	ours	p2.bbw16.perm	p2.bbw16.perm|solmath-fields	p2_babybear_w16_permute
+p3_p2_bbw16_perm	p3	p2.bbw16.perm	p2.bbw16.perm|Plonky3 0.8.0	permute_mut
+ours_p2_bbw16_compress	ours	p2.bbw16.compress	p2.bbw16.compress|solmath-fields	p2_babybear_w16_compress
+p3_p2_bbw16_compress	p3	p2.bbw16.compress	p2.bbw16.compress|Plonky3 0.8.0	TruncatedPermutation::compress
+ours_p2_bbw16_hash64	ours	p2.bbw16.hash64	p2.bbw16.hash64|solmath-fields	p2_babybear_w16_hash64
+p3_p2_bbw16_hash64	p3	p2.bbw16.hash64	p2.bbw16.hash64|Plonky3 0.8.0	PaddingFreeSponge::hash_slice
+ours_p2_bbw16_merkle	ours	p2.bbw16.merkle	p2.bbw16.merkle20_verify|solmath-fields	p2_babybear_w16_merkle_verify
+p3_p2_bbw16_merkle	p3	p2.bbw16.merkle	p2.bbw16.merkle20|Plonky3 0.8.0	TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_p2_bbw24_perm	ours	p2.bbw24.perm	p2.bbw24.perm|solmath-fields	p2_babybear_w24_permute
+p3_p2_bbw24_perm	p3	p2.bbw24.perm	p2.bbw24.perm|Plonky3 0.8.0	permute_mut
+ours_p2_bbw24_compress	ours	p2.bbw24.compress	p2.bbw24.compress|solmath-fields	p2_babybear_w24_compress
+p3_p2_bbw24_compress	p3	p2.bbw24.compress	p2.bbw24.compress|Plonky3 0.8.0	TruncatedPermutation::compress
+ours_p2_bbw24_hash64	ours	p2.bbw24.hash64	p2.bbw24.hash64|solmath-fields	p2_babybear_w24_hash64
+p3_p2_bbw24_hash64	p3	p2.bbw24.hash64	p2.bbw24.hash64|Plonky3 0.8.0	PaddingFreeSponge::hash_slice
+ours_p2_bbw24_merkle	ours	p2.bbw24.merkle	p2.bbw24.merkle20_verify|solmath-fields	p2_babybear_w24_merkle_verify
+p3_p2_bbw24_merkle	p3	p2.bbw24.merkle	p2.bbw24.merkle20|Plonky3 0.8.0	TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_p2_kbw16_perm	ours	p2.kbw16.perm	p2.kbw16.perm|solmath-fields	p2_koalabear_w16_permute
+p3_p2_kbw16_perm	p3	p2.kbw16.perm	p2.kbw16.perm|Plonky3 0.8.0	permute_mut
+ours_p2_kbw16_compress	ours	p2.kbw16.compress	p2.kbw16.compress|solmath-fields	p2_koalabear_w16_compress
+p3_p2_kbw16_compress	p3	p2.kbw16.compress	p2.kbw16.compress|Plonky3 0.8.0	TruncatedPermutation::compress
+ours_p2_kbw16_hash64	ours	p2.kbw16.hash64	p2.kbw16.hash64|solmath-fields	p2_koalabear_w16_hash64
+p3_p2_kbw16_hash64	p3	p2.kbw16.hash64	p2.kbw16.hash64|Plonky3 0.8.0	PaddingFreeSponge::hash_slice
+ours_p2_kbw16_merkle	ours	p2.kbw16.merkle	p2.kbw16.merkle20_verify|solmath-fields	p2_koalabear_w16_merkle_verify
+p3_p2_kbw16_merkle	p3	p2.kbw16.merkle	p2.kbw16.merkle20|Plonky3 0.8.0	TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_p2_kbw24_perm	ours	p2.kbw24.perm	p2.kbw24.perm|solmath-fields	p2_koalabear_w24_permute
+p3_p2_kbw24_perm	p3	p2.kbw24.perm	p2.kbw24.perm|Plonky3 0.8.0	permute_mut
+ours_p2_kbw24_compress	ours	p2.kbw24.compress	p2.kbw24.compress|solmath-fields	p2_koalabear_w24_compress
+p3_p2_kbw24_compress	p3	p2.kbw24.compress	p2.kbw24.compress|Plonky3 0.8.0	TruncatedPermutation::compress
+ours_p2_kbw24_hash64	ours	p2.kbw24.hash64	p2.kbw24.hash64|solmath-fields	p2_koalabear_w24_hash64
+p3_p2_kbw24_hash64	p3	p2.kbw24.hash64	p2.kbw24.hash64|Plonky3 0.8.0	PaddingFreeSponge::hash_slice
+ours_p2_kbw24_merkle	ours	p2.kbw24.merkle	p2.kbw24.merkle20_verify|solmath-fields	p2_koalabear_w24_merkle_verify
+p3_p2_kbw24_merkle	p3	p2.kbw24.merkle	p2.kbw24.merkle20|Plonky3 0.8.0	TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_p2_glw8_perm	ours	p2.glw8.perm	p2.glw8.perm|solmath-fields	p2_goldilocks_w8_permute
+p3_p2_glw8_perm	p3	p2.glw8.perm	p2.glw8.perm|Plonky3 0.8.0	permute_mut
+ours_p2_glw8_compress	ours	p2.glw8.compress	p2.glw8.compress|solmath-fields	p2_goldilocks_w8_compress
+p3_p2_glw8_compress	p3	p2.glw8.compress	p2.glw8.compress|Plonky3 0.8.0	TruncatedPermutation::compress
+ours_p2_glw8_hash64	ours	p2.glw8.hash64	p2.glw8.hash64|solmath-fields	p2_goldilocks_w8_hash64
+p3_p2_glw8_hash64	p3	p2.glw8.hash64	p2.glw8.hash64|Plonky3 0.8.0	PaddingFreeSponge::hash_slice
+ours_p2_glw8_merkle	ours	p2.glw8.merkle	p2.glw8.merkle20_verify|solmath-fields	p2_goldilocks_w8_merkle_verify
+p3_p2_glw8_merkle	p3	p2.glw8.merkle	p2.glw8.merkle20|Plonky3 0.8.0	TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_p2_glw12_perm	ours	p2.glw12.perm	p2.glw12.perm|solmath-fields	p2_goldilocks_w12_permute
+p3_p2_glw12_perm	p3	p2.glw12.perm	p2.glw12.perm|Plonky3 0.8.0	permute_mut
+ours_p2_glw12_compress	ours	p2.glw12.compress	p2.glw12.compress|solmath-fields	p2_goldilocks_w12_compress
+p3_p2_glw12_compress	p3	p2.glw12.compress	p2.glw12.compress|Plonky3 0.8.0	TruncatedPermutation::compress
+ours_p2_glw12_hash64	ours	p2.glw12.hash64	p2.glw12.hash64|solmath-fields	p2_goldilocks_w12_hash64
+p3_p2_glw12_hash64	p3	p2.glw12.hash64	p2.glw12.hash64|Plonky3 0.8.0	PaddingFreeSponge::hash_slice
+ours_p2_glw12_merkle	ours	p2.glw12.merkle	p2.glw12.merkle20_verify|solmath-fields	p2_goldilocks_w12_merkle_verify
+p3_p2_glw12_merkle	p3	p2.glw12.merkle	p2.glw12.merkle20|Plonky3 0.8.0	TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_p2_glw16_perm	ours	p2.glw16.perm	p2.glw16.perm|solmath-fields	p2_goldilocks_w16_permute
+p3_p2_glw16_perm	p3	p2.glw16.perm	p2.glw16.perm|Plonky3 0.8.0	permute_mut
+ours_p2_glw16_compress	ours	p2.glw16.compress	p2.glw16.compress|solmath-fields	p2_goldilocks_w16_compress
+p3_p2_glw16_compress	p3	p2.glw16.compress	p2.glw16.compress|Plonky3 0.8.0	TruncatedPermutation::compress
+ours_p2_glw16_hash64	ours	p2.glw16.hash64	p2.glw16.hash64|solmath-fields	p2_goldilocks_w16_hash64
+p3_p2_glw16_hash64	p3	p2.glw16.hash64	p2.glw16.hash64|Plonky3 0.8.0	PaddingFreeSponge::hash_slice
+ours_p2_glw16_merkle	ours	p2.glw16.merkle	p2.glw16.merkle20_verify|solmath-fields	p2_goldilocks_w16_merkle_verify
+p3_p2_glw16_merkle	p3	p2.glw16.merkle	p2.glw16.merkle20|Plonky3 0.8.0	TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+preview_qm31_mul_karatsuba9	preview	qm31.mul_karatsuba9	qm31.mul_karatsuba9|sbpf-stark-preview (8a8839bb)	Qm31::mul_karatsuba9
+preview_bb4_mul_schoolbook	preview	bb4.mul_schoolbook	bb4.mul_schoolbook|sbpf-stark-preview (8a8839bb)	BabyBear4::mul_schoolbook
+ours_set_bb_core	ours	set.bb_core		babybear_add, babybear_sub, babybear_mul, babybear_try_inv, babybearext4_add, babybearext4_sub, babybearext4_mul, babybearext4_square, babybearext4_try_inv, babybearext4_mul_base
+starkraft_set_bb_core	starkraft	set.bb_core		Fp::add, Fp::sub, Fp::mul, Fp::inverse, Ext::add, Ext::sub, Ext::mul, Ext::square, Ext::inverse, Ext::mul_base
+p3_set_bb_core	p3	set.bb_core		BabyBear::add, BabyBear::sub, BabyBear::mul, BabyBear::try_inverse, BinomialExtensionField<BabyBear,4>::add, BinomialExtensionField<BabyBear,4>::sub, BinomialExtensionField<BabyBear,4>::mul, BinomialExtensionField<BabyBear,4>::square, BinomialExtensionField<BabyBear,4>::try_inverse, BinomialExtensionField<BabyBear,4>::mul(base)
+ours_set_m31_core	ours	set.m31_core		m31_add, m31_sub, m31_mul, m31_try_inv, qm31_add, qm31_sub, qm31_mul, qm31_square, qm31_try_inv, qm31_mul_m31
+p3_set_m31_core	p3	set.m31_core		Mersenne31::add, Mersenne31::sub, Mersenne31::mul, Mersenne31::try_inverse, QM31::add, QM31::sub, QM31::mul, QM31::square, QM31::try_inverse, QM31::mul(base)
+ours_set_qm31_add_mul	ours	set.qm31_add_mul		qm31_add, qm31_mul
+preview_set_qm31_add_mul	preview	set.qm31_add_mul		Qm31::add, Qm31::mul_rank7
+p3_set_qm31_add_mul	p3	set.qm31_add_mul		QM31::add, QM31::mul
+ours_set_bb4_add_mul	ours	set.bb4_add_mul		babybearext4_add, babybearext4_mul
+starkraft_set_bb4_add_mul	starkraft	set.bb4_add_mul		Ext::add, Ext::mul
+preview_set_bb4_add_mul	preview	set.bb4_add_mul		BabyBear4::add, BabyBear4::mul_rank7
+p3_set_bb4_add_mul	p3	set.bb4_add_mul		BinomialExtensionField<BabyBear,4>::add, BinomialExtensionField<BabyBear,4>::mul
+ours_set_m31w24_hash_merkle	ours	set.m31w24_hash_merkle		p2_m31_w24_hash64, p2_m31_w24_merkle_verify
+p3_set_m31w24_hash_merkle	p3	set.m31w24_hash_merkle		PaddingFreeSponge::hash_slice, TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_set_bbw24_hash_merkle	ours	set.bbw24_hash_merkle		p2_babybear_w24_hash64, p2_babybear_w24_merkle_verify
+p3_set_bbw24_hash_merkle	p3	set.bbw24_hash_merkle		PaddingFreeSponge::hash_slice, TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_set_m31_core_hash_merkle	ours	set.m31_core_hash_merkle		m31_add, m31_sub, m31_mul, m31_try_inv, qm31_add, qm31_sub, qm31_mul, qm31_square, qm31_try_inv, qm31_mul_m31, p2_m31_w24_hash64, p2_m31_w24_merkle_verify
+p3_set_m31_core_hash_merkle	p3	set.m31_core_hash_merkle		Mersenne31::add, Mersenne31::sub, Mersenne31::mul, Mersenne31::try_inverse, QM31::add, QM31::sub, QM31::mul, QM31::square, QM31::try_inverse, QM31::mul(base), PaddingFreeSponge::hash_slice, TruncatedPermutation::compress in the path loop of the CU bench (`merkle`)
+ours_nocall	ours	nocall		
+starkraft_nocall	starkraft	nocall		
+preview_nocall	preview	nocall		
+p3_nocall	p3	nocall		
