@@ -121,7 +121,7 @@ proofs/coverage.sh
 
 ## Compatibility
 
-`solmath-hash` matches Plonky3 0.8.0 across all eight Poseidon2 permutations and matches `TruncatedPermutation` two-to-one compression unconditionally on the three untagged widths and at domain zero on the five domain-tagged widths. Sponge `hash` and the `merkle` submodules use this crate's capacity-tagged sponge layout. Under both overflow-check settings, `cargo test --release --all-features` on the published crate passes 29 integration tests and 4 doctests; a repository checkout runs 32 integration tests (including an extra test file against an unpackaged historical snapshot), and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. The published crate packages 19 files (303.8 KiB uncompressed, 59.3 KiB compressed `.crate`).
+`solmath-hash` matches Plonky3 0.8.0 across all eight Poseidon2 permutations and matches `TruncatedPermutation` two-to-one compression unconditionally on the three untagged widths and at domain zero on the five domain-tagged widths. Sponge `hash` and the `merkle` submodules use this crate's capacity-tagged sponge layout. Under both overflow-check settings, `cargo test --release --all-features` on the published crate passes 29 integration tests and 4 doctests; a repository checkout runs 32 integration tests (including an extra test file against an unpackaged historical snapshot), and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. The published crate packages 14 files (213.8 KiB uncompressed, 43.5 KiB compressed `.crate`).
 
 ## Full benchmark table
 
