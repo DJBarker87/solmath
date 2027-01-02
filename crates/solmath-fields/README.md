@@ -90,6 +90,23 @@ On Solana sBPF every ordinary instruction costs one compute unit, including a 64
 
 Instruction counts, ELF sizes and stack frames (800 bytes maximum across 341 measured symbols, in `bb5_batch_inv_into`) are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md).
 
+## Program size
+
+Depending on `solmath-fields` and `solmath-hash` with all features adds 0 stripped ELF bytes when a program calls nothing and 56 bytes for one Mersenne-31 multiply. Programs pay only for called functions across all 7 measured profiles, with overflow checks on or off. Cells give Anchor-profile added stripped ELF bytes and sBPF v3 compute units (`bytes / CU`, overflow checks on) beside Starkraft `stark-field` and Plonky3 0.8.0.
+
+| Operation | solmath-fields | Starkraft | Plonky3 0.8.0 |
+|:--|--:|--:|--:|
+| BabyBear mul | 56 / 2.88 | 56 / 3 | 288 / 13.91 |
+| BabyBear inverse | 664 / 88.62 | 224 / 462.62 | 976 / 1,321.62 |
+| BabyBear Ext4 mul | 344 / 68.50 | 376 / 71.50 | 1,240 / 244.21 |
+| BabyBear Ext4 square | 232 / 38.75 | 1,040 / 47.41 | 1,232 / 172.89 |
+| BabyBear Ext4 inverse | 1,160 / 171.38 | 1,832 / 788.38 | 3,360 / 1,847.75 |
+| Goldilocks mul | 504 / 35.87 | – | 744 / 69.45 |
+| BabyBear/Ext4 10-op set | 2,976 / – | 4,120 / – | 8,096 / – |
+| M31/QM31 10-op set | 2,848 / – | – | 10,888 / – |
+
+[`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md#program-size) lists all 72 rows, and [`bench/size-cases.sh`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/size-cases.sh) rebuilds every program.
+
 ## Batch and slice routines
 
 All four prime fields and their extensions implement allocation-free inner products, polynomial evaluation and Montgomery batch inversion on caller slices. Mersenne-31, BabyBear and KoalaBear include degree-5 and degree-10 extension modules (`quintic` and `decic`) with streaming dot accumulators, prepared multipliers and delayed-reduction helpers. For chained quartic arithmetic, `BabyBearExt4Wide` and `KoalaBearExt4Wide` keep limbs in 64-bit lanes between reductions. Across the 12 field and extension types supporting batch inversion, in-place `batch_inv(vals, scratch)` overwrites `vals` when every entry is nonzero and the scratch slice is at least as long. On a zero entry or a short scratch slice, `batch_inv` returns `false` with `vals` unchanged and the scratch slice unspecified. Out-of-place `batch_inv_into(xs, out)` requires equal slice lengths and writes the inverses into `out` when every entry is nonzero. If the lengths differ or any input entry is zero, `batch_inv_into` returns `false` with `xs` unchanged and the contents of the output slice unspecified.
@@ -138,7 +155,7 @@ proofs/coverage.sh
 
 ## Compatibility
 
-The crate matches Plonky3 0.8.0 across all four prime fields, their quadratic, quartic and quintic Plonky3 extensions, and `R = 2^32` Montgomery conversions on BabyBear and KoalaBear. Under both overflow-check settings, `cargo test --release --all-features` on the published crate passes 62 integration tests (plus 1 ignored accumulator-capacity stress test) and 68 doctests; a repository checkout runs 70 integration tests (plus 1 ignored, including an extra test file against an unpackaged historical snapshot), and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. In debug builds, five contract tests (including four `#[should_panic]` checks at `x == P`) verify the `from_canonical` canonicality precondition. The test suite checks 100,000 inputs per field against Plonky3 0.8.0 alongside schoolbook polynomial checks for `Quintic`, `Decic` and the degree-10 BabyBear and KoalaBear extensions. The published crate packages 20 files (483.5 KiB uncompressed, 88.4 KiB compressed `.crate`).
+The crate matches Plonky3 0.8.0 across all four prime fields, their quadratic, quartic and quintic Plonky3 extensions, and `R = 2^32` Montgomery conversions on BabyBear and KoalaBear. Under both overflow-check settings, `cargo test --release --all-features` passes 68 doctests on the published crate and adds 70 integration tests (plus 1 ignored accumulator-capacity stress test) in a repository checkout and in CI. The integration tests live in the repository so the download stays small, and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. In debug builds, five contract tests (including four `#[should_panic]` checks at `x == P`) verify the `from_canonical` canonicality precondition. The test suite checks 100,000 inputs per field against Plonky3 0.8.0 alongside schoolbook polynomial checks for `Quintic`, `Decic` and the degree-10 BabyBear and KoalaBear extensions. The published crate packages 20 files (483.5 KiB uncompressed, 88.4 KiB compressed `.crate`).
 
 ## Full benchmark table
 

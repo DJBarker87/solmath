@@ -90,6 +90,23 @@ All eight Poseidon2 modules (Mersenne-31 width 24, BabyBear and KoalaBear widths
 
 On Solana sBPF every ordinary instruction costs one compute unit, including a 64-bit remainder, and there are no vector registers. Each Poseidon2 kernel fuses consecutive round steps so the permutation state moves to and from stack memory less often. Rather than duplicating field constants or modular arithmetic, `solmath-hash` imports 64-bit lane constants and Goldilocks raw and lazy folding primitives from `solmath-fields`'s public `lanes` submodules. On Mersenne-31, BabyBear and KoalaBear, final column sums reduce across the crate boundary with a single `mod64` instruction. On Goldilocks, the final state lanes are already canonical residues below `P`, so wrapping them with `Goldilocks::from_canonical` avoids per-lane range branches in release builds. Instruction counts, ELF sizes and stack frames (648 bytes maximum among Poseidon2 probes, in `p2_goldilocks_w16_hash64`) are in [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md).
 
+## Program size
+
+Depending on `solmath-hash` and `solmath-fields` with all features adds 0 stripped ELF bytes when a program calls nothing and 56 bytes for one Mersenne-31 multiply. Programs pay only for called functions across all 7 measured profiles, with overflow checks on or off. Each Poseidon2 kernel writes out the permutation rounds to save compute units on every call. Cells give Anchor-profile added stripped ELF bytes for two-to-one `compress` and Merkle verification alongside sBPF v3 permutation CU.
+
+| Field and width | `compress` bytes | Merkle path bytes | `permute` CU |
+|:--|--:|--:|--:|
+| M31 width 24 | 13,440 | 14,096 | 8,575 |
+| BabyBear width 16 | 19,256 | 20,400 | 4,624 |
+| BabyBear width 24 | 32,640 | 33,968 | 8,224 |
+| KoalaBear width 16 | 15,376 | 16,520 | 4,823 |
+| KoalaBear width 24 | 26,120 | 27,448 | 7,680 |
+| Goldilocks width 8 | 9,008 | 9,648 | 15,838 |
+| Goldilocks width 12 | 11,064 | 11,800 | 22,676.75 |
+| Goldilocks width 16 | 12,856 | 13,688 | 29,046.62 |
+
+Full tables are in `solmath-fields`'s [`bench/RESULTS.md`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/RESULTS.md#program-size).
+
 ## Aspis privacy pool
 
 The [Aspis](https://github.com/DJBarker87/aspisZK) privacy pool on Solana runs this width-24 Mersenne-31 Poseidon2 code on chain, built against `solmath-fields` 0.1.0 from crates.io, where the code lived before moving to `solmath-hash`. In this repository's sBPF v3 benchmarks ([`bench/out/cu-overflow-off.tsv`](https://github.com/DJBarker87/solmath/blob/main/crates/solmath-fields/bench/out/cu-overflow-off.tsv)), the width-24 Mersenne-31 permutation measures 8,575 CU against 29,826 CU for the earlier Aspis pool's vendored permutation with overflow checks off. In on-chain measurements on 1 January 2027, recorded in the Aspis repository for [devnet](https://github.com/DJBarker87/aspisZK/blob/main/proofs/v2/DEVNET10.md) and [Edgenet](https://github.com/DJBarker87/aspisZK/blob/main/proofs/v2/EDGENET10.md), a browser SOL deposit into the upgraded pool consumed 240,980 CU on Solana devnet ([`2Mzczemi…`](https://explorer.solana.com/tx/2MzczemiygXHvbDrbtWJweMwxMKfquuowzoCSd4P4nDrbBJ9wcHfkwaUKTFCsQT3Jkk1asYnVHpDTAn88heqQFkX?cluster=devnet)) and 242,285 CU on Solana Edgenet ([`7fcd05c7…`](https://explorer.solana.com/tx/7fcd05c7b40652c307f54baed44ada68578d2ade199049a6716c2768a633be39?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com)), and a keeper checkpoint consumed 115,270 CU on devnet ([`55CHWmKV…`](https://explorer.solana.com/tx/55CHWmKVJaoyDZScnBuPxpnH4DsWYYwJkCj3uxCci9XjM7Tn9s29mLs6SxrT1FpWu5xmF1CkHKm26jLiboUh58RS?cluster=devnet)) and 114,691 CU on Edgenet ([`9d575ba1…`](https://explorer.solana.com/tx/9d575ba157f8d081396d512e06fd7e67529faa5a15c1360bcb3b11a0cf4ed323?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com)).
@@ -121,7 +138,7 @@ proofs/coverage.sh
 
 ## Compatibility
 
-`solmath-hash` matches Plonky3 0.8.0 across all eight Poseidon2 permutations and matches `TruncatedPermutation` two-to-one compression unconditionally on the three untagged widths and at domain zero on the five domain-tagged widths. Sponge `hash` and the `merkle` submodules use this crate's capacity-tagged sponge layout. Under both overflow-check settings, `cargo test --release --all-features` on the published crate passes 29 integration tests and 4 doctests; a repository checkout runs 32 integration tests (including an extra test file against an unpackaged historical snapshot), and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. The published crate packages 14 files (213.8 KiB uncompressed, 43.5 KiB compressed `.crate`).
+`solmath-hash` matches Plonky3 0.8.0 across all eight Poseidon2 permutations and matches `TruncatedPermutation` two-to-one compression unconditionally on the three untagged widths and at domain zero on the five domain-tagged widths. Sponge `hash` and the `merkle` submodules use this crate's capacity-tagged sponge layout. Under both overflow-check settings, `cargo test --release --all-features` passes 4 doctests on the published crate and adds 32 integration tests in a repository checkout and in CI. The integration tests live in the repository so the download stays small, and `scripts/feature-matrix.sh` passes check and release doctests across all 7 feature combinations. The published crate packages 14 files (213.8 KiB uncompressed, 43.5 KiB compressed `.crate`).
 
 ## Full benchmark table
 
